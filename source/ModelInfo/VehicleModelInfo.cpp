@@ -1841,9 +1841,23 @@ void CVehicleModelInfo::SetCarCustomPlate()
         }
     }
 
-    rw::Material* pMaterial = CCustomCarPlateMgr::SetupClump((rw::Clump*)m_pRwObject, plateText, GetCustomCarPlateDesign());
+    rw::Material* pMaterial = CCustomCarPlateMgr::SetupClump((rw::Clump*)m_pRwObject, plateText, GetUsedCarPlateDesign());
     if (pMaterial)
         pCustomPlateMaterial = pMaterial;
+}
+
+uint8 CVehicleModelInfo::GetMapRegionPlateDesign()
+{
+    switch (CWeather::WeatherRegion)
+    {
+        case WEATHERREGION_LA:
+            return CARPLATE_DESIGN_LA;
+        case WEATHERREGION_VEGAS:
+        case WEATHERREGION_DESERT:
+            return CARPLATE_DESIGN_VEGAS;
+    }
+
+    return CARPLATE_DESIGN_SF;
 }
 
 char* CVehicleModelInfo::GetCustomCarPlateText()

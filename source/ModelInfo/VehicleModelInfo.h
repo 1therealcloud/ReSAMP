@@ -181,6 +181,9 @@ void AddVehicleRemapTxd(const char* pName, int32 txdIndex);
 // the common vehicle textures (VehicleModelInfo.cpp)
 extern rw::TexDictionary* vehicleTxd;
 
+// nCarplateDesign: the current map region's
+#define CARPLATE_DESIGN_DEFAULT 255
+
 class CVehicleModelInfo : public CClumpModelInfo
 {
 private:
@@ -438,6 +441,12 @@ public:
     void SetCustomCarPlateDesign(uint8 carplateDesign)
     {
         nCarplateDesign = carplateDesign;
+    }
+    // the current map region's cars' plates
+    static uint8 GetMapRegionPlateDesign();
+    uint8 GetUsedCarPlateDesign() const
+    {
+        return nCarplateDesign == CARPLATE_DESIGN_DEFAULT ? GetMapRegionPlateDesign() : nCarplateDesign;
     }
     uint8 GetCustomCarPlateDesign()
     {

@@ -47,6 +47,13 @@
 #include "commands.h"
 #include "script.h"
 
+// the style of the text the script is setting up
+static CFontTextStyle GetScriptTextStyle()
+{
+    const intro_text_line& line = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame];
+    return {line.ScriptTextFontStyle, line.ScriptTextXScale, line.ScriptTextEdge, line.ScriptTextProportional};
+}
+
 int8 CRunningScript::ProcessCommands2600To2699(int32 CurrCommand)
 {
     bool LatestCmpFlagResult;
@@ -745,7 +752,8 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
 
             char* pString = TheText.Get(TextLabel);
 
-            ScriptParams[0] = CFont::GetStringWidth(pString, true, true);
+            const CFontTextStyle style = GetScriptTextStyle();
+            ScriptParams[0] = CFont::GetStringWidth(pString, true, &style);
         }
             StoreParameters(1);
             return 0;
@@ -822,7 +830,8 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
             char GxtString[256];
             CMessages::InsertNumberInString(pString, nNum, -1, -1, -1, -1, -1, GxtString);
 
-            ScriptParams[0] = CFont::GetStringWidth(GxtString, true, true);
+            const CFontTextStyle style = GetScriptTextStyle();
+            ScriptParams[0] = CFont::GetStringWidth(GxtString, true, &style);
         }
             StoreParameters(1);
             return 0;

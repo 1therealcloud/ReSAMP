@@ -49,8 +49,6 @@ enum
 #define FONT_MAX_WIDTH_STRING 400
 // ParseToken's `~h~`: the colour so far, brightened by this (each channel capped at 255)
 #define FONT_HIGHLIGHT_SCALE 1.5f
-// SetScaleLang: French, German, Italian and Spanish text is this much narrower
-#define FONT_EUROPEAN_SCALE_X 0.8f
 
 enum
 {
@@ -113,6 +111,27 @@ struct CFontRenderState
     int8 EdgeAmount;
 };
 
+// what GetStringWidth measures with in place of the current style
+struct CFontTextStyle
+{
+    int32 Style;
+    float ScaleX;
+    int8 Edge;
+    bool Proportional;
+};
+
+// the `~r~`, `~g~`... tokens' colours
+struct CFontTokenColours
+{
+    CRGBA Red;
+    CRGBA Green;
+    CRGBA Blue;
+    CRGBA White;
+    CRGBA Yellow;
+    CRGBA Purple;
+    CRGBA Black;
+};
+
 class CRect;
 class CSprite2d;
 
@@ -154,7 +173,11 @@ protected:
 public:
     static CFontRenderState RenderState;
 
-    static void LoadFontValues();
+    // the game's, set by Initialise
+    static CFontTokenColours TokenColours;
+    static void (*InsertControlKeys)(char* pString); // puts the keys' names in place of the `~k~` tokens
+
+    static void LoadFontValues(const char* pPath);
     static void Shutdown();
     static void InitPerFrame();
     static void RenderFontBuffer();
@@ -169,8 +192,8 @@ public:
     static void GetTextRect(CRect* pRect, float x, float y, char* pCharacters);
     static float GetRenderedCharacterWidth(uint8 Character);
     static float GetCharacterSize(uint8 Character);
-    static float GetCharacterSizeFromScript(uint8 Character);
-    static float GetStringWidth(char* pCharacters, bool bIncludeSpaces, bool bUsingWithScriptValues = false);
+    static float GetCharacterSize(uint8 Character, const CFontTextStyle& style);
+    static float GetStringWidth(char* pCharacters, bool bIncludeSpaces, const CFontTextStyle* pStyle = NULL);
     static float GetHeight()
     {
         return HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;
@@ -182,7 +205,6 @@ public:
     static void SetBackground(bool bground, bool outline);
     static void Initialise();
     static void SetScale(float fWidth, float fHeight);
-    static void SetScaleLang(float fWidth, float fHeight);
     static void SetSlant(float angle);
     static void SetSlantRefPoint(float x, float y);
     static void SetColor(CRGBA Color);

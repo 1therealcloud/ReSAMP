@@ -12,6 +12,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../GUI/wintypes.h"
 #include "../ModLoader/ModLoaderMenu.h"
 #include "../Renderer/Draw.h"
+#include "../Renderer/ScreenScale.h"
 #include "../Renderer/World/Effects/fx.h"
 #include "../Renderer/World/PostEffects.h"
 #include "../Renderer/World/Renderer.h"
@@ -24,8 +25,8 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../app/Game.h"
 #include "../app/Pad.h"
 #include "../app/app.h"
+#include "../app/skeleton.h"
 #include "HudColour.h"
-#include "ScreenScale.h"
 #include "Text.h"
 
 #include <stdio.h>

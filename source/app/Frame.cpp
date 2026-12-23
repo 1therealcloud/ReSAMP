@@ -11,7 +11,6 @@
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"
-#include "../FrontEnd/ScreenScale.h"
 #include "../GUI/ExtraSettings.h"
 #include "../GUI/gui.h"
 #include "../ModLoader/ModLoader.h"
@@ -34,6 +33,7 @@
 #include "../Renderer/RwStuff/handy.h"
 #include "../Renderer/RwStuff/lights.h"
 #include "../Renderer/RwStuff/setup.h"
+#include "../Renderer/ScreenScale.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/World/CloudLayer.h"
 #include "../Renderer/World/Coronas.h"
@@ -79,6 +79,7 @@
 #include "RwCam.h"
 #include "app.h"
 #include "padstate.h"
+#include "skeleton.h"
 
 #include <SDL3/SDL_timer.h>
 #include <tracy/Tracy.hpp>
@@ -106,7 +107,7 @@ bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, 
 
 bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha)
 {
-    CDraw::CalculateAspectRatio();
+    CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
     CRGBA ColourTop;
     CRGBA ColourBottom;
 
@@ -158,7 +159,7 @@ bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, 
     CRenderZone zone("DoRWStuffStartOfFrame_Horizon");
     float ViewWindow = CMaths::Tan((CDraw::GetFOV() * (PI / 360.0f)));
 
-    CDraw::CalculateAspectRatio();
+    CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
 
     CameraSize(Scene.camera, NULL, ViewWindow, CDraw::GetAspectRatio());
 
@@ -794,7 +795,7 @@ void Idle(void* param)
     }
     else
     {
-        CDraw::CalculateAspectRatio();
+        CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
         CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
         CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
         Scene.camera->clear((rw::RGBA*)&gColourTop, rw::Camera::CLEARZ);

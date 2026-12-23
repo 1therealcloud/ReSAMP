@@ -2,14 +2,9 @@
 
 #include "../Core/FileMgr.h"
 #include "../Core/Maths/Rect.h"
-#include "../FrontEnd/Frontend.h"
-#include "../FrontEnd/HudColour.h"
-#include "../FrontEnd/Messages.h"
-#include "../FrontEnd/ScreenScale.h"
-#include "../ModLoader/DataMerge.h"
-#include "../Scripts/script.h"
 #include "RenderZone.h"
 #include "RwStuff/TxdStore.h"
+#include "ScreenScale.h"
 #include "Sprite.h"
 #include "sprite2d.h"
 
@@ -25,6 +20,8 @@ CFontRenderState CFont::RenderState;
 CSprite2d CFont::Sprite[NUM_FONT_TEXTURES];
 CSprite2d CFont::PS2Sprite[FO_MAX_PS2_SYMBOLS];
 CFontSize CFont::Size[NUM_FONT_TEXTURES];
+CFontTokenColours CFont::TokenColours;
+void (*CFont::InsertControlKeys)(char* pString);
 
 // entry 0x30 is 0
 static const uint16 foreign_table[128] = {
@@ -78,14 +75,14 @@ float CFont::GetCharacterSize(uint8 Character)
     return ((float)Size[Details.Style].NonProportionalWidth + Details.EdgeAmount) * Details.ScaleX;
 }
 
-void CFont::LoadFontValues()
+void CFont::LoadFontValues(const char* pPath)
 {
     char title[32];
     uint8 font_number_in_use = 0;
     int32 num[8];
     char* pLine;
 
-    FILE* fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\FONTS.DAT"), "rb");
+    FILE* fid = CFileMgr::OpenFile(pPath, "rb");
 
     while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
@@ -165,7 +162,7 @@ void CFont::InitPerFrame()
 
 void CFont::PrintChar(float x, float y, uint8 Character)
 {
-    if (y < 0.0f || RsGlobal.screenHeight < y || x < 0.0f || RsGlobal.screenWidth < x)
+    if (y < 0.0f || CDraw::GetScreenHeight() < y || x < 0.0f || CDraw::GetScreenWidth() < x)
         return;
 
     if (PS2Symbol)
@@ -482,11 +479,8 @@ void CFont::PrintString(float x, float y, char* pCharacters)
                 TextBox.bottom += 1.0f;
                 TextBox.left -= 1.0f;
                 TextBox.right += 1.0f;
-
-                FrontEndMenuManager.DrawWindow(TextBox, NULL, 0, Details.BGColor, false, true);
             }
-            else
-                CSprite2d::DrawRect(TextBox, Details.BGColor);
+            CSprite2d::DrawRect(TextBox, Details.BGColor);
 
             Details.Background = false;
         }
@@ -699,21 +693,15 @@ void CFont::GetTextRect(CRect* pRect, float x, float y, char* pCharacters)
     pRect->bottom = y + (HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING) * NumberLines + FONT_TEXT_RECT_MARGIN;
 }
 
-float CFont::GetCharacterSizeFromScript(uint8 Character)
+float CFont::GetCharacterSize(uint8 Character, const CFontTextStyle& style)
 {
     if (Character == '?')
         Character = 0;
 
     uint8 new_font;
     uint8 extrafont;
-    float scale;
-    int8 edge;
-    bool proportional;
 
-    proportional = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextProportional;
-    scale = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextXScale;
-    edge = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextEdge;
-    switch (CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle)
+    switch (style.Style)
     {
         case FO_FONT_STYLE_HEADING:
             new_font = FO_FONT_STYLE_STANDARD;
@@ -724,7 +712,7 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
             extrafont = SUBFONT_LETTERS_ONLY;
             break;
         default:
-            new_font = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle;
+            new_font = style.Style;
             extrafont = SUBFONT_NOT_USED;
             break;
     }
@@ -734,16 +722,16 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
     else
         Character = RemapCharacterWithoutGraphic(Character);
 
-    if (proportional)
+    if (style.Proportional)
     {
         float fWidth = Size[new_font].x[Character];
-        return (fWidth + edge) * scale;
+        return (fWidth + style.Edge) * style.ScaleX;
     }
     float fWidth = Size[new_font].NonProportionalWidth;
-    return (fWidth + edge) * scale;
+    return (fWidth + style.Edge) * style.ScaleX;
 }
 
-float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces, bool bUsingWithScriptValues)
+float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces, const CFontTextStyle* pStyle)
 {
     char* pCharacters = pInCharacters;
 
@@ -753,13 +741,13 @@ float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces, bool bUsin
     char TempString[FONT_MAX_WIDTH_STRING];
     int32 NewCharLoop;
 
-    int32 TotalLength = CMessages::GetGxtStringLength(pCharacters);
+    int32 TotalLength = strlen(pCharacters);
 
     for (NewCharLoop = 0; NewCharLoop < (TotalLength > FONT_MAX_WIDTH_STRING - 1 ? FONT_MAX_WIDTH_STRING - 1 : TotalLength); NewCharLoop++)
         TempString[NewCharLoop] = pCharacters[NewCharLoop];
     TempString[NewCharLoop] = 0;
 
-    CMessages::InsertPlayerControlKeysInString(TempString);
+    InsertControlKeys(TempString);
 
     pCharacters = TempString;
 
@@ -783,10 +771,10 @@ float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces, bool bUsin
             if (!bIncludeSpaces && *pCharacters == ' ' && FoundTilda)
                 return Width;
 
-            if (!bUsingWithScriptValues)
+            if (!pStyle)
                 Width += GetCharacterSize(*pCharacters - ' ');
             else
-                Width += GetCharacterSizeFromScript(*pCharacters - ' ');
+                Width += GetCharacterSize(*pCharacters - ' ', *pStyle);
 
             pCharacters++;
             FoundWord = true;
@@ -804,6 +792,11 @@ char* CFont::GetNextSpace(char* pCharacters)
     return pCharacters;
 }
 
+static CRGBA WithAlpha(const CRGBA& colour, uint8 alpha)
+{
+    return CRGBA(colour.red, colour.green, colour.blue, alpha);
+}
+
 char* CFont::ParseToken(char* pCharacters, CRGBA& color, bool shadow, char* latest_token)
 {
     pCharacters++;
@@ -813,28 +806,28 @@ char* CFont::ParseToken(char* pCharacters, CRGBA& color, bool shadow, char* late
         case 'R':
         case 'r':
             if (!shadow)
-                color = HudColour.GetRGB(HUD_COLOUR_RED, color.alpha);
+                color = WithAlpha(TokenColours.Red, color.alpha);
             if (latest_token)
                 *latest_token = *pCharacters;
             break;
         case 'G':
         case 'g':
             if (!shadow)
-                color = HudColour.GetRGB(HUD_COLOUR_GREEN, color.alpha);
+                color = WithAlpha(TokenColours.Green, color.alpha);
             if (latest_token)
                 *latest_token = *pCharacters;
             break;
         case 'B':
         case 'b':
             if (!shadow)
-                color = HudColour.GetRGB(HUD_COLOUR_DARKBLUE, color.alpha);
+                color = WithAlpha(TokenColours.Blue, color.alpha);
             if (latest_token)
                 *latest_token = *pCharacters;
             break;
         case 'W':
         case 'w':
             if (!shadow)
-                color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
+                color = WithAlpha(TokenColours.White, color.alpha);
             if (latest_token)
                 *latest_token = *pCharacters;
             break;
@@ -855,27 +848,27 @@ char* CFont::ParseToken(char* pCharacters, CRGBA& color, bool shadow, char* late
         case 'Y':
         case 'y':
             if (!shadow)
-                color = HudColour.GetRGB(HUD_COLOUR_LIGHTYELLOW, color.alpha);
+                color = WithAlpha(TokenColours.Yellow, color.alpha);
             if (latest_token)
                 *latest_token = *pCharacters;
             break;
         case 'P':
         case 'p':
             if (!shadow)
-                color = HudColour.GetRGB(HUD_COLOUR_PURPLE, color.alpha);
+                color = WithAlpha(TokenColours.Purple, color.alpha);
             if (latest_token)
                 *latest_token = *pCharacters;
             break;
         case 'l':
             if (!shadow)
-                color = HudColour.GetRGB(HUD_COLOUR_BLACK, color.alpha);
+                color = WithAlpha(TokenColours.Black, color.alpha);
             if (latest_token)
                 *latest_token = *pCharacters;
             break;
         case 'S':
         case 's':
             if (!shadow)
-                color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
+                color = WithAlpha(TokenColours.White, color.alpha);
             if (latest_token)
                 *latest_token = *pCharacters;
             break;
@@ -1019,28 +1012,6 @@ uint8 CFont::character_code(uint8 a)
 
 void CFont::SetScale(float fWidth, float fHeight)
 {
-    Details.ScaleX = fWidth;
-    Details.ScaleY = fHeight;
-}
-
-void CFont::SetScaleLang(float fWidth, float fHeight)
-{
-    switch ((int32)FrontEndMenuManager.m_PrefsLanguage)
-    {
-        case LANGUAGE_FRENCH:
-            fWidth *= FONT_EUROPEAN_SCALE_X;
-            break;
-        case LANGUAGE_GERMAN:
-            fWidth *= FONT_EUROPEAN_SCALE_X;
-            break;
-        case LANGUAGE_ITALIAN:
-            fWidth *= FONT_EUROPEAN_SCALE_X;
-            break;
-        case LANGUAGE_SPANISH:
-            fWidth *= FONT_EUROPEAN_SCALE_X;
-            break;
-    }
-
     Details.ScaleX = fWidth;
     Details.ScaleY = fHeight;
 }

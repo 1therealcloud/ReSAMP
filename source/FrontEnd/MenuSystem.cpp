@@ -5,14 +5,15 @@
 #include "../Core/Maths/Rect.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Renderer/ScreenScale.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../World/Camera.h"
 #include "../app/Pad.h"
+#include "../app/skeleton.h"
 #include "Frontend.h"
 #include "HudColour.h"
 #include "Messages.h"
-#include "ScreenScale.h"
 #include "Text.h"
 
 #include <tracy/Tracy.hpp>

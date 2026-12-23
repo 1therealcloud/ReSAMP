@@ -42,7 +42,7 @@ struct RsInputDevice
 struct RsGlobalType
 {
     const char* appName;
-    int32 screenWidth;
+    int32 screenWidth; // set by RsSetScreenSize
     int32 screenHeight;
     int32 maxFPS;
     rw::bool32 quit;
@@ -52,6 +52,9 @@ struct RsGlobalType
 };
 
 extern RsGlobalType RsGlobal;
+
+// the low level renderer's copy too
+void RsSetScreenSize(int32 width, int32 height);
 
 enum RsKeyCodes
 {

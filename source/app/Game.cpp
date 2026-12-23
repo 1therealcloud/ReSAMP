@@ -18,6 +18,7 @@
 #include "../Event/Events.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
+#include "../FrontEnd/HudColour.h"
 #include "../FrontEnd/MenuSystem.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"
@@ -50,6 +51,7 @@
 #include "../Renderer/RwStuff/handy.h"
 #include "../Renderer/RwStuff/lights.h"
 #include "../Renderer/RwStuff/setup.h"
+#include "../Renderer/Sprite.h"
 #include "../Renderer/World/Coronas.h"
 #include "../Renderer/World/Effects/fx.h"
 #include "../Renderer/World/Effects/skidmarks.h"
@@ -507,6 +509,7 @@ bool CGame::InitialiseRenderWare()
 
     LightsCreate(Scene.world);
 
+    CSprite::SetViewMatrix(&TheCamera.GetViewMatrix());
     CFont::Initialise();
     CHud::Initialise();
 
@@ -811,6 +814,15 @@ rw::World* LightsCreate(rw::World* world)
 
 void CFont::Initialise()
 {
+    TokenColours.Red = HudColour.GetRGBA(HUD_COLOUR_RED);
+    TokenColours.Green = HudColour.GetRGBA(HUD_COLOUR_GREEN);
+    TokenColours.Blue = HudColour.GetRGBA(HUD_COLOUR_DARKBLUE);
+    TokenColours.White = HudColour.GetRGBA(HUD_COLOUR_WHITE);
+    TokenColours.Yellow = HudColour.GetRGBA(HUD_COLOUR_LIGHTYELLOW);
+    TokenColours.Purple = HudColour.GetRGBA(HUD_COLOUR_PURPLE);
+    TokenColours.Black = HudColour.GetRGBA(HUD_COLOUR_BLACK);
+    InsertControlKeys = CMessages::InsertPlayerControlKeysInString;
+
     int32 fontTxdId = CTxdStore::AddTxdSlot("fonts");
     CTxdStore::LoadTxd(fontTxdId, "MODELS\\FONTS.TXD");
     CTxdStore::AddRef(fontTxdId);
@@ -820,7 +832,7 @@ void CFont::Initialise()
     Sprite[0].SetTexture("font2", "font2m");
     Sprite[1].SetTexture("font1", "font1m");
 
-    LoadFontValues();
+    LoadFontValues(CModData::GetPath("DATA\\FONTS.DAT"));
 
     SetScale(1.0f, 1.0f);
     SetSlantRefPoint(RsGlobal.screenWidth, 0.0f);

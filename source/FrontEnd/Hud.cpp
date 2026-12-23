@@ -20,6 +20,7 @@
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/ScreenScale.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
@@ -35,13 +36,13 @@
 #include "../World/garages.h"
 #include "../app/Game.h"
 #include "../app/Pad.h"
+#include "../app/skeleton.h"
 #include "Frontend.h"
 #include "HudColour.h"
 #include "MenuSystem.h"
 #include "Messages.h"
 #include "OnscreenTimer.h"
 #include "Radar.h"
-#include "ScreenScale.h"
 #include "Text.h"
 
 #include <tracy/Tracy.hpp>
@@ -269,7 +270,7 @@ void CHud::DrawHelpText()
             m_HelpMessageQuick = 0;
             m_HelpMessageTimer = 0;
             CMessages::GxtStringCopy(m_HelpMessageToPrint, m_HelpMessage, sizeof(m_HelpMessageToPrint));
-            CFont::SetScaleLang(HUD_SCALE_X(HUD_HELP_SCALE_X), HUD_SCALE_Y(HUD_HELP_SCALE_Y));
+            FrontEndMenuManager.SetFontScaleLang(HUD_SCALE_X(HUD_HELP_SCALE_X), HUD_SCALE_Y(HUD_HELP_SCALE_Y));
             CFont::SetOrientation(FO_LEFT);
             CFont::SetJustify(false);
             CFont::SetWrapx(HUD_SCALE_X(HUD_HELP_BOX_X) + HUD_SCALE_X(m_HelpBoxWidth - HUD_HELP_BOX_MARGIN));
@@ -342,7 +343,7 @@ void CHud::DrawHelpText()
 
     CFont::SetAlphaFade(fAlpha);
     CFont::SetProportional(true);
-    CFont::SetScaleLang(HUD_SCALE_X(HUD_HELP_SCALE_X), HUD_SCALE_Y(HUD_HELP_SCALE_Y));
+    FrontEndMenuManager.SetFontScaleLang(HUD_SCALE_X(HUD_HELP_SCALE_X), HUD_SCALE_Y(HUD_HELP_SCALE_Y));
     CFont::SetOrientation(FO_LEFT);
     CFont::SetJustify(false);
     CFont::SetWrapx(HUD_SCALE_X(HUD_HELP_BOX_X) + HUD_SCALE_X(m_HelpBoxWidth - HUD_HELP_BOX_MARGIN));
@@ -712,7 +713,7 @@ void CHud::DrawAreaName()
 
                 CFont::SetProportional(true);
                 CFont::SetBackground(false, false);
-                CFont::SetScaleLang(HUD_SCALE_X(1.2f), HUD_SCALE_Y(1.9f));
+                FrontEndMenuManager.SetFontScaleLang(HUD_SCALE_X(1.2f), HUD_SCALE_Y(1.9f));
                 CFont::SetEdge(2);
                 CFont::SetOrientation(FO_RIGHT);
                 CFont::SetRightJustifyWrap(HUD_SCALE_X(180.0f));
@@ -920,7 +921,7 @@ void CHud::DrawSubtitles()
 
             AreWeInCutScene = false;
 
-            CFont::SetScaleLang(HUD_SCALE_X(0.58f), HUD_SCALE_Y(1.22f));
+            FrontEndMenuManager.SetFontScaleLang(HUD_SCALE_X(0.58f), HUD_SCALE_Y(1.22f));
 
             if (CTheScripts::bUseMessageFormatting)
             {
@@ -1125,7 +1126,7 @@ void CHud::DrawOddJobMessage(bool bBeforeFade)
     {
         CFont::SetBackground(false, false);
         CFont::SetJustify(false);
-        CFont::SetScaleLang(HUD_SCALE_X(0.6f), HUD_SCALE_Y(1.35f));
+        FrontEndMenuManager.SetFontScaleLang(HUD_SCALE_X(0.6f), HUD_SCALE_Y(1.35f));
         CFont::SetOrientation(FO_CENTRE);
         CFont::SetProportional(true);
         CFont::SetCentreSize(HUD_SCALE_X(350.0f));
@@ -1140,7 +1141,7 @@ void CHud::DrawOddJobMessage(bool bBeforeFade)
     {
         CFont::SetBackground(false, false);
         CFont::SetJustify(false);
-        CFont::SetScaleLang(HUD_SCALE_X(1.0f), HUD_SCALE_Y(1.8f));
+        FrontEndMenuManager.SetFontScaleLang(HUD_SCALE_X(1.0f), HUD_SCALE_Y(1.8f));
         CFont::SetOrientation(FO_CENTRE);
         CFont::SetProportional(true);
         CFont::SetCentreSize(HUD_SCALE_X(500.0f));
@@ -1155,7 +1156,7 @@ void CHud::DrawOddJobMessage(bool bBeforeFade)
     {
         CFont::SetBackground(false, false);
         CFont::SetJustify(false);
-        CFont::SetScaleLang(HUD_SCALE_X(0.6f), HUD_SCALE_Y(1.35f));
+        FrontEndMenuManager.SetFontScaleLang(HUD_SCALE_X(0.6f), HUD_SCALE_Y(1.35f));
         CFont::SetOrientation(FO_CENTRE);
         CFont::SetProportional(true);
         CFont::SetCentreSize(HUD_SCALE_X(500.0f));
@@ -1219,7 +1220,7 @@ void CHud::DrawOddJobMessage(bool bBeforeFade)
         if (!m_BigMessage[BIG_MESSAGE_TITLE][0])
         {
             CFont::SetBackground(false, false);
-            CFont::SetScaleLang(HUD_SCALE_X(0.6f), HUD_SCALE_Y(1.35f));
+            FrontEndMenuManager.SetFontScaleLang(HUD_SCALE_X(0.6f), HUD_SCALE_Y(1.35f));
             CFont::SetOrientation(FO_CENTRE);
             CFont::SetProportional(true);
             CFont::SetCentreSize(HUD_SCALE_X(500.0f));

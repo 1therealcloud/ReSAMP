@@ -11,7 +11,6 @@
 #include "../../FrontEnd/MenuSystem.h"
 #include "../../FrontEnd/Messages.h"
 #include "../../FrontEnd/Radar.h"
-#include "../../FrontEnd/ScreenScale.h"
 #include "../../FrontEnd/Text.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/HierarchyIds.h"
@@ -21,6 +20,7 @@
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/player.h"
+#include "../../Renderer/ScreenScale.h"
 #include "../../Task/Task.h"
 #include "../../Task/TaskTypes.h"
 #include "../../Vehicles/Automobile.h"
@@ -34,6 +34,7 @@
 #include "../../World/shopping.h"
 #include "../../app/Game.h"
 #include "../../app/Pad.h"
+#include "../../app/skeleton.h"
 #include "../script.h"
 
 #include <tracy/Tracy.hpp>

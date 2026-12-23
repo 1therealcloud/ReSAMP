@@ -20,6 +20,7 @@
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/RwStuff/handy.h"
 #include "../Renderer/RwStuff/setup.h"
+#include "../Renderer/ScreenScale.h"
 #include "../Renderer/World/Effects/fx.h"
 #include "../Renderer/World/Renderer.h"
 #include "../Renderer/font.h"
@@ -34,13 +35,13 @@
 #include "../app/Frame.h"
 #include "../app/Pad.h"
 #include "../app/app.h"
+#include "../app/skeleton.h"
 #include "Hud.h"
 #include "HudColour.h"
 #include "MenuSystem.h"
 #include "Menus.h"
 #include "Messages.h"
 #include "Radar.h"
-#include "ScreenScale.h"
 #include "Text.h"
 
 #include <tracy/Tracy.hpp>
@@ -615,7 +616,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
     {
         CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 40.0f));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-        CFont::SetScaleLang(ScreenSizeX(0.7f * 0.7f), ScreenSizeY(1.2f));
+        SetFontScaleLang(ScreenSizeX(0.7f * 0.7f), ScreenSizeY(1.2f));
         CFont::SetOrientation(FO_LEFT);
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
@@ -2432,6 +2433,30 @@ bool CMenuManager::IsOptionSkipped(int32 option)
     return aScreens[CurrentScreen].m_aEntries[option].m_nAction == MENUOPT_SKIP || CModLoaderMenu::IsOptionHidden(CurrentScreen, option);
 }
 
+// SetFontScaleLang: French, German, Italian and Spanish text is this much narrower
+#define FONT_EUROPEAN_SCALE_X 0.8f
+
+void CMenuManager::SetFontScaleLang(float fWidth, float fHeight)
+{
+    switch ((int32)m_PrefsLanguage)
+    {
+        case LANGUAGE_FRENCH:
+            fWidth *= FONT_EUROPEAN_SCALE_X;
+            break;
+        case LANGUAGE_GERMAN:
+            fWidth *= FONT_EUROPEAN_SCALE_X;
+            break;
+        case LANGUAGE_ITALIAN:
+            fWidth *= FONT_EUROPEAN_SCALE_X;
+            break;
+        case LANGUAGE_SPANISH:
+            fWidth *= FONT_EUROPEAN_SCALE_X;
+            break;
+    }
+
+    CFont::SetScale(fWidth, fHeight);
+}
+
 void CMenuManager::DrawWindow(const CRect& Rectangle, const char* Header, uint8 FadedAmount, CRGBA colour, uint8 swirls, bool background)
 {
     float pos;
@@ -2446,7 +2471,7 @@ void CMenuManager::DrawWindow(const CRect& Rectangle, const char* Header, uint8 
         CFont::SetEdge(2);
         CFont::SetOrientation(FO_LEFT);
         CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-        CFont::SetScaleLang((RsGlobal.screenWidth / 640.0f), 1.4f * (RsGlobal.screenHeight / 448.0f));
+        SetFontScaleLang((RsGlobal.screenWidth / 640.0f), 1.4f * (RsGlobal.screenHeight / 448.0f));
         if (Rectangle.bottom < Rectangle.top)
             pos = Rectangle.bottom;
         else
@@ -2475,7 +2500,7 @@ void CMenuManager::DrawWindowedText(float x, float y, float width, char* Header,
     CFont::SetEdge(2);
     CFont::SetOrientation(FO_LEFT);
     CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-    CFont::SetScaleLang(ScreenSizeX(1.1f), ScreenSizeY(1.4f));
+    SetFontScaleLang(ScreenSizeX(1.1f), ScreenSizeY(1.4f));
     CFont::SetWrapx(TextBox.right);
     if (Header && Header[0])
         CFont::PrintString(TextBox.left + ScreenSizeX(20.0f), TextBox.top - ScreenSizeY(16.0f), TheText.Get(Header));

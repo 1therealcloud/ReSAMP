@@ -818,7 +818,7 @@ void CVehicle::SetModelIndex(uint32 index)
 bool CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo* pModelInfo)
 {
     pCustomPlateTexture = NULL;
-    m_nPlateDesign = CCustomCarPlateMgr::GetMapRegionPlateDesign();
+    m_nPlateDesign = CVehicleModelInfo::GetMapRegionPlateDesign();
     if (!pModelInfo->CustomCarPlatingAvailable())
         return false;
 
@@ -4517,7 +4517,7 @@ void CVehicle::AddUpgrade(int32 modelId, int32 upgrade)
         SetComponentVisibility(pParentFrame, 1);
 
     CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-    CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade((rw::Clump*)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
+    CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade((rw::Clump*)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->GetUsedCarPlateDesign());
 }
 
 void CVehicle::RemoveUpgrade(int32 upgrade)
@@ -4612,7 +4612,7 @@ void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
     else if (component == CAR_BUMPFRONT || component == CAR_BUMPREAR) // the number plates
     {
         CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-        CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade((rw::Clump*)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->nCarplateDesign);
+        CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade((rw::Clump*)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->GetUsedCarPlateDesign());
     }
     if (pUpgradeModel->AsDamageAtomicModelInfoPtr())
     {

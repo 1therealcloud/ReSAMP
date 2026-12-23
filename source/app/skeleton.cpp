@@ -3,7 +3,7 @@
 #include "../Core/Archive/ArchiveFiles.h"
 #include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
-#include "../FrontEnd/ScreenScale.h"
+#include "../Renderer/Draw.h"
 #include "../Renderer/RwStuff/setup.h"
 #include "app.h"
 #include "startuplog.h"
@@ -11,11 +11,16 @@
 #include <SDL3/SDL.h>
 
 RsGlobalType RsGlobal;
-float gfHudScaleX = 1.0f / DEFAULT_SCREEN_WIDTH;
-float gfHudScaleY = 1.0f / DEFAULT_SCREEN_HEIGHT;
 GlobalScene Scene;
 
 static rw::MemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Realloc, CMemoryMgr::Free, NULL, NULL};
+
+void RsSetScreenSize(int32 width, int32 height)
+{
+    RsGlobal.screenWidth = width;
+    RsGlobal.screenHeight = height;
+    CDraw::SetScreenSize(width, height);
+}
 
 rw::bool32 RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler)
 {

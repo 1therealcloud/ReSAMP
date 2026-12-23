@@ -1,7 +1,6 @@
 #include "CustomCarPlateMgr.h"
 
 #include "../Core/General.h"
-#include "../World/weather.h"
 #include "RwStuff/TxdStore.h"
 #include "RwStuff/handy.h"
 
@@ -105,20 +104,6 @@ void CCustomCarPlateMgr::Shutdown()
     int32 vehicleTxdSlot = CTxdStore::FindTxdSlot("vehicle");
     if (vehicleTxdSlot != -1)
         CTxdStore::RemoveTxd(vehicleTxdSlot);
-}
-
-uint8 CCustomCarPlateMgr::GetMapRegionPlateDesign()
-{
-    switch (CWeather::WeatherRegion)
-    {
-        case WEATHERREGION_LA:
-            return CARPLATE_DESIGN_LA;
-        case WEATHERREGION_VEGAS:
-        case WEATHERREGION_DESERT:
-            return CARPLATE_DESIGN_VEGAS;
-    }
-
-    return CARPLATE_DESIGN_SF;
 }
 
 // returns the character's cell in the charset, which the caller scales
@@ -359,9 +344,6 @@ static bool drawPlateTextEE(char* TheText, rw::Raster* pCharsetRaster, uint16* p
 
 rw::Material* CCustomCarPlateMgr::SetupMaterialPlatebackTexture(rw::Material* pMaterial, uint8 plateDesign)
 {
-    if (plateDesign == CARPLATE_DESIGN_DEFAULT)
-        plateDesign = GetMapRegionPlateDesign();
-
     pMaterial->setTexture(pPlatebackTexTab[plateDesign]);
 
     return pMaterial;
@@ -370,9 +352,6 @@ rw::Material* CCustomCarPlateMgr::SetupMaterialPlatebackTexture(rw::Material* pM
 // a 32-bit raster where the original's was 24-bit (C888 in 32 bits on d3d, 3 bytes a pixel on gl3)
 rw::Texture* CCustomCarPlateMgr::CreatePlateTexture(char* PlateText, uint8 plateDesign)
 {
-    if (plateDesign == CARPLATE_DESIGN_DEFAULT)
-        plateDesign = GetMapRegionPlateDesign();
-
     rw::Raster* plateRaster;
     const uint32 BPP = 32;
     const uint32 flags = rw::Raster::TEXTURE | rw::Raster::C8888;

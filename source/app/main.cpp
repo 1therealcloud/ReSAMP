@@ -196,8 +196,7 @@ static int SDLCALL ListDisplayModes(void*)
 rw::bool32 RsInitialize()
 {
     RsGlobal.appName = "GTA: San Andreas";
-    RsGlobal.screenWidth = RS_DEFAULT_SCREEN_WIDTH;
-    RsGlobal.screenHeight = RS_DEFAULT_SCREEN_HEIGHT;
+    RsSetScreenSize(RS_DEFAULT_SCREEN_WIDTH, RS_DEFAULT_SCREEN_HEIGHT);
     RsGlobal.maxFPS = RS_DEFAULT_MAX_FPS;
     RsGlobal.quit = FALSE;
 

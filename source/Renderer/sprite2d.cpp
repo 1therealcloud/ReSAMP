@@ -1,8 +1,8 @@
 #include "sprite2d.h"
 
 #include "../Core/Maths/Maths.h"
-#include "../FrontEnd/ScreenScale.h"
 #include "RwStuff/setup.h"
+#include "ScreenScale.h"
 #include "Sprite.h"
 #include "font.h"
 

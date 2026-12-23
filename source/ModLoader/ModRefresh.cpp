@@ -358,7 +358,7 @@ static bool ReloadDataFile(const std::string& gamePath)
     else if (gamePath == "data/timecyc.dat")
         CTimeCycle::Initialise(false);
     else if (gamePath == "data/fonts.dat")
-        CFont::LoadFontValues();
+        CFont::LoadFontValues(CModData::GetPath("DATA\\FONTS.DAT"));
     else
         return false;
     return true;

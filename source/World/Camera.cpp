@@ -67,11 +67,12 @@
 #include "../Animation/AnimManagerData.h"
 #include "../Core/Maths/Rect.h"
 #include "../FrontEnd/Frontend.h"
-#include "../FrontEnd/ScreenScale.h"
 #include "../ModelInfo/HierarchyIds.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../Network/localplayer.h"
 #include "../Renderer/RenderZone.h"
+#include "../Renderer/ScreenScale.h"
+#include "../app/skeleton.h"
 
 #include <tracy/Tracy.hpp>
 

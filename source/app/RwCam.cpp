@@ -67,8 +67,7 @@ void CameraSize(rw::Camera* camera, rw::Rect* rect, float viewWindow, float aspe
 
         camera->setViewWindow(&vw);
 
-        RsGlobal.screenWidth = rect->w;
-        RsGlobal.screenHeight = rect->h;
+        RsSetScreenSize(rect->w, rect->h);
     }
 }
 

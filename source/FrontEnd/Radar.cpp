@@ -13,6 +13,7 @@
 #include "../Peds/player.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/ScreenScale.h"
 #include "../Renderer/World/Effects/specialfx.h"
 #include "../Renderer/color.h"
 #include "../Renderer/font.h"
@@ -31,10 +32,10 @@
 #include "../World/pickups.h"
 #include "../app/Game.h"
 #include "../app/Pad.h"
+#include "../app/skeleton.h"
 #include "Frontend.h"
 #include "Hud.h"
 #include "HudColour.h"
-#include "ScreenScale.h"
 #include "Text.h"
 
 #include <tracy/Tracy.hpp>

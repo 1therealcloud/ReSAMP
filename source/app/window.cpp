@@ -209,8 +209,7 @@ extern "C" void CSettings__SetCurrentVideoMode(int32 Mode)
     GcurSelVM = Mode;
     PSGLOBAL(fullScreen) = (vm.flags & rw::VIDEOMODEEXCLUSIVE) != 0;
     CPostEffects::SetupBackBufferVertex();
-    RsGlobal.screenWidth = Scene.camera->frameBuffer->width;
-    RsGlobal.screenHeight = Scene.camera->frameBuffer->height;
+    RsSetScreenSize(Scene.camera->frameBuffer->width, Scene.camera->frameBuffer->height);
 }
 
 uint8 isCurrentModeFullscreen()
@@ -723,8 +722,7 @@ rw::bool32 RsSelectDevice()
 
     if (vm.flags & rw::VIDEOMODEEXCLUSIVE)
     {
-        RsGlobal.screenWidth = vm.width;
-        RsGlobal.screenHeight = vm.height;
+        RsSetScreenSize(vm.width, vm.height);
         PSGLOBAL(fullScreen) = TRUE;
         // optimisation: the hidden window takes the size it will be shown at (fullscreen, or the windowed start's
         // toggle) now, so the engine's start makes its swapchain at that size rather than again on the first frame
