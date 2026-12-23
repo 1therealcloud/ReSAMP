@@ -1,7 +1,6 @@
 #include "Coronas.h"
 
 #include "../Collision/ColPoint.h"
-#include "../Control/Clock.h"
 #include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
@@ -16,6 +15,7 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/Clock.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Objects/Object.h"
 #include "../World/World.h"

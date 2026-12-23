@@ -1,9 +1,6 @@
 #include "World.h"
 
-#include "../../Control/Clock.h"
 #include "../../Control/Stats.h"
-#include "../../Control/entryexits.h"
-#include "../../Control/garages.h"
 #include "../../Control/restart.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Rect.h"
@@ -29,9 +26,12 @@
 #include "../../Vehicles/Heli.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../World/Buildings/IplStore.h"
+#include "../../World/Clock.h"
 #include "../../World/Objects/Object.h"
 #include "../../World/Pools.h"
 #include "../../World/World.h"
+#include "../../World/entryexits.h"
+#include "../../World/garages.h"
 #include "../../app/Pad.h"
 #include "../script.h"
 

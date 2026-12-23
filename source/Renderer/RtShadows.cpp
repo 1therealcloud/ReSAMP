@@ -3,7 +3,6 @@
 #include "../Renderer/weather.h"
 
 #ifdef RW_VULKAN
-#include "../Control/Clock.h"
 #include "../Core/Timer.h"
 #include "../GUI/ExtraSettings.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -24,6 +23,7 @@
 #include "../Task/TaskJumpFall.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../World/Clock.h"
 #include "../World/Entity/Entity.h"
 #include "../World/PtrList.h"
 #include "../World/Sector.h"

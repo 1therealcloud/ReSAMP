@@ -1,6 +1,5 @@
 #include "clouds.h"
 
-#include "../Control/Clock.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
@@ -12,6 +11,7 @@
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/Clock.h"
 #include "../app/Game.h"
 #include "Camera.h"
 #include "CloudLayer.h"

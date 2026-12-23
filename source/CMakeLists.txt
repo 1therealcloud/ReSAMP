@@ -100,11 +100,11 @@ add_executable(gta_sa WIN32
 	Collision/ColTriangle.cpp
 	Collision/TempColModels.cpp
 	Control/autopilot.cpp
-	Control/entryexits.cpp
+	World/entryexits.cpp
 	Control/gamelogic.cpp
-	Control/garages.cpp
-	Control/pathfind.cpp
-	Control/pickups.cpp
+	World/garages.cpp
+	World/pathfind.cpp
+	World/pickups.cpp
 	Control/restart.cpp
 	Scripts/script.cpp
 	Scripts/script2.cpp
@@ -123,9 +123,9 @@ add_executable(gta_sa WIN32
 	Control/Route.cpp
 	Control/shopping.cpp
 	Scripts/Native/World.cpp
-	Control/trafficlights.cpp
+	World/trafficlights.cpp
 	Renderer/Camera.cpp
-	Control/Clock.cpp
+	World/Clock.cpp
 	app/ControllerConfig.cpp
 	Core/Directory.cpp
 	Core/Exceptions.cpp
@@ -156,7 +156,7 @@ add_executable(gta_sa WIN32
 	Renderer/TimeCycle.cpp
 	Core/Timer.cpp
 	World/World.cpp
-	Control/Zones.cpp
+	World/Zones.cpp
 	Renderer/ScriptCamera.cpp
 	Effects/fx.cpp
 	Effects/fxEmitter.cpp

@@ -8,11 +8,6 @@
 #include "../Collision/ColStore.h"
 #include "../Collision/CollisionPlugin.h"
 #include "../Collision/TempColModels.h"
-#include "../Control/Zones.h"
-#include "../Control/entryexits.h"
-#include "../Control/garages.h"
-#include "../Control/pathfind.h"
-#include "../Control/pickups.h"
 #include "../Core/CdStream.h"
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
@@ -55,6 +50,11 @@
 #include "Objects/Object.h"
 #include "Objects/ObjectData.h"
 #include "World.h"
+#include "Zones.h"
+#include "entryexits.h"
+#include "garages.h"
+#include "pathfind.h"
+#include "pickups.h"
 
 #include <new>
 #include <stdio.h>

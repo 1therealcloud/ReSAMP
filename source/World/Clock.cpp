@@ -1,9 +1,9 @@
 #include "Clock.h"
 
+#include "../Control/Stats.h"
 #include "../Core/Timer.h"
 #include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
-#include "Stats.h"
 
 #include <tracy/Tracy.hpp>
 

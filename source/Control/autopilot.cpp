@@ -9,7 +9,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"
-#include "pathfind.h"
+#include "../World/pathfind.h"
 
 // was CCarAI::UpdateCarAI: the stuck cars' reverse moves, the upside down wait and the siren horn
 void CAutoPilot::UpdateStuckAndHorn(CVehicle* pVehicle)

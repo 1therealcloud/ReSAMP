@@ -1,6 +1,5 @@
 // the plugins' entities and world
 #include "../Collision/ColPoint.h"
-#include "../Control/Clock.h"
 #include "../Core/Maths/Quaternion.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
@@ -17,6 +16,7 @@
 #include "../Scripts/ScriptMemory.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/explosion.h"
+#include "../World/Clock.h"
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"

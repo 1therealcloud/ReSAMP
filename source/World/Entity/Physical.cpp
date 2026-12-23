@@ -8,7 +8,6 @@
 #include "../../Collision/CollisionGrid.h"
 #include "../../Collision/SurfaceTable.h"
 #include "../../Control/Stats.h"
-#include "../../Control/pickups.h"
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Rect.h"
@@ -45,6 +44,7 @@
 #include "../PtrList.h"
 #include "../Sector.h"
 #include "../World.h"
+#include "../pickups.h"
 
 #include <tracy/Tracy.hpp>
 

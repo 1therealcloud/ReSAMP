@@ -1,7 +1,7 @@
 #include "CustomBuildingRenderer.h"
 
-#include "../Control/Clock.h"
 #include "../RwStuff/PipelinePlugin.h"
+#include "../World/Clock.h"
 #include "MBR/CustomBuildingPipeline.h"
 
 #include <tracy/Tracy.hpp>

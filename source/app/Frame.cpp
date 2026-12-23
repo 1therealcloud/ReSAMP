@@ -1,8 +1,6 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/ScriptAudioStream.h"
 #include "../Collision/CollisionPlugin.h"
-#include "../Control/garages.h"
-#include "../Control/pickups.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Rect.h"
 #include "../Effects/fx.h"
@@ -22,6 +20,8 @@
 #include "../Renderer/GpuScene.h"
 #include "../Renderer/RealSkybox.h"
 #include "../World/Objects/BreakObject.h"
+#include "../World/garages.h"
+#include "../World/pickups.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/MotionVectors.h"
 #include "../Renderer/Upscaler.h"

@@ -1,6 +1,6 @@
 #include "trafficlights.h"
 
-#include "gamelogic.h"
+#include "../Control/gamelogic.h"
 #include "pathfind.h"
 // for MIN_HORIZONTAL_ACCEL
 #include "../Core/General.h"
@@ -18,7 +18,7 @@
 #include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
-#include "../World/Entity/Entity.h"
+#include "Entity/Entity.h"
 
 #define LIGHT_GREEN 0
 #define LIGHT_YELLOW 1

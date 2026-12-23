@@ -1,6 +1,5 @@
 #include "Renderer.h"
 
-#include "../Control/Clock.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../GUI/cmdprocs.h"
@@ -20,6 +19,7 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/Clock.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Entity/Physical.h"
 #include "../World/Objects/Object.h"

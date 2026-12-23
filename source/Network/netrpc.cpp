@@ -1,8 +1,6 @@
 #include "netrpc.h"
 
-#include "../Control/Clock.h"
 #include "../Control/Stats.h"
-#include "../Control/entryexits.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Hud.h"
 #include "../GUI/gui.h"
@@ -20,7 +18,9 @@
 #include "../Scripts/Native/World.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/PedShots.h"
+#include "../World/Clock.h"
 #include "../World/World.h"
+#include "../World/entryexits.h"
 #include "../app/Game.h"
 #include "../platform/charset.h"
 #include "../platform/platform.h"

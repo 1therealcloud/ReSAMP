@@ -18,7 +18,6 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include "RealSkybox.h"
 
-#include "../Control/Clock.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
@@ -30,6 +29,7 @@
 #include "../RwStuff/TxdLoad.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
+#include "../World/Clock.h"
 #include "../app/Game.h"
 #include "../platform/platform.h"
 #include "Camera.h"

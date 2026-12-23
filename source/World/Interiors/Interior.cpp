@@ -1,8 +1,6 @@
 #include "Interior.h"
 
 #include "../../Collision/ColModel.h"
-#include "../../Control/entryexits.h"
-#include "../../Control/pickups.h"
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector.h"
@@ -20,6 +18,8 @@
 #include "../Buildings/Building.h"
 #include "../Objects/Object.h"
 #include "../World.h"
+#include "../entryexits.h"
+#include "../pickups.h"
 #include "FurnitureManager.h"
 #include "InteriorGroup.h"
 #include "InteriorManager.h"

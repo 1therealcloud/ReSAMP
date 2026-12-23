@@ -2,7 +2,6 @@
 
 #include "../../Animation/AnimManager.h"
 #include "../../Collision/ColModel.h"
-#include "../../Control/entryexits.h"
 #include "../../Core/Maths/matrix.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/BaseModelInfo.h"
@@ -20,6 +19,7 @@
 #include "../Entity/Entity.h"
 #include "../Pools.h"
 #include "../World.h"
+#include "../entryexits.h"
 #include "FurnitureManager.h"
 
 #include <tracy/Tracy.hpp>

@@ -8,9 +8,6 @@
 #include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
 #include "../Collision/CollisionGrid.h"
-#include "../Control/garages.h"
-#include "../Control/pathfind.h"
-#include "../Control/pickups.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/matrix.h"
 #include "../Core/Timer.h"
@@ -57,6 +54,9 @@
 #include "Objects/ObjectData.h"
 #include "Pools.h"
 #include "References.h"
+#include "garages.h"
+#include "pathfind.h"
+#include "pickups.h"
 
 #include <tracy/Tracy.hpp>
 

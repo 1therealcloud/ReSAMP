@@ -1,7 +1,6 @@
 #include "InteriorGroup.h"
 
 #include "../../Animation/AnimManager.h"
-#include "../../Control/Clock.h"
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector.h"
@@ -11,6 +10,7 @@
 #include "../../Renderer/2DEffect.h"
 #include "../../Renderer/Streaming.h"
 #include "../../Vehicles/handlingMgr.h"
+#include "../Clock.h"
 #include "../Entity/Entity.h"
 #include "Interior.h"
 #include "InteriorManager.h"

@@ -1,7 +1,6 @@
 #include "fluff.h"
 
 #include "../Collision/ColModel.h"
-#include "../Control/Clock.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/BaseModelInfo.h"
@@ -9,6 +8,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Network/netgame.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/Clock.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Entity/Physical.h"
 #include "../World/Objects/Object.h"

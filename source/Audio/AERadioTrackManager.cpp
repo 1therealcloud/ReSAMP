@@ -1,6 +1,5 @@
 #include "AERadioTrackManager.h"
 
-#include "../Control/Clock.h"
 #include "../Control/Stats.h"
 #include "../Control/gamelogic.h"
 #include "../Core/Maths/Maths.h"
@@ -14,6 +13,7 @@
 #include "../Renderer/font.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/Clock.h"
 #include "../app/Game.h"
 #include "../app/Pad.h"
 #include "AEAudioEnvironment.h"

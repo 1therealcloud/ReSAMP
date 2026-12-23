@@ -19,8 +19,8 @@
 #include "../Vehicles/Automobile.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../World/World.h"
+#include "../World/Zones.h"
 #include "Stats.h"
-#include "Zones.h"
 
 #include <stdlib.h>
 #include <string.h>

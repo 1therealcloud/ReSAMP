@@ -8,8 +8,8 @@
 #include "../Peds/player.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
-#include "../World/Pools.h"
-#include "../World/World.h"
+#include "Pools.h"
+#include "World.h"
 
 #include <stdio.h>
 #include <string.h>

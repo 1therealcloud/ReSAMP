@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Vector.h"
 #include "../Task/TaskAnims.h"
-#include "pathfind.h"
+#include "../World/pathfind.h"
 
 #include <stddef.h>
 

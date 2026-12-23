@@ -1,9 +1,9 @@
 #include "AEPoliceScannerAudioEntity.h"
 
-#include "../Control/Zones.h"
 #include "../Core/Timer.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/Streaming.h"
+#include "../World/Zones.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"

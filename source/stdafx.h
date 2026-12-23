@@ -25,8 +25,6 @@
 
 #include "Animation/AnimManager.h"
 #include "Collision/ColStore.h"
-#include "Control/Clock.h"
-#include "Control/entryexits.h"
 #include "Control/shopping.h"
 #include "Core/FileMgr.h"
 #include "Core/Maths/Quaternion.h"
@@ -42,3 +40,5 @@
 #include "Renderer/specialfx.h"
 #include "Renderer/weather.h"
 #include "RwStuff/TxdStore.h"
+#include "World/Clock.h"
+#include "World/entryexits.h"
