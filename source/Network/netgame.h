@@ -53,29 +53,18 @@ enum eNetGameState
 struct NETGAME_SETTINGS
 {
     bool bUseCJWalk;
-    int iDeathDropMoney;
     float fWorldBoundaries[4]; // max x, min x, max y, min y
-    bool bAllowWeapons;
     float fGravity;
     bool bDisableEnterExits;
     uint32 bVehicleFriendlyFire; // read as 4 bytes
     bool bHoldTime;
-    bool bInstagib;
-    bool bZoneNames;
-    bool bFriendlyFire;
-    int iSpawnsAvailable;
     float fNameTagDrawDistance;
     bool bManualVehicleEngineAndLight;
     uint8 byteWorldTime_Hour;
     uint8 byteWorldTime_Minute;
     uint8 byteWeather;
-    bool bNameTagLOS;
     int iShowPlayerMarkers;
-    float fGlobalChatRadius;
     bool bShowNameTags;
-    bool bLimitGlobalChatRadius;
-    bool bStuntBonus;
-    float fNameTagsDistance;
     int iLagCompensation;
 };
 
@@ -195,9 +184,6 @@ public:
     // PlayerPlaySound 1 silences the wind and city noise as an interior would, until sound 0
     static bool ms_bOutdoorAmbienceDisabled;
     bool m_bZoneNames;
-    bool m_bInstagib;
-    bool m_bNameTagLOS;
-    bool m_bShowPlayerTags;
     int m_iSpawnsAvailable;
     bool m_bUpdateCameraTarget;
 

@@ -363,12 +363,6 @@ void CNetVehiclePool::Process()
             continue;
         }
 
-        if (pVehicle->pDriver)
-        {
-            nv->bHasBeenDriven = true;
-            nv->dwLastDrivenTime = dwNow;
-        }
-
         // unoccupied sync, at most 3 vehicles a frame, each every 100ms
         bool bTowedTrailer = IsTrailerVehicleModel(pVehicle->GetModelIndex()) && pVehicle->m_pTowingVehicle;
         // a driven one only clears its unoccupied flags, one without a driver is synced by its passenger too

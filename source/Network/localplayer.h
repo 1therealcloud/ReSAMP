@@ -199,9 +199,6 @@ private:
     uint32 m_dwLastHeadUpdate;
     // one tick for every HasDataChanged, as sa-mp
     uint32 m_dwLastChangedDataTick;
-    uint32 m_dwLastUnoccupiedSyncTick;
-    int m_iLastStatsMoney;
-    int m_iLastStatsAmmo;
     uint8 m_byteLastWeapon[13];
     uint32 m_dwLastAmmo[13];
     uint8 m_byteCurrentWeapon;
@@ -218,7 +215,6 @@ private:
     uint8 m_byteLastLightDamage;
     uint8 m_byteLastTireDamage;
 
-    // added by the port
     bool HasDataChanged(const void* pNew, void* pOld, int iSize);
     uint8 GetDeathInfo(uint16* pKiller);
     void ProcessPassengerEntry();
@@ -237,8 +233,6 @@ private:
     uint32 m_dwLastCameraTargetTick;
     uint16 m_wCameraTarget[4];
     uint32 m_dwZoneDisplayTick;
-    uint32 m_dwLastPassengerEntryTick;
-    uint8 m_byteLastSpecWeapon;
 };
 
 // send rates in ms, changed by InitGame

@@ -39,7 +39,6 @@ struct NetObject
     CObject* pObject;
     int iModel;
     float fDrawDistance;
-    bool bNoCameraCol;
     // per-object copy of the model's object info, camera avoidance off for SetObjectNoCameraCol
     CObjectInfo ObjectInfo;
     // MoveObject, as sa-mp's CObject motion state

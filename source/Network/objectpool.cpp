@@ -270,7 +270,6 @@ void CNetObjectPool::SetNoCameraCol(uint16 wObjectID)
     NetObject* pNet = GetSlot(wObjectID);
     if (!pNet || !pNet->pObject)
         return;
-    pNet->bNoCameraCol = true;
     pNet->pObject->SetNoCameraCollision(&pNet->ObjectInfo);
 }
 

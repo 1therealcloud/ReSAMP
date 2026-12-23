@@ -40,8 +40,6 @@ struct NetVehicle
     uint8 byteObjective;  // objective arrow requested
     int iObjectiveMarker; // radar blip handle for the objective
     int iMarker;          // vehicle blip handle
-    bool bHasBeenDriven;
-    uint32 dwLastDrivenTime;
     uint8 byteColor1, byteColor2;
     bool bColorChanged;
     bool bInModShop; // the colours aren't forced while the driver is in a mod shop
@@ -94,8 +92,6 @@ public:
     void SetParamsEx(uint16 VehicleID, const uint8 params[16]);
     void SetTires(uint16 VehicleID, uint8 byteTires);
     void UpdateDamage(uint16 VehicleID, uint32 dwPanels, uint32 dwDoors, uint8 byteLights, uint8 byteTires);
-
-    // vehicles queued while their model streams in
 
 private:
     bool Create(NEW_VEHICLE* pNew);

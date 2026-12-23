@@ -192,9 +192,6 @@ void CLocalPlayer::ResetData()
     m_dwLastWeaponsUpdateTick = dwNow;
     m_dwLastHeadUpdate = dwNow;
     m_dwLastChangedDataTick = dwNow;
-    m_dwLastUnoccupiedSyncTick = dwNow;
-    m_iLastStatsMoney = 0;
-    m_iLastStatsAmmo = 0;
     memset(m_byteLastWeapon, 0, sizeof(m_byteLastWeapon));
     memset(m_dwLastAmmo, 0, sizeof(m_dwLastAmmo));
     m_byteCurrentWeapon = 0;
@@ -220,8 +217,6 @@ void CLocalPlayer::ResetData()
     for (int i = 0; i < 4; i++)
         m_wCameraTarget[i] = 0xFFFF;
     m_dwZoneDisplayTick = 0;
-    m_dwLastPassengerEntryTick = 0;
-    m_byteLastSpecWeapon = 0;
 }
 
 CPlayerPed* CLocalPlayer::GetPed()

@@ -71,23 +71,26 @@ static void ScrInitGame(RPCParameters* p)
     uint16 wPlayerID;
     bool bStunt, bLanMode;
     int iLagCompMode = 0;
+    // sent, but the client has no use for these
+    bool bAllowWeapons, bLimitGlobalChatRadius, bNameTagLOS, bInstagib;
+    float fGlobalChatRadius;
+    int iDeathDropMoney;
     uint8 byteLength;
     uint8 byteModels[212];
     char szHostName[257], szHostNameUtf8[256 * UTF8_MAX_CHAR + 1];
-    float fGlobalChatRadius = s->fGlobalChatRadius, fNameTagDrawDistance = s->fNameTagDrawDistance, fGravity = s->fGravity;
+    float fNameTagDrawDistance = s->fNameTagDrawDistance, fGravity = s->fGravity;
 
-    bs.Read(s->bZoneNames);
+    bs.Read(pNetGame->m_bZoneNames);
     bs.Read(s->bUseCJWalk);
-    bs.Read(s->bAllowWeapons);
-    bs.Read(s->bLimitGlobalChatRadius);
+    bs.Read(bAllowWeapons);
+    bs.Read(bLimitGlobalChatRadius);
     bs.Read(fGlobalChatRadius);
     bs.Read(bStunt);
     bs.Read(fNameTagDrawDistance);
     bs.Read(s->bDisableEnterExits);
-    bs.Read(s->bNameTagLOS);
-    s->bNameTagLOS = true;
+    bs.Read(bNameTagLOS);
     bs.Read(s->bManualVehicleEngineAndLight);
-    bs.Read(s->iSpawnsAvailable);
+    bs.Read(pNetGame->m_iSpawnsAvailable);
     bs.Read(wPlayerID);
     bs.Read(s->bShowNameTags);
     bs.Read(s->iShowPlayerMarkers);
@@ -95,8 +98,8 @@ static void ScrInitGame(RPCParameters* p)
     bs.Read(s->byteWeather);
     bs.Read(fGravity);
     bs.Read(bLanMode);
-    bs.Read(s->iDeathDropMoney);
-    bs.Read(s->bInstagib);
+    bs.Read(iDeathDropMoney);
+    bs.Read(bInstagib);
     bs.Read(iNetModeNormalOnfootSendRate);
     bs.Read(iNetModeNormalIncarSendRate);
     bs.Read(iNetModeFiringSendRate);
@@ -121,23 +124,15 @@ static void ScrInitGame(RPCParameters* p)
     bs.Read(s->bVehicleFriendlyFire);
 
     // a nan or inf one keeps what it was, the rest of the game init can't be dropped
-    if (IsFinite(fGlobalChatRadius))
-        s->fGlobalChatRadius = fGlobalChatRadius;
     if (IsFinite(fNameTagDrawDistance))
         s->fNameTagDrawDistance = fNameTagDrawDistance;
     if (IsFinite(fGravity))
         s->fGravity = fGravity;
-    s->bStuntBonus = bStunt;
     // sa-mp's InitializeGameLogic resets the world bounds
     s->fWorldBoundaries[0] = 20000.0f;
     s->fWorldBoundaries[1] = -20000.0f;
     s->fWorldBoundaries[2] = 20000.0f;
     s->fWorldBoundaries[3] = -20000.0f;
-    pNetGame->m_bZoneNames = s->bZoneNames;
-    pNetGame->m_bInstagib = s->bInstagib;
-    pNetGame->m_bNameTagLOS = s->bNameTagLOS;
-    pNetGame->m_bShowPlayerTags = s->bShowNameTags;
-    pNetGame->m_iSpawnsAvailable = s->iSpawnsAvailable;
 
     pPlayerPool->SetLocalPlayerID(wPlayerID);
     CScriptWorld::SetStuntBonusEnabled(bStunt);

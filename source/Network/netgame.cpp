@@ -187,7 +187,6 @@ static void GenerateGpci(char (&szOut)[101], const char* szSeed, uint32 dwFactor
 static void SetDefaultSettings(NETGAME_SETTINGS* s)
 {
     memset(s, 0, sizeof(*s));
-    s->bNameTagLOS = true;
     s->bHoldTime = true;
     s->fNameTagDrawDistance = 60.0f;
     s->bShowNameTags = true;
@@ -242,9 +241,6 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
 
     m_bDisableVehicleCollisions = false;
     m_bZoneNames = false;
-    m_bInstagib = false;
-    m_bNameTagLOS = true;
-    m_bShowPlayerTags = true;
     m_iSpawnsAvailable = 0;
     m_bUpdateCameraTarget = false;
     m_bShowNameTagStatus = !(g_pConfig && g_pConfig->GetIntValue("nonametagstatus"));

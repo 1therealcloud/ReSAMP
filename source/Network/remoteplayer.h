@@ -67,10 +67,6 @@ public:
     {
         return m_pPlayerPed;
     }
-    int GetGameSlot()
-    {
-        return m_iGameSlot;
-    }
     CVehicle* GetVehicle();
     uint16 GetVehicleID()
     {
