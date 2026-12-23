@@ -1,8 +1,5 @@
 #pragma once
 
-// windows.h, where something included it, defines these as macros, which would rename what CMemoryMgr declares
-#undef MoveMemory
-
 #include "../Maths/Vector.h"
 #include "rpcids.h"
 #include "synchronization.h"

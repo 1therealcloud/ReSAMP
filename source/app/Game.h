@@ -61,8 +61,6 @@ public:
     static void Process();
     static bool CanSeeOutSideFromCurrArea();
     static bool CanSeeWaterFromCurrArea();
-    static void TidyUpMemory(bool bMoveTextures, bool bWait);
-    static void DrasticTidyUpMemory(bool bWait);
     static bool Shutdown();
 };
 

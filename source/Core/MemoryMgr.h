@@ -1,8 +1,5 @@
 #pragma once
 
-// windows.h defines MoveMemory as a macro, it would rename CMemoryMgr::MoveMemory
-#undef MoveMemory
-
 #include "dma.h"
 
 #include <stddef.h>
@@ -16,9 +13,4 @@ public:
     static void* MallocAlign(size_t size, size_t align, uint32);
     static void Free(void* pMem);
     static void FreeAlign(void* pMem);
-    static void* MoveMemory(void* pMem);
-    static void* MoveMemory(void* pMem, void** pMemAlign, int32 align);
-    static void SetRestrictMemoryMove(bool bRestrict);
-    static uint32 GetLargestFreeBlock();
-    static uint32 GetSizeOfHoles();
 };

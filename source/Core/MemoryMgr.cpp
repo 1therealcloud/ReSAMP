@@ -1,18 +1,6 @@
 #include "MemoryMgr.h"
 
-#include "../Animation/MemoryHeap.h"
-#include "../Maths/Maths.h"
-#include "../Renderer/Camera.h"
-
 #include <stdlib.h>
-#include <string.h>
-
-// defined in app/main.cpp
-#include "../app/app.h"
-
-static CMemoryHeap gMainHeap;
-static CMemoryHeap gSmallHeap;
-static CMemoryHeap gScratchPadHeap;
 
 void* CMemoryMgr::Malloc(size_t size, uint32)
 {
@@ -49,30 +37,4 @@ void CMemoryMgr::FreeAlign(void* pMem)
     void* pAddr = *((void**)pMem - 1);
 
     Free(pAddr);
-}
-
-void* CMemoryMgr::MoveMemory(void* pMem)
-{
-    return pMem;
-}
-
-void* CMemoryMgr::MoveMemory(void* pMem, void** pMemAlign, int32 align)
-{
-    return pMem;
-}
-
-void CMemoryMgr::SetRestrictMemoryMove(bool bRestrict)
-{
-    gMainHeap.SetRestrictMemoryMove(bRestrict);
-    gSmallHeap.SetRestrictMemoryMove(bRestrict);
-}
-
-uint32 CMemoryMgr::GetLargestFreeBlock()
-{
-    return gMainHeap.GetLargestFreeBlock();
-}
-
-uint32 CMemoryMgr::GetSizeOfHoles()
-{
-    return gMainHeap.GetSizeOfHoles() + gSmallHeap.GetSizeOfHoles();
 }

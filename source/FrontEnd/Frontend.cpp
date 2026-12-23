@@ -32,7 +32,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../World/World.h"
 #include "../app/Frame.h"
-#include "../app/Game.h"
 #include "../app/Pad.h"
 #include "../app/app.h"
 #include "../platform/wintypes.h"
@@ -180,7 +179,6 @@ void CMenuManager::LoadAllTextures()
 
     CTimer::Stop();
     CStreaming::MakeSpaceFor(FRONTEND1_TXD_SIZE);
-    CGame::TidyUpMemory(false, true);
     CTxdStore::PushCurrentTxd();
     FrontEndTxdId = CTxdStore::FindTxdSlot("frontend1");
     if (FrontEndTxdId == -1)
@@ -196,7 +194,6 @@ void CMenuManager::LoadAllTextures()
     CTxdStore::PopCurrentTxd();
 
     CStreaming::MakeSpaceFor(FRONTEND_PC_TXD_SIZE);
-    CGame::TidyUpMemory(false, true);
     CTxdStore::PushCurrentTxd();
     FrontEndTxdId = CTxdStore::FindTxdSlot("frontend_pc");
     if (FrontEndTxdId == -1)

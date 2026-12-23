@@ -741,8 +741,6 @@ bool CEntryExit::TransitionFinished(CPed* pPed)
 
     ((CTaskComplexFacial*)pPed->GetPedIntelligence()->GetTaskSecondaryFacialComplex())->StopAll();
 
-    CGame::TidyUpMemory(true, true);
-
     return true;
 }
 

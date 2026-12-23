@@ -314,42 +314,6 @@ void CGame::Process()
     CWaterLevel::PreRenderWater();
 }
 
-rw::Geometry* MoveGeometryMemory(rw::Geometry* pGeom)
-{
-    rw::Geometry* pNewGeom = (rw::Geometry*)CMemoryMgr::MoveMemory(pGeom);
-    s_native offset;
-
-    if (pNewGeom != pGeom)
-    {
-        offset = (s_native)pNewGeom - (s_native)pGeom;
-
-        if (pNewGeom->triangles)
-            pNewGeom->triangles = (rw::Triangle*)((s_native)pNewGeom->triangles + offset);
-        if (pNewGeom->colors)
-            pNewGeom->colors = (rw::RGBA*)((s_native)pNewGeom->colors + offset);
-        if (pNewGeom->texCoords[0])
-            pNewGeom->texCoords[0] = (rw::TexCoords*)((s_native)pNewGeom->texCoords[0] + offset);
-        if (pNewGeom->texCoords[1])
-            pNewGeom->texCoords[1] = (rw::TexCoords*)((s_native)pNewGeom->texCoords[1] + offset);
-        pNewGeom->morphTargets->parent = pNewGeom;
-        return pNewGeom;
-    }
-    return NULL;
-}
-
-void CGame::DrasticTidyUpMemory(bool bWait)
-{
-    if (0)
-        TidyUpMemory(false, false);
-    // the original also frees its pooled d3d9 textures and index buffers here; gl3 has no such pools
-}
-
-void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
-{
-    if (0)
-        CanSeeOutSideFromCurrArea();
-}
-
 bool CGame::CanSeeOutSideFromCurrArea()
 {
     return currArea == AREA_MAIN_MAP;

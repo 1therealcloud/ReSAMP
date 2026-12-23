@@ -42,7 +42,6 @@ add_executable(gta_sa WIN32
 	Animation/AnimBlendUpdate.cpp
 	Animation/AnimManager.cpp
 	Animation/AnimManagerData.cpp
-	Animation/MemoryHeap.cpp
 	Animation/RpAnimBlend.cpp
 	Animation/RpAnimBlendClump.cpp
 	Audio/AEAmbienceTrackManager.cpp

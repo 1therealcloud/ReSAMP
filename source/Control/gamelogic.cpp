@@ -160,7 +160,6 @@ void CGameLogic::SortOutStreamingAndMemory(const CVector& posn, float heading)
     ((rw::Camera*)TheCamera)->setFarPlane(farClip);
     CStreaming::FlushRequestList();
     // sa-mp: no DeleteRwObjectsAfterDeath, it would drop the server's objects
-    CGame::DrasticTidyUpMemory(true);
     CStreaming::LoadSceneCollision(posn);
     CRenderer::RequestObjectsInDirection(posn, heading, STRFLAG_LOADSCENE);
     CStreaming::LoadScene(posn);
