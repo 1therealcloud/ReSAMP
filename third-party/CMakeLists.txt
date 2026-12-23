@@ -112,6 +112,13 @@ if(GTA_ARCH STREQUAL "x64" AND NOT APPLE)
 	include(luajit.cmake)
 endif()
 
+# the compressed images (.img.zst), and tools/imgzst which packs them
+file(GLOB zstd_sources zstd/lib/common/*.c zstd/lib/compress/*.c zstd/lib/decompress/*.c)
+add_library(zstd STATIC ${zstd_sources})
+target_include_directories(zstd PUBLIC zstd/lib)
+# the assembly is for gcc and clang only
+target_compile_definitions(zstd PRIVATE ZSTD_DISABLE_ASM ZSTD_LEGACY_SUPPORT=0)
+
 # tracy profiler, connect with the tracy gui; off: its zones compile to nothing
 option(GTA_TRACY "build with the tracy profiler client" OFF)
 set(TRACY_ENABLE ${GTA_TRACY} CACHE BOOL "" FORCE)

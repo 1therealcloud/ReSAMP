@@ -83,7 +83,7 @@ jobs:
 
       - name: build
         shell: bash
-        run: cmake --build build/ci --target gta_sa cleo sampfuncs moonloader
+        run: cmake --build build/ci --target gta_sa cleo sampfuncs moonloader imgzst
 
       - uses: gcarreno/setup-lazarus@v3
         with:
@@ -207,7 +207,7 @@ jobs:
             "-DCMAKE_MODULE_LINKER_FLAGS_$name=$link"
 
       - name: build
-        run: cmake --build build/ci --target gta_sa cleo sampfuncs
+        run: cmake --build build/ci --target gta_sa cleo sampfuncs imgzst
 
       # vulkan on metal, the game takes it from its own folder
       - name: moltenvk
@@ -252,7 +252,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y upx-ucl
           cd artifacts
-          chmod +x *-Linux-*/{gta_sa,samp} *-macOS-*/gta_sa
+          chmod +x *-Linux-*/{gta_sa,samp,imgzst} *-macOS-*/{gta_sa,imgzst}
           upx --best *-Linux-*/samp *-Windows-*/samp.exe
           # each is deleted once packed, all of them unpacked and packed don't fit the disk
           for d in *-*-*-*; do

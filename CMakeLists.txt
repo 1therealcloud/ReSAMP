@@ -49,6 +49,7 @@ set(GTA_SRC_DIR ${CMAKE_SOURCE_DIR}/source)
 
 add_subdirectory(third-party)
 add_subdirectory(source)
+add_subdirectory(tools/imgzst)
 
 include(plugins/plugin.cmake)
 add_subdirectory(plugins/cleo)

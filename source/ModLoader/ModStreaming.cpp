@@ -293,20 +293,13 @@ static std::unordered_set<std::string> s_playerItems;
 static void ReadPlayerItems()
 {
     s_playerItems.clear();
-    FILE* fid = CFileMgr::OpenFile("MODELS\\PLAYER.IMG", "rb");
-    if (fid == 0)
-        return;
-    char tag[4];
-    int32 numEntries = 0;
-    CFileMgr::Read(fid, tag, 4);
-    CFileMgr::Read(fid, (char*)&numEntries, sizeof(numEntries));
-    CDirectory::DirectoryInfo info;
-    while (numEntries-- > 0 && CFileMgr::Read(fid, (char*)&info, sizeof(info)) == sizeof(info))
+    std::vector<CDirectory::DirectoryInfo> entries;
+    CDirectory::ReadEntries("MODELS\\PLAYER.IMG", entries);
+    for (CDirectory::DirectoryInfo& info : entries)
     {
         info.name[MOD_ENTRY_NAME_LENGTH] = '\0';
         s_playerItems.insert(ToLower(info.name));
     }
-    CFileMgr::CloseFile(fid);
 }
 
 // coach.dff is a vehicle and a clothes item both: the clothes one holds more than one clump

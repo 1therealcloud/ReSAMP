@@ -6,12 +6,14 @@
 #include "Archive/ArchiveFiles.h"
 #include "Log.h"
 #include "Platform/platform.h"
+#include "ZstdStream.h"
 #include "_types.h"
 
 #include <SDL3/SDL.h>
 #include <atomic>
 
 #include <string.h>
+#include <string>
 
 // size, loading and error are read without the semaphores, atomic for arm's memory order
 typedef struct
@@ -193,10 +195,20 @@ void CdStream::RemoveImages()
     }
 }
 
-int CdStream::Open(const char* pFilename)
+SDL_IOStream* CdStream::OpenImage(const char* pFilename)
 {
     // sa-mp: samp.saa's file first (script.img), as its hooked CreateFileA served the image opens
     SDL_IOStream* pStream = ArchiveIOFromFile(pFilename, "rb");
+    const char* extension = strrchr(pFilename, '.');
+    if (pStream || !extension || StrICmp(extension, ".img"))
+        return pStream;
+    char resolved[MAX_RESOLVED_PATH];
+    return ZstdIOFromFile(ResolveGamePath((std::string(pFilename) + ".zst").c_str(), resolved, sizeof(resolved)));
+}
+
+int CdStream::Open(const char* pFilename)
+{
+    SDL_IOStream* pStream = OpenImage(pFilename);
 
     // fix: -1, the original's 0 was the first image's handle
     if (pStream == NULL)

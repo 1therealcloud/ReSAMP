@@ -1,7 +1,10 @@
 #include "Directory.h"
 
+#include "CdStream.h"
 #include "FileMgr.h"
 #include "KeyGen.h"
+
+#include <SDL3/SDL_iostream.h>
 
 #include <stdio.h>
 #include <string.h>
@@ -44,32 +47,46 @@ void CDirectory::AddItem(const CDirectory::DirectoryInfo& dirInfo)
 }
 
 // A .dir/.img directory: a 4-byte tag, the entry count, then the entries
-void CDirectory::ReadDirFile(const char* pFilename)
+bool CDirectory::ReadEntries(const char* pFilename, std::vector<DirectoryInfo>& entries)
 {
-    FILE* fid;
-    DirectoryInfo info;
-
-    fid = CFileMgr::OpenFile(pFilename, "rb");
+    entries.clear();
+    SDL_IOStream* pStream = CdStream::OpenImage(pFilename);
+    if (!pStream)
+    {
+        CFileMgr::LogOpenError(pFilename);
+        return false;
+    }
 
     char tag[5] = "";
     int32 numEntries = 0;
-    CFileMgr::Read(fid, tag, 4);
-    CFileMgr::Read(fid, (char*)&numEntries, sizeof(numEntries));
-    if (fid && strcmp(tag, "VER2") != 0)
+    SDL_ReadIO(pStream, tag, 4);
+    SDL_ReadIO(pStream, &numEntries, sizeof(numEntries));
+    if (strcmp(tag, "VER2") != 0)
     {
         CFileMgr::LogError("image isn't a VER2 archive: %s", pFilename);
         numEntries = 0;
     }
-    while (numEntries-- > 0)
+
+    // no more than the file can hold
+    int64 maxEntries = MAX((int64)SDL_GetIOSize(pStream) - 8, (int64)0) / (int64)sizeof(DirectoryInfo);
+    if (numEntries > 0)
     {
-        if (CFileMgr::Read(fid, (char*)&info, sizeof(info)) != sizeof(info))
-        {
+        entries.resize((size_t)MIN((int64)numEntries, maxEntries));
+        size_t numRead = entries.empty() ? 0 : SDL_ReadIO(pStream, entries.data(), entries.size() * sizeof(DirectoryInfo)) / sizeof(DirectoryInfo);
+        entries.resize(numRead);
+        if (numRead != (size_t)numEntries)
             CFileMgr::LogError("image's directory is cut short: %s", pFilename);
-            break;
-        }
-        AddItem(info);
     }
-    CFileMgr::CloseFile(fid);
+    SDL_CloseIO(pStream);
+    return true;
+}
+
+void CDirectory::ReadDirFile(const char* pFilename)
+{
+    std::vector<DirectoryInfo> entries;
+    ReadEntries(pFilename, entries);
+    for (const DirectoryInfo& entry : entries)
+        AddItem(entry);
 }
 
 CDirectory::DirectoryInfo* CDirectory::FindItem(const char* pFilename)

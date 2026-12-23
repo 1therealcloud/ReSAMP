@@ -210,6 +210,7 @@ add_executable(gta_sa WIN32
 	World/Interiors/InteriorOffice.cpp
 	World/Interiors/InteriorShop.cpp
 	Core/CdStream.cpp
+	Core/ZstdStream.cpp
 	Core/Maths/EulerAng.cpp
 	Core/Maths/Maths.cpp
 	Core/Maths/Matrix.cpp
@@ -419,7 +420,7 @@ target_include_directories(gta_sa PRIVATE
 	${THIRDPARTY_DIR}
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
-target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui)
+target_link_libraries(gta_sa PRIVATE librw librwgta RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui zstd)
 
 if(WIN32)
 	target_compile_definitions(gta_sa PRIVATE WIN32 _WINDOWS _WINSOCKAPI_ CURL_STATICLIB)

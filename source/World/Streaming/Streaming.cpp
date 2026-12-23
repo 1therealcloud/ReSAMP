@@ -5,6 +5,7 @@
 #include "../../Collision/ColStore.h"
 #include "../../Core/CdStream.h"
 #include "../../Core/Directory.h"
+#include "../../Core/Exceptions.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/General.h"
 #include "../../Core/KeyGen.h"
@@ -57,6 +58,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 
 int32 timeBeforeNextLoad;
 static int32 gForcedLayer;
@@ -201,10 +203,18 @@ void CStreaming::InitImageList()
 
     gGta3ImageIndex = AddImageToList("MODELS\\GTA3.IMG", true);
     gGtaIntImageIndex = AddImageToList("MODELS\\GTA_INT.IMG", true);
+    // one that can't be opened takes no slot
+    if (ms_files[1].m_name[0] == '\0')
+        FatalError("models\\gta3.img or models\\gta_int.img is missing, the game has to be started from its folder");
 }
 
-int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
+int32 CStreaming::AddImageToList(const char* pName, bool bRegisterFiles)
 {
+    // the .dat files' lines end in a space, only windows opens a file with it
+    std::string name = pName;
+    name.erase(name.find_last_not_of(' ') + 1);
+    const char* pImageName = name.c_str();
+
     // sa-mp's default.dat lists gta3.img again
     for (int32 i = 0; i < STREAMING_MAX_IMAGES; i++)
     {
@@ -250,121 +260,97 @@ void CStreaming::LoadCdDirectory()
 // an entry with an unknown extension clears isValid and skips the GetCdPosnAndSize test
 void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
 {
-    FILE* fid;
     uint32 posn, size;
     int32 index;
     char* pDot;
     int32 prevModel = -1;
     bool isValid;
 
-    fid = CFileMgr::OpenFile(pDirName, "rb");
-
-    if (fid)
+    std::vector<CDirectory::DirectoryInfo> entries;
+    CDirectory::ReadEntries(pDirName, entries);
+    for (CDirectory::DirectoryInfo& info : entries)
     {
-        char tag[5] = "";
-        int32 numEntries = 0;
-        CDirectory::DirectoryInfo info;
+        if (info.size > ms_streamingBufferSize)
+            ms_streamingBufferSize = info.size;
 
-        CFileMgr::Read(fid, tag, 4);
-        CFileMgr::Read(fid, (char*)&numEntries, 4);
-        if (strcmp(tag, "VER2") != 0)
+        info.name[23] = '\0';
+        pDot = strchr(info.name, '.');
+
+        if (pDot == NULL || pDot - info.name > 20)
         {
-            CFileMgr::LogError("image isn't a VER2 archive: %s", pDirName);
-            numEntries = 0;
+            info.name[23] = '\0';
+            prevModel = -1;
+            continue;
         }
 
-        while (numEntries-- > 0)
+        *pDot = '\0';
+        isValid = true;
+
+        if (!StrNICmp(pDot + 1, "DFF", 3))
         {
-            if (CFileMgr::Read(fid, (char*)&info, sizeof(info)) != sizeof(info))
+            if (CModelInfo::GetModelInfo(info.name, &index) == NULL)
             {
-                CFileMgr::LogError("image's directory is cut short: %s", pDirName);
-                break;
-            }
-
-            if (info.size > ms_streamingBufferSize)
-                ms_streamingBufferSize = info.size;
-
-            info.name[23] = '\0';
-            pDot = strchr(info.name, '.');
-
-            if (pDot == NULL || pDot - info.name > 20)
-            {
-                info.name[23] = '\0';
+                info.posn |= imgIndex << 24; // the image's index in the position's top byte
+                ms_pExtraObjectsDir->AddItem(info);
                 prevModel = -1;
                 continue;
             }
-
-            *pDot = '\0';
-            isValid = true;
-
-            if (!StrNICmp(pDot + 1, "DFF", 3))
+        }
+        else if (!StrNICmp(pDot + 1, "TXD", 3))
+        {
+            index = CTxdStore::FindTxdSlot(info.name);
+            if (index == -1)
             {
-                if (CModelInfo::GetModelInfo(info.name, &index) == NULL)
-                {
-                    info.posn |= imgIndex << 24; // the image's index in the position's top byte
-                    ms_pExtraObjectsDir->AddItem(info);
-                    prevModel = -1;
-                    continue;
-                }
+                index = CTxdStore::AddTxdSlot(info.name);
+                AddVehicleRemapTxd(info.name, index);
             }
-            else if (!StrNICmp(pDot + 1, "TXD", 3))
-            {
-                index = CTxdStore::FindTxdSlot(info.name);
-                if (index == -1)
-                {
-                    index = CTxdStore::AddTxdSlot(info.name);
-                    AddVehicleRemapTxd(info.name, index);
-                }
-                index += RESOURCE_ID_TXD;
-            }
-            else if (!StrNICmp(pDot + 1, "COL", 3))
-            {
-                index = CColStore::FindColSlot(info.name);
-                if (index == -1)
-                    index = CColStore::AddColSlot(info.name);
-                index += RESOURCE_ID_COL;
-            }
-            else if (!StrNICmp(pDot + 1, "IPL", 3))
-            {
-                index = CIplStore::FindIplSlot(info.name);
-                if (index == -1)
-                    index = CIplStore::AddIplSlot(info.name);
-                index += RESOURCE_ID_IPL;
-            }
-            else if (!StrNICmp(pDot + 1, "DAT", 3))
-            {
-                sscanf(&info.name[5], "%d", &index); // the path region's number, after "nodes"
-                index += RESOURCE_ID_DAT;
-            }
-            else if (!StrNICmp(pDot + 1, "IFP", 3))
-            {
-                index = CAnimManager::RegisterAnimBlock(info.name);
-                if (index == -1)
-                    isValid = false;
-                index += RESOURCE_ID_IFP;
-            }
-            else
-            {
-                *pDot = '.';
+            index += RESOURCE_ID_TXD;
+        }
+        else if (!StrNICmp(pDot + 1, "COL", 3))
+        {
+            index = CColStore::FindColSlot(info.name);
+            if (index == -1)
+                index = CColStore::AddColSlot(info.name);
+            index += RESOURCE_ID_COL;
+        }
+        else if (!StrNICmp(pDot + 1, "IPL", 3))
+        {
+            index = CIplStore::FindIplSlot(info.name);
+            if (index == -1)
+                index = CIplStore::AddIplSlot(info.name);
+            index += RESOURCE_ID_IPL;
+        }
+        else if (!StrNICmp(pDot + 1, "DAT", 3))
+        {
+            sscanf(&info.name[5], "%d", &index); // the path region's number, after "nodes"
+            index += RESOURCE_ID_DAT;
+        }
+        else if (!StrNICmp(pDot + 1, "IFP", 3))
+        {
+            index = CAnimManager::RegisterAnimBlock(info.name);
+            if (index == -1)
                 isValid = false;
-            }
-
-            if (isValid && !ms_aInfoForModel[index].GetCdPosnAndSize(posn, size))
-            {
-                ms_aInfoForModel[index].SetCdImage(imgIndex);
-                if (info.realSize != 0)
-                    info.size = info.realSize;
-                ms_aInfoForModel[index].SetCdPosnAndSize(info.posn, info.size);
-                ms_aInfoForModel[index].ClearFlags();
-                if (prevModel != -1)
-                    ms_aInfoForModel[prevModel].SetNextModelOnCd(index);
-                prevModel = index;
-            }
-            else
-                prevModel = -1;
+            index += RESOURCE_ID_IFP;
+        }
+        else
+        {
+            *pDot = '.';
+            isValid = false;
         }
 
-        CFileMgr::CloseFile(fid);
+        if (isValid && !ms_aInfoForModel[index].GetCdPosnAndSize(posn, size))
+        {
+            ms_aInfoForModel[index].SetCdImage(imgIndex);
+            if (info.realSize != 0)
+                info.size = info.realSize;
+            ms_aInfoForModel[index].SetCdPosnAndSize(info.posn, info.size);
+            ms_aInfoForModel[index].ClearFlags();
+            if (prevModel != -1)
+                ms_aInfoForModel[prevModel].SetNextModelOnCd(index);
+            prevModel = index;
+        }
+        else
+            prevModel = -1;
     }
 }
 

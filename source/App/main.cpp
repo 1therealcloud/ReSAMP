@@ -652,7 +652,7 @@ int main(int argc, char** argv)
     SetAppDefaults();
     // the finder starts it in the home folder, the game's files are next to it
     const char* folder = SDL_GetBasePath();
-    if (folder && !PathExists("models/gta3.img"))
+    if (folder && !PathExists("models/gta3.img") && !PathExists("models/gta3.img.zst"))
         SetWorkingDirectory(folder);
 #ifdef RW_VULKAN
     // vulkan is moltenvk's, next to the game; without it sdl looks for an installed one

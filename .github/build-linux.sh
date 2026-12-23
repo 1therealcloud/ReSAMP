@@ -43,7 +43,7 @@ cmake -S . -B build/ci -G Ninja \
     "-DCMAKE_EXE_LINKER_FLAGS_$NAME=$LINK" \
     "-DCMAKE_MODULE_LINKER_FLAGS_$NAME=$LINK"
 
-cmake --build build/ci --target gta_sa cleo sampfuncs moonloader
+cmake --build build/ci --target gta_sa cleo sampfuncs moonloader imgzst
 
 # setup-lazarus' sourceforge debs don't install on ubuntu, its own lazarus does
 mkdir -p tools/exgui/release/win64

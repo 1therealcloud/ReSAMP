@@ -19,6 +19,8 @@ namespace CdStream
 {
 void Init(int numChannels);
 void Shutdown();
+// an image's file: samp.saa's or the disk's, a .img that isn't there is looked for as .img.zst. NULL if there's none
+SDL_IOStream* OpenImage(const char* pFilename);
 // the image's handle (a stream position's top bits), -1 if it can't be opened or no slot is left
 int Open(const char* pFilename);
 // mod loader: an image that isn't a file (the mods' streamed files), the stream stays open until RemoveImages.

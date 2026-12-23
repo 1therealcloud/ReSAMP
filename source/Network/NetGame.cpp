@@ -66,6 +66,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 
 CNetGame* pNetGame = nullptr;
 
@@ -1216,7 +1217,8 @@ bool NetCheckClientFiles()
     char szMissing[512] = "";
     for (const char* szFile : s_aszFiles)
     {
-        if (PathExists(szFile))
+        // an image can be compressed
+        if (PathExists(szFile) || PathExists((std::string(szFile) + ".zst").c_str()))
             continue;
         StrCat(szMissing, szFile);
         StrCat(szMissing, "\n");

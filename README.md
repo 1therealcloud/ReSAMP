@@ -112,6 +112,17 @@ Without arguments an empty game starts, with no server. To connect:
 ./gta_sa.exe -c -h 127.0.0.1 -p 7777 -n Player
 ```
 
+### Compressed images
+
+`imgzst` packs the `.img` archives, about half the size:
+
+```sh
+./imgzst.exe models/gta3.img models/gta_int.img models/player.img SAMP/SAMP.img
+```
+
+It writes `gta3.img.zst` and so on next to them and deletes nothing. The game reads a `.img.zst` only when the `.img`
+isn't there, so remove the `.img` yourself. `imgzst -d` or `zstd -d` unpacks it back.
+
 ## Authors
 
 Cloud and Claude.
