@@ -24,10 +24,10 @@
 #include "Effects/fxManager.h"
 #include "Pipes/CustomBuildingRenderer.h"
 #include "RenderZone.h"
-#include "RwStuff/VisibilityPlugins.h"
 #include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
 #include "Sprite.h"
+#include "VisibilityPlugins.h"
 #include "color.h"
 
 #include <tracy/Tracy.hpp>

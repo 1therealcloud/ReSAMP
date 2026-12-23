@@ -30,14 +30,14 @@
 #include "GpuScene.h"
 #include "Pipes/CarFXRenderer.h"
 #include "Pipes/CustomPipelinesCommon.h"
+#include "PointLights.h"
 #include "PostEffects.h"
 #include "RenderZone.h"
-#include "RwStuff/VisibilityPlugins.h"
 #include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
 #include "Shadows.h"
+#include "VisibilityPlugins.h"
 #include "occlusion.h"
-#include "pointlights.h"
 #include "worldscan.h"
 
 #include <algorithm>

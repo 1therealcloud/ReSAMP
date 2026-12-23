@@ -26,10 +26,10 @@
 #include "../../World/zonecull.h"
 #include "../RenderZone.h"
 #include "../RwStuff/TxdStore.h"
-#include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
+#include "../VisibilityPlugins.h"
 #include "fx.h"
 
 #include <tracy/Tracy.hpp>

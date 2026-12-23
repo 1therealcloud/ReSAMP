@@ -7,8 +7,8 @@
 #include "../Renderer/Pipes/CarFXRenderer.h"
 #include "../Renderer/Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
-#include "../Renderer/RwStuff/VisibilityPlugins.h"
 #include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/VisibilityPlugins.h"
 #include "../World/2dEffect.h"
 
 #include <string.h>

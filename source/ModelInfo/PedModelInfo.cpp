@@ -4,8 +4,8 @@
 #include "../Collision/SurfaceTable.h"
 #include "../Core/General.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
-#include "../Renderer/RwStuff/VisibilityPlugins.h"
 #include "../Renderer/RwStuff/handy.h"
+#include "../Renderer/VisibilityPlugins.h"
 #include "../app/Game.h"
 #include "HierarchyIds.h"
 

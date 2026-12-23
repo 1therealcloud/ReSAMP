@@ -27,7 +27,7 @@
 #include "../Renderer/Effects/fxUtils.h"
 #include "../Renderer/Effects/specialfx.h"
 #include "../Renderer/PostEffects.h"
-#include "../Renderer/RwStuff/VisibilityPlugins.h"
+#include "../Renderer/VisibilityPlugins.h"
 #include "../Renderer/font.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"

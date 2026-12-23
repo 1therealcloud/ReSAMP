@@ -27,11 +27,11 @@
 #include "../World/weather.h"
 #include "Effects/specialfx.h"
 #include "Pipes/CustomBuildingRenderer.h"
+#include "PointLights.h"
 #include "RealTimeShadow.h"
 #include "RenderZone.h"
 #include "RwStuff/TxdStore.h"
 #include "Sprite.h"
-#include "pointlights.h"
 
 #include <tracy/Tracy.hpp>
 

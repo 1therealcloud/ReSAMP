@@ -13,12 +13,12 @@
 #include "../World/Objects/ObjectMaterial.h"
 #include "Draw.h"
 #include "Pipes/CustomPipelinesCommon.h"
+#include "PointLights.h"
 #include "PostEffects.h"
 #include "Renderer.h"
 #include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
 #include "occlusion.h"
-#include "pointlights.h"
 
 #include <tracy/Tracy.hpp>
 

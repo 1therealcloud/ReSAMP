@@ -12,7 +12,7 @@
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Renderer/RwStuff/VisibilityPlugins.h"
+#include "../Renderer/VisibilityPlugins.h"
 #include "../Scripts/commands.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"

@@ -1,4 +1,4 @@
-#include "pointlights.h"
+#include "PointLights.h"
 
 #include "../Collision/ColPoint.h"
 #include "../Core/Maths/Maths.h"

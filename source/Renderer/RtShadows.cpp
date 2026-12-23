@@ -12,7 +12,6 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/player.h"
 #include "../Renderer/Draw.h"
-#include "../Renderer/pointlights.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
@@ -27,9 +26,10 @@
 #include "Effects/specialfx.h"
 #include "Pipes/CustomBuildingDNPipeline.h"
 #include "Pipes/CustomPipelinesCommon.h"
+#include "PointLights.h"
 #include "RenderZone.h"
-#include "RwStuff/VisibilityPlugins.h"
 #include "RwStuff/lights.h"
+#include "VisibilityPlugins.h"
 
 #include <tracy/Tracy.hpp>
 

@@ -30,7 +30,7 @@
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/RwStuff/TxdLoad.h"
 #include "../Renderer/RwStuff/TxdStore.h"
-#include "../Renderer/RwStuff/VisibilityPlugins.h"
+#include "../Renderer/VisibilityPlugins.h"
 #include "../Renderer/occlusion.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"

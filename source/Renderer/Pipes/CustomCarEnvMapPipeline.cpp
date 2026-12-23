@@ -7,8 +7,8 @@
 #include "../Effects/fx.h"
 #include "../RtShadows.h"
 #include "../RwStuff/PipelinePlugin.h"
-#include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/lights.h"
+#include "../VisibilityPlugins.h"
 #include "../clouds.h"
 #include "CustomPipelinesCommon.h"
 

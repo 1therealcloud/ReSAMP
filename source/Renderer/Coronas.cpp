@@ -22,13 +22,13 @@
 #include "../app/Game.h"
 #include "CloudLayer.h"
 #include "Draw.h"
+#include "PointLights.h"
 #include "RenderZone.h"
 #include "RtShadows.h"
 #include "RwStuff/TxdStore.h"
 #include "RwStuff/setup.h"
 #include "Shadows.h"
 #include "Sprite.h"
-#include "pointlights.h"
 
 #include <tracy/Tracy.hpp>
 

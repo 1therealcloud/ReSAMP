@@ -295,7 +295,7 @@ add_executable(gta_sa WIN32
 	Renderer/RwStuff/TexDb.cpp
 	Renderer/RwStuff/TxdLoad.cpp
 	Renderer/RwStuff/TxdStore.cpp
-	Renderer/RwStuff/VisibilityPlugins.cpp
+	Renderer/VisibilityPlugins.cpp
 	Renderer/RwStuff/WindPlugin.cpp
 	Task/Task.cpp
 	Task/TaskAnims.cpp
