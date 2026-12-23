@@ -1,5 +1,6 @@
 #include "AERadioTrackManager.h"
 
+#include "../../App/Skeleton.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
@@ -13,7 +14,6 @@
 #include "../../World/Game.h"
 #include "../../World/Weather/Clock.h"
 #include "../../World/Weather/Weather.h"
-#include "../../app/Skeleton.h"
 #include "../AEAudioEnvironment.h"
 #include "../AudioEngine.h"
 #include "../Entities/AEPedSpeechAudioEntity.h"

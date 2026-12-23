@@ -140,7 +140,7 @@ add_executable(gta_sa WIN32
 	Core/KeyGen.cpp
 	Core/StbImage.cpp
 	Core/Log.cpp
-	app/Frame.cpp
+	App/Frame.cpp
 	Peds/Input/Pad.cpp
 	World/Entity/Physical.cpp
 	World/Entity/Placeable.cpp
@@ -343,14 +343,14 @@ add_executable(gta_sa WIN32
 	Weapons/Weapon.cpp
 	Weapons/WeaponEffects.cpp
 	Weapons/WeaponInfo.cpp
-	app/main.cpp
-	app/StartupLog.cpp
-	app/Window.cpp
-	app/Input/Input.cpp
-	app/Events.cpp
-	app/Input/Keyboard.cpp
+	App/main.cpp
+	App/StartupLog.cpp
+	App/Window.cpp
+	App/Input/Input.cpp
+	App/Events.cpp
+	App/Input/Keyboard.cpp
 	Peds/Input/PadState.cpp
-	app/Skeleton.cpp
+	App/Skeleton.cpp
 	Scripts/ScriptConsole.cpp
 	Scripts/CustomScript.cpp
 	Scripts/ScriptMemory.cpp
@@ -388,7 +388,7 @@ add_executable(gta_sa WIN32
 )
 
 if(WIN32)
-	target_sources(gta_sa PRIVATE app/gta_sa.rc app/DeviceDialog.cpp Core/Platform/windows.cpp)
+	target_sources(gta_sa PRIVATE App/gta_sa.rc App/DeviceDialog.cpp Core/Platform/windows.cpp)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	target_sources(gta_sa PRIVATE Core/Platform/posix.cpp Core/Platform/linux.cpp)
 elseif(APPLE)

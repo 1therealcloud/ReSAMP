@@ -1,5 +1,7 @@
 #include "Pad.h"
 
+#include "../../App/App.h"
+#include "../../App/Skeleton.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
@@ -10,8 +12,6 @@
 #include "../../Task/TaskTypes.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../World/Camera/Camera.h"
-#include "../../app/App.h"
-#include "../../app/Skeleton.h"
 #include "../Ped.h"
 #include "../PedIntelligence.h"
 #include "../Player.h"

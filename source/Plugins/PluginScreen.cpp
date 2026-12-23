@@ -1,4 +1,7 @@
 // the plugins' input and drawing
+#include "../App/App.h"
+#include "../App/Input/Keyboard.h"
+#include "../App/Skeleton.h"
 #include "../Core/Maths/Matrix.h"
 #include "../GUI/DXUT/GuiBase.h"
 #include "../Peds/Input/Pad.h"
@@ -7,9 +10,6 @@
 #include "../Renderer/Sprite2d.h"
 #include "../Scripts/Script.h"
 #include "../World/Camera/Camera.h"
-#include "../app/App.h"
-#include "../app/Input/Keyboard.h"
-#include "../app/Skeleton.h"
 #include "PluginApi.h"
 
 #include <SDL3/SDL.h>

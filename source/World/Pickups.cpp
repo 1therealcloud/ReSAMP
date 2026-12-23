@@ -1,5 +1,6 @@
 #include "Pickups.h"
 
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/GameAudioEvents.h"
 #include "../Collision/ColLine.h"
@@ -31,7 +32,6 @@
 #include "../Weapons/Explosion.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../app/Skeleton.h"
 #include "Camera/Camera.h"
 #include "Garages.h"
 #include "Objects/Object.h"

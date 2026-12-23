@@ -1,6 +1,7 @@
 #include "Game.h"
 
 #include "../Animation/AnimManager.h"
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioZones.h"
 #include "../Collision/Collision.h"
@@ -69,7 +70,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponEffects.h"
-#include "../app/Skeleton.h"
 #include "Birds.h"
 #include "Camera/Camera.h"
 #include "Entity/Placeable.h"

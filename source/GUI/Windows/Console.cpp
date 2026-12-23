@@ -1,6 +1,7 @@
 // sampfuncs' console on imgui: its window, its commands, its options in console.ini and its log
 #include "Console.h"
 
+#include "../../App/Frame.h"
 #include "../../Audio/AEAudioEnvironment.h"
 #include "../../Audio/AESoundManager.h"
 #include "../../Audio/Hardware/AEAudioMixer.h"
@@ -45,7 +46,6 @@
 #include "../../World/World.h"
 #include "../../World/ZoneCull.h"
 #include "../../World/Zones.h"
-#include "../../app/Frame.h"
 #include "../DXUT/DXUTGui.h"
 #include "../DXUT/FontFace.h"
 #include "ChatWindow.h"

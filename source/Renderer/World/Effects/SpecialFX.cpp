@@ -1,10 +1,10 @@
 #include "SpecialFX.h"
 
+#include "../../../App/Skeleton.h"
 #include "../../../Core/General.h"
 #include "../../../Core/Maths/Rect.h"
 #include "../../../Core/Timer.h"
 #include "../../../World/Weather/TimeCycle.h"
-#include "../../../app/Skeleton.h"
 #include "../../Sprite.h"
 #include "../PostEffects.h"
 #include "../Shadows.h"

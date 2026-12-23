@@ -1,5 +1,6 @@
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/RpAnimBlend.h"
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColModel.h"
 #include "../Core/General.h"
@@ -50,7 +51,6 @@
 #include "../World/Pools.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
-#include "../app/Skeleton.h"
 #include "Commands.h"
 #include "Script.h"
 

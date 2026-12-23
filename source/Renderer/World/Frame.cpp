@@ -1,5 +1,6 @@
 #include "Frame.h"
 
+#include "../../App/Skeleton.h"
 #include "../../Audio/AudioEngine.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Rect.h"
@@ -29,7 +30,6 @@
 #include "../../World/Water/WaterLevel.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/Weather/Weather.h"
-#include "../../app/Skeleton.h"
 #include "../Color.h"
 #include "../Draw.h"
 #include "../Font.h"

@@ -1,5 +1,7 @@
 #include "Gui.h"
 
+#include "../App/Input/Keyboard.h"
+#include "../App/Skeleton.h"
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
@@ -14,8 +16,6 @@
 #include "../Renderer/Im2dCache.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/ScreenScale.h"
-#include "../app/Input/Keyboard.h"
-#include "../app/Skeleton.h"
 #include "ClientConfig.h"
 #include "DXUT/DXUTGui.h"
 #include "DXUT/FontFace.h"
@@ -172,7 +172,7 @@ void GuiInitialise()
     g_pDownloadDialog = GuiCreateDialog(GuiDownloadEvent, 500, 160, 0xdc050505, false, false);
     pDownloadWindow->ResetDialogControls(g_pDownloadDialog);
     SetupCommands();
-    // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (app/Events.cpp)
+    // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (App/Events.cpp)
 }
 
 void GuiShutdown()

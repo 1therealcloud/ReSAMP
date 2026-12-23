@@ -1,5 +1,6 @@
 #include "CmdProcs.h"
 
+#include "../../App/Skeleton.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Network/LocalPlayer.h"
@@ -17,7 +18,6 @@
 #include "../../World/Objects/Object.h"
 #include "../../World/Streaming/Streaming.h"
 #include "../../World/Streaming/StreamingUtil.h"
-#include "../../app/Skeleton.h"
 #include "../ClientConfig.h"
 #include "../DXUT/FontRender.h"
 #include "../DXUT/GuiBase.h"

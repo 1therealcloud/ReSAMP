@@ -1,5 +1,6 @@
 #include "TextDraw.h"
 
+#include "../../App/Skeleton.h"
 #include "../../Core/Platform/platform.h"
 #include "../../FrontEnd/Messages.h"
 #include "../../ModLoader/ModFiles.h"
@@ -9,7 +10,6 @@
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/ScreenScale.h"
 #include "../../Renderer/Sprite2d.h"
-#include "../../app/Skeleton.h"
 #include "ModelPreview.h"
 
 #include <tracy/Tracy.hpp>

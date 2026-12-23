@@ -1,4 +1,5 @@
 #include "../Animation/RpAnimBlend.h"
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
@@ -52,7 +53,6 @@
 #include "../World/Water/WaterLevel.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/Skeleton.h"
 #include "Commands.h"
 #include "Script.h"
 

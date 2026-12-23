@@ -34,7 +34,7 @@ struct MouseState
     long lZ;
     unsigned char rgbButtons[8];
 };
-// directinput's DIJOYSTATE2, laid out as it was (0x110 bytes), filled from sdl's gamepads (app/Input/Input.cpp)
+// directinput's DIJOYSTATE2, laid out as it was (0x110 bytes), filled from sdl's gamepads (App/Input/Input.cpp)
 struct JoyState
 {
     int32_t lX;

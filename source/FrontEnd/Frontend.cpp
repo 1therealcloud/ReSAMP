@@ -1,5 +1,8 @@
 #include "Frontend.h"
 
+#include "../App/App.h"
+#include "../App/Frame.h"
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/GameAudioEvents.h"
 #include "../Audio/Hardware/AEAudioUtility.h"
@@ -35,9 +38,6 @@
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/App.h"
-#include "../app/Frame.h"
-#include "../app/Skeleton.h"
 #include "Hud.h"
 #include "HudColour.h"
 #include "MenuSystem.h"

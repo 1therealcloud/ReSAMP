@@ -1,4 +1,4 @@
-// what a frame draws, in the order app/Frame.cpp calls it
+// what a frame draws, in the order App/Frame.cpp calls it
 #pragma once
 
 #include "../../Core/_types.h"

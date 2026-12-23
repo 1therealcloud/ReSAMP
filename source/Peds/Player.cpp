@@ -1,5 +1,6 @@
 #include "Player.h"
 
+#include "../App/Skeleton.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Templates/PtrList.h"
@@ -37,7 +38,6 @@
 #include "../World/Weather/Clock.h"
 #include "../World/World.h"
 #include "../World/ZoneCull.h"
-#include "../app/Skeleton.h"
 #include "Clothes/Clothes.h"
 #include "Input/Pad.h"
 #include "PedGeometryAnalyser.h"

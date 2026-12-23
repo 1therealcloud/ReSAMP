@@ -1,4 +1,5 @@
 #include "../Animation/AnimManager.h"
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioZones.h"
 #include "../Core/General.h"
@@ -60,7 +61,6 @@
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/Skeleton.h"
 #include "Commands.h"
 #include "Native/CarMod.h"
 #include "Script.h"

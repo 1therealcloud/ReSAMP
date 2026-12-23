@@ -1,6 +1,6 @@
+#include "../../App/Input/Keyboard.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Core/Timer.h"
-#include "../../app/Input/Keyboard.h"
 #include "DXUTGui.h"
 #include "FontRender.h"
 
@@ -61,7 +61,7 @@ CGrowableArray<CDXUTIMEEditBox::CInputLocale> CDXUTIMEEditBox::s_Locale;
 
 #else
 
-#include "../../app/App.h"
+#include "../../App/App.h"
 
 #include <SDL3/SDL.h>
 

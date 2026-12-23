@@ -12,8 +12,8 @@
 #else
 #include <imgui_impl_opengl3.h>
 #endif
+#include "../../App/Input/Keyboard.h"
 #include "../../FrontEnd/Frontend.h"
-#include "../../app/Input/Keyboard.h"
 #include "../DXUT/FontRender.h"
 #include "../DXUT/GuiBase.h"
 

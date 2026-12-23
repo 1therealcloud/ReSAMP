@@ -3,6 +3,8 @@
 // the settings file's version, the first thing CMenuManager::SaveSettings writes
 const int32 SETTINGS_FILE_VERSION = 6;
 
+#include "../App/App.h"
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/GameAudioEvents.h"
 #include "../Core/FileMgr.h"
@@ -24,8 +26,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Vehicles/Vehicle.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Game.h"
-#include "../app/App.h"
-#include "../app/Skeleton.h"
 #include "HudColour.h"
 #include "Text.h"
 

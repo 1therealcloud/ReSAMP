@@ -65,6 +65,7 @@
 #include "../ZoneCull.h"
 // for the model IDs this file compares with
 #include "../../Animation/AnimManagerData.h"
+#include "../../App/Skeleton.h"
 #include "../../Core/Maths/Rect.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../ModelInfo/HierarchyIds.h"
@@ -72,7 +73,6 @@
 #include "../../Network/LocalPlayer.h"
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/ScreenScale.h"
-#include "../../app/Skeleton.h"
 #include "../Entity/Placeable.h"
 
 #include <tracy/Tracy.hpp>

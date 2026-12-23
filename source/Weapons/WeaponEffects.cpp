@@ -1,5 +1,6 @@
 #include "WeaponEffects.h"
 
+#include "../App/Skeleton.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Timer.h"
@@ -13,7 +14,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../World/Camera/Camera.h"
 #include "../World/World.h"
-#include "../app/Skeleton.h"
 #include "Weapon.h"
 #include "WeaponInfo.h"
 

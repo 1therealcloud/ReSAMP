@@ -1,5 +1,6 @@
 #include "Radar.h"
 
+#include "../App/Skeleton.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
@@ -32,7 +33,6 @@
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/Skeleton.h"
 #include "Frontend.h"
 #include "Hud.h"
 #include "HudColour.h"

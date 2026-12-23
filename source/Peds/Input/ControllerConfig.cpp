@@ -1,5 +1,7 @@
 #include "ControllerConfig.h"
 
+#include "../../App/App.h"
+#include "../../App/Skeleton.h"
 #include "../../Core/FileMgr.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../FrontEnd/Messages.h"
@@ -7,8 +9,6 @@
 #include "../../Renderer/Font.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../World/Camera/Camera.h"
-#include "../../app/App.h"
-#include "../../app/Skeleton.h"
 #include "../Player.h"
 #include "../PlayerPed.h"
 #include "Pad.h"

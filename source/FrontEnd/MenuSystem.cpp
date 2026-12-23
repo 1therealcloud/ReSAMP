@@ -1,5 +1,6 @@
 #include "MenuSystem.h"
 
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/GameAudioEvents.h"
 #include "../Core/Maths/Rect.h"
@@ -10,7 +11,6 @@
 #include "../Renderer/ScreenScale.h"
 #include "../Renderer/Sprite2d.h"
 #include "../World/Camera/Camera.h"
-#include "../app/Skeleton.h"
 #include "Frontend.h"
 #include "HudColour.h"
 #include "Messages.h"

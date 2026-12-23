@@ -1,5 +1,6 @@
 #include "Occlusion.h"
 
+#include "../../App/Skeleton.h"
 #include "../../Collision/ColModel.h"
 #include "../../Core/Maths/Matrix.h"
 #include "../../Core/Timer.h"
@@ -9,7 +10,6 @@
 #include "../../World/Entity/Entity.h"
 #include "../../World/Entity/Physical.h"
 #include "../../World/Game.h"
-#include "../../app/Skeleton.h"
 #include "../Draw.h"
 #include "../RenderZone.h"
 

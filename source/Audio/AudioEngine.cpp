@@ -2,12 +2,12 @@
 
 #include <new>
 // for MIN_HORIZONTAL_ACCEL
+#include "../App/App.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Peds/Player.h"
 #include "../World/Entity/Physical.h"
-#include "../app/App.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
 #include "Entities/AECollisionAudioEntity.h"

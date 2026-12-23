@@ -1,6 +1,7 @@
 #include "LocalPlayer.h"
 
 #include "../Animation/PedAnims.h"
+#include "../App/Input/Keyboard.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
@@ -41,7 +42,6 @@
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
-#include "../app/Input/Keyboard.h"
 #include "NetGame.h"
 #include "Pools/ActorPool.h"
 #include "Pools/ObjectPool.h"

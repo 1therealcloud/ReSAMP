@@ -1,5 +1,7 @@
 #include "GuiBase.h"
 
+#include "../../App/App.h"
+#include "../../App/Skeleton.h"
 #include "../../Core/Archive/ArchiveFiles.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/Maths/Rect.h"
@@ -7,8 +9,6 @@
 #include "../../Peds/Input/Pad.h"
 #include "../../Renderer/Sprite.h"
 #include "../../Renderer/Sprite2d.h"
-#include "../../app/App.h"
-#include "../../app/Skeleton.h"
 #include "../Menu/ImGuiMenu.h"
 #include "FontRender.h"
 

@@ -2,9 +2,9 @@
 // config.cpp, folder.cpp, profiles.cpp and logging.cpp). Mods aren't loaded from here
 #include "ModLoader.h"
 
+#include "../App/Input/Keyboard.h"
 #include "../Core/Platform/platform.h"
 #include "../Core/_stl_extensions.h"
-#include "../app/Input/Keyboard.h"
 #include "DataMerge.h"
 #include "ModAudio.h"
 #include "ModFiles.h"

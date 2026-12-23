@@ -1,5 +1,6 @@
 #include "WaterLevel.h"
 
+#include "../../App/Skeleton.h"
 #include "../../Collision/ColPoint.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/General.h"
@@ -22,7 +23,6 @@
 #include "../../Renderer/World/WorldScan.h"
 #include "../../Vehicles/Boat.h"
 #include "../../Vehicles/HandlingMgr.h"
-#include "../../app/Skeleton.h"
 #include "../Camera/Camera.h"
 #include "../Game.h"
 #include "../Objects/Object.h"

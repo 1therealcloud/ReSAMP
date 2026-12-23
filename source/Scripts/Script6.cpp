@@ -1,3 +1,4 @@
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/Radio/RadioStations.h"
 #include "../Core/General.h"
@@ -31,7 +32,6 @@
 #include "../World/Pickups.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
-#include "../app/Skeleton.h"
 #include "Commands.h"
 #include "CustomScript.h"
 #include "Script.h"

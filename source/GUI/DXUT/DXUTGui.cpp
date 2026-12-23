@@ -1,10 +1,10 @@
 #include "DXUTGui.h"
 
+#include "../../App/App.h"
+#include "../../App/Input/Keyboard.h"
+#include "../../App/Skeleton.h"
 #include "../../Core/Charset.h"
 #include "../../Core/Platform/platform.h"
-#include "../../app/App.h"
-#include "../../app/Input/Keyboard.h"
-#include "../../app/Skeleton.h"
 #include "FontRender.h"
 #include "GuiBase.h"
 

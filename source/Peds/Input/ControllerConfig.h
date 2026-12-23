@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../../App/App.h"
 #include "../../Core/_types.h"
-#include "../../app/App.h"
 
 #include <stdint.h>
 

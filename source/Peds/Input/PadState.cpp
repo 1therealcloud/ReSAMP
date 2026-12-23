@@ -1,10 +1,10 @@
 #include "PadState.h"
 
+#include "../../App/App.h"
+#include "../../App/Skeleton.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../World/Camera/Camera.h"
-#include "../../app/App.h"
-#include "../../app/Skeleton.h"
 #include "ControllerConfig.h"
 #include "Pad.h"
 

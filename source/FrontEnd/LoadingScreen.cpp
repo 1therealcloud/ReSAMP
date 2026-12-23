@@ -1,12 +1,12 @@
 #include "LoadingScreen.h"
 
+#include "../App/Skeleton.h"
 #include "../Core/Maths/Rect.h"
 #include "../Renderer/Color.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/RwStuff/Setup.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/Sprite2d.h"
-#include "../app/Skeleton.h"
 
 void LoadingScreen()
 {

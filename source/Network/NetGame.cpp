@@ -1,5 +1,6 @@
 #include "NetGame.h"
 
+#include "../App/Input/Keyboard.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
 #include "../Audio/Radio/AEAmbienceTrackManager.h"
@@ -35,7 +36,6 @@
 #include "../World/Weather/Clock.h"
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
-#include "../app/Input/Keyboard.h"
 #include "Checkpoints.h"
 #include "LocalPlayer.h"
 #include "NetRPC.h"

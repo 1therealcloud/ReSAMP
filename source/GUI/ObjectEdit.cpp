@@ -22,7 +22,7 @@
 #include <string.h>
 
 CObjectSelection* pObjectSelection;
-#include "../app/App.h"
+#include "../App/App.h"
 
 CObjectEdit* pObjectEdit;
 

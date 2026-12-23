@@ -1,5 +1,6 @@
 #include "PostEffects.h"
 
+#include "../../App/Skeleton.h"
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
@@ -19,7 +20,6 @@
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/Weather/Weather.h"
 #include "../../World/ZoneCull.h"
-#include "../../app/Skeleton.h"
 #include "../Color.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RenderZone.h"

@@ -1,5 +1,6 @@
 #include "Garages.h"
 
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/GameAudioEvents.h"
 #include "../Audio/Radio/AERadioTrackManager.h"
@@ -38,7 +39,6 @@
 #include "../Vehicles/Trailer.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../app/Skeleton.h"
 #include "Camera/Camera.h"
 #include "Objects/DummyObject.h"
 #include "Objects/Object.h"

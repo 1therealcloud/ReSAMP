@@ -1,5 +1,6 @@
 #include "Hud.h"
 
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/GameAudioEvents.h"
 #include "../Core/KeyGen.h"
@@ -37,7 +38,6 @@
 #include "../World/Weather/Clock.h"
 #include "../World/World.h"
 #include "../World/Zones.h"
-#include "../app/Skeleton.h"
 #include "Frontend.h"
 #include "HudColour.h"
 #include "MenuSystem.h"

@@ -1,3 +1,4 @@
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/Entities/AEPedSpeechAudioEntity.h"
 #include "../Core/Maths/Maths.h"
@@ -43,7 +44,6 @@
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "../World/ZoneCull.h"
-#include "../app/Skeleton.h"
 #include "Commands.h"
 #include "Script.h"
 

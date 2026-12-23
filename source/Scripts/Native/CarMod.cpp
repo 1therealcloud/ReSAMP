@@ -1,6 +1,7 @@
 #include "CarMod.h"
 
 #include "../../Animation/RpAnimBlend.h"
+#include "../../App/Skeleton.h"
 #include "../../Audio/AudioEngine.h"
 #include "../../Audio/Radio/RadioStations.h"
 #include "../../Collision/ColStore.h"
@@ -34,7 +35,6 @@
 #include "../../World/Streaming/Streaming.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/World.h"
-#include "../../app/Skeleton.h"
 #include "../Script.h"
 
 #include <tracy/Tracy.hpp>

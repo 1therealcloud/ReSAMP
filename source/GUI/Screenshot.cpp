@@ -1,11 +1,11 @@
 #include "Screenshot.h"
 
+#include "../App/App.h"
+#include "../App/Skeleton.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
 #include "../Renderer/RwStuff/Setup.h"
-#include "../app/App.h"
-#include "../app/Skeleton.h"
 #include "ClientConfig.h"
 #include "Windows/ChatWindow.h"
 

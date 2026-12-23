@@ -2,13 +2,13 @@
 // source plays the pcm, in bass' place
 #include "AudioStream.h"
 
+#include "../App/App.h"
+#include "../App/Skeleton.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/ClientConfig.h"
 #include "../GUI/Gui.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
-#include "../app/App.h"
-#include "../app/Skeleton.h"
 #include "AudioEngine.h"
 #include "Hardware/AEAudioMixer.h"
 #include "Radio/RadioStations.h"

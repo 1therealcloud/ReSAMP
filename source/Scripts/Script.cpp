@@ -1,5 +1,6 @@
 #include "Script.h"
 
+#include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/Entities/AEScriptAudioEntity.h"
 #include "../Collision/ColStore.h"
@@ -59,7 +60,6 @@
 #include "../World/World.h"
 #include "../World/ZoneCull.h"
 #include "../World/Zones.h"
-#include "../app/Skeleton.h"
 #include "Commands.h"
 #include "CustomScript.h"
 #include "ScriptConsole.h"
