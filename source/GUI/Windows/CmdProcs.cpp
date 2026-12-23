@@ -25,10 +25,12 @@
 #include "../Labels/Label.h"
 #include "ChatWindow.h"
 #include "CmdWindow.h"
+#include "Console.h"
 #include "DeathWindow.h"
 
 #include <SDL3/SDL_events.h>
 
+#include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -236,7 +238,10 @@ bool ObjectLightingEnabled(CObject* pObject)
     return g_bObjectLighting || !pNetGame || pObject->ObjectCreatedBy != MISSION_OBJECT;
 }
 
-// /dl: vehicles within 20 m
+static const float VEHICLE_INFO_DISTANCE = 20.0f;
+static const float PLAYER_INFO_DISTANCE = 70.0f;
+
+// /dl: the vehicles nearby
 static void DrawVehicleInfoLabels()
 {
     CNetVehiclePool* vehicles = pNetGame->GetVehiclePool();
@@ -251,13 +256,66 @@ static void DrawVehicleInfoLabels()
             continue;
         CVector position = vehicle->GetPosition();
         float distance = (position - local->GetPosition()).Magnitude();
-        if (distance > 20.0f)
+        if (distance > VEHICLE_INFO_DISTANCE)
             continue;
         char text[256];
         snprintf(text, sizeof(text), "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f",
                  i, vehicle->GetModelIndex(), vehicle->GetVehicleType(), vehicle->m_nHealth, (unsigned)IsRequiredVehicleModel(vehicle->GetModelIndex()), distance,
                  (unsigned)vehicle->m_nMaxPassengers, position.x, position.y, position.z, net->vecSpawnPos.x, net->vecSpawnPos.y, net->vecSpawnPos.z);
         pLabel->Draw(&position, text, 0xff358bd4, true, false);
+    }
+}
+
+static const char* GetRemotePlayerState(uint8 state)
+{
+    switch (state)
+    {
+        case PLAYER_STATE_ONFOOT:
+            return "onfoot";
+        case PLAYER_STATE_DRIVER:
+            return "driver";
+        case PLAYER_STATE_EXIT_VEHICLE:
+            return "exiting vehicle";
+        case PLAYER_STATE_ENTER_VEHICLE_DRIVER:
+        case PLAYER_STATE_ENTER_VEHICLE_PASSENGER:
+            return "entering vehicle";
+        case PLAYER_STATE_WASTED:
+            return "wasted";
+        case PLAYER_STATE_SPAWNED:
+            return "spawned";
+        case PLAYER_STATE_SPECTATING:
+            return "spectating";
+    }
+    return "none";
+}
+
+// /dl in the console's debug mode, from 0.2x's debug build: how far the players are from their synced positions
+static void DrawPlayerInfoLabels()
+{
+    CPlayerPool* players = pNetGame->GetPlayerPool();
+    CPlayerPed* local = FindPlayerPed();
+    if (!players || !local)
+        return;
+    for (int i = 0; i <= players->GetLastId() && i < MAX_PLAYERS; i++)
+    {
+        CRemotePlayer* remote = players->GetSlotState((uint16)i) ? players->GetAt((uint16)i) : nullptr;
+        // a passenger's position isn't synced
+        if (!remote || !remote->IsActive() || remote->GetState() == PLAYER_STATE_PASSENGER)
+            continue;
+        CVehicle* vehicle = remote->GetPlayerPed()->IsInVehicle() ? remote->GetVehicle() : nullptr;
+        CVector position = vehicle ? vehicle->GetPosition() : remote->GetPlayerPed()->GetPosition();
+        float distance = (position - local->GetPosition()).Magnitude();
+        if (distance > PLAYER_INFO_DISTANCE)
+            continue;
+        const CVector& off = remote->GetPositionInaccuracy();
+        float maxOff = (std::max)({off.x, off.y, off.z});
+        uint32 color = maxOff > 2.0f ? 0xffd4358b : maxOff > 1.0f ? 0xffd4d435 : 0xff35d48b;
+        char text[256];
+        // a driver's goes under the five lines of the vehicle's label
+        snprintf(text, sizeof(text), "%s[id: %d, %s%s, ping: %u]\nHealth: %.1f Armour: %.1f\nDistance: %.2fm\nOff: %.3f %.3f %.3f",
+                 vehicle && distance <= VEHICLE_INFO_DISTANCE ? "\n\n\n\n\n" : "", i, GetRemotePlayerState(remote->GetState()), remote->IsPaused() ? ", paused" : "",
+                 (unsigned)players->GetPlayerPing((uint16)i), remote->GetReportedHealth(), remote->GetReportedArmour(), distance, off.x, off.y, off.z);
+        pLabel->Draw(&position, text, color, true, false);
     }
 }
 
@@ -301,7 +359,11 @@ void ClientDrawDebugLabels()
     if (!pNetGame || !pLabel || (!g_bShowVehicleInfo && !g_bCameraTargetLabels))
         return;
     if (g_bShowVehicleInfo)
+    {
         DrawVehicleInfoLabels();
+        if (CConsole::GetOption(CONSOLE_DEBUG))
+            DrawPlayerInfoLabels();
+    }
     if (g_bCameraTargetLabels)
         DrawCameraTargetLabels();
 }

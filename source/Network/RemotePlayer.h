@@ -131,6 +131,11 @@ public:
     uint32 GetPlayerColorAsARGB();
 
     float GetDistanceFromLocalPlayer();
+    // how far each axis was from the synced position at the last update
+    const CVector& GetPositionInaccuracy() const
+    {
+        return m_vecPositionInaccuracy;
+    }
 
     // called around CPlayerPed::ProcessControl of this ped to swap in our synced pad/aim state
     void ApplyControlState(bool bSwapFocus = true);
