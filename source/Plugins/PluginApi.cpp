@@ -10,7 +10,7 @@
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/Text.h"
-#include "../GUI/console.h"
+#include "../GUI/Windows/console.h"
 #include "../Scripts/CustomScript.h"
 #include "../Scripts/ScriptMemory.h"
 #include "../Scripts/commands.h"

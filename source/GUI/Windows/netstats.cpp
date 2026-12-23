@@ -1,10 +1,10 @@
 #include "netstats.h"
 
-#include "../Core/Platform/platform.h"
-#include "../Core/Timer.h"
-#include "../Network/netgame.h"
-#include "DXUT/fontrender.h"
-#include "DXUT/guibase.h"
+#include "../../Core/Platform/platform.h"
+#include "../../Core/Timer.h"
+#include "../../Network/netgame.h"
+#include "../DXUT/fontrender.h"
+#include "../DXUT/guibase.h"
 
 #include <RakNetStatistics.h>
 

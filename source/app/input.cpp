@@ -3,7 +3,7 @@
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/dxutgui.h"
-#include "../GUI/ImGuiMenu.h"
+#include "../GUI/Menu/ImGuiMenu.h"
 #include "../GUI/wintypes.h"
 #include "ControllerConfig.h"
 #include "Pad.h"

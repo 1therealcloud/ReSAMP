@@ -1,11 +1,11 @@
 #include "label.h"
 
-#include "../Core/Maths/Vector.h"
-#include "../World/Camera/Camera.h"
-#include "../World/World.h"
-#include "DXUT/fontrender.h"
-#include "DXUT/guibase.h"
-#include "wintypes.h"
+#include "../../Core/Maths/Vector.h"
+#include "../../World/Camera/Camera.h"
+#include "../../World/World.h"
+#include "../DXUT/fontrender.h"
+#include "../DXUT/guibase.h"
+#include "../wintypes.h"
 
 CLabel* pLabel;
 

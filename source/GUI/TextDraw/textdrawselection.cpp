@@ -1,10 +1,10 @@
 #include "textdrawselection.h"
 
-#include "../FrontEnd/Hud.h"
-#include "../Network/netgame.h"
-#include "../Network/textdrawpool.h"
-#include "DXUT/guibase.h"
-#include "cmdwindow.h"
+#include "../../FrontEnd/Hud.h"
+#include "../../Network/netgame.h"
+#include "../../Network/textdrawpool.h"
+#include "../DXUT/guibase.h"
+#include "../Windows/cmdwindow.h"
 #include "textdraw.h"
 
 CTextDrawSelection* pTextDrawSelection;

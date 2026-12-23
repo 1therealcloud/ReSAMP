@@ -23,7 +23,7 @@
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Core/Timer.h"
-#include "../../GUI/ExtraSettings.h"
+#include "../../GUI/Menu/ExtraSettings.h"
 #include "../../ModLoader/ModFiles.h"
 #include "../../ModLoader/ModLoader.h"
 #include "../../ModLoader/ModLoaderIni.h"

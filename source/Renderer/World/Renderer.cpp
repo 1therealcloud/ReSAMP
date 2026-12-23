@@ -2,7 +2,7 @@
 
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
-#include "../../GUI/cmdprocs.h"
+#include "../../GUI/Windows/cmdprocs.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"

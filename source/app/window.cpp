@@ -7,7 +7,7 @@
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/dxutgui.h"
-#include "../GUI/console.h"
+#include "../GUI/Windows/console.h"
 #include "../GUI/gui.h"
 #include "../GUI/wintypes.h"
 #include "../Peds/Ped.h"

@@ -12,8 +12,8 @@
 #include "../app/Pad.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
-#include "cmdwindow.h"
-#include "label.h"
+#include "Labels/label.h"
+#include "Windows/cmdwindow.h"
 
 #include <SDL3/SDL.h>
 

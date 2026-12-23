@@ -4,7 +4,7 @@
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
-#include "../../GUI/ExtraSettings.h"
+#include "../../GUI/Menu/ExtraSettings.h"
 #include "../../GUI/screenshot.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Peds/Ped.h"

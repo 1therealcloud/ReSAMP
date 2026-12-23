@@ -1,10 +1,10 @@
 #include "downloadwindow.h"
 
-#include "../Core/Platform/platform.h"
-#include "../Core/Timer.h"
-#include "DXUT/dxutgui.h"
-#include "DXUT/fontrender.h"
-#include "gui.h"
+#include "../../Core/Platform/platform.h"
+#include "../../Core/Timer.h"
+#include "../DXUT/dxutgui.h"
+#include "../DXUT/fontrender.h"
+#include "../gui.h"
 
 #include <stdio.h>
 #include <string.h>

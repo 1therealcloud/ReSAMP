@@ -2,8 +2,8 @@
 
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
-#include "../GUI/chatwindow.h"
-#include "../GUI/cmdwindow.h"
+#include "../GUI/Windows/chatwindow.h"
+#include "../GUI/Windows/cmdwindow.h"
 #include "../GUI/gui.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/PlayerPed.h"

@@ -1,11 +1,11 @@
 #include "dialog.h"
 
-#include "../Core/Charset.h"
-#include "DXUT/dxutgui.h"
-#include "DXUT/fontrender.h"
-#include "clientconfig.h"
+#include "../../Core/Charset.h"
+#include "../DXUT/dxutgui.h"
+#include "../DXUT/fontrender.h"
+#include "../clientconfig.h"
+#include "../gui.h"
 #include "cmdwindow.h"
-#include "gui.h"
 #include "scoreboard.h"
 
 #include <stdlib.h>

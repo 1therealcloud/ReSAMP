@@ -2,7 +2,7 @@
 
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
-#include "../GUI/console.h"
+#include "../GUI/Windows/console.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "CustomScript.h"
 #include "commands.h"

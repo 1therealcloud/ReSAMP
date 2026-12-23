@@ -7,7 +7,7 @@
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
-#include "../../GUI/ExtraSettings.h"
+#include "../../GUI/Menu/ExtraSettings.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/player.h"

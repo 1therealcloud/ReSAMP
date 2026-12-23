@@ -1,14 +1,14 @@
 #include "chatwindow.h"
 
-#include "../Core/Charset.h"
-#include "../Core/Platform/platform.h"
-#include "../FrontEnd/Messages.h"
-#include "../Renderer/RwStuff/setup.h"
-#include "DXUT/dxutgui.h"
-#include "DXUT/fontrender.h"
-#include "DXUT/guibase.h"
+#include "../../Core/Charset.h"
+#include "../../Core/Platform/platform.h"
+#include "../../FrontEnd/Messages.h"
+#include "../../Renderer/RwStuff/setup.h"
+#include "../DXUT/dxutgui.h"
+#include "../DXUT/fontrender.h"
+#include "../DXUT/guibase.h"
+#include "../gui.h"
 #include "cmdwindow.h"
-#include "gui.h"
 
 #include <tracy/Tracy.hpp>
 

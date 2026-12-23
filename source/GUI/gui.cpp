@@ -18,9 +18,9 @@
 #include "../app/skeleton.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"
+#include "TextDraw/model_preview.h"
+#include "Windows/cmdprocs.h"
 #include "clientconfig.h"
-#include "cmdprocs.h"
-#include "model_preview.h"
 #include "screenshot.h"
 
 #include <tracy/Tracy.hpp>

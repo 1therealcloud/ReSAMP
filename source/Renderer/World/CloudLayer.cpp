@@ -1,7 +1,7 @@
 #include "CloudLayer.h"
 
 #include "../../Core/Timer.h"
-#include "../../GUI/ExtraSettings.h"
+#include "../../GUI/Menu/ExtraSettings.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/Weather/weather.h"
 #include "../../app/Game.h"

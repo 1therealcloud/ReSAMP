@@ -9,7 +9,7 @@
 #include "../../app/Pad.h"
 #include "../../app/app.h"
 #include "../../app/skeleton.h"
-#include "../ImGuiMenu.h"
+#include "../Menu/ImGuiMenu.h"
 #include "fontrender.h"
 
 #include <SDL3/SDL.h>

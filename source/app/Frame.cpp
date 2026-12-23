@@ -11,7 +11,7 @@
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"
-#include "../GUI/ExtraSettings.h"
+#include "../GUI/Menu/ExtraSettings.h"
 #include "../GUI/gui.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/netgame.h" // sa-mp

@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../GUI/ExtraSettings.h"
+#include "../GUI/Menu/ExtraSettings.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Weather/weather.h"

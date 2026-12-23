@@ -1,9 +1,9 @@
 // The imgui menu: dear imgui's context, its sdl3 input and its renderer on librw's device
 #include "ImGuiMenu.h"
 
+#include "../Windows/cmdwindow.h"
+#include "../Windows/console.h"
 #include "GraphicsMenu.h"
-#include "cmdwindow.h"
-#include "console.h"
 
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
@@ -12,10 +12,10 @@
 #else
 #include <imgui_impl_opengl3.h>
 #endif
-#include "../FrontEnd/Frontend.h"
-#include "../app/keyboard.h"
-#include "DXUT/fontrender.h"
-#include "DXUT/guibase.h"
+#include "../../FrontEnd/Frontend.h"
+#include "../../app/keyboard.h"
+#include "../DXUT/fontrender.h"
+#include "../DXUT/guibase.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -69,8 +69,8 @@ static bool s_bCacheDirty;
 static bool s_bCacheValid;
 static uint64 s_nOverlayFrame;
 
-#include "../Renderer/shaders/vk/spv/overlay_frag.spv.inc"
-#include "../Renderer/shaders/vk/spv/overlay_vert.spv.inc"
+#include "../../Renderer/shaders/vk/spv/overlay_frag.spv.inc"
+#include "../../Renderer/shaders/vk/spv/overlay_vert.spv.inc"
 
 static void DestroyCache();
 #endif

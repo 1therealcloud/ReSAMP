@@ -131,7 +131,7 @@ add_executable(gta_sa WIN32
 	World/Objects/Dummy.cpp
 	World/Entity/Entity.cpp
 	World/EntryInfoList.cpp
-	GUI/ExtraSettings.cpp
+	GUI/Menu/ExtraSettings.cpp
 	World/Streaming/FileLoader.cpp
 	Core/FileMgr.cpp
 	World/Fire.cpp
@@ -351,35 +351,35 @@ add_executable(gta_sa WIN32
 	Scripts/CustomScript.cpp
 	Scripts/ScriptMemory.cpp
 	Audio/ScriptAudioStream.cpp
-	GUI/chatbubble.cpp
-	GUI/chatwindow.cpp
-	GUI/cmdprocs.cpp
+	GUI/Labels/chatbubble.cpp
+	GUI/Windows/chatwindow.cpp
+	GUI/Windows/cmdprocs.cpp
 	GUI/clientconfig.cpp
-	GUI/cmdwindow.cpp
-	GUI/deathwindow.cpp
-	GUI/dialog.cpp
+	GUI/Windows/cmdwindow.cpp
+	GUI/Windows/deathwindow.cpp
+	GUI/Windows/dialog.cpp
 	GUI/DXUT/dxutgui.cpp
 	GUI/DXUT/dxutime.cpp
-	GUI/downloadwindow.cpp
+	GUI/Windows/downloadwindow.cpp
 	GUI/DXUT/fontface.cpp
 	GUI/DXUT/fontrender.cpp
-	GUI/GraphicsMenu.cpp
+	GUI/Menu/GraphicsMenu.cpp
 	GUI/gui.cpp
-	GUI/ImGuiMenu.cpp
-	GUI/console.cpp
+	GUI/Menu/ImGuiMenu.cpp
+	GUI/Windows/console.cpp
 	GUI/DXUT/guibase.cpp
-	GUI/helpdialog.cpp
-	GUI/label.cpp
-	GUI/netstats.cpp
+	GUI/Windows/helpdialog.cpp
+	GUI/Labels/label.cpp
+	GUI/Windows/netstats.cpp
 	World/Objects/ObjectMaterialText.cpp
 	World/Objects/ObjectScript.cpp
-	GUI/playertags.cpp
-	GUI/scoreboard.cpp
+	GUI/Labels/playertags.cpp
+	GUI/Windows/scoreboard.cpp
 	GUI/screenshot.cpp
-	GUI/spawnscreen.cpp
-	GUI/textdraw.cpp
-	GUI/model_preview.cpp
-	GUI/textdrawselection.cpp
+	GUI/Windows/spawnscreen.cpp
+	GUI/TextDraw/textdraw.cpp
+	GUI/TextDraw/model_preview.cpp
+	GUI/TextDraw/textdrawselection.cpp
 	GUI/objectedit.cpp
 )
 

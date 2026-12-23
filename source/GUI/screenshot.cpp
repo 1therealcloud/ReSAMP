@@ -6,7 +6,7 @@
 #include "../Renderer/RwStuff/setup.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"
-#include "chatwindow.h"
+#include "Windows/chatwindow.h"
 #include "clientconfig.h"
 
 #include <SDL3/SDL.h>

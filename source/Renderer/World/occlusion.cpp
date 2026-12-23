@@ -3,7 +3,7 @@
 #include "../../Collision/ColModel.h"
 #include "../../Core/Maths/matrix.h"
 #include "../../Core/Timer.h"
-#include "../../GUI/ExtraSettings.h"
+#include "../../GUI/Menu/ExtraSettings.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"

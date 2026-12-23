@@ -1,10 +1,10 @@
 #include "cmdwindow.h"
 
-#include "DXUT/dxutgui.h"
-#include "DXUT/fontrender.h"
+#include "../DXUT/dxutgui.h"
+#include "../DXUT/fontrender.h"
+#include "../clientconfig.h"
+#include "../gui.h"
 #include "chatwindow.h"
-#include "clientconfig.h"
-#include "gui.h"
 
 #include <string.h>
 

@@ -10,7 +10,7 @@
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/MemoryMgr.h"
 #include "../../Core/Timer.h"
-#include "../../GUI/ExtraSettings.h"
+#include "../../GUI/Menu/ExtraSettings.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Renderer/Pipes/CustomBuildingDNPipeline.h"
