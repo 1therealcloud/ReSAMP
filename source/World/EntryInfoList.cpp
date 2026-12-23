@@ -1,7 +1,7 @@
 #include "EntryInfoList.h"
 
-#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "Camera.h"
 #include "EntryInfoNode.h"
 #include "Pools.h"
 

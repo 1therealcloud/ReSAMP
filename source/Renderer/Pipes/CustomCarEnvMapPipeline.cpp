@@ -3,14 +3,14 @@
 #include "../../Core/Maths/Vector.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../Camera.h"
+#include "../../World/Camera.h"
+#include "../../World/weather.h"
 #include "../Effects/fx.h"
 #include "../RtShadows.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/lights.h"
 #include "../clouds.h"
-#include "../weather.h"
 #include "CustomPipelinesCommon.h"
 
 #include <tracy/Tracy.hpp>

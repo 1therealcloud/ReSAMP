@@ -1,10 +1,10 @@
 #include "CustomCarPlateMgr.h"
 
 #include "../Core/General.h"
+#include "../World/weather.h"
 #include "RwStuff/TxdStore.h"
 #include "RwStuff/handy.h"
 #include "color.h"
-#include "weather.h"
 
 #include <stdlib.h>
 #include <string.h>

@@ -3,15 +3,15 @@
 #include "../Collision/ColPoint.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
+#include "../World/Camera.h"
 #include "../World/World.h"
-#include "Camera.h"
+#include "../World/weather.h"
 #include "RenderZone.h"
 #include "RtShadows.h"
 #include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
 #include "Sprite.h"
 #include "clouds.h"
-#include "weather.h"
 
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS_RT];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];

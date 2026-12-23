@@ -1,9 +1,9 @@
-#include "2DEffect.h"
+#include "2dEffect.h"
 
 #include "../Core/MemoryMgr.h"
+#include "../Renderer/RwStuff/TxdStore.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Camera.h"
-#include "RwStuff/TxdStore.h"
 
 #include <string.h>
 

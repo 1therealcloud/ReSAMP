@@ -14,13 +14,13 @@
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/CivilianPed.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Renderer/Camera.h"
-#include "../Renderer/Streaming.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskManager.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../World/Camera.h"
 #include "../World/Pools.h"
+#include "../World/Streaming.h"
 #include "../World/World.h"
 
 CActorPool::CActorPool()

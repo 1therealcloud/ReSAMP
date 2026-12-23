@@ -2,8 +2,8 @@
 
 #include "../../Core/KeyGen.h"
 #include "../../Core/Maths/Vector.h"
-#include "../2DEffect.h"
-#include "../TimeCycle.h"
+#include "../../World/2dEffect.h"
+#include "../../World/TimeCycle.h"
 
 #include <string.h>
 

@@ -9,9 +9,9 @@
 #include "../Renderer/Renderer.h"
 #include "../Renderer/RwStuff/VisibilityPlugins.h"
 #include "../Renderer/RwStuff/setup.h"
-#include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
+#include "../World/Streaming.h"
 #include "../World/World.h"
 
 #include <string.h>

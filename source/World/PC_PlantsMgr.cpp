@@ -13,20 +13,20 @@
 #include "../GUI/ExtraSettings.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Renderer/Camera.h"
 #include "../Renderer/Effects/fx.h"
 #include "../Renderer/Pipes/CustomBuildingDNPipeline.h"
 #include "../Renderer/Pipes/PC_GrassRenderer.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/RwStuff/TxdStore.h"
-#include "../Renderer/TimeCycle.h"
-#include "../Renderer/weather.h"
+#include "Camera.h"
 #include "Entity/Entity.h"
 #include "Entity/Placeable.h"
 #include "PlantSurfPropMgr.h"
 #include "PtrList.h"
 #include "Sector.h"
+#include "TimeCycle.h"
 #include "World.h"
+#include "weather.h"
 
 #include <tracy/Tracy.hpp>
 

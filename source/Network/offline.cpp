@@ -8,11 +8,11 @@
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Renderer/Streaming.h"
-#include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/Clock.h"
+#include "../World/Streaming.h"
 #include "../World/World.h"
+#include "../World/weather.h"
 
 #include <stdlib.h>
 

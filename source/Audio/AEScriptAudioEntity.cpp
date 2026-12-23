@@ -3,7 +3,7 @@
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../Peds/Ped.h"
-#include "../Renderer/Camera.h"
+#include "../World/Camera.h"
 #include "../World/Entity/Physical.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"

@@ -4,7 +4,7 @@
 
 #include <string.h>
 // for MIN_HORIZONTAL_ACCEL
-#include "../Renderer/Camera.h"
+#include "../World/Camera.h"
 
 #include <tracy/Tracy.hpp>
 

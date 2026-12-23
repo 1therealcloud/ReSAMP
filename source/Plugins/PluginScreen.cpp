@@ -1,11 +1,11 @@
 // the plugins' input and drawing
 #include "../Core/Maths/matrix.h"
 #include "../GUI/DXUT/guibase.h"
-#include "../Renderer/Camera.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/sprite2d.h"
 #include "../Scripts/script.h"
+#include "../World/Camera.h"
 #include "../app/Pad.h"
 #include "../app/app.h"
 #include "../app/keyboard.h"

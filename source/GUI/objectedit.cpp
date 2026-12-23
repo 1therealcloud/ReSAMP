@@ -6,7 +6,7 @@
 #include "../Network/netgame.h"
 #include "../Network/objectpool.h"
 #include "../Peds/PedAttachments.h"
-#include "../Renderer/Camera.h"
+#include "../World/Camera.h"
 #include "../World/Objects/Object.h"
 #include "../World/World.h"
 #include "../app/Pad.h"

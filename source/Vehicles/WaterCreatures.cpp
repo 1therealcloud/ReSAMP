@@ -7,7 +7,7 @@
 #include "../ModelInfo/ModelIds.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Renderer/Camera.h"
+#include "../World/Camera.h"
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"

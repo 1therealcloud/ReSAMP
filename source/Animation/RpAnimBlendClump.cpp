@@ -1,6 +1,6 @@
 #include "../Core/General.h"
 #include "../Core/KeyGen.h"
-#include "../Renderer/HierarchyIds.h"
+#include "../ModelInfo/HierarchyIds.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/RwStuff/VisibilityPlugins.h"
 #include "../Renderer/RwStuff/handy.h"

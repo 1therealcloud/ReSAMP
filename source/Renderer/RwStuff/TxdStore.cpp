@@ -1,8 +1,8 @@
 #include "TxdStore.h"
 
 #include "../../Core/KeyGen.h"
-#include "../Camera.h"
-#include "../Streaming.h"
+#include "../../World/Camera.h"
+#include "../../World/Streaming.h"
 
 #include <stdio.h>
 

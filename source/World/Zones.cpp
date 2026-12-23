@@ -8,7 +8,7 @@
 #include "../app/Game.h"
 // for MIN_HORIZONTAL_ACCEL
 #include "../FrontEnd/Text.h"
-#include "../Renderer/Camera.h"
+#include "Camera.h"
 
 #include <tracy/Tracy.hpp>
 

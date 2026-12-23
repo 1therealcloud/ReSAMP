@@ -11,7 +11,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/vehiclepool.h"
-#include "../Renderer/Camera.h"
+#include "../World/Camera.h"
 #include "handlingMgr.h"
 
 float CMonsterTruck::DUMPER_COL_ANGLEMULT = 0.0002f;

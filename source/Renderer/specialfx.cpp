@@ -3,11 +3,11 @@
 #include "../Core/General.h"
 #include "../Core/Maths/Rect.h"
 #include "../Core/Timer.h"
+#include "../World/TimeCycle.h"
 #include "../app/skeleton.h"
 #include "PostEffects.h"
 #include "Shadows.h"
 #include "Sprite.h"
-#include "TimeCycle.h"
 #include "font.h"
 #include "sprite2d.h"
 // ahead of Vehicle.h's handlingMgr.h
@@ -24,8 +24,10 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../World/Camera.h"
+#include "../World/Streaming.h"
 #include "../World/World.h"
-#include "Camera.h"
+#include "../World/zonecull.h"
 #include "Effects/fx.h"
 #include "RenderZone.h"
 #include "RwStuff/TxdStore.h"
@@ -33,8 +35,6 @@
 #include "RwStuff/handy.h"
 #include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
-#include "Streaming.h"
-#include "zonecull.h"
 
 #include <tracy/Tracy.hpp>
 

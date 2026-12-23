@@ -1,7 +1,7 @@
 #include "CustomBuildingDNPipeline.h"
 
 #include "../../Core/MemoryMgr.h"
-#include "../Camera.h"
+#include "../../World/Camera.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/WindPlugin.h"
 #include "../RwStuff/lights.h"

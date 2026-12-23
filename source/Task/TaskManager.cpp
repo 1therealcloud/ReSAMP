@@ -1,7 +1,7 @@
 #include "TaskManager.h"
 
-#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/Camera.h"
 #include "Task.h"
 
 CTaskManager::CTaskManager(CPed* pPed) : m_pPed(pPed)

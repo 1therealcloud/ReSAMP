@@ -1,8 +1,8 @@
 #include "padstate.h"
 
 #include "../FrontEnd/Frontend.h"
-#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/Camera.h"
 #include "ControllerConfig.h"
 #include "Pad.h"
 #include "skeleton.h"

@@ -27,16 +27,16 @@
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../ModLoader/ModLoaderIni.h"
+#include "../World/Camera.h"
 #include "../World/Clock.h"
+#include "../World/TimeCycle.h"
+#include "../World/weather.h"
 #include "../app/Game.h"
-#include "Camera.h"
 #include "Coronas.h"
 #include "RenderZone.h"
 #include "RwStuff/TxdLoad.h"
 #include "RwStuff/handy.h"
 #include "RwStuff/setup.h"
-#include "TimeCycle.h"
-#include "weather.h"
 
 #include <tracy/Tracy.hpp>
 

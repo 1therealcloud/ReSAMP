@@ -4,12 +4,12 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/General.h"
-#include "../Renderer/2DEffect.h"
 #include "../Renderer/Pipes/CarFXRenderer.h"
 #include "../Renderer/Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/RwStuff/VisibilityPlugins.h"
 #include "../Renderer/RwStuff/handy.h"
+#include "../World/2dEffect.h"
 
 #include <string.h>
 

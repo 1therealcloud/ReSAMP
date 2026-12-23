@@ -21,7 +21,6 @@
 #include "../Peds/Route.h"
 #include "../Peds/Wanted.h"
 #include "../Peds/player.h"
-#include "../Renderer/Camera.h"
 #include "../Renderer/Effects/fx.h"
 #include "../Task/Task.h"
 #include "../Task/TaskAnims.h"
@@ -38,6 +37,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "../World/Buildings/Building.h"
+#include "../World/Camera.h"
 #include "../World/World.h"
 
 CEventHandlerHistory::~CEventHandlerHistory()

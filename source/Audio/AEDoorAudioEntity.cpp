@@ -10,7 +10,7 @@
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
 // for MIN_HORIZONTAL_ACCEL
-#include "../Renderer/Camera.h"
+#include "../World/Camera.h"
 
 void CAEDoorAudioEntity::Reset()
 {

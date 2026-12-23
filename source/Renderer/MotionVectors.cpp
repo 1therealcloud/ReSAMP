@@ -1,8 +1,8 @@
 #include "MotionVectors.h"
 
 #ifdef USE_AMD_FSR
+#include "../World/Camera.h"
 #include "../app/Game.h"
-#include "Camera.h"
 #include "RenderZone.h"
 #include "RwStuff/setup.h"
 

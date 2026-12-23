@@ -2,7 +2,7 @@
 
 #include "../Core/Timer.h"
 #include "../Vehicles/handlingMgr.h"
-#include "Camera.h"
+#include "../World/Camera.h"
 #include "Pipes/CustomBuildingRenderer.h"
 #include "RenderZone.h"
 #include "RwStuff/TxdStore.h"

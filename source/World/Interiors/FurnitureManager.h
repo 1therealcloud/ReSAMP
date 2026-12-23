@@ -2,7 +2,7 @@
 
 #include "../../Core/Templates/ItemList.h"
 #include "../../Core/_types.h"
-#include "../../Renderer/2DEffect.h"
+#include "../2dEffect.h"
 
 class CEntity;
 class Furniture_c;

@@ -10,8 +10,8 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/PedModelInfo.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
-#include "../../Renderer/Streaming.h"
 #include "../../Vehicles/handlingMgr.h"
+#include "../../World/Streaming.h"
 #include "../Stats.h"
 #include "ClothesBuilder.h"
 

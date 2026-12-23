@@ -1,8 +1,8 @@
 #include "AEPoliceScannerAudioEntity.h"
 
 #include "../Core/Timer.h"
-#include "../Renderer/Camera.h"
-#include "../Renderer/Streaming.h"
+#include "../World/Camera.h"
+#include "../World/Streaming.h"
 #include "../World/Zones.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"

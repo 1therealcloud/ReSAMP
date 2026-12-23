@@ -2,8 +2,8 @@
 
 #include "../Core/General.h"
 #include "../Core/MemoryMgr.h"
-#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/Camera.h"
 #include "../World/Pools.h"
 #include "ColBvh.h"
 #include "ColTriangle.h"

@@ -2,9 +2,9 @@
 
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
-#include "../../Renderer/Streaming.h"
 #include "../../Vehicles/handlingMgr.h"
 #include "../Pools.h"
+#include "../Streaming.h"
 
 CBuilding::CBuilding()
 {

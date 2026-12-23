@@ -7,9 +7,12 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/Camera.h"
 #include "../World/Clock.h"
+#include "../World/TimeCycle.h"
+#include "../World/weather.h"
+#include "../World/zonecull.h"
 #include "../app/Game.h"
-#include "Camera.h"
 #include "CloudLayer.h"
 #include "Coronas.h"
 #include "Draw.h"
@@ -22,10 +25,7 @@
 #include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
 #include "Sprite.h"
-#include "TimeCycle.h"
 #include "specialfx.h"
-#include "weather.h"
-#include "zonecull.h"
 
 #include <tracy/Tracy.hpp>
 

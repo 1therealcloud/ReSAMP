@@ -4,9 +4,9 @@
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/RwStuff/setup.h"
-#include "../../Renderer/Streaming.h"
 #include "../../Renderer/font.h"
 #include "../../Renderer/sprite2d.h"
+#include "../Streaming.h"
 #include "Object.h"
 #include "ObjectMaterialText.h"
 

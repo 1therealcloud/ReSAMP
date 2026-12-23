@@ -3,7 +3,7 @@
 #include "../Core/Maths/Vector.h"
 #include "../Core/MemoryMgr.h"
 #include "../Core/_types.h"
-#include "RwStuff/handy.h"
+#include "../Renderer/RwStuff/handy.h"
 
 // the 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name, a
 // ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters)

@@ -1,8 +1,8 @@
 #include "BaseModelInfo.h"
 
 #include "../Collision/ColModel.h"
-#include "../Renderer/2DEffect.h"
 #include "../Renderer/RwStuff/TxdStore.h"
+#include "../World/2dEffect.h"
 #include "../World/Entity/Entity.h"
 #include "ModelInfo.h"
 #include "TimeModelInfo.h"

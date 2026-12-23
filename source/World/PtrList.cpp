@@ -1,7 +1,7 @@
 #include "PtrList.h"
 
-#include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "Camera.h"
 #include "Pools.h"
 
 void* CPtrNodeSingleLink::operator new(size_t nSize)

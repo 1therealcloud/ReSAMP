@@ -16,8 +16,11 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
+#include "../World/Camera.h"
+#include "../World/TimeCycle.h"
+#include "../World/weather.h"
+#include "../World/zonecull.h"
 #include "../app/Game.h"
-#include "Camera.h"
 #include "Effects/fx.h"
 #include "Effects/fxManager.h"
 #include "Pipes/CustomBuildingDNPipeline.h"
@@ -28,12 +31,9 @@
 #include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
 #include "Sprite.h"
-#include "TimeCycle.h"
 #include "clouds.h"
 #include "color.h"
 #include "specialfx.h"
-#include "weather.h"
-#include "zonecull.h"
 
 #include <tracy/Tracy.hpp>
 

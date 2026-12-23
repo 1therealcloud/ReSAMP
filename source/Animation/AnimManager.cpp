@@ -5,7 +5,7 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/Streaming.h"
+#include "../World/Streaming.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendAssociation.h"
 #include "AnimBlendClumpData.h"

@@ -9,7 +9,7 @@
 #include "../FrontEnd/Text.h"
 #include "../ModLoader/DataMerge.h"
 #include "../Scripts/script.h"
-#include "Camera.h"
+#include "../World/Camera.h"
 #include "RenderZone.h"
 #include "RwStuff/TxdStore.h"
 #include "Sprite.h"

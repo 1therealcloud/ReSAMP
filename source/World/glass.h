@@ -94,7 +94,7 @@ public:
 
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../World/Entity/Entity.h"
+#include "Entity/Entity.h"
 
 inline bool CGlass::IsObjectGlass(CEntity* pEntity)
 {

@@ -6,11 +6,11 @@
 #include "../GUI/ExtraSettings.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/Camera.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Entity/Physical.h"
 #include "../app/Game.h"
 #include "../app/skeleton.h"
-#include "Camera.h"
 #include "Draw.h"
 #include "RenderZone.h"
 

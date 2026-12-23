@@ -2,7 +2,7 @@
 
 #include "../../Core/FileMgr.h"
 #include "../../Vehicles/handlingMgr.h"
-#include "../Camera.h"
+#include "../../World/Camera.h"
 
 FILE* OpenFile(const char* pFilename, const char* pReadString)
 {

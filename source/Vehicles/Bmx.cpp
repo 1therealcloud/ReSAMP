@@ -12,8 +12,8 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Stats.h"
 #include "../Peds/player.h"
-#include "../Renderer/Camera.h"
 #include "../Renderer/Shadows.h"
+#include "../World/Camera.h"
 #include "../app/Pad.h"
 #include "Automobile.h"
 

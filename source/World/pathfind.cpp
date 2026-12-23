@@ -6,9 +6,9 @@
 #include "../Core/Timer.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/player.h"
-#include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
 #include "Pools.h"
+#include "Streaming.h"
 #include "World.h"
 
 #include <stdio.h>

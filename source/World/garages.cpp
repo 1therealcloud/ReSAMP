@@ -20,11 +20,9 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Renderer/Camera.h"
 #include "../Renderer/Effects/fx.h"
 #include "../Renderer/Effects/fxSystem.h"
 #include "../Renderer/Effects/fxUtils.h"
-#include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Automobile.h"
@@ -40,9 +38,11 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../app/Pad.h"
+#include "Camera.h"
 #include "Objects/DummyObject.h"
 #include "Objects/Object.h"
 #include "Pools.h"
+#include "Streaming.h"
 #include "World.h"
 
 #include <tracy/Tracy.hpp>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../../Core/_types.h"
-#include "../../Renderer/2DEffect.h"
+#include "../2dEffect.h"
 #include "FurnitureManager.h"
 
 class CEntity;

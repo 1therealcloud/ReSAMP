@@ -32,7 +32,6 @@
 #include "../Renderer/Effects/fx.h"
 #include "../Renderer/RwStuff/VisibilityPlugins.h"
 #include "../Renderer/Shadows.h"
-#include "../Renderer/glass.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskSecondary.h"
@@ -55,6 +54,7 @@
 #include "Pools.h"
 #include "References.h"
 #include "garages.h"
+#include "glass.h"
 #include "pathfind.h"
 #include "pickups.h"
 

@@ -6,7 +6,7 @@
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/matrix.h"
-#include "../../Renderer/HierarchyIds.h"
+#include "../../ModelInfo/HierarchyIds.h"
 #include "../../Renderer/RwStuff/handy.h"
 #include "../../Task/Task.h"
 #include "../../Task/TaskTypes.h"

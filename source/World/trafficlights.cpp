@@ -7,17 +7,17 @@
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Renderer/2DEffect.h"
-#include "../Renderer/Camera.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/Shadows.h"
-#include "../Renderer/TimeCycle.h"
 #include "../Renderer/pointlights.h"
 #include "../Renderer/specialfx.h"
-#include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
+#include "2dEffect.h"
+#include "Camera.h"
 #include "Entity/Entity.h"
+#include "TimeCycle.h"
+#include "weather.h"
 
 #define LIGHT_GREEN 0
 #define LIGHT_YELLOW 1

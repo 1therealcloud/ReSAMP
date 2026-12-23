@@ -8,7 +8,7 @@
 #include "../Core/Timer.h"
 #include "../ModLoader/ModAudio.h"
 #include "../Peds/player.h"
-#include "../Renderer/Camera.h"
+#include "../World/Camera.h"
 #include "../World/Entity/Physical.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"

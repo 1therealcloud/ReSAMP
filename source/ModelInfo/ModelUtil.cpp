@@ -1,6 +1,6 @@
 #include "ModelUtil.h"
 
-#include "../Renderer/Streaming.h"
+#include "../World/Streaming.h"
 #include "ModelIds.h"
 #include "ModelInfo.h"
 

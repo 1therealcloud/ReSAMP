@@ -2,7 +2,7 @@
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/ExtraSettings.h"
-#include "../Renderer/weather.h"
+#include "../World/weather.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"
 #include "AEAudioChannel.h"

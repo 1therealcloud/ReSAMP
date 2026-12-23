@@ -4,10 +4,10 @@
 #include "../Renderer/Pipes/PC_GrassRenderer.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/RwStuff/handy.h"
-#include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
 #include "PC_PlantsMgr.h"
 #include "PlantSurfPropMgr.h"
+#include "Streaming.h"
 
 #include <stdio.h>
 #include <stdlib.h>

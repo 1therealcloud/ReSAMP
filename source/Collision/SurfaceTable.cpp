@@ -3,7 +3,7 @@
 #include "../Core/FileMgr.h"
 #include "../ModLoader/DataMerge.h"
 #include "../Renderer/skidmarks.h"
-#include "../Renderer/weather.h"
+#include "../World/weather.h"
 #include "ColPoint.h"
 
 #include <stdio.h>

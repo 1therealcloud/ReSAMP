@@ -123,7 +123,7 @@ add_executable(gta_sa WIN32
 	World/shopping.cpp
 	Scripts/Native/World.cpp
 	World/trafficlights.cpp
-	Renderer/Camera.cpp
+	World/Camera.cpp
 	World/Clock.cpp
 	app/ControllerConfig.cpp
 	Core/Directory.cpp
@@ -153,11 +153,11 @@ add_executable(gta_sa WIN32
 	World/Ropes.cpp
 	Peds/Stats.cpp
 	Collision/SurfaceTable.cpp
-	Renderer/TimeCycle.cpp
+	World/TimeCycle.cpp
 	Core/Timer.cpp
 	World/World.cpp
 	World/Zones.cpp
-	Renderer/ScriptCamera.cpp
+	World/ScriptCamera.cpp
 	Renderer/Effects/fx.cpp
 	Renderer/Effects/fxEmitter.cpp
 	Renderer/Effects/fxInfo.cpp
@@ -251,16 +251,16 @@ add_executable(gta_sa WIN32
 	World/PC_PlantsMgr_overlay.cpp
 	Peds/IK/BoneNode.cpp
 	Peds/IK/IKChain.cpp
-	Renderer/2dEffect.cpp
-	Renderer/birds.cpp
+	World/2dEffect.cpp
+	World/birds.cpp
 	Renderer/clouds.cpp
 	Renderer/Coronas.cpp
 	Renderer/CustomCarPlateMgr.cpp
 	Renderer/CustomRoadsignMgr.cpp
 	Renderer/Draw.cpp
-	Renderer/fluff.cpp
+	World/fluff.cpp
 	Renderer/font.cpp
-	Renderer/glass.cpp
+	World/glass.cpp
 	Renderer/GpuScene.cpp
 	Renderer/Im2dCache.cpp
 	Renderer/mblur.cpp
@@ -279,13 +279,13 @@ add_executable(gta_sa WIN32
 	Renderer/Sprite.cpp
 	Renderer/sprite2d.cpp
 	Renderer/StencilShadows.cpp
-	Renderer/streaming.cpp
+	World/Streaming.cpp
 	Renderer/watercannon.cpp
-	Renderer/weather.cpp
-	Renderer/windmodifiers.cpp
+	World/weather.cpp
+	World/windmodifiers.cpp
 	Renderer/worldscan.cpp
-	Renderer/zonecull.cpp
-	Renderer/StreamingUtil.cpp
+	World/zonecull.cpp
+	World/StreamingUtil.cpp
 	Renderer/RwStuff/handy.cpp
 	Renderer/RwStuff/lights.cpp
 	Core/MemoryMgr.cpp

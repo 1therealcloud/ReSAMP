@@ -1,7 +1,7 @@
 #include "PlayerSlots.h"
 
-#include "../Renderer/Streaming.h"
 #include "../Task/TaskPlayer.h"
+#include "../World/Streaming.h"
 #include "../World/World.h"
 #include "Ped.h"
 #include "PedIntelligence.h"

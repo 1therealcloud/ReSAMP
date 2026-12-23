@@ -7,11 +7,11 @@
 #include "../../ModelInfo/ClumpModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Peds/Ped.h"
-#include "../../Renderer/2DEffect.h"
-#include "../../Renderer/Streaming.h"
 #include "../../Vehicles/handlingMgr.h"
+#include "../2dEffect.h"
 #include "../Clock.h"
 #include "../Entity/Entity.h"
+#include "../Streaming.h"
 #include "Interior.h"
 #include "InteriorManager.h"
 

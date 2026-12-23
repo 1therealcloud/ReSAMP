@@ -3,11 +3,11 @@
 #include "../Animation/AnimManagerData.h"
 #include "../Collision/SurfaceTable.h"
 #include "../Core/General.h"
-#include "../Renderer/HierarchyIds.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/RwStuff/VisibilityPlugins.h"
 #include "../Renderer/RwStuff/handy.h"
 #include "../app/Game.h"
+#include "HierarchyIds.h"
 
 #include <string.h>
 

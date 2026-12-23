@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Collision/ColPoint.h"
-#include "../Renderer/HierarchyIds.h"
+#include "../ModelInfo/HierarchyIds.h"
 #include "../Renderer/skidmarks.h"
 #include "DamageMgr.h"
 #include "Vehicle.h"

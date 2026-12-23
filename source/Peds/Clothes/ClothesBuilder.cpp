@@ -10,7 +10,7 @@
 #include "../../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/RwStuff/handy.h"
-#include "../../Renderer/Streaming.h"
+#include "../../World/Streaming.h"
 #include "Clothes.h"
 
 #include <string.h>

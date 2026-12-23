@@ -6,7 +6,7 @@
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Renderer/Camera.h"
+#include "../World/Camera.h"
 #include "Automobile.h"
 #include "Vehicle.h"
 
