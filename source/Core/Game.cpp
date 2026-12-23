@@ -117,7 +117,6 @@
 #include "Stats.h"
 #include "Timer.h"
 #include "World.h"
-#include "inifile.h"
 #include "references.h"
 #include "zones.h"
 
@@ -597,7 +596,6 @@ bool CGame::Init1()
 
     CPlaceable::InitMatrixArray();
 
-    CIniFile::LoadIniFile();
     currArea = AREA_MAIN_MAP;
 
     gameTxdSlot = CTxdStore::AddTxdSlot("generic");

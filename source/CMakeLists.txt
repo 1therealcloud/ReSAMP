@@ -141,7 +141,6 @@ add_executable(gta_sa WIN32
 	Core/Game.cpp
 	Core/General.cpp
 	Core/Globals.cpp
-	Core/inifile.cpp
 	Core/KeyGen.cpp
 	Core/Main.cpp
 	Core/Pad.cpp
