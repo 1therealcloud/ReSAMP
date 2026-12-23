@@ -27,6 +27,7 @@
 #include "../World/glass.h"
 #include "../World/zonecull.h"
 #include "../app/Game.h"
+#include "Effects/specialfx.h"
 #include "GpuScene.h"
 #include "Pipes/CarFXRenderer.h"
 #include "Pipes/CustomPipelinesCommon.h"
@@ -38,7 +39,6 @@
 #include "Shadows.h"
 #include "occlusion.h"
 #include "pointlights.h"
-#include "specialfx.h"
 #include "worldscan.h"
 
 #include <algorithm>

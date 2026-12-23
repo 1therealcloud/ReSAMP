@@ -1,8 +1,8 @@
 #include "checkpoints.h"
 
 #include "../FrontEnd/Radar.h"
+#include "../Renderer/Effects/specialfx.h"
 #include "../Renderer/Shadows.h"
-#include "../Renderer/specialfx.h"
 #include "../Scripts/script.h"
 #include "../World/World.h"
 

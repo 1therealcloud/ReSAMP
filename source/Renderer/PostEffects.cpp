@@ -23,6 +23,7 @@
 #include "../app/Game.h"
 #include "Effects/fx.h"
 #include "Effects/fxManager.h"
+#include "Effects/specialfx.h"
 #include "Pipes/CustomBuildingDNPipeline.h"
 #include "Pipes/CustomBuildingRenderer.h"
 #include "RenderZone.h"
@@ -33,7 +34,6 @@
 #include "Sprite.h"
 #include "clouds.h"
 #include "color.h"
-#include "specialfx.h"
 
 #include <tracy/Tracy.hpp>
 

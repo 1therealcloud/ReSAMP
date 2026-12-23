@@ -17,6 +17,7 @@
 #include "Coronas.h"
 #include "Draw.h"
 #include "Effects/fx.h"
+#include "Effects/specialfx.h"
 #include "PostEffects.h"
 #include "RealSkybox.h"
 #include "RenderZone.h"
@@ -25,7 +26,6 @@
 #include "RwStuff/lights.h"
 #include "RwStuff/setup.h"
 #include "Sprite.h"
-#include "specialfx.h"
 
 #include <tracy/Tracy.hpp>
 

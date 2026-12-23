@@ -44,8 +44,8 @@
 #endif
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Text.h"
+#include "../Renderer/Effects/specialfx.h"
 #include "../Renderer/RwStuff/TxdStore.h"
-#include "../Renderer/specialfx.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/weather.h"
 #include "../World/zonecull.h"

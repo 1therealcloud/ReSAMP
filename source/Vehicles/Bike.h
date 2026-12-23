@@ -2,7 +2,7 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Core/Maths/matrix.h"
-#include "../Renderer/skidmarks.h"
+#include "../Renderer/Effects/skidmarks.h"
 #include "Vehicle.h"
 #include "handlingMgr.h"
 

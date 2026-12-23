@@ -169,6 +169,9 @@ add_executable(gta_sa WIN32
 	Renderer/Effects/fxPrim.cpp
 	Renderer/Effects/fxSystem.cpp
 	Renderer/Effects/fxUtils.cpp
+	Renderer/Effects/skidmarks.cpp
+	Renderer/Effects/specialfx.cpp
+	Renderer/Effects/watercannon.cpp
 	Event/EventHandler.cpp
 	Event/EventGroup.cpp
 	Event/Events.cpp
@@ -274,13 +277,10 @@ add_executable(gta_sa WIN32
 	Renderer/RealTimeShadow.cpp
 	Renderer/RtShadows.cpp
 	Renderer/Shadows.cpp
-	Renderer/skidmarks.cpp
-	Renderer/specialfx.cpp
 	Renderer/Sprite.cpp
 	Renderer/sprite2d.cpp
 	Renderer/StencilShadows.cpp
 	World/Streaming.cpp
-	Renderer/watercannon.cpp
 	World/weather.cpp
 	World/windmodifiers.cpp
 	Renderer/worldscan.cpp
