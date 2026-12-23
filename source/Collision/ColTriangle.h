@@ -3,7 +3,7 @@
 #include "../Core/Maths/CompressedFloat.h"
 #include "../Core/Maths/Vector.h"
 #include "../Core/_types.h"
-#include "../Pipes/CustomBuildingDNPipeline.h"
+#include "../Renderer/Pipes/CustomBuildingDNPipeline.h"
 
 // the day level in the low nibble and the night level in the high one, each 0-15
 #define COL_LIGHTING_DAY_MASK 0xf

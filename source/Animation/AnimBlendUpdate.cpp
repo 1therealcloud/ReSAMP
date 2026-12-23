@@ -1,7 +1,7 @@
 #include "../Core/Maths/Quaternion.h"
 #include "../Core/Maths/Vector.h"
 #include "../Renderer/Camera.h"
-#include "../RwStuff/handy.h"
+#include "../Renderer/RwStuff/handy.h"
 #include "../Task/TaskAnims.h"
 #include "../Vehicles/handlingMgr.h"
 #include "AnimBlendAssociation.h"

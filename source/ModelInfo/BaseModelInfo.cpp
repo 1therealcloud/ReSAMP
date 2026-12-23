@@ -2,7 +2,7 @@
 
 #include "../Collision/ColModel.h"
 #include "../Renderer/2DEffect.h"
-#include "../RwStuff/TxdStore.h"
+#include "../Renderer/RwStuff/TxdStore.h"
 #include "../World/Entity/Entity.h"
 #include "ModelInfo.h"
 #include "TimeModelInfo.h"

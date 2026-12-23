@@ -4,7 +4,7 @@
 #include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
 #include "../FrontEnd/ScreenScale.h"
-#include "../RwStuff/setup.h"
+#include "../Renderer/RwStuff/setup.h"
 #include "app.h"
 #include "startuplog.h"
 

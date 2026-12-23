@@ -3,7 +3,7 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
-#include "../RwStuff/setup.h"
+#include "../Renderer/RwStuff/setup.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"
 #include "chatwindow.h"

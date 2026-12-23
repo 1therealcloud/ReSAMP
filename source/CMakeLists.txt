@@ -158,17 +158,17 @@ add_executable(gta_sa WIN32
 	World/World.cpp
 	World/Zones.cpp
 	Renderer/ScriptCamera.cpp
-	Effects/fx.cpp
-	Effects/fxEmitter.cpp
-	Effects/fxInfo.cpp
-	Effects/fxInterp.cpp
+	Renderer/Effects/fx.cpp
+	Renderer/Effects/fxEmitter.cpp
+	Renderer/Effects/fxInfo.cpp
+	Renderer/Effects/fxInterp.cpp
 	Core/Templates/ItemList.cpp
-	Effects/fxLoad.cpp
-	Effects/fxManager.cpp
-	Effects/fxMem.cpp
-	Effects/fxPrim.cpp
-	Effects/fxSystem.cpp
-	Effects/fxUtils.cpp
+	Renderer/Effects/fxLoad.cpp
+	Renderer/Effects/fxManager.cpp
+	Renderer/Effects/fxMem.cpp
+	Renderer/Effects/fxPrim.cpp
+	Renderer/Effects/fxSystem.cpp
+	Renderer/Effects/fxUtils.cpp
 	Event/EventHandler.cpp
 	Event/EventGroup.cpp
 	Event/Events.cpp
@@ -240,13 +240,13 @@ add_executable(gta_sa WIN32
 	Peds/PlayerSlots.cpp
 	Peds/PedActions.cpp
 	Peds/PedActors.cpp
-	Pipes/CarFXRenderer.cpp
-	Pipes/CustomBuildingRenderer.cpp
-	Pipes/CustomBuildingDNPipeline.cpp
-	Pipes/CustomBuildingPipeline.cpp
-	Pipes/CustomCarEnvMapPipeline.cpp
-	Pipes/CustomPipelinesCommon.cpp
-	Pipes/PC_GrassRenderer.cpp
+	Renderer/Pipes/CarFXRenderer.cpp
+	Renderer/Pipes/CustomBuildingRenderer.cpp
+	Renderer/Pipes/CustomBuildingDNPipeline.cpp
+	Renderer/Pipes/CustomBuildingPipeline.cpp
+	Renderer/Pipes/CustomCarEnvMapPipeline.cpp
+	Renderer/Pipes/CustomPipelinesCommon.cpp
+	Renderer/Pipes/PC_GrassRenderer.cpp
 	World/PC_PlantsMgr.cpp
 	World/PC_PlantsMgr_overlay.cpp
 	Peds/IK/BoneNode.cpp
@@ -286,17 +286,17 @@ add_executable(gta_sa WIN32
 	Renderer/worldscan.cpp
 	Renderer/zonecull.cpp
 	Renderer/StreamingUtil.cpp
-	RwStuff/handy.cpp
-	RwStuff/lights.cpp
+	Renderer/RwStuff/handy.cpp
+	Renderer/RwStuff/lights.cpp
 	Core/MemoryMgr.cpp
-	RwStuff/NodeNamePlugin.cpp
-	RwStuff/PipelinePlugin.cpp
-	RwStuff/RwCam.cpp
-	RwStuff/TexDb.cpp
-	RwStuff/TxdLoad.cpp
-	RwStuff/TxdStore.cpp
-	RwStuff/VisibilityPlugins.cpp
-	RwStuff/WindPlugin.cpp
+	Renderer/RwStuff/NodeNamePlugin.cpp
+	Renderer/RwStuff/PipelinePlugin.cpp
+	Renderer/RwStuff/RwCam.cpp
+	Renderer/RwStuff/TexDb.cpp
+	Renderer/RwStuff/TxdLoad.cpp
+	Renderer/RwStuff/TxdStore.cpp
+	Renderer/RwStuff/VisibilityPlugins.cpp
+	Renderer/RwStuff/WindPlugin.cpp
 	Task/Task.cpp
 	Task/TaskAnims.cpp
 	Task/TaskAttack.cpp

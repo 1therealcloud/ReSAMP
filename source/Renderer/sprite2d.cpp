@@ -2,9 +2,9 @@
 
 #include "../Core/Maths/Maths.h"
 #include "../FrontEnd/ScreenScale.h"
-#include "../RwStuff/handy.h"
-#include "../RwStuff/setup.h"
 #include "Camera.h"
+#include "RwStuff/handy.h"
+#include "RwStuff/setup.h"
 #include "Sprite.h"
 #include "font.h"
 

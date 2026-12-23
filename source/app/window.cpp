@@ -12,7 +12,7 @@
 #include "../GUI/wintypes.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/PostEffects.h"
-#include "../RwStuff/setup.h"
+#include "../Renderer/RwStuff/setup.h"
 #include "ControllerConfig.h"
 #include "Pad.h"
 #include "app.h"

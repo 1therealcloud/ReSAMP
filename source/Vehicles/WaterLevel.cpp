@@ -11,18 +11,18 @@
 #include "../ModelInfo/ModelIds.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Pipes/CustomPipelinesCommon.h"
 #include "../Renderer/Camera.h"
+#include "../Renderer/Pipes/CustomPipelinesCommon.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/RtShadows.h"
+#include "../Renderer/RwStuff/TxdStore.h"
+#include "../Renderer/RwStuff/setup.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/TimeCycle.h"
 #include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/worldscan.h"
-#include "../RwStuff/TxdStore.h"
-#include "../RwStuff/setup.h"
 #include "../World/Objects/Object.h"
 #include "../World/World.h"
 #include "../app/Game.h"
@@ -95,7 +95,7 @@ extern "C"
 bool IsOnScreen(const CVector& In, float Radius, bool ClipFarPlane);
 
 #include "../ModLoader/DataMerge.h"
-#include "../RwStuff/handy.h"
+#include "../Renderer/RwStuff/handy.h"
 
 static float fWaterFogVolumeLeaveFadeWaitTimer;
 static float fWaterFogInsideFader;

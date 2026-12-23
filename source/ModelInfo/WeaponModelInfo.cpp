@@ -1,9 +1,9 @@
 #include "WeaponModelInfo.h"
 
-#include "../Pipes/CarFXRenderer.h"
-#include "../Pipes/CustomBuildingRenderer.h"
-#include "../RwStuff/VisibilityPlugins.h"
-#include "../RwStuff/handy.h"
+#include "../Renderer/Pipes/CarFXRenderer.h"
+#include "../Renderer/Pipes/CustomBuildingRenderer.h"
+#include "../Renderer/RwStuff/VisibilityPlugins.h"
+#include "../Renderer/RwStuff/handy.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 

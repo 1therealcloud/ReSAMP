@@ -3,9 +3,9 @@
 #include "../Core/Timer.h"
 #include "../GUI/ExtraSettings.h"
 #include "../Renderer/weather.h"
-#include "../RwStuff/setup.h"
 #include "../app/Game.h"
 #include "RenderZone.h"
+#include "RwStuff/setup.h"
 #include "TimeCycle.h"
 
 #include <tracy/Tracy.hpp>

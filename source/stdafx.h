@@ -21,7 +21,7 @@
 
 // clang-format off
 #include <rw.h>
-#include "RwStuff/RwHelpers.h"
+#include "Renderer/RwStuff/RwHelpers.h"
 // clang-format on
 
 #include "Animation/AnimManager.h"
@@ -30,15 +30,15 @@
 #include "Core/Maths/Quaternion.h"
 #include "Core/Maths/matrix.h"
 #include "Core/Timer.h"
-#include "Pipes/CustomCarEnvMapPipeline.h"
 #include "Renderer/Draw.h"
+#include "Renderer/Pipes/CustomCarEnvMapPipeline.h"
 #include "Renderer/Renderer.h"
+#include "Renderer/RwStuff/TxdStore.h"
 #include "Renderer/Streaming.h"
 #include "Renderer/color.h"
 #include "Renderer/pointlights.h"
 #include "Renderer/specialfx.h"
 #include "Renderer/weather.h"
-#include "RwStuff/TxdStore.h"
 #include "World/Clock.h"
 #include "World/PC_PlantsMgr.h"
 #include "World/entryexits.h"

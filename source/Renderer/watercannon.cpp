@@ -4,9 +4,6 @@
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Effects/fx.h"
-#include "../Effects/fxSystem.h"
-#include "../Effects/fxUtils.h"
 #include "../Event/Events.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../Peds/Ped.h"
@@ -19,6 +16,9 @@
 #include "../World/World.h"
 #include "../app/Pad.h"
 #include "Camera.h"
+#include "Effects/fx.h"
+#include "Effects/fxSystem.h"
+#include "Effects/fxUtils.h"
 #include "RenderZone.h"
 
 #include <tracy/Tracy.hpp>

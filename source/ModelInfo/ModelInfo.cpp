@@ -4,7 +4,7 @@
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
 #include "../Renderer/2DEffect.h"
-#include "../RwStuff/handy.h"
+#include "../Renderer/RwStuff/handy.h"
 #include "BaseModelInfo.h"
 #include "PedModelInfo.h"
 #include "TimeModelInfo.h"

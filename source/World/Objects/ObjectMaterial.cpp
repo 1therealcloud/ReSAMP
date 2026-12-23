@@ -2,11 +2,11 @@
 
 #include "../../Network/objectpool.h"
 #include "../../Renderer/RenderZone.h"
+#include "../../Renderer/RwStuff/TxdStore.h"
+#include "../../Renderer/RwStuff/setup.h"
 #include "../../Renderer/Streaming.h"
 #include "../../Renderer/font.h"
 #include "../../Renderer/sprite2d.h"
-#include "../../RwStuff/TxdStore.h"
-#include "../../RwStuff/setup.h"
 #include "Object.h"
 #include "ObjectMaterialText.h"
 

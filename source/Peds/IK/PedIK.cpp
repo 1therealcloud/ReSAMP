@@ -7,7 +7,7 @@
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/matrix.h"
 #include "../../Renderer/HierarchyIds.h"
-#include "../../RwStuff/handy.h"
+#include "../../Renderer/RwStuff/handy.h"
 #include "../../Task/Task.h"
 #include "../../Task/TaskTypes.h"
 #include "../../Vehicles/handlingMgr.h"

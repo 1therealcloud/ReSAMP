@@ -7,10 +7,10 @@
 #include "../../ModelInfo/ClumpModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
+#include "../../Renderer/RwStuff/NodeNamePlugin.h"
+#include "../../Renderer/RwStuff/TxdStore.h"
+#include "../../Renderer/RwStuff/handy.h"
 #include "../../Renderer/Streaming.h"
-#include "../../RwStuff/NodeNamePlugin.h"
-#include "../../RwStuff/TxdStore.h"
-#include "../../RwStuff/handy.h"
 #include "Clothes.h"
 
 #include <string.h>

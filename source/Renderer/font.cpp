@@ -8,10 +8,10 @@
 #include "../FrontEnd/ScreenScale.h"
 #include "../FrontEnd/Text.h"
 #include "../ModLoader/DataMerge.h"
-#include "../RwStuff/TxdStore.h"
 #include "../Scripts/script.h"
 #include "Camera.h"
 #include "RenderZone.h"
+#include "RwStuff/TxdStore.h"
 #include "Sprite.h"
 #include "sprite2d.h"
 

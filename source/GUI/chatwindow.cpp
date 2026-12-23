@@ -3,7 +3,7 @@
 #include "../Core/Charset.h"
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Messages.h"
-#include "../RwStuff/setup.h"
+#include "../Renderer/RwStuff/setup.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"

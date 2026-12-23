@@ -37,7 +37,6 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Wanted.h"
 #include "../Peds/player.h"
-#include "../RwStuff/TxdStore.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/Buildings/Building.h"
 #include "../World/Buildings/IplStore.h"
@@ -54,6 +53,7 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../app/Game.h"
 #include "../app/Pad.h"
 #include "Renderer.h"
+#include "RwStuff/TxdStore.h"
 #include "weather.h"
 
 int32 timeBeforeNextLoad;

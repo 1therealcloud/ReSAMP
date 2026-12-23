@@ -1,10 +1,10 @@
 #include "MotionVectors.h"
 
 #ifdef USE_AMD_FSR
-#include "../RwStuff/setup.h"
 #include "../app/Game.h"
 #include "Camera.h"
 #include "RenderZone.h"
+#include "RwStuff/setup.h"
 
 // a camera that moved further in a frame was put somewhere: a teleport, a respawn
 static const float MOTION_RESET_DISTANCE = 30.0f;

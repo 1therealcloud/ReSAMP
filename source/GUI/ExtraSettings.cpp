@@ -6,8 +6,8 @@
 #include "../Core/Platform/platform.h"
 #include "../ModLoader/ModLoaderIni.h"
 #include "../Renderer/RealSkybox.h"
+#include "../Renderer/RwStuff/TexDb.h"
 #include "../Renderer/Upscaler.h"
-#include "../RwStuff/TexDb.h"
 
 #include <math.h>
 #include <stdio.h>
