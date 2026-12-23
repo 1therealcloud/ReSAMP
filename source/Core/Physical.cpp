@@ -174,6 +174,9 @@ void CPhysical::Remove()
         return;
     }
 
+    if (GetIsTypeObject())
+        CCollisionGrid::ObjectsChanged();
+
     CEntryInfoNode* pInfoNode = m_listEntryInfo.GetHeadPtr();
     while (pInfoNode)
     {
@@ -201,6 +204,8 @@ void CPhysical::RemoveAndAdd()
     }
 
     m_nSectorListStamp = ++ms_nSectorListStamp;
+    if (GetIsTypeObject())
+        CCollisionGrid::ObjectsChanged();
 
     CEntryInfoNode* pOldInfoNode = m_listEntryInfo.GetHeadPtr();
     CEntryInfoNode* pInfoNode;
@@ -997,6 +1002,8 @@ void CPhysical::Add()
     }
 
     m_nSectorListStamp = ++ms_nSectorListStamp;
+    if (GetIsTypeObject())
+        CCollisionGrid::ObjectsChanged();
 
     CRect rect = GetBoundRect();
 
@@ -1548,11 +1555,16 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
                 break;
         }
 
-        // the ped and vehicle lists' near ones come from CCollisionGrid, in the list's order
-        CPhysical* apNear[NUM_VEHICLES];
+        // the list's near ones come from CCollisionGrid, in the list's order
+        CEntity* apNear[NUM_VEHICLES];
         int32 nNear = -1, nextNear = 0;
-        if ((count == 1 || count == 2) && CCollisionGrid::IsActive())
-            nNear = CCollisionGrid::FindInList(this, centre, radius, (CPtrListDoubleLink*)pList, count == 1, apNear, NUM_VEHICLES);
+        if (CCollisionGrid::IsActive())
+        {
+            if (count == 1 || count == 2)
+                nNear = CCollisionGrid::FindInList(this, centre, radius, (CPtrListDoubleLink*)pList, count == 1, apNear, NUM_VEHICLES);
+            else
+                nNear = CCollisionGrid::FindNearInSector(this, centre, radius, pList, count == 3, apNear, NUM_VEHICLES);
+        }
 
         CPtrNode* pNode = nNear < 0 ? pList->GetHeadPtr() : NULL;
         while (pNode || nextNear < nNear)
@@ -3121,11 +3133,17 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                 break;
         }
 
-        // the ped and vehicle lists' near ones come from CCollisionGrid, in the list's order
-        static CPhysical* apNear[NUM_VEHICLES];
+        // the list's near ones come from CCollisionGrid, in the list's order
+        static CEntity* apNear[NUM_VEHICLES];
         int32 nNear = -1, nextNear = 0;
-        if ((count == 0 || count == 2) && CCollisionGrid::IsActive())
-            nNear = CCollisionGrid::FindInList(this, centre, radius, (CPtrListDoubleLink*)pList, count == 2, apNear, NUM_VEHICLES);
+        uint32 nStamp = CCollisionGrid::GetBoundsStamp();
+        if (CCollisionGrid::IsActive())
+        {
+            if (count == 0 || count == 2)
+                nNear = CCollisionGrid::FindInList(this, centre, radius, (CPtrListDoubleLink*)pList, count == 2, apNear, NUM_VEHICLES);
+            else
+                nNear = CCollisionGrid::FindNearInSector(this, centre, radius, pList, count == 1, apNear, NUM_VEHICLES);
+        }
 
         CPtrNode* pNode = nNear < 0 ? pList->GetHeadPtr() : NULL;
         while (pNode || nextNear < nNear)
@@ -3139,6 +3157,16 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
             else
                 pEntity = apNear[nextNear++];
             bIsTouching = true;
+
+            // a hit changed the objects, the found ones may be gone. The done ones have the scan code
+            if (count == 1 && nNear >= 0 && nStamp != CCollisionGrid::GetBoundsStamp())
+            {
+                nStamp = CCollisionGrid::GetBoundsStamp();
+                nNear = CCollisionGrid::FindNearInSector(this, centre, radius, pList, true, apNear, NUM_VEHICLES);
+                nextNear = 0;
+                pNode = nNear < 0 ? pList->GetHeadPtr() : NULL;
+                continue;
+            }
 
             if (pEntity->GetUsesCollision() && pEntity != this && pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && (bIsTouching = pEntity->GetIsTouching(centre, radius)))
             {

@@ -8,6 +8,7 @@
 #include "../Vehicles/Vehicle.h"
 
 #include <tracy/Tracy.hpp>
+#include <unordered_map>
 
 #include <vector>
 
@@ -17,6 +18,7 @@ static constexpr float CELL_SIZE = 4.0f;
 static constexpr int32 NUM_BUCKETS = 4096;
 
 bool CCollisionGrid::ms_bActive;
+uint32 CCollisionGrid::ms_nBoundsStamp;
 
 struct CGridEntry
 {
@@ -60,6 +62,24 @@ static uint32 gnFoundStamp;
 
 // the peds and vehicles with an m_pNOCollisionVehicle when the passes began: the passes only clear theirs
 static std::vector<CPhysical*> gaNoCollisionPhysicals;
+
+struct CSectorBound
+{
+    CVector centre;
+    float radius;
+    CEntity* pEntity;
+};
+
+struct CSectorBounds
+{
+    uint32 nStamp;
+    std::vector<CSectorBound> aBounds;
+};
+
+static const size_t MAX_SECTORS_KEPT = 256;
+static std::unordered_map<CPtrList*, CSectorBounds> gaSectorBounds;
+// buildings don't change during the passes, theirs are good from here on
+static uint32 gnBeginStamp;
 
 static int32 CellFromCoord(float f)
 {
@@ -151,6 +171,9 @@ void CCollisionGrid::Begin()
     ZoneScopedN("CCollisionGrid::Begin");
     BeginGrid(gPedGrid);
     BeginGrid(gVehicleGrid);
+    if (gaSectorBounds.size() > MAX_SECTORS_KEPT)
+        gaSectorBounds.clear();
+    gnBeginStamp = ++ms_nBoundsStamp;
     ms_bActive = true;
 }
 
@@ -186,7 +209,7 @@ static bool IsInList(CPhysical* pPhysical, CPtrListDoubleLink* pList)
     return false;
 }
 
-static void AddFound(CGrid& grid, CPhysical* pThis, CPhysical* pPhysical, int32 index, CPtrListDoubleLink* pList, CPhysical** apFound, int32& nFound, int32 nMaxFound)
+static void AddFound(CGrid& grid, CPhysical* pThis, CPhysical* pPhysical, int32 index, CPtrListDoubleLink* pList, CEntity** apFound, int32& nFound, int32 nMaxFound)
 {
     CGridEntry& entry = grid.pEntries[index];
     if (entry.nFoundStamp == gnFoundStamp)
@@ -198,7 +221,7 @@ static void AddFound(CGrid& grid, CPhysical* pThis, CPhysical* pPhysical, int32 
 
     // latest added first, as the list has them
     int32 j = nFound++;
-    while (j > 0 && apFound[j - 1]->m_nSectorListStamp < pPhysical->m_nSectorListStamp)
+    while (j > 0 && ((CPhysical*)apFound[j - 1])->m_nSectorListStamp < pPhysical->m_nSectorListStamp)
     {
         apFound[j] = apFound[j - 1];
         j--;
@@ -206,7 +229,7 @@ static void AddFound(CGrid& grid, CPhysical* pThis, CPhysical* pPhysical, int32 
     apFound[j] = pPhysical;
 }
 
-int32 CCollisionGrid::FindInList(CPhysical* pThis, const CVector& centre, float radius, CPtrListDoubleLink* pList, bool bVehicles, CPhysical** apFound, int32 nMaxFound)
+int32 CCollisionGrid::FindInList(CPhysical* pThis, const CVector& centre, float radius, CPtrListDoubleLink* pList, bool bVehicles, CEntity** apFound, int32 nMaxFound)
 {
     CGrid& grid = bVehicles ? gVehicleGrid : gPedGrid;
     int32 nFound = 0;
@@ -255,5 +278,48 @@ int32 CCollisionGrid::FindInList(CPhysical* pThis, const CVector& centre, float 
             AddFound(grid, pThis, pPhysical, grid.GetIndex(pPhysical), pList, apFound, nFound, nMaxFound);
     }
 
+    return nFound;
+}
+
+static void CollectBounds(CPtrList* pList, std::vector<CSectorBound>& aBounds)
+{
+    aBounds.clear();
+    for (CPtrNode* pNode = pList->GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+    {
+        CSectorBound bound;
+        bound.pEntity = (CEntity*)pNode->GetPtr();
+        bound.pEntity->GetBoundSphere(bound.centre, bound.radius);
+        // found from anywhere, the walk lets the tie go when the two don't touch
+        if (bound.pEntity->GetIsPhysical() && ((CPhysical*)bound.pEntity)->m_pNOCollisionVehicle)
+            bound.radius = 1.0e9f;
+        aBounds.push_back(bound);
+    }
+}
+
+int32 CCollisionGrid::FindNearInSector(CPhysical* pThis, const CVector& centre, float radius, CPtrList* pList, bool bObjects, CEntity** apFound, int32 nMaxFound)
+{
+    // GetIsTouching has the last word, this only has to never leave out one it takes
+    static const float SLACK = 0.05f;
+
+    if (!pList->GetHeadPtr())
+        return 0;
+
+    CSectorBounds& sector = gaSectorBounds[pList];
+    if (bObjects ? sector.nStamp != ms_nBoundsStamp : sector.nStamp < gnBeginStamp)
+    {
+        CollectBounds(pList, sector.aBounds);
+        sector.nStamp = ms_nBoundsStamp;
+    }
+
+    int32 nFound = 0;
+    for (const CSectorBound& bound : sector.aBounds)
+    {
+        float reach = bound.radius + radius + SLACK;
+        if ((bound.centre - centre).MagnitudeSqr() > reach * reach && bound.pEntity != pThis->m_pNOCollisionVehicle)
+            continue;
+        if (nFound == nMaxFound)
+            return -1;
+        apFound[nFound++] = bound.pEntity;
+    }
     return nFound;
 }

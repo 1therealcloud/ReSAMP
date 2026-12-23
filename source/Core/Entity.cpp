@@ -16,6 +16,7 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 #include "../Animation/RpAnimBlend.h"
 #include "../Buildings/Building.h"
 #include "../Collision/ColModel.h"
+#include "../Collision/CollisionGrid.h"
 #include "../Control/entryexits.h"
 #include "../Control/pickups.h"
 #include "../Control/trafficlights.h"
@@ -134,6 +135,8 @@ void CEntity::SetModelIndexNoCreate(uint32 index)
     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(index);
 
     m_nModelIndex = index;
+    if (GetIsTypeObject())
+        CCollisionGrid::ObjectsChanged();
 
     m_nFlags.bHasPreRenderEffects = HasPreRenderEffects();
 
