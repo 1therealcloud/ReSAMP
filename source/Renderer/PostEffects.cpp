@@ -1,6 +1,5 @@
 #include "PostEffects.h"
 
-#include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
@@ -9,6 +8,7 @@
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/ScreenScale.h"
 #include "../GUI/ExtraSettings.h"
+#include "../GUI/screenshot.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
@@ -24,7 +24,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "../app/Game.h"
-#include "../jpeg/jpeg.h"
 #include "../platform/platform.h"
 #include "Camera.h"
 #include "RenderZone.h"
@@ -754,16 +753,7 @@ void CPostEffects::Render()
         {
             CVisibilityPlugins::RenderWeaponPedsForPC();
             CVisibilityPlugins::ResetWeaponPedsForPC();
-            uint32 file_count = 1;
-            std::string fileName;
-            do
-            {
-                char name[32];
-                StrPrintf(name, "Gallery\\gallery%d.jpg", file_count++);
-                fileName = CFileMgr::GetUserPath(name);
-            }
-            while (PathExists(fileName.c_str()));
-            JPegCompressScreenToFile(TheCamera, fileName.c_str());
+            SavePhotoToGallery();
         }
         CTimer::Resume();
         m_SavePhotoInGallery = false;

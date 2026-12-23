@@ -1,5 +1,7 @@
 #include "screenshot.h"
 
+#include "../Core/FileMgr.h"
+#include "../Core/Log.h"
 #include "../RwStuff/setup.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"
@@ -19,11 +21,14 @@
 #include <vector>
 
 #define MAX_SCREENSHOTS 1000
+// libjpeg's default quality, which the original kept
+#define PHOTO_QUALITY 75
 
 struct Screenshot
 {
     std::string path;
     int index;
+    bool photo;
     int32 width;
     int32 height;
     std::vector<uint8> pixels;
@@ -49,6 +54,7 @@ struct ScreenshotWriter
 static bool s_bRequested;
 // names below it are taken or being written
 static int s_nFirstFree;
+static int s_nFirstFreePhoto = 1;
 static std::mutex s_mutex;
 static std::deque<Screenshot> s_pending;
 static std::vector<SavedScreenshot> s_saved;
@@ -80,7 +86,7 @@ static void WriteToFile(void* context, void* data, int size)
     fwrite(data, 1, size, (FILE*)context);
 }
 
-// the png's encoding takes far longer than the frame, it's done off the main thread
+// the encoding takes far longer than the frame, it's done off the main thread
 static void WriteScreenshots()
 {
     for (;;)
@@ -107,8 +113,17 @@ static void WriteScreenshots()
         FILE* file = fopen(shot.path.c_str(), "wb");
         if (file)
         {
-            bSaved = stbi_write_png_to_func(WriteToFile, file, shot.width, shot.height, 3, shot.pixels.data(), shot.width * 3) != 0;
+            if (shot.photo)
+                bSaved = stbi_write_jpg_to_func(WriteToFile, file, shot.width, shot.height, 3, shot.pixels.data(), PHOTO_QUALITY) != 0;
+            else
+                bSaved = stbi_write_png_to_func(WriteToFile, file, shot.width, shot.height, 3, shot.pixels.data(), shot.width * 3) != 0;
             bSaved = fclose(file) == 0 && bSaved;
+        }
+        if (shot.photo)
+        {
+            if (!bSaved)
+                CLog::Print("! photo gallery%d.jpg wasn't saved", shot.index);
+            continue;
         }
         std::lock_guard<std::mutex> lock(s_mutex);
         s_saved.push_back({shot.index, bSaved});
@@ -132,19 +147,16 @@ static bool GrabClientArea(Screenshot& shot)
     return true;
 }
 
-static void TakeScreenshot()
+static bool SaveScreen(const char* path, int index, bool photo)
 {
-    char path[GAME_MAX_PATH];
     char resolved[MAX_RESOLVED_PATH];
     Screenshot shot;
-    shot.index = FindScreenshotFilename(path, sizeof(path));
+    shot.index = index;
+    shot.photo = photo;
     // the path's resolve isn't thread safe (the case cache), it's done here
     shot.path = ResolveGamePath(path, resolved, sizeof(resolved));
     if (!GrabClientArea(shot))
-    {
-        pChatWindow->AddDebugMessage("Unable to save screenshot.");
-        return;
-    }
+        return false;
     bool bStart;
     {
         std::lock_guard<std::mutex> lock(s_mutex);
@@ -153,11 +165,35 @@ static void TakeScreenshot()
         s_bWriting = true;
     }
     if (!bStart)
-        return;
+        return true;
     // the last writer has ended or is about to
     if (s_writer.thread.joinable())
         s_writer.thread.join();
     s_writer.thread = std::thread(WriteScreenshots);
+    return true;
+}
+
+static void TakeScreenshot()
+{
+    char path[GAME_MAX_PATH];
+    const int index = FindScreenshotFilename(path, sizeof(path));
+    if (!SaveScreen(path, index, false))
+        pChatWindow->AddDebugMessage("Unable to save screenshot.");
+}
+
+void SavePhotoToGallery()
+{
+    std::string path;
+    int index;
+    // a photo still being written has no file yet
+    do
+    {
+        index = s_nFirstFreePhoto++;
+        path = CFileMgr::GetUserPath(("Gallery" PATH_SEPARATOR_STRING "gallery" + std::to_string(index) + ".jpg").c_str());
+    }
+    while (PathExists(path.c_str()));
+    if (!SaveScreen(path.c_str(), index, true))
+        CLog::Print("! photo gallery%d.jpg wasn't saved", index);
 }
 
 void ClientProcessScreenshot()

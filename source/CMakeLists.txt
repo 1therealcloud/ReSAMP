@@ -138,6 +138,7 @@ add_executable(gta_sa WIN32
 	app/Game.cpp
 	Core/General.cpp
 	Core/KeyGen.cpp
+	Core/StbImage.cpp
 	Core/Log.cpp
 	app/Frame.cpp
 	app/Pad.cpp
@@ -206,7 +207,6 @@ add_executable(gta_sa WIN32
 	World/Interiors/InteriorOffice.cpp
 	World/Interiors/InteriorShop.cpp
 	Core/CdStream.cpp
-	jpeg/jpeg.cpp
 	Core/Maths/EulerAng.cpp
 	Core/Maths/Maths.cpp
 	Core/Maths/Matrix.cpp
