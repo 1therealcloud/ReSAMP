@@ -42,8 +42,11 @@ The game, given to `OnLoad`. Besides the interfaces below it has `GetApiVersion`
 | `GetScriptMemory` | `IScriptMemory` | the 32-bit memory scripts see |
 | `GetFiles` | `IFiles` | the game's paths, folders |
 | `GetText` | `IText` | charsets, the game's texts (GXT) and messages |
-| `GetEntities` | `IEntities` | peds, vehicles, objects |
-| `GetWorld` | `IWorld` | line of sight, the ground, the waypoint, blips |
+| `GetEntities` | `IEntities` | what peds, vehicles and objects have in common: position, velocity, model, collision |
+| `GetPeds` | `IPeds` | health, weapons, getting in and out of vehicles, animations, bones |
+| `GetVehicles` | `IVehicles` | health, colours, locks, tuning, who's in it |
+| `GetCamera` | `ICamera` | where it is, fixing, moving and shaking it |
+| `GetWorld` | `IWorld` | line of sight, the ground, the waypoint, blips, the time, the weather, gravity, explosions, models |
 | `GetAudio` | `IAudio` | audio streams, 3D ones too |
 | `GetInput` | `IInput` | keys, the pad, the cursor, the clipboard |
 | `GetRender` | `IRender` | the screen, textures, 2D drawing |
@@ -117,6 +120,21 @@ for (int32_t i = 0; i < entities->GetNumSlots(RESAMP_ENTITY_VEHICLE); i++)
     // ...
 }
 ```
+
+`IPeds::Create`, `IVehicles::Create` and `IEntities::CreateObject` make new ones, and `IEntities::Destroy` takes away only those. They have to be called once the game is loaded, from `OnFrame` for example; before that they return -1. A new game destroys them all.
+
+```cpp
+const float position[3] = {1507.0f, -1669.0f, 14.0f};
+int32_t vehicle = resamp->GetVehicles()->Create(411, position, 90.0f);
+int32_t ped = resamp->GetPeds()->Create(280, position, 90.0f);
+resamp->GetPeds()->PutInVehicle(ped, vehicle, 0);
+```
+
+All of it happens on this side only. The server doesn't know of what a plugin created, and what's changed on the server's own peds and vehicles lasts until their next sync.
+
+## Camera
+
+`SetPosition` and then `LookAt` fix the camera, `Move` and `Turn` take it from one point to another, `Follow` puts it behind another ped or vehicle. `Restore` gives it back to the player.
 
 ## Drawing
 

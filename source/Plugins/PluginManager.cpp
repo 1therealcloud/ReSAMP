@@ -159,6 +159,7 @@ void CPluginManager::ScriptsStop()
     PluginApiHookNet(false);
     PluginApiHookGui(false);
     PluginApiFreeBitStreams();
+    PluginApiForgetEntities();
 }
 
 void CPluginManager::ScriptsProcessed()

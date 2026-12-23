@@ -189,10 +189,13 @@ add_executable(gta_sa WIN32
 	ModLoader/ModLoaderIni.cpp
 	ModLoader/ModLoaderMenu.cpp
 	Plugins/PluginApi.cpp
+	Plugins/PluginCamera.cpp
 	Plugins/PluginGui.cpp
 	Plugins/PluginManager.cpp
+	Plugins/PluginPeds.cpp
 	Plugins/PluginSamp.cpp
 	Plugins/PluginScreen.cpp
+	Plugins/PluginVehicles.cpp
 	Plugins/PluginWorld.cpp
 	Interiors/FurnitureManager.cpp
 	Interiors/Interior.cpp

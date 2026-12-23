@@ -839,6 +839,21 @@ public:
         return PluginApiGetGui();
     }
 
+    IPeds* GetPeds() override
+    {
+        return PluginApiGetPeds();
+    }
+
+    IVehicles* GetVehicles() override
+    {
+        return PluginApiGetVehicles();
+    }
+
+    ICamera* GetCamera() override
+    {
+        return PluginApiGetCamera();
+    }
+
 private:
     char m_directory[GAME_MAX_PATH] = {};
     CPluginConsole m_console;

@@ -396,9 +396,159 @@ public:
     // the address scripts get for an entity's struct. There's no memory behind it, it only leads back to the entity
     virtual uint32_t GetAddress(eReSAMPEntity type, int32_t handle) = 0;
     virtual int32_t GetHandleAt(eReSAMPEntity type, uint32_t address) = 0;
+    // the middle of it is what a position is. Setting it stops a ped's tasks if it's a player's, and one in a vehicle takes it along
+    virtual bool SetPosition(eReSAMPEntity type, int32_t handle, const float* position) = 0;
+    // degrees, 0 to 360, 0 is north and it grows to the west. Setting it sets a vehicle or an object upright
+    virtual float GetHeading(eReSAMPEntity type, int32_t handle) = 0;
+    virtual bool SetHeading(eReSAMPEntity type, int32_t handle, float heading) = 0;
+    // metres a second
+    virtual bool GetVelocity(eReSAMPEntity type, int32_t handle, float* velocity) = 0;
+    virtual bool SetVelocity(eReSAMPEntity type, int32_t handle, const float* velocity) = 0;
+    // -1 for a bad handle
+    virtual int32_t GetModel(eReSAMPEntity type, int32_t handle) = 0;
+    virtual bool IsVisible(eReSAMPEntity type, int32_t handle) = 0;
+    // the player's own ped only hides from a fixed camera, ICamera's LookAt
+    virtual bool SetVisible(eReSAMPEntity type, int32_t handle, bool visible) = 0;
+    virtual bool IsOnScreen(eReSAMPEntity type, int32_t handle) = 0;
+    virtual bool HasCollision(eReSAMPEntity type, int32_t handle) = 0;
+    virtual bool SetCollision(eReSAMPEntity type, int32_t handle, bool collision) = 0;
+    // it's only there for those in the same interior, 0 is outside. -1 for a bad handle
+    virtual int32_t GetInterior(eReSAMPEntity type, int32_t handle) = 0;
+    virtual bool SetInterior(eReSAMPEntity type, int32_t handle, int32_t interior) = 0;
+    // an object in the current interior, rotation in degrees. It waits for the model to load, -1 if there's no such model
+    virtual int32_t CreateObject(int32_t model, const float* position, const float* rotation) = 0;
+    // only what a plugin created here, in IPeds or in IVehicles, false for the rest. A new game destroys them all
+    virtual bool Destroy(eReSAMPEntity type, int32_t handle) = 0;
 
 protected:
     ~IEntities() {}
+};
+
+enum eReSAMPAnimFlags : uint32_t
+{
+    RESAMP_ANIM_LOOP = 1 << 0,
+    RESAMP_ANIM_MOVE_X = 1 << 1, // the ped stays where the animation took it
+    RESAMP_ANIM_MOVE_Y = 1 << 2,
+    RESAMP_ANIM_FREEZE = 1 << 3, // on its last frame
+};
+
+struct ReSAMPWeapon
+{
+    int32_t weapon; // sa-mp's weapon id, 0 for an empty slot
+    int32_t ammo;   // the clip's included
+    int32_t ammoInClip;
+};
+
+// a bad handle gives 0, false or -1. What the server knows of the player's ped it knows from its sync, other players' peds
+// follow theirs: what's set for them lasts until the next one
+class IPeds
+{
+public:
+    // one that stands there, in the current interior. It waits for the skin to load, -1 if there's no such skin
+    virtual int32_t Create(int32_t skin, const float* position, float heading) = 0;
+    virtual bool SetSkin(int32_t ped, int32_t skin) = 0;
+    virtual float GetHealth(int32_t ped) = 0;
+    // 0 kills
+    virtual bool SetHealth(int32_t ped, float health) = 0;
+    virtual float GetArmour(int32_t ped) = 0;
+    virtual bool SetArmour(int32_t ped, float armour) = 0;
+
+    // the slot in hand, and what's in one: slots 0 to 12
+    virtual int32_t GetWeaponSlot(int32_t ped) = 0;
+    virtual bool GetWeapon(int32_t ped, int32_t slot, ReSAMPWeapon* weapon) = 0;
+    // and takes it in hand, the ammo adds to what's there
+    virtual bool GiveWeapon(int32_t ped, int32_t weapon, int32_t ammo) = 0;
+    // these take a weapon the ped has
+    virtual bool ArmWeapon(int32_t ped, int32_t weapon) = 0;
+    virtual bool SetAmmo(int32_t ped, int32_t weapon, int32_t ammo) = 0;
+    virtual bool RemoveWeapon(int32_t ped, int32_t weapon) = 0;
+    virtual bool RemoveWeapons(int32_t ped) = 0;
+
+    // -1 on foot. Seat 0 is the driver's
+    virtual int32_t GetVehicle(int32_t ped) = 0;
+    virtual int32_t GetSeat(int32_t ped) = 0;
+    // at once, false if the seat's taken or there's none
+    virtual bool PutInVehicle(int32_t ped, int32_t vehicle, int32_t seat) = 0;
+    virtual bool RemoveFromVehicle(int32_t ped) = 0;
+    // walks up to it and gets in, or gets out
+    virtual bool EnterVehicle(int32_t ped, int32_t vehicle, bool passenger) = 0;
+    virtual bool LeaveVehicle(int32_t ped) = 0;
+
+    // sa-mp's animations by their library and name, flags are eReSAMPAnimFlags'. time in ms, 0 for the animation's own
+    virtual bool PlayAnimation(int32_t ped, const char* library, const char* name, float blend, uint32_t flags, int32_t time) = 0;
+    // whatever it's doing, animations too
+    virtual bool ClearTasks(int32_t ped) = 0;
+    // a bone's place in the world, false if the ped has no such bone. 5 is the head, 24 and 34 the right and the left hand
+    virtual bool GetBonePosition(int32_t ped, int32_t bone, float* position) = 0;
+
+protected:
+    ~IPeds() {}
+};
+
+// a bad handle gives 0, false or -1
+class IVehicles
+{
+public:
+    // in the current interior. It waits for the model to load, -1 if there's no such vehicle or it's a train
+    virtual int32_t Create(int32_t model, const float* position, float heading) = 0;
+    // 1000 is a new one, it burns below 250
+    virtual float GetHealth(int32_t vehicle) = 0;
+    virtual bool SetHealth(int32_t vehicle, float health) = 0;
+    virtual bool Repair(int32_t vehicle) = 0;
+    virtual bool Explode(int32_t vehicle) = 0;
+    // 4 of them, indices in the game's carcols.dat
+    virtual bool GetColours(int32_t vehicle, int32_t* colours) = 0;
+    virtual bool SetColours(int32_t vehicle, const int32_t* colours) = 0;
+    virtual bool IsLocked(int32_t vehicle) = 0;
+    virtual bool SetLocked(int32_t vehicle, bool locked) = 0;
+    // false for a vehicle without one
+    virtual bool SetSirenOn(int32_t vehicle, bool on) = 0;
+    // up to 8 characters, false for a vehicle without one
+    virtual bool SetNumberPlate(int32_t vehicle, const char* text) = 0;
+    // a tuning part by its model, 1000 to 1193, for cars. False if it doesn't get on
+    virtual bool AddUpgrade(int32_t vehicle, int32_t model) = 0;
+    virtual bool RemoveUpgrade(int32_t vehicle, int32_t model) = 0;
+    // the driver's seat too, it's seat 0
+    virtual int32_t GetNumSeats(int32_t vehicle) = 0;
+    // the ped in it, -1 for an empty one
+    virtual int32_t GetOccupant(int32_t vehicle, int32_t seat) = 0;
+    // what it tows, -1 if nothing
+    virtual int32_t GetTrailer(int32_t vehicle) = 0;
+
+protected:
+    ~IVehicles() {}
+};
+
+// what's set lasts until Restore, or until the server sets the camera itself
+class ICamera
+{
+public:
+    // of the last frame drawn. Front and up are 1 long
+    virtual void GetPosition(float* position) = 0;
+    virtual void GetFront(float* front) = 0;
+    virtual void GetUp(float* up) = 0;
+    // in degrees, 70 on foot
+    virtual float GetFov() = 0;
+    // 0 gives it back to the game
+    virtual void SetFov(float fov) = 0;
+
+    // a fixed camera: it takes both, first where it stands and then what it looks at
+    virtual void SetPosition(const float* position) = 0;
+    virtual void LookAt(const float* point, bool smooth) = 0;
+    virtual bool LookAtEntity(eReSAMPEntity type, int32_t handle, bool smooth) = 0;
+    // the game's own camera behind another ped or vehicle
+    virtual bool Follow(eReSAMPEntity type, int32_t handle, bool smooth) = 0;
+    // move the camera and what it looks at from one point to another in time ms, and leave them there
+    virtual void Move(const float* from, const float* to, int32_t time, bool easing) = 0;
+    virtual void Turn(const float* from, const float* to, int32_t time, bool easing) = 0;
+    virtual bool IsMoving() = 0;
+    // back behind the player, the fov too
+    virtual void Restore(bool smooth) = 0;
+    // 0.1 is a small one, 1 a strong one
+    virtual void Shake(float strength) = 0;
+
+protected:
+    ~ICamera() {}
 };
 
 enum eReSAMPSight : uint32_t
@@ -429,6 +579,23 @@ struct ReSAMPHit
     int32_t lineLight;
 };
 
+enum eReSAMPExplosion : int32_t
+{
+    RESAMP_EXPLOSION_GRENADE,
+    RESAMP_EXPLOSION_MOLOTOV,
+    RESAMP_EXPLOSION_ROCKET,
+    RESAMP_EXPLOSION_WEAK_ROCKET,
+    RESAMP_EXPLOSION_CAR,
+    RESAMP_EXPLOSION_QUICK_CAR,
+    RESAMP_EXPLOSION_BOAT,
+    RESAMP_EXPLOSION_AIRCRAFT,
+    RESAMP_EXPLOSION_MINE,
+    RESAMP_EXPLOSION_OBJECT,
+    RESAMP_EXPLOSION_TANK,
+    RESAMP_EXPLOSION_SMALL,
+    RESAMP_EXPLOSION_TINY,
+};
+
 class IWorld
 {
 public:
@@ -441,6 +608,30 @@ public:
     virtual bool SetWaypoint(const float* position) = 0;
     virtual bool RemoveWaypoint() = 0;
     virtual bool MoveBlip(int32_t blip, const float* position) = 0;
+
+    // what's set lasts until the server sets it
+    virtual void GetTime(int32_t* hour, int32_t* minute) = 0;
+    virtual void SetTime(int32_t hour, int32_t minute) = 0;
+    // sa-mp's weather ids, 0 to 255. Not at once it blends as the hours go, a clock that stands still never gets there
+    virtual int32_t GetWeather() = 0;
+    virtual void SetWeather(int32_t weather, bool atOnce) = 0;
+    // sa-mp's usual one is 0.008
+    virtual float GetGravity() = 0;
+    virtual void SetGravity(float gravity) = 0;
+    // the game's speed, 1 is the usual one
+    virtual float GetTimeScale() = 0;
+    virtual void SetTimeScale(float scale) = 0;
+    // the player's, 0 is outside
+    virtual int32_t GetInterior() = 0;
+    virtual void SetInterior(int32_t interior) = 0;
+    // a shake below 0 is the explosion's own. Only on this side, the server doesn't know
+    virtual bool AddExplosion(eReSAMPExplosion type, const float* position, bool sound, bool damage, float shake) = 0;
+
+    // waits for it to load and keeps it, false if there's no such model
+    virtual bool LoadModel(int32_t model) = 0;
+    virtual bool IsModelLoaded(int32_t model) = 0;
+    // the game may unload it once nothing uses it
+    virtual void ReleaseModel(int32_t model) = 0;
 
 protected:
     ~IWorld() {}
@@ -965,6 +1156,9 @@ public:
     virtual ISamp* GetSamp() = 0;
     virtual ISampScreen* GetSampScreen() = 0;
     virtual IGui* GetGui() = 0;
+    virtual IPeds* GetPeds() = 0;
+    virtual IVehicles* GetVehicles() = 0;
+    virtual ICamera* GetCamera() = 0;
 
 protected:
     ~IReSAMP() {}

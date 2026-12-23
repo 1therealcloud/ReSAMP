@@ -17,10 +17,18 @@ void PluginApiEndFrame();
 // and given back once the scripts cleared theirs
 void PluginApiSubmitDraws();
 
+// there's a player in the world
+bool PluginApiIsGameLoaded();
+// a plugin created it and may destroy it, all are forgotten with their game
+void PluginApiOwnEntity(eReSAMPEntity type, int32_t handle);
+void PluginApiForgetEntities();
 // NULL for a bad handle
 CEntity* PluginApiGetEntity(eReSAMPEntity type, int32_t handle);
 IEntities* PluginApiGetEntities();
 IWorld* PluginApiGetWorld();
+IPeds* PluginApiGetPeds();
+IVehicles* PluginApiGetVehicles();
+ICamera* PluginApiGetCamera();
 IInput* PluginApiGetInput();
 IRender* PluginApiGetRender();
 ISamp* PluginApiGetSamp();
