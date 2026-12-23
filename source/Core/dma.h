@@ -16,5 +16,4 @@ typedef uint16 GxtChar;
 typedef uintptr_t u_native;
 typedef intptr_t s_native;
 
-// the crt helpers, and msvc's crt names elsewhere
-#include "../platform/platcrt.h"
+#include "_crt_extensions.h"

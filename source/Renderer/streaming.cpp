@@ -204,7 +204,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
     // sa-mp's default.dat lists gta3.img again
     for (int32 i = 0; i < STREAMING_MAX_IMAGES; i++)
     {
-        if (!_stricmp(ms_files[i].m_name, pImageName))
+        if (!StrICmp(ms_files[i].m_name, pImageName))
             return i;
     }
     for (int32 i = 0; i < STREAMING_MAX_IMAGES; i++)

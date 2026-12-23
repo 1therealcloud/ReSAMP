@@ -37,7 +37,7 @@ int32 CShopping::GetPriceSectionFromName(const char* pSectionName)
 {
     for (int32 i = 0; i < NumberOfPrices; i++)
     {
-        if (!stricmp(pSectionName, ms_sectionNames[i]))
+        if (!StrICmp(pSectionName, ms_sectionNames[i]))
             return i;
     }
     return NoPrices;
@@ -164,7 +164,7 @@ static bool IsValidModForVehicle(uint32 modelId, CVehicle* pVehicle)
 
 void CShopping::LoadShop(const char* pShopName)
 {
-    if (!stricmp(pShopName, ms_shopLoaded))
+    if (!StrICmp(pShopName, ms_shopLoaded))
         return;
 
     StrCopy(ms_shopLoaded, pShopName);
@@ -288,7 +288,7 @@ bool CShopping::FindSection(s_native fid, const char* pSectionName)
             pToken = strtok(pLine, seps);
             pToken = strtok(NULL, seps);
 
-            if (inSection == 1 && !stricmp(pSectionName, pToken))
+            if (inSection == 1 && !StrICmp(pSectionName, pToken))
                 return true;
         }
         else if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')

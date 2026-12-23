@@ -200,7 +200,7 @@ void CEntryExitManager::SetEntryExitFlag(const char* pName, uint32 flag, bool bS
         {
             CEntryExit* p_newEntryExit = mp_poolEntryExits->GetSlot(i);
 
-            if (strnicmp(p_newEntryExit->cTitle, pName, ENTRYEXIT_TITLE_LENGTH) == 0)
+            if (StrNICmp(p_newEntryExit->cTitle, pName, ENTRYEXIT_TITLE_LENGTH) == 0)
             {
                 if (bSet)
                     p_newEntryExit->flags |= flag;
@@ -351,7 +351,7 @@ int32 CEntryExitManager::GetEntryExitIndex(const char* pName, uint8 flagsSet, ui
     while (i--)
     {
         CEntryExit* pEE = mp_poolEntryExits->GetSlot(i);
-        if (pEE && (pEE->flags & flagsSet) == flagsSet && (pEE->flags & flagsClear) == 0 && strnicmp(pEE->cTitle, pName, ENTRYEXIT_TITLE_LENGTH) == 0)
+        if (pEE && (pEE->flags & flagsSet) == flagsSet && (pEE->flags & flagsClear) == 0 && StrNICmp(pEE->cTitle, pName, ENTRYEXIT_TITLE_LENGTH) == 0)
             return i;
     }
 

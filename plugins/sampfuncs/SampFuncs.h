@@ -53,7 +53,6 @@ uint32 StringPointer(const char* pText);
 std::string ToUtf8(const char* pText);
 std::string FromUtf8(const char* pText);
 // a name the commands are kept under
-std::string Lower(const char* pText);
 
 // callbacks: the script from a label until a command ends it. That one's result, -1 if none did
 

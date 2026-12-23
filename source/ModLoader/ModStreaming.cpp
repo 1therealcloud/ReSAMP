@@ -8,6 +8,7 @@
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
 #include "../Core/MemoryMgr.h"
+#include "../Core/_stl_extensions.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Clothes/ClothesBuilder.h"
@@ -106,17 +107,6 @@ static uint32 GetFileSize(const std::string& absPath)
 static std::string GetFileStamp(const CModFile& file)
 {
     return file.absPath + "|" + std::to_string(file.offset) + "|" + std::to_string(file.size) + "|" + std::to_string(file.writeTime);
-}
-
-static std::string ToLower(const char* text)
-{
-    std::string out(text);
-    for (char& c : out)
-    {
-        if (c >= 'A' && c <= 'Z')
-            c = (char)(c - 'A' + 'a');
-    }
-    return out;
 }
 
 //------------------------------------

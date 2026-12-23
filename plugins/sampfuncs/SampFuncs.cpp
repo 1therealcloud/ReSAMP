@@ -1,10 +1,9 @@
 // the plugin itself and what its files share
 #include "SampFuncs.h"
 
-#include <platcrt.h>
+#include <Core/_crt_extensions.h>
 
 #include <algorithm>
-#include <ctype.h>
 #include <string.h>
 #include <vector>
 
@@ -183,14 +182,6 @@ std::string FromUtf8(const char* pText)
     std::string out(strlen(pText) + 1, '\0');
     g_resamp->GetText()->FromUtf8(pText, &out[0], (uint32)out.size());
     out.resize(strlen(out.c_str()));
-    return out;
-}
-
-std::string Lower(const char* pText)
-{
-    std::string out = pText;
-    for (char& c : out)
-        c = (char)tolower((uint8)c);
     return out;
 }
 

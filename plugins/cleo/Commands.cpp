@@ -1,7 +1,7 @@
 // cleo 4's opcodes, from its CCustomOpcodeSystem. handles are table ids, not pointers
 #include "Cleo.h"
 
-#include <platcrt.h>
+#include <Core/_crt_extensions.h>
 #include <unordered_map>
 
 #include <algorithm>

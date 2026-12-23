@@ -1,6 +1,6 @@
 #include "ScriptArgs.h"
 
-#include <platcrt.h>
+#include <Core/_crt_extensions.h>
 
 #include <algorithm>
 #include <ctype.h>

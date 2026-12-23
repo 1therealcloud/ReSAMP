@@ -1,7 +1,7 @@
 // what's on the screen: samp's dialog, chat, 3d texts and textdraws, the cursor, objects and pickups
 #include "SampFuncs.h"
 
-#include <platcrt.h>
+#include <Core/_crt_extensions.h>
 
 #include <algorithm>
 #include <string.h>

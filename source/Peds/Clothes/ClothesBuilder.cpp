@@ -425,7 +425,7 @@ rw::Clump* CClothesBuilder::CreateSkinnedClump(rw::Clump* pBones, rw::TexDiction
 static rw::Atomic* FindAtomicFromNameCB(rw::Atomic* pAtomic, void* pData)
 {
     rw::Frame* pFrame = pAtomic->getFrame();
-    if (!_stricmp(((RwObjectNameAssoc*)pData)->pName, GetFrameNodeName(pFrame)))
+    if (!StrICmp(((RwObjectNameAssoc*)pData)->pName, GetFrameNodeName(pFrame)))
     {
         ((RwObjectNameAssoc*)pData)->pObject = (rw::Object*)pAtomic;
         return NULL;

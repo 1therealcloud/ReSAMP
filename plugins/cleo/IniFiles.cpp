@@ -1,7 +1,7 @@
 // cleo's IniFiles plugin, behaves like GetPrivateProfileString/WritePrivateProfileString
 #include "Cleo.h"
 
-#include <platcrt.h>
+#include <Core/_crt_extensions.h>
 
 #include <stdio.h>
 #include <stdlib.h>

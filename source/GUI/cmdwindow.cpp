@@ -141,7 +141,7 @@ void CCmdWindow::EnableCursor()
 CMDPROC CCmdWindow::GetCommandHandler(const char* name)
 {
     for (int i = 0; i < m_nCommandCount; ++i)
-        if (!_stricmp(name, m_szCommandName[i]))
+        if (!StrICmp(name, m_szCommandName[i]))
             return m_pCommandProc[i];
     return nullptr;
 }

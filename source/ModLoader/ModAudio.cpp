@@ -3,6 +3,7 @@
 
 #include "../Audio/AEAudioHardware.h"
 #include "../Core/CdStream.h"
+#include "../Core/_stl_extensions.h"
 #include "../platform/platform.h"
 #include "ModFiles.h"
 #include "ModLoader.h"
@@ -15,7 +16,6 @@
 #include <unordered_map>
 
 #include <algorithm>
-#include <ctype.h>
 #include <map>
 #include <set>
 #include <stdio.h>
@@ -103,14 +103,6 @@ static std::unordered_map<std::string, const char*> gStreamPakPaths;
 const char* const gDefaultSfxPaks[] = {"feet", "genrl", "pain_a", "script", "spc_ea", "spc_fa", "spc_ga", "spc_na", "spc_pa"};
 const char* const gDefaultStreamPaks[] = {"aa", "adverts", "ambience", "beats", "ch", "co", "cr", "cutscene", "ds", "hc", "mh", "mr", "nj", "re", "rg", "tk"};
 
-static std::string ToLower(const char* pText, size_t length)
-{
-    std::string text(pText, length);
-    for (char& c : text)
-        c = (char)tolower((unsigned char)c);
-    return text;
-}
-
 // the last part of a path, lower case
 static std::string GetLowerFilename(const char* pPath)
 {
@@ -120,7 +112,7 @@ static std::string GetLowerFilename(const char* pPath)
         if (*p == '\\' || *p == '/')
             pName = p + 1;
     }
-    return ToLower(pName, strlen(pName));
+    return ToLower(pName);
 }
 
 static bool IsInList(const std::string& name, const char* const* pList, size_t count)
@@ -255,7 +247,7 @@ static void CollectModFile(const CMod& mod, const char* pRelPath, const char* pA
         if (*p == '\\' || *p == '/' || *p == '\0')
         {
             if (p > pStart)
-                parts.push_back(ToLower(pStart, p - pStart));
+                parts.push_back(ToLower(std::string(pStart, p - pStart)));
             if (*p == '\0')
                 break;
             pStart = p + 1;
@@ -554,7 +546,7 @@ const char* CModAudio::GetStreamPackPath(const char* pBaseFilename)
     std::lock_guard<std::mutex> lock(gStreamPakMutex);
     if (gStreamPakPaths.empty())
         return NULL;
-    auto it = gStreamPakPaths.find(ToLower(pBaseFilename, strlen(pBaseFilename)));
+    auto it = gStreamPakPaths.find(ToLower(pBaseFilename));
     return it != gStreamPakPaths.end() ? it->second : NULL;
 }
 
@@ -564,7 +556,7 @@ void CModAudio::SetSfxPaks(const tSfxPackFile* pPaks, int16 NumPaks)
     gSfxPakPaths.clear();
     for (int i = 0; i < NumPaks; i++)
     {
-        std::string name = ToLower(pPaks[i].BaseFilename, strnlen(pPaks[i].BaseFilename, sizeof(pPaks[i].BaseFilename)));
+        std::string name = ToLower(std::string(pPaks[i].BaseFilename, strnlen(pPaks[i].BaseFilename, sizeof(pPaks[i].BaseFilename))));
         auto it = gModSfxPaks.find(name);
         gSfxPakPaths.push_back(it != gModSfxPaks.end() ? it->second.path : "AUDIO\\SFX\\" + std::string(pPaks[i].BaseFilename, name.size()));
         gSfxPakNames.push_back(std::move(name));

@@ -1,7 +1,7 @@
 // the plugin itself: cleo's CScriptEngine and CTextManager, without the saving and the version checks
 #include "Cleo.h"
 
-#include <platcrt.h>
+#include <Core/_crt_extensions.h>
 
 #include <algorithm>
 #include <ctype.h>

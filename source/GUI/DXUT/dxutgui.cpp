@@ -993,7 +993,7 @@ int CDXUTDialogResourceManager::AddFont(const char* face, LONG height, LONG weig
     for (int i = 0; i < m_FontCache.GetSize(); ++i)
     {
         DXUTFontNode* node = m_FontCache.GetAt(i);
-        if (!_strnicmp(node->strFace, face, MAX_PATH - 1) && node->nHeight == height && node->nWeight == weight)
+        if (!StrNICmp(node->strFace, face, MAX_PATH - 1) && node->nHeight == height && node->nWeight == weight)
             return i;
     }
     DXUTFontNode* node = new DXUTFontNode;
@@ -1024,7 +1024,7 @@ int CDXUTDialogResourceManager::AddTexture(const char* strFilename)
     for (int i = 0; i < m_TextureCache.GetSize(); i++)
     {
         DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(i);
-        if (0 == _strnicmp(pTextureNode->strFilename, strFilename, MAX_PATH - 1))
+        if (0 == StrNICmp(pTextureNode->strFilename, strFilename, MAX_PATH - 1))
             return i;
     }
     DXUTTextureNode* pNewTextureNode = new DXUTTextureNode();

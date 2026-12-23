@@ -133,21 +133,21 @@ void CClothes::LoadClothesFile()
             pToken1 = strtok(pLine, whitespace);
             if (pToken1)
             {
-                if (!_stricmp(pToken1, "cuts"))
+                if (!StrICmp(pToken1, "cuts"))
                     rule = CUTSCENE_REPLACE;
-                else if (!_stricmp(pToken1, "setc"))
+                else if (!StrICmp(pToken1, "setc"))
                     rule = CLOTHES_REPLACE;
-                else if (!_stricmp(pToken1, "tex"))
+                else if (!StrICmp(pToken1, "tex"))
                     rule = CLOTHES_TEXTURE;
-                else if (!_stricmp(pToken1, "hide"))
+                else if (!StrICmp(pToken1, "hide"))
                     rule = HIDE_CLOTHES;
-                else if (!_stricmp(pToken1, "ignore"))
+                else if (!StrICmp(pToken1, "ignore"))
                     rule = IGNORE_ADD;
-                else if (!_stricmp(pToken1, "endignore"))
+                else if (!StrICmp(pToken1, "endignore"))
                     rule = IGNORE_REMOVE;
-                else if (!_stricmp(pToken1, "exclusive"))
+                else if (!StrICmp(pToken1, "exclusive"))
                     rule = EXCLUSIVE_ADD;
-                else if (!_stricmp(pToken1, "endexclusive"))
+                else if (!StrICmp(pToken1, "endexclusive"))
                     rule = EXCLUSIVE_REMOVE;
 
                 ms_clothesRules[ms_numRuleTags++] = rule;

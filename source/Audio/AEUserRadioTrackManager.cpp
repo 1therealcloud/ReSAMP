@@ -191,7 +191,7 @@ int32 CUserTracksStuff::getAudioFileTypeByName(const char* pName)
         return USER_TRACK_NONE;
     for (uint32 i = 0; i < sizeof(audioFileTypes) / sizeof(audioFileTypes[0]); i++)
     {
-        if (!_stricmp(audioFileTypes[i].m_Extension, pExtension))
+        if (!StrICmp(audioFileTypes[i].m_Extension, pExtension))
             return audioFileTypes[i].m_nType;
     }
     return USER_TRACK_NONE;
@@ -227,7 +227,7 @@ bool CUserTracksStuff::IsShortcutFile(const char* pName)
 {
     const char* pExtension = strrchr(pName, '.');
 
-    if (pExtension && !_stricmp(pExtension, ".lnk"))
+    if (pExtension && !StrICmp(pExtension, ".lnk"))
         return true;
     return false;
 }

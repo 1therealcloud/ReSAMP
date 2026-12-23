@@ -662,7 +662,7 @@ CVehicleModelInfo::CVehicleModelInfo()
 
 void CVehicleModelInfo::SetAnimFile(const char* pName)
 {
-    if (!stricmp(pName, "null"))
+    if (!StrICmp(pName, "null"))
     {
         m_animFileIndex = (char*)-1;
         return;
@@ -1836,7 +1836,7 @@ void CVehicleModelInfo::SetCarCustomPlate()
         for (rw::int32 i = 0; i < pGeom->matList.numMaterials; i++)
         {
             rw::Material* pPlateback = pGeom->matList.materials[i];
-            if (pPlateback->texture && !_stricmp(pPlateback->texture->name, "carpback"))
+            if (pPlateback->texture && !StrICmp(pPlateback->texture->name, "carpback"))
                 m_platebackMaterials.push_back(pPlateback);
         }
     }

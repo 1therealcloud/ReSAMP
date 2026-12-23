@@ -2019,7 +2019,7 @@ void CPed::ApplyAnimation(const char* szLibrary, const char* szName, float fDelt
 {
     if (!GetRwObject() || !szLibrary || !szName)
         return;
-    if (!_stricmp(szLibrary, "SEX"))
+    if (!StrICmp(szLibrary, "SEX"))
         return;
     int iBlock = CAnimManager::GetAnimationBlockIndex(szLibrary);
     if (iBlock < 0)

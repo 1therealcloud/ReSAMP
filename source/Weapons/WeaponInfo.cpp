@@ -69,7 +69,7 @@ eWeaponType CWeaponInfo::FindWeaponType(const char* pString)
 {
     for (int32 i = 0; i <= WEAPONTYPE_ARMOUR; i++)
     {
-        if (!_stricmp(pString, ms_aWeaponNames[i]))
+        if (!StrICmp(pString, ms_aWeaponNames[i]))
             return (eWeaponType)i;
     }
 

@@ -209,7 +209,7 @@ bool CPed::ApplyScriptAnimation(const char* szLib, const char* szName, float fDe
     if (!szLib || !szName)
         return false;
     // only anims in sa-mp's table, never the SEX library
-    if (FindAnimation(szLib, szName) == 0xffff || !_stricmp(szLib, "SEX"))
+    if (FindAnimation(szLib, szName) == 0xffff || !StrICmp(szLib, "SEX"))
         return false;
 
     int iBlock = CAnimManager::GetAnimationBlockIndex(szLib);

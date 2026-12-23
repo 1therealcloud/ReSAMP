@@ -26,11 +26,6 @@
 #include <new>
 #include <string.h>
 
-// strncasecmp under its old crt name (General.h has strcasecmp)
-#if defined(COMPILER_MSVC) || defined(COMPILER_CLANG_CL)
-#define strncasecmp strnicmp
-#endif
-
 bool CColStore::m_onlyBB;
 int32 CColStore::ms_nNumSlots;
 CPool<ColDef, ColDef>* CColStore::ms_pColPool;
@@ -87,13 +82,13 @@ int32 CColStore::AddColSlot(const char* pName)
     strncpy(pColDef->name, pName, sizeof(pColDef->name) - 1);
     pColDef->name[sizeof(pColDef->name) - 1] = '\0';
 
-    if (!strcasecmp(pName, "procobj") || !strcasecmp(pName, "proc_int") || !strcasecmp(pName, "proc_int2"))
+    if (!StrICmp(pName, "procobj") || !StrICmp(pName, "proc_int") || !StrICmp(pName, "proc_int2"))
         pColDef->inMemoryAlways = true;
 
-    if (!strncasecmp(pName, "int_la", 6) || !strncasecmp(pName, "int_sf", 6) || !strncasecmp(pName, "int_veg", 7) || !strncasecmp(pName, "int_cont", 8) ||
-        !strncasecmp(pName, "gen_int1", 8) || !strncasecmp(pName, "gen_int2", 8) || !strncasecmp(pName, "gen_int3", 8) || !strncasecmp(pName, "gen_int4", 8) ||
-        !strncasecmp(pName, "gen_int5", 8) || !strncasecmp(pName, "gen_intb", 8) || !strncasecmp(pName, "savehous", 8) || !strcasecmp(pName, "props") ||
-        !strcasecmp(pName, "props2") || !strncasecmp(pName, "levelmap", 8) || !strncasecmp(pName, "stadint", 7))
+    if (!StrNICmp(pName, "int_la", 6) || !StrNICmp(pName, "int_sf", 6) || !StrNICmp(pName, "int_veg", 7) || !StrNICmp(pName, "int_cont", 8) || !StrNICmp(pName, "gen_int1", 8) ||
+        !StrNICmp(pName, "gen_int2", 8) || !StrNICmp(pName, "gen_int3", 8) || !StrNICmp(pName, "gen_int4", 8) || !StrNICmp(pName, "gen_int5", 8) ||
+        !StrNICmp(pName, "gen_intb", 8) || !StrNICmp(pName, "savehous", 8) || !StrICmp(pName, "props") || !StrICmp(pName, "props2") || !StrNICmp(pName, "levelmap", 8) ||
+        !StrNICmp(pName, "stadint", 7))
         pColDef->interior = true;
 
     int32 index = ms_pColPool->GetJustIndex(pColDef);
@@ -117,7 +112,7 @@ int32 CColStore::FindColSlot(const char* pName)
     for (int32 i = 0; i < GetSize(); i++)
     {
         ColDef* pColDef = ms_pColPool->GetSlot(i);
-        if (pColDef && !stricmp(pName, pColDef->name))
+        if (pColDef && !StrICmp(pName, pColDef->name))
             return i;
     }
 

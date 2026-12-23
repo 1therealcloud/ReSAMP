@@ -1,10 +1,9 @@
 // maths, the scripts' memory and the strings in it
 #include "SampFuncs.h"
 
-#include <platcrt.h>
+#include <Core/_stl_extensions.h>
 
 #include <algorithm>
-#include <ctype.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -538,15 +537,9 @@ static int8 CmdStrTransform(CScript* pScript)
     ReadPointerArg(pScript, &str);
     std::string text = str.p;
     if (g_scripts->GetCommand() == 0x0C26)
-    {
-        for (char& c : text)
-            c = (char)toupper((uint8)c);
-    }
+        text = ToUpper(text);
     else if (g_scripts->GetCommand() == 0x0C28)
-    {
-        for (char& c : text)
-            c = (char)tolower((uint8)c);
-    }
+        text = ToLower(text);
     else
         std::reverse(text.begin(), text.end());
     WriteStringArg(pScript, text.c_str());

@@ -1,6 +1,7 @@
 // the plugins' sa-mp client: its bit streams, players and sends
 #include "../Animation/PedAnims.h"
 #include "../Core/Charset.h"
+#include "../Core/_stl_extensions.h"
 #include "../GUI/cmdwindow.h"
 #include "../GUI/dialog.h"
 #include "../Network/localplayer.h"
@@ -27,7 +28,6 @@
 #include <StringCompressor.h>
 #include <unordered_map>
 
-#include <ctype.h>
 #include <map>
 #include <string.h>
 #include <string>
@@ -129,10 +129,7 @@ static std::map<std::string, SChatCommand> s_chatCommands;
 
 static std::string GetCommandName(const char* name)
 {
-    std::string lower = name ? name : "";
-    for (char& c : lower)
-        c = (char)tolower((uint8)c);
-    return lower;
+    return ToLower(name ? name : "");
 }
 
 static bool OnChatCommand(const char* name, const char* params)

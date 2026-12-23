@@ -95,7 +95,7 @@ CAnimBlock* CAnimManager::GetAnimationBlock(const char* pName)
 {
     for (int32 i = 0; i < ms_numAnimBlocks; i++)
     {
-        if (!_stricmp(ms_aAnimBlocks[i].m_name, pName))
+        if (!StrICmp(ms_aAnimBlocks[i].m_name, pName))
             return &ms_aAnimBlocks[i];
     }
     return NULL;
@@ -114,7 +114,7 @@ AssocGroupId CAnimManager::GetFirstAssocGroup(const char* pName)
 {
     for (int32 i = 0; i < ANIM_NUM_ASSOCGROUPS; i++)
     {
-        if (!_stricmp(ms_aAnimAssocDefinitions[i].pBlockName, pName))
+        if (!StrICmp(ms_aAnimAssocDefinitions[i].pBlockName, pName))
             return (AssocGroupId)i;
     }
     return ANIM_NUM_ASSOCGROUPS;

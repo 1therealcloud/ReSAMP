@@ -762,7 +762,7 @@ bool CPedIntelligence::GetUsingParachute() const
         CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
         for (; pAnim; pAnim = RpAnimBlendGetNextAssociation(pAnim))
         {
-            if (!_stricmp(CAnimManager::GetAnimationBlock(pAnim->GetAnimHierarchy()->GetAnimBlock())->m_name, "parachute"))
+            if (!StrICmp(CAnimManager::GetAnimationBlock(pAnim->GetAnimHierarchy()->GetAnimBlock())->m_name, "parachute"))
                 return true;
         }
     }

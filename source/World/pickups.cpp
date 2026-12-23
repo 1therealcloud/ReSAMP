@@ -1393,9 +1393,9 @@ int32 CPickup::FindTextIndexForString(char* pString)
     if (pString == NULL)
         return 0;
 
-    if (!strcasecmp("PROP_3", pString))
+    if (!StrICmp("PROP_3", pString))
         return 1;
-    if (!strcasecmp("PROP_4", pString))
+    if (!StrICmp("PROP_4", pString))
         return 2;
 
     return 0;

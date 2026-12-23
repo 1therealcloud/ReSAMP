@@ -1778,7 +1778,7 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
             *pDot = '\0';
             isValid = true;
 
-            if (!strnicmp(pDot + 1, "DFF", 3))
+            if (!StrNICmp(pDot + 1, "DFF", 3))
             {
                 if (CModelInfo::GetModelInfo(info.name, &index) == NULL)
                 {
@@ -1788,7 +1788,7 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
                     continue;
                 }
             }
-            else if (!strnicmp(pDot + 1, "TXD", 3))
+            else if (!StrNICmp(pDot + 1, "TXD", 3))
             {
                 index = CTxdStore::FindTxdSlot(info.name);
                 if (index == -1)
@@ -1798,26 +1798,26 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
                 }
                 index += RESOURCE_ID_TXD;
             }
-            else if (!strnicmp(pDot + 1, "COL", 3))
+            else if (!StrNICmp(pDot + 1, "COL", 3))
             {
                 index = CColStore::FindColSlot(info.name);
                 if (index == -1)
                     index = CColStore::AddColSlot(info.name);
                 index += RESOURCE_ID_COL;
             }
-            else if (!strnicmp(pDot + 1, "IPL", 3))
+            else if (!StrNICmp(pDot + 1, "IPL", 3))
             {
                 index = CIplStore::FindIplSlot(info.name);
                 if (index == -1)
                     index = CIplStore::AddIplSlot(info.name);
                 index += RESOURCE_ID_IPL;
             }
-            else if (!strnicmp(pDot + 1, "DAT", 3))
+            else if (!StrNICmp(pDot + 1, "DAT", 3))
             {
                 sscanf(&info.name[5], "%d", &index); // the path region's number, after "nodes"
                 index += RESOURCE_ID_DAT;
             }
-            else if (!strnicmp(pDot + 1, "IFP", 3))
+            else if (!StrNICmp(pDot + 1, "IFP", 3))
             {
                 index = CAnimManager::RegisterAnimBlock(info.name);
                 if (index == -1)

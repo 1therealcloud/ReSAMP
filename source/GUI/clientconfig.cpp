@@ -51,7 +51,7 @@ void CConfig::FindFirstFree()
 int CConfig::GetIndex(const char* name)
 {
     for (int i = 0; i < m_upperBound; i++)
-        if (m_occupied[i] && !_stricmp(name, m_entries[i].name))
+        if (m_occupied[i] && !StrICmp(name, m_entries[i].name))
             return i;
     return -1;
 }

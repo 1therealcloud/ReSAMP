@@ -429,7 +429,7 @@ static void ClearThisPrint(const char* pKey)
 static void CopyMenuLabel(char* pDest, const char* pLabel)
 {
     pDest[0] = '\0';
-    if (pLabel && strcasecmp(pLabel, "DUMMY") != 0)
+    if (pLabel && StrICmp(pLabel, "DUMMY") != 0)
         strncpy(pDest, pLabel, 9);
 }
 
@@ -1143,7 +1143,7 @@ void CCarMod::Buy()
                 m_CurrentMod = m_ModModel;
                 CommitEvent(CARMOD_EVENT_COMPONENT, m_pCar, m_ModModel, 0);
                 // the script tests the list's first label
-                if (NitroHelpState == 0 && (!strcasecmp(m_Labels[0], "BMBSM") || !strcasecmp(m_Labels[0], "BMBTN") || !strcasecmp(m_Labels[0], "BMBLN")))
+                if (NitroHelpState == 0 && (!StrICmp(m_Labels[0], "BMBSM") || !StrICmp(m_Labels[0], "BMBTN") || !StrICmp(m_Labels[0], "BMBLN")))
                     NitroHelpState = 1;
                 BackToMainMenu();
             }

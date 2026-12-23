@@ -489,7 +489,7 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
             {
                 char pTitle[10];
                 pTitle[0] = 0;
-                if (strcasecmp(TextLabel, "DUMMY") != 0)
+                if (StrICmp(TextLabel, "DUMMY") != 0)
                     strcpy(pTitle, TextLabel);
 
                 CollectParameters(7);
@@ -563,13 +563,13 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
                 char pText[10];
                 pText[0] = 0;
                 ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
-                if (strcasecmp(TextLabel, "DUMMY") != 0)
+                if (StrICmp(TextLabel, "DUMMY") != 0)
                     strcpy(pText, TextLabel);
 
                 char pText2[10];
                 pText2[0] = 0;
                 ReadTextLabelFromScript(TextLabel1, SCRIPT_TEXT_LABEL_LENGTH);
-                if (strcasecmp(TextLabel1, "DUMMY") != 0)
+                if (StrICmp(TextLabel1, "DUMMY") != 0)
                     strcpy(pText2, TextLabel1);
 
                 const int num_optional_labels = 11;
@@ -579,7 +579,7 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
                 for (uint32 i = 0; i < num_optional_labels; i++)
                 {
                     ReadTextLabelFromScript(TextLabel2, SCRIPT_TEXT_LABEL_LENGTH);
-                    if (strcasecmp(TextLabel2, "DUMMY") != 0)
+                    if (StrICmp(TextLabel2, "DUMMY") != 0)
                         strcpy(aTextLabels[i], TextLabel2);
                 }
 
@@ -1216,7 +1216,7 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
 
                 char pTitle[10];
                 pTitle[0] = 0;
-                if (strcasecmp(TextLabel, "DUMMY") != 0)
+                if (StrICmp(TextLabel, "DUMMY") != 0)
                     strcpy(pTitle, TextLabel);
 
                 CollectParameters(1);
@@ -1660,7 +1660,7 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
             char pTitle[10];
             ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
             pTitle[0] = 0;
-            if (strcasecmp(TextLabel, "DUMMY"))
+            if (StrICmp(TextLabel, "DUMMY"))
             {
                 strcpy(pTitle, TextLabel);
             }

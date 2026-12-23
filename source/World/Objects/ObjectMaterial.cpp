@@ -12,7 +12,6 @@
 
 #include <unordered_map>
 
-#include <ctype.h>
 #include <string.h>
 #include <vector>
 
@@ -76,7 +75,7 @@ static void ReleaseTexture(NetObjectMaterial* pMat)
 static void LoadTexture(NetObjectMaterial* pMat)
 {
     pMat->iTxdSlot = -1;
-    if (!pMat->szTxd[0] || !_stricmp(pMat->szTxd, "none") || !pMat->szTexture[0])
+    if (!pMat->szTxd[0] || !StrICmp(pMat->szTxd, "none") || !pMat->szTexture[0])
         return;
     int slot = CTxdStore::FindTxdSlot(pMat->szTxd);
     // model 0 is sa-mp's shared blanktex, loaded once from its own txd and kept
@@ -136,8 +135,8 @@ static void CreateTextTexture(NetObjectMaterial* pMat)
     int w, h;
     if (!pMat->pTexture || !CObjectMaterialText::GetMaterialSize(pMat->byteMaterialSize, &w, &h))
         return;
-    rw::Texture* pText = CObjectMaterialText::Create(pMat->szText ? pMat->szText : "", pMat->szFont, pMat->byteFontSize, w, h, pMat->dwFontColor,
-                                                     pMat->dwBackgroundColor, pMat->byteBold, pMat->byteAlignment);
+    rw::Texture* pText = CObjectMaterialText::Create(pMat->szText ? pMat->szText : "", pMat->szFont, pMat->byteFontSize, w, h, pMat->dwFontColor, pMat->dwBackgroundColor,
+                                                     pMat->byteBold, pMat->byteAlignment);
     if (!pText)
         return;
     pMat->pTexture->destroy();

@@ -412,11 +412,11 @@ static rw::Material* SetCarPlateMatAfterUpgradeCB(rw::Material* pMaterial, void*
     char* pName;
     if (pTexture && (pName = pTexture->name) != NULL)
     {
-        if (!_stricmp("carplate", pName))
+        if (!StrICmp("carplate", pName))
         {
             RpGeometryReplaceOldMaterialWithNewMaterial((rw::Geometry*)pData, pMaterial, pPlateMaterial);
         }
-        else if (!_stricmp("carpback", pName))
+        else if (!StrICmp("carpback", pName))
         {
             CCustomCarPlateMgr::SetupMaterialPlatebackTexture(pMaterial, currentCarPlateDesign);
         }
@@ -471,12 +471,12 @@ static rw::Material* SetCarPlateMatCB(rw::Material* pMaterial, void* pData)
     char* pName;
     if (pTexture && (pName = pTexture->name) != NULL)
     {
-        if (!_stricmp("carplate", pName))
+        if (!StrICmp("carplate", pName))
         {
             pPlateMaterial = pMaterial;
             CCustomCarPlateMgr::SetupMaterialPlateTexture(pMaterial, pText, currentCarPlateDesign);
         }
-        else if (!_stricmp("carpback", pName))
+        else if (!StrICmp("carpback", pName))
         {
             CCustomCarPlateMgr::SetupMaterialPlatebackTexture(pMaterial, currentCarPlateDesign);
         }

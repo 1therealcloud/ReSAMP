@@ -356,7 +356,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
             bFound = false;
             while (loop < CAnimManager::GetNumAnimAssocDefinitions() && !bFound)
             {
-                if (!strcasecmp(AnimGroupName, CAnimManager::GetAnimGroupName((AssocGroupId)loop)))
+                if (!StrICmp(AnimGroupName, CAnimManager::GetAnimGroupName((AssocGroupId)loop)))
                     bFound = true;
                 else
                     loop++;

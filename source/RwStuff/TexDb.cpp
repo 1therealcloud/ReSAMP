@@ -2,11 +2,11 @@
 
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
+#include "../Core/_stl_extensions.h"
 #include "TxdStore.h"
 
 #include <unordered_map>
 
-#include <ctype.h>
 #include <map>
 #include <string>
 #include <utility>
@@ -26,14 +26,6 @@ static int32 gPluginOffset = -1;
 static std::unordered_map<std::string, TexDbEntry> gEntries;
 // "name_txd" entries by the name and the dictionary's key
 static std::map<std::pair<std::string, uint32>, const TexDbEntry*> gSiblings;
-
-static std::string ToLower(const char* pString)
-{
-    std::string s = pString;
-    for (size_t i = 0; i < s.size(); i++)
-        s[i] = (char)tolower((unsigned char)s[i]);
-    return s;
-}
 
 static const TexDbEntry* FindEntry(const std::string& name)
 {

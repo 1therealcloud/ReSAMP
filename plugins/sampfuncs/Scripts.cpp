@@ -1,8 +1,8 @@
 // what the scripts have among themselves: threads, shared variables and functions, console commands, timers and keys
 #include "SampFuncs.h"
 
+#include <Core/_crt_extensions.h>
 #include <chrono>
-#include <platcrt.h>
 #include <unordered_map>
 
 #include <algorithm>

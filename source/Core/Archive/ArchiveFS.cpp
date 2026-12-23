@@ -15,7 +15,6 @@
 #include "Signer.h"
 #include "TinyEncrypt.h"
 
-#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -339,8 +338,7 @@ AFS_FILE_INDEX CArchiveFS::GetFileIndex(const char* szFileName)
     // lowered here, ascii only as _strlwr_s in the c locale
     CHAR szFileNameLC[MAX_PATH];
     snprintf(szFileNameLC, sizeof(szFileNameLC), "%s", szFileName);
-    for (CHAR* p = szFileNameLC; *p; p++)
-        *p = (CHAR)tolower((unsigned char)*p);
+    StrLower(szFileNameLC);
 
     DWORD dwHash = this->HashString(szFileNameLC);
 

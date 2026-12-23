@@ -3,13 +3,13 @@
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Core/_stl_extensions.h"
 #include "../FrontEnd/Menus.h"
 #include "../app/Pad.h"
 #include "../platform/platform.h"
 #include "ModLoader.h"
 
 #include <algorithm>
-#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include <string>
@@ -118,13 +118,6 @@ static void MakeMenuText(const std::string& text, char* pOut, size_t size)
     pOut[length] = '\0';
 }
 
-static std::string ToLower(std::string text)
-{
-    for (char& c : text)
-        c = (char)tolower((unsigned char)c);
-    return text;
-}
-
 static void ReportAudio(tAudioEvent event)
 {
     AudioEngine.ReportFrontendAudioEvent(event, 0.0f, 1.0f);
@@ -222,7 +215,7 @@ static void ProcessModsSearch()
     {
         if (CPad::NewKeyState.kAscii[c] && !CPad::OldKeyState.kAscii[c])
         {
-            char lowered = (char)tolower(c);
+            char lowered = (char)AsciiToLower(c);
             if (typed.find(lowered) == std::string::npos)
                 typed += lowered;
         }

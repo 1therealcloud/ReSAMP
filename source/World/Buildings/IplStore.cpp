@@ -144,7 +144,7 @@ int32 CIplStore::FindIplSlot(const char* pName)
     for (int32 i = 0; i < ms_pPool->GetSize(); i++)
     {
         pIplDef = ms_pPool->GetSlot(i);
-        if (pIplDef && !stricmp(pName, pIplDef->name))
+        if (pIplDef && !StrICmp(pName, pIplDef->name))
             return i;
     }
 
@@ -538,9 +538,9 @@ int32 CIplStore::SetupRelatedIpls(const char* pFilename, int32 index, CEntity** 
         name[i++] = *pName++;
     name[i] = '\0';
 
-    if (!stricmp(name, "gen_int1") || !stricmp(name, "gen_int2") || !stricmp(name, "gen_int3") || !stricmp(name, "gen_int4") || !stricmp(name, "gen_int5") ||
-        !stricmp(name, "gen_intb") || !stricmp(name, "savehous") || !stricmp(name, "stadint") || !stricmp(name, "int_la") || !stricmp(name, "int_sf") ||
-        !stricmp(name, "int_veg") || !stricmp(name, "int_cont") || !stricmp(name, "levelmap"))
+    if (!StrICmp(name, "gen_int1") || !StrICmp(name, "gen_int2") || !StrICmp(name, "gen_int3") || !StrICmp(name, "gen_int4") || !StrICmp(name, "gen_int5") ||
+        !StrICmp(name, "gen_intb") || !StrICmp(name, "savehous") || !StrICmp(name, "stadint") || !StrICmp(name, "int_la") || !StrICmp(name, "int_sf") ||
+        !StrICmp(name, "int_veg") || !StrICmp(name, "int_cont") || !StrICmp(name, "levelmap"))
         bInterior = true;
 
     StrCopy(&name[i], sizeof(name) - i, "_stream");
@@ -552,7 +552,7 @@ int32 CIplStore::SetupRelatedIpls(const char* pFilename, int32 index, CEntity** 
         IplDef* pIplDef = ms_pPool->GetSlot(i);
         if (pIplDef)
         {
-            if (!strnicmp(name, pIplDef->name, strlen(name)))
+            if (!StrNICmp(name, pIplDef->name, strlen(name)))
             {
                 pIplDef->staticIplIndex = index;
                 pIplDef->interior = bInterior;

@@ -1,6 +1,8 @@
 // samp itself: players, chat commands, what the client sends and the server
 #include "SampFuncs.h"
 
+#include <Core/_stl_extensions.h>
+
 #include <algorithm>
 #include <map>
 #include <string.h>
@@ -356,7 +358,7 @@ static void RemoveChatCommand(const std::string& name)
 // 0B34=2,samp register_client_command %1s% to_label %2p%
 static int8 CmdRegisterChatCommand(CScript* pScript)
 {
-    std::string name = Lower(ReadString(pScript).c_str());
+    std::string name = ToLower(ReadString(pScript));
     int32 label = ReadInt(pScript);
     bool bResult = g_samp->AddChatCommand(name.c_str(), &s_ChatCommands, OnChatCommand);
     if (bResult)
@@ -384,7 +386,7 @@ static int8 CmdCommandReturn(CScript* pScript)
 // 0B63=1,samp unregister_client_command %1d%
 static int8 CmdUnregisterChatCommand(CScript* pScript)
 {
-    std::string name = Lower(ReadString(pScript).c_str());
+    std::string name = ToLower(ReadString(pScript));
     bool bResult = s_ChatCommands.count(name) != 0;
     if (bResult)
         RemoveChatCommand(name);
@@ -395,7 +397,7 @@ static int8 CmdUnregisterChatCommand(CScript* pScript)
 // 0C7F=2,samp set_client_command_description %1d% text %2d%
 static int8 CmdSetChatCommandDescription(CScript* pScript)
 {
-    std::string name = Lower(ReadString(pScript).c_str());
+    std::string name = ToLower(ReadString(pScript));
     std::string description = ReadString(pScript);
     auto it = s_ChatCommands.find(name);
     if (it != s_ChatCommands.end())

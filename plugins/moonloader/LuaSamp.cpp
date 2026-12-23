@@ -3,6 +3,8 @@
 #include "LuaScript.h"
 #include "MoonLoader.h"
 
+#include <Core/_stl_extensions.h>
+
 #include <string.h>
 #include <string>
 #include <vector>
@@ -16,15 +18,6 @@ struct SLuaCommand
 
 static std::vector<SLuaCommand> ms_chatCommands;
 static std::vector<SLuaCommand> ms_consoleCommands;
-
-static std::string Lower(const char* text)
-{
-    std::string lower = text;
-    for (char& c : lower)
-        if (c >= 'A' && c <= 'Z')
-            c += 'a' - 'A';
-    return lower;
-}
 
 static std::string ToUtf8(const char* text)
 {
@@ -120,12 +113,12 @@ static int Unregister(lua_State* L, std::vector<SLuaCommand>& commands, const st
 
 static int sampRegisterChatCommand(lua_State* L)
 {
-    return Register(L, ms_chatCommands, Lower(luaL_checkstring(L, 1)), true);
+    return Register(L, ms_chatCommands, ToLower(luaL_checkstring(L, 1)), true);
 }
 
 static int sampUnregisterChatCommand(lua_State* L)
 {
-    return Unregister(L, ms_chatCommands, Lower(luaL_checkstring(L, 1)), true);
+    return Unregister(L, ms_chatCommands, ToLower(luaL_checkstring(L, 1)), true);
 }
 
 static int sampfuncsRegisterConsoleCommand(lua_State* L)

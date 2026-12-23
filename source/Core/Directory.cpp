@@ -77,7 +77,7 @@ CDirectory::DirectoryInfo* CDirectory::FindItem(const char* pFilename)
     int32 i;
     for (i = 0; i < m_number; i++)
     {
-        if (!_stricmp(m_pDirInfo[i].name, pFilename))
+        if (!StrICmp(m_pDirInfo[i].name, pFilename))
             return &m_pDirInfo[i];
     }
     return NULL;

@@ -35,9 +35,8 @@ CChatWindow::CChatWindow(CFonts* fonts, const char* logPath)
     m_nWindowBottom = 0;
     if (logPath && *logPath)
     {
-        strncpy_s(m_szLogPath, logPath, _TRUNCATE);
-        FILE* file = nullptr;
-        fopen_s(&file, m_szLogPath, "w");
+        StrCopy(m_szLogPath, logPath);
+        FILE* file = GameFOpen(m_szLogPath, "w");
         if (file)
         {
             m_bDoesLogExist = TRUE;
@@ -183,8 +182,7 @@ void CChatWindow::Log(int type, const char* text, const char* prefix)
 {
     if (!m_bDoesLogExist)
         return;
-    FILE* file = nullptr;
-    fopen_s(&file, m_szLogPath, "a");
+    FILE* file = GameFOpen(m_szLogPath, "a");
     if (!file)
         return;
     // the log keeps the server's bytes like samp's, the window's text is utf-8
@@ -195,7 +193,7 @@ void CChatWindow::Log(int type, const char* text, const char* prefix)
     char stamp[32] = {0};
     time_t now = time(nullptr);
     tm info;
-    if (localtime_s(&info, &now) == 0)
+    if (LocalTime(now, &info))
         strftime(stamp, sizeof(stamp), "[%H:%M:%S]", &info);
     if (type == ENTRY_TYPE_CHAT)
         fprintf(file, "%s <%s> %s\r\n", stamp, systemPrefix, systemText);
@@ -218,7 +216,7 @@ void CChatWindow::AddEntry(int type, const char* text, const char* prefix, uint3
     if (prefix)
     {
         Utf8Copy(entry->prefix, sizeof(entry->prefix) - 1, prefix, 24);
-        strncat_s(entry->prefix, ":", _TRUNCATE);
+        StrCat(entry->prefix, ":");
     }
     else
         entry->prefix[0] = 0;
@@ -237,16 +235,16 @@ void CChatWindow::AddEntry(int type, const char* text, const char* prefix, uint3
             split = end;
             skip = 0;
         }
-        strncpy_s(entry->text, text, split);
+        StrCopyN(entry->text, text, split);
         PushBack();
         entry->type = type;
         entry->textColor = color;
         entry->prefixColor = prefixColor;
         entry->prefix[0] = 0;
-        strncpy_s(entry->text, text + split + skip, _TRUNCATE);
+        StrCopy(entry->text, text + split + skip);
     }
     else
-        strncpy_s(entry->text, text, _TRUNCATE);
+        StrCopy(entry->text, text);
 }
 
 void CChatWindow::AddChatMessage(const char* prefix, uint32 prefixColor, const char* text)
@@ -262,7 +260,7 @@ void CChatWindow::AddClientMessage(uint32 color, const char* text)
     if (Utf8Length(text) > MAX_MESSAGE_LENGTH)
         return;
     char buffer[MAX_MESSAGE_LENGTH * UTF8_MAX_CHAR + 1];
-    strncpy_s(buffer, text, _TRUNCATE);
+    StrCopy(buffer, text);
     ChatPrepareMessage(buffer, 255, sizeof(buffer));
     FilterOutInvalidChars(buffer);
     AddEntry(ENTRY_TYPE_INFO, buffer, nullptr, (color >> 8) | 0xff000000, 0);
@@ -332,7 +330,7 @@ void CChatWindow::Render()
         if (m_bTimestamps)
         {
             tm info;
-            if (localtime_s(&info, &entry.timestamp) == 0)
+            if (LocalTime(entry.timestamp, &info))
                 strftime(stamp, sizeof(stamp), "[%H:%M:%S]", &info);
         }
         switch (entry.type)
@@ -506,7 +504,7 @@ int ChatPrepareMessage(char* text, int maximumLength, int size)
     if (!text || Utf8Length(text) >= 400 || !strstr(text, "~k~"))
         return 0;
     char buffer[2049 * UTF8_MAX_CHAR];
-    strncpy_s(buffer, text, _TRUNCATE);
+    StrCopy(buffer, text);
     CMessages::InsertPlayerControlKeysInString(buffer);
     int length = (int)strlen(buffer);
     if ((int)Utf8Length(buffer) > maximumLength || length >= size)

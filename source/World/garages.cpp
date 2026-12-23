@@ -258,7 +258,7 @@ int16 CGarages::FindGarageIndex(char* pName)
 
     for (C = 0; (uint32)C < NumGarages; C++)
     {
-        if (!stricmp(pName, aGarages[C].Name))
+        if (!StrICmp(pName, aGarages[C].Name))
             return C;
     }
     return -1;
