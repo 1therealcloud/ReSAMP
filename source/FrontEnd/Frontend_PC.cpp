@@ -15,6 +15,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Peds/Input/Pad.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Font.h"
+#include "../Renderer/Gamma.h"
 #include "../Renderer/ScreenScale.h"
 #include "../Renderer/Sprite2d.h"
 #include "../Renderer/World/Effects/Fx.h"

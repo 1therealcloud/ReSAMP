@@ -19,6 +19,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Font.h"
+#include "../Renderer/Gamma.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/RwStuff/Setup.h"
 #include "../Renderer/RwStuff/TxdStore.h"

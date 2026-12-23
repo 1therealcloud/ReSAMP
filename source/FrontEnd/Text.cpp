@@ -2,6 +2,7 @@
 
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
+#include "../Core/Platform/platform.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/NetGame.h"
@@ -271,4 +272,39 @@ char* CText::Get(const char* Ident)
     if (char* pText = Search(Ident))
         return pText;
     return EmptyText();
+}
+
+// the primary languages of the ids GetLanguageIds gives, windows' own
+#define LANGID_GERMAN 0x07
+#define LANGID_SPANISH 0x0a
+#define LANGID_FRENCH 0x0c
+#define LANGID_ITALIAN 0x10
+
+static int8 LanguageFromId(uint16_t id)
+{
+    switch (id & 0x3ff)
+    {
+        case LANGID_FRENCH:
+            return LANGUAGE_FRENCH;
+        case LANGID_GERMAN:
+            return LANGUAGE_GERMAN;
+        case LANGID_ITALIAN:
+            return LANGUAGE_ITALIAN;
+        case LANGID_SPANISH:
+            return LANGUAGE_SPANISH;
+        default:
+            return LANGUAGE_ENGLISH;
+    }
+}
+
+void InitialiseLanguage()
+{
+    uint16_t systemId, userId, layoutId;
+    GetLanguageIds(&systemId, &userId, &layoutId);
+
+    FrontEndMenuManager.m_PrefsLanguage = LanguageFromId(userId);
+    FrontEndMenuManager.m_PrefsKeyboardLanguage = LanguageFromId(layoutId);
+
+    TheText.Unload();
+    TheText.Load();
 }

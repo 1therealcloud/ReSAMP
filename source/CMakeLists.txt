@@ -266,6 +266,7 @@ add_executable(gta_sa WIN32
 	World/Glass.cpp
 	Renderer/World/GpuScene.cpp
 	Renderer/Im2dCache.cpp
+	Renderer/Gamma.cpp
 	Renderer/MBlur.cpp
 	Renderer/World/Occlusion.cpp
 	Renderer/World/PointLights.cpp
@@ -289,7 +290,7 @@ add_executable(gta_sa WIN32
 	Core/MemoryMgr.cpp
 	Renderer/RwStuff/NodeNamePlugin.cpp
 	Renderer/RwStuff/PipelinePlugin.cpp
-	app/RwCam.cpp
+	Renderer/RwStuff/RwCam.cpp
 	Renderer/RwStuff/TexDb.cpp
 	Renderer/RwStuff/TxdLoad.cpp
 	Renderer/RwStuff/TxdStore.cpp

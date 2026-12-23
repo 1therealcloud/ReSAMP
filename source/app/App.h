@@ -5,19 +5,6 @@
 
 bool isForegroundWindow();
 
-class CGamma
-{
-public:
-    int32 m_field0; // whether the device can do it
-    float m_field4;
-    float m_field8; // the last gamma set
-    CGamma();
-    ~CGamma();
-    void init();
-    void setGamma(float fGamma, bool bApply);
-};
-extern CGamma GammaTable;
-
 // the app's globals that other units read
 extern uint32 gGameState; // GS_*, below
 

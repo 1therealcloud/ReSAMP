@@ -40,6 +40,7 @@
 #include "../Renderer/Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/Pipes/PC_GrassRenderer.h"
 #include "../Renderer/RwStuff/Lights.h"
+#include "../Renderer/RwStuff/RwCam.h"
 #include "../Renderer/RwStuff/Setup.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/Sprite.h"
@@ -96,7 +97,6 @@
 #include "../World/ZoneCull.h"
 #include "../World/Zones.h"
 #include "Frame.h"
-#include "RwCam.h"
 #include "Skeleton.h"
 
 #include <tracy/Tracy.hpp>

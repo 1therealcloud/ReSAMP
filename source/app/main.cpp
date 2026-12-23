@@ -28,6 +28,7 @@
 #include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Plugins/PluginManager.h"
+#include "../Renderer/Gamma.h"
 #include "../Renderer/RwStuff/Setup.h"
 #include "../Renderer/World/PostEffects.h"
 #include "../World/Camera/Camera.h"
@@ -118,35 +119,6 @@ rw::Image* RsGrabScreen(rw::Camera* camera)
 
     raster->unlock(0);
     return image;
-}
-
-static int8 LanguageFromId(uint16_t id)
-{
-    switch (PRIMARYLANGID(id))
-    {
-        case LANG_FRENCH:
-            return LANGUAGE_FRENCH;
-        case LANG_GERMAN:
-            return LANGUAGE_GERMAN;
-        case LANG_ITALIAN:
-            return LANGUAGE_ITALIAN;
-        case LANG_SPANISH:
-            return LANGUAGE_SPANISH;
-        default:
-            return LANGUAGE_ENGLISH;
-    }
-}
-
-void InitialiseLanguage()
-{
-    uint16_t systemId, userId, layoutId;
-    GetLanguageIds(&systemId, &userId, &layoutId);
-
-    FrontEndMenuManager.m_PrefsLanguage = LanguageFromId(userId);
-    FrontEndMenuManager.m_PrefsKeyboardLanguage = LanguageFromId(layoutId);
-
-    TheText.Unload();
-    TheText.Load();
 }
 
 rw::bool32 isAlreadyRunning()

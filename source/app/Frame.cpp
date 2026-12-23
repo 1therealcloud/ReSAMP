@@ -33,6 +33,7 @@
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/RwStuff/PipelinePlugin.h"
 #include "../Renderer/RwStuff/RenderEnv.h"
+#include "../Renderer/RwStuff/RwCam.h"
 #include "../Renderer/RwStuff/Setup.h"
 #include "../Renderer/RwStuff/TexDb.h"
 #include "../Renderer/RwStuff/TxdStore.h"
@@ -78,7 +79,6 @@
 #include "../World/World.h"
 #include "App.h"
 #include "Game.h"
-#include "RwCam.h"
 #include "Skeleton.h"
 
 #include <SDL3/SDL_timer.h>
