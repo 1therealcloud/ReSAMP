@@ -1,3 +1,4 @@
+#include "../../Core/FileMgr.h"
 #include "../../Core/KeyGen.h"
 #include "../../World/Camera.h"
 #include "../RwStuff/TxdStore.h"
@@ -5,10 +6,12 @@
 #include "fxInfo.h"
 #include "fxInterp.h"
 #include "fxManager.h"
-#include "fxUtils.h"
 
 #include <stdio.h>
 #include <string.h>
+
+// the line buffer, ReadLine's maxLen
+#define FX_LINE_LENGTH 256
 
 bool FxSystemBP_c::Load(const char* filename, FILE* fileId, int32 version)
 {
@@ -19,26 +22,26 @@ bool FxSystemBP_c::Load(const char* filename, FILE* fileId, int32 version)
     int32 intVar;
     float floatVar;
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
 
     if (version > 100)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%31s %127s", charBuff, nameBuff);
     }
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%31s %31s", charBuff, nameBuff2);
     m_hashName = CKeyGen::GetUppercaseKey(nameBuff2);
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%31s %f", charBuff, &m_length);
 
     if (version >= 106)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%31s %f", charBuff, &m_loopIntervalMin);
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%31s %f", charBuff, &m_loopIntervalMax);
     }
     else
@@ -47,11 +50,11 @@ bool FxSystemBP_c::Load(const char* filename, FILE* fileId, int32 version)
         m_loopIntervalMax = 0.0f;
     }
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%31s %d", charBuff, &intVar);
     m_playMode = intVar;
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%31s %f", charBuff, &floatVar);
     m_cullDist_ui16 = floatVar * FX_FIXED_SCALE;
 
@@ -60,14 +63,14 @@ bool FxSystemBP_c::Load(const char* filename, FILE* fileId, int32 version)
         rw::V3d center;
         float radius;
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%31s %f %f %f %f", charBuff, &center.x, &center.y, &center.z, &radius);
 
         m_boundingSphere = NULL;
         SetBoundingSphere(&center, radius);
     }
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%31s %d", charBuff, &intVar);
     m_numFxPrimBPs = intVar;
 
@@ -77,7 +80,7 @@ bool FxSystemBP_c::Load(const char* filename, FILE* fileId, int32 version)
 
     for (int32 i = 0; i < m_numFxPrimBPs; i++)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%31s", charBuff);
 
         if (strcmp(charBuff, "FX_PRIM_EMITTER_DATA:") == 0)
@@ -85,7 +88,7 @@ bool FxSystemBP_c::Load(const char* filename, FILE* fileId, int32 version)
             m_fxPrimBPPtrs[i] = new FxEmitterBP_c;
             ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo = false;
 
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             m_fxPrimBPPtrs[i]->Load(fileId, version, textureInfo[i]);
 
             ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo = ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
@@ -96,13 +99,13 @@ bool FxSystemBP_c::Load(const char* filename, FILE* fileId, int32 version)
     {
         int32 omit;
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%31s %d", charBuff, &omit);
     }
 
     if (version >= 109)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%31s %127s", charBuff, nameBuff);
     }
 
@@ -159,8 +162,8 @@ void FxInfoManager_c::Load(FILE* fileId, int32 version)
     char charBuff[128];
     int32 i;
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s %d", charBuff, &m_numFxInfos);
 
     m_movementOffset = -1;
@@ -172,338 +175,338 @@ void FxInfoManager_c::Load(FILE* fileId, int32 version)
     {
         int32 timeMode = 1;
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
         if (strcmp(charBuff, "FX_INFO_EMRATE_DATA:") == 0)
         {
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMRATE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_EMSIZE_DATA:") == 0)
         {
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMSIZE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_EMSPEED_DATA:") == 0)
         {
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMSPEED_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_EMDIR_DATA:") == 0)
         {
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMDIR_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_EMANGLE_DATA:") == 0)
         {
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMANGLE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_EMLIFE_DATA:") == 0)
         {
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMLIFE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_EMPOS_DATA:") == 0)
         {
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMPOS_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_EMWEATHER_DATA:") == 0)
         {
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMWEATHER_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_EMROTATION_DATA:") == 0)
         {
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_EMROTATION_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_NOISE_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_NOISE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_FORCE_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_FORCE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_FRICTION_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_FRICTION_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_ATTRACTPT_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_ATTRACTPT_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_ATTRACTLINE_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_ATTRACTLINE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_GROUNDCOLLIDE_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_GROUNDCOLLIDE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_WIND_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_WIND_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_JITTER_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_JITTER_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_ROTSPEED_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_ROTSPEED_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_FLOAT_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_FLOAT_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_UNDERWATER_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_UNDERWATER_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_COLOUR_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_COLOUR_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_SIZE_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_SIZE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_SPRITERECT_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_SPRITERECT_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_HEATHAZE_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_HEATHAZE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_TRAIL_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_TRAIL_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_FLAT_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_FLAT_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_DIR_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_DIR_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_ANIMTEX_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_ANIMTEX_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_COLOURRANGE_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_COLOURRANGE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_SELFLIT_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_SELFLIT_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_COLOURBRIGHT_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_COLOURBRIGHT_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
         else if (strcmp(charBuff, "FX_INFO_SMOKE_DATA:") == 0)
         {
             if (version >= 0.7)
             {
-                ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+                CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
                 sscanf(lineBuff, "%127s %d", charBuff, &timeMode);
             }
 
             m_fxInfoPtrs[i] = AddFxInfo(FX_INFO_SMOKE_DATA);
             m_fxInfoPtrs[i]->Load(fileId, version);
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         }
 
         m_fxInfoPtrs[i]->m_timeModeParticle = timeMode;
@@ -539,17 +542,17 @@ void FxInterpInfoFloat_c::Load(FILE* fileId)
 
     for (int32 i = 0; i < m_numAttribs; i++)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %d", charBuff, &intVar);
         m_looped = intVar;
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %d", charBuff, &intVar);
         m_numKeys = intVar;
 
@@ -560,14 +563,14 @@ void FxInterpInfoFloat_c::Load(FILE* fileId)
 
         for (int32 j = 0; j < m_numKeys; j++)
         {
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s", charBuff);
 
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s %f", charBuff, &floatVar);
             m_times[j] = floatVar * FX_FIXED_SCALE;
 
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s %f", charBuff, &m_keys[i][j]);
         }
     }
@@ -582,17 +585,17 @@ void FxInterpInfoU255_c::Load(FILE* fileId)
 
     for (int32 i = 0; i < m_numAttribs; i++)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %d", charBuff, &intVar);
         m_looped = intVar;
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %d", charBuff, &intVar);
         m_numKeys = intVar;
 
@@ -603,14 +606,14 @@ void FxInterpInfoU255_c::Load(FILE* fileId)
 
         for (int32 j = 0; j < m_numKeys; j++)
         {
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s", charBuff);
 
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s %f", charBuff, &floatVar);
             m_times[j] = floatVar * FX_FIXED_SCALE;
 
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s %f", charBuff, &floatVar);
             m_keys[i][j] = floatVar * FX_FIXED_SCALE;
         }
@@ -626,17 +629,17 @@ void FxInterpInfo32_c::Load(FILE* fileId)
 
     for (int32 i = 0; i < m_numAttribs; i++)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %d", charBuff, &intVar);
         m_looped = intVar;
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %d", charBuff, &intVar);
         m_numKeys = intVar;
 
@@ -647,14 +650,14 @@ void FxInterpInfo32_c::Load(FILE* fileId)
 
         for (int32 j = 0; j < m_numKeys; j++)
         {
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s", charBuff);
 
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s %f", charBuff, &floatVar);
             m_times[j] = floatVar * FX_FIXED_SCALE;
 
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s %f", charBuff, &floatVar);
             m_keys[i][j] = floatVar * FX_KEY32_SCALE;
         }
@@ -670,17 +673,17 @@ void FxInterpInfo255_c::Load(FILE* fileId)
 
     for (int32 i = 0; i < m_numAttribs; i++)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %d", charBuff, &intVar);
         m_looped = intVar;
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %d", charBuff, &intVar);
         m_numKeys = intVar;
 
@@ -691,14 +694,14 @@ void FxInterpInfo255_c::Load(FILE* fileId)
 
         for (int32 j = 0; j < m_numKeys; j++)
         {
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s", charBuff);
 
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s %f", charBuff, &floatVar);
             m_times[j] = floatVar * FX_FIXED_SCALE;
 
-            ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+            CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             sscanf(lineBuff, "%127s %f", charBuff, &floatVar);
             m_keys[i][j] = floatVar * FX_KEY255_SCALE;
         }
@@ -711,7 +714,7 @@ FxSystemBP_c* FxManager_c::LoadFxSystemBP(const char* filename, FILE* fileId)
     int32 version;
     char lineBuff[FX_LINE_LENGTH];
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%d", &version);
 
     fxSysBPPtr = new FxSystemBP_c;
@@ -729,13 +732,13 @@ bool FxPrimBP_c::Load(FILE* fileId, int32 version, FxName32_t* textureInfo)
     int32 intVar;
     float matTemp[FX_NUM_MATRIX_VALUES];
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s", charBuff);
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s %127s", charBuff, charBuff);
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s %f %f %f %f %f %f %f %f %f %f %f %f", charBuff, &matTemp[0], &matTemp[1], &matTemp[2], &matTemp[3], &matTemp[4], &matTemp[5], &matTemp[6], &matTemp[7],
            &matTemp[8], &matTemp[9], &matTemp[10], &matTemp[11]);
 
@@ -752,30 +755,30 @@ bool FxPrimBP_c::Load(FILE* fileId, int32 version, FxName32_t* textureInfo)
             m_matVals_i16[i] = matTemp[i] * FX_MATRIX_SCALE;
     }
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s %31s", charBuff, textureInfo[0].txt);
 
     if (version > 101)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %31s", charBuff, textureInfo[1].txt);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %31s", charBuff, textureInfo[2].txt);
 
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s %31s", charBuff, textureInfo[3].txt);
     }
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s %d", charBuff, &intVar);
     m_alphaOn = intVar;
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s %d", charBuff, &intVar);
     m_srcBlendId = intVar;
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s %d", charBuff, &intVar);
     m_dstBlendId = intVar;
 
@@ -807,7 +810,7 @@ bool FxManager_c::LoadFxProject(const char* filename)
     CTxdStore::SetCurrentTxd(m_txdIndex);
 
     FILE* fileId;
-    if ((fileId = OpenFile(filename, "r")) <= 0)
+    if ((fileId = CFileMgr::OpenFile(filename, "r")) == NULL)
     {
         CTxdStore::PopCurrentTxd();
         return false;
@@ -816,13 +819,13 @@ bool FxManager_c::LoadFxProject(const char* filename)
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s", charBuff);
 
     while (true)
     {
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
-        ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+        CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
         sscanf(lineBuff, "%127s", charBuff);
 
         if (strcmp(charBuff, "FX_SYSTEM_DATA:") == 0)
@@ -831,7 +834,7 @@ bool FxManager_c::LoadFxProject(const char* filename)
             break;
     }
 
-    CloseFile(fileId);
+    CFileMgr::CloseFile(fileId);
 
     CTxdStore::PopCurrentTxd();
 
@@ -846,11 +849,11 @@ bool FxEmitterBP_c::Load(FILE* fileId, int32 version, FxName32_t* textureInfo)
 
     FxPrimBP_c::Load(fileId, version, textureInfo);
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s %f", charBuff, &floatVar);
     m_lodStart_ui16 = floatVar * FX_LOD_SCALE;
 
-    ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
+    CFileMgr::ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
     sscanf(lineBuff, "%127s %f", charBuff, &floatVar);
     m_lodEnd_ui16 = floatVar * FX_LOD_SCALE;
 
