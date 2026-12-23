@@ -647,14 +647,6 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     return s_previousFilter ? s_previousFilter(pointers) : EXCEPTION_CONTINUE_SEARCH;
 }
 
-size_t GetProcessMemoryUsage()
-{
-    PROCESS_MEMORY_COUNTERS counters = {};
-    if (!GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters)))
-        return 0;
-    return counters.WorkingSetSize;
-}
-
 bool RunGuarded(void (*proc)(void*), void* data)
 {
     __try

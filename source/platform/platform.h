@@ -13,9 +13,6 @@ uint32_t TickCount();
 // lines the mouse wheel scrolls a notch (the system setting where there is one)
 uint32_t GetWheelScrollLines();
 
-// debug output: the debugger's on windows (OutputDebugStringA), stderr elsewhere. Text in the system's charset
-void DebugOutput(const char* text);
-
 // message boxes
 
 enum eMessageBox
@@ -32,9 +29,6 @@ const char* GetSystemCharset();
 void ShowMessageBox(const char* title, const char* text, eMessageBox type);
 
 // files and paths
-
-// address space at exactly address that nothing else gets, never backed. False if any of it is taken
-bool ReserveAddressSpace(uintptr_t address, size_t size);
 
 // the game's path buffers, windows' MAX_PATH
 #define GAME_MAX_PATH 260
@@ -71,16 +65,7 @@ FILE* GameFOpen(const char* path, const char* mode);
 // windows. NULL on failure
 FILE* MemFOpen(const void* data, size_t size, bool text);
 
-// single instance: false if another copy of the game holds name
-bool AcquireSingleInstance(const char* name);
-
-// the process and the system
-
-bool DebuggerAttached();
-#if defined(PLATFORM_MACOS)
-// before sdl starts: no accents menu on held keys, no app nap
-void SetAppDefaults();
-#endif
+// the system
 
 // windows' language ids (primary | sub << 10) of the system, the user and the keyboard layout. Off windows all three are
 // the locale's, in windows' numbers for the languages the game knows, else english
@@ -154,12 +139,26 @@ size_t WideToUtf8(const wchar_t* text, char* out, size_t outSize);
 void SetCommandLineArgs(int argc, char** argv);
 // the command line's arguments in utf-8, argv[0] included, kept for the process's life; NULL if there are none
 char** GetCommandLineArgs(int* argc);
-// the process's memory in bytes: its committed private memory and its resident set; false if unknown
-bool GetProcessMemory(uint64_t* committed, uint64_t* resident);
 // asks the event loop to quit, as closing the window does
 void RequestQuit();
+// single instance: false if another copy of the game holds name
+bool AcquireSingleInstance(const char* name);
+#if defined(PLATFORM_MACOS)
+// before sdl starts: no accents menu on held keys, no app nap
+void SetAppDefaults();
+#endif
+
+// memory
+
+// the process's memory in bytes: its committed private memory and its resident set (what is in ram); false if unknown
+bool GetProcessMemory(uint64_t* committed, uint64_t* resident);
+// address space at exactly address that nothing else gets, never backed. False if any of it is taken
+bool ReserveAddressSpace(uintptr_t address, size_t size);
 // whether size bytes at memory can be read without a fault
 bool IsMemoryReadable(const void* memory, size_t size);
+
+// crashes and debugging
+
 // sampfuncs' exception handler: a crash appends its cause, the registers, the stack and the modules to path, calls
 // proc with the cause and the faulting address (function and line where the symbols are), then goes on as it would
 // have (windows' error reporting, the signal's default). Not on every platform
@@ -169,8 +168,9 @@ void InstallCrashHandler(const char* path, CrashReportProc proc);
 [[noreturn]] void RaiseFatalError();
 // runs proc, false if it faulted on a bad pointer (it's left where it was, the crash handler isn't called)
 bool RunGuarded(void (*proc)(void*), void* data);
-// the process's memory in ram, in bytes, 0 where it isn't known
-size_t GetProcessMemoryUsage();
+bool DebuggerAttached();
+// debug output: the debugger's on windows (OutputDebugStringA), stderr elsewhere. Text in the system's charset
+void DebugOutput(const char* text);
 // windows' OutputDebugString: proc gets each string, then the debugger does as it would have. NULL stops it, not on
 // every platform
 typedef void (*DebugOutputProc)(const char* text, size_t length);

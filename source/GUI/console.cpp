@@ -1497,7 +1497,8 @@ static void DrawDebug(float k)
     else
         snprintf(lines[numLines++], sizeof(lines[0]), "cpu: %s ms", FormatFloat(a, sizeof(a), cpu));
 #endif
-    int ram = (int)(GetProcessMemoryUsage() / MB);
+    uint64_t committed, resident;
+    int ram = GetProcessMemory(&committed, &resident) ? (int)(resident / MB) : 0;
 #ifdef RW_VULKAN
     rw::uint64 vramUsed, vramBudget;
     rw::vk::getVideoMemory(&vramUsed, &vramBudget);

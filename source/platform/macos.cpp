@@ -230,12 +230,6 @@ bool GetProcessMemory(uint64_t* committed, uint64_t* resident)
     return true;
 }
 
-size_t GetProcessMemoryUsage()
-{
-    task_vm_info_data_t info;
-    return GetTaskMemory(&info) ? (size_t)info.resident_size : 0;
-}
-
 bool IsMemoryReadable(const void* memory, size_t size)
 {
     // the kernel's copy fails rather than faulting on what can't be read

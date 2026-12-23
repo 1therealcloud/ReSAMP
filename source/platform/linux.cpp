@@ -258,20 +258,6 @@ bool IsMemoryReadable(const void* memory, size_t size)
     return true;
 }
 
-size_t GetProcessMemoryUsage()
-{
-    // statm's second number: the resident pages
-    FILE* file = fopen("/proc/self/statm", "r");
-    if (!file)
-        return 0;
-    unsigned long size = 0, resident = 0;
-    int numRead = fscanf(file, "%lu %lu", &size, &resident);
-    fclose(file);
-    if (numRead != 2)
-        return 0;
-    return (size_t)resident * (size_t)sysconf(_SC_PAGESIZE);
-}
-
 const char* CrashProcessName()
 {
     return program_invocation_short_name;
