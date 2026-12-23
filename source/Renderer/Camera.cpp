@@ -3993,7 +3993,11 @@ void CCamera::ProcessVectorTrackLinear()
     }
     else if (m_bPersistCamLookAt)
     {
-        m_bVectorTrackScript = true;
+        // the last frame before the end stopped short of it
+        if (m_vectorTrackEndTime > 0.0)
+            ProcessVectorTrackLinear(1.0f);
+        else
+            m_bVectorTrackScript = true;
     }
 }
 
@@ -4025,7 +4029,11 @@ void CCamera::ProcessVectorMoveLinear()
     }
     else if (m_bPersistCamPos)
     {
-        m_bVectorMoveScript = true;
+        // the last frame before the end stopped short of it
+        if (m_vectorMoveEndTime > 0.0)
+            ProcessVectorMoveLinear(1.0f);
+        else
+            m_bVectorMoveScript = true;
     }
 }
 
