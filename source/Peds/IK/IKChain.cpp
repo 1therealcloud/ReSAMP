@@ -6,13 +6,13 @@
 #include "../../Core/Maths/Vector.h"
 #include "../../Renderer/RwStuff/Handy.h"
 #include "../../Renderer/World/Effects/FxManager.h"
-#include "../../Task/TaskBasic.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/World.h"
 #include "../Ped.h"
 #include "../PedIntelligence.h"
+#include "../Tasks/TaskBasic.h"
 #include "BoneNode.h"
 
 #include <new>

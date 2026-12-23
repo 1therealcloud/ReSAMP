@@ -20,12 +20,6 @@
 #include "../Renderer/World/Effects/FxManager.h"
 #include "../Renderer/World/Effects/FxSystem.h"
 #include "../Renderer/World/VisibilityPlugins.h"
-#include "../Task/TaskAnims.h"
-#include "../Task/TaskAttack.h"
-#include "../Task/TaskBasic.h"
-#include "../Task/TaskJumpFall.h"
-#include "../Task/TaskSecondary.h"
-#include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../World/Objects/Object.h"
@@ -37,6 +31,12 @@
 #include "PlayerPed.h"
 #include "PlayerSlots.h"
 #include "Stats.h"
+#include "Tasks/TaskAnims.h"
+#include "Tasks/TaskAttack.h"
+#include "Tasks/TaskBasic.h"
+#include "Tasks/TaskJumpFall.h"
+#include "Tasks/TaskSecondary.h"
+#include "Tasks/TaskTypes.h"
 
 #include <math.h>
 #include <stdlib.h>

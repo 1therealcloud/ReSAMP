@@ -8,7 +8,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Task/TaskTypes.h"
+#include "../Peds/Tasks/TaskTypes.h"
 #include "../World/Camera/Camera.h"
 #include "Bike.h"
 #include "HandlingMgr.h"

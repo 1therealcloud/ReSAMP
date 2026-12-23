@@ -11,7 +11,7 @@
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/Stats.h"
-#include "../../Task/TaskSecondary.h"
+#include "../../Peds/Tasks/TaskSecondary.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Game.h"
 #include "../../World/Streaming/Streaming.h"

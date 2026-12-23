@@ -172,10 +172,10 @@ add_executable(gta_sa WIN32
 	Renderer/World/Effects/Skidmarks.cpp
 	Renderer/World/Effects/SpecialFX.cpp
 	Renderer/World/Effects/WaterCannon.cpp
-	Event/EventHandler.cpp
-	Event/EventGroup.cpp
-	Event/Events.cpp
-	Event/EventSources.cpp
+	Peds/Events/EventHandler.cpp
+	Peds/Events/EventGroup.cpp
+	Peds/Events/Events.cpp
+	Peds/Events/EventSources.cpp
 	FrontEnd/Frontend.cpp
 	FrontEnd/Frontend_PC.cpp
 	FrontEnd/Hud.cpp
@@ -299,19 +299,19 @@ add_executable(gta_sa WIN32
 	Renderer/RwStuff/TxdStore.cpp
 	Renderer/World/VisibilityPlugins.cpp
 	Renderer/RwStuff/WindPlugin.cpp
-	Task/Task.cpp
-	Task/TaskAnims.cpp
-	Task/TaskAttack.cpp
-	Task/TaskBasic.cpp
-	Task/TaskCar.cpp
-	Task/TaskCarAccessories.cpp
-	Task/TaskCarUtils.cpp
-	Task/TaskCollisionResponse.cpp
-	Task/TaskGoTo.cpp
-	Task/TaskJumpFall.cpp
-	Task/TaskManager.cpp
-	Task/TaskPlayer.cpp
-	Task/TaskSecondary.cpp
+	Peds/Tasks/Task.cpp
+	Peds/Tasks/TaskAnims.cpp
+	Peds/Tasks/TaskAttack.cpp
+	Peds/Tasks/TaskBasic.cpp
+	Peds/Tasks/TaskCar.cpp
+	Peds/Tasks/TaskCarAccessories.cpp
+	Peds/Tasks/TaskCarUtils.cpp
+	Peds/Tasks/TaskCollisionResponse.cpp
+	Peds/Tasks/TaskGoTo.cpp
+	Peds/Tasks/TaskJumpFall.cpp
+	Peds/Tasks/TaskManager.cpp
+	Peds/Tasks/TaskPlayer.cpp
+	Peds/Tasks/TaskSecondary.cpp
 	FrontEnd/Messages.cpp
 	FrontEnd/Text.cpp
 	Core/Charset.cpp

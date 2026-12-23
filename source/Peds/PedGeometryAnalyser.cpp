@@ -12,8 +12,6 @@
 #include "../Core/Maths/Vector2D.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Task/Task.h"
-#include "../Task/TaskTypes.h"
 #include "../Vehicles/HandlingMgr.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Entity/Physical.h"
@@ -25,6 +23,8 @@
 #include "PedIntelligence.h"
 #include "PlayerPed.h"
 #include "Route.h"
+#include "Tasks/Task.h"
+#include "Tasks/TaskTypes.h"
 
 #include <float.h>
 

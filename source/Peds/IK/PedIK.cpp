@@ -8,12 +8,12 @@
 #include "../../Core/Maths/Matrix.h"
 #include "../../ModelInfo/HierarchyIds.h"
 #include "../../Renderer/RwStuff/Handy.h"
-#include "../../Task/Task.h"
-#include "../../Task/TaskTypes.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../Weapons/WeaponInfo.h"
 #include "../Ped.h"
 #include "../PedIntelligence.h"
+#include "../Tasks/Task.h"
+#include "../Tasks/TaskTypes.h"
 
 LimbMovementInfo CPedIK::ms_torsoInfo = {DEGTORAD(50.0f), DEGTORAD(-50.0f), DEGTORAD(3.0f), DEGTORAD(60.0f), DEGTORAD(-55.0f), DEGTORAD(5.0f)};
 

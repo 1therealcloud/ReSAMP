@@ -2,11 +2,11 @@
 
 #include "../Core/Maths/Vector.h"
 #include "../Core/_types.h"
-#include "../Event/EventGroup.h"
-#include "../Event/EventHandler.h"
-#include "../Task/TaskManager.h"
-#include "../Task/TaskTimer.h"
-#include "../Task/TaskTypes.h"
+#include "Events/EventGroup.h"
+#include "Events/EventHandler.h"
+#include "Tasks/TaskManager.h"
+#include "Tasks/TaskTimer.h"
+#include "Tasks/TaskTypes.h"
 
 #include <stddef.h>
 

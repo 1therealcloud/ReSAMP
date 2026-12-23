@@ -1,8 +1,8 @@
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
-#include "../Task/TaskAttack.h"
 #include "Ped.h"
+#include "Tasks/TaskAttack.h"
 
 #include <stdio.h>
 // for KillPedWithCar
@@ -12,13 +12,13 @@
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Event/Events.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/World/VisibilityPlugins.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/HandlingMgr.h"
 #include "../Vehicles/Vehicle.h"
+#include "Events/Events.h"
 #include "Input/Pad.h"
 #include "PedIntelligence.h"
 #include "Player.h"

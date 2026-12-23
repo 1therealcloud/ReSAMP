@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "../Task/TaskAnims.h"
 #include "../World/PathFind.h"
+#include "Tasks/TaskAnims.h"
 
 #include <stddef.h>
 

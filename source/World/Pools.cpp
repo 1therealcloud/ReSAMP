@@ -6,7 +6,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Route.h"
-#include "../Task/Task.h"
+#include "../Peds/Tasks/Task.h"
 #include "../Vehicles/Heli.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "Buildings/Building.h"
@@ -121,9 +121,9 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(int32 Slot)
 
 // the pools sized by hand in Pools.h must hold their largest classes, or a class that outgrew its slot would be
 // written past it
-#include "../Event/Events.h"
 #include "../Peds/CivilianPed.h"
-#include "../Task/TaskGoTo.h"
+#include "../Peds/Events/Events.h"
+#include "../Peds/Tasks/TaskGoTo.h"
 #include "../Vehicles/Planes.h"
 static_assert(sizeof(CCivilianPed) <= sizeof(CPedPool::StorageType), "CPedPool's slot is too small");
 static_assert(sizeof(CEventDamage) <= sizeof(CEventPool::StorageType), "CEventPool's slot is too small");
