@@ -434,14 +434,14 @@ rw::Texture* CShadowCamera::GetRwRenderTexture()
 }
 
 #ifdef RW_VULKAN
-// built from librw's im2d.vert and vk/shadowblur.frag by vk/gen.py
-#include "vk/spv/im2d_vert.spv.inc"
-#include "vk/spv/shadowblur_frag.spv.inc"
+// built from librw's im2d.vert and shaders/vk/shadowblur.frag by shaders/gen.py
+#include "shaders/vk/spv/im2d_vert.spv.inc"
+#include "shaders/vk/spv/shadowblur_frag.spv.inc"
 namespace rwshadow = rw::vk;
 #else
-// built from gl/im2d.vert and gl/shadowblur.frag by gl/gen.py
-#include "gl/inc/im2d_vert.inc"
-#include "gl/inc/shadowblur_frag.inc"
+// built from shaders/gl/im2d.vert and shaders/gl/shadowblur.frag by shaders/gen.py
+#include "shaders/gl/inc/im2d_vert.inc"
+#include "shaders/gl/inc/shadowblur_frag.inc"
 namespace rwshadow = rw::gl3;
 #endif
 

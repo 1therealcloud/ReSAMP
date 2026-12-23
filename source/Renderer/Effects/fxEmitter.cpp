@@ -37,14 +37,14 @@ static const int32 FX_NUM_SOFT_TEXTURES = sizeof(FX_SOFT_TEXTURES) / sizeof(FX_S
 static float s_softDepth;
 
 #ifdef RW_VULKAN
-// built from Renderer/vk/softparticle.vert and softparticle.frag by Renderer/vk/gen.py
-#include "../vk/spv/softparticle_frag.spv.inc"
-#include "../vk/spv/softparticle_vert.spv.inc"
+// built from Renderer/shaders/vk/softparticle.vert and softparticle.frag by Renderer/shaders/gen.py
+#include "../shaders/vk/spv/softparticle_frag.spv.inc"
+#include "../shaders/vk/spv/softparticle_vert.spv.inc"
 namespace rwsoft = rw::vk;
 #else
-// built from Renderer/gl/softparticle.vert and softparticle.frag by Renderer/gl/gen.py
-#include "../gl/inc/softparticle_frag.inc"
-#include "../gl/inc/softparticle_vert.inc"
+// built from Renderer/shaders/gl/softparticle.vert and softparticle.frag by Renderer/shaders/gen.py
+#include "../shaders/gl/inc/softparticle_frag.inc"
+#include "../shaders/gl/inc/softparticle_vert.inc"
 namespace rwsoft = rw::gl3;
 #endif
 

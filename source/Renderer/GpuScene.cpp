@@ -41,7 +41,7 @@ static const float GPU_SCENE_BASE_LIGHTING = 0.05f;
 // an object's frame is checked every few frames too, in case it changed without its matrix
 #define GPU_SCENE_OBJECT_CHECK_FRAMES 64
 
-// keep in sync with vk/gpuscene.comp's Params
+// keep in sync with shaders/vk/gpuscene.comp's Params
 struct tGpuSceneParams
 {
     float mainRows[12];

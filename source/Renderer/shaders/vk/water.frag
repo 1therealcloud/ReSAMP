@@ -7,7 +7,7 @@
 #extension GL_EXT_nonuniform_qualifier : require
 #endif
 #include "header.frag"
-#include "../shaders/stochastic.glsl"
+#include "../stochastic.glsl"
 #ifdef RT
 // librw's sets of the render state's pipeline layout
 #define RT_REFLECT_SET 2

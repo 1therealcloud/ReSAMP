@@ -4,7 +4,7 @@
 // pipe.frag's opaque draws without specular light, env mapped as PIPE_ENV_NORMAL at most, batched (pipe_batch.vert)
 #include "pipe.glsl"
 #include "header.frag"
-#include "../../shaders/stochastic.glsl"
+#include "../stochastic.glsl"
 
 // the records' flags, keep in sync with CustomPipelinesCommon.cpp
 #define BATCH_STOCHASTIC 1u

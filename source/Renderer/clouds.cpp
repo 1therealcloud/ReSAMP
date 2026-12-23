@@ -370,15 +370,15 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
 
 // the sky gradient is dithered (as skygrad), the 8-bit gradients between close colours band
 #ifdef RW_VULKAN
-// built from vk/sky.frag and librw's im3d.vert by vk/gen.py
-#include "vk/spv/im3d_vert.spv.inc"
-#include "vk/spv/sky_frag.spv.inc"
+// built from shaders/vk/sky.frag and librw's im3d.vert by shaders/gen.py
+#include "shaders/vk/spv/im3d_vert.spv.inc"
+#include "shaders/vk/spv/sky_frag.spv.inc"
 namespace rwsky = rw::vk;
 #else
 namespace rwsky = rw::gl3;
-// built from gl/im3d.vert and gl/sky.frag by gl/gen.py
-#include "gl/inc/im3d_vert.inc"
-#include "gl/inc/sky_frag.inc"
+// built from shaders/gl/im3d.vert and shaders/gl/sky.frag by shaders/gen.py
+#include "shaders/gl/inc/im3d_vert.inc"
+#include "shaders/gl/inc/sky_frag.inc"
 #endif
 
 static rwsky::Shader* GetSkyShader()
@@ -413,13 +413,13 @@ static const float SKY_GLOW_HIGH = 0.35f;
 static const float SKY_TWILIGHT_END = -0.2f;
 
 #ifdef RW_VULKAN
-// built from vk/skyatmo.vert and vk/skyatmo.frag by vk/gen.py
-#include "vk/spv/skyatmo_frag.spv.inc"
-#include "vk/spv/skyatmo_vert.spv.inc"
+// built from shaders/vk/skyatmo.vert and shaders/vk/skyatmo.frag by shaders/gen.py
+#include "shaders/vk/spv/skyatmo_frag.spv.inc"
+#include "shaders/vk/spv/skyatmo_vert.spv.inc"
 #else
-// built from gl/skyatmo.vert and gl/skyatmo.frag by gl/gen.py
-#include "gl/inc/skyatmo_frag.inc"
-#include "gl/inc/skyatmo_vert.inc"
+// built from shaders/gl/skyatmo.vert and shaders/gl/skyatmo.frag by shaders/gen.py
+#include "shaders/gl/inc/skyatmo_frag.inc"
+#include "shaders/gl/inc/skyatmo_vert.inc"
 #endif
 
 static float SkySmoothStep(float fEdge0, float fEdge1, float fValue)

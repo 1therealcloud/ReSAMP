@@ -21,33 +21,33 @@
 
 // lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
 #ifdef RW_VULKAN
-// built from vk/pipe.vert and vk/pipe.frag by vk/gen.py
-#include "vk/spv/gpuscene_comp.spv.inc"
-#include "vk/spv/pipe_batch_noAT_frag.spv.inc"
-#include "vk/spv/pipe_batch_vert.spv.inc"
-#include "vk/spv/pipe_frag.spv.inc"
-#include "vk/spv/pipe_fullLight_vert.spv.inc"
-#include "vk/spv/pipe_noAT_frag.spv.inc"
-#include "vk/spv/pipe_rt_frag.spv.inc"
-#include "vk/spv/pipe_rt_noAT_frag.spv.inc"
-#include "vk/spv/pipe_rt_stochastic_frag.spv.inc"
-#include "vk/spv/pipe_rt_stochastic_noAT_frag.spv.inc"
-#include "vk/spv/pipe_ssr_frag.spv.inc"
-#include "vk/spv/pipe_ssr_noAT_frag.spv.inc"
-#include "vk/spv/pipe_ssr_stochastic_frag.spv.inc"
-#include "vk/spv/pipe_ssr_stochastic_noAT_frag.spv.inc"
-#include "vk/spv/pipe_stochastic_frag.spv.inc"
-#include "vk/spv/pipe_stochastic_noAT_frag.spv.inc"
-#include "vk/spv/pipe_tesc.spv.inc"
-#include "vk/spv/pipe_tese.spv.inc"
-#include "vk/spv/pipe_vert.spv.inc"
-#include "vk/spv/pipe_wind_fullLight_vert.spv.inc"
-#include "vk/spv/pipe_wind_vert.spv.inc"
+// built from shaders/vk/pipe.vert and shaders/vk/pipe.frag by shaders/gen.py
+#include "../shaders/vk/spv/gpuscene_comp.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_vert.spv.inc"
+#include "../shaders/vk/spv/pipe_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_fullLight_vert.spv.inc"
+#include "../shaders/vk/spv/pipe_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_rt_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_rt_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_rt_stochastic_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_rt_stochastic_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_ssr_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_ssr_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_ssr_stochastic_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_ssr_stochastic_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_stochastic_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_stochastic_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_tesc.spv.inc"
+#include "../shaders/vk/spv/pipe_tese.spv.inc"
+#include "../shaders/vk/spv/pipe_vert.spv.inc"
+#include "../shaders/vk/spv/pipe_wind_fullLight_vert.spv.inc"
+#include "../shaders/vk/spv/pipe_wind_vert.spv.inc"
 #else
-// built from gl/pipe.vert and gl/pipe.frag by gl/gen.py
-#include "../gl/inc/stochastic_glsl.inc"
-#include "gl/inc/pipe_frag.inc"
-#include "gl/inc/pipe_vert.inc"
+// built from shaders/gl/pipe.vert and shaders/gl/pipe.frag by shaders/gen.py
+#include "../shaders/gl/inc/pipe_frag.inc"
+#include "../shaders/gl/inc/pipe_vert.inc"
+#include "../shaders/gl/inc/stochastic_glsl.inc"
 #endif
 
 // the shaders' reflections: the env maps, the screen space ones, the ray traced ones (with ray queries only)

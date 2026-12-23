@@ -1107,16 +1107,16 @@ void CWaterLevel::RenderDetailedSeaBedSegment(int32 BlockX, int32 BlockY, float 
 
 // the water is drawn with skygfx extended's stochastic sampling, so its texture doesn't tile in squares
 #ifdef RW_VULKAN
-// built from librw's im3d.vert and ../Renderer/vk/water.frag by ../Renderer/vk/gen.py
-#include "../Renderer/vk/spv/im3d_vert.spv.inc"
-#include "../Renderer/vk/spv/water_frag.spv.inc"
+// built from librw's im3d.vert and ../Renderer/shaders/vk/water.frag by ../Renderer/shaders/gen.py
+#include "../Renderer/shaders/vk/spv/im3d_vert.spv.inc"
+#include "../Renderer/shaders/vk/spv/water_frag.spv.inc"
 namespace rwwater = rw::vk;
 #else
 namespace rwwater = rw::gl3;
-// built from ../Renderer/gl/im3d.vert, water.frag and ../Renderer/shaders/stochastic.glsl by ../Renderer/gl/gen.py
-#include "../Renderer/gl/inc/im3d_vert.inc"
-#include "../Renderer/gl/inc/stochastic_glsl.inc"
-#include "../Renderer/gl/inc/water_frag.inc"
+// built from ../Renderer/shaders/gl/im3d.vert, water.frag and ../Renderer/shaders/stochastic.glsl by ../Renderer/shaders/gen.py
+#include "../Renderer/shaders/gl/inc/im3d_vert.inc"
+#include "../Renderer/shaders/gl/inc/stochastic_glsl.inc"
+#include "../Renderer/shaders/gl/inc/water_frag.inc"
 #endif
 
 static rwwater::Shader* GetWaterShader()
@@ -1138,9 +1138,9 @@ static rwwater::Shader* GetWaterShader()
 }
 
 #ifdef RW_VULKAN
-// built from ../Renderer/vk/water.vert and water.frag with RT by ../Renderer/vk/gen.py
-#include "../Renderer/vk/spv/water_rt_frag.spv.inc"
-#include "../Renderer/vk/spv/water_rt_vert.spv.inc"
+// built from ../Renderer/shaders/vk/water.vert and water.frag with RT by ../Renderer/shaders/gen.py
+#include "../Renderer/shaders/vk/spv/water_rt_frag.spv.inc"
+#include "../Renderer/shaders/vk/spv/water_rt_vert.spv.inc"
 #endif
 
 // the water's shader with the ray traced reflections on its second layer, NULL where the device has no ray queries

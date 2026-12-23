@@ -69,8 +69,8 @@ static bool s_bCacheDirty;
 static bool s_bCacheValid;
 static uint64 s_nOverlayFrame;
 
-#include "vk/spv/overlay_frag.spv.inc"
-#include "vk/spv/overlay_vert.spv.inc"
+#include "../Renderer/shaders/vk/spv/overlay_frag.spv.inc"
+#include "../Renderer/shaders/vk/spv/overlay_vert.spv.inc"
 
 static void DestroyCache();
 #endif
