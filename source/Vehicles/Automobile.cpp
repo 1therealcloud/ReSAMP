@@ -2040,9 +2040,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
     if (pCurrentAtomic == NULL)
         return NULL;
 
-    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
     CObject* pComponent = new CObject();
-    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
 
     if (pComponent == NULL)
         return NULL;

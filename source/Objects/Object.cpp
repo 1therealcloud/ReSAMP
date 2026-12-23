@@ -156,9 +156,7 @@ void CObject::operator delete(void* pVoid, int32 index)
 
 CObject* CObject::Create(int32 nModelIndex, bool CreateRWObject)
 {
-    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
     CObject* pObject = new CObject(nModelIndex, false);
-    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
 
     if (pObject == NULL)
     {
@@ -172,9 +170,7 @@ CObject* CObject::Create(int32 nModelIndex, bool CreateRWObject)
 
 CObject* CObject::Create(CDummyObject* pDummy)
 {
-    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
     CObject* pObject = new CObject(pDummy);
-    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
 
     if (pObject == NULL)
     {

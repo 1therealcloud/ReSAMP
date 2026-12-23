@@ -74,7 +74,6 @@ void CEntryExitManager::Init()
     ms_entryExitStackPosn = 0;
 
     mp_poolEntryExits = new CEntryExitPool(NUM_ENTRY_EXITS, "Entry Exits");
-    mp_poolEntryExits->SetCanDealWithNoMemory(true);
 }
 
 void CEntryExitManager::Shutdown()

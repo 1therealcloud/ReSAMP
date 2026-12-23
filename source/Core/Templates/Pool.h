@@ -24,16 +24,10 @@ protected:
     uint8* m_aFlags;
     int32 m_nSize;
     int32 m_nFreeIndex;
-    bool m_bOwnsArrays;
-    bool m_bDealWithNoMemory;
 
 public:
-    CPool(const char* pName);
     CPool(int32 nSize, const char* pName);
-    CPool(int32, ReturnType*, uint8*, const char*);
     ~CPool();
-    void SavePool();
-    void LoadPool();
     static int32 GetStorageSize()
     {
         return sizeof(S);
@@ -42,26 +36,22 @@ public:
     {
         return m_nSize;
     }
-    int32 GetFreeIndex();
     int32 GetNoOfUsedSpaces();
     int32 GetNoOfFreeSpaces()
     {
         return m_nSize - GetNoOfUsedSpaces();
     }
-    void Init(int32 nSize, ReturnType* pPool, uint8* pFlags);
     void Flush();
-    void Empty();
+    // NULL when the pool is full
     T* New();
+    // the slot of a handle
     T* New(int32 index);
     void Delete(T* pT);
+    // a handle's item, NULL if its slot is another one's by now or the handle is no handle at all
     T* GetAt(int32 index);
     void SetNotFreeAt(int32 index);
     int32 GetIndex(T* pT);
     int32 GetJustIndex(T* pT);
-    void SetFlagsValue(int32, uint8);
-    void StoreInMem(uint8**, uint8**);
-    void CopyBackFromMem(uint8**, uint8**);
-    void RemoveTempMem(uint8**, uint8**);
     T* GetSlot(int32 index);
     bool GetIsFree(int32 index)
     {
@@ -71,12 +61,7 @@ public:
     {
         return m_aFlags[index] & POOL_FLAG_REFERENCE_MASK;
     }
-    uint8 GetFlags(int32);
     bool IsValidPtr(T* pPtr);
-    void SetCanDealWithNoMemory(bool b)
-    {
-        m_bDealWithNoMemory = b;
-    }
 
 protected:
     void SetIsFree(int32 index, bool bIsFree)
@@ -93,20 +78,10 @@ protected:
 };
 
 template <typename T, typename S>
-inline CPool<T, S>::CPool(const char* pName)
-{
-    m_aStorage = NULL;
-    m_aFlags = NULL;
-    m_nSize = 0;
-    m_nFreeIndex = 0;
-}
-
-template <typename T, typename S>
 inline CPool<T, S>::CPool(int32 nSize, const char* pName)
 {
     m_aStorage = new StorageType[nSize];
     m_aFlags = new uint8[nSize];
-    m_bOwnsArrays = true;
     m_nSize = nSize;
     m_nFreeIndex = -1;
     for (int32 i = 0; i < nSize; i++)
@@ -135,44 +110,16 @@ inline int32 CPool<T, S>::GetNoOfUsedSpaces()
 }
 
 template <typename T, typename S>
-inline void CPool<T, S>::Init(int32 nSize, ReturnType* pPool, uint8* pFlags)
-{
-    m_aStorage = (StorageType*)pPool;
-    m_aFlags = pFlags;
-    m_bOwnsArrays = false;
-    m_nSize = nSize;
-    m_nFreeIndex = -1;
-    for (int32 i = 0; i < nSize; i++)
-    {
-        SetIsFree(i, true);
-        SetReference(i, 0);
-    }
-}
-
-template <typename T, typename S>
 inline void CPool<T, S>::Flush()
 {
     if (m_nSize > 0)
     {
-        if (m_bOwnsArrays)
-        {
-            delete[] m_aStorage;
-            delete[] m_aFlags;
-        }
+        delete[] m_aStorage;
+        delete[] m_aFlags;
         m_aStorage = NULL;
         m_aFlags = NULL;
         m_nSize = 0;
         m_nFreeIndex = 0;
-    }
-}
-
-template <typename T, typename S>
-inline void CPool<T, S>::Empty()
-{
-    for (int32 C = 0; C < m_nSize; C++)
-    {
-        SetIsFree(C, true);
-        SetReference(C, 0);
     }
 }
 
@@ -221,12 +168,13 @@ inline T* CPool<T, S>::GetSlot(int32 index)
     return (T*)&m_aStorage[index];
 }
 
-// no test of the index for being negative
 template <typename T, typename S>
 inline T* CPool<T, S>::GetAt(int32 index)
 {
-    if (m_aFlags[index >> POOL_INDEX_SHIFT] == (index & POOL_INDEX_FLAGS_MASK))
-        return (T*)&m_aStorage[index >> POOL_INDEX_SHIFT];
+    // a negative one is above any size too
+    uint32 slot = (uint32)(index >> POOL_INDEX_SHIFT);
+    if (slot < (uint32)m_nSize && m_aFlags[slot] == (index & POOL_INDEX_FLAGS_MASK))
+        return (T*)&m_aStorage[slot];
     return NULL;
 }
 
@@ -236,8 +184,8 @@ inline void CPool<T, S>::SetNotFreeAt(int32 index)
     SetIsFree(index >> POOL_INDEX_SHIFT, false);
     SetReference(index >> POOL_INDEX_SHIFT, index & POOL_FLAG_REFERENCE_MASK);
 
-    bool FreeIndexSet = false;
-    for (m_nFreeIndex = 0; !GetIsFree(m_nFreeIndex); m_nFreeIndex++)
+    // a full pool stops at the last slot, New goes round from it and finds nothing
+    for (m_nFreeIndex = 0; m_nFreeIndex < m_nSize - 1 && !GetIsFree(m_nFreeIndex); m_nFreeIndex++)
         ;
 }
 

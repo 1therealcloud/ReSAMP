@@ -2,6 +2,8 @@
 
 #include "../dma.h"
 
+#include <stddef.h>
+
 template <typename T, int SIZE>
 class CStore
 {
@@ -14,8 +16,11 @@ public:
     {
         m_nextItem = 0;
     }
+    // NULL when the store is full
     T* GetNextItem()
     {
+        if (m_nextItem >= SIZE)
+            return NULL;
         return &m_storeArray[m_nextItem++];
     }
     T& operator[](int32 i)

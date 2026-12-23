@@ -201,6 +201,8 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
             for (uint32 i = 0; i < (uint32)p_Header->iNumObjectInstance; i++)
             {
                 pEntity = CFileLoader::LoadObjectInstance(&p_Header->pObjectInstances[i], NULL);
+                if (!pEntity)
+                    continue;
                 pEntity->SetIplIndex(index);
 
                 if (pEntity->GetLodIndex() != -1 && pEntityArray != NULL)
@@ -250,6 +252,8 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
                     {
                         case LOADING_INSTANCES:
                             pEntity = CFileLoader::LoadObjectInstance(pLine);
+                            if (!pEntity)
+                                break;
                             pEntity->SetIplIndex(index);
 
                             if (pEntity->GetLodIndex() != -1 && pEntityArray != NULL)
@@ -318,6 +322,8 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
             for (uint32 i = 0; i < (uint32)p_Header->iNumObjectInstance; i++)
             {
                 pEntity = CFileLoader::LoadObjectInstance(&p_Header->pObjectInstances[i], NULL);
+                if (!pEntity)
+                    continue;
                 pEntity->SetIplIndex(index);
 
                 if (pEntity->GetLodIndex() != -1 && pEntityArray != NULL)
@@ -379,6 +385,8 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
                     {
                         case LOADING_INSTANCES:
                             pEntity = CFileLoader::LoadObjectInstance(pLine);
+                            if (!pEntity)
+                                break;
                             pEntity->SetIplIndex(index);
 
                             if (pEntity->GetLodIndex() != -1 && pEntityArray != NULL)

@@ -1,6 +1,7 @@
 #include "ModelInfo.h"
 
 #include "../Collision/TempColModels.h"
+#include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
 #include "../Renderer/2DEffect.h"
 #include "../RwStuff/handy.h"
@@ -173,72 +174,59 @@ bool CModelInfo::IsVehicleOfType(int32 index, int32 VehicleType)
     return pModelInfo && pModelInfo->GetModelType() == MI_TYPE_VEHICLE && ((CVehicleModelInfo*)pModelInfo)->GetVehicleClass() == VehicleType;
 }
 
-CAtomicModelInfo* CModelInfo::AddAtomicModel(int32 index)
+// a new model from its store, NULL if the store is full or the id is no model's: ide files can come from mods
+template <typename T, int SIZE>
+static T* AddModel(CStore<T, SIZE>& store, int32 index, const char* pType)
 {
-    CAtomicModelInfo* pModel = ms_atomicModelStore.GetNextItem();
+    if (index < 0 || index >= NUM_MODEL_INFOS)
+    {
+        CFileMgr::LogError("%s model %d isn't added: ids go from 0 to %d", pType, index, NUM_MODEL_INFOS - 1);
+        return NULL;
+    }
+
+    T* pModel = store.GetNextItem();
+    if (!pModel)
+    {
+        CFileMgr::LogError("%s model %d isn't added: there's room for %d of them", pType, index, SIZE);
+        return NULL;
+    }
 
     pModel->Init();
-    SetModelInfo(index, pModel);
-
+    CModelInfo::SetModelInfo(index, pModel);
     return pModel;
+}
+
+CAtomicModelInfo* CModelInfo::AddAtomicModel(int32 index)
+{
+    return AddModel(ms_atomicModelStore, index, "object");
 }
 
 CDamageAtomicModelInfo* CModelInfo::AddDamageAtomicModel(int32 index)
 {
-    CDamageAtomicModelInfo* pModel = ms_damageAtomicModelStore.GetNextItem();
-
-    pModel->Init();
-    SetModelInfo(index, pModel);
-
-    return pModel;
+    return AddModel(ms_damageAtomicModelStore, index, "breakable object");
 }
 
 CTimeModelInfo* CModelInfo::AddTimeModel(int32 index)
 {
-    CTimeModelInfo* pModel = ms_timeModelStore.GetNextItem();
-
-    pModel->Init();
-    SetModelInfo(index, pModel);
-
-    return pModel;
+    return AddModel(ms_timeModelStore, index, "timed object");
 }
 
 CWeaponModelInfo* CModelInfo::AddWeaponModel(int32 index)
 {
-    CWeaponModelInfo* pModel = ms_weaponModelStore.GetNextItem();
-
-    pModel->Init();
-    SetModelInfo(index, pModel);
-
-    return pModel;
+    return AddModel(ms_weaponModelStore, index, "weapon");
 }
 
 CClumpModelInfo* CModelInfo::AddClumpModel(int32 index)
 {
-    CClumpModelInfo* pModel = ms_clumpModelStore.GetNextItem();
-
-    pModel->Init();
-    SetModelInfo(index, pModel);
-
-    return pModel;
+    return AddModel(ms_clumpModelStore, index, "clump");
 }
 
 CVehicleModelInfo* CModelInfo::AddVehicleModel(int32 index)
 {
-    CVehicleModelInfo* pModel = ms_vehicleModelStore.GetNextItem();
-
-    pModel->Init();
-    SetModelInfo(index, pModel);
-
-    return pModel;
+    return AddModel(ms_vehicleModelStore, index, "vehicle");
 }
 
 CPedModelInfo* CModelInfo::AddPedModel(int32 index)
 {
-    CPedModelInfo* pModel = ms_pedModelStore.GetNextItem();
-
-    pModel->Init();
-    SetModelInfo(index, pModel);
-
-    return pModel;
+    return AddModel(ms_pedModelStore, index, "ped");
 }

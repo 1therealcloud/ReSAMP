@@ -242,7 +242,10 @@ CEntity* CFileLoader::LoadObjectInstance(CFileObjectInstance* pObject, const cha
     CBaseModelInfo* pModel = CModelInfo::GetModelInfo(pObject->instanceIndex);
 
     if (pModel == NULL)
+    {
+        CFileMgr::LogError("map object isn't added: there's no model %d", pObject->instanceIndex);
         return NULL;
+    }
 
     CEntity* pEntity;
 
@@ -628,6 +631,8 @@ int32 CFileLoader::LoadObject(const char* pLine)
         pModelInfo = CModelInfo::AddDamageAtomicModel(modelIndex);
     else
         pModelInfo = CModelInfo::AddAtomicModel(modelIndex);
+    if (!pModelInfo)
+        return -1;
 
     pModelInfo->SetLodDistance(lodDist);
     pModelInfo->SetModelName(name);
@@ -669,6 +674,8 @@ int32 CFileLoader::LoadTimeObject(const char* pLine)
     }
 
     CAtomicModelInfo* pModelInfo = CModelInfo::AddTimeModel(modelIndex);
+    if (!pModelInfo)
+        return -1;
     CTimeInfo* pTimeInfo = pModelInfo->GetTimeInfo();
 
     pModelInfo->SetLodDistance(lodDist);
@@ -698,6 +705,8 @@ int32 CFileLoader::LoadWeaponObject(const char* pLine)
     sscanf(pLine, "%d %23s %23s %15s %d %f", &index, name, txdName, animFileName, &numLods, &lodDist);
 
     CWeaponModelInfo* pModelInfo = CModelInfo::AddWeaponModel(index);
+    if (!pModelInfo)
+        return -1;
     pModelInfo->SetModelName(name);
     pModelInfo->SetLodDistance(lodDist);
     pModelInfo->SetTexDictionary(txdName);
@@ -718,6 +727,8 @@ int32 CFileLoader::LoadClumpObject(const char* pLine)
         return -1;
 
     pModel = CModelInfo::AddClumpModel(id);
+    if (!pModel)
+        return -1;
     pModel->SetModelName(name);
     pModel->SetTexDictionary(txdname);
     pModel->SetColModel(&CTempColModels::ms_colModelBBox, false);
@@ -738,6 +749,8 @@ int32 CFileLoader::LoadAnimatedClumpObject(const char* pLine)
         return -1;
 
     pModel = CModelInfo::AddClumpModel(id);
+    if (!pModel)
+        return -1;
     pModel->SetModelName(name);
     pModel->SetTexDictionary(txdname);
     pModel->SetLodDistance(lodDistance);
@@ -848,19 +861,21 @@ static void AddBuildingInstancesToWorld(uint32 extra)
     for (i = 0; i < gNumLoadedBuildings; i++)
     {
         pEntity = gpLoadedBuildings[i];
-        if (pEntity->GetLodIndex() != -1)
-        {
-            pEntity->SetLod(gpLoadedBuildings[pEntity->GetLodIndex()]);
-            pEntity->GetLod()->AddLodChild();
-        }
-        else
-            pEntity->SetLod(NULL);
+        // one whose model isn't there keeps its place, the LOD indices count it
+        if (!pEntity)
+            continue;
+        pLod = pEntity->GetLodIndex() != -1 ? gpLoadedBuildings[pEntity->GetLodIndex()] : NULL;
+        pEntity->SetLod(pLod);
+        if (pLod)
+            pLod->AddLodChild();
     }
 
     // extra: the related IPLs' instances SetupRelatedIpls put after this file's
     for (i = 0; (uint32)i < gNumLoadedBuildings + extra; i++)
     {
         pEntity = gpLoadedBuildings[i];
+        if (!pEntity)
+            continue;
 
         if (pEntity->GetNumLodChildren() > 0 || CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > 300.0f)
             pEntity->SetupBigBuilding();
@@ -896,7 +911,8 @@ static void AddBuildingInstancesToWorld(uint32 extra)
     for (i = 0; i < gNumLoadedBuildings; i++)
     {
         pEntity = gpLoadedBuildings[i];
-        CWorld::Add(pEntity);
+        if (pEntity)
+            CWorld::Add(pEntity);
     }
 }
 
@@ -1070,6 +1086,8 @@ int32 CFileLoader::LoadVehicleObject(const char* pLine)
            &wheelId, &wheelScale, &wheelScaleRear, &wheelClass);
 
     pModel = CModelInfo::AddVehicleModel(vehicleId);
+    if (!pModel)
+        return -1;
     pModel->SetModelName(name);
     pModel->SetTexDictionary(txdName);
     CTxdStore::SetParentTxdSlot(pModel->GetTexDictionary(), vehicleTxdSlot);
@@ -1173,6 +1191,8 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
            &radio2, audioPedType, firstVoice, lastVoice);
 
     pModel = CModelInfo::AddPedModel(id);
+    if (!pModel)
+        return -1;
     pModel->SetModelName(name);
     pModel->SetTexDictionary(txdname);
     pModel->SetAnimFile(animFileName);
@@ -1227,12 +1247,22 @@ void CFileLoader::Load2dEffect(const char* pLine)
 
     sscanf(pLine, "%d %f %f %f %d", &id, &x, &y, &z, &type);
 
-    CTxdStore::PushCurrentTxd();
-    CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
-
     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(id);
+    if (!pModelInfo)
+    {
+        CFileMgr::LogError("2d effect isn't added: there's no model %d", id);
+        return;
+    }
 
     C2dEffect* pEffect = CModelInfo::Get2dEffectStore().GetNextItem();
+    if (!pEffect)
+    {
+        CFileMgr::LogError("2d effect of model %d isn't added: there's room for %d of them", id, NUM_2DEFFECTS);
+        return;
+    }
+
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
 
     pModelInfo->Add2dEffect(pEffect);
     pEffect->m_posn.x = x;

@@ -51,9 +51,7 @@ bool WaterCreature_c::Init(int32 id, CVector* pos, WaterCreature_c* pLeader, flo
         pos->z = CGeneral::GetRandomNumberInRange(bottomZ, topZ);
     }
 
-    CPools::GetObjectPool().SetCanDealWithNoMemory(true);
     m_pObject = new CObject(creatureInfo.ModelIndex, false);
-    CPools::GetObjectPool().SetCanDealWithNoMemory(false);
 
     if (m_pObject)
     {

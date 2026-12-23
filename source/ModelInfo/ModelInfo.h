@@ -61,6 +61,7 @@ public:
     static CBaseModelInfo* GetModelInfo(const char* pName, int32 start, int32 end);
     static CBaseModelInfo* GetModelInfoFromHashKey(uint32 key, int32* pIndex);
     static CStore<C2dEffect, NUM_2DEFFECTS>& Get2dEffectStore();
+    // these log and give NULL when there's no room
     static CAtomicModelInfo* AddAtomicModel(int32 index);
     static CDamageAtomicModelInfo* AddDamageAtomicModel(int32 index);
     static CTimeModelInfo* AddTimeModel(int32 index);
