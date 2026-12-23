@@ -1,6 +1,6 @@
 #include "ArchiveFiles.h"
 
-#include "../GUI/console.h"
+#include "../Core/Log.h"
 #include "../ModLoader/ModFiles.h"
 #include "../platform/platform.h"
 
@@ -32,7 +32,7 @@ bool ArchiveLoad()
     }
 
     s_pArchiveMutex = SDL_CreateMutex();
-    CConsole::Print("* archive: samp.saa, %u files, rsa signature %s", (unsigned)g_pArchive->GetNumFiles(), g_pArchive->IsVerified() ? "valid" : "invalid");
+    CLog::Print("* archive: samp.saa, %u files, rsa signature %s", (unsigned)g_pArchive->GetNumFiles(), g_pArchive->IsVerified() ? "valid" : "invalid");
     return true;
 }
 

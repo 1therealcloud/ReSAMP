@@ -11,6 +11,7 @@
 #include "../Control/Clock.h"
 #include "../Control/Zones.h"
 #include "../Core/Exceptions.h"
+#include "../Core/Log.h"
 #include "../Core/Timer.h"
 #include "../ModLoader/ModLoaderIni.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -63,7 +64,6 @@
 
 #include <algorithm>
 #include <iostream>
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -215,10 +215,9 @@ static bool s_bWindowOptionsChanged;
 // the window's place and size at CONSOLE_BASE_FONT_SIZE, they grow with the font as the rest
 static int32 s_aRect[4] = {20, 20, 600, 500};
 
-// the lines and the log, Print's from any thread
+// the log's lines, from any thread
 static std::mutex s_mutex;
 static std::deque<Line> s_lines;
-static FILE* s_pLog;
 static bool s_bNewLines;
 
 static std::vector<Command> s_commands;
@@ -295,30 +294,6 @@ static void SaveIni()
     s_ini.Save(s_iniPath);
 }
 
-static void OpenLog(const char* mode)
-{
-    std::lock_guard<std::mutex> lock(s_mutex);
-    if (s_pLog)
-        return;
-    // emptied, then written in append mode: every line goes to the end, after what the crash report wrote meanwhile
-    if (mode[0] == 'w')
-    {
-        if (FILE* file = fopen(s_logPath, "w"))
-            fclose(file);
-    }
-    s_pLog = fopen(s_logPath, "a");
-}
-
-static void CloseLog()
-{
-    std::lock_guard<std::mutex> lock(s_mutex);
-    if (s_pLog)
-    {
-        fclose(s_pLog);
-        s_pLog = NULL;
-    }
-}
-
 bool CConsole::GetOption(eConsoleOption option)
 {
     return s_aOptions[option];
@@ -334,9 +309,9 @@ void CConsole::SetOption(eConsoleOption option, bool bValue)
     {
         case CONSOLE_LOGGING:
             if (bValue)
-                OpenLog("a");
+                CLog::Open(s_logPath, false);
             else
-                CloseLog();
+                CLog::Close();
             break;
         case CONSOLE_WINDOW_MODE:
         case CONSOLE_WINDOW_TOPMOST:
@@ -358,8 +333,10 @@ bool CConsole::TakeWindowOptionsChanged()
 
 // the output
 
-static void AddLine(const char* text, const char* end)
+// the log's listener
+static void AddLine(const char* text)
 {
+    const char* end = text + strlen(text);
     Line line;
     ImU32 colour = Argb(COLOUR_TEXT);
     uint32 runStart = 0;
@@ -383,17 +360,7 @@ static void AddLine(const char* text, const char* end)
     if (line.text.size() > runStart)
         line.runs.push_back({runStart, (uint32)line.text.size(), colour});
 
-    if (s_pLog)
-    {
-        SDL_DateTime date;
-        SDL_Time now = 0;
-        SDL_GetCurrentTime(&now);
-        if (!SDL_TimeToDateTime(now, &date, true))
-            memset(&date, 0, sizeof(date));
-        fprintf(s_pLog, "[%02d:%02d:%02d] %s\n", date.hour, date.minute, date.second, line.text.c_str());
-        fflush(s_pLog);
-    }
-
+    std::lock_guard<std::mutex> lock(s_mutex);
     s_lines.push_back(std::move(line));
     if (s_lines.size() > CONSOLE_MAX_LINES)
     {
@@ -407,27 +374,6 @@ static void AddLine(const char* text, const char* end)
         }
     }
     s_bNewLines = true;
-}
-
-void CConsole::Print(const char* format, ...)
-{
-    char buffer[4096];
-    va_list args;
-
-    va_start(args, format);
-    vsnprintf(buffer, sizeof(buffer), format, args);
-    va_end(args);
-
-    std::lock_guard<std::mutex> lock(s_mutex);
-    const char* text = buffer;
-    for (;;)
-    {
-        const char* newLine = strchr(text, '\n');
-        AddLine(text, newLine ? newLine : text + strlen(text));
-        if (!newLine)
-            break;
-        text = newLine + 1;
-    }
 }
 
 // std::cout's and std::cerr's lines, the console's and the terminal's both
@@ -481,7 +427,7 @@ private:
 
     void PrintLine()
     {
-        CConsole::Print("%s", m_line.c_str());
+        CLog::Print("%s", m_line.c_str());
         m_line.clear();
     }
 };
@@ -661,7 +607,7 @@ void CConsole::SetCommandDescription(const char* name, const char* description)
 
 static void PrintCommand(const Command& command)
 {
-    CConsole::Print("%s  ---  %s", command.name.c_str(), command.description.empty() ? "[no description]" : command.description.c_str());
+    CLog::Print("%s  ---  %s", command.name.c_str(), command.description.empty() ? "[no description]" : command.description.c_str());
 }
 
 static void CmdList(const char* params)
@@ -671,7 +617,7 @@ static void CmdList(const char* params)
         sorted.push_back(&command);
     std::sort(sorted.begin(), sorted.end(), [](const Command* a, const Command* b) { return a->name < b->name; });
 
-    CConsole::Print("* Console commands:");
+    CLog::Print("* Console commands:");
     for (const Command* command : sorted)
     {
         if (command->bBuiltIn)
@@ -684,7 +630,7 @@ static void CmdList(const char* params)
             continue;
         if (!bHeader)
         {
-            CConsole::Print("\n* Custom console commands:");
+            CLog::Print("\n* Custom console commands:");
             bHeader = true;
         }
         PrintCommand(*command);
@@ -693,7 +639,7 @@ static void CmdList(const char* params)
 
 static void CmdChatCommands(const char* params)
 {
-    CConsole::Print("* Chat commands:");
+    CLog::Print("* Chat commands:");
     if (!pCmdWindow)
         return;
     std::vector<const char*> sorted;
@@ -701,7 +647,7 @@ static void CmdChatCommands(const char* params)
         sorted.push_back(pCmdWindow->m_szCommandName[i]);
     std::sort(sorted.begin(), sorted.end(), [](const char* a, const char* b) { return strcmp(a, b) < 0; });
     for (const char* name : sorted)
-        CConsole::Print("/%s", name);
+        CLog::Print("/%s", name);
 }
 
 static void CmdHelp(const char* params)
@@ -714,7 +660,7 @@ static void CmdHelp(const char* params)
     if (const Command* command = FindCommand(params))
         PrintCommand(*command);
     else
-        CConsole::Print("! Unknown command '%s'", params);
+        CLog::Print("! Unknown command '%s'", params);
 }
 
 // the fps over the last second's frames, steadier than the timer's
@@ -760,14 +706,14 @@ static void CmdFps(const char* params)
 {
     bool bFps = !CConsole::GetOption(CONSOLE_FPS);
     CConsole::SetOption(CONSOLE_FPS, bFps);
-    CConsole::Print(bFps ? "* fps counter enabled" : "* fps counter disabled");
+    CLog::Print(bFps ? "* fps counter enabled" : "* fps counter disabled");
 }
 
 static void CmdDebug(const char* params)
 {
     bool bDebug = !CConsole::GetOption(CONSOLE_DEBUG);
     CConsole::SetOption(CONSOLE_DEBUG, bDebug);
-    CConsole::Print(bDebug ? "* debug enabled" : "* debug disabled");
+    CLog::Print(bDebug ? "* debug enabled" : "* debug disabled");
 }
 
 #ifdef USE_AMD_FSR
@@ -775,13 +721,13 @@ static void CmdMotionDebug(const char* params)
 {
     bool bDebug = !MotionVectorsGetDebug();
     MotionVectorsSetDebug(bDebug);
-    CConsole::Print(bDebug ? "* motion vectors shown" : "* motion vectors hidden");
+    CLog::Print(bDebug ? "* motion vectors shown" : "* motion vectors hidden");
 }
 #endif
 
 static void CmdGetFps(const char* params)
 {
-    CConsole::Print("* fps: %d", GetFps());
+    CLog::Print("* fps: %d", GetFps());
 }
 
 static bool IsWordChar(char c)
@@ -839,7 +785,7 @@ void CConsole::Execute(const char* text)
     {
         if (s_pUnknownCommandProc && s_pUnknownCommandProc(line.c_str()))
             return;
-        Print("Unknown command '%s'", name.c_str());
+        CLog::Print("Unknown command '%s'", name.c_str());
         return;
     }
     if (command->namedProc)
@@ -860,6 +806,7 @@ void CConsole::Init()
     MakePath(s_iniPath, sizeof(s_iniPath), CONSOLE_FILE);
     MakePath(s_logPath, sizeof(s_logPath), CONSOLE_LOG_FILE);
     s_ini.Load(s_iniPath);
+    CLog::SetListener(AddLine);
 
     for (int32 i = 0; i < NUM_CONSOLE_OPTIONS; i++)
     {
@@ -891,7 +838,7 @@ void CConsole::Start()
 {
     // the log starts over each time
     if (s_aOptions[CONSOLE_LOGGING])
-        OpenLog("w");
+        CLog::Open(s_logPath, true);
     if (s_aOptions[CONSOLE_CRASH_HANDLER])
         ExceptionsInstall(s_logPath);
     HookStreams();
@@ -901,7 +848,7 @@ void CConsole::Shutdown()
 {
     UnhookStreams();
     SaveIni();
-    CloseLog();
+    CLog::Close();
 }
 
 // NULL keeps the menu's
@@ -1701,7 +1648,7 @@ static void PrintSwapchain()
     s_pPresentMode = frameStats.presentMode;
     s_pFormat = format;
     s_numImages = frameStats.numImages;
-    CConsole::Print("* swapchain: %s, %u images, %s", frameStats.presentMode, frameStats.numImages, format);
+    CLog::Print("* swapchain: %s, %u images, %s", frameStats.presentMode, frameStats.numImages, format);
 }
 #endif
 

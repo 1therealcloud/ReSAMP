@@ -1,7 +1,7 @@
 // the audio output on openal soft in DirectSound's place (AEAudioMixer.h)
 #include "AEAudioMixer.h"
 
-#include "../GUI/console.h"
+#include "../Core/Log.h"
 
 #define AL_ALEXT_PROTOTYPES
 #include <AL/al.h>
@@ -399,7 +399,7 @@ static void PrintDevice(ALCdevice* pDevice)
 {
     char text[256];
     GetDeviceText(pDevice, text, sizeof(text));
-    CConsole::Print("* sound: %s", text);
+    CLog::Print("* sound: %s", text);
 }
 
 CAEAudioMixer::CAEAudioMixer() :

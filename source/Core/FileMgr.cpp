@@ -1,10 +1,11 @@
 #include "FileMgr.h"
 
 #include "../Archive/ArchiveFiles.h"
-#include "../GUI/console.h"
 #include "../platform/platform.h"
+#include "Log.h"
 
 #include <mutex>
+
 #include <set>
 #include <stdarg.h>
 #include <stdio.h>
@@ -176,7 +177,7 @@ void CFileMgr::LogError(const char* pFormat, ...)
         if (!s_logged.insert(text).second)
             return;
     }
-    CConsole::Print("! %s", text);
+    CLog::Print("! %s", text);
 }
 
 void CFileMgr::LogOpenError(const char* pFilename)

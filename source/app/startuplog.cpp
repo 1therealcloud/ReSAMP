@@ -1,7 +1,7 @@
 #include "startuplog.h"
 
 #include "../Core/FileMgr.h"
-#include "../GUI/console.h"
+#include "../Core/Log.h"
 #include "../ModLoader/ModLoader.h"
 #include "app.h"
 
@@ -102,9 +102,9 @@ void LogStartup(int argc, char** argv)
 #else
     const char* renderer = "OpenGL";
 #endif
-    CConsole::Print("gta_sa %s build %d, %s %d %d (%s %d-bit, %s)", config, GetBuildNumber(), aMonthNames[BUILD_MONTH - 1], BUILD_DAY, BUILD_YEAR, system, (int)sizeof(void*) * 8,
-                    renderer);
-    CConsole::Print("commit[%s] branch[%s]", BUILD_COMMIT, BUILD_BRANCH);
+    CLog::Print("gta_sa %s build %d, %s %d %d (%s %d-bit, %s)", config, GetBuildNumber(), aMonthNames[BUILD_MONTH - 1], BUILD_DAY, BUILD_YEAR, system, (int)sizeof(void*) * 8,
+                renderer);
+    CLog::Print("commit[%s] branch[%s]", BUILD_COMMIT, BUILD_BRANCH);
 
     // the server's password stays out of the log
     std::string commandLine;
@@ -115,34 +115,34 @@ void LogStartup(int argc, char** argv)
         bool bHidden = i > 1 && strcmp(argv[i - 1], "-z") == 0;
         commandLine += bHidden ? "***" : argv[i];
     }
-    CConsole::Print("command line: %s", commandLine.c_str());
-    CConsole::Print("");
+    CLog::Print("command line: %s", commandLine.c_str());
+    CLog::Print("");
 
-    CConsole::Print("* game folder: %s", CFileMgr::GetRootDirectory());
-    CConsole::Print("* user files: %s", InitUserDirectories());
+    CLog::Print("* game folder: %s", CFileMgr::GetRootDirectory());
+    CLog::Print("* user files: %s", InitUserDirectories());
     if (CModLoader::IsPresent())
-        CConsole::Print("* mod loader: %s, %d mods", CModLoader::GetRootPath().c_str(), (int)CModLoader::GetActiveMods().size());
+        CLog::Print("* mod loader: %s, %d mods", CModLoader::GetRootPath().c_str(), (int)CModLoader::GetActiveMods().size());
 }
 
 void LogRenderDevice()
 {
     char cpuName[64];
     GetCpuName(cpuName, sizeof(cpuName));
-    CConsole::Print("");
-    CConsole::Print("* CPU: %s", cpuName);
+    CLog::Print("");
+    CLog::Print("* CPU: %s", cpuName);
 #ifdef RW_VULKAN
     rw::vk::DeviceInfo info;
     rw::vk::getDeviceInfo(&info);
-    CConsole::Print("* GPU [vendor:%04X]-[device:%04X]: %s", info.vendorId, info.deviceId, info.name);
+    CLog::Print("* GPU [vendor:%04X]-[device:%04X]: %s", info.vendorId, info.deviceId, info.name);
     // vulkan.h's VK_API_VERSION_ packing, the header isn't in the game's
-    CConsole::Print("* driver: %s, vulkan %u.%u.%u", info.driver, (info.apiVersion >> 22) & 0x7F, (info.apiVersion >> 12) & 0x3FF, info.apiVersion & 0xFFF);
-    CConsole::Print("* video memory: %u mb", (uint32)(info.memory / (1024 * 1024)));
+    CLog::Print("* driver: %s, vulkan %u.%u.%u", info.driver, (info.apiVersion >> 22) & 0x7F, (info.apiVersion >> 12) & 0x3FF, info.apiVersion & 0xFFF);
+    CLog::Print("* video memory: %u mb", (uint32)(info.memory / (1024 * 1024)));
 #else
     rw::gl3::DeviceInfo info;
     rw::gl3::getDeviceInfo(&info);
-    CConsole::Print("* GPU: %s (%s)", info.name ? info.name : "unknown", info.vendor ? info.vendor : "unknown");
-    CConsole::Print("* driver: opengl %s", info.version ? info.version : "unknown");
+    CLog::Print("* GPU: %s (%s)", info.name ? info.name : "unknown", info.vendor ? info.vendor : "unknown");
+    CLog::Print("* driver: opengl %s", info.version ? info.version : "unknown");
 #endif
-    CConsole::Print("* RAM: %d mb", SDL_GetSystemRAM());
-    CConsole::Print("");
+    CLog::Print("* RAM: %d mb", SDL_GetSystemRAM());
+    CLog::Print("");
 }

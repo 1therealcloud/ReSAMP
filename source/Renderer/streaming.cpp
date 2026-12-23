@@ -28,10 +28,10 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/KeyGen.h"
+#include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Radar.h"
-#include "../GUI/console.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
@@ -221,7 +221,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
             StrCopy(ms_files[i].m_name, pImageName);
             ms_files[i].m_lsn = lsn;
             ms_files[i].m_bRegister = bRegisterFiles;
-            CConsole::Print("* image: %s", pImageName);
+            CLog::Print("* image: %s", pImageName);
             return i;
         }
     }

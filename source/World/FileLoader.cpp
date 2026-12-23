@@ -21,7 +21,6 @@
 #include "../Core/KeyGen.h"
 #include "../Core/MemoryMgr.h"
 #include "../Effects/fxManager.h"
-#include "../GUI/console.h"
 #include "../Maths/Quaternion.h"
 #include "../ModLoader/DataMerge.h"
 #include "../ModLoader/ModStreaming.h"

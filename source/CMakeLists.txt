@@ -139,6 +139,7 @@ add_executable(gta_sa WIN32
 	app/Game.cpp
 	Core/General.cpp
 	Core/KeyGen.cpp
+	Core/Log.cpp
 	app/Frame.cpp
 	app/Pad.cpp
 	Objects/Physical.cpp

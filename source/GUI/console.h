@@ -47,8 +47,6 @@ public:
     // the fps counter is on
     static bool HasOverlay();
 
-    // utf-8 with sa-mp's {RRGGBB} colours, from any thread
-    static void Print(const char* format, ...);
     static void AddCommand(const char* name, const char* description, ConsoleCommandProc proc);
     static void AddNamedCommand(const char* name, const char* description, ConsoleNamedCommandProc proc);
     // false for a built in one or none

@@ -1,6 +1,7 @@
 #include "PluginApi.h"
 
 #include "../Audio/ScriptAudioStream.h"
+#include "../Core/Log.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Text.h"
@@ -70,7 +71,7 @@ public:
             if (bOk)
                 ReadResults(args, count);
             else
-                CConsole::Print("! plugin: opcode %04X crashed (a bad handle?)", opcode & COMMAND_ID_MASK);
+                CLog::Print("! plugin: opcode %04X crashed (a bad handle?)", opcode & COMMAND_ID_MASK);
         }
         for (uint32 address : frame.allocations)
             ScriptMemoryFree(address);
@@ -309,7 +310,7 @@ class CPluginConsole final : public IConsole
 public:
     void Print(const char* text) override
     {
-        CConsole::Print("%s", text);
+        CLog::Print("%s", text);
     }
 
     bool AddCommand(const char* name, const char* description, ReSAMPCommandProc proc, void* user) override

@@ -21,6 +21,7 @@
 #include "../Core/CdStream.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
+#include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
 #include "../Core/Timer.h"
 #include "../Effects/Fire.h"
@@ -34,7 +35,6 @@
 #include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/Text.h"
-#include "../GUI/console.h"
 #include "../Interiors/InteriorManager.h"
 #include "../Maths/Maths.h"
 #include "../ModLoader/DataMerge.h"
@@ -175,18 +175,18 @@ void CGame::FinalShutdown()
 
 bool CGame::Initialise(const char* pDatFile)
 {
-    CConsole::Print("* init: pools, streaming, models");
+    CLog::Print("* init: pools, streaming, models");
     if (!Init1())
-        CConsole::Print("! init: Init1 failed");
+        CLog::Print("! init: Init1 failed");
 
-    CConsole::Print("* init: loading DEFAULT.DAT");
+    CLog::Print("* init: loading DEFAULT.DAT");
     CFileLoader::LoadLevel("DATA\\DEFAULT.DAT");
-    CConsole::Print("* init: loading %s", pDatFile);
+    CLog::Print("* init: loading %s", pDatFile);
     CFileLoader::LoadLevel(pDatFile);
 
-    CConsole::Print("* init: world");
+    CLog::Print("* init: world");
     if (!Init2())
-        CConsole::Print("! init: Init2 failed");
+        CLog::Print("! init: Init2 failed");
 
     CCarMod::Shutdown();
 
@@ -196,7 +196,7 @@ bool CGame::Initialise(const char* pDatFile)
 
     TheCamera.Process();
 
-    CConsole::Print("* init: streaming the world");
+    CLog::Print("* init: streaming the world");
     Init3();
 
     return true;
@@ -467,7 +467,7 @@ void ValidateVersion()
         }
     }
 
-    CConsole::Print("! init: models\\coll\\peds.col is missing or wrong, the game stops here");
+    CLog::Print("! init: models\\coll\\peds.col is missing or wrong, the game stops here");
     while (true)
         ;
 }
@@ -483,7 +483,7 @@ bool CGame::InitialiseRenderWare()
     Scene.camera = CameraCreate(RsGlobal.screenWidth, RsGlobal.screenHeight, TRUE);
     if (Scene.camera == NULL)
     {
-        CConsole::Print("! renderware: the main camera couldn't be created");
+        CLog::Print("! renderware: the main camera couldn't be created");
         return false;
     }
 
@@ -501,7 +501,7 @@ bool CGame::InitialiseRenderWare()
     Scene.world = rw::World::create(&bbox);
     if (Scene.world == NULL)
     {
-        CConsole::Print("! renderware: the world couldn't be created");
+        CLog::Print("! renderware: the world couldn't be created");
         CameraDestroy(Scene.camera);
         Scene.camera = NULL;
         return false;
@@ -533,17 +533,17 @@ bool CGame::InitialiseEssentialsAfterRW()
 
     if (!CCarFXRenderer::Initialise())
     {
-        CConsole::Print("! init: CCarFXRenderer failed");
+        CLog::Print("! init: CCarFXRenderer failed");
         return false;
     }
     if (!CGrassRenderer::Initialise())
     {
-        CConsole::Print("! init: CGrassRenderer failed");
+        CLog::Print("! init: CGrassRenderer failed");
         return false;
     }
     if (!CCustomBuildingRenderer::Initialise())
     {
-        CConsole::Print("! init: CCustomBuildingRenderer failed");
+        CLog::Print("! init: CCustomBuildingRenderer failed");
         return false;
     }
 
@@ -578,13 +578,13 @@ bool CGame::Init1()
 
     if (!CPlantMgr::Initialise())
     {
-        CConsole::Print("! init: CPlantMgr failed");
+        CLog::Print("! init: CPlantMgr failed");
         return false;
     }
 
     if (!CCustomRoadsignMgr::Initialise())
     {
-        CConsole::Print("! init: CCustomRoadsignMgr failed");
+        CLog::Print("! init: CCustomRoadsignMgr failed");
         return false;
     }
 
@@ -637,23 +637,23 @@ bool CGame::InitialiseCoreDataAfterRW()
 
     if (!AudioEngine.Initialise())
     {
-        CConsole::Print("! init: audio engine failed");
+        CLog::Print("! init: audio engine failed");
         return false;
     }
     if (!g_breakMan.Init())
     {
-        CConsole::Print("! init: break manager failed");
+        CLog::Print("! init: break manager failed");
         return false;
     }
     if (!g_boneNodeMan.Init())
     {
-        CConsole::Print("! init: bone node manager failed");
+        CLog::Print("! init: bone node manager failed");
         return false;
     }
     // returns true only when the ik chain manager fails to initialise
     if (!g_ikChainMan.Init())
     {
-        CConsole::Print("! init: ik chain manager failed");
+        CLog::Print("! init: ik chain manager failed");
         return true;
     }
 
@@ -677,7 +677,7 @@ bool CGame::Init2()
 
     if (!CCustomCarPlateMgr::Initialise())
     {
-        CConsole::Print("! init: CCustomCarPlateMgr failed");
+        CLog::Print("! init: CCustomCarPlateMgr failed");
         return false;
     }
 

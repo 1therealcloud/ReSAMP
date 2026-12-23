@@ -16,6 +16,7 @@
 #include "../Control/shopping.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
+#include "../Core/Log.h"
 #include "../Core/Timer.h"
 #include "../Effects/Fire.h"
 #include "../Effects/fxSystem.h"
@@ -25,7 +26,6 @@
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/Text.h"
-#include "../GUI/console.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -3246,7 +3246,7 @@ bool CRunningScript::Process()
         if (!RunGuarded(ProcessCommands, this))
         {
             // a bad handle most likely
-            CConsole::Print("! script %.8s: opcode %04X crashed, the script ends", ScriptName, LastCommand);
+            CLog::Print("! script %.8s: opcode %04X crashed, the script ends", ScriptName, LastCommand);
             PCPointer = CTheScripts::GetMainScriptAddress(0);
             ProcessOneCommand();
         }
@@ -3371,5 +3371,5 @@ void CRunningScript::CommandNotSupported(int32 CurrCommand)
     if (aReported[Command / 8] & (1 << (Command % 8)))
         return;
     aReported[Command / 8] |= 1 << (Command % 8);
-    CConsole::Print("! script %.8s: opcode %04X is not supported", ScriptName, Command);
+    CLog::Print("! script %.8s: opcode %04X is not supported", ScriptName, Command);
 }

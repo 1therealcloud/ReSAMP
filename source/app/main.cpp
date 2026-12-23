@@ -10,6 +10,7 @@
 #include "../Audio/AEAudioMixer.h"
 #include "../Audio/AudioEngine.h"
 #include "../Core/FileMgr.h"
+#include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Text.h"
@@ -266,7 +267,7 @@ rw::bool32 RsInitialize()
 #endif
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
-        CConsole::Print("! sdl video didn't start: %s", SDL_GetError());
+        CLog::Print("! sdl video didn't start: %s", SDL_GetError());
         ShowMessageBox(RsGlobal.appName, SDL_GetError(), MESSAGEBOX_ERROR);
         return FALSE;
     }
@@ -277,7 +278,7 @@ rw::bool32 RsInitialize()
 
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
     {
-        CConsole::Print("! sdl gamepad didn't start: %s", SDL_GetError());
+        CLog::Print("! sdl gamepad didn't start: %s", SDL_GetError());
         ShowMessageBox(RsGlobal.appName, SDL_GetError(), MESSAGEBOX_ERROR);
         return FALSE;
     }
@@ -396,14 +397,14 @@ static int GameMain(void* instance)
     // sampfuncs' multiprocess lets another copy run
     if (!CConsole::GetOption(CONSOLE_MULTIPROCESS) && isAlreadyRunning())
     {
-        CConsole::Print("! the game is already running, this copy quits");
+        CLog::Print("! the game is already running, this copy quits");
         return FALSE;
     }
     CConsole::Start();
 
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
     {
-        CConsole::Print("! the platform didn't initialise");
+        CLog::Print("! the platform didn't initialise");
         return StartFailed();
     }
 
@@ -421,7 +422,7 @@ static int GameMain(void* instance)
 
     if (NetIsNetworkLaunch() && !NetCheckClientFiles())
     {
-        CConsole::Print("! sa-mp's client files are missing or wrong");
+        CLog::Print("! sa-mp's client files are missing or wrong");
         return StartFailed();
     }
 
@@ -429,7 +430,7 @@ static int GameMain(void* instance)
     // a message and out where the original stopped at a breakpoint (int 3)
     if (NetIsNetworkLaunch() && !ArchiveLoad())
     {
-        CConsole::Print("! samp.saa couldn't be loaded");
+        CLog::Print("! samp.saa couldn't be loaded");
         ShowMessageBox("SA-MP", "samp.saa couldn't be loaded.", MESSAGEBOX_ERROR);
         return StartFailed();
     }
@@ -442,7 +443,7 @@ static int GameMain(void* instance)
     if (!PSGLOBAL(m_field0))
     {
         std::string error = SDL_GetError();
-        CConsole::Print("! the window couldn't be created: %s", error.c_str());
+        CLog::Print("! the window couldn't be created: %s", error.c_str());
         ShowMessageBox(RsGlobal.appName, ("Couldn't create the game's window.\n\n" + error).c_str(), MESSAGEBOX_ERROR);
         return StartFailed();
     }
@@ -476,7 +477,7 @@ static int GameMain(void* instance)
 #else
         const char* api = "OpenGL 3.3";
 #endif
-        CConsole::Print("! renderer failed to start (%s): %s", api, *reason ? reason : "unknown error");
+        CLog::Print("! renderer failed to start (%s): %s", api, *reason ? reason : "unknown error");
         char message[1024];
         snprintf(message, sizeof(message), "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with %s support, update your graphics driver.\n\n%s", api,
                  *reason ? reason : "");
@@ -589,14 +590,14 @@ static int GameMain(void* instance)
 
                 case GS_INIT_ONCE:
                     // sa-mp: no loading title during startup
-                    CConsole::Print("* init: essentials");
+                    CLog::Print("* init: essentials");
                     if (!CGame::InitialiseEssentialsAfterRW())
                     {
-                        CConsole::Print("! init: essentials failed, the game quits");
+                        CLog::Print("! init: essentials failed, the game quits");
                         RsGlobal.quit = TRUE;
                     }
 
-                    CConsole::Print("* init: core data");
+                    CLog::Print("* init: core data");
                     CGame::InitialiseCoreDataAfterRW();
 
                     isAnisotropySupported();
@@ -613,9 +614,9 @@ static int GameMain(void* instance)
 
                 case GS_INIT_PLAYING_GAME:
                     LoadingScreen();
-                    CConsole::Print("* init: game");
+                    CLog::Print("* init: game");
                     InitialiseGame();
-                    CConsole::Print("* init: done");
+                    CLog::Print("* init: done");
                     gGameState = GS_PLAYING_GAME;
                     AudioEngine.InitialisePostLoading();
                     break;

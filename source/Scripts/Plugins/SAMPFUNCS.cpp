@@ -3,6 +3,7 @@
 // opcodes handing out samp's or game memory store 0 and say once they aren't supported
 #include "../../Animation/PedAnims.h"
 #include "../../Collision/ColPoint.h"
+#include "../../Core/Log.h"
 #include "../../Core/Timer.h"
 #include "../../GUI/DXUT/dxutgui.h"
 #include "../../GUI/DXUT/fontrender.h"
@@ -150,7 +151,7 @@ static int8 NotSupported(CRunningScript* pScript)
     if (std::find(s_Told.begin(), s_Told.end(), command) == s_Told.end())
     {
         s_Told.push_back(command);
-        CConsole::Print("! sampfuncs: %04X %s isn't supported (%.8s)", command, pInfo ? pInfo->pName : "", pScript->ScriptName);
+        CLog::Print("! sampfuncs: %04X %s isn't supported (%.8s)", command, pInfo ? pInfo->pName : "", pScript->ScriptName);
     }
     if (!pInfo)
     {
@@ -320,14 +321,14 @@ static void RunCallbackCommands(void* pData)
     {
         if (i == MAX_CALLBACK_COMMANDS)
         {
-            CConsole::Print("! sampfuncs: %.8s's callback didn't return, cut off", pCallback->pScript->ScriptName);
+            CLog::Print("! sampfuncs: %.8s's callback didn't return, cut off", pCallback->pScript->ScriptName);
             return;
         }
         // a wait, or the script's end
         if (pCallback->pScript->ProcessOneCommand())
         {
             if (!pCallback->bDone && pCallback->pScript->bActive)
-                CConsole::Print("! sampfuncs: %.8s waited in a callback, cut off", pCallback->pScript->ScriptName);
+                CLog::Print("! sampfuncs: %.8s waited in a callback, cut off", pCallback->pScript->ScriptName);
             return;
         }
     }
@@ -355,7 +356,7 @@ static int8 RunCallback(CRunningScript* pScript, int32 label)
     pScript->AndOrState = 0;
     pScript->NotForLatestExpression = false;
     if (!RunGuarded(RunCallbackCommands, &callback))
-        CConsole::Print("! sampfuncs: %.8s's callback crashed in opcode %04X", pScript->ScriptName, CRunningScript::LastCommand);
+        CLog::Print("! sampfuncs: %.8s's callback crashed in opcode %04X", pScript->ScriptName, CRunningScript::LastCommand);
     s_Callbacks.pop_back();
 
     pScript->PCPointer = pSavedPC;
@@ -1979,7 +1980,7 @@ static int8 CmdGetChatInputText(CRunningScript* pScript)
 static int8 CmdLogToConsole(CRunningScript* pScript)
 {
     std::string text = ReadFormatted(pScript);
-    CConsole::Print("%s", ToUtf8(text.c_str()).c_str());
+    CLog::Print("%s", ToUtf8(text.c_str()).c_str());
     return 0;
 }
 

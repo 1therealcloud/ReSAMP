@@ -3,7 +3,7 @@
 #include "CustomScript.h"
 
 #include "../Core/FileMgr.h"
-#include "../GUI/console.h"
+#include "../Core/Log.h"
 #include "../app/Pad.h"
 #include "../app/app.h"
 #include "../platform/platform.h"
@@ -145,10 +145,10 @@ void CCustomScripts::Init()
     for (const std::string& name : names)
     {
         if (!Start(name.c_str(), false))
-            CConsole::Print("! cleo: %s didn't load", name.c_str());
+            CLog::Print("! cleo: %s didn't load", name.c_str());
     }
     if (!names.empty())
-        CConsole::Print("* cleo: %d scripts loaded", (int)s_Scripts.size());
+        CLog::Print("* cleo: %d scripts loaded", (int)s_Scripts.size());
 }
 
 void CCustomScripts::Shutdown()

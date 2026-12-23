@@ -1,9 +1,9 @@
 #include "skeleton.h"
 
 #include "../Archive/ArchiveFiles.h"
+#include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
 #include "../FrontEnd/ScreenScale.h"
-#include "../GUI/console.h"
 #include "../RwStuff/setup.h"
 #include "app.h"
 #include "startuplog.h"
@@ -77,19 +77,19 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
     // librw has no resource arena, the original asked for 4 mb
     if (!rw::Engine::init(&memFuncs))
     {
-        CConsole::Print("! renderware: engine init failed: %s", rw::getErrorText());
+        CLog::Print("! renderware: engine init failed: %s", rw::getErrorText());
         return FALSE;
     }
 
     if (RsEventHandler(rsPLUGINATTACH, NULL) == rsEVENTERROR)
     {
-        CConsole::Print("! renderware: plugins didn't attach");
+        CLog::Print("! renderware: plugins didn't attach");
         return FALSE;
     }
 
     if (RsEventHandler(rsINPUTDEVICEATTACH, NULL) == rsEVENTERROR)
     {
-        CConsole::Print("! renderware: input devices didn't attach");
+        CLog::Print("! renderware: input devices didn't attach");
         return FALSE;
     }
 
@@ -105,7 +105,7 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
 
     if (!rw::Engine::open(&openParams))
     {
-        CConsole::Print("! renderware: engine open failed: %s", rw::getErrorText());
+        CLog::Print("! renderware: engine open failed: %s", rw::getErrorText());
         rw::Engine::term();
         return FALSE;
     }
@@ -115,7 +115,7 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
 
     if (!RsSelectDevice())
     {
-        CConsole::Print("! renderware: no video mode could be selected");
+        CLog::Print("! renderware: no video mode could be selected");
         rw::Engine::close();
         rw::Engine::term();
         return FALSE;
@@ -123,7 +123,7 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
 
     if (!rw::Engine::start())
     {
-        CConsole::Print("! renderware: device start failed: %s", rw::getErrorText());
+        CLog::Print("! renderware: device start failed: %s", rw::getErrorText());
         rw::Engine::close();
         rw::Engine::term();
         return FALSE;
