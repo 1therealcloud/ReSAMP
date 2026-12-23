@@ -37,7 +37,7 @@ public:
     // reads NumBytes of a bank as the game lays it out (header, then the sounds) from Offset, in the background: one
     // read at a time, done when GetBankReadStatus is 0 again
     virtual void ReadBank(int16 BankID, uint32 Offset, void* pDest, uint32 NumBytes) {}
-    // CdStreamGetStatus's codes: 0 or CDSTREAM_STATUS_READING
+    // CdStream::GetStatus's codes: 0 or CDSTREAM_STATUS_READING
     virtual int GetBankReadStatus()
     {
         return 0;

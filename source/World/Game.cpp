@@ -113,7 +113,7 @@ rw::Matrix* CGame::m_pWorkingMatrix2 = NULL;
 
 bool CGame::InitialiseOnceBeforeRW()
 {
-    CdStreamInit(GAME_NUM_CD_STREAM_CHANNELS);
+    CdStream::Init(GAME_NUM_CD_STREAM_CHANNELS);
     CPad::Initialise();
     return true;
 }
@@ -147,7 +147,7 @@ void CGame::FinalShutdown()
     CTxdStore::Shutdown();
     CPedStats::Shutdown();
     TheText.Unload();
-    CdStreamShutdown();
+    CdStream::Shutdown();
 }
 
 bool CGame::Initialise(const char* pDatFile)
@@ -392,7 +392,7 @@ bool CGame::Shutdown()
     CTaskSimpleClimb::Shutdown();
     CTheScripts::Shutdown();
 
-    CdStreamRemoveImages();
+    CdStream::RemoveImages();
     return true;
 }
 

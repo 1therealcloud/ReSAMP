@@ -352,9 +352,6 @@ public:
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
 
 private:
-    static uint32 ms_imageOffsets[6];
-    static uint32 ms_imageSize;
-    static uint32 ms_lastImageRead;
     static CStreamingInfo* ms_pStartLoadedList;
     static CStreamingInfo* ms_pEndLoadedList;
     static CStreamingInfo* ms_pStartRequestedList;

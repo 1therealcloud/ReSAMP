@@ -74,9 +74,6 @@ int32 CStreaming::ms_memoryUsed;
 char* CStreaming::ms_pStreamingBuffer[NUM_STREAMING_CHANNELS];
 int32 CStreaming::ms_streamingBufferSize;
 bool CStreaming::ms_bEnableRequestListPurge;
-uint32 CStreaming::ms_imageOffsets[6];
-uint32 CStreaming::ms_imageSize;
-uint32 CStreaming::ms_lastImageRead;
 CStreamingInfo* CStreaming::ms_pStartLoadedList;
 CStreamingInfo* CStreaming::ms_pEndLoadedList;
 CStreamingInfo* CStreaming::ms_pStartRequestedList;
@@ -219,7 +216,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
         if (ms_files[i].m_name[0] == '\0')
         {
             // an image that can't be opened takes no slot, its entries would read another image's sectors
-            int32 lsn = CdStreamOpen(pImageName, false);
+            int32 lsn = CdStream::Open(pImageName);
             if (lsn < 0)
             {
                 CFileMgr::LogError("image couldn't be opened: %s", pImageName);
@@ -238,15 +235,7 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
 
 void CStreaming::LoadCdDirectory()
 {
-    int32 i;
-
-    ms_imageOffsets[0] = 0;
-    for (i = 1; i < 6; i++)
-        ms_imageOffsets[i] = -1;
-
-    ms_imageSize = GetGTA3ImgSize();
-
-    i = 0;
+    int32 i = 0;
     while (i < STREAMING_MAX_IMAGES && ms_files[i].m_name[0] != '\0')
     {
         if (ms_files[i].m_bRegister)
@@ -256,9 +245,6 @@ void CStreaming::LoadCdDirectory()
 
     // mod loader: the mods' streamed files, in place of the images' entries of the same name
     CModStreaming::LoadCdDirectory();
-
-    ms_lastImageRead = 0;
-    ms_imageSize /= CDSTREAM_SECTOR_SIZE;
 }
 
 // an entry with an unknown extension clears isValid and skips the GetCdPosnAndSize test
@@ -659,17 +645,17 @@ void CStreaming::RetryLoadFile(int32 ch)
         {
             case STATUS_ERROR:
                 ms_channel[ch].attempts++;
-                cdStreamStatus = CdStreamGetStatus(ch);
+                cdStreamStatus = CdStream::GetStatus(ch);
                 if (cdStreamStatus == CDSTREAM_STATUS_READING)
                 {
-                    cdStreamStatus = CdStreamGetStatus(ch);
+                    cdStreamStatus = CdStream::GetStatus(ch);
                     if (cdStreamStatus == CDSTREAM_STATUS_READING)
                         break;
                 }
                 else if (cdStreamStatus == CDSTREAM_STATUS_QUEUED)
                     break;
             case STATUS_IDLE:
-                CdStreamRead(ch, ms_pStreamingBuffer[ch], ms_channel[ch].loadStart, ms_channel[ch].loadSize);
+                CdStream::Read(ch, ms_pStreamingBuffer[ch], ms_channel[ch].loadStart, ms_channel[ch].loadSize);
                 ms_channel[ch].status = STATUS_LOADING;
                 ms_channel[ch].loadTime = -600;
                 break;
@@ -1272,7 +1258,7 @@ bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 
 bool CStreaming::ProcessLoadingChannel(int32 ch)
 {
-    int32 status = CdStreamGetStatus(ch);
+    int32 status = CdStream::GetStatus(ch);
     int32 index;
     int32 i;
     int32 size;
@@ -1454,7 +1440,7 @@ void CStreaming::RequestModelStream(int32 ch)
     int32 index;
     int32 totalSize = 0;
     int32 i;
-    int32 cdPosn = CdStreamGetLastPosn();
+    int32 cdPosn = CdStream::GetLastPosn();
     bool bIsLoadingPed = false;
     bool bIsLoadingLargeFile = false;
     int32 aIndex[NUM_STREAMING_CHANNEL_MODELS];
@@ -1567,7 +1553,7 @@ void CStreaming::RequestModelStream(int32 ch)
     for (; i < NUM_STREAMING_CHANNEL_MODELS; i++)
         ms_channel[ch].currentLoading[i] = -1;
 
-    CdStreamRead(ch, ms_pStreamingBuffer[ch], startPosn, totalSize);
+    CdStream::Read(ch, ms_pStreamingBuffer[ch], startPosn, totalSize);
 
     ms_channel[ch].status = STATUS_LOADING;
     ms_channel[ch].loadTime = 0;
@@ -1624,7 +1610,7 @@ void CStreaming::LoadAllRequestedModels(bool bPriorityRequestsOnly)
 
         if (ms_channel[ch].status != STATUS_IDLE)
         {
-            CdStreamSync(ch);
+            CdStream::Sync(ch);
             ms_channel[ch].loadTime = 100;
         }
 
@@ -1669,7 +1655,7 @@ void CStreaming::FlushChannels()
 
     if (ms_channel[0].status == STATUS_LOADING)
     {
-        CdStreamSync(0);
+        CdStream::Sync(0);
         ms_channel[0].loadTime = 100;
         ProcessLoadingChannel(0);
     }
@@ -1678,7 +1664,7 @@ void CStreaming::FlushChannels()
 
     if (ms_channel[1].status == STATUS_LOADING)
     {
-        CdStreamSync(1);
+        CdStream::Sync(1);
         ms_channel[1].loadTime = 100;
         ProcessLoadingChannel(1);
     }

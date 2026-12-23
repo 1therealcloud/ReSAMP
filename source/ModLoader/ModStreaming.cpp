@@ -269,7 +269,7 @@ bool CModStreaming::OpenImage()
     if (!s_pImageStream)
         return false;
 
-    int32 lsn = CdStreamOpenStream(s_pImageStream, MOD_IMAGE_NAME);
+    int32 lsn = CdStream::OpenStream(s_pImageStream);
     if (lsn < 0)
     {
         CModLoader::Log("Warning: No cd stream slot left for the mods' files");

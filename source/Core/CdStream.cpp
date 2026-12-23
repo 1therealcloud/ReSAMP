@@ -20,7 +20,7 @@ typedef struct
     std::atomic<unsigned int> size;
     void* pBuffer;
     char dmaToEE;
-    SDL_AtomicInt sync; // a char in the original, see CdStreamSync
+    SDL_AtomicInt sync; // a char in the original, see CdStream::Sync
     std::atomic<char> loading;
     std::atomic<int> error;
     SDL_Semaphore* semaphore;
@@ -37,8 +37,6 @@ typedef struct
     int size;
 } Queue;
 
-char gCdImageNames[MAX_CDIMAGES][64];
-int openStreamCount;
 static int gNumChannels;
 static SDL_IOStream* gImgHandleArray[MAX_CDIMAGES];
 static SDL_Thread* cdThread;
@@ -48,12 +46,7 @@ static Queue gChannelRequestQ;
 static bool streamingInitialized; // the reader thread runs the reads
 static int lastPosnRead = 0;
 
-int32 GetGTA3ImgSize()
-{
-    return (int32)SDL_GetIOSize(gImgHandleArray[0]);
-}
-
-void CdStreamShutdown()
+void CdStream::Shutdown()
 {
     if (streamingInitialized)
     {
@@ -74,7 +67,7 @@ void CdStreamShutdown()
     gpReadInfo = NULL;
 }
 
-int CdStreamGetStatus(int cid)
+int CdStream::GetStatus(int cid)
 {
     CdStreamReadInfo* pReadInfo = &gpReadInfo[cid];
     int error;
@@ -98,12 +91,12 @@ int CdStreamGetStatus(int cid)
     return 0;
 }
 
-int CdStreamGetLastPosn()
+int CdStream::GetLastPosn()
 {
     return lastPosnRead;
 }
 
-int CdStreamSync(int cid)
+int CdStream::Sync(int cid)
 {
     CdStreamReadInfo* pReadInfo = &gpReadInfo[cid];
 
@@ -126,13 +119,13 @@ int CdStreamSync(int cid)
     return 0;
 }
 
-void AddToQueue(Queue* pQ, int value)
+static void AddToQueue(Queue* pQ, int value)
 {
     pQ->pMem[pQ->last] = value;
     pQ->last = (pQ->last + 1) % pQ->size;
 }
 
-int GetFirstInQueue(Queue* pQ)
+static int GetFirstInQueue(Queue* pQ)
 {
     int value;
 
@@ -143,7 +136,7 @@ int GetFirstInQueue(Queue* pQ)
     return value;
 }
 
-void RemoveFirstInQueue(Queue* pQ)
+static void RemoveFirstInQueue(Queue* pQ)
 {
     if (pQ->first == pQ->last)
         return;
@@ -159,7 +152,7 @@ static bool ReadSectors(SDL_IOStream* hFile, void* pBuffer, unsigned int posn, u
     return SDL_ReadIO(hFile, pBuffer, bytes) == bytes;
 }
 
-static int SDLCALL CdStreamThread(void* data)
+static int SDLCALL ReaderThread(void* data)
 {
     CdStreamReadInfo* pReadInfo;
     int32 i;
@@ -186,67 +179,52 @@ static int SDLCALL CdStreamThread(void* data)
     }
 }
 
-void CdStreamRemoveImages()
+// fix: the original's count of open images was never raised, so nothing was closed
+void CdStream::RemoveImages()
 {
     for (int i = 0; i < gNumChannels; i++)
-        CdStreamSync(i);
+        Sync(i);
 
-    for (int i = 0; i < openStreamCount; i++)
+    for (int i = 0; i < MAX_CDIMAGES; i++)
     {
         if (gImgHandleArray[i])
             SDL_CloseIO(gImgHandleArray[i]);
         gImgHandleArray[i] = NULL;
-        gCdImageNames[i][0] = '\0';
     }
-
-    openStreamCount = 0;
 }
 
-int CdStreamOpen(const char* pFilename, bool bUseHardDrive)
+int CdStream::Open(const char* pFilename)
 {
-    int i;
+    // sa-mp: samp.saa's file first (script.img), as its hooked CreateFileA served the image opens
+    SDL_IOStream* pStream = ArchiveIOFromFile(pFilename, "rb");
 
-    for (i = 0; i < MAX_CDIMAGES; i++)
+    // fix: -1, the original's 0 was the first image's handle
+    if (pStream == NULL)
+        return -1;
+
+    int handle = OpenStream(pStream);
+    if (handle == -1)
+        SDL_CloseIO(pStream);
+    return handle;
+}
+
+int CdStream::OpenStream(SDL_IOStream* pStream)
+{
+    for (int i = 0; i < MAX_CDIMAGES; i++)
     {
         if (gImgHandleArray[i] == NULL)
-            break;
+        {
+            gImgHandleArray[i] = pStream;
+            // the handle is the image's index in the top 8 bits of a stream position
+            return i << CDSTREAM_IMAGE_SHIFT;
+        }
     }
 
     // fix: -1 with all MAX_CDIMAGES slots in use, the original wrote past the end of gImgHandleArray
-    if (i == MAX_CDIMAGES)
-        return -1;
-
-    // sa-mp: samp.saa's file first (script.img), as its hooked CreateFileA served the image opens
-    gImgHandleArray[i] = ArchiveIOFromFile(pFilename, "rb");
-
-    // fix: -1, the original's 0 was the first image's handle
-    if (gImgHandleArray[i] == NULL)
-        return -1;
-
-    StrCopy(gCdImageNames[i], pFilename);
-
-    // the handle is the image's index in the top 8 bits of a stream position
-    return i << CDSTREAM_IMAGE_SHIFT;
+    return -1;
 }
 
-int CdStreamOpenStream(SDL_IOStream* pStream, const char* pName)
-{
-    int i;
-
-    for (i = 0; i < MAX_CDIMAGES; i++)
-    {
-        if (gImgHandleArray[i] == NULL)
-            break;
-    }
-    if (i == MAX_CDIMAGES)
-        return -1;
-
-    gImgHandleArray[i] = pStream;
-    StrCopy(gCdImageNames[i], pName);
-    return i << CDSTREAM_IMAGE_SHIFT;
-}
-
-void CdStreamInitThread()
+static void InitThread()
 {
     for (int i = 0; i < gNumChannels; i++)
     {
@@ -271,7 +249,7 @@ void CdStreamInitThread()
     }
 
     SDL_PropertiesID props = SDL_CreateProperties();
-    SDL_SetPointerProperty(props, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void*)CdStreamThread);
+    SDL_SetPointerProperty(props, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void*)ReaderThread);
     SDL_SetStringProperty(props, SDL_PROP_THREAD_CREATE_NAME_STRING, "CdStream");
     SDL_SetNumberProperty(props, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, 0x10000);
     cdThread = SDL_CreateThreadWithProperties(props);
@@ -283,7 +261,7 @@ void CdStreamInitThread()
     }
 }
 
-int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size)
+int CdStream::Read(int cid, void* pBuffer, unsigned int posn, unsigned int size)
 {
     CdStreamReadInfo* pReadInfo = &gpReadInfo[cid];
 
@@ -314,19 +292,17 @@ int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size)
     return ReadSectors(hFile, pBuffer, posn, size);
 }
 
-void CdStreamInit(int numChannels)
+void CdStream::Init(int numChannels)
 {
     for (int i = 0; i < MAX_CDIMAGES; i++)
     {
         gImgHandleArray[i] = NULL;
-        gCdImageNames[i][0] = '\0';
     }
 
-    openStreamCount = 0;
     gNumChannels = numChannels;
     gpReadInfo = (CdStreamReadInfo*)SDL_calloc(numChannels, sizeof(CdStreamReadInfo));
 
     // the original's test read of models\gta3.img, which picked overlapped or plain reads, is gone
-    CdStreamInitThread();
+    InitThread();
     streamingInitialized = true;
 }

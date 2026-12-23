@@ -147,7 +147,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
             StrCopy(Filename, "AUDIO\\SFX\\");
             StrCat(Filename, m_pSfxPakLookupData[i].BaseFilename);
             // a pack that can't be opened reads from the first image, as it did
-            int32 lsn = CdStreamOpen(Filename, false);
+            int32 lsn = CdStream::Open(Filename);
             if (lsn < 0)
                 CFileMgr::LogError("sound pack couldn't be opened: %s", Filename);
             field_20[i] = lsn < 0 ? 0 : lsn;
@@ -169,7 +169,7 @@ void CAEBankLoader::readAudioStreams()
     // race, hanging InitialisePostLoading). The status is read once per pass and requests are served oldest first
     // mod loader: with the mods' banks, the mods' reader stands in for the channel, one read at a time as well
     bool bModBanks = g_pAEModFiles->HasBankFiles();
-    int ChannelStatus = bModBanks ? g_pAEModFiles->GetBankReadStatus() : CdStreamGetStatus(field_66a);
+    int ChannelStatus = bModBanks ? g_pAEModFiles->GetBankReadStatus() : CdStream::GetStatus(field_66a);
 
     for (int Age = 0; Age < 50; Age++)
     {
@@ -244,7 +244,7 @@ void CAEBankLoader::readAudioStreams()
                         if (bModBanks)
                             g_pAEModFiles->ReadBank(pRequest->Bank, pRequest->Offset - m_pBankLookupData[pRequest->Bank].FileOffset, pRequest->pData, pRequest->NumBytes);
                         else
-                            CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
+                            CdStream::Read(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
                         pRequest->Status = 3;
                         ChannelStatus = CDSTREAM_STATUS_READING;
                     }
@@ -268,7 +268,7 @@ void CAEBankLoader::readAudioStreams()
                         g_pAEModFiles->ReadBank(pRequest->Bank, pRequest->Offset - m_pBankLookupData[pRequest->Bank].FileOffset, pRequest->pData,
                                                 pRequest->Sound == -1 ? pRequest->NumBytes + sizeof(tBankHeader) : sizeof(tBankHeader));
                     else
-                        CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
+                        CdStream::Read(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
                     pRequest->Status = 2;
                     ChannelStatus = CDSTREAM_STATUS_READING;
                 }
