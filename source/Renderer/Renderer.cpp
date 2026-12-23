@@ -12,7 +12,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Pipes/CarFXRenderer.h"
-#include "../Pipes/MBR/CustomPipelinesCommon.h"
+#include "../Pipes/CustomPipelinesCommon.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"

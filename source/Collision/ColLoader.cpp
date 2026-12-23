@@ -6,7 +6,7 @@
 #include "../ModLoader/ModStreaming.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Pipes/PC_PlantsMgr.h"
+#include "../World/PC_PlantsMgr.h"
 #include "ColModel.h"
 #include "ColStore.h"
 #include "ColTriangle.h"

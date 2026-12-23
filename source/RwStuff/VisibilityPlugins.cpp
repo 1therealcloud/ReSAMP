@@ -9,7 +9,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/IK/PedIK.h"
 #include "../Peds/Ped.h"
-#include "../Pipes/MBR/CustomPipelinesCommon.h"
+#include "../Pipes/CustomPipelinesCommon.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/Renderer.h"

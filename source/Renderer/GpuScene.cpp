@@ -6,7 +6,7 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Pipes/MBR/CustomPipelinesCommon.h"
+#include "../Pipes/CustomPipelinesCommon.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../World/Entity/Entity.h"

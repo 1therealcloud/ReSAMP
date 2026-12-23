@@ -1,11 +1,11 @@
 #include "../Collision/SurfaceTable.h"
 #include "../Core/FileMgr.h"
 #include "../ModLoader/DataMerge.h"
+#include "../Pipes/PC_GrassRenderer.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/color.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
-#include "PC_GrassRenderer.h"
 #include "PC_PlantsMgr.h"
 #include "PlantSurfPropMgr.h"
 

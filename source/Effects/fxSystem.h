@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Audio/AEFireAudioEntity.h"
+#include "../Core/Templates/ItemList.h"
 #include "../Core/dma.h"
-#include "fxList.h"
 
 #include <stddef.h>
 

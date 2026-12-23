@@ -11,8 +11,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
-#include "../Pipes/MBR/CustomPipelinesCommon.h"
-#include "../Pipes/PC_PlantsMgr.h"
+#include "../Pipes/CustomPipelinesCommon.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/CloudLayer.h"
 #include "../Renderer/Coronas.h"
@@ -20,6 +19,7 @@
 #include "../Renderer/GpuScene.h"
 #include "../Renderer/RealSkybox.h"
 #include "../World/Objects/BreakObject.h"
+#include "../World/PC_PlantsMgr.h"
 #include "../World/garages.h"
 #include "../World/pickups.h"
 #ifdef USE_AMD_FSR
@@ -28,7 +28,7 @@
 #endif
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/Timer.h"
-#include "../Effects/ropes.h"
+#include "../Effects/Ropes.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/ScreenScale.h"

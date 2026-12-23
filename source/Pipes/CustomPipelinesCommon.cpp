@@ -2,15 +2,15 @@
 // the original's d3d9 fixed-function material, extra specular light and env map texture stages per vertex and pixel
 #include "CustomPipelinesCommon.h"
 
-#include "../../Core/Timer.h"
-#include "../../GUI/ExtraSettings.h"
-#include "../../Renderer/Camera.h"
-#include "../../Renderer/RenderZone.h"
-#include "../../Renderer/TimeCycle.h"
-#include "../../Renderer/weather.h"
-#include "../../RwStuff/TexDb.h"
-#include "../../RwStuff/WindPlugin.h"
-#include "../../RwStuff/setup.h"
+#include "../Core/Timer.h"
+#include "../GUI/ExtraSettings.h"
+#include "../Renderer/Camera.h"
+#include "../Renderer/RenderZone.h"
+#include "../Renderer/TimeCycle.h"
+#include "../Renderer/weather.h"
+#include "../RwStuff/TexDb.h"
+#include "../RwStuff/WindPlugin.h"
+#include "../RwStuff/setup.h"
 #include "CustomBuildingDNPipeline.h"
 #include "CustomBuildingPipeline.h"
 #include "CustomCarEnvMapPipeline.h"
@@ -45,7 +45,7 @@
 #include "vk/spv/pipe_wind_vert.spv.inc"
 #else
 // built from gl/pipe.vert and gl/pipe.frag by gl/gen.py
-#include "../../Renderer/gl/inc/stochastic_glsl.inc"
+#include "../Renderer/gl/inc/stochastic_glsl.inc"
 #include "gl/inc/pipe_frag.inc"
 #include "gl/inc/pipe_vert.inc"
 #endif

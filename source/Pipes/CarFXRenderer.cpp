@@ -6,7 +6,7 @@
 #include "../Renderer/clouds.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/TxdStore.h"
-#include "MBR/CustomCarEnvMapPipeline.h"
+#include "CustomCarEnvMapPipeline.h"
 
 rw::Texture* CCarFXRenderer::ms_aDirtTextures[NUM_DIRT_TEXTURES];
 

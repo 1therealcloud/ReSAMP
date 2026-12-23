@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../../Core/Maths/CompressedFloat.h"
-#include "../../Core/Templates/Pool.h"
-#include "../../Core/dma.h"
+#include "../Core/Maths/CompressedFloat.h"
+#include "../Core/Templates/Pool.h"
+#include "../Core/dma.h"
 #include "CustomPipelinesCommon.h"
 
 #include <string.h>

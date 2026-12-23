@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../dma.h"
 
 class ListItem_c
 {

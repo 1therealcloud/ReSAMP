@@ -20,7 +20,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "../Pipes/CustomBuildingDNPipeline.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"

@@ -8,7 +8,7 @@
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Maths/matrix.h"
 #include "../Core/Timer.h"
-#include "../Effects/ropes.h"
+#include "../Effects/Ropes.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"

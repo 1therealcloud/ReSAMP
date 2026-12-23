@@ -3,7 +3,7 @@
 import os, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
-rwgen = os.path.join(here, "..", "..", "..", "..", "third-party", "librw", "src", "vk", "shaders", "gen.py")
+rwgen = os.path.join(here, "..", "..", "..", "third-party", "librw", "src", "vk", "shaders", "gen.py")
 glslang = sys.argv[1] if len(sys.argv) > 1 else r"C:\VulkanSDK\1.4.363.1\Bin\glslangValidator.exe"
 FULLLIGHT = ["-DDIRECTIONALS", "-DPOINTLIGHTS", "-DSPOTLIGHTS"]
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Core/dma.h"
+#include "../Core/dma.h"
 
 // the librw backend the custom pipelines are built on
 #ifdef RW_VULKAN

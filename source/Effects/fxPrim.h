@@ -1,8 +1,8 @@
 #pragma once
 
+#include "../Core/Templates/ItemList.h"
 #include "../Core/dma.h"
 #include "fxInfo.h"
-#include "fxList.h"
 #include "fxSystem.h"
 
 // FxPrimBP_c::m_type, the kind of primitive (and of particle FxManager_c::GetParticle hands out): only emitters exist

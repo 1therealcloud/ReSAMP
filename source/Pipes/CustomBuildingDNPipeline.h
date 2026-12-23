@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Core/dma.h"
+#include "../Core/dma.h"
 #include "CustomPipelinesCommon.h"
 
 // the pipeline's ID (GetPipelineID) and its plugin's

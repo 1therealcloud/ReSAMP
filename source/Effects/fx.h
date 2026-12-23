@@ -1,8 +1,8 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
+#include "../Core/Templates/ItemList.h"
 #include "../Core/dma.h"
-#include "fxList.h"
 
 class CEntity;
 class CVehicle;

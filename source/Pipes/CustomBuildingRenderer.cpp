@@ -2,7 +2,7 @@
 
 #include "../RwStuff/PipelinePlugin.h"
 #include "../World/Clock.h"
-#include "MBR/CustomBuildingPipeline.h"
+#include "CustomBuildingPipeline.h"
 
 #include <tracy/Tracy.hpp>
 

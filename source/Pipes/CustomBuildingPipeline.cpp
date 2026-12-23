@@ -1,6 +1,6 @@
 #include "CustomBuildingPipeline.h"
 
-#include "../../RwStuff/PipelinePlugin.h"
+#include "../RwStuff/PipelinePlugin.h"
 #include "CustomCarEnvMapPipeline.h"
 #include "CustomPipelinesCommon.h"
 

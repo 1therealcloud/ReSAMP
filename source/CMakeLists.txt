@@ -161,7 +161,7 @@ add_executable(gta_sa WIN32
 	Effects/fxEmitter.cpp
 	Effects/fxInfo.cpp
 	Effects/fxInterp.cpp
-	Effects/fxList.cpp
+	Core/Templates/ItemList.cpp
 	Effects/fxLoad.cpp
 	Effects/fxManager.cpp
 	Effects/fxMem.cpp
@@ -242,13 +242,13 @@ add_executable(gta_sa WIN32
 	Peds/PedActors.cpp
 	Pipes/CarFXRenderer.cpp
 	Pipes/CustomBuildingRenderer.cpp
-	Pipes/MBR/CustomBuildingDNPipeline.cpp
-	Pipes/MBR/CustomBuildingPipeline.cpp
-	Pipes/MBR/CustomCarEnvMapPipeline.cpp
-	Pipes/MBR/CustomPipelinesCommon.cpp
+	Pipes/CustomBuildingDNPipeline.cpp
+	Pipes/CustomBuildingPipeline.cpp
+	Pipes/CustomCarEnvMapPipeline.cpp
+	Pipes/CustomPipelinesCommon.cpp
 	Pipes/PC_GrassRenderer.cpp
-	Pipes/PC_PlantsMgr.cpp
-	Pipes/PC_PlantsMgr_overlay.cpp
+	World/PC_PlantsMgr.cpp
+	World/PC_PlantsMgr_overlay.cpp
 	Peds/IK/BoneNode.cpp
 	Peds/IK/IKChain.cpp
 	Renderer/2dEffect.cpp
@@ -333,7 +333,7 @@ add_executable(gta_sa WIN32
 	Vehicles/WaterCreatures.cpp
 	Vehicles/WaterLevel.cpp
 	Vehicles/VehicleScript.cpp
-	Pipes/PlantSurfPropMgr.cpp
+	World/PlantSurfPropMgr.cpp
 	Weapons/BulletInfo.cpp
 	Weapons/Explosion.cpp
 	Weapons/ProjectileInfo.cpp

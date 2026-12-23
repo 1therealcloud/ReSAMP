@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../../Core/Templates/ItemList.h"
 #include "../../Core/dma.h"
-#include "../../Effects/fxList.h"
 #include "../../Renderer/2DEffect.h"
 
 class CEntity;

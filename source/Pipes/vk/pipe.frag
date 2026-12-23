@@ -12,7 +12,7 @@
 #define MOTION_FRAG
 #include "motion.glsl"
 #ifdef STOCHASTIC
-#include "../../../Renderer/shaders/stochastic.glsl"
+#include "../../Renderer/shaders/stochastic.glsl"
 #endif
 #ifdef RT
 // librw's sets of the render state's pipeline layout

@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Vector.h"
 #include "../Core/dma.h"
-#include "PC_PlantsMgr.h"
+#include "../World/PC_PlantsMgr.h"
 
 class CGrassRenderer
 {
