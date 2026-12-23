@@ -1,7 +1,8 @@
 // the input natives: the keys and the wheel as the window's messages left them, and the messages' event
 #include "LuaNatives.h"
 #include "MoonLoader.h"
-#include "wintypes.h"
+
+#include <GUI/wintypes.h>
 
 #include <string.h>
 #include <string>

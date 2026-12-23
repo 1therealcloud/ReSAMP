@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../platform/wintypes.h"
+#include "../../GUI/wintypes.h"
 
 enum
 {
@@ -17,8 +17,7 @@ public:
     ~CObjectMaterialText();
 
     // CObjectMaterialText::Create's arguments, colours argb, size from GetMaterialSize; the text is utf-8
-    static rw::Texture* Create(const char* text, const char* fontFace, uint8 fontSize, int width, int height, uint32 fontColor, uint32 backgroundColor, uint8 bold,
-                               uint8 align);
+    static rw::Texture* Create(const char* text, const char* fontFace, uint8 fontSize, int width, int height, uint32 fontColor, uint32 backgroundColor, uint8 bold, uint8 align);
     // samp's OBJECT_MATERIAL_SIZE_* (10 to 140 in steps of 10), false for any other value
     static bool GetMaterialSize(uint8 materialSize, int* width, int* height);
 };

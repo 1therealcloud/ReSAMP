@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../platform/wintypes.h"
+#include "wintypes.h"
 
 // RPC_ClickTextDraw, 0xffff when the player cancels, set by the netcode
 typedef void (*TextDrawClickProc)(uint16 textDrawId);

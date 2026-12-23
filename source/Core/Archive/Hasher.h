@@ -25,8 +25,8 @@ public:
     CHasher(CCryptoContext* pContext);
     ~CHasher(void);
 
-    void AddData(DWORD dwDataLength, BYTE* pbData);
+    void AddData(uint32 dwDataLength, uint8* pbData);
 
     // the digest itself, the original handed the wincrypt hash to CryptVerifySignature (GetContainer)
-    void GetHash(BYTE* pbHash);
+    void GetHash(uint8* pbHash);
 };

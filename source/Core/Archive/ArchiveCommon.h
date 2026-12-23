@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "../../platform/wintypes.h"
+#include "../dma.h"
 #include "Stream.h"
 
 // the client's reader only, the archive tool's writer side (ARCTOOL) isn't ported
@@ -25,15 +25,15 @@
 // the bitfields are laid out lowest bit first, as msvc's and the itanium abi's both do on little endian
 typedef struct _SAA_ENTRY
 {
-    DWORD dwFileNameHash;
+    uint32 dwFileNameHash;
     union
     {
         struct
         {
-            DWORD dwPrevEntry : 8; // index to previous entry (link to fake entry if none)
-            DWORD dwFileSize : 24; // 24bits = max filesize of 16mb
+            uint32 dwPrevEntry : 8; // index to previous entry (link to fake entry if none)
+            uint32 dwFileSize : 24; // 24bits = max filesize of 16mb
         };
-        DWORD dwDataBlock;
+        uint32 dwDataBlock;
     };
 } SAA_ENTRY;
 static_assert(sizeof(SAA_ENTRY) == 8, "SAA_ENTRY is the file's 8 bytes");
@@ -43,9 +43,9 @@ typedef struct _SAA_FILE_HEADER
     // This is a fake header
     struct VER1_HEADER
     {
-        DWORD dwSAAV;
-        DWORD dwFileCount;
-        WORD wFakeData[SAA_MAX_FAKEDATA];
+        uint32 dwSAAV;
+        uint32 dwFileCount;
+        uint16 wFakeData[SAA_MAX_FAKEDATA];
     } headerV1; /* 248 bytes */
 
     struct VER2_HEADER
@@ -54,35 +54,35 @@ typedef struct _SAA_FILE_HEADER
         {
             struct
             {
-                DWORD dwSAMPID : 20;
-                DWORD dwVersion : 3;
-                DWORD dwSignSize : 8;
-                DWORD dwPadding1 : 1;
+                uint32 dwSAMPID : 20;
+                uint32 dwVersion : 3;
+                uint32 dwSignSize : 8;
+                uint32 dwPadding1 : 1;
             };
-            DWORD dwCompleteID;
+            uint32 dwCompleteID;
         };
         union
         {
             struct
             {
-                DWORD dwPadding2 : 5;
-                DWORD dwInvalidIndex : 8;
-                DWORD dwPadding3 : 19;
+                uint32 dwPadding2 : 5;
+                uint32 dwInvalidIndex : 8;
+                uint32 dwPadding3 : 19;
             };
-            DWORD dwXORKey;
+            uint32 dwXORKey;
         };
     } headerV2; /* 8 bytes */
 
-    DWORD dwFakeDataSize;
+    uint32 dwFakeDataSize;
 
     _SAA_FILE_HEADER()
     {
         dwFakeDataSize = SAA_MAX_FAKEDATA;
     }
 
-    DWORD SizeOf()
+    uint32 SizeOf()
     {
-        return (sizeof(DWORD) * 2 + sizeof(WORD) * dwFakeDataSize + sizeof(VER2_HEADER));
+        return (sizeof(uint32) * 2 + sizeof(uint16) * dwFakeDataSize + sizeof(VER2_HEADER));
     }
 
     bool VerifyIdentifier()
@@ -98,7 +98,7 @@ typedef struct _SAA_FILE_HEADER
     // false when the file is shorter than the header, the original read on regardless
     bool Read(CAbstractStream* pStream)
     {
-        DWORD dwV1Size = sizeof(DWORD) * 2 + sizeof(WORD) * dwFakeDataSize;
+        uint32 dwV1Size = sizeof(uint32) * 2 + sizeof(uint16) * dwFakeDataSize;
         if (pStream->Read(&headerV1, dwV1Size) != dwV1Size)
             return false;
         return pStream->Read(&headerV2, sizeof(VER2_HEADER)) == sizeof(VER2_HEADER);

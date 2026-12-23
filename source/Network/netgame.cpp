@@ -116,8 +116,8 @@ static void GenerateAuthKey(char* szOut, const char* szChallenge)
     Sha1WordSwapped(szChallenge, result);
     // sa-mp reads the table from samp.saa's entry. without the entry the table's copy here, sa-mp then
     // left the digest unmixed
-    DWORD dwTableSize = 0;
-    const uint8* pTable = ArchiveGetFile((DWORD)0xbaddea6b, &dwTableSize);
+    uint32 dwTableSize = 0;
+    const uint8* pTable = ArchiveGetFile((uint32)0xbaddea6b, &dwTableSize);
     if (!pTable || dwTableSize < sizeof(byteAuthTable))
         pTable = byteAuthTable;
     for (int i = 0; i < 20; i++)

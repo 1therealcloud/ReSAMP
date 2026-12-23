@@ -10,11 +10,11 @@
 #include "../Renderer/Camera.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/World.h"
-#include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 #include "cmdprocs.h"
 #include "deathwindow.h"
+#include "wintypes.h"
 
 #include <stdio.h>
 #include <string>

@@ -2,7 +2,7 @@
 
 // id3dxfont emulation (freetype glyphs in rw rasters) and samp's CFonts on top of it
 
-#include "../../platform/wintypes.h"
+#include "../wintypes.h"
 #include "fontface.h"
 
 #include <vector>

@@ -71,7 +71,7 @@ AFS_FILE_INDEX ArchiveFindFile(const char* path)
     if (!g_pArchive || !path || !path[0])
         return FS_INVALID_FILE;
 
-    char buffer[MAX_PATH];
+    char buffer[GAME_MAX_PATH];
     const char* name = ArchiveFileNameOnly(path, buffer, sizeof(buffer));
 
     SDL_LockMutex(s_pArchiveMutex);
@@ -80,14 +80,14 @@ AFS_FILE_INDEX ArchiveFindFile(const char* path)
     return index;
 }
 
-static const BYTE* ArchiveGetIndexData(AFS_FILE_INDEX index, DWORD* pdwSize)
+static const uint8* ArchiveGetIndexData(AFS_FILE_INDEX index, uint32* pdwSize)
 {
     if (index == FS_INVALID_FILE)
         return NULL;
 
     SDL_LockMutex(s_pArchiveMutex);
-    DWORD dwSize = g_pArchive->GetFileSize(index);
-    const BYTE* pbData = g_pArchive->GetFileData(index);
+    uint32 dwSize = g_pArchive->GetFileSize(index);
+    const uint8* pbData = g_pArchive->GetFileData(index);
     SDL_UnlockMutex(s_pArchiveMutex);
 
     if (pdwSize)
@@ -95,12 +95,12 @@ static const BYTE* ArchiveGetIndexData(AFS_FILE_INDEX index, DWORD* pdwSize)
     return pbData;
 }
 
-const BYTE* ArchiveGetFile(const char* path, DWORD* pdwSize)
+const uint8* ArchiveGetFile(const char* path, uint32* pdwSize)
 {
     return ArchiveGetIndexData(ArchiveFindFile(path), pdwSize);
 }
 
-const BYTE* ArchiveGetFile(DWORD dwFileHash, DWORD* pdwSize)
+const uint8* ArchiveGetFile(uint32 dwFileHash, uint32* pdwSize)
 {
     if (!g_pArchive)
         return NULL;
@@ -133,8 +133,8 @@ FILE* ArchiveFOpen(const char* path, const char* mode)
         return GameFOpen(modPath, mode);
     if (ArchiveIsReadMode(mode))
     {
-        DWORD dwSize;
-        const BYTE* pbData = ArchiveGetFile(path, &dwSize);
+        uint32 dwSize;
+        const uint8* pbData = ArchiveGetFile(path, &dwSize);
         if (pbData)
             return MemFOpen(pbData, dwSize, !strchr(mode, 'b'));
     }
@@ -148,8 +148,8 @@ SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode)
         path = modPath;
     else if (ArchiveIsReadMode(mode))
     {
-        DWORD dwSize;
-        const BYTE* pbData = ArchiveGetFile(path, &dwSize);
+        uint32 dwSize;
+        const uint8* pbData = ArchiveGetFile(path, &dwSize);
         if (pbData)
             return SDL_IOFromConstMem(pbData, dwSize);
     }

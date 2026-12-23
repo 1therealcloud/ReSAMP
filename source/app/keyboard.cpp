@@ -3,21 +3,6 @@
 
 #include <SDL3/SDL.h>
 
-#define VKEY_LBUTTON 0x01
-#define VKEY_RBUTTON 0x02
-#define VKEY_MBUTTON 0x04
-#define VKEY_XBUTTON1 0x05
-#define VKEY_XBUTTON2 0x06
-#define VKEY_SHIFT 0x10
-#define VKEY_CONTROL 0x11
-#define VKEY_MENU 0x12
-#define VKEY_LSHIFT 0xA0
-#define VKEY_RSHIFT 0xA1
-#define VKEY_LCONTROL 0xA2
-#define VKEY_RCONTROL 0xA3
-#define VKEY_LMENU 0xA4
-#define VKEY_RMENU 0xA5
-
 struct VirtualKeyScancode
 {
     uint8_t vk;
@@ -26,123 +11,124 @@ struct VirtualKeyScancode
 
 // one row per key; the first row of a virtual-key code is its scancode
 static const VirtualKeyScancode s_keys[] = {
-    {0x08, SDL_SCANCODE_BACKSPACE},
-    {0x09, SDL_SCANCODE_TAB},
-    {0x0D, SDL_SCANCODE_RETURN},
-    {0x0D, SDL_SCANCODE_KP_ENTER},
-    {VKEY_SHIFT, SDL_SCANCODE_LSHIFT},
-    {VKEY_SHIFT, SDL_SCANCODE_RSHIFT},
-    {VKEY_CONTROL, SDL_SCANCODE_LCTRL},
-    {VKEY_CONTROL, SDL_SCANCODE_RCTRL},
-    {VKEY_MENU, SDL_SCANCODE_LALT},
-    {VKEY_MENU, SDL_SCANCODE_RALT},
-    {0x13, SDL_SCANCODE_PAUSE},
-    {0x14, SDL_SCANCODE_CAPSLOCK},
-    {0x1B, SDL_SCANCODE_ESCAPE},
-    {0x20, SDL_SCANCODE_SPACE},
-    {0x21, SDL_SCANCODE_PAGEUP},
-    {0x22, SDL_SCANCODE_PAGEDOWN},
-    {0x23, SDL_SCANCODE_END},
-    {0x24, SDL_SCANCODE_HOME},
-    {0x25, SDL_SCANCODE_LEFT},
-    {0x26, SDL_SCANCODE_UP},
-    {0x27, SDL_SCANCODE_RIGHT},
-    {0x28, SDL_SCANCODE_DOWN},
-    {0x2C, SDL_SCANCODE_PRINTSCREEN},
-    {0x2D, SDL_SCANCODE_INSERT},
-    {0x2E, SDL_SCANCODE_DELETE},
-    {0x30, SDL_SCANCODE_0},
-    {0x31, SDL_SCANCODE_1},
-    {0x32, SDL_SCANCODE_2},
-    {0x33, SDL_SCANCODE_3},
-    {0x34, SDL_SCANCODE_4},
-    {0x35, SDL_SCANCODE_5},
-    {0x36, SDL_SCANCODE_6},
-    {0x37, SDL_SCANCODE_7},
-    {0x38, SDL_SCANCODE_8},
-    {0x39, SDL_SCANCODE_9},
-    {0x41, SDL_SCANCODE_A},
-    {0x42, SDL_SCANCODE_B},
-    {0x43, SDL_SCANCODE_C},
-    {0x44, SDL_SCANCODE_D},
-    {0x45, SDL_SCANCODE_E},
-    {0x46, SDL_SCANCODE_F},
-    {0x47, SDL_SCANCODE_G},
-    {0x48, SDL_SCANCODE_H},
-    {0x49, SDL_SCANCODE_I},
-    {0x4A, SDL_SCANCODE_J},
-    {0x4B, SDL_SCANCODE_K},
-    {0x4C, SDL_SCANCODE_L},
-    {0x4D, SDL_SCANCODE_M},
-    {0x4E, SDL_SCANCODE_N},
-    {0x4F, SDL_SCANCODE_O},
-    {0x50, SDL_SCANCODE_P},
-    {0x51, SDL_SCANCODE_Q},
-    {0x52, SDL_SCANCODE_R},
-    {0x53, SDL_SCANCODE_S},
-    {0x54, SDL_SCANCODE_T},
-    {0x55, SDL_SCANCODE_U},
-    {0x56, SDL_SCANCODE_V},
-    {0x57, SDL_SCANCODE_W},
-    {0x58, SDL_SCANCODE_X},
-    {0x59, SDL_SCANCODE_Y},
-    {0x5A, SDL_SCANCODE_Z},
-    {0x5B, SDL_SCANCODE_LGUI},
-    {0x5C, SDL_SCANCODE_RGUI},
-    {0x5D, SDL_SCANCODE_APPLICATION},
-    {0x60, SDL_SCANCODE_KP_0},
-    {0x61, SDL_SCANCODE_KP_1},
-    {0x62, SDL_SCANCODE_KP_2},
-    {0x63, SDL_SCANCODE_KP_3},
-    {0x64, SDL_SCANCODE_KP_4},
-    {0x65, SDL_SCANCODE_KP_5},
-    {0x66, SDL_SCANCODE_KP_6},
-    {0x67, SDL_SCANCODE_KP_7},
-    {0x68, SDL_SCANCODE_KP_8},
-    {0x69, SDL_SCANCODE_KP_9},
-    {0x6A, SDL_SCANCODE_KP_MULTIPLY},
-    {0x6B, SDL_SCANCODE_KP_PLUS},
-    {0x6D, SDL_SCANCODE_KP_MINUS},
-    {0x6E, SDL_SCANCODE_KP_PERIOD},
-    {0x6F, SDL_SCANCODE_KP_DIVIDE},
-    {0x70, SDL_SCANCODE_F1},
-    {0x71, SDL_SCANCODE_F2},
-    {0x72, SDL_SCANCODE_F3},
-    {0x73, SDL_SCANCODE_F4},
-    {0x74, SDL_SCANCODE_F5},
-    {0x75, SDL_SCANCODE_F6},
-    {0x76, SDL_SCANCODE_F7},
-    {0x77, SDL_SCANCODE_F8},
-    {0x78, SDL_SCANCODE_F9},
-    {0x79, SDL_SCANCODE_F10},
-    {0x7A, SDL_SCANCODE_F11},
-    {0x7B, SDL_SCANCODE_F12},
-    {0x90, SDL_SCANCODE_NUMLOCKCLEAR},
-    {0x91, SDL_SCANCODE_SCROLLLOCK},
-    {VKEY_LSHIFT, SDL_SCANCODE_LSHIFT},
-    {VKEY_RSHIFT, SDL_SCANCODE_RSHIFT},
-    {VKEY_LCONTROL, SDL_SCANCODE_LCTRL},
-    {VKEY_RCONTROL, SDL_SCANCODE_RCTRL},
-    {VKEY_LMENU, SDL_SCANCODE_LALT},
-    {VKEY_RMENU, SDL_SCANCODE_RALT},
-    {0xBA, SDL_SCANCODE_SEMICOLON},
-    {0xBB, SDL_SCANCODE_EQUALS},
-    {0xBC, SDL_SCANCODE_COMMA},
-    {0xBD, SDL_SCANCODE_MINUS},
-    {0xBE, SDL_SCANCODE_PERIOD},
-    {0xBF, SDL_SCANCODE_SLASH},
-    {0xC0, SDL_SCANCODE_GRAVE},
-    {0xDB, SDL_SCANCODE_LEFTBRACKET},
-    {0xDC, SDL_SCANCODE_BACKSLASH},
-    {0xDD, SDL_SCANCODE_RIGHTBRACKET},
-    {0xDE, SDL_SCANCODE_APOSTROPHE},
-    {0xE2, SDL_SCANCODE_NONUSBACKSLASH},
+    {VK_BACK, SDL_SCANCODE_BACKSPACE},
+    {VK_TAB, SDL_SCANCODE_TAB},
+    {VK_RETURN, SDL_SCANCODE_RETURN},
+    {VK_RETURN, SDL_SCANCODE_KP_ENTER},
+    {VK_SHIFT, SDL_SCANCODE_LSHIFT},
+    {VK_SHIFT, SDL_SCANCODE_RSHIFT},
+    {VK_CONTROL, SDL_SCANCODE_LCTRL},
+    {VK_CONTROL, SDL_SCANCODE_RCTRL},
+    {VK_MENU, SDL_SCANCODE_LALT},
+    {VK_MENU, SDL_SCANCODE_RALT},
+    {VK_PAUSE, SDL_SCANCODE_PAUSE},
+    {VK_CAPITAL, SDL_SCANCODE_CAPSLOCK},
+    {VK_ESCAPE, SDL_SCANCODE_ESCAPE},
+    {VK_SPACE, SDL_SCANCODE_SPACE},
+    {VK_PRIOR, SDL_SCANCODE_PAGEUP},
+    {VK_NEXT, SDL_SCANCODE_PAGEDOWN},
+    {VK_END, SDL_SCANCODE_END},
+    {VK_HOME, SDL_SCANCODE_HOME},
+    {VK_LEFT, SDL_SCANCODE_LEFT},
+    {VK_UP, SDL_SCANCODE_UP},
+    {VK_RIGHT, SDL_SCANCODE_RIGHT},
+    {VK_DOWN, SDL_SCANCODE_DOWN},
+    {VK_SNAPSHOT, SDL_SCANCODE_PRINTSCREEN},
+    {VK_INSERT, SDL_SCANCODE_INSERT},
+    {VK_DELETE, SDL_SCANCODE_DELETE},
+    {'0', SDL_SCANCODE_0},
+    {'1', SDL_SCANCODE_1},
+    {'2', SDL_SCANCODE_2},
+    {'3', SDL_SCANCODE_3},
+    {'4', SDL_SCANCODE_4},
+    {'5', SDL_SCANCODE_5},
+    {'6', SDL_SCANCODE_6},
+    {'7', SDL_SCANCODE_7},
+    {'8', SDL_SCANCODE_8},
+    {'9', SDL_SCANCODE_9},
+    {'A', SDL_SCANCODE_A},
+    {'B', SDL_SCANCODE_B},
+    {'C', SDL_SCANCODE_C},
+    {'D', SDL_SCANCODE_D},
+    {'E', SDL_SCANCODE_E},
+    {'F', SDL_SCANCODE_F},
+    {'G', SDL_SCANCODE_G},
+    {'H', SDL_SCANCODE_H},
+    {'I', SDL_SCANCODE_I},
+    {'J', SDL_SCANCODE_J},
+    {'K', SDL_SCANCODE_K},
+    {'L', SDL_SCANCODE_L},
+    {'M', SDL_SCANCODE_M},
+    {'N', SDL_SCANCODE_N},
+    {'O', SDL_SCANCODE_O},
+    {'P', SDL_SCANCODE_P},
+    {'Q', SDL_SCANCODE_Q},
+    {'R', SDL_SCANCODE_R},
+    {'S', SDL_SCANCODE_S},
+    {'T', SDL_SCANCODE_T},
+    {'U', SDL_SCANCODE_U},
+    {'V', SDL_SCANCODE_V},
+    {'W', SDL_SCANCODE_W},
+    {'X', SDL_SCANCODE_X},
+    {'Y', SDL_SCANCODE_Y},
+    {'Z', SDL_SCANCODE_Z},
+    {VK_LWIN, SDL_SCANCODE_LGUI},
+    {VK_RWIN, SDL_SCANCODE_RGUI},
+    {VK_APPS, SDL_SCANCODE_APPLICATION},
+    {VK_NUMPAD0, SDL_SCANCODE_KP_0},
+    {VK_NUMPAD1, SDL_SCANCODE_KP_1},
+    {VK_NUMPAD2, SDL_SCANCODE_KP_2},
+    {VK_NUMPAD3, SDL_SCANCODE_KP_3},
+    {VK_NUMPAD4, SDL_SCANCODE_KP_4},
+    {VK_NUMPAD5, SDL_SCANCODE_KP_5},
+    {VK_NUMPAD6, SDL_SCANCODE_KP_6},
+    {VK_NUMPAD7, SDL_SCANCODE_KP_7},
+    {VK_NUMPAD8, SDL_SCANCODE_KP_8},
+    {VK_NUMPAD9, SDL_SCANCODE_KP_9},
+    {VK_MULTIPLY, SDL_SCANCODE_KP_MULTIPLY},
+    {VK_ADD, SDL_SCANCODE_KP_PLUS},
+    {VK_SUBTRACT, SDL_SCANCODE_KP_MINUS},
+    {VK_DECIMAL, SDL_SCANCODE_KP_PERIOD},
+    {VK_DIVIDE, SDL_SCANCODE_KP_DIVIDE},
+    {VK_F1, SDL_SCANCODE_F1},
+    {VK_F2, SDL_SCANCODE_F2},
+    {VK_F3, SDL_SCANCODE_F3},
+    {VK_F4, SDL_SCANCODE_F4},
+    {VK_F5, SDL_SCANCODE_F5},
+    {VK_F6, SDL_SCANCODE_F6},
+    {VK_F7, SDL_SCANCODE_F7},
+    {VK_F8, SDL_SCANCODE_F8},
+    {VK_F9, SDL_SCANCODE_F9},
+    {VK_F10, SDL_SCANCODE_F10},
+    {VK_F11, SDL_SCANCODE_F11},
+    {VK_F12, SDL_SCANCODE_F12},
+    {VK_NUMLOCK, SDL_SCANCODE_NUMLOCKCLEAR},
+    {VK_SCROLL, SDL_SCANCODE_SCROLLLOCK},
+    {VK_LSHIFT, SDL_SCANCODE_LSHIFT},
+    {VK_RSHIFT, SDL_SCANCODE_RSHIFT},
+    {VK_LCONTROL, SDL_SCANCODE_LCTRL},
+    {VK_RCONTROL, SDL_SCANCODE_RCTRL},
+    {VK_LMENU, SDL_SCANCODE_LALT},
+    {VK_RMENU, SDL_SCANCODE_RALT},
+    {VK_OEM_1, SDL_SCANCODE_SEMICOLON},
+    {VK_OEM_PLUS, SDL_SCANCODE_EQUALS},
+    {VK_OEM_COMMA, SDL_SCANCODE_COMMA},
+    {VK_OEM_MINUS, SDL_SCANCODE_MINUS},
+    {VK_OEM_PERIOD, SDL_SCANCODE_PERIOD},
+    {VK_OEM_2, SDL_SCANCODE_SLASH},
+    {VK_OEM_3, SDL_SCANCODE_GRAVE},
+    {VK_OEM_4, SDL_SCANCODE_LEFTBRACKET},
+    {VK_OEM_5, SDL_SCANCODE_BACKSLASH},
+    {VK_OEM_6, SDL_SCANCODE_RIGHTBRACKET},
+    {VK_OEM_7, SDL_SCANCODE_APOSTROPHE},
+    {VK_OEM_102, SDL_SCANCODE_NONUSBACKSLASH},
 };
 
 // the keypad's keys without num lock are the navigation keys, as windows sends them
 static const VirtualKeyScancode s_keypadNoNumLock[] = {
-    {0x2D, SDL_SCANCODE_KP_0}, {0x23, SDL_SCANCODE_KP_1}, {0x28, SDL_SCANCODE_KP_2}, {0x22, SDL_SCANCODE_KP_3}, {0x25, SDL_SCANCODE_KP_4},      {0x0C, SDL_SCANCODE_KP_5},
-    {0x27, SDL_SCANCODE_KP_6}, {0x24, SDL_SCANCODE_KP_7}, {0x26, SDL_SCANCODE_KP_8}, {0x21, SDL_SCANCODE_KP_9}, {0x2E, SDL_SCANCODE_KP_PERIOD},
+    {VK_INSERT, SDL_SCANCODE_KP_0}, {VK_END, SDL_SCANCODE_KP_1},   {VK_DOWN, SDL_SCANCODE_KP_2},        {VK_NEXT, SDL_SCANCODE_KP_3},
+    {VK_LEFT, SDL_SCANCODE_KP_4},   {VK_CLEAR, SDL_SCANCODE_KP_5}, {VK_RIGHT, SDL_SCANCODE_KP_6},       {VK_HOME, SDL_SCANCODE_KP_7},
+    {VK_UP, SDL_SCANCODE_KP_8},     {VK_PRIOR, SDL_SCANCODE_KP_9}, {VK_DELETE, SDL_SCANCODE_KP_PERIOD},
 };
 
 // bit 0 of AsyncKeyState
@@ -215,31 +201,31 @@ static bool IsVirtualKeyDown(int vk)
 
     switch (vk)
     {
-        case VKEY_LBUTTON:
+        case VK_LBUTTON:
             buttons = SDL_GetMouseState(NULL, NULL);
             return (buttons & SDL_BUTTON_LMASK) != 0;
-        case VKEY_RBUTTON:
+        case VK_RBUTTON:
             buttons = SDL_GetMouseState(NULL, NULL);
             return (buttons & SDL_BUTTON_RMASK) != 0;
-        case VKEY_MBUTTON:
+        case VK_MBUTTON:
             buttons = SDL_GetMouseState(NULL, NULL);
             return (buttons & SDL_BUTTON_MMASK) != 0;
-        case VKEY_XBUTTON1:
+        case VK_XBUTTON1:
             buttons = SDL_GetMouseState(NULL, NULL);
             return (buttons & SDL_BUTTON_X1MASK) != 0;
-        case VKEY_XBUTTON2:
+        case VK_XBUTTON2:
             buttons = SDL_GetMouseState(NULL, NULL);
             return (buttons & SDL_BUTTON_X2MASK) != 0;
-        case VKEY_SHIFT:
+        case VK_SHIFT:
             return keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
-        case VKEY_CONTROL:
+        case VK_CONTROL:
 #if defined(PLATFORM_MACOS)
             // cmd+c and cmd+v
             if (keys[SDL_SCANCODE_LGUI] || keys[SDL_SCANCODE_RGUI])
                 return true;
 #endif
             return keys[SDL_SCANCODE_LCTRL] || keys[SDL_SCANCODE_RCTRL];
-        case VKEY_MENU:
+        case VK_MENU:
             return keys[SDL_SCANCODE_LALT] || keys[SDL_SCANCODE_RALT];
     }
 
@@ -253,7 +239,7 @@ static bool IsVirtualKeyDown(int vk)
 
 static bool IsMouseButton(int vk)
 {
-    return vk == VKEY_LBUTTON || vk == VKEY_RBUTTON || vk == VKEY_MBUTTON || vk == VKEY_XBUTTON1 || vk == VKEY_XBUTTON2;
+    return vk == VK_LBUTTON || vk == VK_RBUTTON || vk == VK_MBUTTON || vk == VK_XBUTTON1 || vk == VK_XBUTTON2;
 }
 
 bool IsKeyDown(int vk)
@@ -274,11 +260,11 @@ void GetKeysDown(bool down[256])
             down[s_keys[i].vk] = true;
     }
     SDL_MouseButtonFlags buttons = SDL_GetMouseState(NULL, NULL);
-    down[VKEY_LBUTTON] = (buttons & SDL_BUTTON_LMASK) != 0;
-    down[VKEY_RBUTTON] = (buttons & SDL_BUTTON_RMASK) != 0;
-    down[VKEY_MBUTTON] = (buttons & SDL_BUTTON_MMASK) != 0;
-    down[VKEY_XBUTTON1] = (buttons & SDL_BUTTON_X1MASK) != 0;
-    down[VKEY_XBUTTON2] = (buttons & SDL_BUTTON_X2MASK) != 0;
+    down[VK_LBUTTON] = (buttons & SDL_BUTTON_LMASK) != 0;
+    down[VK_RBUTTON] = (buttons & SDL_BUTTON_RMASK) != 0;
+    down[VK_MBUTTON] = (buttons & SDL_BUTTON_MMASK) != 0;
+    down[VK_XBUTTON1] = (buttons & SDL_BUTTON_X1MASK) != 0;
+    down[VK_XBUTTON2] = (buttons & SDL_BUTTON_X2MASK) != 0;
     for (int vk = 1; vk < 256; vk++)
     {
         if (IsMouseButton(vk) ? s_mouseButtonsBlocked : s_keysBlocked)
@@ -298,7 +284,7 @@ void EmulateVirtualKey(int vk, bool down)
     s_emulated[vk] = down;
 
     // the generic modifiers as their left keys
-    int key = vk == VKEY_SHIFT ? VKEY_LSHIFT : vk == VKEY_CONTROL ? VKEY_LCONTROL : vk == VKEY_MENU ? VKEY_LMENU : vk;
+    int key = vk == VK_SHIFT ? VK_LSHIFT : vk == VK_CONTROL ? VK_LCONTROL : vk == VK_MENU ? VK_LMENU : vk;
     SDL_Scancode scancode = SDL_SCANCODE_UNKNOWN;
     for (size_t i = 0; i < SDL_arraysize(s_keys); i++)
     {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../platform/wintypes.h"
+#include "wintypes.h"
 
 class CGuiFont;
 

@@ -1,5 +1,5 @@
-// windows' virtual-key codes, for the code that still speaks them (the gui, sa-mp's key tests) where windows.h isn't
-// there. The values are winuser.h's
+// windows' virtual-key codes, for the code that speaks them: the gui, sa-mp's key tests, the scripts.
+// The values are winuser.h's
 #pragma once
 
 #define VK_LBUTTON 0x01
@@ -67,3 +67,15 @@
 #define VK_RCONTROL 0xA3
 #define VK_LMENU 0xA4
 #define VK_RMENU 0xA5
+#define VK_OEM_1 0xBA
+#define VK_OEM_PLUS 0xBB
+#define VK_OEM_COMMA 0xBC
+#define VK_OEM_MINUS 0xBD
+#define VK_OEM_PERIOD 0xBE
+#define VK_OEM_2 0xBF
+#define VK_OEM_3 0xC0
+#define VK_OEM_4 0xDB
+#define VK_OEM_5 0xDC
+#define VK_OEM_6 0xDD
+#define VK_OEM_7 0xDE
+#define VK_OEM_102 0xE2

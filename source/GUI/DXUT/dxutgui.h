@@ -3,7 +3,7 @@
 // port of the dxut gui samp 0.3.7 ships (third-party/dxut/DXUTgui.cpp with samp's DL controls),
 // drawn through rw im2d: sprites from sampgui.png, text through CGuiFont, rects untextured
 
-#include "../../platform/wintypes.h"
+#include "../wintypes.h"
 
 #if defined(PLATFORM_WINDOWS)
 #include <imm.h>

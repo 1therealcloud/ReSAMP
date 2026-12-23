@@ -2,7 +2,7 @@
 
 // gui primitives drawn through the game's 2d path, the widgets live in dxutgui.h
 
-#include "../../platform/wintypes.h"
+#include "../wintypes.h"
 
 #include <string>
 #include <vector>

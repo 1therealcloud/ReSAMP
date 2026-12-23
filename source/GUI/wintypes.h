@@ -2,7 +2,7 @@
 // windows, the same layouts elsewhere
 #pragma once
 
-#include "common.h"
+#include "../platform/common.h"
 
 #if defined(PLATFORM_WINDOWS)
 #include <windows.h>
@@ -214,5 +214,5 @@ inline int PtInRect(const RECT* rect, POINT point)
 #define ATTR_TARGET_NOTCONVERTED 0x03
 
 // the virtual-key codes
-#include "vkcodes.h"
+#include "../app/vkcodes.h"
 #endif

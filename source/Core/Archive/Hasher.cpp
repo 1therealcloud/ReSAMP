@@ -17,12 +17,12 @@ CHasher::CHasher(CCryptoContext* pContext)
 
 CHasher::~CHasher(void) {}
 
-void CHasher::AddData(DWORD dwDataLength, BYTE* pbData)
+void CHasher::AddData(uint32 dwDataLength, uint8* pbData)
 {
     m_Hash.Update(pbData, dwDataLength);
 }
 
-void CHasher::GetHash(BYTE* pbHash)
+void CHasher::GetHash(uint8* pbHash)
 {
     // wincrypt's hash takes no more data once its value is read, nor does this one
     if (!m_bFinal)

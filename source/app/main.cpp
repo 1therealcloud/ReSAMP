@@ -1,6 +1,6 @@
 // the game's start, its main loop and what renderware's skeleton asks of the platform
 // windows' types and messages, which the gui takes (windows.h itself on windows)
-#include "../platform/wintypes.h"
+#include "../GUI/wintypes.h"
 
 #include <SDL3/SDL.h>
 // WinMain is the game's own, sdl only registers the window class

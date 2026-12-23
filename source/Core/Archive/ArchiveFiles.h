@@ -17,8 +17,8 @@ void ArchiveUnload();
 // trailing space is dropped) and in any case. FS_INVALID_FILE when there's no archive or no such file
 AFS_FILE_INDEX ArchiveFindFile(const char* path);
 // a file's data and size, NULL if it isn't in the archive. The data stays until the archive is unloaded
-const BYTE* ArchiveGetFile(const char* path, DWORD* pdwSize);
-const BYTE* ArchiveGetFile(DWORD dwFileHash, DWORD* pdwSize);
+const uint8* ArchiveGetFile(const char* path, uint32* pdwSize);
+const uint8* ArchiveGetFile(uint32 dwFileHash, uint32* pdwSize);
 
 // gives another file to open in place of path, ahead of the archive and the disk, or NULL (the mod loader's)
 typedef const char* (*FileReplaceFunc)(const char* path, const char* mode);

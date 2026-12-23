@@ -7,27 +7,27 @@
 
 #pragma once
 
-#include "../../platform/wintypes.h"
+#include "../dma.h"
 
 #define TEA_KEY_SIZE 16
 
 class CTinyEncrypt
 {
 private:
-    static DWORD ms_dwRounds;
-    static DWORD ms_dwInitDelta;
-    static DWORD ms_dwInitSum;
-    static BOOL ms_bInitDone;
+    static uint32 ms_dwRounds;
+    static uint32 ms_dwInitDelta;
+    static uint32 ms_dwInitSum;
+    static bool ms_bInitDone;
 
-    DWORD m_pdwKey[TEA_KEY_SIZE / sizeof(DWORD)];
+    uint32 m_pdwKey[TEA_KEY_SIZE / sizeof(uint32)];
 
-    void DecryptBlock(DWORD& dwV0, DWORD& dwV1);
+    void DecryptBlock(uint32& dwV0, uint32& dwV1);
 
 public:
     CTinyEncrypt(void);
     ~CTinyEncrypt(void);
 
-    void SetKey(BYTE* pbKey, BYTE bytXORKey);
+    void SetKey(uint8* pbKey, uint8 bytXORKey);
 
-    void DecryptData(DWORD dwLength, BYTE* pbData);
+    void DecryptData(uint32 dwLength, uint8* pbData);
 };

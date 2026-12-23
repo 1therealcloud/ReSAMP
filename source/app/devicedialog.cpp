@@ -2,8 +2,8 @@
 // windows' types and messages, which the gui takes (windows.h itself on windows)
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/dxutgui.h"
+#include "../GUI/wintypes.h"
 #include "../platform/platform.h"
-#include "../platform/wintypes.h"
 #include "app.h"
 #include "internal.h"
 

@@ -16,7 +16,7 @@
 #include <stddef.h>
 
 // a file index is the entry's tree node, pointer wide (the original's DWORD truncates it on x64)
-typedef DWORD_PTR AFS_FILE_INDEX;
+typedef u_native AFS_FILE_INDEX;
 #define FS_INVALID_FILE ((AFS_FILE_INDEX) - 1)
 
 typedef struct _AFS_ENTRYBT_NODE
@@ -24,7 +24,7 @@ typedef struct _AFS_ENTRYBT_NODE
     SAA_ENTRY* pEntry;
     _AFS_ENTRYBT_NODE* pLNode;
     _AFS_ENTRYBT_NODE* pRNode;
-    BYTE* pbData;
+    uint8* pbData;
 
     _AFS_ENTRYBT_NODE()
     {
@@ -67,7 +67,7 @@ typedef struct _AFS_ENTRYBT_NODE
         }
     }
 
-    _AFS_ENTRYBT_NODE* FindEntry(DWORD dwHash)
+    _AFS_ENTRYBT_NODE* FindEntry(uint32 dwHash)
     {
         // an empty tree finds nothing, the original read through the null entry
         if (this->pEntry == NULL)
@@ -133,14 +133,14 @@ private:
     SAA_FILE_HEADER m_Header;
     SAA_ENTRY m_pEntries[SAA_MAX_ENTRIES];
     AFS_ENTRYBT_NODE m_EntryBTreeRoot;
-    DWORD m_dwObfsMask;
-    DWORD m_dwNumEntries;
+    uint32 m_dwObfsMask;
+    uint32 m_dwNumEntries;
 
     void LoadEntries();
 
-    static DWORD ms_dwHashInit;
+    static uint32 ms_dwHashInit;
 
-    DWORD HashString(const char* szString);
+    uint32 HashString(const char* szString);
 
 public:
     CArchiveFS(void);
@@ -150,12 +150,12 @@ public:
     virtual bool Load(const char* szFileName);
     virtual void Unload();
 
-    virtual AFS_FILE_INDEX GetFileIndex(DWORD dwFileHash);
+    virtual AFS_FILE_INDEX GetFileIndex(uint32 dwFileHash);
     virtual AFS_FILE_INDEX GetFileIndex(const char* szFileName);
-    virtual DWORD GetFileSize(AFS_FILE_INDEX dwFileIndex);
-    virtual BYTE* GetFileData(AFS_FILE_INDEX dwFileIndex);
+    virtual uint32 GetFileSize(AFS_FILE_INDEX dwFileIndex);
+    virtual uint8* GetFileData(AFS_FILE_INDEX dwFileIndex);
 
-    DWORD GetNumFiles();
+    uint32 GetNumFiles();
     // whether the rsa signature checked out, an unsigned archive loads too
     bool IsVerified();
 };

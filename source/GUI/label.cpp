@@ -3,9 +3,9 @@
 #include "../Core/Maths/Vector.h"
 #include "../Renderer/Camera.h"
 #include "../World/World.h"
-#include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
+#include "wintypes.h"
 
 CLabel* pLabel;
 

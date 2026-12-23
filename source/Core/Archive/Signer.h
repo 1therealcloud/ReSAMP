@@ -13,13 +13,13 @@
 class CSigner
 {
 private:
-    BYTE* m_pbSignature;
-    DWORD m_dwLength;
+    uint8* m_pbSignature;
+    uint32 m_dwLength;
 
 public:
     CSigner(void);
     ~CSigner(void);
 
-    void SetSignature(DWORD dwLength, BYTE* pbSignature);
-    BOOL VerifySignature(CHasher* pHasher, CKeyPair* pKeyPair);
+    void SetSignature(uint32 dwLength, uint8* pbSignature);
+    bool VerifySignature(CHasher* pHasher, CKeyPair* pKeyPair);
 };

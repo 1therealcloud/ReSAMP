@@ -16,9 +16,9 @@
 #define KEYPAIR_RSA1_MAGIC 0x31415352
 #define KEYPAIR_BLOB_HEADER_SIZE 20
 
-static DWORD KeyPairReadDword(const BYTE* pbData)
+static uint32 KeyPairReadDword(const uint8* pbData)
 {
-    return pbData[0] | ((DWORD)pbData[1] << 8) | ((DWORD)pbData[2] << 16) | ((DWORD)pbData[3] << 24);
+    return pbData[0] | ((uint32)pbData[1] << 8) | ((uint32)pbData[2] << 16) | ((uint32)pbData[3] << 24);
 }
 
 CKeyPair::CKeyPair(CCryptoContext* pContext)
@@ -41,15 +41,15 @@ void CKeyPair::ReleaseKey()
     m_dwModulusSize = 0;
 }
 
-void CKeyPair::LoadFromMemory(DWORD dwPubKeySize, BYTE* pbPubKeyBlob, BYTE bytXORKey)
+void CKeyPair::LoadFromMemory(uint32 dwPubKeySize, uint8* pbPubKeyBlob, uint8 bytXORKey)
 {
-    BYTE* pbKeyBlob;
+    uint8* pbKeyBlob;
 
     // Un-XOR keys from memory
     if (bytXORKey != 0)
     {
-        pbKeyBlob = new BYTE[dwPubKeySize];
-        for (DWORD i = 0; i < dwPubKeySize; i++)
+        pbKeyBlob = new uint8[dwPubKeySize];
+        for (uint32 i = 0; i < dwPubKeySize; i++)
             pbKeyBlob[i] = pbPubKeyBlob[i] ^ bytXORKey;
     }
     else
@@ -62,7 +62,7 @@ void CKeyPair::LoadFromMemory(DWORD dwPubKeySize, BYTE* pbPubKeyBlob, BYTE bytXO
         ReleaseKey();
     if (dwPubKeySize >= KEYPAIR_BLOB_HEADER_SIZE && pbKeyBlob[0] == KEYPAIR_PUBLICKEYBLOB && KeyPairReadDword(pbKeyBlob + 8) == KEYPAIR_RSA1_MAGIC)
     {
-        DWORD dwModulusSize = KeyPairReadDword(pbKeyBlob + 12) / 8;
+        uint32 dwModulusSize = KeyPairReadDword(pbKeyBlob + 12) / 8;
         if (dwModulusSize != 0 && dwModulusSize <= KEYPAIR_MAX_MODULUS_SIZE && dwPubKeySize >= KEYPAIR_BLOB_HEADER_SIZE + dwModulusSize)
         {
             m_dwPubExp = KeyPairReadDword(pbKeyBlob + 16);

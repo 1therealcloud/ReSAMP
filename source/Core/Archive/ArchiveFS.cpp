@@ -18,7 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 
-DWORD CArchiveFS::ms_dwHashInit = OBFUSCATE_DATA(0x9E3779B9);
+uint32 CArchiveFS::ms_dwHashInit = OBFUSCATE_DATA(0x9E3779B9);
 
 CArchiveFS::CArchiveFS(void)
 {
@@ -36,7 +36,7 @@ CArchiveFS::~CArchiveFS(void)
     Unload();
 }
 
-DWORD CArchiveFS::HashString(const char* szString)
+uint32 CArchiveFS::HashString(const char* szString)
 {
     // This is an implementation of the Jenkins hash
 
@@ -71,13 +71,13 @@ DWORD CArchiveFS::HashString(const char* szString)
         c ^= (b >> 15);                                                                                                                                                            \
     }
 
-    const BYTE* k = (const BYTE*)szString;
-    DWORD initval = 0x12345678;
-    DWORD length;
+    const uint8* k = (const uint8*)szString;
+    uint32 initval = 0x12345678;
+    uint32 length;
 
-    length = (DWORD)strlen(szString);
+    length = (uint32)strlen(szString);
 
-    DWORD a, b, c, len;
+    uint32 a, b, c, len;
 
     /* Set up the internal state */
     len = length;
@@ -87,9 +87,9 @@ DWORD CArchiveFS::HashString(const char* szString)
     /*---------------------------------------- handle most of the key */
     while (len >= 12)
     {
-        a += (k[0] + ((DWORD)k[1] << 8) + ((DWORD)k[2] << 16) + ((DWORD)k[3] << 24));
-        b += (k[4] + ((DWORD)k[5] << 8) + ((DWORD)k[6] << 16) + ((DWORD)k[7] << 24));
-        c += (k[8] + ((DWORD)k[9] << 8) + ((DWORD)k[10] << 16) + ((DWORD)k[11] << 24));
+        a += (k[0] + ((uint32)k[1] << 8) + ((uint32)k[2] << 16) + ((uint32)k[3] << 24));
+        b += (k[4] + ((uint32)k[5] << 8) + ((uint32)k[6] << 16) + ((uint32)k[7] << 24));
+        c += (k[8] + ((uint32)k[9] << 8) + ((uint32)k[10] << 16) + ((uint32)k[11] << 24));
         mix(a, b, c);
         k += 12;
         len -= 12;
@@ -100,35 +100,35 @@ DWORD CArchiveFS::HashString(const char* szString)
     switch (len) /* all the case statements fall through */
     {
         case 11:
-            c += ((DWORD)k[10] << 24);
+            c += ((uint32)k[10] << 24);
             [[fallthrough]];
         case 10:
-            c += ((DWORD)k[9] << 16);
+            c += ((uint32)k[9] << 16);
             [[fallthrough]];
         case 9:
-            c += ((DWORD)k[8] << 8);
+            c += ((uint32)k[8] << 8);
             /* the first byte of c is reserved for the length */
             [[fallthrough]];
         case 8:
-            b += ((DWORD)k[7] << 24);
+            b += ((uint32)k[7] << 24);
             [[fallthrough]];
         case 7:
-            b += ((DWORD)k[6] << 16);
+            b += ((uint32)k[6] << 16);
             [[fallthrough]];
         case 6:
-            b += ((DWORD)k[5] << 8);
+            b += ((uint32)k[5] << 8);
             [[fallthrough]];
         case 5:
             b += k[4];
             [[fallthrough]];
         case 4:
-            a += ((DWORD)k[3] << 24);
+            a += ((uint32)k[3] << 24);
             [[fallthrough]];
         case 3:
-            a += ((DWORD)k[2] << 16);
+            a += ((uint32)k[2] << 16);
             [[fallthrough]];
         case 2:
-            a += ((DWORD)k[1] << 8);
+            a += ((uint32)k[1] << 8);
             [[fallthrough]];
         case 1:
             a += k[0];
@@ -149,25 +149,25 @@ void CArchiveFS::LoadEntries()
     CHasher hasher(&context);
     CSigner signer;
     CTinyEncrypt tinyEnc;
-    DWORD i;
+    uint32 i;
 
     // 1. Load the signature from the file
-    DWORD dwSignSize = 128;
-    BYTE* pbSignature;
-    DWORD dwSignDataEnd;
+    uint32 dwSignSize = 128;
+    uint8* pbSignature;
+    uint32 dwSignDataEnd;
 
-    pbSignature = new BYTE[dwSignSize];
-    m_pStream->Seek(-(INT)dwSignSize, CAbstractStream::SeekEnd);
+    pbSignature = new uint8[dwSignSize];
+    m_pStream->Seek(-(int32)dwSignSize, CAbstractStream::SeekEnd);
     dwSignDataEnd = m_pStream->Tell();
     m_pStream->Read(pbSignature, dwSignSize);
 
     // 2. Hash the stuff (excluding the header and signature!)
-    BYTE* pbReadData;
-    DWORD dwReadSize;
-    const DWORD dwReadBlockSize = 10 * 1024;
+    uint8* pbReadData;
+    uint32 dwReadSize;
+    const uint32 dwReadBlockSize = 10 * 1024;
 
     m_pStream->Seek(m_Header.SizeOf()); // start from the actual data section
-    pbReadData = new BYTE[dwReadBlockSize];
+    pbReadData = new uint8[dwReadBlockSize];
     for (i = m_Header.SizeOf(); i < dwSignDataEnd;)
     {
         dwReadSize = m_pStream->Read(pbReadData, dwReadBlockSize);
@@ -183,9 +183,9 @@ void CArchiveFS::LoadEntries()
     delete[] pbReadData;
 
     // 3. Load the key and verify the signature
-    BOOL bVerified;
+    bool bVerified;
 
-    keyPair.LoadFromMemory(RSA_PUB_KEY_SIZE, (BYTE*)RSA_PUB_KEY, RSA_XOR_KEY);
+    keyPair.LoadFromMemory(RSA_PUB_KEY_SIZE, (uint8*)RSA_PUB_KEY, RSA_XOR_KEY);
     signer.SetSignature(dwSignSize, pbSignature);
     bVerified = signer.VerifySignature(&hasher, &keyPair);
 
@@ -194,7 +194,7 @@ void CArchiveFS::LoadEntries()
     DebugOutput(bVerified ? "ArchiveFS: RSA ok\n" : "ArchiveFS: RSA INVALID\n");
 
     // Set the obfuscation decoding mask based on the bVerified value
-    m_dwObfsMask = (DWORD)(-(INT)bVerified); // if its 1 (true), then 0xffffffff, else 0.
+    m_dwObfsMask = (uint32)(-(int32)bVerified); // if its 1 (true), then 0xffffffff, else 0.
 
     // 4. Decode the TEA encrypted archive entry
 
@@ -203,8 +203,8 @@ void CArchiveFS::LoadEntries()
     memset(m_pEntries, 0, sizeof(m_pEntries));
     m_pStream->Read(m_pEntries, sizeof(SAA_ENTRY), m_dwNumEntries);
 
-    tinyEnc.SetKey((BYTE*)TEA_KEY, TEA_XOR_KEY);
-    tinyEnc.DecryptData(sizeof(SAA_ENTRY) * m_dwNumEntries, reinterpret_cast<BYTE*>(m_pEntries));
+    tinyEnc.SetKey((uint8*)TEA_KEY, TEA_XOR_KEY);
+    tinyEnc.DecryptData(sizeof(SAA_ENTRY) * m_dwNumEntries, reinterpret_cast<uint8*>(m_pEntries));
 
     // 5. Build a binary tree of the entries.. it makes searching for files faster (since we have a
     //    huge index with fake entries)
@@ -267,7 +267,7 @@ void CArchiveFS::Unload()
     m_bEntriesLoaded = false;
 }
 
-DWORD CArchiveFS::GetNumFiles()
+uint32 CArchiveFS::GetNumFiles()
 {
     if (!m_bLoaded)
         return 0;
@@ -276,8 +276,8 @@ DWORD CArchiveFS::GetNumFiles()
         LoadEntries();
 
     // the index is always full, its fake entries link to themselves
-    DWORD dwNumFiles = 0;
-    for (DWORD i = 0; i < m_dwNumEntries; i++)
+    uint32 dwNumFiles = 0;
+    for (uint32 i = 0; i < m_dwNumEntries; i++)
     {
         SAA_ENTRY entry = m_pEntries[i];
         entry.dwDataBlock = UNOBFUSCATE_DATA(entry.dwDataBlock) ^ (entry.dwFileNameHash & m_dwObfsMask);
@@ -298,7 +298,7 @@ bool CArchiveFS::IsVerified()
     return m_dwObfsMask != 0;
 }
 
-AFS_FILE_INDEX CArchiveFS::GetFileIndex(DWORD dwFileHash)
+AFS_FILE_INDEX CArchiveFS::GetFileIndex(uint32 dwFileHash)
 {
     // nothing is found before a load, the original read through the null stream
     if (!m_bLoaded)
@@ -336,18 +336,18 @@ AFS_FILE_INDEX CArchiveFS::GetFileIndex(const char* szFileName)
         LoadEntries();
 
     // lowered here, ascii only as _strlwr_s in the c locale
-    CHAR szFileNameLC[MAX_PATH];
+    char szFileNameLC[GAME_MAX_PATH];
     snprintf(szFileNameLC, sizeof(szFileNameLC), "%s", szFileName);
     StrLower(szFileNameLC);
 
-    DWORD dwHash = this->HashString(szFileNameLC);
+    uint32 dwHash = this->HashString(szFileNameLC);
 
     AFS_FILE_INDEX dwIndex = GetFileIndex(dwHash);
 
 #ifdef _DEBUG
     if (dwIndex != FS_INVALID_FILE)
     {
-        CHAR szDebugMsg[1024];
+        char szDebugMsg[1024];
         snprintf(szDebugMsg, sizeof(szDebugMsg), "ArchiveFS: Requested file: %s...\n", szFileNameLC);
         DebugOutput(szDebugMsg);
     }
@@ -356,7 +356,7 @@ AFS_FILE_INDEX CArchiveFS::GetFileIndex(const char* szFileName)
     return dwIndex;
 }
 
-DWORD CArchiveFS::GetFileSize(AFS_FILE_INDEX dwFileIndex)
+uint32 CArchiveFS::GetFileSize(AFS_FILE_INDEX dwFileIndex)
 {
     AFS_ENTRYBT_NODE* node = reinterpret_cast<AFS_ENTRYBT_NODE*>(dwFileIndex);
 
@@ -365,7 +365,7 @@ DWORD CArchiveFS::GetFileSize(AFS_FILE_INDEX dwFileIndex)
     return saaEntry.dwFileSize;
 }
 
-BYTE* CArchiveFS::GetFileData(AFS_FILE_INDEX dwFileIndex)
+uint8* CArchiveFS::GetFileData(AFS_FILE_INDEX dwFileIndex)
 {
     CTinyEncrypt tinyEnc;
 
@@ -374,7 +374,7 @@ BYTE* CArchiveFS::GetFileData(AFS_FILE_INDEX dwFileIndex)
     SAA_ENTRY saaEntry = *(node->pEntry); // Make a copy!
     saaEntry.dwDataBlock = UNOBFUSCATE_DATA(saaEntry.dwDataBlock) ^ (saaEntry.dwFileNameHash & this->m_dwObfsMask);
 
-    DWORD dwFileSize;
+    uint32 dwFileSize;
 
     if (node->pbData != NULL)
     {
@@ -387,17 +387,17 @@ BYTE* CArchiveFS::GetFileData(AFS_FILE_INDEX dwFileIndex)
         if (dwFileSize % SAA_BLOCK_SIZE != 0)
             dwFileSize += (SAA_BLOCK_SIZE - (dwFileSize % SAA_BLOCK_SIZE));
 
-        node->pbData = new BYTE[dwFileSize];
+        node->pbData = new uint8[dwFileSize];
 
         // Determine offset to data
         SAA_ENTRY prevEntry;
-        DWORD dwDataOffset = m_Header.SizeOf();
+        uint32 dwDataOffset = m_Header.SizeOf();
 
         if (saaEntry.dwPrevEntry != m_Header.headerV2.dwInvalidIndex)
         {
             prevEntry = saaEntry;
             // at most one step per entry, a chain that loops (a damaged archive) doesn't hang
-            DWORD dwSteps = 0;
+            uint32 dwSteps = 0;
             do
             {
                 prevEntry = m_pEntries[prevEntry.dwPrevEntry];
@@ -414,14 +414,14 @@ BYTE* CArchiveFS::GetFileData(AFS_FILE_INDEX dwFileIndex)
         m_pStream->Seek(dwDataOffset);
 
         // Load the data in blocks and decrypt it
-        BYTE* pbTEAKey = reinterpret_cast<BYTE*>(this->m_pEntries) + (saaEntry.dwFileNameHash % (sizeof(SAA_ENTRY) * m_dwNumEntries - TEA_KEY_SIZE));
+        uint8* pbTEAKey = reinterpret_cast<uint8*>(this->m_pEntries) + (saaEntry.dwFileNameHash % (sizeof(SAA_ENTRY) * m_dwNumEntries - TEA_KEY_SIZE));
 
         tinyEnc.SetKey(pbTEAKey, 0);
 
-        for (DWORD i = 0; i < saaEntry.dwFileSize; i += SAA_BLOCK_SIZE)
+        for (uint32 i = 0; i < saaEntry.dwFileSize; i += SAA_BLOCK_SIZE)
         {
             // a block cut short by the file's end is zero filled, not left uninitialised
-            DWORD dwRead = m_pStream->Read(node->pbData + i, SAA_BLOCK_SIZE);
+            uint32 dwRead = m_pStream->Read(node->pbData + i, SAA_BLOCK_SIZE);
             if (dwRead < SAA_BLOCK_SIZE)
                 memset(node->pbData + i + dwRead, 0, SAA_BLOCK_SIZE - dwRead);
             tinyEnc.DecryptData(SAA_BLOCK_SIZE, node->pbData + i);

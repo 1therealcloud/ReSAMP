@@ -18,16 +18,16 @@ private:
     // the public key's parts in place of the wincrypt key (HCRYPTKEY): the modulus little endian, as a
     // PUBLICKEYBLOB has it
     bool m_bLoaded;
-    DWORD m_dwPubExp;
-    DWORD m_dwModulusSize;
-    BYTE m_pbModulus[KEYPAIR_MAX_MODULUS_SIZE];
+    uint32 m_dwPubExp;
+    uint32 m_dwModulusSize;
+    uint8 m_pbModulus[KEYPAIR_MAX_MODULUS_SIZE];
 
 public:
     CKeyPair(CCryptoContext* pContext);
 
     ~CKeyPair(void);
 
-    void LoadFromMemory(DWORD dwPubKeySize, BYTE* pbPubKeyBlob, BYTE bytXORKey);
+    void LoadFromMemory(uint32 dwPubKeySize, uint8* pbPubKeyBlob, uint8 bytXORKey);
 
     void ReleaseKey();
 
@@ -36,15 +36,15 @@ public:
     {
         return m_bLoaded;
     }
-    DWORD GetPublicExponent() const
+    uint32 GetPublicExponent() const
     {
         return m_dwPubExp;
     }
-    DWORD GetModulusSize() const
+    uint32 GetModulusSize() const
     {
         return m_dwModulusSize;
     }
-    const BYTE* GetModulus() const
+    const uint8* GetModulus() const
     {
         return m_pbModulus;
     }

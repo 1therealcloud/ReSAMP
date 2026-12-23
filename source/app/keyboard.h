@@ -1,6 +1,8 @@
 // the keyboard's and the mouse buttons' state by windows virtual-key code (what the gui and sa-mp's code test)
 #pragma once
 
+#include "vkcodes.h"
+
 #include <stdint.h>
 
 // GetAsyncKeyState's: 0x8000 while down, bit 0 if it went down since the last call for this key
@@ -20,8 +22,3 @@ void EmulateVirtualKey(int vk, bool down);
 int ScancodeToVirtualKey(int scancode);
 // whether the scancode is one windows flags as extended (lParam bit 24)
 bool IsExtendedScancode(int scancode);
-
-// the virtual-key codes, where windows.h doesn't give them
-#if !defined(PLATFORM_WINDOWS)
-#include "../platform/vkcodes.h"
-#endif

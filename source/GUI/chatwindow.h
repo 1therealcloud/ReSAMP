@@ -2,7 +2,7 @@
 
 #include "../Core/Charset.h"
 #include "../platform/platform.h"
-#include "../platform/wintypes.h"
+#include "wintypes.h"
 
 #include <stdint.h>
 

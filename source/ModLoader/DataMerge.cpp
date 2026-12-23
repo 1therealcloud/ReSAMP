@@ -136,8 +136,8 @@ static bool WriteFileText(const std::string& path, const std::string& text)
 // the game's own file, as the game opens it: samp.saa's first, the disk's after
 static bool ReadGameFile(const std::string& gamePath, std::string& text)
 {
-    DWORD size;
-    if (const BYTE* pData = ArchiveGetFile(gamePath.c_str(), &size))
+    uint32 size;
+    if (const uint8* pData = ArchiveGetFile(gamePath.c_str(), &size))
     {
         text.assign((const char*)pData, size);
         return true;

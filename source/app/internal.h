@@ -1,7 +1,7 @@
 // what the app's files share between them, not for the rest of the game
 #pragma once
 
-#include "../platform/wintypes.h"
+#include "../GUI/wintypes.h"
 #include "skeleton.h"
 
 #include <SDL3/SDL.h>

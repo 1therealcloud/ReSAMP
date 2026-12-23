@@ -3,7 +3,6 @@
 // samp client gui: entry points the engine calls and the global gui objects
 
 #include "../World/Objects/ObjectMaterialText.h"
-#include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 #include "chatbubble.h"
@@ -21,6 +20,7 @@
 #include "spawnscreen.h"
 #include "textdraw.h"
 #include "textdrawselection.h"
+#include "wintypes.h"
 
 class CDXUTDialog;
 class CDXUTDialogResourceManager;
