@@ -1,6 +1,7 @@
 #include "PluginApi.h"
 
 #include "../Audio/ScriptAudioStream.h"
+#include "../Core/Charset.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Timer.h"
@@ -13,7 +14,6 @@
 #include "../Scripts/ScriptMemory.h"
 #include "../Scripts/commands.h"
 #include "../Scripts/script.h"
-#include "../platform/charset.h"
 #include "../platform/platform.h"
 
 #include <SDL3/SDL.h>

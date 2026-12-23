@@ -1,5 +1,6 @@
 // the plugins' sa-mp client: its bit streams, players and sends
 #include "../Animation/PedAnims.h"
+#include "../Core/Charset.h"
 #include "../GUI/cmdwindow.h"
 #include "../GUI/dialog.h"
 #include "../Network/localplayer.h"
@@ -17,7 +18,6 @@
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
-#include "../platform/charset.h"
 #include "PluginApi.h"
 #include "PluginManager.h"
 

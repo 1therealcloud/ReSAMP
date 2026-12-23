@@ -1,13 +1,13 @@
 #include "chatbubble.h"
 
 #include "../Animation/AnimManagerData.h"
+#include "../Core/Charset.h"
 #include "../Network/netgame.h"
 #include "../Network/playerpool.h"
 #include "../Network/remoteplayer.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Renderer/Camera.h"
-#include "../platform/charset.h"
 #include "../platform/platform.h"
 #include "label.h"
 

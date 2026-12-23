@@ -1,12 +1,12 @@
 // The extra settings and extrasettings.ini
 #include "ExtraSettings.h"
 
+#include "../Core/Charset.h"
 #include "../Core/FileMgr.h"
 #include "../ModLoader/ModLoaderIni.h"
 #include "../Renderer/RealSkybox.h"
 #include "../Renderer/Upscaler.h"
 #include "../RwStuff/TexDb.h"
-#include "../platform/charset.h"
 #include "../platform/platform.h"
 
 #include <math.h>

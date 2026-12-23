@@ -1,5 +1,6 @@
 #include "fontrender.h"
 
+#include "../../Core/Charset.h"
 #include "../clientconfig.h"
 #include "guibase.h"
 
@@ -36,7 +37,7 @@ static INT FontDecode(const char* text, INT count, bool tags, bool colors, uint3
                 continue;
             }
         }
-        s_fontCodes.push_back(FontDecodeUtf8(text, end));
+        s_fontCodes.push_back(Utf8Decode(text, end));
         if (colors)
             s_fontColors.push_back(color);
     }
@@ -439,7 +440,7 @@ INT CGuiFont::DrawTextW(bool sprite, const WCHAR* text, INT count, RECT* rect, u
     const WCHAR* end = text + (count < 0 ? wcslen(text) : (size_t)count);
     s_fontCodes.clear();
     while (text < end)
-        s_fontCodes.push_back(FontDecodeWide(text, end));
+        s_fontCodes.push_back(WideDecode(text, end));
     return Layout(s_fontCodes.data(), nullptr, (INT)s_fontCodes.size(), rect, format, color);
 }
 

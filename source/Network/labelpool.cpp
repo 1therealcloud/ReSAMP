@@ -1,11 +1,11 @@
 #include "labelpool.h"
 
+#include "../Core/Charset.h"
 #include "../GUI/chatwindow.h"
 #include "../GUI/gui.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Camera.h"
 #include "../Vehicles/Vehicle.h"
-#include "../platform/charset.h"
 #include "localplayer.h"
 #include "playerpool.h"
 #include "remoteplayer.h"

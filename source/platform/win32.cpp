@@ -1,7 +1,7 @@
 // the platform layer on windows
 #include <windows.h>
 
-#include "charset.h"
+#include "../Core/Charset.h"
 #include "internal.h"
 #include "platform.h"
 
@@ -326,32 +326,6 @@ void CloseDirectoryWatcher(DirectoryWatcher* watcher)
     if (watcher->stop)
         CloseHandle(watcher->stop);
     delete watcher;
-}
-
-size_t Utf8ToWide(const char* text, wchar_t* out, size_t outSize)
-{
-    if (outSize == 0)
-        return 0;
-    int length = MultiByteToWideChar(CP_UTF8, 0, text, -1, out, (int)outSize);
-    if (length <= 0)
-    {
-        out[0] = L'\0';
-        return 0;
-    }
-    return (size_t)length - 1;
-}
-
-size_t WideToUtf8(const wchar_t* text, char* out, size_t outSize)
-{
-    if (outSize == 0)
-        return 0;
-    int length = WideCharToMultiByte(CP_UTF8, 0, text, -1, out, (int)outSize, NULL, NULL);
-    if (length <= 0)
-    {
-        out[0] = '\0';
-        return 0;
-    }
-    return (size_t)length - 1;
 }
 
 static int s_argc;

@@ -1,5 +1,5 @@
 // the platform layer on unix-likes, what linux and the others share
-#include "charset.h"
+#include "../Core/Charset.h"
 #include "internal.h"
 #include "platform.h"
 
@@ -387,77 +387,6 @@ bool GetFileInfo(const char* path, uint64_t* size, uint64_t* writeTime)
     *size = S_ISDIR(info.st_mode) ? 0 : (uint64_t)info.st_size;
     *writeTime = GetWriteTime(info);
     return true;
-}
-
-// one code point of utf-8, U+FFFD and a byte for an invalid sequence
-static uint32_t DecodeUtf8(const unsigned char*& p)
-{
-    unsigned char c = *p++;
-    if (c < 0x80)
-        return c;
-    int extra;
-    uint32_t cp, min;
-    if ((c & 0xe0) == 0xc0)
-        extra = 1, cp = c & 0x1f, min = 0x80;
-    else if ((c & 0xf0) == 0xe0)
-        extra = 2, cp = c & 0x0f, min = 0x800;
-    else if ((c & 0xf8) == 0xf0)
-        extra = 3, cp = c & 0x07, min = 0x10000;
-    else
-        return 0xfffd;
-    for (int i = 0; i < extra; i++)
-    {
-        if ((p[i] & 0xc0) != 0x80)
-            return 0xfffd;
-    }
-    for (int i = 0; i < extra; i++)
-        cp = (cp << 6) | (*p++ & 0x3f);
-    if (cp < min || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff))
-        return 0xfffd;
-    return cp;
-}
-
-size_t Utf8ToWide(const char* text, wchar_t* out, size_t outSize)
-{
-    if (outSize == 0)
-        return 0;
-    const unsigned char* p = (const unsigned char*)text;
-    size_t length = 0;
-    while (*p && length + 1 < outSize)
-        out[length++] = (wchar_t)DecodeUtf8(p);
-    out[length] = L'\0';
-    return length;
-}
-
-size_t WideToUtf8(const wchar_t* text, char* out, size_t outSize)
-{
-    if (outSize == 0)
-        return 0;
-    size_t length = 0;
-    for (; *text; text++)
-    {
-        uint32_t cp = (uint32_t)*text;
-        if (cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff))
-            cp = 0xfffd;
-        char bytes[4];
-        size_t count;
-        if (cp < 0x80)
-            bytes[0] = (char)cp, count = 1;
-        else if (cp < 0x800)
-            bytes[0] = (char)(0xc0 | (cp >> 6)), bytes[1] = (char)(0x80 | (cp & 0x3f)), count = 2;
-        else if (cp < 0x10000)
-            bytes[0] = (char)(0xe0 | (cp >> 12)), bytes[1] = (char)(0x80 | ((cp >> 6) & 0x3f)), bytes[2] = (char)(0x80 | (cp & 0x3f)), count = 3;
-        else
-            bytes[0] = (char)(0xf0 | (cp >> 18)), bytes[1] = (char)(0x80 | ((cp >> 12) & 0x3f)), bytes[2] = (char)(0x80 | ((cp >> 6) & 0x3f)),
-            bytes[3] = (char)(0x80 | (cp & 0x3f)), count = 4;
-        // never a cut character
-        if (length + count >= outSize)
-            break;
-        memcpy(out + length, bytes, count);
-        length += count;
-    }
-    out[length] = '\0';
-    return length;
 }
 
 static int s_argc;

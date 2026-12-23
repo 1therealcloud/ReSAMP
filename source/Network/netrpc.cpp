@@ -1,5 +1,6 @@
 #include "netrpc.h"
 
+#include "../Core/Charset.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Hud.h"
 #include "../GUI/gui.h"
@@ -21,7 +22,6 @@
 #include "../World/World.h"
 #include "../World/entryexits.h"
 #include "../app/Game.h"
-#include "../platform/charset.h"
 #include "../platform/platform.h"
 #include "actorpool.h"
 #include "checkpoints.h"

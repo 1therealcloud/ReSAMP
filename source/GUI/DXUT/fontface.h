@@ -66,11 +66,3 @@ private:
 // fonts samp ships next to the game (gtaweap3.ttf, sampaux3.ttf), found by face name before the system's
 void FontAddPrivateFile(const char* path);
 void FontRemovePrivateFile(const char* path);
-
-// the next code point of utf-8 text before end, a malformed sequence gives U+FFFD
-uint32_t FontDecodeUtf8(const char*& text, const char* end);
-// writes up to 4 bytes, returns the count
-int FontEncodeUtf8(uint32_t codepoint, char* out);
-// the same for wchar_t text: utf-16 where wchar_t is 16 bits, utf-32 elsewhere
-uint32_t FontDecodeWide(const wchar_t*& text, const wchar_t* end);
-int FontEncodeWide(uint32_t codepoint, wchar_t* out);

@@ -126,13 +126,6 @@ void StopDirectoryWatcher(DirectoryWatcher* watcher);
 // once nothing waits any more
 void CloseDirectoryWatcher(DirectoryWatcher* watcher);
 
-// wide text: utf-16 on windows, utf-32 elsewhere (the compiler's wchar_t)
-
-// terminated strings, sizes in units of the output; invalid input becomes U+FFFD. Returns the length written, out is
-// always terminated when outSize > 0
-size_t Utf8ToWide(const char* text, wchar_t* out, size_t outSize);
-size_t WideToUtf8(const wchar_t* text, char* out, size_t outSize);
-
 // the process
 
 // main's arguments, off windows (windows takes them from its wide command line)

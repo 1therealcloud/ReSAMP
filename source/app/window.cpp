@@ -1,5 +1,6 @@
 // the window: its creation, the video modes, alt+enter's windowed mode, focus and gamma
 // windows' types and messages, which the gui takes (windows.h itself on windows)
+#include "../Core/Charset.h"
 #include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
 #include "../Core/MemoryMgr.h"
@@ -10,7 +11,6 @@
 #include "../Peds/Ped.h"
 #include "../Renderer/PostEffects.h"
 #include "../RwStuff/setup.h"
-#include "../platform/charset.h"
 #include "../platform/platform.h"
 #include "../platform/wintypes.h"
 #include "ControllerConfig.h"

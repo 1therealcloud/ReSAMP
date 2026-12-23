@@ -1,4 +1,6 @@
 #include "fontface.h"
+
+#include "../../Core/Charset.h"
 #include "../../Core/FileMgr.h"
 
 #include <ft2build.h>
@@ -28,117 +30,6 @@
 #endif
 #endif
 
-// utf-8 / wide text
-
-uint32_t FontDecodeUtf8(const char*& text, const char* end)
-{
-    const uint8_t* p = (const uint8_t*)text;
-    uint32_t c = *p++;
-    int extra;
-    uint32_t minimum;
-    if (c < 0x80)
-    {
-        text = (const char*)p;
-        return c;
-    }
-    if (c >= 0xc2 && c <= 0xdf)
-    {
-        extra = 1;
-        c &= 0x1f;
-        minimum = 0x80;
-    }
-    else if (c >= 0xe0 && c <= 0xef)
-    {
-        extra = 2;
-        c &= 0x0f;
-        minimum = 0x800;
-    }
-    else if (c >= 0xf0 && c <= 0xf4)
-    {
-        extra = 3;
-        c &= 0x07;
-        minimum = 0x10000;
-    }
-    else
-    {
-        text = (const char*)p;
-        return 0xfffd;
-    }
-    for (int i = 0; i < extra; i++)
-    {
-        if ((const char*)p >= end || (*p & 0xc0) != 0x80)
-        {
-            text = (const char*)p;
-            return 0xfffd;
-        }
-        c = (c << 6) | (*p++ & 0x3f);
-    }
-    text = (const char*)p;
-    if (c < minimum || c > 0x10ffff || (c >= 0xd800 && c <= 0xdfff))
-        return 0xfffd;
-    return c;
-}
-
-int FontEncodeUtf8(uint32_t codepoint, char* out)
-{
-    if (codepoint > 0x10ffff || (codepoint >= 0xd800 && codepoint <= 0xdfff))
-        codepoint = 0xfffd;
-    if (codepoint < 0x80)
-    {
-        out[0] = (char)codepoint;
-        return 1;
-    }
-    if (codepoint < 0x800)
-    {
-        out[0] = (char)(0xc0 | (codepoint >> 6));
-        out[1] = (char)(0x80 | (codepoint & 0x3f));
-        return 2;
-    }
-    if (codepoint < 0x10000)
-    {
-        out[0] = (char)(0xe0 | (codepoint >> 12));
-        out[1] = (char)(0x80 | ((codepoint >> 6) & 0x3f));
-        out[2] = (char)(0x80 | (codepoint & 0x3f));
-        return 3;
-    }
-    out[0] = (char)(0xf0 | (codepoint >> 18));
-    out[1] = (char)(0x80 | ((codepoint >> 12) & 0x3f));
-    out[2] = (char)(0x80 | ((codepoint >> 6) & 0x3f));
-    out[3] = (char)(0x80 | (codepoint & 0x3f));
-    return 4;
-}
-
-uint32_t FontDecodeWide(const wchar_t*& text, const wchar_t* end)
-{
-    uint32_t c = (uint32_t)*text++;
-    if (sizeof(wchar_t) == 2)
-    {
-        c &= 0xffff;
-        if (c >= 0xd800 && c <= 0xdbff && text < end && ((uint32_t)*text & 0xfc00) == 0xdc00)
-            c = 0x10000 + ((c - 0xd800) << 10) + (((uint32_t)*text++ & 0xffff) - 0xdc00);
-        else if (c >= 0xd800 && c <= 0xdfff)
-            c = 0xfffd;
-    }
-    else if (c > 0x10ffff || (c >= 0xd800 && c <= 0xdfff))
-        c = 0xfffd;
-    return c;
-}
-
-int FontEncodeWide(uint32_t codepoint, wchar_t* out)
-{
-    if (codepoint > 0x10ffff || (codepoint >= 0xd800 && codepoint <= 0xdfff))
-        codepoint = 0xfffd;
-    if (sizeof(wchar_t) == 2 && codepoint >= 0x10000)
-    {
-        codepoint -= 0x10000;
-        out[0] = (wchar_t)(0xd800 + (codepoint >> 10));
-        out[1] = (wchar_t)(0xdc00 + (codepoint & 0x3ff));
-        return 2;
-    }
-    out[0] = (wchar_t)codepoint;
-    return 1;
-}
-
 // freetype
 
 static FT_Library s_fontLibrary;
@@ -167,7 +58,7 @@ static FILE* FontOpenFile(const char* path)
     for (const char *p = path, *end = path + strlen(path); p < end;)
     {
         wchar_t units[2];
-        int count = FontEncodeWide(FontDecodeUtf8(p, end), units);
+        int count = WideEncode(Utf8Decode(p, end), units);
         wide.append(units, count);
     }
     return _wfopen(wide.c_str(), L"rb");
@@ -271,7 +162,7 @@ static std::string FontNameToUtf8(const FT_SfntName& name)
                     i += 2;
                 }
             }
-            out.append(bytes, FontEncodeUtf8(c, bytes));
+            out.append(bytes, Utf8Encode(c, bytes));
         }
     }
     else if (name.platform_id == TT_PLATFORM_MACINTOSH && name.encoding_id == TT_MAC_ID_ROMAN)
@@ -344,7 +235,7 @@ static std::string FontWideToUtf8(const wchar_t* text)
     std::string out;
     char bytes[4];
     for (const wchar_t* end = text + wcslen(text); text < end;)
-        out.append(bytes, FontEncodeUtf8(FontDecodeWide(text, end), bytes));
+        out.append(bytes, Utf8Encode(WideDecode(text, end), bytes));
     return out;
 }
 

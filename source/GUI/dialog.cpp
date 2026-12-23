@@ -1,6 +1,6 @@
 #include "dialog.h"
 
-#include "../platform/charset.h"
+#include "../Core/Charset.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "clientconfig.h"
@@ -122,10 +122,10 @@ const char* CDialog::CopyColumn(const char* text, char* output, int limit)
     int n = 0, count = 0;
     while (*text && count < limit && *text != '\n' && *text != '\t')
     {
-        // whole utf-8 characters
-        do
-            output[n++] = *text++;
-        while (((unsigned char)*text & 0xC0) == 0x80);
+        const size_t length = Utf8CharLength(text);
+        memcpy(output + n, text, length);
+        n += (int)length;
+        text += length;
         ++count;
     }
     output[n] = 0;
@@ -139,9 +139,10 @@ const char* CDialog::CopyLine(const char* text, char* output, int limit)
     int n = 0, count = 0;
     while (*text && count < limit && *text != '\n')
     {
-        do
-            output[n++] = *text++;
-        while (((unsigned char)*text & 0xC0) == 0x80);
+        const size_t length = Utf8CharLength(text);
+        memcpy(output + n, text, length);
+        n += (int)length;
+        text += length;
         ++count;
     }
     output[n] = 0;

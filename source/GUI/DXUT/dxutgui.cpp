@@ -1,9 +1,9 @@
 #include "dxutgui.h"
 
+#include "../../Core/Charset.h"
 #include "../../app/app.h"
 #include "../../app/keyboard.h"
 #include "../../app/skeleton.h"
-#include "../../platform/charset.h"
 #include "../../platform/platform.h"
 #include "fontrender.h"
 #include "guibase.h"
@@ -1502,7 +1502,7 @@ HRESULT CUniBuffer::Analyse()
     for (int i = 0; i < length;)
     {
         const WCHAR* next = text + i;
-        uint32 codepoint = FontDecodeWide(next, text + length);
+        uint32 codepoint = WideDecode(next, text + length);
         int units = (int)(next - (text + i));
         int advance = font->GetAdvance(codepoint);
         for (int u = 0; u < units; u++)
@@ -3120,7 +3120,7 @@ const char* InputWideToUtf8(const wchar_t* text)
     for (const wchar_t* end = text + wcslen(text); text < end;)
     {
         char bytes[4];
-        int count = FontEncodeUtf8(FontDecodeWide(text, end), bytes);
+        int count = Utf8Encode(WideDecode(text, end), bytes);
         if (length + count >= (int)sizeof(g_inputUtf8Text))
             return g_inputUtf8Text;
         memcpy(converted + length, bytes, count);
@@ -3137,7 +3137,7 @@ void InputUtf8ToWide(const char* text, wchar_t* output, int capacity)
     for (const char* end = text + strlen(text); text < end;)
     {
         wchar_t units[2];
-        int count = FontEncodeWide(FontDecodeUtf8(text, end), units);
+        int count = WideEncode(Utf8Decode(text, end), units);
         if (length + count >= capacity)
         {
             memset(output, 0, capacity * sizeof(wchar_t));
