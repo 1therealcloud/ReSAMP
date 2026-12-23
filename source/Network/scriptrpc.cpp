@@ -138,7 +138,7 @@ static void ScrSetPlayerName(RPCParameters* rpcParams)
         pPlayerPool->SetLocalPlayerName(szNameUtf8);
 }
 
-static void ScrSetPlayerPos(RPCParameters* rpcParams)
+static void ScrSetPlayerPosition(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     CVector vecPos;
@@ -154,7 +154,7 @@ static void ScrSetPlayerPos(RPCParameters* rpcParams)
     pPed->TeleportTo(vecPos);
 }
 
-static void ScrSetPlayerPosFindZ(RPCParameters* rpcParams)
+static void ScrSetPlayerPositionFindZ(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     CVector vecPos;
@@ -184,7 +184,7 @@ static void ScrSetPlayerHealth(RPCParameters* rpcParams)
         pPed->m_nHealth = fHealth;
 }
 
-static void ScrSetPlayerArmour(RPCParameters* rpcParams)
+static void ScrSetPlayerArmor(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     float fArmour;
@@ -218,7 +218,7 @@ static void ScrPlaySound(RPCParameters* rpcParams)
     NetPlaySound(iSound, vecPos);
 }
 
-static void ScrSetWorldBounds(RPCParameters* rpcParams)
+static void ScrSetPlayerWorldBounds(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     float fBounds[4];
@@ -423,7 +423,7 @@ static void ScrSetPlayerColor(RPCParameters* rpcParams)
         pRemote->SetPlayerColor(dwColor);
 }
 
-static void ScrShowNameTag(RPCParameters* rpcParams)
+static void ScrShowPlayerNametagForPlayer(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint16 wPlayerID;
@@ -494,7 +494,7 @@ static void ScrForceClassSelection(RPCParameters* rpcParams)
     LocalPlayer()->ReturnToClassSelection();
 }
 
-static void ScrEnableStuntBonus(RPCParameters* rpcParams)
+static void ScrEnableStuntBonusForPlayer(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     bool bEnable;
@@ -568,7 +568,7 @@ static void ScrSetPlayerAttachedObject(RPCParameters* rpcParams)
         PlayerRemoveAttachedObject(wPlayerID, iIndex);
 }
 
-static void ScrRemoveBuilding(RPCParameters* rpcParams)
+static void ScrRemoveBuildingForPlayer(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     int iModel;
@@ -731,7 +731,7 @@ static void ScrDeathMessage(RPCParameters* rpcParams)
 
 // ---- camera ----
 
-static void ScrSetCameraPos(RPCParameters* rpcParams)
+static void ScrSetPlayerCameraPosition(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     CVector vecPos;
@@ -745,7 +745,7 @@ static void ScrSetCameraPos(RPCParameters* rpcParams)
     TheCamera.SetCamPositionForFixedMode(vecPos, CVector(0.0f, 0.0f, 0.0f));
 }
 
-static void ScrSetCameraLookAt(RPCParameters* rpcParams)
+static void ScrSetPlayerCameraLookAt(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     CVector vecPos;
@@ -763,7 +763,7 @@ static void ScrSetCameraLookAt(RPCParameters* rpcParams)
     TheCamera.TakeControlNoEntity(vecPos, byteStyle, 1);
 }
 
-static void ScrSetCameraBehind(RPCParameters* rpcParams)
+static void ScrSetCameraBehindPlayer(RPCParameters* rpcParams)
 {
     // as COMMAND_RESTORE_CAMERA_JUMPCUT + COMMAND_SET_CAMERA_BEHIND_PLAYER
     ScriptCameraRestore();
@@ -870,7 +870,7 @@ static void ScrSetObjectMaterial(RPCParameters* rpcParams)
     ReadObjectMaterial(bsData, wObjectID, false);
 }
 
-static void ScrSetObjectPos(RPCParameters* rpcParams)
+static void ScrSetObjectPosition(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint16 wObjectID;
@@ -1028,7 +1028,7 @@ static void ScrClearActorAnimations(RPCParameters* rpcParams)
     pNetGame->GetActorPool()->ClearAnimations(wActorID);
 }
 
-static void ScrSetActorFacingAngle(RPCParameters* rpcParams)
+static void ScrSetActorRotation(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint16 wActorID;
@@ -1040,7 +1040,7 @@ static void ScrSetActorFacingAngle(RPCParameters* rpcParams)
     pNetGame->GetActorPool()->SetFacingAngle(wActorID, fAngle);
 }
 
-static void ScrSetActorPos(RPCParameters* rpcParams)
+static void ScrSetActorPosition(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint16 wActorID;
@@ -1068,7 +1068,7 @@ static void ScrSetActorHealth(RPCParameters* rpcParams)
 
 // ---- world ----
 
-static void ScrSetMapIcon(RPCParameters* rpcParams)
+static void ScrSetPlayerMapIcon(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint8 byteIndex, byteIcon, byteStyle;
@@ -1086,7 +1086,7 @@ static void ScrSetMapIcon(RPCParameters* rpcParams)
     pNetGame->SetMapIcon(byteIndex, vecPos.x, vecPos.y, vecPos.z, byteIcon, dwColor, byteStyle);
 }
 
-static void ScrDisableMapIcon(RPCParameters* rpcParams)
+static void ScrRemovePlayerMapIcon(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint8 byteIndex;
@@ -1171,7 +1171,7 @@ static void ScrSetVehicleTires(RPCParameters* rpcParams)
         pVehiclePool->SetTires(wVehicleID, byteTires);
 }
 
-static void ScrSetVehiclePos(RPCParameters* rpcParams)
+static void ScrSetVehiclePosition(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint16 wVehicleID;
@@ -1213,7 +1213,7 @@ static void ScrSetVehicleZAngle(RPCParameters* rpcParams)
     pVehicle->UpdateRwMatrix();
 }
 
-static void ScrVehicleParams(RPCParameters* rpcParams)
+static void ScrSetVehicleParamsForPlayer(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint16 wVehicleID;
@@ -1224,7 +1224,7 @@ static void ScrVehicleParams(RPCParameters* rpcParams)
     pNetGame->GetVehiclePool()->AssignSpecialParams(wVehicleID, byteObjective, byteDoorsLocked);
 }
 
-static void ScrLinkVehicle(RPCParameters* rpcParams)
+static void ScrLinkVehicleToInterior(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint16 wVehicleID;
@@ -1296,7 +1296,7 @@ static void ScrSetVehicleVelocity(RPCParameters* rpcParams)
         pPed->m_pMyVehicle->m_vecTurnSpeed = vecSpeed;
 }
 
-static void ScrNumberPlate(RPCParameters* rpcParams)
+static void ScrSetNumberPlate(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint16 wVehicleID;
@@ -1393,7 +1393,7 @@ static void ScrPlayerSpectateVehicle(RPCParameters* rpcParams)
 
 // ---- hud / gui ----
 
-static void ScrDisplayGameText(RPCParameters* rpcParams)
+static void ScrDisplayGametext(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     char szMessage[201];
@@ -1499,7 +1499,7 @@ static void ScrShowTextDraw(RPCParameters* rpcParams)
     pNetGame->GetTextDrawPool()->Create(wTextID, (const TextDrawTransmit*)&Transmit, szText);
 }
 
-static void ScrHideTextDraw(RPCParameters* rpcParams)
+static void ScrHideTextDrawForPlayer(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     uint16 wTextID;
@@ -1522,7 +1522,7 @@ static void ScrTextDrawSetString(RPCParameters* rpcParams)
         pTextDraw->SetText(szText);
 }
 
-static void ScrClickTextDraw(RPCParameters* rpcParams)
+static void ClickTextDraw(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
     bool bEnable = false;
@@ -1597,12 +1597,12 @@ struct ScriptRPCEntry
 
 static const ScriptRPCEntry s_ScriptRPCs[] = {
     {&RPC_ScrSetPlayerName, ScrSetPlayerName},
-    {&RPC_ScrSetPlayerPosition, ScrSetPlayerPos},
-    {&RPC_ScrSetPlayerPositionFindZ, ScrSetPlayerPosFindZ},
+    {&RPC_ScrSetPlayerPosition, ScrSetPlayerPosition},
+    {&RPC_ScrSetPlayerPositionFindZ, ScrSetPlayerPositionFindZ},
     {&RPC_ScrSetPlayerHealth, ScrSetPlayerHealth},
     {&RPC_ScrTogglePlayerControllable, ScrTogglePlayerControllable},
     {&RPC_ScrPlaySound, ScrPlaySound},
-    {&RPC_ScrSetPlayerWorldBounds, ScrSetWorldBounds},
+    {&RPC_ScrSetPlayerWorldBounds, ScrSetPlayerWorldBounds},
     {&RPC_ScrGivePlayerMoney, ScrGivePlayerMoney},
     {&RPC_ScrSetPlayerFacingAngle, ScrSetPlayerFacingAngle},
     {&RPC_ScrResetPlayerMoney, ScrResetPlayerMoney},
@@ -1612,35 +1612,35 @@ static const ScriptRPCEntry s_ScriptRPCs[] = {
     {&RPC_ScrSetPlayerDrunkLevel, ScrSetPlayerDrunkLevel},
     {&RPC_ScrPlayAudioStream, ScrPlayAudioStream},
     {&RPC_ScrStopAudioStream, ScrStopAudioStream},
-    {&RPC_ScrRemoveBuildingForPlayer, ScrRemoveBuilding},
+    {&RPC_ScrRemoveBuildingForPlayer, ScrRemoveBuildingForPlayer},
     {&RPC_ScrCreateObject, ScrCreateObject},
-    {&RPC_ScrSetObjectPosition, ScrSetObjectPos},
+    {&RPC_ScrSetObjectPosition, ScrSetObjectPosition},
     {&RPC_ScrSetObjectRotation, ScrSetObjectRotation},
     {&RPC_ScrDestroyObject, ScrDestroyObject},
     {&RPC_SetCustomModelVirtualWorld, ScrSetCustomModelVirtualWorld},
     {&RPC_ScrDeathMessage, ScrDeathMessage},
-    {&RPC_ScrSetPlayerMapIcon, ScrSetMapIcon},
+    {&RPC_ScrSetPlayerMapIcon, ScrSetPlayerMapIcon},
     {&RPC_ScrMoveVehicleComponent, ScrMoveVehicleComponent},
     {&RPC_ScrDestroyWeaponPickupEx, ScrDestroyWeaponPickupEx},
-    {&RPC_ScrLinkVehicleToInterior, ScrLinkVehicle},
-    {&RPC_ScrSetPlayerArmor, ScrSetPlayerArmour},
+    {&RPC_ScrLinkVehicleToInterior, ScrLinkVehicleToInterior},
+    {&RPC_ScrSetPlayerArmor, ScrSetPlayerArmor},
     {&RPC_ScrSetPlayerArmedWeapon, ScrSetPlayerArmedWeapon},
     {&RPC_ScrSetSpawnInfo, ScrSetSpawnInfo},
     {&RPC_ScrSetPlayerTeam, ScrSetPlayerTeam},
     {&RPC_ScrPutPlayerInVehicle, ScrPutPlayerInVehicle},
     {&RPC_ScrRemovePlayerFromVehicle, ScrRemovePlayerFromVehicle},
     {&RPC_ScrSetPlayerColor, ScrSetPlayerColor},
-    {&RPC_ScrDisplayGametext, ScrDisplayGameText},
+    {&RPC_ScrDisplayGametext, ScrDisplayGametext},
     {&RPC_ScrForceClassSelection, ScrForceClassSelection},
     {&RPC_ScrAttachObjectToPlayer, ScrAttachObjectToPlayer},
     {&RPC_ScrInitMenu, ScrInitMenu},
     {&RPC_ScrShowMenu, ScrShowMenu},
     {&RPC_ScrHideMenu, ScrHideMenu},
     {&RPC_ScrCreateExplosion, ScrCreateExplosion},
-    {&RPC_ScrShowPlayerNametagForPlayer, ScrShowNameTag},
+    {&RPC_ScrShowPlayerNametagForPlayer, ScrShowPlayerNametagForPlayer},
     {&RPC_ScrAttachCameraToObject, ScrAttachCameraToObject},
     {&RPC_ScrInterpolateCamera, ScrInterpolateCamera},
-    {&RPC_ClickTextDraw, ScrClickTextDraw},
+    {&RPC_ClickTextDraw, ClickTextDraw},
     {&RPC_ScrSetObjectMaterial, ScrSetObjectMaterial},
     {&RPC_ScrGangZoneStopFlash, ScrGangZoneStopFlash},
     {&RPC_ScrApplyAnimation, ScrApplyAnimation},
@@ -1652,7 +1652,7 @@ static const ScriptRPCEntry s_ScriptRPCs[] = {
     {&RPC_ScrSetPlayerDrunkVisuals, ScrSetPlayerDrunkVisuals},
     {&RPC_ScrSetVehicleTires, ScrSetVehicleTires},
     {&RPC_ScrMoveObject, ScrMoveObject},
-    {&RPC_ScrEnableStuntBonusForPlayer, ScrEnableStuntBonus},
+    {&RPC_ScrEnableStuntBonusForPlayer, ScrEnableStuntBonusForPlayer},
     {&RPC_ScrTextDrawSetString, ScrTextDrawSetString},
     {&RPC_ScrGangZoneCreate, ScrGangZoneCreate},
     {&RPC_ScrSetPlayerWidescreen, ScrSetPlayerWidescreen},
@@ -1661,15 +1661,15 @@ static const ScriptRPCEntry s_ScriptRPCs[] = {
     {&RPC_ScrGangZoneDestroy, ScrGangZoneDestroy},
     {&RPC_ScrGangZoneFlash, ScrGangZoneFlash},
     {&RPC_ScrStopObject, ScrStopObject},
-    {&RPC_ScrSetNumberPlate, ScrNumberPlate},
+    {&RPC_ScrSetNumberPlate, ScrSetNumberPlate},
     {&RPC_ScrTogglePlayerSpectating, ScrTogglePlayerSpectating},
     {&RPC_ScrUnknown125, ScrUnknown125},
     {&RPC_ScrPlayerSpectatePlayer, ScrPlayerSpectatePlayer},
     {&RPC_ScrPlayerSpectateVehicle, ScrPlayerSpectateVehicle},
     {&RPC_ScrSetPlayerWantedLevel, ScrSetPlayerWantedLevel},
     {&RPC_ScrShowTextDraw, ScrShowTextDraw},
-    {&RPC_ScrHideTextDrawForPlayer, ScrHideTextDraw},
-    {&RPC_ScrRemovePlayerMapIcon, ScrDisableMapIcon},
+    {&RPC_ScrHideTextDrawForPlayer, ScrHideTextDrawForPlayer},
+    {&RPC_ScrRemovePlayerMapIcon, ScrRemovePlayerMapIcon},
     {&RPC_ScrSetPlayerAmmo, ScrSetPlayerAmmo},
     {&RPC_ScrSetGravity, ScrSetGravity},
     {&RPC_ScrSetVehicleHealth, ScrSetVehicleHealth},
@@ -1678,18 +1678,18 @@ static const ScriptRPCEntry s_ScriptRPCs[] = {
     {&RPC_ScrSetPlayerDrunkHandling, ScrSetPlayerDrunkHandling},
     {&RPC_ScrSetPlayerSkin, ScrSetPlayerSkin},
     {&RPC_ScrSetPlayerInterior, ScrSetPlayerInterior},
-    {&RPC_ScrSetPlayerCameraPosition, ScrSetCameraPos},
-    {&RPC_ScrSetPlayerCameraLookAt, ScrSetCameraLookAt},
-    {&RPC_ScrSetVehiclePosition, ScrSetVehiclePos},
+    {&RPC_ScrSetPlayerCameraPosition, ScrSetPlayerCameraPosition},
+    {&RPC_ScrSetPlayerCameraLookAt, ScrSetPlayerCameraLookAt},
+    {&RPC_ScrSetVehiclePosition, ScrSetVehiclePosition},
     {&RPC_ScrSetVehicleZAngle, ScrSetVehicleZAngle},
-    {&RPC_ScrSetVehicleParamsForPlayer, ScrVehicleParams},
-    {&RPC_ScrSetCameraBehindPlayer, ScrSetCameraBehind},
+    {&RPC_ScrSetVehicleParamsForPlayer, ScrSetVehicleParamsForPlayer},
+    {&RPC_ScrSetCameraBehindPlayer, ScrSetCameraBehindPlayer},
     {&RPC_ScrDisableVehicleCollisions, ScrDisableVehicleCollisions},
     {&RPC_ScrStopObjectCameraCollision, ScrStopObjectCameraCollision},
     {&RPC_ScrSetActorAnimation, ScrSetActorAnimation},
     {&RPC_ScrClearActorAnimations, ScrClearActorAnimations},
-    {&RPC_ScrSetActorRotation, ScrSetActorFacingAngle},
-    {&RPC_ScrSetActorPosition, ScrSetActorPos},
+    {&RPC_ScrSetActorRotation, ScrSetActorRotation},
+    {&RPC_ScrSetActorPosition, ScrSetActorPosition},
     {&RPC_ScrSetActorHealth, ScrSetActorHealth},
 };
 
