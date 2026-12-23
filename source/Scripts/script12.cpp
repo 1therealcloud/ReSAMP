@@ -59,7 +59,7 @@
 #include "../World/pathfind.h"
 #include "../World/pickups.h"
 #include "../World/shopping.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "Native/CarMod.h"
 #include "commands.h"

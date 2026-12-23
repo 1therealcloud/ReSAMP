@@ -34,7 +34,7 @@
 #include "../World/World.h"
 #include "../World/Zones.h"
 #include "../World/zonecull.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Floater.h"
 #include "Heli.h"
 #include "Planes.h"

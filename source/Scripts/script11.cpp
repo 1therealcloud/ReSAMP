@@ -45,7 +45,7 @@
 #include "../World/entryexits.h"
 #include "../World/pathfind.h"
 #include "../World/shopping.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "commands.h"
 #include "script.h"
 

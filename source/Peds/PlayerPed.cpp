@@ -39,7 +39,7 @@
 #include "../World/World.h"
 #include "../World/entryexits.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Clothes/Clothes.h"
 #include "Ped.h"
 #include "PedIntelligence.h"

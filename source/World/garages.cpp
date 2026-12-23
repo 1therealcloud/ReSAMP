@@ -37,7 +37,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "Camera/Camera.h"
 #include "Objects/DummyObject.h"

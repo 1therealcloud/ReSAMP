@@ -48,7 +48,7 @@
 #include "../World/World.h"
 #include "../World/pickups.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "TaskAnims.h"
 #include "TaskBasic.h"
 #include "TaskCollisionResponse.h"

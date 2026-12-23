@@ -25,7 +25,7 @@
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "commands.h"
 #include "script.h"
 

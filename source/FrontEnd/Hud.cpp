@@ -36,7 +36,7 @@
 #include "../World/entryexits.h"
 #include "../World/garages.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "Frontend.h"
 #include "HudColour.h"

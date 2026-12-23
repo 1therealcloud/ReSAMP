@@ -26,7 +26,7 @@
 #include "../World/Fire.h"
 #include "../World/Water/WaterLevel.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 
 CAEExplosionAudioEntity CExplosion::m_ExplosionAudioEntity;
 static CExplosion gaExplosion[MAX_EXPLOSIONS];

@@ -13,7 +13,7 @@
 #include <imgui_impl_opengl3.h>
 #endif
 #include "../../FrontEnd/Frontend.h"
-#include "../../app/keyboard.h"
+#include "../../app/Input/keyboard.h"
 #include "../DXUT/fontrender.h"
 #include "../DXUT/guibase.h"
 

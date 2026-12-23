@@ -41,7 +41,7 @@
 #include "../World/glass.h"
 #include "../World/zonecull.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "TaskAnims.h"
 #include "TaskBasic.h"
 #include "TaskCar.h"

@@ -67,7 +67,7 @@
 #include "../World/pathfind.h"
 #include "../World/zonecull.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Clothes/Clothes.h"
 #include "IK/PedIK.h"
 #include "PedIntelligence.h"

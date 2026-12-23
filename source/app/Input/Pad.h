@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/_types.h"
+#include "../../Core/_types.h"
 
 // CPad::Phase's values, the PS2 pad's set-up steps
 enum

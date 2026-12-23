@@ -35,7 +35,7 @@
 #include "../World/World.h"
 #include "../World/zonecull.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 
 #include <tracy/Tracy.hpp>
 

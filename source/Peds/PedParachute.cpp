@@ -22,7 +22,7 @@
 #include "../World/Objects/Object.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "PedTaskRecord.h"

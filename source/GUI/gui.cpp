@@ -14,7 +14,7 @@
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/ScreenScale.h"
 #include "../Renderer/font.h"
-#include "../app/keyboard.h"
+#include "../app/Input/keyboard.h"
 #include "../app/skeleton.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontface.h"

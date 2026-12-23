@@ -35,7 +35,7 @@
 #include "../World/entryexits.h"
 #include "../World/shopping.h"
 #include "../app/Game.h"
-#include "../app/keyboard.h"
+#include "../app/Input/keyboard.h"
 #include "actorpool.h"
 #include "checkpoints.h"
 #include "gangzonepool.h"

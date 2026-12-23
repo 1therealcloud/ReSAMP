@@ -58,7 +58,7 @@
 #include "../World/pickups.h"
 #include "../World/zonecull.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "CustomScript.h"
 #include "ScriptConsole.h"

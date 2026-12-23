@@ -31,7 +31,7 @@
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "../World/entryexits.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
 #include "TaskBasic.h"

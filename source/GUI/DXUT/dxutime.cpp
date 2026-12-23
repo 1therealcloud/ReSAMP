@@ -1,6 +1,6 @@
 #include "../../Core/Platform/platform.h"
 #include "../../Core/Timer.h"
-#include "../../app/keyboard.h"
+#include "../../app/Input/keyboard.h"
 #include "dxutgui.h"
 #include "fontrender.h"
 

@@ -34,7 +34,7 @@
 #include "../../Renderer/World/Renderer.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../app/Game.h"
-#include "../../app/Pad.h"
+#include "../../app/Input/Pad.h"
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
 #include "../Camera/Camera.h"

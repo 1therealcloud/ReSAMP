@@ -42,7 +42,7 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Buildings/IplStore.h"
 #include "Entity/Entity.h"
 #include "Entity/Physical.h"

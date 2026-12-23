@@ -9,7 +9,7 @@
 #include "../World/Camera/Camera.h"
 #include "../World/Objects/Object.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 #include "Labels/label.h"

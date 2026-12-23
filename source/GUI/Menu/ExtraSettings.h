@@ -1,4 +1,4 @@
-// The extra settings, the imgui menu's graphics, audio and misc settings (GUI/GraphicsMenu.cpp): kept in extrasettings.ini
+// The extra settings, the imgui menu's graphics, audio and misc settings (GUI/Menu/GraphicsMenu.cpp): kept in extrasettings.ini
 // in the user files, beside gta_sa.set, as "[section]" and "key = value" lines
 #pragma once
 

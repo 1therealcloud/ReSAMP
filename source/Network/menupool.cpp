@@ -2,7 +2,7 @@
 
 #include "../FrontEnd/MenuSystem.h"
 #include "../Renderer/ScreenScale.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "netgame.h"
 

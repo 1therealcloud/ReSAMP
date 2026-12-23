@@ -23,7 +23,7 @@
 #include "../../Task/TaskTypes.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../app/Game.h"
-#include "../../app/Pad.h"
+#include "../../app/Input/Pad.h"
 #include "../Camera/Camera.h"
 #include "../World.h"
 #include "../zonecull.h"

@@ -4,7 +4,7 @@
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/font.h"
 #include "../Scripts/script.h"
-#include "../app/ControllerConfig.h"
+#include "../app/Input/ControllerConfig.h"
 #include "Hud.h"
 
 #include <tracy/Tracy.hpp>

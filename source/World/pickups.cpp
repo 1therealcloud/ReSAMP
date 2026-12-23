@@ -30,7 +30,7 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Weapons/explosion.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "Camera/Camera.h"
 #include "Objects/Object.h"

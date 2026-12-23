@@ -30,7 +30,7 @@
 #include "../World/Camera/Camera.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "netgame.h"
 #include "objectpool.h"
 #include "playerpool.h"

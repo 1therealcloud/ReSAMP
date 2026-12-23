@@ -32,7 +32,7 @@
 #include "../../World/entryexits.h"
 #include "../../World/garages.h"
 #include "../../World/zonecull.h"
-#include "../../app/Pad.h"
+#include "../../app/Input/Pad.h"
 #include "../script.h"
 
 #include <tracy/Tracy.hpp>

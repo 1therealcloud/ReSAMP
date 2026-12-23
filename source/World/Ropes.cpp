@@ -17,7 +17,7 @@
 #include "../Scripts/script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Camera/Camera.h"
 #include "Objects/Object.h"
 #include "Pools.h"

@@ -34,7 +34,7 @@
 #include "../World/entryexits.h"
 #include "../World/shopping.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "actorpool.h"
 #include "gangzonepool.h"
 #include "localplayer.h"

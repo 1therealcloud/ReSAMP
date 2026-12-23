@@ -32,7 +32,7 @@
 #include "../World/Streaming/Streaming.h"
 #include "../World/Water/WaterLevel.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "TaskAttack.h"
 #include "TaskBasic.h"
 #include "TaskJumpFall.h"

@@ -125,7 +125,7 @@ add_executable(gta_sa WIN32
 	World/trafficlights.cpp
 	World/Camera/Camera.cpp
 	World/Weather/Clock.cpp
-	app/ControllerConfig.cpp
+	app/Input/ControllerConfig.cpp
 	Core/Directory.cpp
 	Core/Exceptions.cpp
 	World/Objects/Dummy.cpp
@@ -141,7 +141,7 @@ add_executable(gta_sa WIN32
 	Core/StbImage.cpp
 	Core/Log.cpp
 	app/Frame.cpp
-	app/Pad.cpp
+	app/Input/Pad.cpp
 	World/Entity/Physical.cpp
 	World/Entity/Placeable.cpp
 	Peds/player.cpp
@@ -342,10 +342,10 @@ add_executable(gta_sa WIN32
 	app/main.cpp
 	app/startuplog.cpp
 	app/window.cpp
-	app/input.cpp
+	app/Input/input.cpp
 	app/events.cpp
-	app/keyboard.cpp
-	app/padstate.cpp
+	app/Input/keyboard.cpp
+	app/Input/padstate.cpp
 	app/skeleton.cpp
 	Scripts/ScriptConsole.cpp
 	Scripts/CustomScript.cpp

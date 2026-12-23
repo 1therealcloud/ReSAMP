@@ -13,10 +13,10 @@
 #include "../GUI/gui.h"
 #include "../GUI/wintypes.h"
 #include "../Plugins/PluginManager.h"
-#include "Pad.h"
+#include "Input/Pad.h"
+#include "Input/keyboard.h"
 #include "app.h"
 #include "internal.h"
-#include "keyboard.h"
 #include "skeleton.h"
 
 #include <SDL3/SDL.h>

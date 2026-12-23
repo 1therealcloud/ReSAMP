@@ -75,10 +75,10 @@
 #include "../World/glass.h"
 #include "../World/pickups.h"
 #include "Game.h"
-#include "Pad.h"
+#include "Input/Pad.h"
+#include "Input/padstate.h"
 #include "RwCam.h"
 #include "app.h"
-#include "padstate.h"
 #include "skeleton.h"
 
 #include <SDL3/SDL_timer.h>

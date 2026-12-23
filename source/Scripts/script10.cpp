@@ -51,7 +51,7 @@
 #include "../World/glass.h"
 #include "../World/shopping.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "commands.h"
 #include "script.h"

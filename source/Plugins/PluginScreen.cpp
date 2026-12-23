@@ -6,9 +6,9 @@
 #include "../Renderer/sprite2d.h"
 #include "../Scripts/script.h"
 #include "../World/Camera/Camera.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
+#include "../app/Input/keyboard.h"
 #include "../app/app.h"
-#include "../app/keyboard.h"
 #include "../app/skeleton.h"
 #include "PluginApi.h"
 

@@ -4,7 +4,7 @@
 
 #include "../Core/Platform/platform.h"
 #include "../Core/_stl_extensions.h"
-#include "../app/keyboard.h"
+#include "../app/Input/keyboard.h"
 #include "DataMerge.h"
 #include "ModAudio.h"
 #include "ModFiles.h"

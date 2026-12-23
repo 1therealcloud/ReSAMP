@@ -1,17 +1,17 @@
 #include "ControllerConfig.h"
 
-#include "../Core/FileMgr.h"
-#include "../FrontEnd/Frontend.h"
-#include "../FrontEnd/Messages.h"
-#include "../FrontEnd/Text.h"
-#include "../Peds/PlayerPed.h"
-#include "../Peds/player.h"
-#include "../Renderer/font.h"
-#include "../Vehicles/handlingMgr.h"
-#include "../World/Camera/Camera.h"
+#include "../../Core/FileMgr.h"
+#include "../../FrontEnd/Frontend.h"
+#include "../../FrontEnd/Messages.h"
+#include "../../FrontEnd/Text.h"
+#include "../../Peds/PlayerPed.h"
+#include "../../Peds/player.h"
+#include "../../Renderer/font.h"
+#include "../../Vehicles/handlingMgr.h"
+#include "../../World/Camera/Camera.h"
+#include "../app.h"
+#include "../skeleton.h"
 #include "Pad.h"
-#include "app.h"
-#include "skeleton.h"
 
 #include <tracy/Tracy.hpp>
 

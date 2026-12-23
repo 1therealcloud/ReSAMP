@@ -6,7 +6,7 @@
 #include "../../Core/Platform/platform.h"
 #include "../../Renderer/Sprite.h"
 #include "../../Renderer/sprite2d.h"
-#include "../../app/Pad.h"
+#include "../../app/Input/Pad.h"
 #include "../../app/app.h"
 #include "../../app/skeleton.h"
 #include "../Menu/ImGuiMenu.h"

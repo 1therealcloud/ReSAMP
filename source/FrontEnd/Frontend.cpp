@@ -33,7 +33,7 @@
 #include "../World/Zones.h"
 #include "../World/entryexits.h"
 #include "../app/Frame.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"
 #include "Hud.h"

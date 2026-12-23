@@ -50,7 +50,7 @@
 #include "../World/garages.h"
 #include "../World/glass.h"
 #include "../World/zonecull.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Bike.h"
 #include "Floater.h"
 #include "Heli.h"

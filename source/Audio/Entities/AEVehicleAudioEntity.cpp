@@ -20,7 +20,7 @@
 #include "../../World/Weather/weather.h"
 #include "../../World/World.h"
 #include "../../World/zonecull.h"
-#include "../../app/Pad.h"
+#include "../../app/Input/Pad.h"
 #include "../AudioEngine.h"
 #include "../GameAudioEvents.h"
 #include "../Hardware/AEAudioHardware.h"

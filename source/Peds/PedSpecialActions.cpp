@@ -30,7 +30,7 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../World/Objects/Object.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "IK/IKChain.h"
 #include "Ped.h"
 #include "PedIntelligence.h"

@@ -1,11 +1,11 @@
 #include "padstate.h"
 
-#include "../FrontEnd/Frontend.h"
-#include "../Vehicles/handlingMgr.h"
-#include "../World/Camera/Camera.h"
+#include "../../FrontEnd/Frontend.h"
+#include "../../Vehicles/handlingMgr.h"
+#include "../../World/Camera/Camera.h"
+#include "../skeleton.h"
 #include "ControllerConfig.h"
 #include "Pad.h"
-#include "skeleton.h"
 
 // a key goes into CPad::TempKeyState, and with pad one mapped to pad two the letter keys drive pad two's
 // PCTempKeyState

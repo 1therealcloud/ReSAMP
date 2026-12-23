@@ -23,7 +23,7 @@
 #include "../World/World.h"
 #include "../World/Zones.h"
 #include "../World/pathfind.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "commands.h"
 #include "script.h"
 

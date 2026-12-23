@@ -30,7 +30,7 @@
 #include "../World/World.h"
 #include "../World/pickups.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "CustomScript.h"
 #include "commands.h"

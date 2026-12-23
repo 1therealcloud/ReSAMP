@@ -10,7 +10,7 @@ inline uint32 GETTIMEINMILLISECONDS()
 }
 
 #include "../Renderer/sprite2d.h"
-#include "../app/ControllerConfig.h"
+#include "../app/Input/ControllerConfig.h"
 
 class CRect;
 

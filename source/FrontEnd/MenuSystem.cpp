@@ -9,7 +9,7 @@
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../World/Camera/Camera.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "Frontend.h"
 #include "HudColour.h"

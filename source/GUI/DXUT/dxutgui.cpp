@@ -2,8 +2,8 @@
 
 #include "../../Core/Charset.h"
 #include "../../Core/Platform/platform.h"
+#include "../../app/Input/keyboard.h"
 #include "../../app/app.h"
-#include "../../app/keyboard.h"
 #include "../../app/skeleton.h"
 #include "fontrender.h"
 #include "guibase.h"

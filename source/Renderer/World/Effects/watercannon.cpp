@@ -15,7 +15,7 @@
 #include "../../../World/Fire.h"
 #include "../../../World/Pools.h"
 #include "../../../World/World.h"
-#include "../../../app/Pad.h"
+#include "../../../app/Input/Pad.h"
 #include "../../RenderZone.h"
 #include "fx.h"
 #include "fxSystem.h"

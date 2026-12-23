@@ -26,7 +26,7 @@
 #include "../World/Camera/Camera.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Task.h"
 #include "TaskCar.h"
 #include "TaskCarAccessories.h"

@@ -23,7 +23,7 @@
 #include "../World/Objects/Object.h"
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
 #include "TaskBasic.h"

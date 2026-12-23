@@ -9,7 +9,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskTypes.h"
 #include "../World/Camera/Camera.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Bike.h"
 #include "handlingMgr.h"
 

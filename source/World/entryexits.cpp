@@ -18,7 +18,7 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskGoTo.h"
 #include "../app/Game.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Buildings/IplStore.h"
 #include "Camera/Camera.h"
 #include "Entity/Entity.h"

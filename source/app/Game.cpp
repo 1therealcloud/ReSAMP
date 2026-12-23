@@ -95,7 +95,7 @@
 #include "../World/pickups.h"
 #include "../World/zonecull.h"
 #include "Frame.h"
-#include "Pad.h"
+#include "Input/Pad.h"
 #include "RwCam.h"
 #include "skeleton.h"
 

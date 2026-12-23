@@ -12,7 +12,7 @@
 #include "../../World/Weather/Clock.h"
 #include "../../World/Weather/weather.h"
 #include "../../app/Game.h"
-#include "../../app/Pad.h"
+#include "../../app/Input/Pad.h"
 #include "../../app/skeleton.h"
 #include "../AEAudioEnvironment.h"
 #include "../AudioEngine.h"

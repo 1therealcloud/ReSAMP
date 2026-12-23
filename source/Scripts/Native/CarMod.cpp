@@ -33,7 +33,7 @@
 #include "../../World/garages.h"
 #include "../../World/shopping.h"
 #include "../../app/Game.h"
-#include "../../app/Pad.h"
+#include "../../app/Input/Pad.h"
 #include "../../app/skeleton.h"
 #include "../script.h"
 

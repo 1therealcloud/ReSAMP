@@ -47,7 +47,7 @@
 #include "../World/birds.h"
 #include "../World/glass.h"
 #include "../World/pickups.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "../app/skeleton.h"
 #include "BulletInfo.h"
 #include "PedShots.h"

@@ -14,7 +14,7 @@
 #include "../Peds/player.h"
 #include "../Renderer/World/Shadows.h"
 #include "../World/Camera/Camera.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "Automobile.h"
 
 CBmx::CBmx(int nModelIndex, uint8 CreatedBy) : CBike(nModelIndex, CreatedBy)

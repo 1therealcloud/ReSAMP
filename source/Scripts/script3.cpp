@@ -33,7 +33,7 @@
 #include "../World/garages.h"
 #include "../World/pathfind.h"
 #include "../World/pickups.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "commands.h"
 #include "script.h"
 

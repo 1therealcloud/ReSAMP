@@ -36,7 +36,7 @@
 #include "../World/Pools.h"
 #include "../World/Weather/weather.h"
 #include "../World/World.h"
-#include "../app/Pad.h"
+#include "../app/Input/Pad.h"
 #include "EventGroup.h"
 #include "EventHandler.h"
 #include "EventSources.h"

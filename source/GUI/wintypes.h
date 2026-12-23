@@ -214,5 +214,5 @@ inline int PtInRect(const RECT* rect, POINT point)
 #define ATTR_TARGET_NOTCONVERTED 0x03
 
 // the virtual-key codes
-#include "../app/vkcodes.h"
+#include "../app/Input/vkcodes.h"
 #endif
