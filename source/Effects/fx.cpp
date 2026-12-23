@@ -18,7 +18,7 @@
 
 #include <stdlib.h>
 
-// how far back along this frame's move the i-th of n particles goes, as AddSparks, AddWheelSand and AddWheelDust write it
+// how far back along this frame's move the i-th of n particles goes, as AddSparks and AddWheelCloud write it
 #define FxStepBackFraction(i, n) (1.0f - (float)(i) / (float)(n))
 
 // a random value from lo to hi in steps of 1/10000
@@ -462,7 +462,7 @@ void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, bool
     }
 }
 
-void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelDirt(CVehicle* pVeh, CVector pos, float red, float green, float blue, float lightMult)
 {
     if (pVeh->pDriver && pVeh->pDriver != FindPlayerPed(0))
     {
@@ -491,7 +491,7 @@ void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, floa
             }
         }
 
-        FxPrtMult_c fxMults(0.03f, 0.09f, 0.03f, 1.0f, 0.0f, 0.0f, 0.05f);
+        FxPrtMult_c fxMults(red, green, blue, 1.0f, 0.0f, 0.0f, 0.05f);
 
         for (int32 i = 0; i < 3; i++)
         {
@@ -509,64 +509,25 @@ void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, floa
             g_fx.m_fxSysWheelDirt->AddParticle(&pos2, &vel, 0.0f, &fxMults, FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
         }
     }
+}
+
+void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
+{
+    AddWheelDirt(pVeh, pos, 0.03f, 0.09f, 0.03f, lightMult);
 }
 
 void Fx_c::AddWheelGravel(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
-    if (pVeh->pDriver && pVeh->pDriver != FindPlayerPed(0))
-    {
-        return;
-    }
-
-    CVehicle* pPlayerVehicle = FindPlayerVehicle();
-
-    CVector vec = TheCamera.GetPosition() - pos;
-    float distSqr = vec.MagnitudeSqr();
-
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
-    {
-        if (distSqr > FX_WHEEL_FAR_DIST * FX_WHEEL_FAR_DIST)
-        {
-            if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 3)
-            {
-                return;
-            }
-        }
-        else if (distSqr > FX_WHEEL_NEAR_DIST * FX_WHEEL_NEAR_DIST || pPlayerVehicle == NULL)
-        {
-            if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 1)
-            {
-                return;
-            }
-        }
-
-        FxPrtMult_c fxMults(0.25f, 0.25f, 0.25f, 1.0f, 0.0f, 0.0f, 0.05f);
-
-        for (int32 i = 0; i < 3; i++)
-        {
-            fxMults.m_size = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-
-            rw::V3d vel;
-            vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * -1.5f);
-            vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * -1.5f);
-            vel.z = CGeneral::GetRandomNumberInRange(2.0f, 3.5f);
-
-            rw::V3d pos2 = pos;
-            pos2.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-            pos2.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-
-            g_fx.m_fxSysWheelDirt->AddParticle(&pos2, &vel, 0.0f, &fxMults, FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
-        }
-    }
+    AddWheelDirt(pVeh, pos, 0.25f, 0.25f, 0.25f, lightMult);
 }
 
 void Fx_c::AddWheelMud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
-    if (pVeh->pDriver && pVeh->pDriver != FindPlayerPed(0))
-    {
-        return;
-    }
+    AddWheelDirt(pVeh, pos, 0.25f, 0.12f, 0.06f, lightMult);
+}
 
+void Fx_c::AddWheelCloud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float red, float green, float blue, float lifeScale, float lightMult)
+{
     CVehicle* pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
@@ -574,221 +535,96 @@ void Fx_c::AddWheelMud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float 
 
     if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
     {
-        if (distSqr > FX_WHEEL_FAR_DIST * FX_WHEEL_FAR_DIST)
-        {
-            if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 3)
-            {
-                return;
-            }
-        }
-        else if (distSqr > FX_WHEEL_NEAR_DIST * FX_WHEEL_NEAR_DIST || pPlayerVehicle == NULL)
+        if (GetFxQuality() >= FX_QUALITY_MEDIUM)
         {
             if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 1)
             {
                 return;
             }
+
+            if (distSqr > FX_WHEEL_NEAR_DIST * FX_WHEEL_NEAR_DIST || pPlayerVehicle == NULL)
+            {
+                if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 3)
+                {
+                    return;
+                }
+            }
+        }
+        else if (GetFxQuality() == FX_QUALITY_LOW)
+        {
+            if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 3)
+            {
+                return;
+            }
+
+            if (distSqr > FX_WHEEL_NEAR_DIST * FX_WHEEL_NEAR_DIST || pPlayerVehicle == NULL)
+            {
+                if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 7)
+                {
+                    return;
+                }
+            }
         }
 
-        FxPrtMult_c fxMults(0.25f, 0.12f, 0.06f, 1.0f, 0.0f, 0.0f, 0.05f);
+        FxPrtMult_c fxMults(red, green, blue, 0.5f, 1.0f, 0.0f, 0.0f);
 
-        for (int32 i = 0; i < 3; i++)
+        float absGasPedal = CMaths::Abs(pVeh->m_fGasPedal);
+        float ratio;
+
+        if (bWheelsSpinning)
         {
-            fxMults.m_size = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+            ratio = 1.0f;
+        }
+        else
+        {
+            ratio = MIN(1.0f, pVeh->m_vecMoveSpeed.Magnitude() * 2.0f);
+        }
 
+        fxMults.m_life = 0.1f + ratio * lifeScale;
+        fxMults.m_size = 0.1f + ratio * 0.9f;
+
+        float particlesPerMeter = 1.5f;
+        if (pVeh->GetVehicleType() == VEHICLE_TYPE_BMX)
+        {
+            particlesPerMeter = 2.0f;
+            fxMults.m_size *= 0.25f;
+        }
+        else if (pVeh->GetVehicleType() == VEHICLE_TYPE_BIKE || pVeh->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+        {
+            particlesPerMeter = 2.0f;
+            fxMults.m_size *= 0.5f;
+        }
+        else
+        {
+            fxMults.m_size *= 0.7f;
+        }
+
+        CVector moveVec = pVeh->m_vecMoveSpeed * FxWheelEmitTimeStep();
+        float vehSpeed = moveVec.Magnitude();
+        int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
+
+        for (int32 i = 0; i < numParticles; i++)
+        {
             rw::V3d vel;
-            vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * -1.5f);
-            vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * -1.5f);
-            vel.z = CGeneral::GetRandomNumberInRange(2.0f, 3.5f);
+            vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * absGasPedal * -40.0f);
+            vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * absGasPedal * -40.0f);
+            vel.z = CGeneral::GetRandomNumberInRange(0.2f, ratio + 0.8f);
 
-            rw::V3d pos2 = pos;
-            pos2.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-            pos2.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+            CVector pos2 = pos - moveVec * FxStepBackFraction(i, numParticles);
 
-            g_fx.m_fxSysWheelDirt->AddParticle(&pos2, &vel, 0.0f, &fxMults, FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysSand->AddParticle(&pos2, &vel, 0.0f, &fxMults, FX_NO_ZROT, lightMult, 0.7f, false);
         }
     }
 }
 
 void Fx_c::AddWheelSand(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
-    CVehicle* pPlayerVehicle = FindPlayerVehicle();
-
-    CVector vec = TheCamera.GetPosition() - pos;
-    float distSqr = vec.MagnitudeSqr();
-
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
-    {
-        if (GetFxQuality() >= FX_QUALITY_MEDIUM)
-        {
-            if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 1)
-            {
-                return;
-            }
-
-            if (distSqr > FX_WHEEL_NEAR_DIST * FX_WHEEL_NEAR_DIST || pPlayerVehicle == NULL)
-            {
-                if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 3)
-                {
-                    return;
-                }
-            }
-        }
-        else if (GetFxQuality() == FX_QUALITY_LOW)
-        {
-            if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 3)
-            {
-                return;
-            }
-
-            if (distSqr > FX_WHEEL_NEAR_DIST * FX_WHEEL_NEAR_DIST || pPlayerVehicle == NULL)
-            {
-                if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 7)
-                {
-                    return;
-                }
-            }
-        }
-
-        FxPrtMult_c fxMults(0.81f, 0.67f, 0.57f, 0.5f, 1.0f, 0.0f, 0.0f);
-
-        float absGasPedal = CMaths::Abs(pVeh->m_fGasPedal);
-        float ratio;
-
-        if (bWheelsSpinning)
-        {
-            ratio = 1.0f;
-        }
-        else
-        {
-            ratio = MIN(1.0f, pVeh->m_vecMoveSpeed.Magnitude() * 2.0f);
-        }
-
-        fxMults.m_life = 0.1f + ratio * 0.1f;
-        fxMults.m_size = 0.1f + ratio * 0.9f;
-
-        float particlesPerMeter = 1.5f;
-        if (pVeh->GetVehicleType() == VEHICLE_TYPE_BMX)
-        {
-            particlesPerMeter = 2.0f;
-            fxMults.m_size *= 0.25f;
-        }
-        else if (pVeh->GetVehicleType() == VEHICLE_TYPE_BIKE || pVeh->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-        {
-            particlesPerMeter = 2.0f;
-            fxMults.m_size *= 0.5f;
-        }
-        else
-        {
-            fxMults.m_size *= 0.7f;
-        }
-
-        CVector moveVec = pVeh->m_vecMoveSpeed * FxWheelEmitTimeStep();
-        float vehSpeed = moveVec.Magnitude();
-        int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
-
-        for (int32 i = 0; i < numParticles; i++)
-        {
-            rw::V3d vel;
-            vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * absGasPedal * -40.0f);
-            vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * absGasPedal * -40.0f);
-            vel.z = CGeneral::GetRandomNumberInRange(0.2f, ratio + 0.8f);
-
-            CVector pos2 = pos - moveVec * FxStepBackFraction(i, numParticles);
-
-            g_fx.m_fxSysSand->AddParticle(&pos2, &vel, 0.0f, &fxMults, FX_NO_ZROT, lightMult, 0.7f, false);
-        }
-    }
+    AddWheelCloud(pVeh, pos, bWheelsSpinning, 0.81f, 0.67f, 0.57f, 0.1f, lightMult);
 }
 
 void Fx_c::AddWheelDust(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
-    CVehicle* pPlayerVehicle = FindPlayerVehicle();
-
-    CVector vec = TheCamera.GetPosition() - pos;
-    float distSqr = vec.MagnitudeSqr();
-
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
-    {
-        if (GetFxQuality() >= FX_QUALITY_MEDIUM)
-        {
-            if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 1)
-            {
-                return;
-            }
-
-            if (distSqr > FX_WHEEL_NEAR_DIST * FX_WHEEL_NEAR_DIST || pPlayerVehicle == NULL)
-            {
-                if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 3)
-                {
-                    return;
-                }
-            }
-        }
-        else if (GetFxQuality() == FX_QUALITY_LOW)
-        {
-            if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 3)
-            {
-                return;
-            }
-
-            if (distSqr > FX_WHEEL_NEAR_DIST * FX_WHEEL_NEAR_DIST || pPlayerVehicle == NULL)
-            {
-                if ((CTimer::m_FrameCounter30 + pVeh->GetModelIndex()) & 7)
-                {
-                    return;
-                }
-            }
-        }
-
-        FxPrtMult_c fxMults(0.51f, 0.44f, 0.31f, 0.5f, 1.0f, 0.0f, 0.0f);
-
-        float absGasPedal = CMaths::Abs(pVeh->m_fGasPedal);
-        float ratio;
-
-        if (bWheelsSpinning)
-        {
-            ratio = 1.0f;
-        }
-        else
-        {
-            ratio = MIN(1.0f, pVeh->m_vecMoveSpeed.Magnitude() * 2.0f);
-        }
-
-        fxMults.m_life = 0.1f + ratio * 0.05f;
-        fxMults.m_size = 0.1f + ratio * 0.9f;
-
-        float particlesPerMeter = 1.5f;
-        if (pVeh->GetVehicleType() == VEHICLE_TYPE_BMX)
-        {
-            particlesPerMeter = 2.0f;
-            fxMults.m_size *= 0.25f;
-        }
-        else if (pVeh->GetVehicleType() == VEHICLE_TYPE_BIKE || pVeh->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-        {
-            particlesPerMeter = 2.0f;
-            fxMults.m_size *= 0.5f;
-        }
-        else
-        {
-            fxMults.m_size *= 0.7f;
-        }
-
-        CVector moveVec = pVeh->m_vecMoveSpeed * FxWheelEmitTimeStep();
-        float vehSpeed = moveVec.Magnitude();
-        int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
-
-        for (int32 i = 0; i < numParticles; i++)
-        {
-            rw::V3d vel;
-            vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * absGasPedal * -40.0f);
-            vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * absGasPedal * -40.0f);
-            vel.z = CGeneral::GetRandomNumberInRange(0.2f, ratio + 0.8f);
-
-            CVector pos2 = pos - moveVec * FxStepBackFraction(i, numParticles);
-
-            g_fx.m_fxSysSand->AddParticle(&pos2, &vel, 0.0f, &fxMults, FX_NO_ZROT, lightMult, 0.7f, false);
-        }
-    }
+    AddWheelCloud(pVeh, pos, bWheelsSpinning, 0.51f, 0.44f, 0.31f, 0.05f, lightMult);
 }
 
 void Fx_c::TriggerWaterHydrant(CVector& pos)

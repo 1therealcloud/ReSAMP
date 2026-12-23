@@ -6,7 +6,6 @@
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Effects/Fire.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -25,6 +24,7 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../World/Entity/Entity.h"
+#include "../World/Fire.h"
 #include "../World/World.h"
 #include "../app/Pad.h"
 

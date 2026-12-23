@@ -2,7 +2,6 @@
 
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
-#include "../Effects/Fire.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
 #include "../Renderer/Camera.h"
@@ -12,6 +11,7 @@
 #include "../Renderer/TimeCycle.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../World/Fire.h"
 #include "../World/References.h"
 #include "../World/World.h"
 #include "../World/entryexits.h"

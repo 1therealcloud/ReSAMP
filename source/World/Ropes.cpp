@@ -18,10 +18,10 @@
 #include "../Scripts/script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../World/Objects/Object.h"
-#include "../World/Pools.h"
-#include "../World/World.h"
 #include "../app/Pad.h"
+#include "Objects/Object.h"
+#include "Pools.h"
+#include "World.h"
 
 #include <tracy/Tracy.hpp>
 

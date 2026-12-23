@@ -19,6 +19,5 @@ public:
     void Exit();
     // s_native: the effects' operator news give it a size_t, a 64-bit one in the port
     uint8* GetMem(s_native numBytes, int32 alignment);
-    void Optimise();
     void Reset();
 };

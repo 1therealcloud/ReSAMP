@@ -4,6 +4,10 @@
 #include "../Core/General.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Timer.h"
+#include "../Effects/fx.h"
+#include "../Effects/fxManager.h"
+#include "../Effects/fxSystem.h"
+#include "../Effects/fxUtils.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
@@ -21,13 +25,9 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
-#include "../World/Objects/Object.h"
-#include "../World/Pools.h"
-#include "../World/World.h"
-#include "fx.h"
-#include "fxManager.h"
-#include "fxSystem.h"
-#include "fxUtils.h"
+#include "Objects/Object.h"
+#include "Pools.h"
+#include "World.h"
 
 #include <tracy/Tracy.hpp>
 

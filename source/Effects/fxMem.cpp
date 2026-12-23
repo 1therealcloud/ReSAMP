@@ -45,8 +45,3 @@ uint8* FxMemoryPool_c::GetMem(s_native numBytes, int32 alignment)
 
     return pMem;
 }
-
-void FxMemoryPool_c::Optimise()
-{
-    // the pool isn't shrunk: the loaded blueprints point into it, and a realloc may move it
-}

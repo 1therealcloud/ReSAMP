@@ -835,8 +835,6 @@ bool FxManager_c::LoadFxProject(const char* filename)
 
     CTxdStore::PopCurrentTxd();
 
-    m_fxMemPool.Optimise();
-
     return true;
 }
 

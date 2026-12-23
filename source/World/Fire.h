@@ -64,13 +64,6 @@ class FxSystem_c;
 #define FIRE_LIGHT_RADIUS 8.0f
 
 // CFireManager::Update's tuning
-// - the LA riots: every FIRE_RIOT_INTERVAL ms, riot smoke (ahead of the camera, past FIRE_RIOT_SMOKE_DOT, or at random)
-//   or a fire, FIRE_RIOT_MIN_DIST to FIRE_RIOT_MAX_DIST from the camera, on the ground found from FIRE_RIOT_HEIGHT up
-#define FIRE_RIOT_INTERVAL 500
-#define FIRE_RIOT_MIN_DIST 35.0f
-#define FIRE_RIOT_MAX_DIST 60.0f
-#define FIRE_RIOT_HEIGHT 10.0f
-#define FIRE_RIOT_SMOKE_DOT 0.2
 // - fire groups: the fires within FIRE_GROUP_RADIUS (2D) of the strongest one; a group stronger than
 //   FIRE_GROUP_GLOW_STRENGTH casts a glow on the ground, and one stronger than FIRE_GROUP_CORONA_STRENGTH adds coronas
 #define FIRE_GROUP_RADIUS 6.0f

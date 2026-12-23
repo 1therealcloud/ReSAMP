@@ -28,7 +28,6 @@
 #endif
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/Timer.h"
-#include "../Effects/Ropes.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/ScreenScale.h"
@@ -73,6 +72,7 @@
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../World/Objects/ObjectMaterial.h" // sa-mp
+#include "../World/Ropes.h"
 #include "../World/World.h"
 #include "Frame.h"
 #include "Game.h"

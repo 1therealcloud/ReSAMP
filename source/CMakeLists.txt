@@ -134,7 +134,7 @@ add_executable(gta_sa WIN32
 	GUI/ExtraSettings.cpp
 	World/FileLoader.cpp
 	Core/FileMgr.cpp
-	Effects/Fire.cpp
+	World/Fire.cpp
 	app/Game.cpp
 	Core/General.cpp
 	Core/KeyGen.cpp
@@ -150,7 +150,7 @@ add_executable(gta_sa WIN32
 	World/QuadTree.cpp
 	World/References.cpp
 	Renderer/Renderer.cpp
-	Effects/Ropes.cpp
+	World/Ropes.cpp
 	Peds/Stats.cpp
 	Collision/SurfaceTable.cpp
 	Renderer/TimeCycle.cpp

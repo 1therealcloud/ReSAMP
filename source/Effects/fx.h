@@ -84,6 +84,10 @@ public:
     void AddWheelMud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult);
     void AddWheelSand(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult);
     void AddWheelDust(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult);
+    // the clods of grass, gravel and mud
+    void AddWheelDirt(CVehicle* pVeh, CVector pos, float red, float green, float blue, float lightMult);
+    // the clouds of sand and dust
+    void AddWheelCloud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float red, float green, float blue, float lifeScale, float lightMult);
     void TriggerWaterHydrant(CVector& pos);
     void TriggerGunshot(CEntity* pEntity, CVector& pos, CVector& dir, bool bDoFlash);
     void TriggerTankFire(CVector& pos, CVector& dir);
