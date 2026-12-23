@@ -623,7 +623,7 @@ void CNetGame::Packet_PlayerSync(Packet* p)
         return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
-        pRemote->StoreSyncData(&ofSync, dwTime);
+        pRemote->StoreOnFootFullSyncData(&ofSync, dwTime);
 }
 
 void CNetGame::Packet_VehicleSync(Packet* p)
@@ -676,7 +676,7 @@ void CNetGame::Packet_VehicleSync(Packet* p)
         return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
-        pRemote->StoreInCarSyncData(&icSync, dwTime);
+        pRemote->StoreInCarFullSyncData(&icSync, dwTime);
 }
 
 void CNetGame::Packet_PassengerSync(Packet* p)
@@ -694,7 +694,7 @@ void CNetGame::Packet_PassengerSync(Packet* p)
         return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
-        pRemote->StorePassengerSyncData(&psSync);
+        pRemote->StorePassengerFullSyncData(&psSync);
 }
 
 void CNetGame::Packet_AimSync(Packet* p)

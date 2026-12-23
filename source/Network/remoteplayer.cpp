@@ -683,7 +683,7 @@ void CRemotePlayer::ArmSyncedWeapon(uint8 byteWeapon)
     m_pPlayerPed->SetCurrentWeapon(eType);
 }
 
-void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime)
+void CRemotePlayer::StoreOnFootFullSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime)
 {
     m_pCurrentVehicle = nullptr;
     // drop packets older than the last one applied
@@ -710,7 +710,7 @@ void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime)
     SetState(PLAYER_STATE_ONFOOT);
 }
 
-void CRemotePlayer::StoreInCarSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime)
+void CRemotePlayer::StoreInCarFullSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime)
 {
     if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
         return;
@@ -725,7 +725,7 @@ void CRemotePlayer::StoreInCarSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime)
     SetState(PLAYER_STATE_DRIVER);
 }
 
-void CRemotePlayer::StorePassengerSyncData(PASSENGER_SYNC_DATA* pData)
+void CRemotePlayer::StorePassengerFullSyncData(PASSENGER_SYNC_DATA* pData)
 {
     memcpy(&m_psSync, pData, sizeof(PASSENGER_SYNC_DATA));
     m_VehicleID = pData->VehicleID;

@@ -29,9 +29,9 @@ public:
     void ResetAllSyncAttributes();
 
     // incoming sync
-    void StoreSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime);
-    void StoreInCarSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime);
-    void StorePassengerSyncData(PASSENGER_SYNC_DATA* pData);
+    void StoreOnFootFullSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime);
+    void StoreInCarFullSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime);
+    void StorePassengerFullSyncData(PASSENGER_SYNC_DATA* pData);
     void StoreAimSyncData(AIM_SYNC_DATA* pData);
     void StoreTrailerSyncData(TRAILER_SYNC_DATA* pData);
     void StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA* pData);
