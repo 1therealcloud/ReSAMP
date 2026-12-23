@@ -1,7 +1,7 @@
 // mimgui's d3d9 and win32 back-ends under their names and signatures (what dx9.lua declares), on the game's im2d and
 // window messages: textures are the game's, the device and the window handles are unused
 #include "../../MoonPlugin.h"
-#include <GUI/wintypes.h>
+#include <GUI/WinTypes.h>
 #include "mimgui.h"
 
 #include <vector>
