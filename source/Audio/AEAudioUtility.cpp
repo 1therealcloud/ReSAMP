@@ -5,7 +5,6 @@
 #include "../Core/Platform/platform.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Vehicles/handlingMgr.h"
 #include "../World/Entity/Physical.h"
 #include "../World/World.h"
 #include "PC/SoundBanks.h"

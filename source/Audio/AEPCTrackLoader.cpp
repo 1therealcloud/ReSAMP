@@ -3,7 +3,6 @@
 #include "../Core/MemoryMgr.h"
 #include "../Core/Platform/platform.h"
 #include "../ModLoader/ModAudio.h"
-#include "../Vehicles/handlingMgr.h"
 #include "../World/Camera.h"
 #include "AEDataStream.h"
 #include "AETrackLoader.h"

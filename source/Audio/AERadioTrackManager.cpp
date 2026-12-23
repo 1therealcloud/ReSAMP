@@ -8,7 +8,6 @@
 #include "../Peds/player.h"
 #include "../Renderer/ScreenScale.h"
 #include "../Renderer/font.h"
-#include "../Vehicles/handlingMgr.h"
 #include "../World/Camera.h"
 #include "../World/Clock.h"
 #include "../World/weather.h"

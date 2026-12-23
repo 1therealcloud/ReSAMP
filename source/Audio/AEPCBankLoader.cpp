@@ -5,6 +5,7 @@
 #include "../Core/Platform/platform.h"
 #include "../ModLoader/ModAudio.h"
 #include "../ModLoader/ModLoader.h"
+#include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AEMP3BankLoader.h"
 #include "AESoundManager.h"

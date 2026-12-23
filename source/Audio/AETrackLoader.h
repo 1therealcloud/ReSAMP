@@ -2,7 +2,12 @@
 #pragma once
 
 #include "../Core/_types.h"
-#include "IOPAudioRPC.h"
+
+typedef struct
+{
+    int Time;
+    int Type;
+} tBeatInfoBeat;
 
 class CAEDataStream;
 

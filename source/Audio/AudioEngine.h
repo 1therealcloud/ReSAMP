@@ -9,7 +9,6 @@
 #include "AEPedSpeechAudioEntity.h"
 #include "AEScriptAudioEntity.h"
 #include "AEVehicleAudioEntity.h"
-#include "IOPAudioRPC.h"
 
 class CAEGlobalWeaponAudioEntity;
 class CEntity;

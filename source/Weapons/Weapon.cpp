@@ -5,7 +5,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"

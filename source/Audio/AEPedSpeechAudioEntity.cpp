@@ -18,20 +18,16 @@
 #include "../app/Game.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
+#include "AEPedSpeechAudioEntityData.inl"
 #include "AESoundManager.h"
 #include "AEVehicleAudioEntity.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/GlobalSpeechContexts.h"
-#include "PC/ModelToVoice.h"
-#include "PC/Pain.h"
 #include "PC/SoundBankSlots.h"
 
-#include <string.h>
-
-// ModelToVoice's tables, from the original's data
-#include "AEPedSpeechAudioEntityData.inl"
-
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 // the CJ strains' loud ends, which nothing writes, so they're 0
 float PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT;
@@ -266,7 +262,7 @@ void CAEPedSpeechAudioEntity::Initialise(CEntity* pPed)
     m_LastUsedGlobalSpeechContext = -1;
     m_bFemale = false;
 
-    for (i = 0; i < 19; i++)
+    for (i = 0; i < NUM_PAIN_CONTEXTS; i++)
         m_NextTimeCanSayPain[i] = 0;
 
     m_bPlayingSpeech = false;
@@ -367,26 +363,13 @@ bool CAEPedSpeechAudioEntity::GetSexFromModel(int32 iModel)
 
 int16 CAEPedSpeechAudioEntity::GetSpecificSpeechContext(int16 GlobalSpeechContext, int16 m_PedType)
 {
-    int16 i;
-
-    if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
+    if (!IsGlobalContextPain(GlobalSpeechContext))
         return -1;
 
-    if (m_PedType < 0 || m_PedType >= PED_TYPE_END)
+    if (m_PedType < 0 || m_PedType >= PED_TYPE_SPECIAL)
         return -1;
 
-    i = 0;
-    while (gSpeechContextLookup[i][0] != -1)
-    {
-        if (gSpeechContextLookup[i][0] == GlobalSpeechContext)
-            break;
-        i++;
-    }
-
-    if (gSpeechContextLookup[i][0] == -1)
-        return -1;
-
-    return gSpeechContextLookup[i][m_PedType + 1];
+    return gPainContexts[GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH].PainOfPedType[m_PedType];
 }
 
 bool CAEPedSpeechAudioEntity::IsGlobalContextPain(int16 GlobalSpeechContext)
@@ -419,25 +402,8 @@ uint32 CAEPedSpeechAudioEntity::GetNextPlayTime(int16 GlobalSpeechContext)
 
 void CAEPedSpeechAudioEntity::SetNextPlayTime(int16 GlobalSpeechContext)
 {
-    int16 i;
-    int16 TimeGap;
-
-    if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
-        return;
-
-    i = 0;
-    while (gSpeechContextLookup[i][0] != -1)
-    {
-        if (gSpeechContextLookup[i][0] == GlobalSpeechContext)
-            break;
-        i++;
-    }
-
-    if (gSpeechContextLookup[i][0] == -1)
-        return;
-
-    TimeGap = gSpeechContextLookup[i][6] + CAEAudioUtility::GetRandomNumberInRange(1, 1000);
-    m_NextTimeCanSayPain[GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH] = CTimer::GetTimeInMilliseconds() + TimeGap;
+    const int16 i = GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH;
+    m_NextTimeCanSayPain[i] = CTimer::GetTimeInMilliseconds() + gPainContexts[i].TimeGap + CAEAudioUtility::GetRandomNumberInRange(1, 1000);
 }
 
 float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(int16 GlobalSpeechContext)
@@ -515,12 +481,6 @@ int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(int16 GlobalSpeechContext, int
     int16 Try;
     int16 PedTypeSpecificSpeechContext;
     int16 PainVoice;
-
-    if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
-        return -1;
-
-    if (m_PedType < 0 || m_PedType >= PED_TYPE_END)
-        return -1;
 
     PedTypeSpecificSpeechContext = GetSpecificSpeechContext(GlobalSpeechContext, m_PedType);
     if (PedTypeSpecificSpeechContext < 0)

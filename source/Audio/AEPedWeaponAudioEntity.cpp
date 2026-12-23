@@ -2,7 +2,6 @@
 
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "PC/GameAudioEvents.h"
 

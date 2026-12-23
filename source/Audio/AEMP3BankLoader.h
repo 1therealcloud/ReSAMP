@@ -2,7 +2,6 @@
 
 #include "../Core/_types.h"
 #include "AEBankLoader.h"
-#include "IOPAudioRPC.h"
 
 class CAEMP3BankLoader : public CAEBankLoader
 {

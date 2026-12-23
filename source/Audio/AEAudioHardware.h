@@ -2,7 +2,6 @@
 
 #include "../Core/_types.h"
 #include "AEStreamThread.h"
-#include "IOPAudioRPC.h"
 
 // windows.h defines this as a macro, which would rename PlaySound below
 #ifdef PlaySound
@@ -28,6 +27,12 @@ class CVector;
 #define AE_CHANNEL_SMOOTH_DUCKING 0x80
 #define AE_CHANNEL_FORCED_FRONT 0x100
 #define AE_CHANNEL_FRONT_END_UNPAUSABLE 0x200
+
+struct tVirtualChannelSettings
+{
+    short BankSlotIDs[300];
+    short SoundIDs[300];
+};
 
 // 64 channels, playing through the mixer (AEAudioMixer.h). EAX's reverb is the mixer's effect slot
 class CAEAudioHardware

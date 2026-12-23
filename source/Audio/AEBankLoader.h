@@ -1,7 +1,8 @@
 #pragma once
 
 #include "../Core/_types.h"
-#include "IOPAudioRPC.h"
+
+struct tVirtualChannelSettings;
 
 // the most sounds a bank holds
 #define SFX_BANK_MAX_SOUNDS 400

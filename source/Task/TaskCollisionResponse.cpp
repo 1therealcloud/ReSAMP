@@ -4,7 +4,6 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/PC/GameAudioEvents.h"
-#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColSphere.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
@@ -619,7 +618,6 @@ bool CTaskSimpleEvasiveDive::ProcessPed(CPed* pPed)
 
 void CTaskSimpleEvasiveDive::StartAnim(CPed* pPed)
 {
-    pPed->Say(CONTEXT_GLOBAL_DODGE, 0, 1.0f, false, false, false);
     m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_EVADE_DIVE, 8.0f);
     m_pAnim->SetFinishCallback(FinishAnimEvasiveDiveCB, this);
 }

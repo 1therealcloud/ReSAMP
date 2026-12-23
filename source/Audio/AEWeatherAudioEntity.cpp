@@ -7,7 +7,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/handlingMgr.h"
 #include "../World/Camera.h"
 #include "../World/World.h"
 #include "../World/weather.h"

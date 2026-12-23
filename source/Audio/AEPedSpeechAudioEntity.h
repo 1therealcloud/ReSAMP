@@ -31,6 +31,9 @@ enum
     PED_TYPE_END,
 };
 
+// CONTEXT_GLOBAL_PAIN_COUGH to the last before CONTEXT_GLOBAL_PAIN_END
+#define NUM_PAIN_CONTEXTS 19
+
 class CAEPedSpeechSlot
 {
     int16 m_InUse;
@@ -139,7 +142,7 @@ public:
     int16 m_PedSpeechSlotID;
     float m_fEventVolume;
     int16 m_LastUsedGlobalSpeechContext;
-    uint32 m_NextTimeCanSayPain[19];
+    uint32 m_NextTimeCanSayPain[NUM_PAIN_CONTEXTS];
     CAEPedSpeechAudioEntity();
     ~CAEPedSpeechAudioEntity() {}
     int16 AddSayEvent(tAudioEvent AudioEvent, int16 GlobalSpeechContext, uint32 StartTimeDelay, float Probability, bool bForceAudible, bool bFrontEnd);
