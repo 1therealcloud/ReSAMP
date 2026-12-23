@@ -1,6 +1,7 @@
 #include "PluginManager.h"
 
 #include "../Core/Log.h"
+#include "../Scripts/CustomScript.h"
 #include "../platform/platform.h"
 #include "PluginApi.h"
 
@@ -123,6 +124,8 @@ void CPluginManager::Shutdown()
     PluginApiSetNetHandler(NULL);
     for (auto it = s_plugins.rbegin(); it != s_plugins.rend(); ++it)
         (*it)->OnShutdown();
+    // while they still get its events
+    CCustomScripts::Shutdown();
     s_plugins.clear();
 }
 
@@ -149,6 +152,30 @@ void CPluginManager::Present()
 {
     for (IPlugin* pPlugin : s_plugins)
         pPlugin->OnPresent();
+}
+
+void CPluginManager::ScriptsStart()
+{
+    for (IPlugin* pPlugin : s_plugins)
+        pPlugin->OnScriptsStart();
+}
+
+void CPluginManager::ScriptsStop()
+{
+    for (IPlugin* pPlugin : s_plugins)
+        pPlugin->OnScriptsStop();
+}
+
+void CPluginManager::ScriptsProcessed()
+{
+    for (IPlugin* pPlugin : s_plugins)
+        pPlugin->OnScriptsProcessed();
+}
+
+void CPluginManager::ScriptEnded(CRunningScript* pScript)
+{
+    for (IPlugin* pPlugin : s_plugins)
+        pPlugin->OnScriptEnded((ReSAMPScript*)pScript);
 }
 
 bool CPluginManager::WindowMessage(uint32_t message, uintptr_t wparam, intptr_t lparam)

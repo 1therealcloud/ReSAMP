@@ -1,9 +1,12 @@
 #include "PluginApi.h"
 
 #include "../Audio/ScriptAudioStream.h"
+#include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/Messages.h"
 #include "../FrontEnd/Text.h"
 #include "../GUI/console.h"
 #include "../Network/rakhook.h"
@@ -25,9 +28,41 @@
 
 // the last two are the timers, which run on
 #define PLUGIN_THREAD_LOCALS SCRIPT_TIMERA
+#define PLUGIN_MESSAGE_LENGTH 256
 
 static_assert(RAKHOOK_OUTGOING_RPC == RESAMP_NET_SEND_RPC && RAKHOOK_OUTGOING_PACKET == RESAMP_NET_SEND_PACKET && RAKHOOK_INCOMING_RPC == RESAMP_NET_RECEIVE_RPC &&
               RAKHOOK_INCOMING_PACKET == RESAMP_NET_RECEIVE_PACKET);
+
+// a plugin sees the start of the game's script
+#define ASSERT_SCRIPT_FIELD(field, original) \
+    static_assert(offsetof(ReSAMPScript, field) == offsetof(CRunningScript, original) && sizeof(ReSAMPScript::field) == sizeof(CRunningScript::original))
+ASSERT_SCRIPT_FIELD(next, pNext);
+ASSERT_SCRIPT_FIELD(previous, pPrevious);
+ASSERT_SCRIPT_FIELD(name, ScriptName);
+ASSERT_SCRIPT_FIELD(base, BaseAddressOfThisScript);
+ASSERT_SCRIPT_FIELD(pc, PCPointer);
+ASSERT_SCRIPT_FIELD(stack, PCStack);
+ASSERT_SCRIPT_FIELD(stackDepth, StackDepth);
+ASSERT_SCRIPT_FIELD(locals, Locals);
+ASSERT_SCRIPT_FIELD(active, bActive);
+ASSERT_SCRIPT_FIELD(condition, CmpFlag);
+ASSERT_SCRIPT_FIELD(mission, IsThisAMissionScript);
+ASSERT_SCRIPT_FIELD(miniGame, bIsThisAMiniGameScript);
+ASSERT_SCRIPT_FIELD(wakeTime, ActivateTime);
+ASSERT_SCRIPT_FIELD(andOr, AndOrState);
+ASSERT_SCRIPT_FIELD(negated, NotForLatestExpression);
+ASSERT_SCRIPT_FIELD(deathArrestCheck, DeatharrestCheckEnabled);
+ASSERT_SCRIPT_FIELD(deathArrestDone, DoneDeatharrest);
+ASSERT_SCRIPT_FIELD(cutsceneSkip, EndOfScriptedCutscenePC);
+ASSERT_SCRIPT_FIELD(missionLocals, ThisMustBeTheOnlyMissionRunning);
+ASSERT_SCRIPT_FIELD(custom, IsCustomScript);
+static_assert(RESAMP_TYPE_END == ARGLIST_END && RESAMP_TYPE_FLOAT == ARGLIST_FLOAT && RESAMP_TYPE_LABEL == ARGLIST_TEXT_LABEL && RESAMP_TYPE_STRING == ARGLIST_LONG_TEXT_LABEL &&
+              RESAMP_TYPE_LABEL16 == ARGLIST_TEXT_LABEL16 && RESAMP_TYPE_LOCAL_LABEL16_ARRAY == ARGLIST_LOCAL_TEXT_LABEL16_ARRAY);
+
+static CRunningScript* ToGame(ReSAMPScript* script)
+{
+    return (CRunningScript*)script;
+}
 
 static bool s_bScriptsStarted;
 
@@ -240,6 +275,94 @@ public:
     {
         return index < SIZE_SCRIPT_SPACE / 4 ? (int32_t*)&CTheScripts::ScriptSpace[index * 4] : NULL;
     }
+
+    bool RegisterCommand(uint16_t opcode, ReSAMPScriptProc proc, bool anyNumber) override
+    {
+        return proc && CCustomScripts::RegisterCommand(opcode, (CustomCommandProc)proc, anyNumber);
+    }
+
+    uint16_t GetCommand() override
+    {
+        return (uint16_t)CRunningScript::LastCommand;
+    }
+
+    int32_t* GetParams() override
+    {
+        return ScriptParams;
+    }
+
+    void CollectParams(ReSAMPScript* script, int32_t count) override
+    {
+        if (count > 0 && count <= NUM_SCRIPT_PARAMS)
+            ToGame(script)->CollectParameters((int16)count);
+    }
+
+    void StoreParams(ReSAMPScript* script, int32_t count) override
+    {
+        if (count > 0 && count <= NUM_SCRIPT_PARAMS)
+            ToGame(script)->StoreParameters((int16)count);
+    }
+
+    void ReadText(ReSAMPScript* script, char* buffer, uint8_t size) override
+    {
+        ToGame(script)->ReadTextLabelFromScript(buffer, size);
+    }
+
+    void* GetVariable(ReSAMPScript* script, uint32_t* size) override
+    {
+        uint8* pVariable = (uint8*)ToGame(script)->GetPointerToScriptVariable(SCOPE_DONTMATTER);
+        // the globals', the mission's locals' or its own locals' end
+        uint8* pMissionLocals = (uint8*)CTheScripts::LocalVariablesForCurrentMission;
+        uint8* pEnd = (uint8*)(ToGame(script)->Locals + NUM_LOCAL_VARIABLES);
+        if (pVariable >= CTheScripts::ScriptSpace && pVariable < CTheScripts::ScriptSpace + SIZE_SCRIPT_SPACE)
+            pEnd = CTheScripts::ScriptSpace + SIZE_SCRIPT_SPACE;
+        else if (pVariable >= pMissionLocals && pVariable < pMissionLocals + sizeof(CTheScripts::LocalVariablesForCurrentMission))
+            pEnd = pMissionLocals + sizeof(CTheScripts::LocalVariablesForCurrentMission);
+        if (size)
+            *size = pVariable && pEnd > pVariable ? (uint32_t)(pEnd - pVariable) : 0;
+        return pVariable;
+    }
+
+    void PassParams(ReSAMPScript* script, ReSAMPScript* to) override
+    {
+        ToGame(script)->ReadParametersForNewlyStartedScript(ToGame(to));
+    }
+
+    void SetCondition(ReSAMPScript* script, bool condition) override
+    {
+        ToGame(script)->UpdateCompareFlag(condition);
+    }
+
+    void Jump(ReSAMPScript* script, int32_t label) override
+    {
+        ToGame(script)->UpdatePC(label);
+    }
+
+    void NotSupported(ReSAMPScript* script, uint16_t opcode) override
+    {
+        ToGame(script)->CommandNotSupported(opcode);
+    }
+
+    int32_t* GetLocals(ReSAMPScript* script) override
+    {
+        return ToGame(script)->GetPointerToLocalVariable(0);
+    }
+
+    ReSAMPScript* GetFirst() override
+    {
+        return (ReSAMPScript*)CTheScripts::pActiveScripts;
+    }
+
+    ReSAMPScript* CreateScript(const char* name, const void* code, uint32_t size, uint32_t start, bool mission) override
+    {
+        return (ReSAMPScript*)CCustomScripts::StartCode((const uint8*)code, size, start, name, mission);
+    }
+
+    void EndScript(ReSAMPScript* script) override
+    {
+        if (CCustomScript* pCustom = CCustomScripts::AsCustom(ToGame(script)))
+            CCustomScripts::Terminate(pCustom);
+    }
 };
 
 class CPluginScriptMemory final : public IScriptMemory
@@ -285,6 +408,26 @@ public:
     void Write(uint32_t address, uint32_t size, uint32_t value) override
     {
         ScriptMemoryWrite(address, (int32)SDL_min(size, 4u), value);
+    }
+
+    uint32_t Map(void* pointer, uint32_t size, bool writable) override
+    {
+        return ScriptMemoryMap(pointer, size, writable);
+    }
+
+    void Unmap(uint32_t address) override
+    {
+        ScriptMemoryUnmap(address);
+    }
+
+    uint32_t GetScriptAddress(ReSAMPScript* script) override
+    {
+        return ScriptMemoryScriptAddress(ToGame(script));
+    }
+
+    ReSAMPScript* GetScript(uint32_t address) override
+    {
+        return address ? (ReSAMPScript*)ScriptMemoryScriptAt(address) : NULL;
     }
 };
 
@@ -385,6 +528,11 @@ public:
             return NULL;
         return SDL_GetUserFolder(folders[folder]);
     }
+
+    const char* GetUserDirectory() override
+    {
+        return CFileMgr::GetUserDirectory();
+    }
 };
 
 class CPluginText final : public IText
@@ -407,8 +555,46 @@ public:
 
     void SetGameText(const char* key, const char* text) override
     {
-        CCustomScripts::AddText(key, text);
+        TheText.SetCustom(key, text);
     }
+
+    void RemoveGameText(const char* key) override
+    {
+        TheText.RemoveCustom(key);
+    }
+
+    void ShowHelp(const char* text) override
+    {
+        SDL_strlcpy(m_szHelp, text, sizeof(m_szHelp));
+        CHud::SetHelpMessage(m_szHelp, false, false);
+    }
+
+    void ShowBigMessage(const char* text, int32_t time, int32_t style) override
+    {
+        if (style < 0 || style >= NUM_BIG_MESSAGE_ROWS)
+            return;
+        SDL_strlcpy(m_aBigMessages[style], text, sizeof(m_aBigMessages[0]));
+        CMessages::AddBigMessage(m_aBigMessages[style], time, style);
+    }
+
+    void ShowMessage(const char* text, int32_t time, bool now) override
+    {
+        if (now)
+        {
+            SDL_strlcpy(m_szMessageNow, text, sizeof(m_szMessageNow));
+            CMessages::AddMessageJumpQ(m_szMessageNow, time, 0);
+            return;
+        }
+        SDL_strlcpy(m_szMessage, text, sizeof(m_szMessage));
+        CMessages::AddMessage(m_szMessage, time, 0);
+    }
+
+private:
+    // the messages keep the pointer
+    char m_szHelp[PLUGIN_MESSAGE_LENGTH];
+    char m_aBigMessages[NUM_BIG_MESSAGE_ROWS][PLUGIN_MESSAGE_LENGTH];
+    char m_szMessage[PLUGIN_MESSAGE_LENGTH];
+    char m_szMessageNow[PLUGIN_MESSAGE_LENGTH];
 };
 
 class CPluginAudio final : public IAudio

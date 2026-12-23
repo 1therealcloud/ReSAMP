@@ -65,7 +65,6 @@
 #include "../app/skeleton.h"
 #include "../platform/platform.h"
 #include "CustomScript.h"
-#include "Plugins/Cleo.h"
 #include "ScriptConsole.h"
 #include "commands.h"
 
@@ -1968,7 +1967,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 CurrCommand)
             RemoveScriptFromList(&CTheScripts::pActiveScripts);
             AddScriptToList(&CTheScripts::pIdleScripts);
             ShutdownThisScript();
-            CleoScriptEnded(this);
+            CCustomScripts::ScriptEnded(this);
             return 1;
         case COMMAND_START_NEW_SCRIPT:
         {
@@ -3198,11 +3197,11 @@ int8 CRunningScript::ProcessOneCommand()
 
     if (CurrentCommand / NUM_COMMANDS_PER_PROCESS_FUNCTION >= (int16)(sizeof(processCommandFuncs) / sizeof(processCommandFuncs[0])))
     {
-        // past sa's own: cleo's and its plugins'
-        ReturnValue = CleoProcessCommand(this, CurrentCommand);
+        // past sa's own: the plugins'
+        ReturnValue = CCustomScripts::ProcessCommand(this, CurrentCommand);
         if (ReturnValue >= 0)
             return ReturnValue;
-        // anything else's (sampfuncs'): the arguments can't be skipped, so the script ends
+        // nobody's: the arguments can't be skipped, so the script ends
         CommandNotSupported(CurrentCommand);
         PCPointer = CTheScripts::GetMainScriptAddress(0);
         return 0;

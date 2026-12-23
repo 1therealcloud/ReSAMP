@@ -9,6 +9,7 @@
 
 #include <stddef.h>
 
+class CEntity;
 class CRunningScript;
 
 // the addresses' part of the process' address space kept free, before any lua state is made
@@ -50,3 +51,9 @@ CRunningScript* ScriptMemoryScriptAt(uint32 address);
 // a label (a negative, base relative offset) or a pointer into the script's code as an address, and back
 uint32 ScriptMemoryCodeAddress(CRunningScript* pScript, const uint8* pCode);
 uint8* ScriptMemoryCodePointer(CRunningScript* pScript, uint32 address);
+
+// a ped's, vehicle's or object's struct as cleo hands it out: past the scripts' memory, it only leads back to the handle.
+// 0 for anything else
+uint32 ScriptMemoryEntityAddress(CEntity* pEntity);
+// -1 if it isn't one of that type's (eEntityType)
+int32 ScriptMemoryEntityHandle(int32 type, uint32 address);

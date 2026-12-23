@@ -5,7 +5,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../platform/platform.h"
 #include "CustomScript.h"
-#include "Plugins/Cleo.h"
 #include "commands.h"
 #include "script.h"
 
@@ -127,20 +126,13 @@ static bool ParseNumber(const std::string& token, bool* pbFloat, int32* pInt, fl
     return end != text && !*end && (isdigit((uint8)text[0]) || ((text[0] == '-' || text[0] == '+' || text[0] == '.') && text[1]));
 }
 
-// the line's command as bytecode
-// the game's, cleo's and sampfuncs' commands that take any number of arguments to a terminator
+// the commands that take any number of arguments to a terminator
 static bool IsVariadic(int32 command)
 {
-    static const uint16 aVariadic[] = {
-        COMMAND_START_NEW_SCRIPT, 0x0913, 0x0A92, 0x0A94, 0x0AA5, 0x0AA6, 0x0AA7, 0x0AA8, 0x0AB1, 0x0AB2, 0x0ACE, 0x0ACF, 0x0AD0, 0x0AD1, 0x0AD3, 0x0AD4, 0x0AD9, 0x0ADA, 0x0E6F};
-    for (uint16 variadic : aVariadic)
-    {
-        if (command == variadic)
-            return true;
-    }
-    return SampFuncsIsVariadic(command);
+    return command == COMMAND_START_NEW_SCRIPT || command == 0x0913 || command == 0x0E6F || CCustomScripts::IsVariadic(command);
 }
 
+// the line's command as bytecode
 static bool Compile(const char* line, std::vector<uint8>& code, uint16* pCommand)
 {
     const char* p = line;

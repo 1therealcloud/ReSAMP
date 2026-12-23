@@ -31,6 +31,11 @@ public:
     void Unload();
     // an empty string when there's no such text
     char* Get(const char* Ident);
+
+    // the plugins' own, ahead of the gxt. Keys are cut to 7 characters, in any case
+    void SetCustom(const char* pKey, const char* pText);
+    void RemoveCustom(const char* pKey);
+    void ClearCustom();
 };
 
 extern CText TheText;

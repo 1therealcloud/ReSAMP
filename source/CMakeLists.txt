@@ -349,10 +349,7 @@ add_executable(gta_sa WIN32
 	Scripts/ScriptConsole.cpp
 	Scripts/CustomScript.cpp
 	Scripts/ScriptMemory.cpp
-	Scripts/Plugins/Cleo.cpp
-	Scripts/Plugins/FileSystemOperations.cpp
-	Scripts/Plugins/IniFiles.cpp
-	Scripts/Plugins/IntOperations.cpp
+	Scripts/Plugins/CleoArgs.cpp
 	Scripts/Plugins/SAMPFUNCS.cpp
 	Audio/ScriptAudioStream.cpp
 	GUI/chatbubble.cpp

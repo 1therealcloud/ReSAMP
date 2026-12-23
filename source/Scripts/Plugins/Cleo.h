@@ -7,23 +7,8 @@
 
 #include <stddef.h>
 
-class CEntity;
-
-#define CLEO_FIRST_COMMAND 0x0A8C
 // cleo's MAX_STR_LEN, a string argument's longest
 #define CLEO_MAX_STRING 255
-
-// what ProcessOneCommand returns: 0 goes on with the next command, 1 waits for the next frame
-typedef int8 (*CleoCommandHandler)(CRunningScript* pScript);
-
-void CleoInit();
-// closes what the scripts left open
-void CleoShutdown();
-// a script ends: its cleo_call frames go
-void CleoScriptEnded(CRunningScript* pScript);
-void CleoRegisterCommand(uint16 command, CleoCommandHandler handler);
-// -1 if no handler takes it
-int8 CleoProcessCommand(CRunningScript* pScript, int32 command);
 
 // arguments, as cleo's plugin sdk reads them
 uint8 CleoGetArgType(CRunningScript* pScript);
@@ -46,21 +31,11 @@ void CleoSetCondResult(CRunningScript* pScript, bool bResult);
 void CleoNotSupported(CRunningScript* pScript, int32 command);
 // 0AD3's format over the script's arguments into pOut (cut to size), -1 if it was cut
 int CleoFormat(CRunningScript* pScript, char* pOut, size_t size, const char* pFormat);
-// 0A96-0A98's pointer of a ped, vehicle or object, 0 for anything else
-uint32 CleoEntityStructAddress(CEntity* pEntity);
-
-// the plugins
-void RegisterIniFilesCommands();
-void RegisterFileSystemOperationsCommands();
-void RegisterIntOperationsCommands();
-void RegisterSampFuncsCommands();
 // sampfuncs' per frame (timers, keys) and what it keeps of a script and of all
 void SampFuncsProcess();
 void SampFuncsScriptEnded(CRunningScript* pScript);
 void SampFuncsInit();
 void SampFuncsShutdown();
-// whether a sampfuncs command takes any number of arguments to a terminator
-bool SampFuncsIsVariadic(int32 command);
 // the plugins' chat commands go in sampfuncs' list, name and params in the server's charset
 typedef void (*SampFuncsChatCommandProc)(void* pOwner, const char* pName, const char* pParams);
 bool SampFuncsAddChatCommand(const char* pName, void* pOwner, SampFuncsChatCommandProc pProc);

@@ -1,9 +1,7 @@
 // cleo's IniFiles plugin, behaves like GetPrivateProfileString/WritePrivateProfileString
-#include "../../platform/platform.h"
-#include "../CustomScript.h"
 #include "Cleo.h"
 
-#include <SDL3/SDL_stdinc.h>
+#include <platcrt.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -101,7 +99,7 @@ static int32 FindKey(const tIniFile& ini, const char* pSection, const char* pKey
         std::string name, key, value;
         if (GetSectionName(ini.lines[i], name))
         {
-            bInSection = SDL_strcasecmp(name.c_str(), pSection) == 0;
+            bInSection = StrICmp(name.c_str(), pSection) == 0;
             if (bInSection && pSectionEnd)
                 *pSectionEnd = (int32)i + 1;
             continue;
@@ -110,7 +108,7 @@ static int32 FindKey(const tIniFile& ini, const char* pSection, const char* pKey
             continue;
         if (pSectionEnd)
             *pSectionEnd = (int32)i + 1;
-        if (SDL_strcasecmp(key.c_str(), pKey) == 0)
+        if (StrICmp(key.c_str(), pKey) == 0)
             return (int32)i;
     }
     return -1;
@@ -174,17 +172,17 @@ struct tIniArgs
 
 // the file, the section and the key; a relative path is under cleo's folder (the plugin made it full so windows
 // didn't look in its own)
-static void ReadIniArgs(CRunningScript* pScript, tIniArgs& args)
+static void ReadIniArgs(CScript* pScript, tIniArgs& args)
 {
     char path[INI_VALUE_LENGTH];
-    CleoReadString(pScript, path, sizeof(path));
-    CleoReadString(pScript, args.section, sizeof(args.section));
-    CleoReadString(pScript, args.key, sizeof(args.key));
-    CCustomScripts::ResolvePath(path, args.path, sizeof(args.path));
+    ReadStringArg(pScript, path, sizeof(path));
+    ReadStringArg(pScript, args.section, sizeof(args.section));
+    ReadStringArg(pScript, args.key, sizeof(args.key));
+    ResolvePath(path, args.path, sizeof(args.path));
 }
 
 // 0AF0=4,%4d% = get_int_from_ini_file %1s% section %2s% key %3s%
-static int8 CmdGetIntFromIni(CRunningScript* pScript)
+static int8 CmdGetIntFromIni(CScript* pScript)
 {
     tIniArgs args;
     ReadIniArgs(pScript, args);
@@ -198,52 +196,52 @@ static int8 CmdGetIntFromIni(CRunningScript* pScript)
         result = bHex ? (int32)strtoul(pValue, NULL, 16) : (int32)strtol(pValue, NULL, 10);
     }
     // the plugin's default for a missing key, which also failed the condition
-    CleoWriteInt(pScript, bResult ? result : (int32)0x80000000);
-    CleoSetCondResult(pScript, bResult);
+    WriteInt(pScript, bResult ? result : (int32)0x80000000);
+    SetCondition(pScript, bResult);
     return 0;
 }
 
 // 0AF1=4,write_int %1d% to_ini_file %2s% section %3s% key %4s%
-static int8 CmdWriteIntToIni(CRunningScript* pScript)
+static int8 CmdWriteIntToIni(CScript* pScript)
 {
-    int32 value = CleoReadInt(pScript);
+    int32 value = ReadInt(pScript);
     tIniArgs args;
     ReadIniArgs(pScript, args);
     char text[INI_VALUE_LENGTH];
     snprintf(text, sizeof(text), "%d", value);
-    CleoSetCondResult(pScript, WriteIniString(args.path, args.section, args.key, text));
+    SetCondition(pScript, WriteIniString(args.path, args.section, args.key, text));
     return 0;
 }
 
 // 0AF2=4,%4d% = get_float_from_ini_file %1s% section %2s% key %3s%
-static int8 CmdGetFloatFromIni(CRunningScript* pScript)
+static int8 CmdGetFloatFromIni(CScript* pScript)
 {
     tIniArgs args;
     ReadIniArgs(pScript, args);
     std::string value;
     bool bResult = ReadIniString(args.path, args.section, args.key, value) && !value.empty();
     if (bResult)
-        CleoWriteFloat(pScript, (float)atof(value.c_str()));
+        WriteFloat(pScript, (float)atof(value.c_str()));
     else
-        CleoSkipArgs(pScript, 1);
-    CleoSetCondResult(pScript, bResult);
+        SkipArgs(pScript, 1);
+    SetCondition(pScript, bResult);
     return 0;
 }
 
 // 0AF3=4,write_float %1d% to_ini_file %2s% section %3s% key %4s%
-static int8 CmdWriteFloatToIni(CRunningScript* pScript)
+static int8 CmdWriteFloatToIni(CScript* pScript)
 {
-    float value = CleoReadFloat(pScript);
+    float value = ReadFloat(pScript);
     tIniArgs args;
     ReadIniArgs(pScript, args);
     char text[INI_VALUE_LENGTH];
     snprintf(text, sizeof(text), "%g", value);
-    CleoSetCondResult(pScript, WriteIniString(args.path, args.section, args.key, text));
+    SetCondition(pScript, WriteIniString(args.path, args.section, args.key, text));
     return 0;
 }
 
 // 0AF4=4,%4d% = read_string_from_ini_file %1s% section %2s% key %3s%
-static int8 CmdReadStringFromIni(CRunningScript* pScript)
+static int8 CmdReadStringFromIni(CScript* pScript)
 {
     tIniArgs args;
     ReadIniArgs(pScript, args);
@@ -253,31 +251,31 @@ static int8 CmdReadStringFromIni(CRunningScript* pScript)
     {
         if (value.size() >= INI_VALUE_LENGTH)
             value.resize(INI_VALUE_LENGTH - 1);
-        CleoWriteString(pScript, value.c_str());
+        WriteStringArg(pScript, value.c_str());
     }
     else
-        CleoSkipArgs(pScript, 1);
-    CleoSetCondResult(pScript, bResult);
+        SkipArgs(pScript, 1);
+    SetCondition(pScript, bResult);
     return 0;
 }
 
 // 0AF5=4,write_string %1s% to_ini_file %2s% section %3s% key %4s%
-static int8 CmdWriteStringToIni(CRunningScript* pScript)
+static int8 CmdWriteStringToIni(CScript* pScript)
 {
     char value[INI_VALUE_LENGTH];
-    CleoReadString(pScript, value, sizeof(value));
+    ReadStringArg(pScript, value, sizeof(value));
     tIniArgs args;
     ReadIniArgs(pScript, args);
-    CleoSetCondResult(pScript, WriteIniString(args.path, args.section, args.key, value));
+    SetCondition(pScript, WriteIniString(args.path, args.section, args.key, value));
     return 0;
 }
 
 void RegisterIniFilesCommands()
 {
-    CleoRegisterCommand(0x0AF0, CmdGetIntFromIni);
-    CleoRegisterCommand(0x0AF1, CmdWriteIntToIni);
-    CleoRegisterCommand(0x0AF2, CmdGetFloatFromIni);
-    CleoRegisterCommand(0x0AF3, CmdWriteFloatToIni);
-    CleoRegisterCommand(0x0AF4, CmdReadStringFromIni);
-    CleoRegisterCommand(0x0AF5, CmdWriteStringToIni);
+    g_scripts->RegisterCommand(0x0AF0, CmdGetIntFromIni, false);
+    g_scripts->RegisterCommand(0x0AF1, CmdWriteIntToIni, false);
+    g_scripts->RegisterCommand(0x0AF2, CmdGetFloatFromIni, false);
+    g_scripts->RegisterCommand(0x0AF3, CmdWriteFloatToIni, false);
+    g_scripts->RegisterCommand(0x0AF4, CmdReadStringFromIni, false);
+    g_scripts->RegisterCommand(0x0AF5, CmdWriteStringToIni, false);
 }

@@ -128,6 +128,59 @@ protected:
     ~IScriptThread() {}
 };
 
+// a running script as its commands see it, the start of the game's own
+struct ReSAMPScript
+{
+    ReSAMPScript* next;
+    ReSAMPScript* previous;
+    char name[8]; // no terminator if it's all taken
+    uint8_t* base;
+    uint8_t* pc; // the next argument or command
+    uint8_t* stack[8];
+    uint16_t stackDepth;
+    int32_t locals[34]; // the last two are the timers
+    bool active;
+    bool condition;
+    bool mission;
+    bool miniGame;
+    uint32_t wakeTime;
+    uint16_t andOr; // what's left of an if's conditions: 1-8 and, 21-28 or
+    bool negated;   // the command's condition is
+    bool deathArrestCheck;
+    bool deathArrestDone;
+    int32_t cutsceneSkip;
+    bool missionLocals; // its locals are the mission's, see GetLocals
+    bool custom;        // CreateScript made it
+};
+
+// a command's handler: it reads all of its arguments and stores all of its results. 0 goes on with the script's next
+// command, 1 waits for the next frame
+typedef int8_t(RESAMP_CALL* ReSAMPScriptProc)(ReSAMPScript* script);
+
+enum eReSAMPArgType : uint8_t
+{
+    RESAMP_TYPE_END,
+    RESAMP_TYPE_INT32,
+    RESAMP_TYPE_GLOBAL,
+    RESAMP_TYPE_LOCAL,
+    RESAMP_TYPE_INT8,
+    RESAMP_TYPE_INT16,
+    RESAMP_TYPE_FLOAT,
+    RESAMP_TYPE_GLOBAL_ARRAY,
+    RESAMP_TYPE_LOCAL_ARRAY,
+    RESAMP_TYPE_LABEL, // 8 characters
+    RESAMP_TYPE_GLOBAL_LABEL,
+    RESAMP_TYPE_LOCAL_LABEL,
+    RESAMP_TYPE_GLOBAL_LABEL_ARRAY,
+    RESAMP_TYPE_LOCAL_LABEL_ARRAY,
+    RESAMP_TYPE_STRING,  // a length byte and its characters
+    RESAMP_TYPE_LABEL16, // 16 characters
+    RESAMP_TYPE_GLOBAL_LABEL16,
+    RESAMP_TYPE_LOCAL_LABEL16,
+    RESAMP_TYPE_GLOBAL_LABEL16_ARRAY,
+    RESAMP_TYPE_LOCAL_LABEL16_ARRAY,
+};
+
 class IScripts
 {
 public:
@@ -135,6 +188,38 @@ public:
     virtual IScriptThread* CreateThread(const char* name) = 0;
     // null past the last one
     virtual int32_t* GetGlobal(uint32_t index) = 0;
+
+    // opcodes 0A8C to 7FFF, from OnLoad on. The last one to take an opcode has it. anyNumber: its arguments go on up to
+    // a RESAMP_TYPE_END
+    virtual bool RegisterCommand(uint16_t opcode, ReSAMPScriptProc proc, bool anyNumber) = 0;
+    // the opcode of the command that runs
+    virtual uint16_t GetCommand() = 0;
+
+    // the running command's arguments. What CollectParams read and StoreParams writes, 32 of them
+    virtual int32_t* GetParams() = 0;
+    virtual void CollectParams(ReSAMPScript* script, int32_t count) = 0;
+    virtual void StoreParams(ReSAMPScript* script, int32_t count) = 0;
+    // a text argument, 255 bytes are always enough
+    virtual void ReadText(ReSAMPScript* script, char* buffer, uint8_t size) = 0;
+    // a variable's storage and the bytes from it to its array's end. The argument has to be a variable
+    virtual void* GetVariable(ReSAMPScript* script, uint32_t* size) = 0;
+    // the arguments left, up to the RESAMP_TYPE_END, into another script's locals
+    virtual void PassParams(ReSAMPScript* script, ReSAMPScript* to) = 0;
+    // the command's condition, put together with the if's others
+    virtual void SetCondition(ReSAMPScript* script, bool condition) = 0;
+    // to a label: under 0 it's the script's own, 0 ends the script
+    virtual void Jump(ReSAMPScript* script, int32_t label) = 0;
+    // tells the console, once for each opcode
+    virtual void NotSupported(ReSAMPScript* script, uint16_t opcode) = 0;
+
+    // the script's locals, or the mission's
+    virtual int32_t* GetLocals(ReSAMPScript* script) = 0;
+    // the active ones, by next
+    virtual ReSAMPScript* GetFirst() = 0;
+    // the code is copied and runs from start. The name's cut to 7 characters. Null for a second mission
+    virtual ReSAMPScript* CreateScript(const char* name, const void* code, uint32_t size, uint32_t start, bool mission) = 0;
+    // one CreateScript made. It's freed after the frame's scripts ran, its own command has to return 1
+    virtual void EndScript(ReSAMPScript* script) = 0;
 
 protected:
     ~IScripts() {}
@@ -159,6 +244,13 @@ public:
     // up to 4 bytes, 0 where there's nothing
     virtual uint32_t Read(uint32_t address, uint32_t size) = 0;
     virtual void Write(uint32_t address, uint32_t size, uint32_t value) = 0;
+
+    // memory of the plugin's own under an address, 0 if there's no room. Unmap it before it's gone
+    virtual uint32_t Map(void* pointer, uint32_t size, bool writable) = 0;
+    virtual void Unmap(uint32_t address) = 0;
+    // a script's struct, laid out as gta's. From then on its locals are mapped too
+    virtual uint32_t GetScriptAddress(ReSAMPScript* script) = 0;
+    virtual ReSAMPScript* GetScript(uint32_t address) = 0;
 
 protected:
     ~IScriptMemory() {}
@@ -214,6 +306,8 @@ public:
     virtual void CloseDirectory(void* directory) = 0;
     // the user's, utf-8, null if there's none. Until the next call
     virtual const char* GetUserFolder(eReSAMPFolder folder) = 0;
+    // the game's own in the documents
+    virtual const char* GetUserDirectory() = 0;
 
 protected:
     ~IFiles() {}
@@ -228,6 +322,15 @@ public:
     // the game's texts by their key of up to 7 characters
     virtual const char* GetGameText(const char* key) = 0;
     virtual void SetGameText(const char* key, const char* text) = 0;
+    // one SetGameText set
+    virtual void RemoveGameText(const char* key) = 0;
+
+    // the game's messages, copied up to 255 characters. Times are in milliseconds
+    virtual void ShowHelp(const char* text) = 0;
+    // styles 0 to 6
+    virtual void ShowBigMessage(const char* text, int32_t time, int32_t style) = 0;
+    // a subtitle, now or after those that wait
+    virtual void ShowMessage(const char* text, int32_t time, bool now) = 0;
 
 protected:
     ~IText() {}
@@ -251,6 +354,9 @@ enum eReSAMPEntityFlags : uint32_t
     RESAMP_ENTITY_DEAD = 1 << 2, // a dead ped, a wrecked or drowning vehicle
     RESAMP_ENTITY_ENGINE_ON = 1 << 3,
     RESAMP_ENTITY_SIREN_ON = 1 << 4,
+    RESAMP_ENTITY_PLAYER = 1 << 5,  // a player's ped
+    RESAMP_ENTITY_WRECKED = 1 << 6, // a wrecked vehicle
+    RESAMP_ENTITY_MISSION = 1 << 7, // a ped or a vehicle that isn't the traffic's
 };
 
 // peds, vehicles and objects by the handles the script commands use
@@ -273,6 +379,15 @@ public:
     virtual int32_t GetGear(int32_t vehicle) = 0;
     virtual int32_t GetNumGears(int32_t vehicle) = 0;
     virtual void SetEngineOn(int32_t vehicle, bool on) = 0;
+    // the peds or vehicles a ped knows of, the closest first: slots 0 to 15, -1 for an empty one
+    virtual int32_t GetNearby(int32_t ped, eReSAMPEntity type, int32_t slot) = 0;
+    // the ped a player aims at, -1 if there's none
+    virtual int32_t GetTargetedPed(int32_t player) = 0;
+    // a vehicle model's key in the game's texts, null for another model
+    virtual const char* GetVehicleName(int32_t model) = 0;
+    // the address scripts get for an entity's struct. There's no memory behind it, it only leads back to the entity
+    virtual uint32_t GetAddress(eReSAMPEntity type, int32_t handle) = 0;
+    virtual int32_t GetHandleAt(eReSAMPEntity type, uint32_t address) = 0;
 
 protected:
     ~IEntities() {}
@@ -384,6 +499,10 @@ public:
     // until the next call, null if it has no text
     virtual const char* GetClipboard() = 0;
     virtual bool SetClipboard(const char* text) = 0;
+    // while the menu has the keyboard no key is down
+    virtual bool IsKeyDown(int32_t key) = 0;
+    // a letter's or digit's key as the game's pads have it, gone down this frame
+    virtual bool IsCharPressed(int32_t character) = 0;
 
 protected:
     ~IInput() {}
@@ -531,6 +650,17 @@ public:
     }
     // the game quits
     virtual void OnShutdown() {}
+    // a new game's scripts and their memory are ready: the time to create some
+    virtual void OnScriptsStart() {}
+    // the scripts ended and their memory goes: before a new game, and when the game quits, after OnShutdown
+    virtual void OnScriptsStop() {}
+    // the frame's scripts ran
+    virtual void OnScriptsProcessed() {}
+    // a script ended, its struct is still there
+    virtual void OnScriptEnded(ReSAMPScript* script)
+    {
+        (void)script;
+    }
 
 protected:
     ~IPlugin() {}

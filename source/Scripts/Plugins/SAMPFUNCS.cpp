@@ -137,10 +137,10 @@ static void WriteAny(CRunningScript* pScript, int32 value, const char* pText = "
         CleoWriteInt(pScript, value);
 }
 
-bool SampFuncsIsVariadic(int32 command)
+static void CleoRegisterCommand(uint16 command, CustomCommandProc pProc)
 {
     const tOpcodeInfo* pInfo = FindOpcode(command);
-    return pInfo && pInfo->bVariadic;
+    CCustomScripts::RegisterCommand(command, pProc, pInfo && pInfo->bVariadic);
 }
 
 static int8 NotSupported(CRunningScript* pScript)
@@ -3011,7 +3011,7 @@ static int8 CmdProcessLineOfSight(CRunningScript* pScript)
         if (uint8* pDest = ScriptMemoryGet(colPoint, SDL_min(sizeof(point), (size_t)0x2C), NULL, true))
             memcpy(pDest, &point, SDL_min(sizeof(point), (size_t)0x2C));
     }
-    CleoWriteInt(pScript, bResult ? (int32)CleoEntityStructAddress(pEntity) : 0);
+    CleoWriteInt(pScript, bResult ? (int32)ScriptMemoryEntityAddress(pEntity) : 0);
     CleoSetCondResult(pScript, bResult);
     return 0;
 }
@@ -6062,7 +6062,7 @@ static void Render(bool bDraw)
 
 // lifecycle
 
-void RegisterSampFuncsCommands()
+static void RegisterSampFuncsCommands()
 {
     // what isn't done reads its arguments and does nothing
     for (const tOpcodeInfo& info : s_aOpcodes)
@@ -6428,6 +6428,10 @@ void RegisterSampFuncsCommands()
 
 void SampFuncsInit()
 {
+    static bool s_bRegistered;
+    if (!s_bRegistered)
+        RegisterSampFuncsCommands();
+    s_bRegistered = true;
     RakHookSetHandler(OnRakHook);
     GuiSetScriptHooks(Render, DialogsMsgProc);
 }

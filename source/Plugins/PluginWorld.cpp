@@ -3,11 +3,13 @@
 #include "../Core/Maths/Quaternion.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Scripts/Plugins/Cleo.h"
+#include "../Scripts/ScriptMemory.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
@@ -98,6 +100,10 @@ public:
                 flags |= RESAMP_ENTITY_FADING_OUT;
             if (!pPed->IsAlive())
                 flags |= RESAMP_ENTITY_DEAD;
+            if (pPed->IsPlayer())
+                flags |= RESAMP_ENTITY_PLAYER;
+            if (pPed->GetCharCreatedBy() != RANDOM_CHAR)
+                flags |= RESAMP_ENTITY_MISSION;
         }
         else if (type == RESAMP_ENTITY_VEHICLE)
         {
@@ -106,6 +112,10 @@ public:
                 flags |= RESAMP_ENTITY_FADING_OUT;
             if (pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_nVehicleFlags.bIsDrowning)
                 flags |= RESAMP_ENTITY_DEAD;
+            if (pVehicle->GetStatus() == STATUS_WRECKED)
+                flags |= RESAMP_ENTITY_WRECKED;
+            if (pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
+                flags |= RESAMP_ENTITY_MISSION;
             if (pVehicle->m_nVehicleFlags.bEngineOn)
                 flags |= RESAMP_ENTITY_ENGINE_ON;
             if (pVehicle->m_nVehicleFlags.bSirenOrAlarm)
@@ -196,6 +206,48 @@ public:
         if (CVehicle* pVehicle = GetVehicle(vehicle))
             pVehicle->SetEngineOn(on);
     }
+
+    int32_t GetNearby(int32_t ped, eReSAMPEntity type, int32_t slot) override
+    {
+        CPed* pPed = CPools::GetPedPool().GetAt(ped);
+        CPedIntelligence* pIntelligence = pPed ? pPed->GetPedIntelligence() : NULL;
+        if (!pIntelligence || slot < 0 || slot >= CEntityScanner::MAX_NUM_ENTITIES)
+            return -1;
+        if (type == RESAMP_ENTITY_PED)
+        {
+            CPed* pNearby = (CPed*)pIntelligence->GetNearbyPeds()[slot];
+            return pNearby ? CPools::GetPedPool().GetIndex(pNearby) : -1;
+        }
+        if (type == RESAMP_ENTITY_VEHICLE)
+        {
+            CVehicle* pNearby = (CVehicle*)pIntelligence->GetNearbyVehicles()[slot];
+            return pNearby ? CPools::GetVehiclePool().GetIndex(pNearby) : -1;
+        }
+        return -1;
+    }
+
+    int32_t GetTargetedPed(int32_t player) override
+    {
+        CPed* pPed = (uint32)player < WORLD_MAX_PLAYERS ? CWorld::Players[player].pPed : NULL;
+        CEntity* pTarget = pPed ? pPed->GetWeaponLockOnTarget() : NULL;
+        return pTarget && pTarget->GetIsTypePed() ? CPools::GetPedPool().GetIndex((CPed*)pTarget) : -1;
+    }
+
+    const char* GetVehicleName(int32_t model) override
+    {
+        CBaseModelInfo* pModelInfo = (uint32)model < NUM_MODEL_INFOS ? CModelInfo::GetModelInfo(model) : NULL;
+        return pModelInfo && pModelInfo->GetModelType() == MI_TYPE_VEHICLE ? ((CVehicleModelInfo*)pModelInfo)->GetGameName() : NULL;
+    }
+
+    uint32_t GetAddress(eReSAMPEntity type, int32_t handle) override
+    {
+        return ScriptMemoryEntityAddress(PluginApiGetEntity(type, handle));
+    }
+
+    int32_t GetHandleAt(eReSAMPEntity type, uint32_t address) override
+    {
+        return ScriptMemoryEntityHandle(type, address);
+    }
 };
 
 static sRadarTrace* GetTrace(int32 blip)
@@ -243,7 +295,7 @@ public:
         hit->surface = colPoint.GetSurfaceTypeB();
         hit->piece = colPoint.GetPieceTypeB();
         hit->entityType = pEntity ? (eReSAMPEntity)pEntity->GetType() : RESAMP_ENTITY_NONE;
-        hit->entityAddress = CleoEntityStructAddress(pEntity);
+        hit->entityAddress = ScriptMemoryEntityAddress(pEntity);
         return true;
     }
 

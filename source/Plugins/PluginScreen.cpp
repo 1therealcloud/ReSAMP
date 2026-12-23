@@ -182,6 +182,16 @@ public:
         return SDL_SetClipboardText(text);
     }
 
+    bool IsKeyDown(int32_t key) override
+    {
+        return (AsyncKeyState(key) & 0x8000) != 0;
+    }
+
+    bool IsCharPressed(int32_t character) override
+    {
+        return character >= 0 && character < PAD_NUM_ASCII_KEYS && CPad::NewKeyState.kAscii[character] && !CPad::OldKeyState.kAscii[character];
+    }
+
 private:
     std::string m_clipboard;
 };

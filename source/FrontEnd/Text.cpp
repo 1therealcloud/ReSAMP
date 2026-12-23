@@ -6,15 +6,19 @@
 #include "../ModLoader/ModLoader.h"
 #include "../Network/menupool.h"
 #include "../Network/netgame.h"
-#include "../Scripts/CustomScript.h"
 #include "Frontend.h"
 #include "Messages.h"
 
+#include <unordered_map>
+
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
+#include <string>
 
 // the version and the character size, two uint16s
 #define GXT_HEADER_SIZE 4
+#define CUSTOM_TEXT_KEY_LENGTH 7
 #define GXT_TABL_ENTRY_SIZE 12 // a table's 8 byte name and 32-bit offset
 
 struct ChunkHeader
@@ -211,6 +215,31 @@ void CText::Unload()
     m_pData = NULL;
 }
 
+static std::unordered_map<std::string, std::string> s_CustomTexts;
+
+static std::string CustomKey(const char* pKey)
+{
+    std::string key;
+    for (const char* p = pKey; *p && key.size() < CUSTOM_TEXT_KEY_LENGTH; p++)
+        key.push_back((char)toupper((uint8)*p));
+    return key;
+}
+
+void CText::SetCustom(const char* pKey, const char* pText)
+{
+    s_CustomTexts[CustomKey(pKey)] = pText;
+}
+
+void CText::RemoveCustom(const char* pKey)
+{
+    s_CustomTexts.erase(CustomKey(pKey));
+}
+
+void CText::ClearCustom()
+{
+    s_CustomTexts.clear();
+}
+
 char* CText::Get(const char* Ident)
 {
     // mod loader: its menu's ML_ texts, no gxt has them
@@ -220,9 +249,13 @@ char* CText::Get(const char* Ident)
     if (Ident[0] == ' ' || Ident[0] == 0)
         return EmptyText();
 
-    // cleo's texts: cleo_text's fxt and the scripts' own, its hook went ahead of the rest
-    if (const char* pCleoText = CCustomScripts::GetText(Ident))
-        return (char*)pCleoText;
+    // the plugins': cleo's hook went ahead of the rest
+    if (!s_CustomTexts.empty())
+    {
+        auto it = s_CustomTexts.find(CustomKey(Ident));
+        if (it != s_CustomTexts.end())
+            return &it->second[0];
+    }
 
     // mod loader: the mods' fxt texts, ahead of sa-mp's as the original's text hook went in after sa-mp's
     if (const char* pFxtText = CModFiles::GetText(Ident))
