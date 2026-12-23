@@ -685,6 +685,7 @@ void CRemotePlayer::ArmSyncedWeapon(uint8 byteWeapon)
 
 void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime)
 {
+    m_pCurrentVehicle = nullptr;
     // drop packets older than the last one applied
     if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
         return;
@@ -763,7 +764,8 @@ void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA* pData)
     if (!wID || wID == 0xffff || !pNetGame)
         return;
     CVehicle* pTrailer = pNetGame->GetVehiclePool()->GetAt(wID);
-    CVehicle* pTractor = m_pCurrentVehicle;
+    // looked up again, the vehicle may have been deleted since the last frame
+    CVehicle* pTractor = m_pCurrentVehicle ? pNetGame->GetVehiclePool()->GetAt(m_VehicleID) : nullptr;
     if (!pTractor || !pTrailer)
         return;
     if (!IsTrailerVehicleModel(pTrailer->GetModelIndex()) && pTractor->GetModelIndex() != 525)
