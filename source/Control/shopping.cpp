@@ -2,7 +2,6 @@
 
 #include "../Animation/AnimManager.h"
 #include "../Audio/AERadioTrackManager.h"
-#include "../Clothes/clothes.h"
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Timer.h"
@@ -10,6 +9,7 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Clothes/Clothes.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Wanted.h"
 #include "../Peds/player.h"

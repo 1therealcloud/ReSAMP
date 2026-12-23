@@ -2,7 +2,6 @@
 
 #include "../Audio/audiozones.h"
 #include "../Buildings/IplStore.h"
-#include "../Clothes/clothes.h"
 #include "../Collision/ColStore.h"
 #include "../Core/General.h"
 #include "../Event/Events.h"
@@ -15,6 +14,7 @@
 #include "../Objects/Entity.h"
 #include "../Objects/Object.h"
 #include "../Objects/Placeable.h"
+#include "../Peds/Clothes/Clothes.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"

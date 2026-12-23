@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Animation/AnimManagerData.h"
-#include "../Core/dma.h"
+#include "../../Animation/AnimManagerData.h"
+#include "../../Core/dma.h"
 
 class CPedClothesDesc;
 

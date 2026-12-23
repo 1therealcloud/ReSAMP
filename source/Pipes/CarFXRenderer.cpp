@@ -1,7 +1,7 @@
 #include "CarFXRenderer.h"
 
-#include "../Clothes/ClothesBuilder.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Clothes/ClothesBuilder.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/clouds.h"
 #include "../RwStuff/PipelinePlugin.h"

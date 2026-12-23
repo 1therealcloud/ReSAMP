@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Core/dma.h"
-#include "../Effects/fxList.h"
+#include "../../Core/dma.h"
+#include "../../Effects/fxList.h"
 
 class BoneNode_c;
 struct RpHAnimBlendInterpFrame;

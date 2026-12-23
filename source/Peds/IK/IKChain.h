@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Core/dma.h"
-#include "../Effects/fxList.h"
+#include "../../Core/dma.h"
+#include "../../Effects/fxList.h"
 #include "BoneNode.h"
 
 // IKChainManager_c::LookAt's usual speed, blend time (ms) and priority, which most of its callers pass

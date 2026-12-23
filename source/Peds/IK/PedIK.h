@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/dma.h"
+#include "../../Core/dma.h"
 
 struct AnimBlendFrameData;
 class CPed;

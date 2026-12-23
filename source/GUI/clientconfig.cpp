@@ -1,8 +1,8 @@
 #include "clientconfig.h"
 
+#include "../Peds/IK/IKChain.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
-#include "../Ragdoll/IKChain.h"
 #include "../Renderer/Camera.h"
 #include "../app/app.h"
 #include "../app/skeleton.h"

@@ -1,7 +1,6 @@
 #include "player.h"
 
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Clothes/clothes.h"
 #include "../Control/Clock.h"
 #include "../Control/Stats.h"
 #include "../Control/entryexits.h"
@@ -43,6 +42,7 @@
 #include "../app/Game.h"
 #include "../app/Pad.h"
 #include "../app/skeleton.h"
+#include "Clothes/Clothes.h"
 #include "PedGeometryAnalyser.h"
 #include "PedIntelligence.h"
 #include "PlayerPed.h"

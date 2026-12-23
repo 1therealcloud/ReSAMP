@@ -85,8 +85,8 @@ add_executable(gta_sa WIN32
 	Buildings/Building.cpp
 	Buildings/IplStore.cpp
 	Buildings/RemovedBuildings.cpp
-	Clothes/clothes.cpp
-	Clothes/ClothesBuilder.cpp
+	Peds/Clothes/Clothes.cpp
+	Peds/Clothes/ClothesBuilder.cpp
 	Collision/ColBox.cpp
 	Collision/ColBvh.cpp
 	Collision/ColLine.cpp
@@ -228,7 +228,7 @@ add_executable(gta_sa WIN32
 	Peds/Ped.cpp
 	Peds/PedFight.cpp
 	Peds/PedGeometryAnalyser.cpp
-	Peds/PedIK.cpp
+	Peds/IK/PedIK.cpp
 	Peds/PedIntelligence.cpp
 	Peds/pedplacement.cpp
 	Peds/PedParachute.cpp
@@ -246,8 +246,8 @@ add_executable(gta_sa WIN32
 	Pipes/PC_GrassRenderer.cpp
 	Pipes/PC_PlantsMgr.cpp
 	Pipes/PC_PlantsMgr_overlay.cpp
-	Ragdoll/BoneNode.cpp
-	Ragdoll/IKChain.cpp
+	Peds/IK/BoneNode.cpp
+	Peds/IK/IKChain.cpp
 	Renderer/2dEffect.cpp
 	Renderer/birds.cpp
 	Renderer/clouds.cpp

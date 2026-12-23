@@ -12,7 +12,7 @@ class CAnimBlendAssociation;
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Objects/Physical.h"
 #include "../Weapons/Weapon.h"
-#include "PedIK.h"
+#include "IK/PedIK.h"
 
 class CPtrList;
 class CPedIntelligence;

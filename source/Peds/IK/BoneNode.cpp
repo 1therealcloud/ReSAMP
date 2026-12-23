@@ -1,8 +1,8 @@
 #include "BoneNode.h"
 
-#include "../Animation/AnimManagerData.h"
-#include "../Animation/RpAnimBlend.h"
-#include "../Maths/Maths.h"
+#include "../../Animation/AnimManagerData.h"
+#include "../../Animation/RpAnimBlend.h"
+#include "../../Maths/Maths.h"
 
 #include <math.h>
 
