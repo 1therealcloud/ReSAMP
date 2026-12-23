@@ -208,7 +208,7 @@ private:
     int m_iArrowMarker = -1;
 
     // saved local state while ApplyControlState is in effect
-    uint8 m_SavedPad[0x130];
+    uint8 m_SavedPad[0x150];
     bool m_bControlStateApplied;
     unsigned char m_SavedPlayerInFocus;
 };

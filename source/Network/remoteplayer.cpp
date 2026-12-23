@@ -50,7 +50,8 @@
 struct NetSavedControl
 {
     CControllerState pad0New, pad0Old, pad1New, pad1Old;
-    CVector front, source, sourceBeforeLookBehind, up;
+    CVector front, source, sourceBeforeLookBehind, up, aimingTarget;
+    CQueuedMode weaponMode;
     int16 mode;
     float fov;
     float aspect;
@@ -58,7 +59,7 @@ struct NetSavedControl
     uint16 pad0Disable, pad1Disable;
     bool bMouseSteering, bMouseFlying;
 };
-static_assert(sizeof(NetSavedControl) <= 0x130, "NetSavedControl");
+static_assert(sizeof(NetSavedControl) <= 0x150, "NetSavedControl");
 
 // previous pressed state per game slot, sa-mp keeps it in its CPlayerPed wrapper
 static CControllerState s_LastKeys[MAX_PLAYER_SLOTS];
@@ -1126,6 +1127,8 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     s->sourceBeforeLookBehind = cam.SourceBeforeLookBehind;
     s->up = cam.Up;
     s->mode = cam.Mode;
+    s->weaponMode = TheCamera.PlayerWeaponMode;
+    s->aimingTarget = TheCamera.m_cvecAimingTargetCoors;
     s->fov = cam.FOV;
     s->aspect = CDraw::GetAspectRatio();
     for (int i = 0; i < NUM_WEAPON_SKILL_STATS; i++)
@@ -1141,6 +1144,8 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     vecRight.Normalise();
     cam.Up = CrossProduct(vecRight, cam.Front);
     cam.Mode = m_aimSync.byteCamMode;
+    // the ped's tasks set and clear the weapon camera, that must not reach the local player's
+    TheCamera.PlayerWeaponMode.Mode = m_aimSync.byteCamMode == CCam::MODE_FOLLOWPED ? CCam::MODE_NONE : m_aimSync.byteCamMode;
     cam.FOV = m_aimSync.GetCamExtZoom() * (1.0f / 63.0f) * 35.0f + 35.0f;
     CDraw::SetAspectRatio(m_aimSync.aspect_ratio * (1.0f / 255.0f) + 1.0f);
 
@@ -1170,6 +1175,8 @@ void CRemotePlayer::RestoreControlState()
     cam.SourceBeforeLookBehind = s->sourceBeforeLookBehind;
     cam.Up = s->up;
     cam.Mode = s->mode;
+    TheCamera.PlayerWeaponMode = s->weaponMode;
+    TheCamera.m_cvecAimingTargetCoors = s->aimingTarget;
     cam.FOV = s->fov;
     CDraw::SetAspectRatio(s->aspect);
     for (int i = 0; i < NUM_WEAPON_SKILL_STATS; i++)
