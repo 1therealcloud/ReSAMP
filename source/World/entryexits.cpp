@@ -128,7 +128,7 @@ void CEntryExitManager::Update()
                     if (camToEE.MagnitudeSqr() < ENTRYEXIT_MARKER_RANGE * ENTRYEXIT_MARKER_RANGE)
                     {
                         posn.z += ENTRYEXIT_MARKER_Z_OFFSET;
-                        C3dMarkers::PlaceMarkerCone((u_native)pEntryExit, posn, ENTRYEXIT_MARKER_SIZE, 255, 255, 0, 255, ENTRYEXIT_MARKER_PERIOD, ENTRYEXIT_MARKER_PULSE_FRACTION,
+                        C3dMarkers::PlaceMarkerCone((uintptr_t)pEntryExit, posn, ENTRYEXIT_MARKER_SIZE, 255, 255, 0, 255, ENTRYEXIT_MARKER_PERIOD, ENTRYEXIT_MARKER_PULSE_FRACTION,
                                                     ENTRYEXIT_MARKER_ROTATE_RATE, 0);
                     }
                 }

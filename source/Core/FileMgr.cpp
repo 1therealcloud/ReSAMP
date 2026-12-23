@@ -77,41 +77,41 @@ int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize
     return total;
 }
 
-s_native CFileMgr::OpenFile(const char* pFilename, const char* pReadString, bool bOptional)
+FILE* CFileMgr::OpenFile(const char* pFilename, const char* pReadString, bool bOptional)
 {
     // off windows the game's backslashed, any-case names are looked up (GameFOpen)
     // sa-mp: samp.saa's file first, as its hooked CreateFileA served the game's fopen
     FILE* fp = ArchiveFOpen(pFilename, pReadString);
     if (!fp && !bOptional)
         LogOpenError(pFilename);
-    return (s_native)fp;
+    return fp;
 }
 
-int32 CFileMgr::Read(s_native id, char* pData, int32 size)
+int32 CFileMgr::Read(FILE* file, char* pData, int32 size)
 {
     // a file that didn't open is an empty one, the crt's calls crash on it
-    if (!id)
+    if (!file)
         return 0;
-    return (int32)fread(pData, 1, size, (FILE*)id);
+    return (int32)fread(pData, 1, size, file);
 }
 
-int32 CFileMgr::Write(s_native id, char* pData, int32 size)
+int32 CFileMgr::Write(FILE* file, char* pData, int32 size)
 {
-    if (!id)
+    if (!file)
         return 0;
-    return (int32)fwrite(pData, 1, size, (FILE*)id);
+    return (int32)fwrite(pData, 1, size, file);
 }
 
-bool CFileMgr::Seek(s_native id, int32 offset, int32 origin)
+bool CFileMgr::Seek(FILE* file, int32 offset, int32 origin)
 {
-    if (!id)
+    if (!file)
         return true;
-    return fseek((FILE*)id, offset, origin);
+    return fseek(file, offset, origin);
 }
 
-bool CFileMgr::ReadLine(s_native id, char* pLine, int32 maxLen)
+bool CFileMgr::ReadLine(FILE* file, char* pLine, int32 maxLen)
 {
-    if (!id || !fgets(pLine, maxLen, (FILE*)id))
+    if (!file || !fgets(pLine, maxLen, file))
         return false;
     // crlf ends as lf, as windows' text mode reads it; elsewhere the data's crlf lines kept a cr that
     // made blank lines count as lines
@@ -139,11 +139,11 @@ static char* CleanLine(char* pLine)
     return pLine;
 }
 
-char* CFileMgr::LoadLine(s_native id)
+char* CFileMgr::LoadLine(FILE* file)
 {
     static char s_line[FILE_LINE_LEN];
 
-    if (!ReadLine(id, s_line, sizeof(s_line)))
+    if (!ReadLine(file, s_line, sizeof(s_line)))
         return NULL;
     return CleanLine(s_line);
 }
@@ -167,21 +167,21 @@ char* CFileMgr::LoadLine(uint8** ppData, int32& size)
     return CleanLine(s_line);
 }
 
-int32 CFileMgr::CloseFile(s_native id)
+int32 CFileMgr::CloseFile(FILE* file)
 {
-    if (!id)
+    if (!file)
         return EOF;
-    return fclose((FILE*)id);
+    return fclose(file);
 }
 
-int32 CFileMgr::GetTotalSize(s_native id)
+int32 CFileMgr::GetTotalSize(FILE* file)
 {
-    if (!id)
+    if (!file)
         return 0;
-    int32 pos = (int32)ftell((FILE*)id);
-    fseek((FILE*)id, 0, SEEK_END);
-    int32 size = (int32)ftell((FILE*)id);
-    fseek((FILE*)id, pos, SEEK_SET);
+    int32 pos = (int32)ftell(file);
+    fseek(file, 0, SEEK_END);
+    int32 size = (int32)ftell(file);
+    fseek(file, pos, SEEK_SET);
     return size;
 }
 

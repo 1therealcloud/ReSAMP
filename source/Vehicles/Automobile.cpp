@@ -4090,12 +4090,12 @@ void CAutomobile::PreRender()
                         switch (SirenState)
                         {
                             case 0:
-                                CCoronas::RegisterCorona((u_native)this + 21 + SirenNum, this, Red1, Green1, Blue1, 255, SirenCoors, 0.4f, TheCamera.LODDistMultiplier * 150.0f,
+                                CCoronas::RegisterCorona((uintptr_t)this + 21 + SirenNum, this, Red1, Green1, Blue1, 255, SirenCoors, 0.4f, TheCamera.LODDistMultiplier * 150.0f,
                                                          CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF,
                                                          CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, true);
                                 break;
                             case 2:
-                                CCoronas::RegisterCorona((u_native)this + 21 + SirenNum, this, Red2, Green2, Blue2, 255, SirenCoors, 0.4f, TheCamera.LODDistMultiplier * 150.0f,
+                                CCoronas::RegisterCorona((uintptr_t)this + 21 + SirenNum, this, Red2, Green2, Blue2, 255, SirenCoors, 0.4f, TheCamera.LODDistMultiplier * 150.0f,
                                                          CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF,
                                                          CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, true);
                                 break;
@@ -4109,7 +4109,7 @@ void CAutomobile::PreRender()
             {
                 CVector offset(0.0f, -0.4f, 0.95f);
                 CVector posWld = GetMatrix() * offset;
-                CCoronas::RegisterCorona((u_native)this + 17, this, CTimeCycle::GetSpriteBrightness() * 100.0f, CTimeCycle::GetSpriteBrightness() * 100.0f, 0, 255, offset, 0.8f,
+                CCoronas::RegisterCorona((uintptr_t)this + 17, this, CTimeCycle::GetSpriteBrightness() * 100.0f, CTimeCycle::GetSpriteBrightness() * 100.0f, 0, 255, offset, 0.8f,
                                          TheCamera.LODDistMultiplier * 150.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE,
                                          CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, true);
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, posWld, CVector(0.0f, 0.0f, 0.0f), 10.0f, 0.1f, 0.1f, 0.05f, CPointLights::FOGEFF_OFF, true, NULL);
@@ -4120,7 +4120,7 @@ void CAutomobile::PreRender()
             {
                 CVector offset(0.0f, 0.0f, 0.85f);
                 CVector posWld = GetMatrix() * offset;
-                CCoronas::RegisterCorona((u_native)this + 17, this, CTimeCycle::GetSpriteBrightness() * 100.0f, CTimeCycle::GetSpriteBrightness() * 100.0f, 0, 255, offset, 0.8f,
+                CCoronas::RegisterCorona((uintptr_t)this + 17, this, CTimeCycle::GetSpriteBrightness() * 100.0f, CTimeCycle::GetSpriteBrightness() * 100.0f, 0, 255, offset, 0.8f,
                                          TheCamera.LODDistMultiplier * 150.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE,
                                          CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, true);
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, posWld, CVector(0.0f, 0.0f, 0.0f), 10.0f, 0.1f, 0.1f, 0.05f, CPointLights::FOGEFF_OFF, true, NULL);
@@ -4136,7 +4136,7 @@ void CAutomobile::PreRender()
                                            CPointLights::FOGEFF_OFF, true, NULL);
                 if ((CTimer::GetTimeInMilliseconds() & 256) && DotProduct(GetMatrix().GetForward(), TheCamera.GetForward()) < 0.0f)
                 {
-                    CCoronas::RegisterCorona((u_native)this + 21, this, 0, 0, 255, 255, offset, 0.4f, TheCamera.LODDistMultiplier * 150.0f, CCoronas::CORONATYPE_SHINYSTAR,
+                    CCoronas::RegisterCorona((uintptr_t)this + 21, this, 0, 0, 255, 255, offset, 0.4f, TheCamera.LODDistMultiplier * 150.0f, CCoronas::CORONATYPE_SHINYSTAR,
                                              CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                                              CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, true);
                 }
@@ -5869,7 +5869,7 @@ void CAutomobile::DoNitroEffect(float keyframeTime)
         if (pHandling->mFlags & MF_DOUBLE_EXHAUST)
             vecLight.x = 0.0f;
         vecLight = GetMatrix() * vecLight - GetMatrix().GetForward() * RT_NITRO_LIGHT_BACK;
-        float fBrightness = CMaths::Abs(keyframeTime) * RtShadowsFlicker((uint32)(u_native)this);
+        float fBrightness = CMaths::Abs(keyframeTime) * RtShadowsFlicker((uint32)(uintptr_t)this);
         CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecLight, CVector(0.0f, 0.0f, 0.0f), RT_NITRO_LIGHT_RANGE, RT_NITRO_LIGHT_COLOUR[0] * fBrightness,
                                RT_NITRO_LIGHT_COLOUR[1] * fBrightness, RT_NITRO_LIGHT_COLOUR[2] * fBrightness, CPointLights::FOGEFF_OFF, true, NULL);
     }

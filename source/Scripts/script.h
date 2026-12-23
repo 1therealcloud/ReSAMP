@@ -564,8 +564,8 @@ public:
     static uint8* GetMainScriptAddress(int32 Offset);
     static void Save();
     static void Load();
-    static void HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
-    static void HighlightImportantAngledArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4, float CentreZ);
+    static void HighlightImportantArea(uintptr_t AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
+    static void HighlightImportantAngledArea(uintptr_t AreaID, float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4, float CentreZ);
     static bool IsPedStopped(CPed* pPedToCheck);
     static bool IsVehicleStopped(CVehicle* pVehicleToCheck);
     static void CleanUpThisPed(CPed* pPed);

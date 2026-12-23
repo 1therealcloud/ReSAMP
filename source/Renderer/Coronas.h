@@ -20,7 +20,7 @@ class CRegisteredCorona
 {
 public:
     CVector Coordinates;
-    u_native Identifier;
+    uintptr_t Identifier;
     rw::Texture* pTex;
     float Size;
     float NormalAngle;
@@ -167,13 +167,13 @@ public:
     static void RenderSunReflection();
     static void Init();
     static void Shutdown();
-    static void RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range, uint8 CoronaType,
-                               uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
+    static void RegisterCorona(uintptr_t ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range,
+                               uint8 CoronaType, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
                                bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore);
-    static void RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range,
+    static void RegisterCorona(uintptr_t ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range,
                                rw::Texture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade,
                                float ArgPullTowardsCam, bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore);
-    static void UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range, float fNormalAngle);
+    static void UpdateCoronaCoors(uintptr_t ID, const CVector& Coors, float Range, float fNormalAngle);
     static void DoSunAndMoon();
 };
 

@@ -57,7 +57,7 @@ public:
 
 private:
     bool ShouldCreate(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation);
-    FxSystemBP_c* LoadFxSystemBP(const char* filename, s_native fileId);
+    FxSystemBP_c* LoadFxSystemBP(const char* filename, FILE* fileId);
     Particle_c* GetParticle(int8 primType);
     void ReturnParticle(FxEmitterPrt_c* prtPtr);
     void CalcFrustumInfo(rw::Camera* camPtr);

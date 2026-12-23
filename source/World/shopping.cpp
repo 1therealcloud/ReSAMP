@@ -75,7 +75,7 @@ void CShopping::LoadPrices(const char* pSectionName)
 
     CTimer::Suspend();
 
-    s_native fid = CFileMgr::OpenFile(CModData::GetPath("data\\shopping.dat"), "r");
+    FILE* fid = CFileMgr::OpenFile(CModData::GetPath("data\\shopping.dat"), "r");
 
     const bool bFound = FindSectionInSection(fid, "prices", pSectionName);
 
@@ -174,7 +174,7 @@ void CShopping::LoadShop(const char* pShopName)
     ms_numItemsInShop = 0;
 
     // sa-mp: no "bought" wardrobe shop
-    s_native fid = CFileMgr::OpenFile(CModData::GetPath("data\\shopping.dat"), "r");
+    FILE* fid = CFileMgr::OpenFile(CModData::GetPath("data\\shopping.dat"), "r");
 
     const bool bFound = FindSectionInSection(fid, "shops", pShopName);
 
@@ -269,7 +269,7 @@ void CShopping::RemoveLoadedShop()
     RemoveLoadedPrices();
 }
 
-bool CShopping::FindSection(s_native fid, const char* pSectionName)
+bool CShopping::FindSection(FILE* fid, const char* pSectionName)
 {
     const char* seps = " \t";
     char* pToken;
@@ -302,7 +302,7 @@ bool CShopping::FindSection(s_native fid, const char* pSectionName)
     return false;
 }
 
-bool CShopping::FindSectionInSection(s_native fid, const char* pParentSectionName, const char* pSectionName)
+bool CShopping::FindSectionInSection(FILE* fid, const char* pParentSectionName, const char* pSectionName)
 {
     if (FindSection(fid, pParentSectionName))
     {

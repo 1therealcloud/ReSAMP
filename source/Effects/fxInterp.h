@@ -20,7 +20,7 @@ public:
     uint16* m_times;
     FxInterpInfo_c();
     virtual ~FxInterpInfo_c();
-    virtual void Load(s_native fileId) = 0;
+    virtual void Load(FILE* fileId) = 0;
 };
 
 class FxInterpInfoFloat_c : public FxInterpInfo_c
@@ -29,7 +29,7 @@ public:
     float** m_keys;
     FxInterpInfoFloat_c();
     virtual ~FxInterpInfoFloat_c();
-    virtual void Load(s_native fileId);
+    virtual void Load(FILE* fileId);
     void GetVal(float* values, float t);
     float GetVal(int32 attribId, float t, float dt);
 };
@@ -40,7 +40,7 @@ public:
     uint16** m_keys;
     FxInterpInfoU255_c();
     virtual ~FxInterpInfoU255_c();
-    virtual void Load(s_native fileId);
+    virtual void Load(FILE* fileId);
     void GetVal(float* values, float t);
 };
 
@@ -50,7 +50,7 @@ public:
     int16** m_keys;
     FxInterpInfo32_c();
     virtual ~FxInterpInfo32_c();
-    virtual void Load(s_native fileId);
+    virtual void Load(FILE* fileId);
     void GetVal(float* values, float t);
 };
 
@@ -60,6 +60,6 @@ public:
     int16** m_keys;
     FxInterpInfo255_c();
     virtual ~FxInterpInfo255_c();
-    virtual void Load(s_native fileId);
+    virtual void Load(FILE* fileId);
     void GetVal(float* values, float t);
 };

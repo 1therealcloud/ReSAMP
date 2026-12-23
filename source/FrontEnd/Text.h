@@ -21,8 +21,8 @@ class CText
     int32 m_NumKeys = 0;
     char* m_pData = NULL;
 
-    bool LoadKeys(s_native FileId, uint32 Size);
-    bool LoadData(s_native FileId, uint32 Size);
+    bool LoadKeys(FILE* FileId, uint32 Size);
+    bool LoadData(FILE* FileId, uint32 Size);
     char* Search(const char* pKey);
 
 public:

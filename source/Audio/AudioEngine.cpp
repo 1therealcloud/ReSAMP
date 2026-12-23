@@ -759,7 +759,7 @@ void CAECollisionAudioEntity::Initialise()
 
 bool CAudioEngine::Initialise()
 {
-    s_native hFile = 0;
+    FILE* hFile = NULL;
     int BytesRead = 0;
 
     // the hardware's stream thread asks for the time already

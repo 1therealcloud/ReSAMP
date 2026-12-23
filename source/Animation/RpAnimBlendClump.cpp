@@ -58,14 +58,14 @@ static void FrameFindByHashKeyCBskin(AnimBlendFrameData* pFrameData, void* pData
 
     if (animName)
     {
-        if (CKeyGen::GetUppercaseKey(animName) == (uint32)(u_native)pData)
+        if (CKeyGen::GetUppercaseKey(animName) == (uint32)(uintptr_t)pData)
             pFrameDataFound = pFrameData;
     }
 }
 
 static void FrameFindByHashKeyCBnonskin(AnimBlendFrameData* pFrameData, void* pData)
 {
-    if (CKeyGen::GetUppercaseKey(GetFrameNodeName(pFrameData->pFrame)) == (uint32)(u_native)pData)
+    if (CKeyGen::GetUppercaseKey(GetFrameNodeName(pFrameData->pFrame)) == (uint32)(uintptr_t)pData)
         pFrameDataFound = pFrameData;
 }
 
@@ -87,7 +87,7 @@ AnimBlendFrameData* RpAnimBlendClumpFindFrameFromHashKey(rw::Clump* pClump, uint
 
 static void FrameFindByBoneCB(AnimBlendFrameData* pFrameData, void* pData)
 {
-    if ((int32)(u_native)pData == pFrameData->boneTag)
+    if ((int32)(uintptr_t)pData == pFrameData->boneTag)
         pFrameDataFound = pFrameData;
 }
 
@@ -106,7 +106,7 @@ AnimBlendFrameData* RpAnimBlendClumpFindBone(rw::Clump* pClump, uint32 boneTag)
 
 static void FillFrameArrayCBnonskin(AnimBlendFrameData* pFrameData, void* pData)
 {
-    s_native id = CVisibilityPlugins::GetFrameHierarchyId(pFrameData->pFrame);
+    intptr_t id = CVisibilityPlugins::GetFrameHierarchyId(pFrameData->pFrame);
     ((AnimBlendFrameData**)pData)[id] = pFrameData;
 }
 

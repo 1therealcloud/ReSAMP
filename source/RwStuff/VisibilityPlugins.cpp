@@ -44,7 +44,7 @@ struct AtomicVisibilityPlugin
 
 struct FrameVisibilityPlugin
 {
-    s_native m_hierarchyId; // a CClumpModelInfo *
+    intptr_t m_hierarchyId; // a CClumpModelInfo *
 };
 
 struct ClumpVisibilityPlugin
@@ -261,7 +261,7 @@ void CVisibilityPlugins::SetAtomicFlag(rw::Atomic* pAtomic, uint16 flag)
 
 static rw::Atomic* setClumpForAllAtomicsFlagCB(rw::Atomic* pAtomic, void* data)
 {
-    CVisibilityPlugins::SetAtomicFlag(pAtomic, (uint32)(u_native)data);
+    CVisibilityPlugins::SetAtomicFlag(pAtomic, (uint32)(uintptr_t)data);
     return pAtomic;
 }
 
@@ -277,7 +277,7 @@ void CVisibilityPlugins::ClearAtomicFlag(rw::Atomic* pAtomic, uint16 flag)
 
 static rw::Atomic* clearClumpForAllAtomicsFlagCB(rw::Atomic* pAtomic, void* data)
 {
-    CVisibilityPlugins::ClearAtomicFlag(pAtomic, (uint32)(u_native)data);
+    CVisibilityPlugins::ClearAtomicFlag(pAtomic, (uint32)(uintptr_t)data);
     return pAtomic;
 }
 
@@ -809,12 +809,12 @@ void CVisibilityPlugins::SetRenderWareCamera(rw::Camera* pCamera)
     ms_pedFadeDist = 2.0f * SQR(TheCamera.LODDistMultiplier * 70.0f);
 }
 
-void CVisibilityPlugins::SetFrameHierarchyId(rw::Frame* pFrame, s_native value)
+void CVisibilityPlugins::SetFrameHierarchyId(rw::Frame* pFrame, intptr_t value)
 {
     FRAMEPLG(pFrame, m_hierarchyId) = value;
 }
 
-s_native CVisibilityPlugins::GetFrameHierarchyId(rw::Frame* pFrame)
+intptr_t CVisibilityPlugins::GetFrameHierarchyId(rw::Frame* pFrame)
 {
     return FRAMEPLG(pFrame, m_hierarchyId);
 }
@@ -855,7 +855,7 @@ rw::bool32 CVisibilityPlugins::VehicleVisibilityCB_BigVehicle(rw::Clump* pClump)
 
 void CVisibilityPlugins::SetClumpModelInfo(rw::Clump* pClump, CClumpModelInfo* pModelInfo)
 {
-    SetFrameHierarchyId(pClump->getFrame(), (s_native)pModelInfo);
+    SetFrameHierarchyId(pClump->getFrame(), (intptr_t)pModelInfo);
 
     if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
     {

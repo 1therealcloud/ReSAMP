@@ -302,7 +302,7 @@ void nvc(rw::Atomic* pAtomic, rw::bool32 bForce)
 
     if (fDifference > 0.01f || bForce)
     {
-        if ((((u_native)pAtomic / sizeof(rw::Atomic)) & 0xF) == CCustomBuildingDNPipeline::m_bCameraChange || CCustomBuildingDNPipeline::m_AtmDNWorkingIndex || bForce ||
+        if ((((uintptr_t)pAtomic / sizeof(rw::Atomic)) & 0xF) == CCustomBuildingDNPipeline::m_bCameraChange || CCustomBuildingDNPipeline::m_AtmDNWorkingIndex || bForce ||
             fDifference > 0.3f)
             UpdateAtomicPrelitColours(pAtomic, CCustomBuildingDNPipeline::m_fDNBalanceParam);
     }

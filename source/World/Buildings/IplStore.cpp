@@ -42,18 +42,18 @@ static void ReadBinaryIplHeader(CIPLFileBinaryHeader* pTo, const uint8* pFile)
     memcpy(pTo, pFile, 12 * sizeof(int16));
     pFile += 12 * sizeof(int16);
     memcpy(&Offset, pFile, sizeof(Offset));
-    pTo->pObjectInstances = (CFileObjectInstance*)(u_native)Offset;
+    pTo->pObjectInstances = (CFileObjectInstance*)(uintptr_t)Offset;
     for (i = 0; i < 7; i++)
     {
         memcpy(&Offset, pFile + (1 + i) * sizeof(Offset), sizeof(Offset));
-        ppOffsets[i] = (void*)(u_native)Offset;
+        ppOffsets[i] = (void*)(uintptr_t)Offset;
     }
     memcpy(&Offset, pFile + 8 * sizeof(Offset), sizeof(Offset));
-    pTo->pCarGenerators = (void*)(u_native)Offset;
+    pTo->pCarGenerators = (void*)(uintptr_t)Offset;
     for (i = 0; i < 3; i++)
     {
         memcpy(&Offset, pFile + (9 + i) * sizeof(Offset), sizeof(Offset));
-        (&pTo->pStuntJumps)[i] = (void*)(u_native)Offset;
+        (&pTo->pStuntJumps)[i] = (void*)(uintptr_t)Offset;
     }
 }
 
@@ -196,7 +196,7 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
 
         if (p_Header->iNumObjectInstance > 0)
         {
-            p_Header->pObjectInstances = (CFileObjectInstance*)(pData + (u_native)p_Header->pObjectInstances);
+            p_Header->pObjectInstances = (CFileObjectInstance*)(pData + (uintptr_t)p_Header->pObjectInstances);
 
             for (uint32 i = 0; i < (uint32)p_Header->iNumObjectInstance; i++)
             {
@@ -317,7 +317,7 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
 
         if (p_Header->iNumObjectInstance > 0)
         {
-            p_Header->pObjectInstances = (CFileObjectInstance*)(pData + (u_native)p_Header->pObjectInstances);
+            p_Header->pObjectInstances = (CFileObjectInstance*)(pData + (uintptr_t)p_Header->pObjectInstances);
 
             for (uint32 i = 0; i < (uint32)p_Header->iNumObjectInstance; i++)
             {

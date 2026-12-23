@@ -228,7 +228,7 @@ void CEntity::CreateEffects()
                     uint32 day = CClock::GetGameClockDays();
                     if (ee.openTime > ee.shutTime && CClock::GetGameClockHours() < ee.shutTime)
                         day--;
-                    CGeneral::SetRandomSeed(day + (s_native)this);
+                    CGeneral::SetRandomSeed(day + (intptr_t)this);
                 }
 
                 int32 eeIndex = CEntryExitManager::AddOne(posn.x, posn.y, posn.z, ee.prot + RADTODEG(GetHeading()), ee.wx, ee.wy, 0.0f, spawn.x, spawn.y, spawn.z,
@@ -672,7 +672,7 @@ void CEntity::PreRender()
                     CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 160.0f, I * 120.0f, 20.0f,
                                                       false, 1.0f, NULL, false);
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 8.0f, I, I * 0.8f, I * 0.6f, CPointLights::FOGEFF_OFF, true, NULL);
-                CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors, I * 6.0f, 300.0f,
+                CCoronas::RegisterCorona((intptr_t)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors, I * 6.0f, 300.0f,
                                          gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR], CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f,
                                          false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
             }
@@ -692,7 +692,7 @@ void CEntity::PreRender()
                     CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &TempCoors, 8.0f, 0.0f, 0.0f, -8.0f, 255, I * 200.0f, I * 200.0f, I * 200.0f, 20.0f,
                                                       false, 1.0f, NULL, false);
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 32.0f, I, I, I, CPointLights::FOGEFF_OFF, true, NULL);
-                CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 255.0f, I * 255.0f, 255, TempCoors, I * 6.0f, 300.0f,
+                CCoronas::RegisterCorona((intptr_t)this, NULL, I * 255.0f, I * 255.0f, I * 255.0f, 255, TempCoors, I * 6.0f, 300.0f,
                                          gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR], CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f,
                                          false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
             }
@@ -714,7 +714,7 @@ void CEntity::PreRender()
                     PointLeft = GetPosition() - TheCamera.GetMatrix().GetRight() * 0.07f;
                     PointRight = GetPosition() + TheCamera.GetMatrix().GetRight() * 0.07f;
                     if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
-                        CMotionBlurStreaks::RegisterStreak((s_native)this, 100, 100, 100, 255, PointLeft, PointRight);
+                        CMotionBlurStreaks::RegisterStreak((intptr_t)this, 100, 100, 100, 255, PointLeft, PointRight);
                 }
                 else if (m_nModelIndex == MODEL_MOLOTOV) // the molotov
                 {
@@ -731,7 +731,7 @@ void CEntity::PreRender()
                                 doStreak = false;
                         }
                         if (doStreak)
-                            CMotionBlurStreaks::RegisterStreak((s_native)this, 255, 160, 100, 255, PointLeft, PointRight);
+                            CMotionBlurStreaks::RegisterStreak((intptr_t)this, 255, 160, 100, 255, PointLeft, PointRight);
                     }
                 }
                 else if (m_nModelIndex == MODEL_BEACHBALL)
@@ -1174,9 +1174,9 @@ void CEntity::ModifyMatrixForTreeInWind()
         if (CWeather::Wind < 0.5f)
         {
             if (CWeather::Wind < 0.2f)
-                pRwMatrix->at.x = CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (s_native)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
+                pRwMatrix->at.x = CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (intptr_t)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
             else
-                pRwMatrix->at.x = CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (s_native)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
+                pRwMatrix->at.x = CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (intptr_t)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
         }
         else
         {

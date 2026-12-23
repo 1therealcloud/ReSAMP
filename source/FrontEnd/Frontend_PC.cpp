@@ -158,7 +158,7 @@ static_assert(sizeof(CMenuManager::m_PrefsLastUserTrackID) == 4, "gta_sa.set");
 
 void CMenuManager::SaveSettings()
 {
-    s_native fid = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "w+b");
+    FILE* fid = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "w+b");
 
     // three bytes spread through the file, which LoadSettings checks
     uint8 Check1 = SETTINGS_CHECK1;
@@ -225,7 +225,7 @@ void CMenuManager::LoadSettings()
     uint8 Check2;
     uint8 Check3;
 
-    s_native fid = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "rb", true);
+    FILE* fid = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "rb", true);
 
     if (fid)
     {

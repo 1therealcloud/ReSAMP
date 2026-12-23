@@ -123,7 +123,7 @@ protected:
     uint16 m_type;
     bool m_timeModeParticle;
     virtual ~FxInfo_c() = 0;
-    virtual void Load(s_native, int32) = 0;
+    virtual void Load(FILE*, int32) = 0;
     virtual void GetValue(float, float, float, float, bool, void*) = 0;
 };
 
@@ -139,7 +139,7 @@ class FxInfoManager_c
 
 public:
     ~FxInfoManager_c();
-    void Load(s_native fileId, int32 version);
+    void Load(FILE* fileId, int32 version);
     FxInfo_c* AddFxInfo(int32 type);
     void ProcessEmissionInfo(float st, float dt, float len, bool useConst, EmissionInfo_t* emissionInfo);
     void ProcessMovementInfo(float st, float pt, float dt, float len, bool useConst, MovementInfo_t* movementInfo);
@@ -158,7 +158,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -174,7 +174,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -190,7 +190,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -206,7 +206,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -222,7 +222,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -238,7 +238,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -254,7 +254,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -270,7 +270,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -286,7 +286,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -302,7 +302,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -318,7 +318,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -334,7 +334,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -350,7 +350,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -366,7 +366,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -382,7 +382,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -398,7 +398,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -414,7 +414,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -430,7 +430,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -446,7 +446,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -462,7 +462,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -478,7 +478,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -494,7 +494,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -510,7 +510,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -526,7 +526,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -542,7 +542,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -558,7 +558,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -574,7 +574,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -590,7 +590,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -606,7 +606,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -622,7 +622,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -638,7 +638,7 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
@@ -654,6 +654,6 @@ public:
     }
 
 private:
-    virtual void Load(s_native fileId, int32 version);
+    virtual void Load(FILE* fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };

@@ -538,6 +538,6 @@ void CAutomobile::FireTruckControl(CFire* pFire)
         vehSpeed.z *= 0.3f;
         Speed += vehSpeed;
 
-        CWaterCannons::UpdateOne((uint32)(u_native)this, &XFormed, &Speed);
+        CWaterCannons::UpdateOne((uint32)(uintptr_t)this, &XFormed, &Speed);
     }
 }

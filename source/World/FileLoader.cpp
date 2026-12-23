@@ -478,7 +478,7 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
     int32 minIndex = 0x7ffffff;
     int32 index;
 
-    s_native id;
+    FILE* id;
     id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
 
     char strFilename[255];
@@ -945,7 +945,7 @@ void CObjectData::Initialise(const char* pFilename, bool bReload)
     ms_aObjectInfo[4] = ms_aObjectInfo[0];
     ms_aObjectInfo[4].m_nCollisionSpecial = OB_COL_GRENADE;
 
-    s_native fid;
+    FILE* fid;
     char* pLine;
 
     fid = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
@@ -1519,7 +1519,7 @@ void CFileLoader::LoadScene(const char* pFilename)
     char* pLine;
     IPLLoadingStatus status = LOADING_NOTHING;
     CEntity* pEntity;
-    s_native id;
+    FILE* id;
 
     gNumLoadedBuildings = 0;
 
@@ -1731,7 +1731,7 @@ void CStreaming::LoadCdDirectory()
 // an entry with an unknown extension clears isValid and skips the GetCdPosnAndSize test
 void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
 {
-    s_native fid;
+    FILE* fid;
     uint32 posn, size;
     int32 index;
     char* pDot;
@@ -1876,7 +1876,7 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
     ModLoadingState loadingState = LOADING_NOTHING;
     char* pLine;
     const char whitespace[] = " \t,";
-    s_native fd;
+    FILE* fd;
     char* pToken;
     int32 i;
 
@@ -1991,7 +1991,7 @@ void CVehicleModelInfo::LoadVehicleColours()
     };
 
     ColLoadingState status = COLLOAD_NOTHING;
-    s_native fd;
+    FILE* fd;
     char line[1024];
     int32 lineStart;
     int32 colNum = 0;
@@ -2227,7 +2227,7 @@ void CStreaming::Init()
 
 void CFileLoader::LoadLevel(const char* pDatFilename)
 {
-    s_native fd;
+    FILE* fd;
     char* pLine;
     char filename[64];
     char* pFilename;

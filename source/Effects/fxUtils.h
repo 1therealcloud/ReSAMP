@@ -2,13 +2,12 @@
 
 #include "../Core/_types.h"
 
-// ids are s_native, as CFileMgr's are
-s_native OpenFile(const char* pFilename, const char* pReadString);
+FILE* OpenFile(const char* pFilename, const char* pReadString);
 // the effects' loaders' line buffer, ReadLine's maxLen
 #define FX_LINE_LENGTH 256
 
-bool ReadLine(s_native id, char* pLine, int32 maxLen);
-int32 CloseFile(s_native id);
+bool ReadLine(FILE* id, char* pLine, int32 maxLen);
+int32 CloseFile(FILE* id);
 
 class FxPrtMult_c
 {

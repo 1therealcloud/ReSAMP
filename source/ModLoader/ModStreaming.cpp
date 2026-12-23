@@ -293,7 +293,7 @@ static std::unordered_set<std::string> s_playerItems;
 static void ReadPlayerItems()
 {
     s_playerItems.clear();
-    s_native fid = CFileMgr::OpenFile("MODELS\\PLAYER.IMG", "rb");
+    FILE* fid = CFileMgr::OpenFile("MODELS\\PLAYER.IMG", "rb");
     if (fid == 0)
         return;
     char tag[4];

@@ -114,7 +114,7 @@ rw::Stream* BreakableStreamRead(rw::Stream* pStream, int32 len, void* pData, int
 
     uint32 Present = 0;
     pStream->read8(&Present, sizeof(Present));
-    *ppInfo = (BreakInfo_t*)(u_native)Present;
+    *ppInfo = (BreakInfo_t*)(uintptr_t)Present;
 
     if (*ppInfo == NULL)
         return pStream;

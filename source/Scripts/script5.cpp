@@ -139,7 +139,7 @@ int16 CRunningScript::GetPadState(uint16 PadNumber, uint16 ButtonNumber)
     return 0;
 }
 
-void CTheScripts::HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ)
+void CTheScripts::HighlightImportantArea(uintptr_t AreaID, float X1, float Y1, float X2, float Y2, float CentreZ)
 {
     float MinX, MaxX, MinY, MaxY;
     CVector Temp;
@@ -177,7 +177,7 @@ void CTheScripts::HighlightImportantArea(u_native AreaID, float X1, float Y1, fl
     CShadows::RenderIndicatorShadow(AreaID, SHAD_TYPE_ADDITIVE, NULL, &Temp, MaxX - Temp.x, 0.0f, 0.0f, Temp.y - MaxY, 0);
 }
 
-void CTheScripts::HighlightImportantAngledArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4, float CentreZ)
+void CTheScripts::HighlightImportantAngledArea(uintptr_t AreaID, float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4, float CentreZ)
 {
     float MinX, MaxX, MinY, MaxY;
     CVector Temp;
@@ -481,11 +481,11 @@ void CRunningScript::LocateCharCommand(int32 CurrCommand)
     if (HighlightArea)
     {
         if (Do3dCheck)
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
-                                                TargetZ);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth,
+                                                (TargetY + TargetDepth), TargetZ);
         else
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
-                                                SCRIPT_FIND_GROUND_Z);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth,
+                                                (TargetY + TargetDepth), SCRIPT_FIND_GROUND_Z);
     }
 }
 
@@ -591,10 +591,10 @@ void CRunningScript::LocateCharCharCommand(int32 CurrCommand)
     if (HighlightArea)
     {
         if (Do3dCheck)
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
                                                 TargetCharPos.x + WidthFromTarget, (TargetCharPos.y + DepthFromTarget), TargetCharPos.z);
         else
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetCharPos.x - WidthFromTarget, TargetCharPos.y - DepthFromTarget,
                                                 TargetCharPos.x + WidthFromTarget, (TargetCharPos.y + DepthFromTarget), SCRIPT_FIND_GROUND_Z);
     }
 }
@@ -699,10 +699,10 @@ void CRunningScript::LocateCharCarCommand(int32 CurrCommand)
     if (HighlightArea)
     {
         if (Do3dCheck)
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetVehiclePos.x - WidthFromTarget, TargetVehiclePos.y - DepthFromTarget,
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetVehiclePos.x - WidthFromTarget, TargetVehiclePos.y - DepthFromTarget,
                                                 TargetVehiclePos.x + WidthFromTarget, (TargetVehiclePos.y + DepthFromTarget), TargetVehiclePos.z);
         else
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetVehiclePos.x - WidthFromTarget, TargetVehiclePos.y - DepthFromTarget,
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetVehiclePos.x - WidthFromTarget, TargetVehiclePos.y - DepthFromTarget,
                                                 TargetVehiclePos.x + WidthFromTarget, (TargetVehiclePos.y + DepthFromTarget), SCRIPT_FIND_GROUND_Z);
     }
 }
@@ -807,10 +807,10 @@ void CRunningScript::LocateCharObjectCommand(int32 CurrCommand)
     if (HighlightArea)
     {
         if (Do3dCheck)
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetObjectPos.x - WidthFromTarget, TargetObjectPos.y - DepthFromTarget,
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetObjectPos.x - WidthFromTarget, TargetObjectPos.y - DepthFromTarget,
                                                 TargetObjectPos.x + WidthFromTarget, (TargetObjectPos.y + DepthFromTarget), TargetObjectPos.z);
         else
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetObjectPos.x - WidthFromTarget, TargetObjectPos.y - DepthFromTarget,
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetObjectPos.x - WidthFromTarget, TargetObjectPos.y - DepthFromTarget,
                                                 TargetObjectPos.x + WidthFromTarget, (TargetObjectPos.y + DepthFromTarget), SCRIPT_FIND_GROUND_Z);
     }
 }
@@ -901,11 +901,11 @@ void CRunningScript::LocateCarCommand(int32 CurrCommand)
     if (HighlightArea)
     {
         if (Do3dCheck)
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
-                                                TargetZ);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth,
+                                                (TargetY + TargetDepth), TargetZ);
         else
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
-                                                SCRIPT_FIND_GROUND_Z);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth,
+                                                (TargetY + TargetDepth), SCRIPT_FIND_GROUND_Z);
     }
 }
 
@@ -978,10 +978,10 @@ void CRunningScript::LocateObjectCommand(int32 CurrCommand)
     if (HighlightArea)
     {
         if (Do3dCheck)
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
                                                 TargetZ);
         else
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX - TargetWidth, TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
                                                 SCRIPT_FIND_GROUND_Z);
     }
 }
@@ -1167,11 +1167,11 @@ void CRunningScript::CharInAngledAreaCheckCommand(int32 CurrCommand)
         if (Do3dCheck)
         {
             CentreZ = (TargetZ1 + TargetZ2) * 0.5f;
-            CTheScripts::HighlightImportantAngledArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
+            CTheScripts::HighlightImportantAngledArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
                                                       CentreZ);
         }
         else
-            CTheScripts::HighlightImportantAngledArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
+            CTheScripts::HighlightImportantAngledArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
                                                       SCRIPT_FIND_GROUND_Z);
     }
 }
@@ -1301,11 +1301,11 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(int32 CurrCommand)
         if (Do3dCheck)
         {
             CentreZ = (TargetZ1 + TargetZ2) * 0.5f;
-            CTheScripts::HighlightImportantAngledArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
+            CTheScripts::HighlightImportantAngledArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
                                                       CentreZ);
         }
         else
-            CTheScripts::HighlightImportantAngledArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
+            CTheScripts::HighlightImportantAngledArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
                                                       SCRIPT_FIND_GROUND_Z);
     }
 }
@@ -1440,11 +1440,11 @@ void CRunningScript::FlameInAngledAreaCheckCommand(int32 CurrCommand)
         if (Do3dCheck)
         {
             CentreZ = (TargetZ1 + TargetZ2) * 0.5f;
-            CTheScripts::HighlightImportantAngledArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
+            CTheScripts::HighlightImportantAngledArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
                                                       CentreZ);
         }
         else
-            CTheScripts::HighlightImportantAngledArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
+            CTheScripts::HighlightImportantAngledArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
                                                       SCRIPT_FIND_GROUND_Z);
     }
 }
@@ -1600,10 +1600,10 @@ void CRunningScript::CharInAreaCheckCommand(int32 CurrCommand)
         if (Do3dCheck)
         {
             CentreZ = (TargetZ1 + TargetZ2) * 0.5f;
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, CentreZ);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, CentreZ);
         }
         else
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, SCRIPT_FIND_GROUND_Z);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, SCRIPT_FIND_GROUND_Z);
     }
 }
 
@@ -1718,10 +1718,10 @@ void CRunningScript::CarInAreaCheckCommand(int32 CurrCommand)
         if (Do3dCheck)
         {
             CentreZ = (TargetZ1 + TargetZ2) * 0.5f;
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, CentreZ);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, CentreZ);
         }
         else
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, SCRIPT_FIND_GROUND_Z);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, SCRIPT_FIND_GROUND_Z);
     }
 }
 
@@ -1818,9 +1818,9 @@ void CRunningScript::ObjectInAreaCheckCommand(int32 CurrCommand)
         if (Do3dCheck)
         {
             CentreZ = (TargetZ1 + TargetZ2) * 0.5f;
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, CentreZ);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, CentreZ);
         }
         else
-            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, SCRIPT_FIND_GROUND_Z);
+            CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2, SCRIPT_FIND_GROUND_Z);
     }
 }

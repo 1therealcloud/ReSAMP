@@ -59,7 +59,7 @@ public:
 class CRegisteredMotionBlurStreak
 {
 public:
-    u_native ID;
+    uintptr_t ID;
     uint8 R;
     uint8 G;
     uint8 B;
@@ -75,7 +75,7 @@ class CMotionBlurStreaks
 {
 public:
     static CRegisteredMotionBlurStreak aStreaks[MAX_NUM_MOTIONBLUR_STREAKS];
-    static void RegisterStreak(u_native ID, uint8 R, uint8 G, uint8 B, uint8 A, CVector FirstPoint, CVector SecondPoint);
+    static void RegisterStreak(uintptr_t ID, uint8 R, uint8 G, uint8 B, uint8 A, CVector FirstPoint, CVector SecondPoint);
     static void Init();
     static void Render();
     static void Update();
@@ -203,7 +203,7 @@ public:
     uint16 m_nType;
     bool m_bIsUsed;
     bool m_bIsActive;
-    u_native m_nIdentifier;
+    uintptr_t m_nIdentifier;
     rw::RGBA rwColour;
     uint16 m_nPulsePeriod;
     int16 m_nRotateRate;
@@ -219,7 +219,7 @@ public:
     float m_roofHeight;
     CVector m_lastPosition;
     uint32 m_OnScreenTestTime;
-    bool AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
+    bool AddMarker(uintptr_t nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
     void DeleteMarkerObject();
     void Render();
     void UpdateZCoordinate(CVector vecTempPlayerPos, float fSize);
@@ -274,11 +274,11 @@ public:
     static void Render();
     static rw::Clump* LoadMarker(const char* name);
     static void ForceRender(bool value);
-    static void PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
+    static void PlaceMarkerCone(uintptr_t nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                 bool useCollision);
-    static C3dMarker* PlaceMarker(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
+    static C3dMarker* PlaceMarker(uintptr_t nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
                                   int16 nRotRate, float normalX, float normalY, float normalZ, bool zCheck);
-    static C3dMarker* PlaceMarkerSet(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
+    static C3dMarker* PlaceMarkerSet(uintptr_t nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
                                      int16 nRotRate);
     static int32 User3dMarkerSet(float x, float y, float z, int32 colID);
     static void User3dMarkerDelete(int32 n);

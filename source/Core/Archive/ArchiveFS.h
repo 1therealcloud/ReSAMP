@@ -16,7 +16,7 @@
 #include <stddef.h>
 
 // a file index is the entry's tree node, pointer wide (the original's DWORD truncates it on x64)
-typedef u_native AFS_FILE_INDEX;
+typedef uintptr_t AFS_FILE_INDEX;
 #define FS_INVALID_FILE ((AFS_FILE_INDEX) - 1)
 
 typedef struct _AFS_ENTRYBT_NODE

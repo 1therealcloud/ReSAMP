@@ -320,7 +320,7 @@ public:
     virtual int32 GetAnimFileIndex()
     {
         // an index in a pointer's slot (ConvertAnimFileIndex)
-        return (int32)(s_native)m_animFileIndex;
+        return (int32)(intptr_t)m_animFileIndex;
     }
     int32 GetVehicleClass() const
     {

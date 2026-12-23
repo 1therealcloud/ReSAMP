@@ -62,7 +62,7 @@ public:
     FxEmitterBP_c();
     virtual ~FxEmitterBP_c();
     static void* operator new(size_t nSize);
-    virtual bool Load(s_native fileId, int32 version, FxName32_t* textureInfo);
+    virtual bool Load(FILE* fileId, int32 version, FxName32_t* textureInfo);
     virtual bool LoadTextures(FxName32_t* textureInfo, int32 version);
     virtual FxPrim_c* CreateInstance();
     virtual int32 Update(float deltaTime);

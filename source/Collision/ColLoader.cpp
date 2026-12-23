@@ -76,7 +76,7 @@ static_assert(offsetof(tColModelFile, m_shadEdgeOffset) == COL3_MODEL_SIZE, "COL
 static_assert(sizeof(tColModelFile) == COL4_MODEL_SIZE, "COL4's models are 92 bytes");
 
 template <class T>
-static T* FromFileOffset(u_native base, uint32 offset)
+static T* FromFileOffset(uintptr_t base, uint32 offset)
 {
     return offset ? (T*)(base + offset) : NULL;
 }
@@ -105,7 +105,7 @@ static void LoadModelVer2(uint8* pData, uint32 size, uint32 modelSize, CColModel
     uint8* pFileData = (uint8*)pColData + sizeof(CCollisionData);
     memcpy(pFileData, pData, size);
     // the offsets count the size field, the name, the model's id and the structure too
-    u_native base = (u_native)pFileData - modelSize - (sizeof(tColHeader) - offsetof(tColHeader, size));
+    uintptr_t base = (uintptr_t)pFileData - modelSize - (sizeof(tColHeader) - offsetof(tColHeader, size));
 
     pColData->m_nNoOfSpheres = file.m_nNoOfSpheres;
     pColData->m_nNoOfBoxes = file.m_nNoOfBoxes;
@@ -393,7 +393,7 @@ void CColLoader::LoadFile(const char* pFilename, int32 slot)
     static uint8 tempBuffer[COLFILE_MAX_MODEL_SIZE];
 
     // mod loader: a mod's file of that name
-    s_native fileId = CFileMgr::OpenFile(CModStreaming::FindLevelFile(pFilename), "rb");
+    FILE* fileId = CFileMgr::OpenFile(CModStreaming::FindLevelFile(pFilename), "rb");
     if (!fileId)
         return;
 

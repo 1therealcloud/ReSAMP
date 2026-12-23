@@ -48,7 +48,7 @@ bool CAETrackLoader::Initialise()
 
     // mod loader: a mod's copy of the pack counts as the game's
     const char* pModPack = CModAudio::GetStreamPackPath(m_pStreamPackTable->BaseFilename);
-    s_native hFile = CFileMgr::OpenFile(pModPack ? pModPack : fileName, "r");
+    FILE* hFile = CFileMgr::OpenFile(pModPack ? pModPack : fileName, "r");
 
     delete[] fileName;
 

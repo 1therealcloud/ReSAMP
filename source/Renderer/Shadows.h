@@ -94,7 +94,7 @@ struct CPolyBunch
 class CStaticShadow
 {
 public:
-    u_native ID;
+    uintptr_t ID;
     CPolyBunch* pFirstBunch;
     uint32 TimeAdded;
     CVector Coors;
@@ -160,14 +160,14 @@ public:
     static void Shutdown();
     static void AddPermanentShadow(uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
                                    uint8 Green, uint8 Blue, float ShadowDepth, uint32 Duration, float TextureScale);
-    static bool StoreStaticShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness,
+    static bool StoreStaticShadow(uintptr_t ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness,
                                   uint8 Red, uint8 Green, uint8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree, float Margin);
     static void StoreShadowToBeRendered(uint8 Type, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red, uint8 Green,
                                         uint8 Blue);
     static void StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
                                         uint8 Green, uint8 Blue, float ShadowDepth, bool OnWater, float TextureScale, CRealTimeShadow* pRealTimeShadow, bool bIsPlayer);
     static void StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleShadowType);
-    static void StoreCarLightShadow(CVehicle* pCar, s_native ID, rw::Texture* pTexture, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, uint8 Red,
+    static void StoreCarLightShadow(CVehicle* pCar, intptr_t ID, rw::Texture* pTexture, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, uint8 Red,
                                     uint8 Green, uint8 Blue, float Radius);
     static void StoreShadowForPedObject(CEntity* pPed, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX, float ShadowFrontY, float ShadowSideX,
                                         float ShadowSideY);
@@ -198,7 +198,7 @@ public:
     static void CalcPedShadowValues(CVector UnitVecToLight, float* pShadowFrontX, float* pShadowFrontY, float* pShadowSideX, float* pShadowSideY, float* pShadowDisplacementX,
                                     float* pShadowDisplacementY);
     static void RenderExtraPlayerShadows();
-    static void RenderIndicatorShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness);
+    static void RenderIndicatorShadow(uintptr_t ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness);
     static void TidyUpShadows();
     static void GunShotSetsOilOnFire(const CVector* pShotStart, const CVector* pShotEnd);
     static void AffectColourWithLighting(uint8 shadowType, uint8 lightingMult, uint8 origR, uint8 origG, uint8 origB, uint8* r, uint8* g, uint8* b);

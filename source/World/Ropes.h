@@ -41,7 +41,7 @@ class CRope
 public:
     CVector aCoors[ROPE_NUM_POINTS];
     CVector aSpeeds[ROPE_NUM_POINTS];
-    u_native ID;
+    uintptr_t ID;
     float GroundHeight;
     float m_RopeLength;
     float m_SegmentLength;
@@ -74,9 +74,9 @@ public:
     static void Update();
     static void Render();
     static void Shutdown();
-    static int32 RegisterRope(u_native ID, uint32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, uint8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
+    static int32 RegisterRope(uintptr_t ID, uint32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, uint8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
                               int32 LifeTime);
     static bool IsCarriedByRope(CPhysical* pPhysical);
-    static int32 FindRope(u_native ID);
+    static int32 FindRope(uintptr_t ID);
     static float FindPickUpHeight(CEntity* pCarried);
 };

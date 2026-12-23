@@ -204,7 +204,7 @@ void CClumpModelInfo::SetAnimFile(const char* pName)
     if (!StrICmp(pName, "null"))
         return;
 
-    m_animFileIndex = (s_native) new char[strlen(pName) + 1];
+    m_animFileIndex = (intptr_t)new char[strlen(pName) + 1];
     strcpy((char*)m_animFileIndex, pName);
 }
 
@@ -273,7 +273,7 @@ rw::Frame* CClumpModelInfo::FindFrameFromIdCB(rw::Frame* pFrame, void* pData)
 
 rw::Frame* CClumpModelInfo::FillFrameArrayCB(rw::Frame* pFrame, void* pData)
 {
-    s_native id = CVisibilityPlugins::GetFrameHierarchyId(pFrame);
+    intptr_t id = CVisibilityPlugins::GetFrameHierarchyId(pFrame);
     if (id > 0)
         ((rw::Frame**)pData)[id] = pFrame;
 

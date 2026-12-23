@@ -403,13 +403,13 @@ public:
     void CreateEffects();
     void DestroyEffects();
     void RenderEffects();
-    void SetLodIndex(s_native index)
+    void SetLodIndex(intptr_t index)
     {
         m_pLod = (CEntity*)index;
     }
-    s_native GetLodIndex()
+    intptr_t GetLodIndex()
     {
-        return (s_native)m_pLod;
+        return (intptr_t)m_pLod;
     }
     void SetLod(CEntity* pEntity)
     {

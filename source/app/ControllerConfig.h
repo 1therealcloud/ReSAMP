@@ -296,8 +296,8 @@ public:
     bool GetIsMouseButtonDown(RsKeyCodes RwKeyCodeToCheck);
     bool GetIsMouseButtonUp(RsKeyCodes RwKeyCodeToCheck);
     void ResetSettingOrder(e_ControllerAction Action);
-    void SaveSettings(s_native FileHandle);
-    bool LoadSettings(s_native FileHandle);
+    void SaveSettings(FILE* FileHandle);
+    bool LoadSettings(FILE* FileHandle);
 
 protected:
     void DeleteMatchingCommonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);

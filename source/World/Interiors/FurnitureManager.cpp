@@ -212,7 +212,7 @@ int32 FurnitureManager_c::Init()
 
 void FurnitureManager_c::LoadFurniture()
 {
-    s_native fileId = CFileMgr::OpenFile(CModData::GetPath("data\\furnitur.dat"), "rb");
+    FILE* fileId = CFileMgr::OpenFile(CModData::GetPath("data\\furnitur.dat"), "rb");
 
     char* pLine;
     int32 groupId = -1;

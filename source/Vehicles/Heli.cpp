@@ -405,7 +405,7 @@ void CHeli::PreRender()
         if (CClock::GetIsTimeInRange(HELI_SEARCHLIGHT_ON_HOUR, HELI_SEARCHLIGHT_OFF_HOUR))
         {
             CVector offsetVec(0.0f, 3.5f, -0.3f);
-            AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f, m_LightBrightness, (u_native)this + 11, true, true);
+            AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f, m_LightBrightness, (uintptr_t)this + 11, true, true);
         }
     }
 

@@ -91,7 +91,7 @@ CText::~CText()
     delete[] m_pData;
 }
 
-bool CText::LoadKeys(s_native FileId, uint32 Size)
+bool CText::LoadKeys(FILE* FileId, uint32 Size)
 {
     delete[] m_pKeys;
     m_NumKeys = Size / sizeof(CKeyEntry);
@@ -100,7 +100,7 @@ bool CText::LoadKeys(s_native FileId, uint32 Size)
     return CFileMgr::Read(FileId, (char*)m_pKeys, BytesToRead) == BytesToRead;
 }
 
-bool CText::LoadData(s_native FileId, uint32 Size)
+bool CText::LoadData(FILE* FileId, uint32 Size)
 {
     delete[] m_pData;
     m_pData = new char[Size + 1];
@@ -150,7 +150,7 @@ void CText::Load()
     Unload();
 
     const char* pFilename = GetLanguageFile();
-    s_native FileId = CFileMgr::OpenFile(pFilename, "rb");
+    FILE* FileId = CFileMgr::OpenFile(pFilename, "rb");
     // an install without this language's file has english at least
     if (!FileId && FrontEndMenuManager.m_PrefsLanguage != LANGUAGE_ENGLISH)
     {

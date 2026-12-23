@@ -2427,7 +2427,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
             UpdateCompareFlag(LatestCmpFlagResult);
             // the last parameter highlights the area; this script's address plus the command's identifies it
             if (ScriptParams[5])
-                CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3],
+                CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3],
                                                     *(float*)&ScriptParams[4], SCRIPT_FIND_GROUND_Z);
             return 0;
         case COMMAND_IS_CHAR_IN_AREA_3D:
@@ -2447,7 +2447,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
             if (ScriptParams[7])
             {
                 CentreZ = (*(float*)&ScriptParams[3] + *(float*)&ScriptParams[6]) * 0.5f;
-                CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[4],
+                CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[4],
                                                     *(float*)&ScriptParams[5], CentreZ);
             }
             return 0;
@@ -2535,7 +2535,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
                 LatestCmpFlagResult = false;
             UpdateCompareFlag(LatestCmpFlagResult);
             if (ScriptParams[5])
-                CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3],
+                CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3],
                                                     *(float*)&ScriptParams[4], SCRIPT_FIND_GROUND_Z);
             return 0;
         case COMMAND_IS_CAR_IN_AREA_3D:
@@ -2550,7 +2550,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
             if (ScriptParams[7])
             {
                 CentreZ = (*(float*)&ScriptParams[3] + *(float*)&ScriptParams[6]) * 0.5f;
-                CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[4],
+                CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[4],
                                                     *(float*)&ScriptParams[5], CentreZ);
             }
             return 0;

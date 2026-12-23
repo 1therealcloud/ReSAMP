@@ -185,7 +185,7 @@ static bool IsPedStopped(CPed* pPedToCheck)
 }
 
 // locate_stopped_char_in_car_3d and locate_char_in_car_3d. The id stands in for the script's address for the highlight
-static bool LocateCharInCar(CPed* pPed, float x, float y, float z, float dx, float dy, float dz, bool bStopped, u_native HighlightID)
+static bool LocateCharInCar(CPed* pPed, float x, float y, float z, float dx, float dy, float dz, bool bStopped, uintptr_t HighlightID)
 {
     const CVector CharPos = pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
     bool bResult = false;
@@ -909,7 +909,7 @@ bool CCarMod::DetectGarage(int Garage, CPed* pPlayerPed)
     for (int i = 0; i < Garages[g].NumLocations; i++)
     {
         const float* p = Garages[g].Locations[i];
-        if (LocateCharInCar(pPlayerPed, p[0], p[1], p[2], 4.0f, 4.0f, Garages[g].Height, true, (u_native)this + Garage * 8 + i))
+        if (LocateCharInCar(pPlayerPed, p[0], p[1], p[2], 4.0f, 4.0f, Garages[g].Height, true, (uintptr_t)this + Garage * 8 + i))
             bAt = true;
     }
 

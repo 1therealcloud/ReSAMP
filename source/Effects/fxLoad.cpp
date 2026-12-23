@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 
-bool FxSystemBP_c::Load(const char* filename, s_native fileId, int32 version)
+bool FxSystemBP_c::Load(const char* filename, FILE* fileId, int32 version)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[32];
@@ -153,7 +153,7 @@ bool FxEmitterBP_c::LoadTextures(FxName32_t* textureInfo, int32 version)
     return true;
 }
 
-void FxInfoManager_c::Load(s_native fileId, int32 version)
+void FxInfoManager_c::Load(FILE* fileId, int32 version)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];
@@ -530,7 +530,7 @@ void FxInfoManager_c::Load(s_native fileId, int32 version)
         m_movementOffset = m_renderOffset;
 }
 
-void FxInterpInfoFloat_c::Load(s_native fileId)
+void FxInterpInfoFloat_c::Load(FILE* fileId)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];
@@ -573,7 +573,7 @@ void FxInterpInfoFloat_c::Load(s_native fileId)
     }
 }
 
-void FxInterpInfoU255_c::Load(s_native fileId)
+void FxInterpInfoU255_c::Load(FILE* fileId)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];
@@ -617,7 +617,7 @@ void FxInterpInfoU255_c::Load(s_native fileId)
     }
 }
 
-void FxInterpInfo32_c::Load(s_native fileId)
+void FxInterpInfo32_c::Load(FILE* fileId)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];
@@ -661,7 +661,7 @@ void FxInterpInfo32_c::Load(s_native fileId)
     }
 }
 
-void FxInterpInfo255_c::Load(s_native fileId)
+void FxInterpInfo255_c::Load(FILE* fileId)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];
@@ -705,7 +705,7 @@ void FxInterpInfo255_c::Load(s_native fileId)
     }
 }
 
-FxSystemBP_c* FxManager_c::LoadFxSystemBP(const char* filename, s_native fileId)
+FxSystemBP_c* FxManager_c::LoadFxSystemBP(const char* filename, FILE* fileId)
 {
     FxSystemBP_c* fxSysBPPtr;
     int32 version;
@@ -722,7 +722,7 @@ FxSystemBP_c* FxManager_c::LoadFxSystemBP(const char* filename, s_native fileId)
     return fxSysBPPtr;
 }
 
-bool FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
+bool FxPrimBP_c::Load(FILE* fileId, int32 version, FxName32_t* textureInfo)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];
@@ -806,7 +806,7 @@ bool FxManager_c::LoadFxProject(const char* filename)
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(m_txdIndex);
 
-    s_native fileId;
+    FILE* fileId;
     if ((fileId = OpenFile(filename, "r")) <= 0)
     {
         CTxdStore::PopCurrentTxd();
@@ -838,7 +838,7 @@ bool FxManager_c::LoadFxProject(const char* filename)
     return true;
 }
 
-bool FxEmitterBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
+bool FxEmitterBP_c::Load(FILE* fileId, int32 version, FxName32_t* textureInfo)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];

@@ -87,7 +87,7 @@ void CFont::LoadFontValues()
     int32 num[8];
     char* pLine;
 
-    s_native fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\FONTS.DAT"), "rb");
+    FILE* fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\FONTS.DAT"), "rb");
 
     while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
@@ -265,7 +265,7 @@ void CFont::RenderFontBuffer()
         if (*pBufferPosn == '\0')
         {
             pBufferPosn++;
-            while ((u_native)pBufferPosn & 3)
+            while ((uintptr_t)pBufferPosn & 3)
                 pBufferPosn++;
 
             if (pBufferPosn >= pFontBufferPosn)
@@ -443,7 +443,7 @@ void CFont::RenderString(float x, float y, char* pCharacterStart, char* pCharact
 
     *pFontBufferPosn++ = 0;
 
-    while ((u_native)pFontBufferPosn & 3)
+    while ((uintptr_t)pFontBufferPosn & 3)
         pFontBufferPosn++;
 
     if (!Details.Shadow)

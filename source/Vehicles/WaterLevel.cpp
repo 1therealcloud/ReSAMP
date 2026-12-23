@@ -169,7 +169,7 @@ extern "C"
 // retries opening the file until it succeeds, and keeps each texture's raster
 void CWaterLevel::WaterLevelInitialise()
 {
-    s_native FileID;
+    FILE* FileID;
     CVector ScanStart;
 
     m_nNumOfWaterTriangles = 0;

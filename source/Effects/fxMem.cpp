@@ -34,7 +34,7 @@ void FxMemoryPool_c::Reset()
     m_currByte = 0;
 }
 
-uint8* FxMemoryPool_c::GetMem(s_native numBytes, int32 alignment)
+uint8* FxMemoryPool_c::GetMem(size_t numBytes, int32 alignment)
 {
     int32 rem = m_currByte % alignment;
     if (rem > 0)

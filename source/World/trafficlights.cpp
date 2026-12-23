@@ -138,7 +138,7 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
             {
                 if (ThisLight == LightState)
                 {
-                    CCoronas::RegisterCorona((u_native)pEntity + C, NULL, aTrafficLightColoursR[ThisLight] * (CTimeCycle::GetSpriteBrightness() * TRAFFIC_LIGHT_CORONA_BRIGHTNESS),
+                    CCoronas::RegisterCorona((uintptr_t)pEntity + C, NULL, aTrafficLightColoursR[ThisLight] * (CTimeCycle::GetSpriteBrightness() * TRAFFIC_LIGHT_CORONA_BRIGHTNESS),
                                              aTrafficLightColoursG[ThisLight] * (CTimeCycle::GetSpriteBrightness() * TRAFFIC_LIGHT_CORONA_BRIGHTNESS),
                                              aTrafficLightColoursB[ThisLight] * (CTimeCycle::GetSpriteBrightness() * TRAFFIC_LIGHT_CORONA_BRIGHTNESS), 255, LightCoors,
                                              CTimeCycle::GetSpriteSize() * TRAFFIC_LIGHT_CORONA_SIZE_MULT, TRAFFIC_LIGHT_CORONA_RANGE, CCoronas::CORONATYPE_SHINYSTAR,
@@ -179,7 +179,7 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
             if (CWeather::TrafficLightsBrightness > TRAFFIC_LIGHT_SHADOW_MIN_BRIGHTNESS && !AreRtLightsEnabled())
             {
                 CShadows::StoreStaticShadow(
-                    (u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &CentralCoors, TRAFFIC_LIGHT_SHADOW_SIZE, 0.0f, 0.0f, -TRAFFIC_LIGHT_SHADOW_SIZE,
+                    (uintptr_t)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &CentralCoors, TRAFFIC_LIGHT_SHADOW_SIZE, 0.0f, 0.0f, -TRAFFIC_LIGHT_SHADOW_SIZE,
                     TRAFFIC_LIGHT_SHADOW_INTENSITY,
                     aTrafficLightColoursR[LightState] * CWeather::TrafficLightsBrightness * CTimeCycle::GetLightsOnGroundBrightness() / TRAFFIC_LIGHT_SHADOW_COLOUR_DIV,
                     aTrafficLightColoursG[LightState] * CWeather::TrafficLightsBrightness * CTimeCycle::GetLightsOnGroundBrightness() / TRAFFIC_LIGHT_SHADOW_COLOUR_DIV,

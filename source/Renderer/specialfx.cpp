@@ -702,7 +702,7 @@ void CMotionBlurStreaks::Render()
     }
 }
 
-void CMotionBlurStreaks::RegisterStreak(u_native ID, uint8 R, uint8 G, uint8 B, uint8 A, CVector FirstPoint, CVector SecondPoint)
+void CMotionBlurStreaks::RegisterStreak(uintptr_t ID, uint8 R, uint8 G, uint8 B, uint8 A, CVector FirstPoint, CVector SecondPoint)
 {
     int32 i, C;
 
@@ -1113,7 +1113,7 @@ rw::Atomic* MarkerAtomicCB(rw::Atomic* pAtomic, void* pData)
     return pAtomic;
 }
 
-bool C3dMarker::AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
+bool C3dMarker::AddMarker(uintptr_t nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
 {
     m_nIdentifier = nIdentifier;
 
@@ -1484,7 +1484,7 @@ void C3dMarkers::ForceRender(bool value)
     IgnoreRenderLimit = value;
 }
 
-void C3dMarkers::PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
+void C3dMarkers::PlaceMarkerCone(uintptr_t nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                  bool useCollision)
 {
     float minMarkerDistance = 1.6f;
@@ -1505,7 +1505,7 @@ void C3dMarkers::PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, flo
     }
 }
 
-C3dMarker* C3dMarkers::PlaceMarker(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
+C3dMarker* C3dMarkers::PlaceMarker(uintptr_t nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
                                    int16 nRotRate, float normalX, float normalY, float normalZ, bool zCheck)
 {
     const CVector vecTempPlayerPos = FindPlayerCentreOfWorld(0);
@@ -1755,7 +1755,7 @@ C3dMarker* C3dMarkers::PlaceMarker(u_native nIdentifier, uint16 nType, CVector& 
     return pMarker;
 }
 
-C3dMarker* C3dMarkers::PlaceMarkerSet(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
+C3dMarker* C3dMarkers::PlaceMarkerSet(uintptr_t nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
                                       int16 nRotRate)
 {
     a = a / 3.0f;

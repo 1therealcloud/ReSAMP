@@ -4,17 +4,17 @@
 #include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-s_native OpenFile(const char* pFilename, const char* pReadString)
+FILE* OpenFile(const char* pFilename, const char* pReadString)
 {
     return CFileMgr::OpenFile(pFilename, pReadString);
 }
 
-bool ReadLine(s_native id, char* pLine, int32 maxLen)
+bool ReadLine(FILE* id, char* pLine, int32 maxLen)
 {
     return CFileMgr::ReadLine(id, pLine, maxLen);
 }
 
-int32 CloseFile(s_native id)
+int32 CloseFile(FILE* id)
 {
     return CFileMgr::CloseFile(id);
 }

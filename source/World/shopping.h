@@ -63,6 +63,6 @@ private:
     static int32 GetPriceSectionFromName(const char* pSectionName);
     static uint32 GetKey(const char* pTag, int32 section);
     static int32 FindItem(uint32 key);
-    static bool FindSection(s_native fid, const char* pSectionName);
-    static bool FindSectionInSection(s_native fid, const char* pParentSectionName, const char* pSectionName);
+    static bool FindSection(FILE* fid, const char* pSectionName);
+    static bool FindSectionInSection(FILE* fid, const char* pParentSectionName, const char* pSectionName);
 };

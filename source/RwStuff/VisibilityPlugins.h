@@ -60,8 +60,8 @@ public:
     static void SetAtomicFlag(rw::Atomic* pAtomic, uint16 flag);
     static void ClearAtomicFlag(rw::Atomic* pAtomic, uint16 flag);
     static int32 GetAtomicId(rw::Atomic* pAtomic);
-    static void SetFrameHierarchyId(rw::Frame* pFrame, s_native value);
-    static s_native GetFrameHierarchyId(rw::Frame* pFrame);
+    static void SetFrameHierarchyId(rw::Frame* pFrame, intptr_t value);
+    static intptr_t GetFrameHierarchyId(rw::Frame* pFrame);
     static void SetClumpModelInfo(rw::Clump* pClump, CClumpModelInfo* pModelInfo);
     static CClumpModelInfo* GetClumpModelInfo(rw::Clump* pClump);
     static void SetClumpAlpha(rw::Clump* pClump, int32 alpha);

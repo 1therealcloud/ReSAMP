@@ -440,7 +440,7 @@ void ValidateVersion()
 {
     char buffer[128];
     const char* pGta3 = "grandtheftauto3";
-    s_native id = CFileMgr::OpenFile("models\\coll\\peds.col", "rb");
+    FILE* id = CFileMgr::OpenFile("models\\coll\\peds.col", "rb");
     int32 i = 0;
 
     if (id)
@@ -880,7 +880,7 @@ void cHandlingDataMgr::Initialise()
 
 void cHandlingDataMgr::LoadHandlingData()
 {
-    s_native fid;
+    FILE* fid;
 
     fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\HANDLING.CFG"), "rb");
 
@@ -1422,7 +1422,7 @@ void CPedStats::Initialise()
 void CPedStats::LoadPedStats()
 {
     char* pLine;
-    s_native fid;
+    FILE* fid;
     char aString[32];
     int32 nFear, nTemper, nLawfulness, nSexiness, nFlags;
     float fFleeDist, fHeadingRate, fAttackMult, fDefendMult;
@@ -1465,7 +1465,7 @@ void CTimeCycle::Initialise(bool bPalFile)
     float fCloudAlpha;
     float fDirLightMult;
     int32 nLastAmbR = 0, nLastAmbG = 0, nLastAmbB = 0;
-    s_native fid;
+    FILE* fid;
     int16 i;
     int16 Weathers;
     char* pLine;
@@ -1745,7 +1745,7 @@ void CAnimManager::ReadAnimAssociationDefinitions()
 {
     bool loadingAnims = false;
     char* pLine;
-    s_native fid;
+    FILE* fid;
     char name[32];
     char file[32];
     char type[32];
@@ -1787,7 +1787,7 @@ void CStreaming::ReadIniFile()
     char* pToken2;
     bool memFound = false;
 
-    s_native fid = CFileMgr::OpenFile(CModData::GetPath("stream.ini"), "r");
+    FILE* fid = CFileMgr::OpenFile(CModData::GetPath("stream.ini"), "r");
 
     while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
@@ -1909,7 +1909,7 @@ void CWeaponInfo::LoadWeaponData()
     int32 nFlags;
     float fSpeed, fRadius, fLifeSpan, fSpread;
 
-    s_native fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\WEAPON.DAT"), "rb");
+    FILE* fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\WEAPON.DAT"), "rb");
 
     for (pLine = CFileMgr::LoadLine(fid); pLine; pLine = CFileMgr::LoadLine(fid))
     {
@@ -2139,7 +2139,7 @@ void CTaskSimpleFight::LoadMeleeData()
     float fGroundLoop;
     CVector vecHitLevel;
 
-    s_native fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\melee.dat"), "rb");
+    FILE* fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\melee.dat"), "rb");
     char* pLine;
 
     int32 nCurrentCombo = 0;

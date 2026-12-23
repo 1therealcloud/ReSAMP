@@ -46,7 +46,7 @@ void CDirectory::AddItem(const CDirectory::DirectoryInfo& dirInfo)
 // A .dir/.img directory: a 4-byte tag, the entry count, then the entries
 void CDirectory::ReadDirFile(const char* pFilename)
 {
-    s_native fid;
+    FILE* fid;
     DirectoryInfo info;
 
     fid = CFileMgr::OpenFile(pFilename, "rb");

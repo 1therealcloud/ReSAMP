@@ -1270,8 +1270,8 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             if (NewZ <= SCRIPT_FIND_GROUND_Z)
                 NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
             TempCoors = CVector(NewX, NewY, NewZ);
-            C3dMarkers::PlaceMarkerSet((u_native)this + (u_native)PCPointer, MARKER3D_CYLINDER2, TempCoors, *(float*)&ScriptParams[3], COLMISSIONMARKER.red, COLMISSIONMARKER.green,
-                                       COLMISSIONMARKER.blue, BLIP_MARKER_SET_ALPHA, BLIP_MARKER_SET_PERIOD, 0.1f, 0);
+            C3dMarkers::PlaceMarkerSet((uintptr_t)this + (uintptr_t)PCPointer, MARKER3D_CYLINDER2, TempCoors, *(float*)&ScriptParams[3], COLMISSIONMARKER.red,
+                                       COLMISSIONMARKER.green, COLMISSIONMARKER.blue, BLIP_MARKER_SET_ALPHA, BLIP_MARKER_SET_PERIOD, 0.1f, 0);
             return 0;
         case COMMAND_SET_CAR_STATUS:
             CollectParameters(2);
@@ -1445,7 +1445,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             Radius = *(float*)&ScriptParams[3];
             SphereIndex = CollectNextParameterWithoutIncreasingPC();
             SphereIndex = CTheScripts::GetActualScriptThingIndex(SphereIndex, SCRIPT_THING_SPHERE);
-            ScriptParams[0] = CTheScripts::AddScriptSphere((u_native)this + (u_native)PCPointer, TempCoors, Radius);
+            ScriptParams[0] = CTheScripts::AddScriptSphere((uintptr_t)this + (uintptr_t)PCPointer, TempCoors, Radius);
             StoreParameters(1);
             return 0;
         case COMMAND_REMOVE_SPHERE:

@@ -488,7 +488,7 @@ static int GameMain(void* instance)
         SDL_ShowWindow(gWindow);
     SDL_HideCursor();
 
-    s_native file = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "rb", true);
+    FILE* file = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "rb", true);
 
     if (file)
     {

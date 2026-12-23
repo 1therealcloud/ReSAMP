@@ -527,12 +527,12 @@ static int32 wheelIds[4] = {CAR_WHEEL_LF, CAR_WHEEL_LR, CAR_WHEEL_RF, CAR_WHEEL_
 // saves a material value SetEditableMaterialsCB or RemoveWindowAlphaCB is about to change, for
 // ResetEditableMaterials: its address, the value's size (a pointer's, or 4) and the old value
 #define STORE_MATERIAL_VALUE(pp, pValue)                                                                                                                                           \
-    (*(*(pp))++ = (u_native)(pValue), *(*(pp))++ = sizeof(*(pValue)) == sizeof(u_native) ? sizeof(u_native) : 4,                                                                   \
-     *(*(pp))++ = sizeof(*(pValue)) == sizeof(u_native) ? *(u_native*)(pValue) : *(uint32*)(pValue))
-#define MATERIAL_WORD u_native
+    (*(*(pp))++ = (uintptr_t)(pValue), *(*(pp))++ = sizeof(*(pValue)) == sizeof(uintptr_t) ? sizeof(uintptr_t) : 4,                                                                \
+     *(*(pp))++ = sizeof(*(pValue)) == sizeof(uintptr_t) ? *(uintptr_t*)(pValue) : *(uint32*)(pValue))
+#define MATERIAL_WORD uintptr_t
 
 #define NUM_STORED_MATERIAL_WORDS 4096
-static u_native gStoredMaterials[NUM_STORED_MATERIAL_WORDS];
+static uintptr_t gStoredMaterials[NUM_STORED_MATERIAL_WORDS];
 // a material stores at most 4 values (window alpha, colour, texture, surface props), 3 words each
 #define MAX_STORED_WORDS_PER_MATERIAL 12
 
@@ -680,7 +680,7 @@ void CVehicleModelInfo::ConvertAnimFileIndex()
     int32 index = CAnimManager::GetAnimationBlockIndex(m_animFileIndex);
 
     delete[] m_animFileIndex;
-    m_animFileIndex = (char*)(s_native)index;
+    m_animFileIndex = (char*)(intptr_t)index;
 }
 
 void CVehicleModelInfo::SetClump(rw::Clump* pClump)
@@ -814,7 +814,7 @@ rw::Atomic* CVehicleModelInfo::HideDamagedAtomicCB(rw::Atomic* pAtomic, void* pD
 
 rw::Atomic* CVehicleModelInfo::HideAllComponentsAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    if (CVisibilityPlugins::GetAtomicId(pAtomic) & (uint32)(u_native)pData)
+    if (CVisibilityPlugins::GetAtomicId(pAtomic) & (uint32)(uintptr_t)pData)
         pAtomic->setFlags(0);
     else
         pAtomic->setFlags(rw::Atomic::RENDER);
@@ -1004,14 +1004,14 @@ void CVehicleModelInfo::SetAtomicRenderCallbacks()
 
 rw::Object* CVehicleModelInfo::SetAtomicFlagCB(rw::Object* pObj, void* pData)
 {
-    CVisibilityPlugins::SetAtomicFlag((rw::Atomic*)pObj, (uint32)(u_native)pData);
+    CVisibilityPlugins::SetAtomicFlag((rw::Atomic*)pObj, (uint32)(uintptr_t)pData);
 
     return pObj;
 }
 
 rw::Object* CVehicleModelInfo::ClearAtomicFlagCB(rw::Object* pObj, void* pData)
 {
-    CVisibilityPlugins::ClearAtomicFlag((rw::Atomic*)pObj, (uint32)(u_native)pData);
+    CVisibilityPlugins::ClearAtomicFlag((rw::Atomic*)pObj, (uint32)(uintptr_t)pData);
 
     return pObj;
 }
@@ -1605,10 +1605,10 @@ void CVehicleModelInfo::ResetEditableMaterials(rw::Clump* pClump)
 
     while (*pData)
     {
-        u_native Address = *pData++;
-        u_native Size = *pData++;
-        if (Size == sizeof(u_native))
-            *(u_native*)Address = *pData++;
+        uintptr_t Address = *pData++;
+        uintptr_t Size = *pData++;
+        if (Size == sizeof(uintptr_t))
+            *(uintptr_t*)Address = *pData++;
         else
             *(uint32*)Address = (uint32)*pData++;
     }
@@ -1760,7 +1760,7 @@ rw::Atomic* CVehicleModelInfo::SetEnvironmentMapAtomicCB(rw::Atomic* pAtomic, vo
 
 rw::Material* CVehicleModelInfo::SetEnvironmentMapCB(rw::Material* pMaterial, void* pData)
 {
-    if ((uint32)(u_native)pData == ENVMAP_DISABLED)
+    if ((uint32)(uintptr_t)pData == ENVMAP_DISABLED)
     {
         rw::MatFX::setEffects(pMaterial, rw::MatFX::NOTHING);
         return pMaterial;
@@ -1790,7 +1790,7 @@ rw::Atomic* CVehicleModelInfo::SetEnvMapCoeffAtomicCB(rw::Atomic* pAtomic, void*
 
 rw::Material* CVehicleModelInfo::SetEnvMapCoeffCB(rw::Material* pMaterial, void* pData)
 {
-    uint32 coeff = (uint32)(u_native)pData;
+    uint32 coeff = (uint32)(uintptr_t)pData;
 
     if (rw::MatFX::getEffects(pMaterial) == rw::MatFX::ENVMAP)
         rw::MatFX::get(pMaterial)->setEnvCoefficient((float)coeff / ENVMAP_COEFF_SCALE);

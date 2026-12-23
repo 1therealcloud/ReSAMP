@@ -309,7 +309,7 @@ FxInfoEmRate_c::FxInfoEmRate_c()
     m_interpInfo.m_keys = (float**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(float*), FX_MEM_ALIGN);
 }
 
-void FxInfoEmRate_c::Load(s_native fileId, int32 version)
+void FxInfoEmRate_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -345,7 +345,7 @@ FxInfoEmSize_c::FxInfoEmSize_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoEmSize_c::Load(s_native fileId, int32 version)
+void FxInfoEmSize_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -371,7 +371,7 @@ FxInfoEmSpeed_c::FxInfoEmSpeed_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoEmSpeed_c::Load(s_native fileId, int32 version)
+void FxInfoEmSpeed_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -392,7 +392,7 @@ FxInfoEmDir_c::FxInfoEmDir_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoEmDir_c::Load(s_native fileId, int32 version)
+void FxInfoEmDir_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -414,7 +414,7 @@ FxInfoEmAngle_c::FxInfoEmAngle_c()
     m_interpInfo.m_keys = (float**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(float*), FX_MEM_ALIGN);
 }
 
-void FxInfoEmAngle_c::Load(s_native fileId, int32 version)
+void FxInfoEmAngle_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -435,7 +435,7 @@ FxInfoEmLife_c::FxInfoEmLife_c()
     m_interpInfo.m_keys = (uint16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(uint16*), FX_MEM_ALIGN);
 }
 
-void FxInfoEmLife_c::Load(s_native fileId, int32 version)
+void FxInfoEmLife_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -456,7 +456,7 @@ FxInfoEmPos_c::FxInfoEmPos_c()
     m_interpInfo.m_keys = (float**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(float*), FX_MEM_ALIGN);
 }
 
-void FxInfoEmPos_c::Load(s_native fileId, int32 version)
+void FxInfoEmPos_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -478,7 +478,7 @@ FxInfoEmWeather_c::FxInfoEmWeather_c()
     m_interpInfo.m_keys = (float**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(float*), FX_MEM_ALIGN);
 }
 
-void FxInfoEmWeather_c::Load(s_native fileId, int32 version)
+void FxInfoEmWeather_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -501,7 +501,7 @@ FxInfoEmRotation_c::FxInfoEmRotation_c()
     m_interpInfo.m_keys = (float**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(float*), FX_MEM_ALIGN);
 }
 
-void FxInfoEmRotation_c::Load(s_native fileId, int32 version)
+void FxInfoEmRotation_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -522,7 +522,7 @@ FxInfoNoise_c::FxInfoNoise_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoNoise_c::Load(s_native fileId, int32 version)
+void FxInfoNoise_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -564,7 +564,7 @@ FxInfoForce_c::FxInfoForce_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoForce_c::Load(s_native fileId, int32 version)
+void FxInfoForce_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -592,7 +592,7 @@ FxInfoFriction_c::FxInfoFriction_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoFriction_c::Load(s_native fileId, int32 version)
+void FxInfoFriction_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -620,7 +620,7 @@ FxInfoAttractPt_c::FxInfoAttractPt_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoAttractPt_c::Load(s_native fileId, int32 version)
+void FxInfoAttractPt_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -663,7 +663,7 @@ FxInfoAttractLine_c::FxInfoAttractLine_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoAttractLine_c::Load(s_native fileId, int32 version)
+void FxInfoAttractLine_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -714,7 +714,7 @@ FxInfoGroundCollide_c::FxInfoGroundCollide_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoGroundCollide_c::Load(s_native fileId, int32 version)
+void FxInfoGroundCollide_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -797,7 +797,7 @@ FxInfoWind_c::FxInfoWind_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoWind_c::Load(s_native fileId, int32 version)
+void FxInfoWind_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -827,7 +827,7 @@ FxInfoJitter_c::FxInfoJitter_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoJitter_c::Load(s_native fileId, int32 version)
+void FxInfoJitter_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -862,7 +862,7 @@ FxInfoRotSpeed_c::FxInfoRotSpeed_c()
     m_interpInfo.m_keys = (float**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(float*), FX_MEM_ALIGN);
 }
 
-void FxInfoRotSpeed_c::Load(s_native fileId, int32 version)
+void FxInfoRotSpeed_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -890,7 +890,7 @@ FxInfoFloat_c::FxInfoFloat_c()
     m_interpInfo.m_numAttribs = 0;
 }
 
-void FxInfoFloat_c::Load(s_native fileId, int32 version)
+void FxInfoFloat_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -906,7 +906,7 @@ FxInfoUnderwater_c::FxInfoUnderwater_c()
     m_interpInfo.m_numAttribs = 0;
 }
 
-void FxInfoUnderwater_c::Load(s_native fileId, int32 version)
+void FxInfoUnderwater_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -923,7 +923,7 @@ FxInfoColour_c::FxInfoColour_c()
     m_interpInfo.m_keys = (uint16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(uint16*), FX_MEM_ALIGN);
 }
 
-void FxInfoColour_c::Load(s_native fileId, int32 version)
+void FxInfoColour_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -952,7 +952,7 @@ FxInfoSize_c::FxInfoSize_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoSize_c::Load(s_native fileId, int32 version)
+void FxInfoSize_c::Load(FILE* fileId, int32 version)
 {
     if (version < 105)
         m_interpInfo.m_numAttribs = 2;
@@ -993,7 +993,7 @@ FxInfoSpriteRect_c::FxInfoSpriteRect_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoSpriteRect_c::Load(s_native fileId, int32 version)
+void FxInfoSpriteRect_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -1021,7 +1021,7 @@ FxInfoHeatHaze_c::FxInfoHeatHaze_c()
     m_interpInfo.m_numAttribs = 0;
 }
 
-void FxInfoHeatHaze_c::Load(s_native fileId, int32 version)
+void FxInfoHeatHaze_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -1038,7 +1038,7 @@ FxInfoTrail_c::FxInfoTrail_c()
     m_interpInfo.m_keys = (uint16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(uint16*), FX_MEM_ALIGN);
 }
 
-void FxInfoTrail_c::Load(s_native fileId, int32 version)
+void FxInfoTrail_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -1068,7 +1068,7 @@ FxInfoFlat_c::FxInfoFlat_c()
     m_interpInfo.m_keys = (float**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(float*), FX_MEM_ALIGN);
 }
 
-void FxInfoFlat_c::Load(s_native fileId, int32 version)
+void FxInfoFlat_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -1108,7 +1108,7 @@ FxInfoDir_c::FxInfoDir_c()
     m_interpInfo.m_keys = (float**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(float*), FX_MEM_ALIGN);
 }
 
-void FxInfoDir_c::Load(s_native fileId, int32 version)
+void FxInfoDir_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -1140,7 +1140,7 @@ FxInfoAnimTexture_c::FxInfoAnimTexture_c()
     m_interpInfo.m_keys = (int16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(int16*), FX_MEM_ALIGN);
 }
 
-void FxInfoAnimTexture_c::Load(s_native fileId, int32 version)
+void FxInfoAnimTexture_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -1168,7 +1168,7 @@ FxInfoColourRange_c::FxInfoColourRange_c()
     m_interpInfo.m_keys = (uint16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(uint16*), FX_MEM_ALIGN);
 }
 
-void FxInfoColourRange_c::Load(s_native fileId, int32 version)
+void FxInfoColourRange_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -1202,7 +1202,7 @@ FxInfoSelfLit_c::FxInfoSelfLit_c()
     m_interpInfo.m_numAttribs = 0;
 }
 
-void FxInfoSelfLit_c::Load(s_native fileId, int32 version) {}
+void FxInfoSelfLit_c::Load(FILE* fileId, int32 version) {}
 
 void FxInfoSelfLit_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
@@ -1216,7 +1216,7 @@ FxInfoColourBright_c::FxInfoColourBright_c()
     m_interpInfo.m_keys = (uint16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(uint16*), FX_MEM_ALIGN);
 }
 
-void FxInfoColourBright_c::Load(s_native fileId, int32 version)
+void FxInfoColourBright_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }
@@ -1248,7 +1248,7 @@ FxInfoSmoke_c::FxInfoSmoke_c()
     m_interpInfo.m_keys = (uint16**)g_fxMan.m_fxMemPool.GetMem(m_interpInfo.m_numAttribs * sizeof(uint16*), FX_MEM_ALIGN);
 }
 
-void FxInfoSmoke_c::Load(s_native fileId, int32 version)
+void FxInfoSmoke_c::Load(FILE* fileId, int32 version)
 {
     m_interpInfo.Load(fileId);
 }

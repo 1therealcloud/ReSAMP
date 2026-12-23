@@ -166,7 +166,7 @@ void CShadows::AddPermanentShadow(uint8 Type, rw::Texture* pTexture, CVector* pC
     }
 }
 
-bool CShadows::StoreStaticShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness,
+bool CShadows::StoreStaticShadow(uintptr_t ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness,
                                  uint8 Red, uint8 Green, uint8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree, float Margin)
 {
     int16 ShadowNum;
@@ -532,13 +532,13 @@ void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleSha
             {
                 if (pVehicle->GetMatrix().GetUp().z > 0.0f)
                 {
-                    StoreStaticShadow((u_native)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos, ParamL.x * (ShadowLength * 0.5f), ParamL.y * (ShadowLength * 0.5f),
+                    StoreStaticShadow((uintptr_t)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos, ParamL.x * (ShadowLength * 0.5f), ParamL.y * (ShadowLength * 0.5f),
                                       ParamW.x * (ShadowWidth * 0.5f), ParamW.y * (ShadowWidth * 0.5f), ShadowStrength, ShadowStrength, ShadowStrength, ShadowStrength, 4.5f, 1.0f,
                                       0.0f, false, 0.1f);
                 }
                 else
                 {
-                    StoreStaticShadow((u_native)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos, ParamL.x * (ShadowLength * 0.5f), ParamL.y * (ShadowLength * 0.5f),
+                    StoreStaticShadow((uintptr_t)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos, ParamL.x * (ShadowLength * 0.5f), ParamL.y * (ShadowLength * 0.5f),
                                       -(ShadowWidth * 0.5f) * ParamW.x, -(ShadowWidth * 0.5f) * ParamW.y, ShadowStrength, ShadowStrength, ShadowStrength, ShadowStrength, 4.5f,
                                       1.0f, 0.0f, false, 0.1f);
                 }
@@ -549,7 +549,7 @@ void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleSha
 
 // fades by distance itself, skips the camera test from the top-down cameras and in cutscenes, and a moving car or the
 // player's gets its light stored to be rendered rather than as a static shadow
-void CShadows::StoreCarLightShadow(CVehicle* pCar, s_native ID, rw::Texture* pTexture, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, uint8 Red,
+void CShadows::StoreCarLightShadow(CVehicle* pCar, intptr_t ID, rw::Texture* pTexture, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, uint8 Red,
                                    uint8 Green, uint8 Blue, float Radius)
 {
     CVector CamPos = TheCamera.GetPosition();
@@ -577,7 +577,7 @@ void CShadows::StoreCarLightShadow(CVehicle* pCar, s_native ID, rw::Texture* pTe
             }
             else
             {
-                StoreStaticShadow((u_native)pCar + ID, SHAD_TYPE_ADDITIVE, pTexture, pShadowPos, ForwardX, ForwardY, SideX, SideY, 128, Red, Green, Blue, 6.0f, 1.0f, 0.0f, false,
+                StoreStaticShadow((uintptr_t)pCar + ID, SHAD_TYPE_ADDITIVE, pTexture, pShadowPos, ForwardX, ForwardY, SideX, SideY, 128, Red, Green, Blue, 6.0f, 1.0f, 0.0f, false,
                                   0.4f);
             }
         }
@@ -694,7 +694,7 @@ void CShadows::StoreShadowForPole(CEntity* pPole, float OffsetX, float OffsetY, 
         ShadowPos.x += DisplacementX;
         ShadowPos.y += DisplacementY;
 
-        StoreStaticShadow((u_native)pPole + Number + 51, SHAD_TYPE_DARK, gpPostShadowTex, &ShadowPos, DisplacementX, DisplacementY,
+        StoreStaticShadow((uintptr_t)pPole + Number + 51, SHAD_TYPE_DARK, gpPostShadowTex, &ShadowPos, DisplacementX, DisplacementY,
                           CTimeCycle::m_fShadowSideX[CTimeCycle::m_CurrentStoredValue] * Width, CTimeCycle::m_fShadowSideY[CTimeCycle::m_CurrentStoredValue] * Width,
                           (int16)(2 * ShadowStrength / 3), 0, 0, 0, 9.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
     }
@@ -1699,7 +1699,7 @@ void CShadows::UpdatePermanentShadows()
             }
             else if (UnderWay < aPermanentShadows[C].Duration * 3 / 4)
             {
-                if (!StoreStaticShadow((u_native)&aPermanentShadows[C], aPermanentShadows[C].Type, aPermanentShadows[C].pTex, &aPermanentShadows[C].Coors,
+                if (!StoreStaticShadow((uintptr_t)&aPermanentShadows[C], aPermanentShadows[C].Type, aPermanentShadows[C].pTex, &aPermanentShadows[C].Coors,
                                        aPermanentShadows[C].ForwardX, aPermanentShadows[C].ForwardY, aPermanentShadows[C].SideX, aPermanentShadows[C].SideY,
                                        aPermanentShadows[C].Brightness, aPermanentShadows[C].Red, aPermanentShadows[C].Green, aPermanentShadows[C].Blue,
                                        aPermanentShadows[C].ShadowDepth, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f))
@@ -1711,7 +1711,7 @@ void CShadows::UpdatePermanentShadows()
             else
             {
                 const float Mult = 1.0f - (float)(UnderWay - aPermanentShadows[C].Duration * 3 / 4) / (float)(aPermanentShadows[C].Duration / 4);
-                if (!StoreStaticShadow((u_native)&aPermanentShadows[C], aPermanentShadows[C].Type, aPermanentShadows[C].pTex, &aPermanentShadows[C].Coors,
+                if (!StoreStaticShadow((uintptr_t)&aPermanentShadows[C], aPermanentShadows[C].Type, aPermanentShadows[C].pTex, &aPermanentShadows[C].Coors,
                                        aPermanentShadows[C].ForwardX, aPermanentShadows[C].ForwardY, aPermanentShadows[C].SideX, aPermanentShadows[C].SideY,
                                        aPermanentShadows[C].Brightness * Mult, aPermanentShadows[C].Red * Mult, aPermanentShadows[C].Green * Mult, aPermanentShadows[C].Blue * Mult,
                                        aPermanentShadows[C].ShadowDepth, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f))
@@ -1978,7 +1978,7 @@ void RenderBuffer::RenderStuffInBuffer()
     ClearRenderBuffer();
 }
 
-void CShadows::RenderIndicatorShadow(u_native ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness)
+void CShadows::RenderIndicatorShadow(uintptr_t ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness)
 {
     CVector SpriteCoors;
     float DistX, DistY, Dist, ColourMult;

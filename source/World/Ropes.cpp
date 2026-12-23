@@ -63,7 +63,7 @@ bool CRope::DoControlsApply()
     return (bCraneControlled || RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_RCHELI || RopeType == ROPETYPE_WINCHPEOPLEPICKUP) ? true : false;
 }
 
-int32 CRopes::FindRope(u_native ID)
+int32 CRopes::FindRope(uintptr_t ID)
 {
     int32 C;
     for (C = 0; C < MAX_ROPES; C++)
@@ -277,7 +277,7 @@ void CRopes::Shutdown()
     }
 }
 
-int32 CRopes::RegisterRope(u_native ID, uint32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, uint8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
+int32 CRopes::RegisterRope(uintptr_t ID, uint32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, uint8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
                            int32 LifeTime)
 {
     int32 C, Point;

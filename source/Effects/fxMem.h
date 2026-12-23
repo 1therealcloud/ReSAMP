@@ -17,7 +17,6 @@ public:
     ~FxMemoryPool_c();
     bool Init();
     void Exit();
-    // s_native: the effects' operator news give it a size_t, a 64-bit one in the port
-    uint8* GetMem(s_native numBytes, int32 alignment);
+    uint8* GetMem(size_t numBytes, int32 alignment);
     void Reset();
 };

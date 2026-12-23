@@ -413,7 +413,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
             UniqueID = (uint32)((NewY - -WORLD_HALF_SIZE) * SCRIPT_CORONA_ID_ROW_SIZE);
             UniqueID += NewX - -WORLD_HALF_SIZE;
 #endif
-            UniqueID += (u_native)this + (u_native)PCPointer;
+            UniqueID += (uintptr_t)this + (uintptr_t)PCPointer;
             CCoronas::RegisterCorona(UniqueID, NULL, ScriptParams[6], ScriptParams[7], ScriptParams[8], 255, CVector(NewX, NewY, NewZ), *(float*)&ScriptParams[3], 450.0f,
                                      ScriptParams[4], ScriptParams[5], CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                                      CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
@@ -834,7 +834,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
                 LatestCmpFlagResult = true;
             UpdateCompareFlag(LatestCmpFlagResult);
             if (ScriptParams[5])
-                CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3],
+                CTheScripts::HighlightImportantArea((uintptr_t)this + (uintptr_t)PCPointer, *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3],
                                                     *(float*)&ScriptParams[4], SCRIPT_FIND_GROUND_Z);
             return 0;
         case COMMAND_IS_CURRENT_CHAR_WEAPON:

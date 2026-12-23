@@ -103,7 +103,7 @@ public:
     static void* operator new(size_t nSize);
 
 private:
-    bool Load(const char* filename, s_native fileId, int32 version);
+    bool Load(const char* filename, FILE* fileId, int32 version);
     int32 Update(float deltaTime);
     void Render(rw::Camera* camPtr, float brightness, bool doHeatHaze);
     bool FreePrtFromSystem(FxSystem_c* pFxSys);

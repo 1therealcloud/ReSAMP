@@ -2,6 +2,7 @@
 
 #include "_types.h"
 
+#include <stdio.h>
 #include <string>
 
 // the longest line LoadLine gives
@@ -15,21 +16,20 @@ class CFileMgr
 public:
     static void Initialise();
     // names are relative to the game's folder, which stays the working directory, or absolute
-    // file ids are pointer-wide: a FILE *
     static int32 LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString);
     // a file that doesn't open is logged, unless the game does without it (bOptional)
-    static s_native OpenFile(const char* pFilename, const char* pReadString, bool bOptional = false);
-    static int32 Read(s_native id, char* pData, int32 size);
-    static int32 Write(s_native id, char* pData, int32 size);
-    static bool Seek(s_native id, int32 offset, int32 origin);
-    static bool ReadLine(s_native id, char* pLine, int32 maxLen);
+    static FILE* OpenFile(const char* pFilename, const char* pReadString, bool bOptional = false);
+    static int32 Read(FILE* file, char* pData, int32 size);
+    static int32 Write(FILE* file, char* pData, int32 size);
+    static bool Seek(FILE* file, int32 offset, int32 origin);
+    static bool ReadLine(FILE* file, char* pLine, int32 maxLen);
     // a data file's next line, control characters and commas as spaces, without the leading ones. valid until the next
     // call, NULL at the end
-    static char* LoadLine(s_native id);
+    static char* LoadLine(FILE* file);
     // the same from a file in memory, moves pData and size past the line
     static char* LoadLine(uint8** ppData, int32& size);
-    static int32 CloseFile(s_native id);
-    static int32 GetTotalSize(s_native id);
+    static int32 CloseFile(FILE* file);
+    static int32 GetTotalSize(FILE* file);
     // a "! " line in the console, each text once as some files are tried again and again
     static void LogError(const char* pFormat, ...);
     // that a file didn't open, and whether it's there
