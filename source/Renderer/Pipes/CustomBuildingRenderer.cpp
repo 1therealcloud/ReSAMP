@@ -1,6 +1,5 @@
 #include "CustomBuildingRenderer.h"
 
-#include "../../World/Clock.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "CustomBuildingPipeline.h"
 
@@ -59,10 +58,9 @@ rw::bool32 CCustomBuildingRenderer::IsCBPCPipelineAttached(rw::Atomic* pAtomic)
     return FALSE;
 }
 
-void CCustomBuildingRenderer::UpdateDayNightBalanceParam()
+void CCustomBuildingRenderer::UpdateDayNightBalanceParam(float minutes)
 {
     float fBDN = 0.0f;
-    const float minutes = CClock::GetMinutesSinceMidnight();
 
     // 1 is night and 0 day: night until 6:00, fading to day by 7:00, day until 20:00, fading to night by 21:00
     if (minutes < 360.0f)
@@ -79,9 +77,9 @@ void CCustomBuildingRenderer::UpdateDayNightBalanceParam()
     SetDayNightBalanceParam(fBDN);
 }
 
-void CCustomBuildingRenderer::Update()
+void CCustomBuildingRenderer::Update(float minutes)
 {
     ZoneScopedN("CCustomBuildingRenderer::Update");
-    UpdateDayNightBalanceParam();
+    UpdateDayNightBalanceParam(minutes);
     UpdateDNWorkingIndex(0);
 }

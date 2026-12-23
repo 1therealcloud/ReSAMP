@@ -13,9 +13,6 @@ class CPed;
 
 class CPostEffects
 {
-public:
-    static rw::RGBAf m_fInfraredVisionHeatObjectCol;
-
 private:
     static float m_fWaterFXStartUnderWaterness;
 

@@ -12,7 +12,8 @@ public:
     static rw::bool32 Initialise();
     static rw::bool32 PluginAttach();
     static void Shutdown();
-    static void Update();
+    // minutes since midnight
+    static void Update(float minutes);
     static void SetDayNightBalanceParam(float b)
     {
         CCustomBuildingDNPipeline::SetDNBalanceParam(b);
@@ -23,7 +24,7 @@ public:
     }
 
 private:
-    static void UpdateDayNightBalanceParam();
+    static void UpdateDayNightBalanceParam(float minutes);
 };
 
 inline float cbrGetDayNightBalanceParam()

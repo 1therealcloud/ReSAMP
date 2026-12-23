@@ -3,10 +3,10 @@
 #include "../../Core/Maths/Vector.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../World/weather.h"
 #include "../Effects/fx.h"
 #include "../RtShadows.h"
 #include "../RwStuff/PipelinePlugin.h"
+#include "../RwStuff/RenderEnv.h"
 #include "../RwStuff/lights.h"
 #include "../VisibilityPlugins.h"
 #include "../clouds.h"
@@ -323,7 +323,7 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
             pParams->pEnvTexture = NULL;
             if (IsRtWetActive())
             {
-                float fWet = MIN(CWeather::WetRoads, 1.0f);
+                float fWet = MIN(g_renderEnv.wetRoads, 1.0f);
                 fStrength += (1.0f - fStrength) * fWet * RT_WET_GLOSS;
                 fF0 += RT_WET_F0 * fWet;
             }

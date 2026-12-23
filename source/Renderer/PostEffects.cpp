@@ -49,7 +49,6 @@ static const float m_fNightVisionSwitchOnFXTime = 50.0f;
 static float m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
 static const int32 m_InfraredVisionGrainStrength = 64;
 static const float m_fInfraredVisionFilterRadius = 0.003f;
-rw::RGBAf CPostEffects::m_fInfraredVisionHeatObjectCol = {1.0f, 0.0f, 0.0f, 1.0f};
 static const rw::RGBA m_InfraredVisionCol = {110, 40, 60, 255};
 static const rw::RGBA m_InfraredVisionMainCol = {100, 0, 200, 255};
 static const int32 m_HeatHazeFXIntensity = 80;
@@ -714,7 +713,7 @@ void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed* pPed)
     if (!m_bInfraredVision)
         return;
 
-    rw::RGBAf fOriginalColor = m_fInfraredVisionHeatObjectCol;
+    rw::RGBAf colour = {1.0f, 0.0f, 0.0f, 1.0f};
 
     if (pPed->GetPedState() == PED_DEAD)
     {
@@ -722,17 +721,16 @@ void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed* pPed)
         if (deathTime < 0)
             deathTime = -deathTime;
         float fColorChanger = deathTime / INFRARED_DEATH_FADE_TIME;
-        m_fInfraredVisionHeatObjectCol.red -= fColorChanger;
-        if (m_fInfraredVisionHeatObjectCol.red < 0.0f)
-            m_fInfraredVisionHeatObjectCol.red = 0.0f;
-        m_fInfraredVisionHeatObjectCol.green = 0.0f;
-        m_fInfraredVisionHeatObjectCol.blue += fColorChanger;
-        if (m_fInfraredVisionHeatObjectCol.blue > 1.0f)
-            m_fInfraredVisionHeatObjectCol.blue = 1.0f;
+        colour.red -= fColorChanger;
+        if (colour.red < 0.0f)
+            colour.red = 0.0f;
+        colour.green = 0.0f;
+        colour.blue += fColorChanger;
+        if (colour.blue > 1.0f)
+            colour.blue = 1.0f;
     }
 
-    StoreAndSetLightsForInfraredVisionHeatObjects();
-    m_fInfraredVisionHeatObjectCol = fOriginalColor;
+    StoreAndSetLightsForInfraredVisionHeatObjects(colour);
 }
 
 void CPostEffects::InfraredVisionRestoreLightsForHeatObjects()

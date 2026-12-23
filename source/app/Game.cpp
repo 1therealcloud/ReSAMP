@@ -284,7 +284,7 @@ void CGame::Process()
 
         CPlantMgr::Update(TheCamera.GetPosition());
 
-        CCustomBuildingRenderer::Update();
+        CCustomBuildingRenderer::Update(CClock::GetMinutesSinceMidnight());
 
         CVector vecShadowDir(CTimeCycle::m_fShadowFrontX[CTimeCycle::m_CurrentStoredValue] * GAME_STENCIL_SHADOW_DIR_SCALE,
                              CTimeCycle::m_fShadowFrontY[CTimeCycle::m_CurrentStoredValue] * GAME_STENCIL_SHADOW_DIR_SCALE, GAME_STENCIL_SHADOW_DIR_Z);

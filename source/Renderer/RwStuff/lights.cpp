@@ -2,11 +2,7 @@
 
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector.h"
-#include "../../World/TimeCycle.h"
-#include "../../World/weather.h"
-#include "../../app/Game.h"
-#include "../Coronas.h"
-#include "../PostEffects.h"
+#include "RenderEnv.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -29,32 +25,17 @@ void SetLightsWithTimeOfDayColour(rw::World* world)
 
     if (pAmbient)
     {
-        AmbientLightColourForFrame.red = CMaths::MultNorm(CTimeCycle::GetAmbientRed(), CCoronas::LightsMult);
-        AmbientLightColourForFrame.green = CMaths::MultNorm(CTimeCycle::GetAmbientGreen(), CCoronas::LightsMult);
-        AmbientLightColourForFrame.blue = CMaths::MultNorm(CTimeCycle::GetAmbientBlue(), CCoronas::LightsMult);
-
-        AmbientLightColourForFrame_PedsCarsAndObjects.red = CMaths::MultNorm(CTimeCycle::GetAmbientRed_Obj(), CCoronas::LightsMult);
-        AmbientLightColourForFrame_PedsCarsAndObjects.green = CMaths::MultNorm(CTimeCycle::GetAmbientGreen_Obj(), CCoronas::LightsMult);
-        AmbientLightColourForFrame_PedsCarsAndObjects.blue = CMaths::MultNorm(CTimeCycle::GetAmbientBlue_Obj(), CCoronas::LightsMult);
-
-        if (CWeather::LightningFlash)
-        {
-            AmbientLightColourForFrame.red = AmbientLightColourForFrame.green = AmbientLightColourForFrame.blue = 1.0f;
-            AmbientLightColourForFrame_PedsCarsAndObjects.red = AmbientLightColourForFrame_PedsCarsAndObjects.green = AmbientLightColourForFrame_PedsCarsAndObjects.blue = 1.0f;
-        }
-
+        AmbientLightColourForFrame = g_renderEnv.ambient;
+        AmbientLightColourForFrame_PedsCarsAndObjects = g_renderEnv.ambientObjects;
         pAmbient->setColor(AmbientLightColourForFrame.red, AmbientLightColourForFrame.green, AmbientLightColourForFrame.blue);
     }
 
     if (pDirect)
     {
-        DirectionalLightColourForFrame.red = CMaths::MultNorm(CTimeCycle::GetDirectionalRed(), CCoronas::LightsMult);
-        DirectionalLightColourForFrame.green = CMaths::MultNorm(CTimeCycle::GetDirectionalGreen(), CCoronas::LightsMult);
-        DirectionalLightColourForFrame.blue = CMaths::MultNorm(CTimeCycle::GetDirectionalBlue(), CCoronas::LightsMult);
-
+        DirectionalLightColourForFrame = g_renderEnv.directional;
         pDirect->setColor(DirectionalLightColourForFrame.red, DirectionalLightColourForFrame.green, DirectionalLightColourForFrame.blue);
 
-        CVector vecToSun = CTimeCycle::m_vecDirnLightToSun;
+        CVector vecToSun = g_renderEnv.vecToSun;
 
         OtherVec1 = CVector(0.0f, 0.0f, 1.0f);
         OtherVec2 = CrossProduct(OtherVec1, vecToSun);
@@ -139,7 +120,7 @@ void AddAnExtraDirectionalLight(rw::World* world, float DirX, float DirY, float 
     SlotToBeAdded = -1;
 
     NumExtraDirectionalsWeCanHave = 4;
-    if (CGame::currArea != AREA_MAIN_MAP)
+    if (g_renderEnv.bInterior)
         NumExtraDirectionalsWeCanHave = 6;
 
     if (NumExtraDirLightsInWorld < NumExtraDirectionalsWeCanHave)
@@ -250,29 +231,24 @@ void SetLightColoursForPedsCarsAndObjects(float Mult)
     DirectionalLightColour.green = CMaths::MultNorm(DirectionalLightColourForFrame.green, Mult);
     DirectionalLightColour.blue = CMaths::MultNorm(DirectionalLightColourForFrame.blue, Mult);
 
-    AmbientLightColour.red = CTimeCycle::m_BrightnessAddedToAmbientRed + AmbientLightColour.red;
-    AmbientLightColour.green = CTimeCycle::m_BrightnessAddedToAmbientGreen + AmbientLightColour.green;
-    AmbientLightColour.blue = CTimeCycle::m_BrightnessAddedToAmbientBlue + AmbientLightColour.blue;
+    AmbientLightColour.red = g_renderEnv.ambientAdded.red + AmbientLightColour.red;
+    AmbientLightColour.green = g_renderEnv.ambientAdded.green + AmbientLightColour.green;
+    AmbientLightColour.blue = g_renderEnv.ambientAdded.blue + AmbientLightColour.blue;
 
     pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
     pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
 }
 
-void SetLightsForInfraredVisionHeatObjects()
-{
-    pAmbient->setColor(CPostEffects::m_fInfraredVisionHeatObjectCol.red, CPostEffects::m_fInfraredVisionHeatObjectCol.green, CPostEffects::m_fInfraredVisionHeatObjectCol.blue);
-    pDirect->setColor(CPostEffects::m_fInfraredVisionHeatObjectCol.red, CPostEffects::m_fInfraredVisionHeatObjectCol.green, CPostEffects::m_fInfraredVisionHeatObjectCol.blue);
-}
-
 static rw::RGBAf originalAmbientColour;
 static rw::RGBAf originalDirectionalColour;
 
-void StoreAndSetLightsForInfraredVisionHeatObjects()
+void StoreAndSetLightsForInfraredVisionHeatObjects(const rw::RGBAf& colour)
 {
     originalAmbientColour = AmbientLightColour;
     originalDirectionalColour = DirectionalLightColour;
 
-    SetLightsForInfraredVisionHeatObjects();
+    pAmbient->setColor(colour.red, colour.green, colour.blue);
+    pDirect->setColor(colour.red, colour.green, colour.blue);
 }
 
 void RestoreLightsForInfraredVisionHeatObjects()

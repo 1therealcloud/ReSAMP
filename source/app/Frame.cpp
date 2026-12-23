@@ -38,6 +38,7 @@
 #include "../Renderer/RtShadows.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/RwStuff/PipelinePlugin.h"
+#include "../Renderer/RwStuff/RenderEnv.h"
 #include "../Renderer/RwStuff/RwCam.h"
 #include "../Renderer/RwStuff/TexDb.h"
 #include "../Renderer/RwStuff/TxdStore.h"
@@ -624,6 +625,40 @@ void DoFade()
     }
 }
 
+// the world's state for the low level renderer, after it's processed
+static void UpdateRenderEnv()
+{
+    SRenderEnv& env = g_renderEnv;
+    env.ambient.red = CMaths::MultNorm(CTimeCycle::GetAmbientRed(), CCoronas::LightsMult);
+    env.ambient.green = CMaths::MultNorm(CTimeCycle::GetAmbientGreen(), CCoronas::LightsMult);
+    env.ambient.blue = CMaths::MultNorm(CTimeCycle::GetAmbientBlue(), CCoronas::LightsMult);
+    env.ambientObjects.red = CMaths::MultNorm(CTimeCycle::GetAmbientRed_Obj(), CCoronas::LightsMult);
+    env.ambientObjects.green = CMaths::MultNorm(CTimeCycle::GetAmbientGreen_Obj(), CCoronas::LightsMult);
+    env.ambientObjects.blue = CMaths::MultNorm(CTimeCycle::GetAmbientBlue_Obj(), CCoronas::LightsMult);
+    env.directional.red = CMaths::MultNorm(CTimeCycle::GetDirectionalRed(), CCoronas::LightsMult);
+    env.directional.green = CMaths::MultNorm(CTimeCycle::GetDirectionalGreen(), CCoronas::LightsMult);
+    env.directional.blue = CMaths::MultNorm(CTimeCycle::GetDirectionalBlue(), CCoronas::LightsMult);
+    if (CWeather::LightningFlash)
+        env.ambient = env.ambientObjects = {1.0f, 1.0f, 1.0f, 1.0f};
+    env.ambientAdded.red = CTimeCycle::m_BrightnessAddedToAmbientRed;
+    env.ambientAdded.green = CTimeCycle::m_BrightnessAddedToAmbientGreen;
+    env.ambientAdded.blue = CTimeCycle::m_BrightnessAddedToAmbientBlue;
+    env.vecToSun = CTimeCycle::m_vecDirnLightToSun;
+
+    const CColourSet& colours = CTimeCycle::m_CurrentColours;
+    env.skyTop[0] = colours.m_nSkyTopRed;
+    env.skyTop[1] = colours.m_nSkyTopGreen;
+    env.skyTop[2] = colours.m_nSkyTopBlue;
+    env.skyBottom[0] = colours.m_nSkyBottomRed;
+    env.skyBottom[1] = colours.m_nSkyBottomGreen;
+    env.skyBottom[2] = colours.m_nSkyBottomBlue;
+
+    env.windDir = CWeather::WindDir;
+    env.wind = CWeather::Wind;
+    env.wetRoads = CWeather::WetRoads;
+    env.bInterior = CGame::currArea != AREA_MAIN_MAP;
+}
+
 void Idle(void* param)
 {
     ZoneScopedN("Idle");
@@ -657,6 +692,7 @@ void Idle(void* param)
 
     AudioEngine.Service();
 
+    UpdateRenderEnv();
     SetLightsWithTimeOfDayColour(Scene.world);
 
 #ifdef RW_VULKAN

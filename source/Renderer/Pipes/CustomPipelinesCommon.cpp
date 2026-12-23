@@ -4,9 +4,8 @@
 
 #include "../../Core/Timer.h"
 #include "../../GUI/ExtraSettings.h"
-#include "../../World/TimeCycle.h"
-#include "../../World/weather.h"
 #include "../RenderZone.h"
+#include "../RwStuff/RenderEnv.h"
 #include "../RwStuff/TexDb.h"
 #include "../RwStuff/WindPlugin.h"
 #include "../RwStuff/setup.h"
@@ -322,8 +321,8 @@ void CustomPipeUpdateWind()
 {
     ZoneScopedN("CustomPipeUpdateWind");
     const float freq = 0.01f;
-    s_windPos[0] = fmodf(s_windPos[0] + (freq + freq * CWeather::WindDir.x) * CTimer::ms_fTimeStep, WIND_PERIOD);
-    s_windPos[1] = fmodf(s_windPos[1] + (freq + freq * CWeather::WindDir.y) * CTimer::ms_fTimeStep, WIND_PERIOD);
+    s_windPos[0] = fmodf(s_windPos[0] + (freq + freq * g_renderEnv.windDir.x) * CTimer::ms_fTimeStep, WIND_PERIOD);
+    s_windPos[1] = fmodf(s_windPos[1] + (freq + freq * g_renderEnv.windDir.y) * CTimer::ms_fTimeStep, WIND_PERIOD);
 }
 
 // the wind's uniform for an atomic: the noise offset by its position, so neighbours don't sway as one, and its
@@ -331,7 +330,7 @@ void CustomPipeUpdateWind()
 static void GetWindParams(rw::Atomic* pAtomic, const rw::V3d* pCamPos, float* pParams)
 {
     const rw::V3d& pos = pAtomic->getFrame()->getLTM()->pos;
-    float strength = (2.0f + 1.5f * CWeather::Wind) * CExtraSettings::GetMultiplier(EXTRA_MULT_VEGETATION_SWAY);
+    float strength = (2.0f + 1.5f * g_renderEnv.wind) * CExtraSettings::GetMultiplier(EXTRA_MULT_VEGETATION_SWAY);
     if (pCamPos)
     {
         const rw::V3d& cam = *pCamPos;
@@ -819,13 +818,13 @@ void CustomPipeTakeSceneCopy()
     s_sceneCamPos[1] = pos.y;
     s_sceneCamPos[2] = pos.z;
     s_sceneCamPos[3] = 1.0f;
-    s_sceneSkyTop[0] = CTimeCycle::m_CurrentColours.m_nSkyTopRed / 255.0f;
-    s_sceneSkyTop[1] = CTimeCycle::m_CurrentColours.m_nSkyTopGreen / 255.0f;
-    s_sceneSkyTop[2] = CTimeCycle::m_CurrentColours.m_nSkyTopBlue / 255.0f;
+    s_sceneSkyTop[0] = g_renderEnv.skyTop[0] / 255.0f;
+    s_sceneSkyTop[1] = g_renderEnv.skyTop[1] / 255.0f;
+    s_sceneSkyTop[2] = g_renderEnv.skyTop[2] / 255.0f;
     s_sceneSkyTop[3] = 1.0f;
-    s_sceneSkyBottom[0] = CTimeCycle::m_CurrentColours.m_nSkyBottomRed / 255.0f;
-    s_sceneSkyBottom[1] = CTimeCycle::m_CurrentColours.m_nSkyBottomGreen / 255.0f;
-    s_sceneSkyBottom[2] = CTimeCycle::m_CurrentColours.m_nSkyBottomBlue / 255.0f;
+    s_sceneSkyBottom[0] = g_renderEnv.skyBottom[0] / 255.0f;
+    s_sceneSkyBottom[1] = g_renderEnv.skyBottom[1] / 255.0f;
+    s_sceneSkyBottom[2] = g_renderEnv.skyBottom[2] / 255.0f;
     s_sceneSkyBottom[3] = 1.0f;
     s_bSceneCopyValid = true;
 #endif

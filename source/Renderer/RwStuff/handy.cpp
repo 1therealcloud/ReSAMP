@@ -3,7 +3,7 @@
 #include "../../Core/KeyGen.h"
 #include "../../Core/Maths/Vector.h"
 #include "../../World/2dEffect.h"
-#include "../../World/TimeCycle.h"
+#include "RenderEnv.h"
 
 #include <string.h>
 
@@ -17,8 +17,7 @@ void DefinedState()
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
     rw::SetRenderState(rw::FOGENABLE, FALSE);
-    rw::SetRenderState(
-        rw::FOGCOLOR, RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen, CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
+    rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(g_renderEnv.skyBottom[0], g_renderEnv.skyBottom[1], g_renderEnv.skyBottom[2], 255));
 
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
