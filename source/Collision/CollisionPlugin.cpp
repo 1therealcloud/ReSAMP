@@ -6,11 +6,12 @@
 #include "ColLoader.h"
 #include "ColModel.h"
 
-// PC_Scratch
-#include "../app/app.h"
+#include <vector>
 
 // the plugin's RenderWare ID: Rockstar's vendor ID (0x253F2) and plugin 0xFA
 #define rwID_COLLISIONPLUGIN 0x253F2FA
+
+#define COL_PLUGIN_MIN_BUFFER 16384
 
 // what RpClumpRegisterPlugin returns
 static CClumpModelInfo* gpCollisionModelInfo;
@@ -33,7 +34,9 @@ void* ClumpCollisionDestructor(void* pClump, int32 offset, int32 size)
 
 static rw::Stream* ClumpCollisionStreamRead(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
-    uint8* pBuffer = (uint8*)PC_Scratch;
+    // as big as the data, the original's buffer was 16 kb and bigger collision ran past it
+    std::vector<uint8> buffer(len > COL_PLUGIN_MIN_BUFFER ? len : COL_PLUGIN_MIN_BUFFER);
+    uint8* pBuffer = buffer.data();
     pStream->read8(pBuffer, len);
 
     CColModel* pColModel = new CColModel;
