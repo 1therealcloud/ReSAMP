@@ -2,7 +2,7 @@
 
 // samp client gui: entry points the engine calls and the global gui objects
 
-#include "../Objects/ObjectMaterialText.h"
+#include "../World/Objects/ObjectMaterialText.h"
 #include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"

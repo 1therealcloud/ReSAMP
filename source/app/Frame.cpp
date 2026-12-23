@@ -10,7 +10,6 @@
 #include "../FrontEnd/Hud.h"
 #include "../GUI/gui.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Objects/BreakObject.h"
 #include "../Peds/PlayerPed.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
@@ -22,6 +21,7 @@
 #include "../Renderer/Draw.h"
 #include "../Renderer/GpuScene.h"
 #include "../Renderer/RealSkybox.h"
+#include "../World/Objects/BreakObject.h"
 #ifdef USE_AMD_FSR
 #include "../Renderer/MotionVectors.h"
 #include "../Renderer/Upscaler.h"
@@ -32,8 +32,7 @@
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/OnscreenTimer.h"
 #include "../FrontEnd/ScreenScale.h"
-#include "../Network/netgame.h"        // sa-mp
-#include "../Objects/ObjectMaterial.h" // sa-mp
+#include "../Network/netgame.h" // sa-mp
 #include "../Peds/player.h"
 #include "../Plugins/PluginManager.h"
 #include "../Renderer/Camera.h"
@@ -73,6 +72,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../World/Objects/ObjectMaterial.h" // sa-mp
 #include "../World/World.h"
 #include "Frame.h"
 #include "Game.h"

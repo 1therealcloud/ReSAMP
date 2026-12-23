@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
-#include "../Objects/Physical.h"
+#include "../World/Entity/Physical.h"
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"
 #include "PC/GameAudioEvents.h"

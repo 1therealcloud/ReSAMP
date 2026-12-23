@@ -4,7 +4,7 @@
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Collision/ColPoint.h"
 #include "../Control/autopilot.h"
-#include "../Objects/Physical.h"
+#include "../World/Entity/Physical.h"
 #include "DamageMgr.h"
 // no VehicleModelInfo.h: each unit includes it itself
 #include "../Weapons/WeaponInfo.h"

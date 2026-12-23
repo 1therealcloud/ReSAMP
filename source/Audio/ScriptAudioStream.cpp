@@ -4,8 +4,8 @@
 
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
-#include "../Objects/Entity.h"
 #include "../Renderer/Camera.h"
+#include "../World/Entity/Entity.h"
 #include "../platform/platform.h"
 #include "AEAudioEnvironment.h"
 #include "AudioStream.h"

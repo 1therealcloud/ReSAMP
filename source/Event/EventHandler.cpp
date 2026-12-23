@@ -4,7 +4,6 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Buildings/Building.h"
 #include "../Collision/ColModel.h"
 #include "../Control/Route.h"
 #include "../Control/Stats.h"
@@ -39,6 +38,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
+#include "../World/Buildings/Building.h"
 #include "../World/World.h"
 
 CEventHandlerHistory::~CEventHandlerHistory()

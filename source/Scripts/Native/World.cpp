@@ -1,6 +1,5 @@
 #include "World.h"
 
-#include "../../Buildings/IplStore.h"
 #include "../../Control/Clock.h"
 #include "../../Control/Stats.h"
 #include "../../Control/entryexits.h"
@@ -17,7 +16,6 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Network/netgame.h"
-#include "../../Objects/Object.h"
 #include "../../Peds/Clothes/Clothes.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/PlayerPed.h"
@@ -30,6 +28,8 @@
 #include "../../Task/TaskPlayer.h"
 #include "../../Vehicles/Heli.h"
 #include "../../Vehicles/Vehicle.h"
+#include "../../World/Buildings/IplStore.h"
+#include "../../World/Objects/Object.h"
 #include "../../World/Pools.h"
 #include "../../World/World.h"
 #include "../../app/Pad.h"

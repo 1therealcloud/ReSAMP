@@ -8,7 +8,6 @@
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Objects/Entity.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Camera.h"
 #include "../Renderer/Coronas.h"
@@ -19,6 +18,7 @@
 #include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/Entity/Entity.h"
 
 #define LIGHT_GREEN 0
 #define LIGHT_YELLOW 1

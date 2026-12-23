@@ -2,7 +2,7 @@
 
 #include "../Core/Timer.h"
 #include "../Core/dma.h"
-#include "../Objects/Placeable.h"
+#include "../World/Entity/Placeable.h"
 #include "Draw.h"
 
 class CEntity;

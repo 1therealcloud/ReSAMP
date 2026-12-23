@@ -2,7 +2,7 @@
 
 #include "../Network/netgame.h"
 #include "../Network/objectpool.h"
-#include "../Objects/Object.h"
+#include "../World/Objects/Object.h"
 #include "Camera.h"
 
 // ---- scripted camera (sa-mp's CCamera wrapper) ----

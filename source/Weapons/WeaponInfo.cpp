@@ -1,9 +1,9 @@
 #include "WeaponInfo.h"
 
 #include "../Control/Stats.h"
-#include "../Objects/Entity.h"
 #include "../Renderer/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "../World/Entity/Entity.h"
 
 #include <string.h>
 

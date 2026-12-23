@@ -1,9 +1,9 @@
 // the scripts' memory (ScriptMemory.h): blocks of host memory under made up 32-bit addresses
 #include "ScriptMemory.h"
 
-#include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../platform/platform.h"
 #include "script.h"

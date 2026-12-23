@@ -1,11 +1,11 @@
 #include "References.h"
 
-#include "../Objects/Entity.h"
-#include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/player.h"
 #include "../Vehicles/Heli.h"
+#include "Entity/Entity.h"
+#include "Objects/Object.h"
 #include "Pools.h"
 
 #include <tracy/Tracy.hpp>

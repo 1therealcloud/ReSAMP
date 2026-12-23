@@ -19,7 +19,7 @@ add_executable(gta_sa WIN32
 	Peds/PedSpecialActions.cpp
 	Core/Maths/GameQuaternion.cpp
 	Weapons/PedShots.cpp
-	Objects/ObjectMaterial.cpp
+	World/Objects/ObjectMaterial.cpp
 	Peds/PedAttachments.cpp
 	Audio/AEAudioMixer.cpp
 	Audio/AEUserTrackDecoder.cpp
@@ -81,9 +81,9 @@ add_executable(gta_sa WIN32
 	Audio/AEWeatherAudioEntity.cpp
 	Audio/AudioEngine.cpp
 	Audio/audiozones.cpp
-	Buildings/Building.cpp
-	Buildings/IplStore.cpp
-	Buildings/RemovedBuildings.cpp
+	World/Buildings/Building.cpp
+	World/Buildings/IplStore.cpp
+	World/Buildings/RemovedBuildings.cpp
 	Peds/Clothes/Clothes.cpp
 	Peds/Clothes/ClothesBuilder.cpp
 	Collision/ColBox.cpp
@@ -129,8 +129,8 @@ add_executable(gta_sa WIN32
 	app/ControllerConfig.cpp
 	Core/Directory.cpp
 	Core/Exceptions.cpp
-	Objects/Dummy.cpp
-	Objects/Entity.cpp
+	World/Objects/Dummy.cpp
+	World/Entity/Entity.cpp
 	World/EntryInfoList.cpp
 	GUI/ExtraSettings.cpp
 	World/FileLoader.cpp
@@ -142,8 +142,8 @@ add_executable(gta_sa WIN32
 	Core/Log.cpp
 	app/Frame.cpp
 	app/Pad.cpp
-	Objects/Physical.cpp
-	Objects/Placeable.cpp
+	World/Entity/Physical.cpp
+	World/Entity/Placeable.cpp
 	Peds/player.cpp
 	World/Pools.cpp
 	World/PtrList.cpp
@@ -197,15 +197,15 @@ add_executable(gta_sa WIN32
 	Plugins/PluginScreen.cpp
 	Plugins/PluginVehicles.cpp
 	Plugins/PluginWorld.cpp
-	Interiors/FurnitureManager.cpp
-	Interiors/Interior.cpp
-	Interiors/InteriorBedroom.cpp
-	Interiors/InteriorGroup.cpp
-	Interiors/InteriorKitchen.cpp
-	Interiors/InteriorLounge.cpp
-	Interiors/InteriorManager.cpp
-	Interiors/InteriorOffice.cpp
-	Interiors/InteriorShop.cpp
+	World/Interiors/FurnitureManager.cpp
+	World/Interiors/Interior.cpp
+	World/Interiors/InteriorBedroom.cpp
+	World/Interiors/InteriorGroup.cpp
+	World/Interiors/InteriorKitchen.cpp
+	World/Interiors/InteriorLounge.cpp
+	World/Interiors/InteriorManager.cpp
+	World/Interiors/InteriorOffice.cpp
+	World/Interiors/InteriorShop.cpp
 	Core/CdStream.cpp
 	jpeg/jpeg.cpp
 	Core/Maths/EulerAng.cpp
@@ -222,12 +222,12 @@ add_executable(gta_sa WIN32
 	ModelInfo/VehicleModelInfo.cpp
 	ModelInfo/WeaponModelInfo.cpp
 	ModelInfo/ModelUtil.cpp
-	Objects/BreakObject.cpp
+	World/Objects/BreakObject.cpp
 	Scripts/Native/CarMod.cpp
-	Objects/DummyObject.cpp
-	Objects/Object.cpp
-	Objects/ObjectData.cpp
-	Objects/Projectile.cpp
+	World/Objects/DummyObject.cpp
+	World/Objects/Object.cpp
+	World/Objects/ObjectData.cpp
+	World/Objects/Projectile.cpp
 	Peds/CivilianPed.cpp
 	Peds/Ped.cpp
 	Peds/PedFight.cpp
@@ -375,8 +375,8 @@ add_executable(gta_sa WIN32
 	GUI/helpdialog.cpp
 	GUI/label.cpp
 	GUI/netstats.cpp
-	Objects/ObjectMaterialText.cpp
-	Objects/ObjectScript.cpp
+	World/Objects/ObjectMaterialText.cpp
+	World/Objects/ObjectScript.cpp
 	GUI/playertags.cpp
 	GUI/scoreboard.cpp
 	GUI/screenshot.cpp

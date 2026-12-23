@@ -5,7 +5,6 @@
 #include "../Core/Timer.h"
 #include "../Core/dma.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Objects/Object.h"
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
@@ -15,6 +14,7 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../World/Objects/Object.h"
 #include "EventTypes.h"
 
 #include <stddef.h>

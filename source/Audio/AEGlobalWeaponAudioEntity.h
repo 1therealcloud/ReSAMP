@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Objects/Physical.h"
+#include "../World/Entity/Physical.h"
 #include "AEWeaponAudioEntity.h"
 
 class CAEGlobalWeaponAudioEntity : public CAEWeaponAudioEntity

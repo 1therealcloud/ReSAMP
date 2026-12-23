@@ -10,8 +10,8 @@ class CAnimBlendAssociation;
 #include "../Collision/ColPoint.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Objects/Physical.h"
 #include "../Weapons/Weapon.h"
+#include "../World/Entity/Physical.h"
 #include "IK/PedIK.h"
 
 class CPtrList;

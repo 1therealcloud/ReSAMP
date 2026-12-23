@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Objects/ObjectData.h"
+#include "../World/Objects/ObjectData.h"
 #include "netgame.h"
 
 class CObject;
