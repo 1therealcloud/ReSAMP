@@ -17,6 +17,8 @@ public:
     static float GetDistanceAttenuation(float fDistance);
     // how long a sound takes to come from that far, in ms
     static int32 GetSoundDelay(float fDistance);
+    // the high frequencies the air leaves of a sound from that far
+    static float GetAirAbsorption(float fDistance);
     static float GetDirectionalMikeAttenuation(const CVector& RelativePosition);
     // the reverb by the listener's surroundings, eased towards what rays around the camera hit, a few cast a frame.
     // Returns true when it changed, once they've all been cast again

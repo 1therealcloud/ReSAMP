@@ -38,6 +38,7 @@ CAESound::CAESound(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudioEntity
     m_Doppler = Doppler;
     m_FrameDelay = FrameDelay;
     m_nDelay = 0;
+    m_fGainHF = 1.0f;
     m_Environment = Environment;
     m_FrequencyVariance = FrequencyVariance;
 
@@ -74,6 +75,7 @@ CAESound::CAESound(CAESound& CS)
     m_Doppler = CS.m_Doppler;
     m_FrameDelay = CS.m_FrameDelay;
     m_nDelay = CS.m_nDelay;
+    m_fGainHF = CS.m_fGainHF;
     m_Environment = CS.m_Environment;
     m_bCurrentlyInUse = CS.m_bCurrentlyInUse;
     m_nPlayTime = CS.m_nPlayTime;
@@ -126,6 +128,7 @@ CAESound& CAESound::operator=(CAESound& CS)
     m_Doppler = CS.m_Doppler;
     m_FrameDelay = CS.m_FrameDelay;
     m_nDelay = CS.m_nDelay;
+    m_fGainHF = CS.m_fGainHF;
     m_Environment = CS.m_Environment;
     m_bCurrentlyInUse = CS.m_bCurrentlyInUse;
     m_nPlayTime = CS.m_nPlayTime;
@@ -173,6 +176,7 @@ void CAESound::Initialise(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudi
     m_Doppler = Doppler;
     m_FrameDelay = FrameDelay;
     m_nDelay = 0;
+    m_fGainHF = 1.0f;
     m_Environment = Environment;
 
     m_bCurrentlyInUse = TRUE;
@@ -591,8 +595,6 @@ static const float OCCLUSION_GAIN = 0.5f;
 static const float OCCLUSION_GAIN_HF = 0.15f;
 static const float UNDERWATER_GAIN = 0.7f;
 static const float UNDERWATER_GAIN_HF = 0.05f;
-// the air takes the highs of far sounds, a share a metre
-static const float AIR_ABSORPTION_GAIN_HF = 0.99f;
 // a car's, a ped's or a heli's sound as big as it, a big object's no bigger than this
 static const float SOUND_MAX_RADIUS = 8.0f;
 
@@ -941,10 +943,10 @@ void CAESoundManager::Service()
                 pTempSound->GetRelativePosition(&RelativePosition);
                 AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, i, &RelativePosition, FALSE);
 
-                float gain = 1.0f, gainHF = 1.0f;
+                float gain = 1.0f, gainHF = pTempSound->GetGainHF();
                 if (!pTempSound->GetFrontEnd())
                 {
-                    gainHF = powf(AIR_ABSORPTION_GAIN_HF, (*pTempSound->GetpPosition() - TheCamera.GetPosition()).Magnitude());
+                    gainHF *= CAEAudioEnvironment::GetAirAbsorption((*pTempSound->GetpPosition() - TheCamera.GetPosition()).Magnitude());
                     if (bOcclusion)
                     {
                         float occlusion = m_afOcclusion[m_PhysicallyPlayingSoundList[i].GetSoundReference()];

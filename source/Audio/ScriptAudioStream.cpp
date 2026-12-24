@@ -9,6 +9,7 @@
 #include "../World/Entity/Entity.h"
 #include "AEAudioEnvironment.h"
 #include "AudioStream.h"
+#include "Hardware/AEAudioHardware.h"
 
 #include <AL/al.h>
 #include <AL/alext.h>
@@ -596,7 +597,7 @@ public:
 
     void UpdateGain()
     {
-        float gain = m_fVolume * FrontEndMenuManager.m_PrefsSfxVolume / (float)VOLUME_MAX;
+        float gain = m_fVolume * FrontEndMenuManager.m_PrefsSfxVolume / (float)VOLUME_MAX * AEAudioHardware.GetStreamDucking();
         if (m_b3D)
         {
             // an entity that goes away leaves the stream where it was last

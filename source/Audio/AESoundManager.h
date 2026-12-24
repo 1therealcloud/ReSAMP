@@ -56,7 +56,8 @@ public:
     float m_fDistanceFromCameraLastFrame;
     float m_Doppler;
     uint8 m_FrameDelay;
-    int32 m_nDelay; // the ms before it starts, a far sound's way to the camera
+    int32 m_nDelay;  // the ms before it starts, a far sound's way to the camera
+    float m_fGainHF; // the high frequencies left, 1 for all of them
     uint16 m_Environment;
     uint16 m_bCurrentlyInUse;
     uint16 m_bAudioHardwareAware;
@@ -151,6 +152,14 @@ public:
     void SetDelay(int32 delay)
     {
         m_nDelay = delay;
+    }
+    float GetGainHF()
+    {
+        return m_fGainHF;
+    }
+    void SetGainHF(float gainHF)
+    {
+        m_fGainHF = gainHF;
     }
     bool HasStarted()
     {

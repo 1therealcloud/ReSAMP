@@ -63,6 +63,8 @@ CAEAudioHardware::CAEAudioHardware()
     m_fEffectsFaderScalingFactor = 1.0f;
     m_fStreamFaderScalingFactor = 1.0f;
     m_fNonStreamFaderScalingFactor = 1.0f;
+    m_fStreamDucking = 1.0f;
+    m_nStreamDuckingEndTime = 0;
 
     m_nAvailableChannels = 0;
 
@@ -264,6 +266,17 @@ static const float FRONTEND_DUCKING_RELEASE = 36.0f;
 static const uint32 DUCKING_HOLD_MS = 0;
 static const uint32 DUCKING_MAX_STEP_MS = 100;
 
+// the streams' gain under the shots, how long it holds after the last one and the seconds it takes to get there and back
+static const float STREAM_DUCKING_GAIN = 0.4f;
+static const uint32 STREAM_DUCKING_HOLD_MS = 350;
+static const float STREAM_DUCKING_ATTACK = 0.05f;
+static const float STREAM_DUCKING_RELEASE = 1.0f;
+
+void CAEAudioHardware::DuckStreams()
+{
+    m_nStreamDuckingEndTime = CTimer::GetCurrentTimeInPauseMode() + STREAM_DUCKING_HOLD_MS;
+}
+
 void CAEAudioHardware::RescaleChannelVolumes()
 {
     ZoneScopedN("CAEAudioHardware::RescaleChannelVolumes");
@@ -271,6 +284,11 @@ void CAEAudioHardware::RescaleChannelVolumes()
     uint32 now = CTimer::GetCurrentTimeInPauseMode();
     float elapsed = CMaths::Min(now - m_nLastRescaleTime, DUCKING_MAX_STEP_MS) / 1000.0f;
     m_nLastRescaleTime = now;
+
+    if (now < m_nStreamDuckingEndTime)
+        m_fStreamDucking = CMaths::Max(m_fStreamDucking - (1.0f - STREAM_DUCKING_GAIN) * elapsed / STREAM_DUCKING_ATTACK, STREAM_DUCKING_GAIN);
+    else
+        m_fStreamDucking = CMaths::Min(m_fStreamDucking + (1.0f - STREAM_DUCKING_GAIN) * elapsed / STREAM_DUCKING_RELEASE, 1.0f);
 
     bool bLoudestIsSmoothDucking = false, bLoudestFrontendIsSmoothDucking = false;
     int16 SoundLengthMs;
@@ -394,7 +412,7 @@ void CAEAudioHardware::RescaleChannelVolumes()
             m_fLinearChannelVolumeList[Channel] *= m_fEffectsMasterScalingFactor * m_fEffectsFaderScalingFactor;
 
         if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_STREAM)
-            m_fLinearChannelVolumeList[Channel] *= m_fStreamFaderScalingFactor;
+            m_fLinearChannelVolumeList[Channel] *= m_fStreamFaderScalingFactor * m_fStreamDucking;
         else
             m_fLinearChannelVolumeList[Channel] *= m_fNonStreamFaderScalingFactor;
 

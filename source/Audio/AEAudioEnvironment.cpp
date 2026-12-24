@@ -201,6 +201,13 @@ int32 CAEAudioEnvironment::GetSoundDelay(float fDistance)
     return (int32)(fDistance / SPEED_OF_SOUND * 1000.0f);
 }
 
+float CAEAudioEnvironment::GetAirAbsorption(float fDistance)
+{
+    // a share a metre
+    const float GAIN_HF = 0.99f;
+    return CMaths::Pow(GAIN_HF, fDistance);
+}
+
 float CAEAudioEnvironment::GetDirectionalMikeAttenuation(const CVector& RelativePosition)
 {
     CVector vFront(0.0f, 1.0f, 0.0f);

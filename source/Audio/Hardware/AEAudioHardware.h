@@ -61,6 +61,9 @@ private:
     float m_fEffectsFaderScalingFactor;
     float m_fStreamFaderScalingFactor;
     float m_fNonStreamFaderScalingFactor;
+    // the radio, the ambience and the scripts' streams under the player's shots
+    float m_fStreamDucking;
+    uint32 m_nStreamDuckingEndTime;
     float m_fLoudestFrontendSoundVolumeLastFrame;
     float m_fLoudestOverallSoundVolumeLastFrame;
     tVirtualChannelSettings m_VirtualChannelSettings;
@@ -87,6 +90,12 @@ public:
     void SetEffectsFaderScalingFactor(float fScalingFactor);
     void SetStreamFaderScalingFactor(float fScalingFactor);
     void SetNonStreamFaderScalingFactor(float fScalingFactor);
+    // turns the streams down for a moment
+    void DuckStreams();
+    float GetStreamDucking()
+    {
+        return m_fStreamDucking;
+    }
     void DisableEffectsLoading();
     void EnableEffectsLoading();
     void GetChannelPlayTimes(int16 ClientHandle, int16* pPlayTimes);
