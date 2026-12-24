@@ -53,12 +53,12 @@
 #include "RemotePlayer.h"
 #include "ScriptRPC.h"
 
+#include <DatagramEncryption.h>
 #include <GetTime.h>
 #include <PacketEnumerations.h>
 #include <RakNetStatistics.h>
 #include <RakNetworkFactory.h>
 #include <SHA1.h>
-#include <SocketLayer.h>
 #include <tracy/Tracy.hpp>
 
 #include <algorithm>
@@ -70,8 +70,8 @@
 
 CNetGame* pNetGame = nullptr;
 
-static int iRPC_ClientJoin = 25;
-static int iRPC_UpdateScoresPingsIPs = 155;
+static char iRPC_ClientJoin = 25;
+static char iRPC_UpdateScoresPingsIPs = (char)155;
 
 static uint32 dwVehiclePoolCounter = 0;
 static uint32 dwPickupPoolCounter = 0;
@@ -225,7 +225,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     InitPools();
     m_pPlayerPool->SetLocalPlayerName(szPlayerName);
 
-    SocketLayer::Instance()->SetDatagramPort((unsigned short)iPort);
+    SetDatagramPort((unsigned short)iPort);
     RegisterRPCs(m_pRakClient);
     RegisterScriptRPCs(m_pRakClient);
     // the password goes out in the server's charset

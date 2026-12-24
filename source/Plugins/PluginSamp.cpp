@@ -368,7 +368,8 @@ public:
     {
         RakClientInterface* pRak = pNetGame ? pNetGame->GetRakClient() : NULL;
         RakNet::BitStream* pBitStream = GetBitStream(bitStream);
-        return pRak && pBitStream && pRak->RPC(&id, pBitStream, (PacketPriority)priority, (PacketReliability)reliability, (char)channel, shiftTimestamp);
+        char rpc = (char)id;
+        return pRak && pBitStream && pRak->RPC(&rpc, pBitStream, (PacketPriority)priority, (PacketReliability)reliability, (char)channel, shiftTimestamp);
     }
 
     bool SendPacket(uint32_t bitStream, eReSAMPPriority priority, eReSAMPReliability reliability, int32_t channel) override

@@ -40,11 +40,10 @@
 
 #include <string.h>
 
-// the server's statistics, read raw
+// the server's statistics
 static RakNetStatisticsStruct s_srvNetStats;
 static uint32 s_srvNetStatsSerial;
 static uint32 s_srvNetStatsTick;
-VALIDATE_SIZE(RakNetStatisticsStruct, 0x128); // SrvNetStats is read raw
 
 const RakNetStatisticsStruct& NetGetServerStats(uint32* serial, uint32* tick)
 {
@@ -975,11 +974,29 @@ static void ScrServerQuit(RPCParameters* p)
     pNetGame->GetPlayerPool()->Delete(wPlayerID, byteReason);
 }
 
+// from pFirst up to pEnd as they are
+static bool ReadRange(RakNet::BitStream& bs, void* pFirst, void* pEnd)
+{
+    return bs.Read((char*)pFirst, (int)((char*)pEnd - (char*)pFirst));
+}
+
+// the server's struct comes packed, as samp.dll has it, ours is aligned: read in the parts between the gaps
+static bool ReadStatistics(RakNet::BitStream& bs, RakNetStatisticsStruct& stats)
+{
+    return ReadRange(bs, &stats.messageSendBuffer, &stats.acknowlegementsPending + 1) && ReadRange(bs, &stats.acknowlegementBitsSent, &stats.packetsSent + 1) &&
+           ReadRange(bs, &stats.encryptionBitsSent, &stats.internalOutputQueueSize + 1) && ReadRange(bs, &stats.bitsPerSecond, &stats.field_124 + 1);
+}
+static_assert(offsetof(RakNetStatisticsStruct, acknowlegementsPending) + 4 == 0x7C &&
+                  offsetof(RakNetStatisticsStruct, packetsSent) + 4 - offsetof(RakNetStatisticsStruct, acknowlegementBitsSent) == 0x34 &&
+                  offsetof(RakNetStatisticsStruct, internalOutputQueueSize) + 4 - offsetof(RakNetStatisticsStruct, encryptionBitsSent) == 0x54 &&
+                  offsetof(RakNetStatisticsStruct, field_124) + 4 - offsetof(RakNetStatisticsStruct, bitsPerSecond) == 0x24,
+              "the parts of the server's statistics have to be 0x128 bytes together");
+
 static void SrvNetStats(RPCParameters* p)
 {
     RakNet::BitStream bs(p->input, (p->numberOfBitsOfData / 8) + 1, false);
     RakNetStatisticsStruct stats;
-    if (!bs.Read((char*)&stats, sizeof(stats)))
+    if (!ReadStatistics(bs, stats))
         return;
     s_srvNetStats = stats;
     s_srvNetStatsSerial++;
@@ -1117,7 +1134,7 @@ static void ScrSetIngameTimer(RPCParameters* p)
 
 struct NetRpcEntry
 {
-    int* pID;
+    char* pID;
     void (*pfn)(RPCParameters*);
 };
 

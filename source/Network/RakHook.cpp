@@ -145,23 +145,18 @@ public:
             return pPacket;
         }
     }
-    void RegisterAsRemoteProcedureCall(int* uniqueID, void (*functionPointer)(RPCParameters* rpcParms)) override
+    void RegisterAsRemoteProcedureCall(char* uniqueID, void (*functionPointer)(RPCParameters* rpcParms)) override
     {
-        if (*uniqueID < 0 || *uniqueID >= NUM_RPC_IDS)
-        {
-            m_pClient->RegisterAsRemoteProcedureCall(uniqueID, functionPointer);
-            return;
-        }
-        s_aRpcHandlers[*uniqueID] = functionPointer;
-        m_pClient->RegisterAsRemoteProcedureCall(uniqueID, s_aThunks[*uniqueID]);
+        uint8_t id = (uint8_t)*uniqueID;
+        s_aRpcHandlers[id] = functionPointer;
+        m_pClient->RegisterAsRemoteProcedureCall(uniqueID, s_aThunks[id]);
     }
-    void UnregisterAsRemoteProcedureCall(int* uniqueID) override
+    void UnregisterAsRemoteProcedureCall(char* uniqueID) override
     {
-        if (*uniqueID >= 0 && *uniqueID < NUM_RPC_IDS)
-            s_aRpcHandlers[*uniqueID] = nullptr;
+        s_aRpcHandlers[(uint8_t)*uniqueID] = nullptr;
         m_pClient->UnregisterAsRemoteProcedureCall(uniqueID);
     }
-    bool RPC(int* uniqueID, const char* data, unsigned int bitLength, PacketPriority priority, PacketReliability reliability, char orderingChannel, bool shiftTimestamp,
+    bool RPC(char* uniqueID, const char* data, unsigned int bitLength, PacketPriority priority, PacketReliability reliability, char orderingChannel, bool shiftTimestamp,
              NetworkID networkID, RakNet::BitStream* replyFromTarget) override
     {
         if (!s_pHandler)
@@ -170,23 +165,23 @@ public:
         bitStream.SetWriteOffset(bitLength);
         return RPC(uniqueID, &bitStream, priority, reliability, orderingChannel, shiftTimestamp, networkID, replyFromTarget);
     }
-    bool RPC(int* uniqueID, RakNet::BitStream* bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, bool shiftTimestamp, NetworkID networkID,
+    bool RPC(char* uniqueID, RakNet::BitStream* bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, bool shiftTimestamp, NetworkID networkID,
              RakNet::BitStream* replyFromTarget) override
     {
         RakNet::BitStream empty;
-        tRakHookData data = {bitStream ? bitStream : &empty, *uniqueID, priority, reliability, orderingChannel, shiftTimestamp};
+        tRakHookData data = {bitStream ? bitStream : &empty, (uint8_t)*uniqueID, priority, reliability, orderingChannel, shiftTimestamp};
         if (!CallHandler(RAKHOOK_OUTGOING_RPC, &data))
             return false;
-        int id = data.id;
+        char id = (char)data.id;
         return m_pClient->RPC(&id, data.pBitStream, data.priority, data.reliability, data.orderingChannel, data.bShiftTimestamp, networkID, replyFromTarget);
     }
-    bool RPC(int* uniqueID, RakNet::BitStream* bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, bool shiftTimestamp) override
+    bool RPC(char* uniqueID, RakNet::BitStream* bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, bool shiftTimestamp) override
     {
         RakNet::BitStream empty;
-        tRakHookData data = {bitStream ? bitStream : &empty, *uniqueID, priority, reliability, orderingChannel, shiftTimestamp};
+        tRakHookData data = {bitStream ? bitStream : &empty, (uint8_t)*uniqueID, priority, reliability, orderingChannel, shiftTimestamp};
         if (!CallHandler(RAKHOOK_OUTGOING_RPC, &data))
             return false;
-        int id = data.id;
+        char id = (char)data.id;
         return m_pClient->RPC(&id, data.pBitStream, data.priority, data.reliability, data.orderingChannel, data.bShiftTimestamp);
     }
 
@@ -262,7 +257,7 @@ public:
     {
         return m_pClient->DeleteCompressionLayer(inputLayer);
     }
-    void RegisterClassMemberRPC(int* uniqueID, void* functionPointer) override
+    void RegisterClassMemberRPC(char* uniqueID, void* functionPointer) override
     {
         m_pClient->RegisterClassMemberRPC(uniqueID, functionPointer);
     }

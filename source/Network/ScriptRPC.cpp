@@ -1591,7 +1591,7 @@ static void ScrGangZoneStopFlash(RPCParameters* rpcParams)
 
 struct ScriptRPCEntry
 {
-    int* pID;
+    char* pID;
     void (*pfnHandler)(RPCParameters*);
 };
 
