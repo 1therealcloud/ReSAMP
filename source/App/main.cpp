@@ -59,6 +59,8 @@ psGlobalType PsGlobal;
 
 uint32 gGameState;
 
+static CConVar s_multiprocess("multiprocess", false, "Enable multiprocess", CVAR_SAVE | CVAR_OPTION | CVAR_RESTART);
+
 rw::bool32 bRWInitialised;
 
 rw::bool32 bWindowActive;
@@ -330,16 +332,17 @@ static int GameMain(void* instance)
     // 1ms sleeps for the frame limiter: sdl holds the 1ms timer period from its start
 
     // console.ini, before the single instance check its multiprocess option skips and the log its start opens
-    CConsole::Init();
+    CConsole::Init((std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING "console.ini").c_str());
     CConsoleWindow::Init();
     CDebugOverlay::Init();
     // sampfuncs' multiprocess lets another copy run
-    if (!CConsole::GetOption(CONSOLE_MULTIPROCESS) && isAlreadyRunning())
+    if (!s_multiprocess.Get() && isAlreadyRunning())
     {
         CLog::Print("! the game is already running, this copy quits");
         return FALSE;
     }
-    CConsole::Start();
+    StartLog();
+    CConsole::HookStreams();
 
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
     {
@@ -356,7 +359,7 @@ static int GameMain(void* instance)
             gbStartWindowed = TRUE;
     }
     // sampfuncs' window mode
-    if (CConsole::GetOption(CONSOLE_WINDOW_MODE))
+    if (IsWindowModeOption())
         gbStartWindowed = TRUE;
 
     if (NetIsNetworkLaunch() && !NetCheckClientFiles())
@@ -632,6 +635,7 @@ static int GameMain(void* instance)
     CImGuiMenu::Shutdown();
     CConsoleWindow::Shutdown();
     CConsole::Shutdown();
+    CLog::Close();
     RsEventHandler(rsRWTERMINATE, NULL);
     ExceptionsSetWindow(NULL);
     SDL_DestroyWindow(gWindow);

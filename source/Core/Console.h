@@ -7,33 +7,105 @@
 
 class CIniFile;
 
-// the console without its window (GUI/Windows/ConsoleWindow.h): its lines, commands, macros, and its options in
-// console.ini in the user's files
-enum eConsoleOption
+// the console's base: its lines, commands, variables and macros. It knows nothing of the game, which adds its own on top,
+// and nothing of the window (GUI/Windows/ConsoleWindow.h)
+
+enum eConVarFlags
 {
-    CONSOLE_LOGGING,          // what it prints goes to console.log too
-    CONSOLE_ALTERNATE_KEY,    // 2 + ` opens it, ` alone types
-    CONSOLE_MULTIPROCESS,     // more than one copy of the game can run, from the next start
-    CONSOLE_CRASH_HANDLER,    // a crash's report goes to console.log and a window shows it
-    CONSOLE_WINDOW_MODE,      // windowed, from the start
-    CONSOLE_WINDOW_TOPMOST,   // windowed on top of the others
-    CONSOLE_WINDOW_NO_BORDER, // windowed without the frame
-    CONSOLE_FPS,              // the fps counter in the corner
-    CONSOLE_DEBUG,            // the debug overlay: frame times, memory, pools, culling
-    NUM_CONSOLE_OPTIONS
+    CVAR_SAVE = 1 << 0,    // kept in the ini
+    CVAR_RESTART = 1 << 1, // takes effect on the next start
+    CVAR_OPTION = 1 << 2,  // a bool with a checkbox in the options window
+    CVAR_TOGGLE = 1 << 3,  // a bool, its name alone switches it
 };
 
-struct ConsoleOptionInfo
+// a variable of any type, all of them are in a list by name
+class CConVarBase
 {
-    const char* pKey; // console.ini's, sampfuncs' name
-    const char* pLabel;
-    bool bRestart; // takes effect on the next start
+public:
+    // after a change, not for the ini's value on the start
+    typedef void (*ChangeProc)();
+
+    static CConVarBase* GetFirst();
+    CConVarBase* GetNext() const
+    {
+        return m_pNext;
+    }
+    static CConVarBase* Find(const char* pName);
+
+    const char* GetName() const
+    {
+        return m_pName;
+    }
+    const char* GetDescription() const
+    {
+        return m_pDescription;
+    }
+    bool HasFlag(eConVarFlags flag) const
+    {
+        return (m_flags & flag) != 0;
+    }
+
+    virtual std::string GetText() const = 0;
+    virtual std::string GetDefaultText() const = 0;
+    // "0.1 to 4", empty without
+    virtual std::string GetLimitsText() const = 0;
+    // false if the text's no value of its type
+    virtual bool SetText(const char* pText) = 0;
+    void Toggle();
+
+protected:
+    CConVarBase(const char* pName, const char* pDescription, int32 flags, ChangeProc pChangeProc);
+    void Changed();
+
+private:
+    friend class CConsole;
+    // the ini's
+    virtual void LoadText(const char* pText) = 0;
+
+    const char* m_pName;
+    const char* m_pDescription;
+    int32 m_flags;
+    ChangeProc m_pChangeProc;
+    CConVarBase* m_pNext;
+};
+
+// a static of the file that uses it, there's no list to add it to: static CConVar s_fps("fps", false, "Show fps counter",
+// CVAR_SAVE). T is bool, int32 or float, the default's
+template <typename T>
+class CConVar : public CConVarBase
+{
+public:
+    CConVar(const char* pName, T defaultValue, const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL);
+    // a value past the limits becomes the limit
+    CConVar(const char* pName, T defaultValue, T min, T max, const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL);
+
+    T Get() const
+    {
+        return m_value;
+    }
+    void Set(T value);
+
+    std::string GetText() const override;
+    std::string GetDefaultText() const override;
+    std::string GetLimitsText() const override;
+    bool SetText(const char* pText) override;
+
+private:
+    void LoadText(const char* pText) override;
+    T Limit(T value) const;
+
+    T m_value;
+    T m_default;
+    T m_min;
+    T m_max;
+    bool m_bLimits;
 };
 
 enum eConsoleCompletion
 {
     COMPLETION_BUILT_IN,
     COMPLETION_COMMAND,
+    COMPLETION_VARIABLE,
     COMPLETION_MACRO,
 };
 
@@ -44,7 +116,7 @@ struct ConsoleCompletion
     eConsoleCompletion type;
 };
 
-// console.ini's section of the options and the window's place
+// the ini's section of the variables
 #define CONSOLE_SECTION "console"
 
 // a command's handler, params is what follows its name and the space
@@ -57,21 +129,15 @@ typedef void (*ConsoleNamedCommandProc)(const char* name, const char* params);
 class CConsole
 {
 public:
-    // console.ini, once the user's files are there
-    static void Init();
-    // the log and the crash handler, once this copy is the one that runs
-    static void Start();
-    // the options back to console.ini
+    // the ini's variables and macros, the log's lines from here on
+    static void Init(const char* pIniPath);
+    // std::cout, std::cerr and the debug output print here, std::cin reads what's typed
+    static void HookStreams();
+    // the streams back, the variables to the ini
     static void Shutdown();
 
     static CIniFile& GetIni();
     static void SaveIni();
-
-    static const ConsoleOptionInfo& GetOptionInfo(eConsoleOption option);
-    static bool GetOption(eConsoleOption option);
-    static void SetOption(eConsoleOption option, bool bValue);
-    // the window options changed since the last call
-    static bool TakeWindowOptionsChanged();
 
     // the printed lines are numbered from the start, the oldest go with time: adds those from this number on, with their
     // {RRGGBB} tags, and gives the number of the oldest one there is
@@ -83,6 +149,7 @@ public:
     static void AddNamedCommand(const char* name, const char* description, ConsoleNamedCommandProc proc);
     // false for a built in one or none
     static bool RemoveCommand(const char* name);
+    // a variable's name is taken too
     static bool HasCommand(const char* name);
     static void SetCommandDescription(const char* name, const char* description);
     static void SetUnknownCommandHandler(ConsoleUnknownCommandProc proc);

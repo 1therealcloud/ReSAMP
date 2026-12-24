@@ -56,6 +56,7 @@ enum : uint32
     COLOUR_SCROLL_ACTIVE = 0xff4e4e4e,
     COLOUR_OWNED_COMMAND = 0xff9cb2d8,
     COLOUR_MACRO = 0xffb9d99d,
+    COLOUR_VARIABLE = 0xffd9c79d,
 };
 
 // sampfuncs' sizes in pixels at CONSOLE_BASE_FONT_SIZE
@@ -112,12 +113,16 @@ static std::deque<Line> s_lines;
 static uint64 s_firstLine;
 static bool s_bNewLines;
 
+static CConVar s_alternateKey("console-use-alternate-key", false, "Use 2 + tilde key combo to show console", CVAR_SAVE | CVAR_OPTION);
+
 static bool s_bOpen;
 static ImFont* s_pTextFont;
 static ImFont* s_pTitleFont;
 
 // the window's frame after it opened: its place and the focus
 static bool s_bAppearing;
+// its place is set again at another scale, s_aRect is what it was at the old one
+static float s_fScale;
 static bool s_bOptionsOpen;
 static bool s_bOptionsAppearing;
 static char s_szInput[512];
@@ -287,7 +292,7 @@ bool CConsoleWindow::IsToggleKey(int scancode)
 {
     if (scancode != SDL_SCANCODE_GRAVE)
         return false;
-    return !CConsole::GetOption(CONSOLE_ALTERNATE_KEY) || SDL_GetKeyboardState(NULL)[SDL_SCANCODE_2];
+    return !s_alternateKey.Get() || SDL_GetKeyboardState(NULL)[SDL_SCANCODE_2];
 }
 
 // drawing
@@ -470,6 +475,8 @@ static ImU32 SuggestionColour(eConsoleCompletion type)
     {
         case COMPLETION_COMMAND:
             return Argb(COLOUR_OWNED_COMMAND);
+        case COMPLETION_VARIABLE:
+            return Argb(COLOUR_VARIABLE);
         case COMPLETION_MACRO:
             return Argb(COLOUR_MACRO);
         default:
@@ -632,7 +639,10 @@ static void DrawOptions(ImVec2 consolePos, ImVec2 consoleSize, float k)
     float boxSize = SDL_roundf(OPTIONS_BOX * k);
     float inset = SDL_roundf(OPTIONS_BOX_INSET * k);
     float fontSize = ImGui::GetFontSize();
-    ImVec2 size(SDL_roundf(OPTIONS_WIDTH * k), titleHeight + padding + NUM_CONSOLE_OPTIONS * (rowHeight + rowGap) + SDL_roundf(3.0f * k) + fontSize + padding);
+    int numOptions = 0;
+    for (CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
+        numOptions += variable->HasFlag(CVAR_OPTION);
+    ImVec2 size(SDL_roundf(OPTIONS_WIDTH * k), titleHeight + padding + numOptions * (rowHeight + rowGap) + SDL_roundf(3.0f * k) + fontSize + padding);
 
     if (s_bOptionsAppearing)
     {
@@ -663,19 +673,20 @@ static void DrawOptions(ImVec2 consolePos, ImVec2 consoleSize, float k)
         ImGui::PopStyleVar();
 
         float y = pos.y + titleHeight + padding;
-        for (int32 i = 0; i < NUM_CONSOLE_OPTIONS; i++)
+        for (CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
         {
-            const ConsoleOptionInfo& info = CConsole::GetOptionInfo((eConsoleOption)i);
-            bool bValue = CConsole::GetOption((eConsoleOption)i);
+            if (!variable->HasFlag(CVAR_OPTION))
+                continue;
+            bool bValue = variable->GetText() != "0";
             char label[128];
-            snprintf(label, sizeof(label), "%s%s", info.pLabel, info.bRestart ? " *" : "");
+            snprintf(label, sizeof(label), "%s%s", variable->GetDescription(), variable->HasFlag(CVAR_RESTART) ? " *" : "");
             ImVec2 boxPos(pos.x + padding, SDL_roundf(y + (rowHeight - boxSize) * 0.5f));
             ImVec2 textPos(boxPos.x + boxSize + SDL_roundf(6.0f * k), SDL_roundf(y + (rowHeight - fontSize) * 0.5f));
 
             ImGui::SetCursorScreenPos(ImVec2(boxPos.x, y));
-            ImGui::PushID(i);
+            ImGui::PushID(variable);
             if (ImGui::InvisibleButton("##option", ImVec2(textPos.x - boxPos.x + ImGui::CalcTextSize(label).x, rowHeight)))
-                CConsole::SetOption((eConsoleOption)i, !bValue);
+                variable->Toggle();
             ImGui::PopID();
 
             drawList->AddRectFilled(boxPos, ImVec2(boxPos.x + boxSize, boxPos.y + boxSize), Argb(COLOUR_CHECKBOX));
@@ -701,7 +712,7 @@ static void DrawWindow(float k)
     float inputHeight = SDL_roundf(CONSOLE_INPUT_HEIGHT * k);
     float gap = SDL_roundf(CONSOLE_GAP * k);
 
-    if (s_bAppearing)
+    if (s_bAppearing || k != s_fScale)
     {
         // kept on the screen
         ImVec2 size(SDL_roundf(s_aRect[2] * k), SDL_roundf(s_aRect[3] * k));
@@ -709,7 +720,9 @@ static void DrawWindow(float k)
         float y = SDL_clamp(SDL_roundf(s_aRect[1] * k), 0.0f, io.DisplaySize.y - 50.0f);
         ImGui::SetNextWindowPos(ImVec2(x, y));
         ImGui::SetNextWindowSize(size);
-        ImGui::SetNextWindowFocus();
+        if (s_bAppearing)
+            ImGui::SetNextWindowFocus();
+        s_fScale = k;
     }
     ImGui::SetNextWindowSizeConstraints(ImVec2(SDL_roundf(CONSOLE_MIN_WIDTH * k), SDL_roundf(CONSOLE_MIN_HEIGHT * k)), ImVec2(FLT_MAX, FLT_MAX));
 

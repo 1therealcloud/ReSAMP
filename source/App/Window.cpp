@@ -394,20 +394,40 @@ static SDL_Rect GetWindowedRect(int32 clientWidth, int32 clientHeight)
     return rect;
 }
 
-// sampfuncs' options: windowed without the frame (WS_POPUP), or on top
+// sampfuncs' options, applied out of the console's frame
+static bool s_bOptionsChanged;
+
+static void OnOptionChanged()
+{
+    s_bOptionsChanged = true;
+}
+
+static CConVar s_windowMode("window-mode", false, "Window mode", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
+static CConVar s_windowTopmost("window-mode-topmost", false, "Window topmost", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
+static CConVar s_windowNoBorder("window-mode-no-border", false, "Window mode without titlebar", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
+
+bool IsWindowModeOption()
+{
+    return s_windowMode.Get();
+}
+
+// windowed without the frame (WS_POPUP), or on top
 static void UpdateWindowedStyle()
 {
-    bool bBordered = !CConsole::GetOption(CONSOLE_WINDOW_NO_BORDER);
+    bool bBordered = !s_windowNoBorder.Get();
     SDL_SetWindowBordered(gWindow, bBordered);
     SDL_SetWindowResizable(gWindow, bBordered);
-    SDL_SetWindowAlwaysOnTop(gWindow, CConsole::GetOption(CONSOLE_WINDOW_TOPMOST));
+    SDL_SetWindowAlwaysOnTop(gWindow, s_windowTopmost.Get());
 }
 
 void ApplyWindowOptions()
 {
+    if (!s_bOptionsChanged)
+        return;
+    s_bOptionsChanged = false;
     if (!bRWInitialised || !Scene.camera || !gWindow)
         return;
-    if (CConsole::GetOption(CONSOLE_WINDOW_MODE) != (IsWindowedMode() != FALSE))
+    if (s_windowMode.Get() != (IsWindowedMode() != FALSE))
         ToggleWindowedMode();
     else if (IsWindowedMode())
         UpdateWindowedStyle();

@@ -32,6 +32,8 @@ void ScreenSizeChanged(rw::bool32 fonts);
 void SaveWindowedRect();
 // the console's window options changed: windowed or not, the frame, on top
 void ApplyWindowOptions();
+// the console's window-mode
+bool IsWindowModeOption();
 bool ShouldSkipDeviceSelection();
 void RememberDeviceSelection(bool bDoNotShowAgain);
 

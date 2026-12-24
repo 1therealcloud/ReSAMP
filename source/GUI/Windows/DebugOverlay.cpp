@@ -43,6 +43,7 @@
 #include <algorithm>
 #include <stdio.h>
 #include <string.h>
+#include <string>
 
 static const ImU32 COLOUR_DEBUG = IM_COL32(0xdd, 0xdd, 0xdd, 0xff);
 static const ImU32 COLOUR_FPS = IM_COL32(0xff, 0xd2, 0x3f, 0xc8);
@@ -50,7 +51,16 @@ static const ImU32 COLOUR_FPS = IM_COL32(0xff, 0xd2, 0x3f, 0xc8);
 // the fps counter's lucida console 9, an em of 12 pixels, its line as high, half as big again
 static const float OVERLAY_FONT_SIZE = 18.0f;
 
+static void OnDebugChanged();
+static CConVar s_fps("fps", false, "Show fps counter", CVAR_SAVE | CVAR_OPTION | CVAR_TOGGLE);
+static CConVar s_debugMode("debug-mode", false, "Debug mode", CVAR_SAVE | CVAR_OPTION | CVAR_TOGGLE, OnDebugChanged);
+
 static ImFont* s_pFont;
+
+static void OnDebugChanged()
+{
+    CLog::SetDebug(s_debugMode.Get());
+}
 
 // the fps over the last second's frames, steadier than the timer's
 static const uint64 FPS_WINDOW_NS = SDL_NS_PER_SECOND;
@@ -86,18 +96,10 @@ static float GetFrameTime()
     return (float)elapsed / SDL_NS_PER_MS / (float)(s_frameTimes.size() - 1);
 }
 
-static void CmdFps(const char* params)
-{
-    bool bFps = !CConsole::GetOption(CONSOLE_FPS);
-    CConsole::SetOption(CONSOLE_FPS, bFps);
-    CLog::Print(bFps ? "* fps counter enabled" : "* fps counter disabled");
-}
-
+// sampfuncs' name for debug-mode
 static void CmdDebug(const char* params)
 {
-    bool bDebug = !CConsole::GetOption(CONSOLE_DEBUG);
-    CConsole::SetOption(CONSOLE_DEBUG, bDebug);
-    CLog::Print(bDebug ? "* debug enabled" : "* debug disabled");
+    CConsole::Execute((std::string("debug-mode ") + params).c_str());
 }
 
 static void CmdGetFps(const char* params)
@@ -444,7 +446,7 @@ static void PrintSwapchain()
 
 void CDebugOverlay::Init()
 {
-    CConsole::AddCommand("fps", "toggle fps indicator", CmdFps, true);
+    OnDebugChanged();
     CConsole::AddCommand("getfps", "print current fps to console output", CmdGetFps, true);
     CConsole::AddCommand("debug", "toggle debug mode", CmdDebug, true);
 }
@@ -456,7 +458,7 @@ void CDebugOverlay::InitFonts()
 
 bool CDebugOverlay::IsVisible()
 {
-    return CConsole::GetOption(CONSOLE_FPS) || CConsole::GetOption(CONSOLE_DEBUG);
+    return s_fps.Get() || s_debugMode.Get();
 }
 
 bool CDebugOverlay::Update()
@@ -474,7 +476,7 @@ bool CDebugOverlay::Update()
     bool bChanged = false;
     uint64 now = SDL_GetTicksNS();
     // optimisation: the debug lines are drawn again 4 times a second, an imgui frame each frame cost 0.2 ms
-    if (CConsole::GetOption(CONSOLE_DEBUG))
+    if (s_debugMode.Get())
     {
         UpdateDebugRates();
         if (now - s_nDebugShownTime >= FPS_SHOW_NS)
@@ -500,9 +502,9 @@ void CDebugOverlay::Draw(float fFontSize)
 
     float k = fFontSize / CONSOLE_BASE_FONT_SIZE;
     ImGui::PushFont(s_pFont, SDL_roundf(OVERLAY_FONT_SIZE * k));
-    if (CConsole::GetOption(CONSOLE_FPS))
+    if (s_fps.Get())
         DrawFps(k);
-    if (CConsole::GetOption(CONSOLE_DEBUG))
+    if (s_debugMode.Get())
         DrawDebug(k);
     ImGui::PopFont();
 }

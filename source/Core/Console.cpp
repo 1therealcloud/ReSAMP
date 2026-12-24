@@ -1,8 +1,6 @@
 #include "Console.h"
 
 #include "Charset.h"
-#include "Exceptions.h"
-#include "FileMgr.h"
 #include "IniFile.h"
 #include "Log.h"
 #include "Platform/platform.h"
@@ -10,17 +8,14 @@
 #include <condition_variable>
 #include <deque>
 #include <mutex>
-#include <stdexcept>
 #include <thread>
 
 #include <algorithm>
 #include <iostream>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#define CONSOLE_FILE "console.ini"
-#define CONSOLE_LOG_FILE "console.log"
 
 static const char* const CONSOLE_MACRO_SECTION = "macro";
 
@@ -28,19 +23,6 @@ static const char* const CONSOLE_MACRO_SECTION = "macro";
 static const size_t CONSOLE_MAX_LINES = 2000;
 // macros in macros, this deep
 static const int CONSOLE_MAX_MACRO_DEPTH = 8;
-
-// console.ini's keys, sampfuncs' names, and the options' labels
-static const ConsoleOptionInfo aOptionInfo[NUM_CONSOLE_OPTIONS] = {
-    {"logging", "Enable logging", false},
-    {"console-use-alternate-key", "Use 2 + tilde key combo to show console", false},
-    {"multiprocess", "Enable multiprocess", true},
-    {"exception-handler", "Use built-in exception handler", true},
-    {"window-mode", "Window mode", false},
-    {"window-mode-topmost", "Window topmost", false},
-    {"window-mode-no-border", "Window mode without titlebar", false},
-    {"fps", "Show fps counter", false},
-    {"debug-mode", "Debug mode", false},
-};
 
 struct Command
 {
@@ -52,10 +34,7 @@ struct Command
 };
 
 static CIniFile s_ini;
-static char s_iniPath[GAME_MAX_PATH];
-static char s_logPath[GAME_MAX_PATH];
-static bool s_aOptions[NUM_CONSOLE_OPTIONS];
-static bool s_bWindowOptionsChanged;
+static std::string s_iniPath;
 
 // the log's lines, from any thread
 static std::mutex s_mutex;
@@ -67,70 +46,180 @@ static std::vector<Command> s_commands;
 static CIniFile::KeyList s_macros;
 static ConsoleUnknownCommandProc s_pUnknownCommandProc;
 
-// the options
+// the variables
 
-static void MakePath(char* buffer, size_t size, const char* name)
+// set before any static's constructor runs
+static CConVarBase* s_pFirstVariable;
+
+CConVarBase::CConVarBase(const char* pName, const char* pDescription, int32 flags, ChangeProc pChangeProc) :
+    m_pName(pName), m_pDescription(pDescription), m_flags(flags), m_pChangeProc(pChangeProc)
 {
-    snprintf(buffer, size, "%s" PATH_SEPARATOR_STRING "%s", CFileMgr::GetUserDirectory(), name);
+    CConVarBase** ppNext = &s_pFirstVariable;
+    while (*ppNext && strcmp((*ppNext)->m_pName, pName) < 0)
+        ppNext = &(*ppNext)->m_pNext;
+    m_pNext = *ppNext;
+    *ppNext = this;
 }
 
-void CConsole::SaveIni()
+CConVarBase* CConVarBase::GetFirst()
 {
-    if (!s_iniPath[0])
+    return s_pFirstVariable;
+}
+
+CConVarBase* CConVarBase::Find(const char* pName)
+{
+    for (CConVarBase* variable = s_pFirstVariable; variable; variable = variable->m_pNext)
+    {
+        if (strcmp(variable->m_pName, pName) == 0)
+            return variable;
+    }
+    return NULL;
+}
+
+void CConVarBase::Toggle()
+{
+    SetText(GetText() == "0" ? "1" : "0");
+}
+
+void CConVarBase::Changed()
+{
+    if (m_pChangeProc)
+        m_pChangeProc();
+    if (HasFlag(CVAR_SAVE))
+        CConsole::SaveIni();
+}
+
+static std::string ToText(int32 value)
+{
+    return std::to_string(value);
+}
+
+static std::string ToText(float value)
+{
+    char text[32];
+    snprintf(text, sizeof(text), "%g", value);
+    return text;
+}
+
+static bool FromText(const char* text, int32& value)
+{
+    char* end;
+    long number = strtol(text, &end, 10);
+    if (end == text || *end)
+        return false;
+    value = (int32)number;
+    return true;
+}
+
+static bool FromText(const char* text, float& value)
+{
+    char* end;
+    float number = strtof(text, &end);
+    if (end == text || *end || !isfinite(number))
+        return false;
+    value = number;
+    return true;
+}
+
+static bool FromText(const char* text, bool& value)
+{
+    if (strcmp(text, "on") == 0 || strcmp(text, "true") == 0)
+        value = true;
+    else if (strcmp(text, "off") == 0 || strcmp(text, "false") == 0)
+        value = false;
+    else
+    {
+        int32 number;
+        if (!FromText(text, number))
+            return false;
+        value = number != 0;
+    }
+    return true;
+}
+
+template <typename T>
+CConVar<T>::CConVar(const char* pName, T defaultValue, const char* pDescription, int32 flags, ChangeProc pChangeProc) :
+    CConVarBase(pName, pDescription, flags, pChangeProc), m_value(defaultValue), m_default(defaultValue), m_min(), m_max(), m_bLimits(false)
+{}
+
+template <typename T>
+CConVar<T>::CConVar(const char* pName, T defaultValue, T min, T max, const char* pDescription, int32 flags, ChangeProc pChangeProc) :
+    CConVarBase(pName, pDescription, flags, pChangeProc), m_value(defaultValue), m_default(defaultValue), m_min(min), m_max(max), m_bLimits(true)
+{}
+
+template <typename T>
+T CConVar<T>::Limit(T value) const
+{
+    if (!m_bLimits)
+        return value;
+    return value < m_min ? m_min : (value > m_max ? m_max : value);
+}
+
+template <typename T>
+void CConVar<T>::Set(T value)
+{
+    value = Limit(value);
+    if (value == m_value)
         return;
-    for (int32 i = 0; i < NUM_CONSOLE_OPTIONS; i++)
-        s_ini.Set(CONSOLE_SECTION, aOptionInfo[i].pKey, s_aOptions[i]);
-    s_ini.Save(s_iniPath);
+    m_value = value;
+    Changed();
 }
+
+template <typename T>
+std::string CConVar<T>::GetText() const
+{
+    return ToText(m_value);
+}
+
+template <typename T>
+std::string CConVar<T>::GetDefaultText() const
+{
+    return ToText(m_default);
+}
+
+template <typename T>
+std::string CConVar<T>::GetLimitsText() const
+{
+    return m_bLimits ? ToText(m_min) + " to " + ToText(m_max) : std::string();
+}
+
+template <typename T>
+bool CConVar<T>::SetText(const char* pText)
+{
+    T value;
+    if (!FromText(pText, value))
+        return false;
+    Set(value);
+    return true;
+}
+
+template <typename T>
+void CConVar<T>::LoadText(const char* pText)
+{
+    T value;
+    if (FromText(pText, value))
+        m_value = Limit(value);
+}
+
+template class CConVar<bool>;
+template class CConVar<int32>;
+template class CConVar<float>;
 
 CIniFile& CConsole::GetIni()
 {
     return s_ini;
 }
 
-const ConsoleOptionInfo& CConsole::GetOptionInfo(eConsoleOption option)
+void CConsole::SaveIni()
 {
-    return aOptionInfo[option];
-}
-
-bool CConsole::GetOption(eConsoleOption option)
-{
-    return s_aOptions[option];
-}
-
-void CConsole::SetOption(eConsoleOption option, bool bValue)
-{
-    if (s_aOptions[option] == bValue)
+    if (s_iniPath.empty())
         return;
-    s_aOptions[option] = bValue;
-
-    switch (option)
+    for (const CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
     {
-        case CONSOLE_DEBUG:
-            CLog::SetDebug(bValue);
-            break;
-        case CONSOLE_LOGGING:
-            if (bValue)
-                CLog::Open(s_logPath, false);
-            else
-                CLog::Close();
-            break;
-        case CONSOLE_WINDOW_MODE:
-        case CONSOLE_WINDOW_TOPMOST:
-        case CONSOLE_WINDOW_NO_BORDER:
-            s_bWindowOptionsChanged = true;
-            break;
-        default:
-            break;
+        if (variable->HasFlag(CVAR_SAVE))
+            s_ini.Set(CONSOLE_SECTION, variable->GetName(), variable->GetText().c_str());
     }
-    SaveIni();
-}
-
-bool CConsole::TakeWindowOptionsChanged()
-{
-    bool bChanged = s_bWindowOptionsChanged;
-    s_bWindowOptionsChanged = false;
-    return bChanged;
+    s_ini.Save(s_iniPath.c_str());
 }
 
 // the output
@@ -288,7 +377,7 @@ static void DebugOutput(const char* text, size_t length)
     s_pDebugOutput->sputn(utf8.data(), (std::streamsize)SystemToUtf8(ansi.c_str(), &utf8[0], utf8.size()));
 }
 
-static void HookStreams()
+void CConsole::HookStreams()
 {
     s_pCout = new COutputBuffer;
     s_pCerr = new COutputBuffer;
@@ -370,7 +459,7 @@ bool CConsole::RemoveCommand(const char* name)
 
 bool CConsole::HasCommand(const char* name)
 {
-    return FindCommand(name) != NULL;
+    return FindCommand(name) || CConVarBase::Find(name);
 }
 
 void CConsole::SetCommandDescription(const char* name, const char* description)
@@ -382,6 +471,13 @@ void CConsole::SetCommandDescription(const char* name, const char* description)
 static void PrintCommand(const Command& command)
 {
     CLog::Print("%s  ---  %s", command.name.c_str(), command.description.empty() ? "[no description]" : command.description.c_str());
+}
+
+static void PrintVariable(const CConVarBase& variable)
+{
+    std::string limits = variable.GetLimitsText();
+    CLog::Print("%s = %s (default %s%s%s)  ---  %s%s", variable.GetName(), variable.GetText().c_str(), variable.GetDefaultText().c_str(), limits.empty() ? "" : ", ",
+                limits.c_str(), variable.GetDescription(), variable.HasFlag(CVAR_RESTART) ? " (from the next start)" : "");
 }
 
 static void CmdList(const char* params)
@@ -397,6 +493,9 @@ static void CmdList(const char* params)
         if (command->bBuiltIn)
             PrintCommand(*command);
     }
+    CLog::Print("\n* Console variables:");
+    for (const CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
+        PrintVariable(*variable);
     bool bHeader = false;
     for (const Command* command : sorted)
     {
@@ -420,6 +519,8 @@ static void CmdHelp(const char* params)
     }
     if (const Command* command = FindCommand(params))
         PrintCommand(*command);
+    else if (const CConVarBase* variable = CConVarBase::Find(params))
+        PrintVariable(*variable);
     else
         CLog::Print("! Unknown command '%s'", params);
 }
@@ -427,19 +528,6 @@ static void CmdHelp(const char* params)
 static void CmdClear(const char* params)
 {
     CConsole::Clear();
-}
-
-// "crash [fault|fatal|throw|abort]": tries the handler out
-static void CmdCrash(const char* params)
-{
-    if (params && !strcmp(params, "fatal"))
-        FatalError("crash command: a fatal error");
-    if (params && !strcmp(params, "throw"))
-        throw std::runtime_error("crash command: a thrown exception");
-    if (params && !strcmp(params, "abort"))
-        abort();
-    volatile int* volatile pNull = nullptr;
-    *pNull = 0;
 }
 
 void CConsole::FindCompletions(const char* text, std::vector<ConsoleCompletion>& completions)
@@ -453,6 +541,11 @@ void CConsole::FindCompletions(const char* text, std::vector<ConsoleCompletion>&
     {
         if (strncmp(command.name.c_str(), text, length) == 0)
             completions.push_back({command.name.c_str(), command.bBuiltIn ? COMPLETION_BUILT_IN : COMPLETION_COMMAND});
+    }
+    for (const CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
+    {
+        if (strncmp(variable->GetName(), text, length) == 0)
+            completions.push_back({variable->GetName(), COMPLETION_VARIABLE});
     }
     for (const auto& macro : s_macros)
     {
@@ -500,6 +593,24 @@ static void ExpandMacros(std::string& text)
     }
 }
 
+// "name" shows it or switches it, "name value" sets it
+static void ExecuteVariable(CConVarBase& variable, const char* params)
+{
+    if (!*params && !variable.HasFlag(CVAR_TOGGLE))
+    {
+        PrintVariable(variable);
+        return;
+    }
+    if (!*params)
+        variable.Toggle();
+    else if (!variable.SetText(params))
+    {
+        CLog::Print("! '%s' is no value for %s", params, variable.GetName());
+        return;
+    }
+    CLog::Print("%s = %s%s", variable.GetName(), variable.GetText().c_str(), variable.HasFlag(CVAR_RESTART) ? " (from the next start)" : "");
+}
+
 void CConsole::Execute(const char* text)
 {
     std::string line = text;
@@ -518,6 +629,11 @@ void CConsole::Execute(const char* text)
     const Command* command = FindCommand(name.c_str());
     if (!command)
     {
+        if (CConVarBase* variable = CConVarBase::Find(name.c_str()))
+        {
+            ExecuteVariable(*variable, params.c_str());
+            return;
+        }
         if (s_pUnknownCommandProc && s_pUnknownCommandProc(line.c_str()))
             return;
         CLog::Print("Unknown command '%s'", name.c_str());
@@ -544,21 +660,18 @@ void CConsole::Submit(const char* text)
 
 // the console
 
-void CConsole::Init()
+void CConsole::Init(const char* pIniPath)
 {
-    MakePath(s_iniPath, sizeof(s_iniPath), CONSOLE_FILE);
-    MakePath(s_logPath, sizeof(s_logPath), CONSOLE_LOG_FILE);
-    s_ini.Load(s_iniPath);
+    s_iniPath = pIniPath;
+    s_ini.Load(pIniPath);
     CLog::SetListener(AddLine);
 
-    for (int32 i = 0; i < NUM_CONSOLE_OPTIONS; i++)
+    for (CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
     {
-        // logging and the crash handler are on until console.ini says otherwise, the rest off
-        int32 value = i == CONSOLE_LOGGING || i == CONSOLE_CRASH_HANDLER;
-        s_ini.Get(CONSOLE_SECTION, aOptionInfo[i].pKey, value);
-        s_aOptions[i] = value != 0;
+        const std::string* value = variable->HasFlag(CVAR_SAVE) ? s_ini.Get(CONSOLE_SECTION, variable->GetName()) : NULL;
+        if (value)
+            variable->LoadText(value->c_str());
     }
-    CLog::SetDebug(s_aOptions[CONSOLE_DEBUG]);
     s_ini.GetKeys(CONSOLE_MACRO_SECTION, s_macros);
 
     AddCommand("cmdlist", "show all console commands", CmdList, true);
@@ -566,22 +679,8 @@ void CConsole::Init()
     AddCommand("clear", "clear console output", CmdClear, true);
 }
 
-void CConsole::Start()
-{
-    // the log starts over each time
-    if (s_aOptions[CONSOLE_LOGGING])
-        CLog::Open(s_logPath, true);
-    if (s_aOptions[CONSOLE_CRASH_HANDLER])
-    {
-        ExceptionsInstall(s_logPath, "GTA: San Andreas");
-        AddCommand("crash", "crash the game to test the crash handler: crash [fault|fatal|throw|abort]", CmdCrash, true);
-    }
-    HookStreams();
-}
-
 void CConsole::Shutdown()
 {
     UnhookStreams();
     SaveIni();
-    CLog::Close();
 }

@@ -5,7 +5,6 @@
 #include "../Audio/Hardware/AEAudioHardware.h"
 #include "../Audio/Hardware/AEAudioMixer.h"
 #include "../Core/Charset.h"
-#include "../Core/Console.h"
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/DXUTGui.h"
@@ -652,8 +651,7 @@ void ProcessEvents()
     // sa-mp's key and mouse button tests follow the game's keyboard and mouse
     SetInputBlocked(CImGuiMenu::WantsTextInput(), CImGuiMenu::IsOpen());
     // from the console's options, out of its frame as alt+enter's toggle is
-    if (CConsole::TakeWindowOptionsChanged())
-        ApplyWindowOptions();
+    ApplyWindowOptions();
 
     if (s_focusLostTicks && SDL_GetTicks() - s_focusLostTicks >= 150)
     {

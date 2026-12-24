@@ -1,7 +1,9 @@
 #include "StartupLog.h"
 
 #include "../Core/Charset.h"
+#include "../Core/Console.h"
 #include "../Core/CpuInfo.h"
+#include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
@@ -10,8 +12,11 @@
 #include <SDL3/SDL.h>
 #include <buildinfo.h>
 #include <chrono>
+#include <stdexcept>
 
 #include <ctime>
+#include <stdlib.h>
+#include <string.h>
 #include <string>
 
 using Days = std::chrono::duration<int32, std::ratio<86400>>;
@@ -22,6 +27,48 @@ const int32 FIRST_BUILD_MONTH = 5;
 const int32 FIRST_BUILD_DAY = 9;
 
 const char* const aMonthNames[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+
+static std::string GetLogPath()
+{
+    return std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING "console.log";
+}
+
+static void OnLoggingChanged();
+static CConVar s_logging("logging", true, "Enable logging", CVAR_SAVE | CVAR_OPTION, OnLoggingChanged);
+static CConVar s_exceptionHandler("exception-handler", true, "Use built-in exception handler", CVAR_SAVE | CVAR_OPTION | CVAR_RESTART);
+
+static void OnLoggingChanged()
+{
+    if (s_logging.Get())
+        CLog::Open(GetLogPath().c_str(), false);
+    else
+        CLog::Close();
+}
+
+// "crash [fault|fatal|throw|abort]": tries the handler out
+static void CmdCrash(const char* params)
+{
+    if (!strcmp(params, "fatal"))
+        FatalError("crash command: a fatal error");
+    if (!strcmp(params, "throw"))
+        throw std::runtime_error("crash command: a thrown exception");
+    if (!strcmp(params, "abort"))
+        abort();
+    volatile int* volatile pNull = nullptr;
+    *pNull = 0;
+}
+
+void StartLog()
+{
+    // the log starts over each time
+    if (s_logging.Get())
+        CLog::Open(GetLogPath().c_str(), true);
+    if (s_exceptionHandler.Get())
+    {
+        ExceptionsInstall(GetLogPath().c_str(), "GTA: San Andreas");
+        CConsole::AddCommand("crash", "crash the game to test the crash handler: crash [fault|fatal|throw|abort]", CmdCrash, true);
+    }
+}
 
 // the days since the first build's, noon keeps a daylight saving shift off the day
 static int32 GetBuildNumber()

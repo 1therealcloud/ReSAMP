@@ -1,7 +1,7 @@
 #include "CmdProcs.h"
 
 #include "../../App/Skeleton.h"
-#include "../../Core/Console.h"
+#include "../../Core/Log.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Network/LocalPlayer.h"
@@ -361,7 +361,7 @@ void ClientDrawDebugLabels()
     if (g_bShowVehicleInfo)
     {
         DrawVehicleInfoLabels();
-        if (CConsole::GetOption(CONSOLE_DEBUG))
+        if (CLog::IsDebug())
             DrawPlayerInfoLabels();
     }
     if (g_bCameraTargetLabels)
