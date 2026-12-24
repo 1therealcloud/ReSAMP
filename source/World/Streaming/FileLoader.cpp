@@ -1586,8 +1586,7 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
         else if (!strncmp("IMG", pLine, 3))
         {
             pFilename = pLine + 4;
-            if (strcmp(pFilename, "MODELS\\GTA_INT.IMG"))
-                CStreaming::AddImageToList(pFilename, true);
+            CStreaming::AddImageToList(pFilename, true);
         }
         else if (!strncmp("COLFILE", pLine, 7))
         {
