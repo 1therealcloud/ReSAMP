@@ -715,6 +715,14 @@ static LONG CALLBACK DebugOutputFilter(EXCEPTION_POINTERS* pointers)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+void SetPathVariable(const char* name, const char* path)
+{
+    WCHAR wideName[64], widePath[GAME_MAX_PATH * 2];
+    // wide: the narrow one goes through the crt's locale, not the system's charset
+    if (MultiByteToWideChar(CP_ACP, 0, name, -1, wideName, 64) && MultiByteToWideChar(CP_ACP, 0, path, -1, widePath, GAME_MAX_PATH * 2) && !_wgetenv(wideName))
+        _wputenv_s(wideName, widePath);
+}
+
 void SetDebugOutputHandler(DebugOutputProc proc)
 {
     s_debugOutputProc = proc;

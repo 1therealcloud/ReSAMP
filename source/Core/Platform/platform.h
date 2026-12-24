@@ -136,6 +136,9 @@ bool AcquireSingleInstance(const char* name);
 void SetAppDefaults();
 #endif
 
+// a path in an environment variable of this process, for the libraries that read one. One the user set stays
+void SetPathVariable(const char* name, const char* path);
+
 // memory
 
 // the process's memory in bytes: its committed private memory and its resident set (what is in ram); false if unknown

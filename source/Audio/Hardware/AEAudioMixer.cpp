@@ -1,7 +1,9 @@
 // the audio output on openal soft in DirectSound's place (AEAudioMixer.h)
 #include "AEAudioMixer.h"
 
+#include "../../Core/FileMgr.h"
 #include "../../Core/Log.h"
+#include "../../Core/Platform/platform.h"
 
 #define AL_ALEXT_PROTOTYPES
 #include <AL/al.h>
@@ -14,6 +16,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <string>
 
 CAEAudioMixer AEAudioMixer;
 
@@ -428,6 +431,8 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
     if (m_pDevice)
         return true;
 
+    // openal soft's options from the user's files too, over those next to the exe
+    SetPathVariable("ALSOFT_CONF", (std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING "alsoft.ini").c_str());
     ALCdevice* pDevice = alcOpenDevice(NULL);
     if (!pDevice)
         return false;

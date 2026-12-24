@@ -574,6 +574,11 @@ void RaiseFatalError()
     abort();
 }
 
+void SetPathVariable(const char* name, const char* path)
+{
+    setenv(name, path, 0);
+}
+
 void SetDebugOutputHandler(DebugOutputProc proc) {}
 
 static thread_local sigjmp_buf* s_pGuardJump;
