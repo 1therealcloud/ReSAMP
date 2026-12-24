@@ -692,8 +692,8 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
 }
 
 // the street from inside a car, and the metres past the car over which it gets so: the car's and its people's own sounds stay
-static const float IN_CAR_GAIN = 0.75f;
-static const float IN_CAR_GAIN_HF = 0.4f;
+static const float IN_CAR_GAIN = 0.9f;
+static const float IN_CAR_GAIN_HF = 0.6f;
 static const float IN_CAR_FADE_DISTANCE = 3.0f;
 static const float IN_CAR_FADE_MS = 400.0f;
 
