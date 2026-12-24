@@ -58,6 +58,7 @@ public:
     uint8 m_FrameDelay;
     int32 m_nDelay;  // the ms before it starts, a far sound's way to the camera
     float m_fGainHF; // the high frequencies left, 1 for all of them
+    bool m_bOutside; // a front end sound of something out in the world, a car's cabin muffles it
     uint16 m_Environment;
     uint16 m_bCurrentlyInUse;
     uint16 m_bAudioHardwareAware;
@@ -160,6 +161,14 @@ public:
     void SetGainHF(float gainHF)
     {
         m_fGainHF = gainHF;
+    }
+    bool GetOutside()
+    {
+        return m_bOutside;
+    }
+    void SetOutside(bool outside)
+    {
+        m_bOutside = outside;
     }
     bool HasStarted()
     {
@@ -321,6 +330,9 @@ class CAESoundManager
     int32 m_nOcclusionRayTime;
     // one past the last sound in use when the service started, or requested since
     int16 m_nSoundsInUseEnd;
+
+    // how much the player is in a closed car, 0 to 1
+    float m_fInCar;
 
     void UpdateOcclusion(int16 TimeElapsed);
 

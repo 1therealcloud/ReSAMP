@@ -5,6 +5,10 @@
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../GUI/Menu/ExtraSettings.h"
+#include "../ModelInfo/ModelIds.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Player.h"
+#include "../Vehicles/Vehicle.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Weather/Weather.h"
@@ -41,6 +45,7 @@ CAESound::CAESound(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudioEntity
     m_FrameDelay = FrameDelay;
     m_nDelay = 0;
     m_fGainHF = 1.0f;
+    m_bOutside = false;
     m_Environment = Environment;
     m_FrequencyVariance = FrequencyVariance;
 
@@ -78,6 +83,7 @@ CAESound::CAESound(CAESound& CS)
     m_FrameDelay = CS.m_FrameDelay;
     m_nDelay = CS.m_nDelay;
     m_fGainHF = CS.m_fGainHF;
+    m_bOutside = CS.m_bOutside;
     m_Environment = CS.m_Environment;
     m_bCurrentlyInUse = CS.m_bCurrentlyInUse;
     m_nPlayTime = CS.m_nPlayTime;
@@ -131,6 +137,7 @@ CAESound& CAESound::operator=(CAESound& CS)
     m_FrameDelay = CS.m_FrameDelay;
     m_nDelay = CS.m_nDelay;
     m_fGainHF = CS.m_fGainHF;
+    m_bOutside = CS.m_bOutside;
     m_Environment = CS.m_Environment;
     m_bCurrentlyInUse = CS.m_bCurrentlyInUse;
     m_nPlayTime = CS.m_nPlayTime;
@@ -179,6 +186,7 @@ void CAESound::Initialise(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudi
     m_FrameDelay = FrameDelay;
     m_nDelay = 0;
     m_fGainHF = 1.0f;
+    m_bOutside = false;
     m_Environment = Environment;
 
     m_bCurrentlyInUse = TRUE;
@@ -552,6 +560,7 @@ bool CAESoundManager::Initialise()
     m_GamePausedLastFrame = false;
     m_TimeLastCalledUnpaused = 0;
     m_bManualPause = false;
+    m_fInCar = 0.0f;
 
     return true;
 }
@@ -680,6 +689,31 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
         float target = m_afOcclusionTarget[ref];
         occlusion = occlusion < target ? CMaths::Min(occlusion + step, target) : CMaths::Max(occlusion - step, target);
     }
+}
+
+// the street from inside a car, and the metres past the car over which it gets so: the car's and its people's own sounds stay
+static const float IN_CAR_GAIN = 0.75f;
+static const float IN_CAR_GAIN_HF = 0.4f;
+static const float IN_CAR_FADE_DISTANCE = 3.0f;
+static const float IN_CAR_FADE_MS = 400.0f;
+
+// a car with a roof and doors. The handling's convertible flag is on many that have a roof
+static bool IsClosedCar(CVehicle* pVehicle)
+{
+    if (pVehicle->GetVehicleType() != VEHICLE_TYPE_CAR && pVehicle->GetVehicleType() != VEHICLE_TYPE_MONSTERTRUCK)
+        return false;
+    if ((pVehicle->pHandling->mFlags & MF_NO_DOORS) || pVehicle->IsOpenTopCar())
+        return false;
+    switch (pVehicle->GetModelIndex())
+    {
+        case MODEL_FELTZER:
+        case MODEL_WINDSOR:
+        case MODEL_TUG:
+            return false;
+        case MODEL_MESA:
+            return pVehicle->CarHasRoof();
+    }
+    return true;
 }
 
 void CAESoundManager::Service()
@@ -941,6 +975,13 @@ void CAESoundManager::Service()
         UpdateOcclusion(TimeElapsed);
     bool bUnderwater = CWeather::UnderWaterness >= 0.5f;
 
+    CVehicle* pCar = FindPlayerVehicle();
+    float fInCarStep = CMaths::Max(TimeElapsed, 0) / IN_CAR_FADE_MS;
+    if (pCar && IsClosedCar(pCar))
+        m_fInCar = CMaths::Min(m_fInCar + fInCarStep, 1.0f);
+    else
+        m_fInCar = CMaths::Max(m_fInCar - fInCarStep, 0.0f);
+
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
         if (m_PhysicallyPlayingSoundList[i].m_SoundReference != -1)
@@ -989,6 +1030,16 @@ void CAESoundManager::Service()
                         }
                     }
                 }
+                float inCar = 0.0f;
+                if (!pTempSound->GetFrontEnd() && pCar)
+                {
+                    float past = (*pTempSound->GetpPosition() - pCar->GetPosition()).Magnitude() - pCar->GetBoundRadius();
+                    inCar = m_fInCar * CMaths::Clamp(past / IN_CAR_FADE_DISTANCE, 0.0f, 1.0f);
+                }
+                else if (!pTempSound->GetFrontEnd() || pTempSound->GetOutside())
+                    inCar = m_fInCar;
+                gain *= CMaths::Lerp(1.0f, IN_CAR_GAIN, inCar);
+                gainHF *= CMaths::Lerp(1.0f, IN_CAR_GAIN_HF, inCar);
                 AEAudioHardware.SetChannelLowPass(m_AudioHardwareHandle, i, gain, gainHF);
                 CEntity* pEntity = pTempSound->GetpPhysicalEntity();
                 AEAudioHardware.SetChannelRadius(m_AudioHardwareHandle, i, pEntity && !pTempSound->GetFrontEnd() ? CMaths::Min(pEntity->GetBoundRadius(), SOUND_MAX_RADIUS) : 0.0f);

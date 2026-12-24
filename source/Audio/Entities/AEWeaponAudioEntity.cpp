@@ -741,12 +741,14 @@ bool CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFi
         else
             ScratchSound.SetAudioEvent(AE_WEAPON_SOUND_CAT_TAIL);
         ScratchSound.SetGainHF(fTailGainHF);
+        ScratchSound.SetOutside(nDelay > 0);
         AESoundManager.RequestNewSound(&ScratchSound, nDelay);
 
         ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, TailID, this, vRight, fTailVolume < 0.0f ? fTailVolume : 0.0f, fTailRolloffFactor, fFrequencyScalingFactorR, 1.0f, 0,
                                 0x1405, 0.0f, 0);
         ScratchSound.SetAudioEvent(AudioEvent == AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO ? AE_WEAPON_SOUND_CAT_MINIGUN_TAIL : AE_WEAPON_SOUND_CAT_TAIL);
         ScratchSound.SetGainHF(fTailGainHF);
+        ScratchSound.SetOutside(nDelay > 0);
         AESoundManager.RequestNewSound(&ScratchSound, nDelay);
     }
     return true;
