@@ -7,19 +7,10 @@
 
 #pragma once
 
-#include "Hasher.h"
 #include "KeyPair.h"
 
-class CSigner
-{
-private:
-    uint8* m_pbSignature;
-    uint32 m_dwLength;
+// a sha-1 digest
+#define SIGNER_HASH_SIZE 20
 
-public:
-    CSigner(void);
-    ~CSigner(void);
-
-    void SetSignature(uint32 dwLength, uint8* pbSignature);
-    bool VerifySignature(CHasher* pHasher, CKeyPair* pKeyPair);
-};
+// whether pbSignature is the key's signature of the digest pbHash (SIGNER_HASH_SIZE bytes)
+bool SignerVerify(const uint8* pbSignature, uint32 dwLength, const uint8* pbHash, const CKeyPair& keyPair);

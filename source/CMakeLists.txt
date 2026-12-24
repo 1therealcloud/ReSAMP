@@ -2,8 +2,6 @@ add_executable(gta_sa WIN32
 	Network/Checkpoints.cpp
 	Core/Archive/ArchiveFiles.cpp
 	Core/Archive/ArchiveFS.cpp
-	Core/Archive/CryptoContext.cpp
-	Core/Archive/Hasher.cpp
 	Core/Archive/KeyPair.cpp
 	Core/Archive/Signer.cpp
 	Core/Archive/TinyEncrypt.cpp
