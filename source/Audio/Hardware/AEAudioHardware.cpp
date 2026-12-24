@@ -268,7 +268,7 @@ void CAEAudioHardware::RescaleChannelVolumes()
 {
     ZoneScopedN("CAEAudioHardware::RescaleChannelVolumes");
 
-    uint32 now = CTimer::GetCurrentTimeInMilleseconds();
+    uint32 now = CTimer::GetCurrentTimeInPauseMode();
     float elapsed = CMaths::Min(now - m_nLastRescaleTime, DUCKING_MAX_STEP_MS) / 1000.0f;
     m_nLastRescaleTime = now;
 
