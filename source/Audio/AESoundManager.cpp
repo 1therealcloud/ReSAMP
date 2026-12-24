@@ -37,6 +37,7 @@ CAESound::CAESound(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudioEntity
     m_RelativeFrequency = RelativeFrequency;
     m_Doppler = Doppler;
     m_FrameDelay = FrameDelay;
+    m_nDelay = 0;
     m_Environment = Environment;
     m_FrequencyVariance = FrequencyVariance;
 
@@ -72,6 +73,7 @@ CAESound::CAESound(CAESound& CS)
     m_fDistanceFromCameraLastFrame = CS.m_fDistanceFromCameraLastFrame;
     m_Doppler = CS.m_Doppler;
     m_FrameDelay = CS.m_FrameDelay;
+    m_nDelay = CS.m_nDelay;
     m_Environment = CS.m_Environment;
     m_bCurrentlyInUse = CS.m_bCurrentlyInUse;
     m_nPlayTime = CS.m_nPlayTime;
@@ -123,6 +125,7 @@ CAESound& CAESound::operator=(CAESound& CS)
     m_fDistanceFromCameraLastFrame = CS.m_fDistanceFromCameraLastFrame;
     m_Doppler = CS.m_Doppler;
     m_FrameDelay = CS.m_FrameDelay;
+    m_nDelay = CS.m_nDelay;
     m_Environment = CS.m_Environment;
     m_bCurrentlyInUse = CS.m_bCurrentlyInUse;
     m_nPlayTime = CS.m_nPlayTime;
@@ -169,6 +172,7 @@ void CAESound::Initialise(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudi
 
     m_Doppler = Doppler;
     m_FrameDelay = FrameDelay;
+    m_nDelay = 0;
     m_Environment = Environment;
 
     m_bCurrentlyInUse = TRUE;
@@ -246,12 +250,14 @@ void CAESound::UnregisterWithPhysicalEntity()
 void CAESound::StopSound()
 {
     SetRequestedStopped(TRUE);
+    m_nDelay = 0;
     UnregisterWithPhysicalEntity();
 }
 
 void CAESound::StopSoundAndForget()
 {
     SetRequestedStopped(TRUE);
+    m_nDelay = 0;
     SetIndividualEnvironment(SOUND_REQUEST_UPDATES, FALSE);
     m_pAudioEntity = NULL;
     UnregisterWithPhysicalEntity();
@@ -733,7 +739,7 @@ void CAESoundManager::Service()
 
     for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
+        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].HasStarted())
         {
             if ((CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) && !m_VirtuallyPlayingSoundList[i].GetUnpausable())
             {
@@ -746,6 +752,14 @@ void CAESoundManager::Service()
         }
     }
 
+    // after the play times, a sound that starts now starts at its beginning
+    for (i = 0; i < m_nSoundsInUseEnd; i++)
+    {
+        CAESound& sound = m_VirtuallyPlayingSoundList[i];
+        if (sound.GetCurrentlyInUse() && sound.GetAudioHardwareAware() && sound.GetDelay() > 0 && (!m_GamePausedLastFrame || sound.GetUnpausable()))
+            sound.SetDelay(CMaths::Max(sound.GetDelay() - TimeElapsed, 0));
+    }
+
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
         if (m_ChannelPosition[i] == -1)
@@ -756,7 +770,7 @@ void CAESoundManager::Service()
 
     for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
+        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].HasStarted())
         {
             if (m_VirtuallyPlayingSoundList[i].GetPlayTime() == -1)
             {
@@ -767,7 +781,8 @@ void CAESoundManager::Service()
 
     for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
+        // a sound on its way to the camera doesn't fade yet
+        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetDelay() == 0)
         {
             m_VirtuallyPlayingSoundList[i].UpdateParameters(m_VirtuallyPlayingSoundList[i].GetPlayTime());
         }
@@ -796,7 +811,7 @@ void CAESoundManager::Service()
     for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && !(m_VirtuallyPlayingSoundList[i].GetPhysicallyPlaying() && m_VirtuallyPlayingSoundList[i].GetUncancellable()) &&
-            m_VirtuallyPlayingSoundList[i].GetFrameDelay() == 0)
+            m_VirtuallyPlayingSoundList[i].HasStarted())
         {
             ContenderSoundVolume = m_VirtuallyPlayingSoundList[i].GetListenerVolume();
             ContenderPlayPhysically = m_VirtuallyPlayingSoundList[i].GetPlayPhysically();
@@ -970,7 +985,7 @@ void CAESoundManager::Service()
     }
 }
 
-CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
+CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound, int32 nDelay)
 {
     ZoneScopedN("CAESoundManager::RequestNewSound");
 
@@ -983,6 +998,7 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
             m_VirtuallyPlayingSoundList[i] = *pRequestedSound;
             pRequestedSound->UnregisterWithPhysicalEntity();
             m_VirtuallyPlayingSoundList[i].NewVPSLentry();
+            m_VirtuallyPlayingSoundList[i].SetDelay(nDelay);
             if (i >= m_nSoundsInUseEnd)
                 m_nSoundsInUseEnd = i + 1;
             m_afOcclusion[i] = m_afOcclusionTarget[i] = -1.0f;

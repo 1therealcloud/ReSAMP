@@ -15,6 +15,8 @@ public:
     static void GetPositionRelativeToCamera(CVector* pRelativePosition, CVector* pOriginalPosition);
     static void GetPositionRelativeToCamera(CVector* pRelativePosition, CPlaceable* pPlaceableObject);
     static float GetDistanceAttenuation(float fDistance);
+    // how long a sound takes to come from that far, in ms
+    static int32 GetSoundDelay(float fDistance);
     static float GetDirectionalMikeAttenuation(const CVector& RelativePosition);
     // the reverb by the listener's surroundings, eased towards what rays around the camera hit, a few cast a frame.
     // Returns true when it changed, once they've all been cast again

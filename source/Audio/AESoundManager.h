@@ -56,6 +56,7 @@ public:
     float m_fDistanceFromCameraLastFrame;
     float m_Doppler;
     uint8 m_FrameDelay;
+    int32 m_nDelay; // the ms before it starts, a far sound's way to the camera
     uint16 m_Environment;
     uint16 m_bCurrentlyInUse;
     uint16 m_bAudioHardwareAware;
@@ -142,6 +143,18 @@ public:
     void SetFrameDelay(uint8 frameDelay)
     {
         m_FrameDelay = frameDelay;
+    }
+    int32 GetDelay()
+    {
+        return m_nDelay;
+    }
+    void SetDelay(int32 delay)
+    {
+        m_nDelay = delay;
+    }
+    bool HasStarted()
+    {
+        return m_FrameDelay == 0 && m_nDelay == 0;
     }
     float GetRelativeFrequency()
     {
@@ -310,7 +323,8 @@ public:
     void Service();
     void Reset();
     void PauseManually(bool On);
-    CAESound* RequestNewSound(CAESound* pRequestedSound);
+    // it starts after the delay, in ms
+    CAESound* RequestNewSound(CAESound* pRequestedSound, int32 nDelay = 0);
     int16 AreSoundsPlayingInBankSlot(int16 BankSlotID);
     int16 AreSoundsOfThisEventPlayingForThisEntity(int16 nAudioEvent, CAEAudioEntity* pAudioEntity);
     int16 AreSoundsOfThisEventPlayingForThisEntityAndPhysical(int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical);
