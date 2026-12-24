@@ -81,15 +81,10 @@ CConVarBase* CConVarBase::Find(const char* pName)
     return NULL;
 }
 
-void CConVarBase::Toggle()
-{
-    SetText(GetText() == "0" ? "1" : "0");
-}
-
 void CConVarBase::Changed()
 {
     if (m_pChangeProc)
-        m_pChangeProc();
+        m_pChangeProc(*this);
     if (HasFlag(CVAR_SAVE))
         CConsole::SaveIni();
 }
@@ -173,13 +168,13 @@ void CConVar<T>::Set(T value)
 template <typename T>
 std::string CConVar<T>::GetText() const
 {
-    return ToText(m_value);
+    return ValueToText(m_value);
 }
 
 template <typename T>
 std::string CConVar<T>::GetDefaultText() const
 {
-    return ToText(m_default);
+    return ValueToText(m_default);
 }
 
 template <typename T>
@@ -192,7 +187,7 @@ template <typename T>
 bool CConVar<T>::SetText(const char* pText)
 {
     T value;
-    if (!FromText(pText, value))
+    if (!TextToValue(pText, value))
         return false;
     Set(value);
     return true;
@@ -208,13 +203,65 @@ template <typename T>
 void CConVar<T>::LoadText(const char* pText)
 {
     T value;
-    if (FromText(pText, value))
+    if (TextToValue(pText, value))
         m_value = Limit(value);
+}
+
+template <typename T>
+void CConVar<T>::Toggle()
+{
+    Set(m_value == T() ? T(1) : T());
+}
+
+template <typename T>
+std::string CConVar<T>::ValueToText(T value) const
+{
+    return ToText(value);
+}
+
+template <typename T>
+bool CConVar<T>::TextToValue(const char* pText, T& value) const
+{
+    return FromText(pText, value);
 }
 
 template class CConVar<bool>;
 template class CConVar<int32>;
 template class CConVar<float>;
+
+std::string CConVarList::GetLimitsText() const
+{
+    std::string text;
+    for (int32 i = 0; i < m_numNames; i++)
+    {
+        if (i > 0)
+            text += ", ";
+        text += m_pNames[i];
+    }
+    return text;
+}
+
+std::string CConVarList::ValueToText(int32 value) const
+{
+    return m_pNames[value];
+}
+
+bool CConVarList::TextToValue(const char* pText, int32& value) const
+{
+    for (int32 i = 0; i < m_numNames; i++)
+    {
+        if (EqualNoCase(m_pNames[i], pText))
+        {
+            value = i;
+            return true;
+        }
+    }
+    int32 number;
+    if (!FromText(pText, number) || number < 0 || number >= m_numNames)
+        return false;
+    value = number;
+    return true;
+}
 
 CIniFile& CConsole::GetIni()
 {
@@ -493,9 +540,10 @@ static void PrintCommand(const Command& command)
 static void PrintVariable(const CConVarBase& variable)
 {
     std::string limits = variable.GetLimitsText();
-    std::string text = std::string(variable.GetDescription()) + " (default " + variable.GetDefaultText();
+    std::string text = std::string(variable.GetDescription()) + " (";
     if (!limits.empty())
-        text += ", " + limits;
+        text += limits + "; ";
+    text += "default " + variable.GetDefaultText();
     if (variable.HasFlag(CVAR_RESTART))
         text += ", from the next start";
     PrintColumns(std::string(variable.GetName()) + " = " + variable.GetText(), text + ")");

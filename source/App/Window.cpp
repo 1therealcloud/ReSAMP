@@ -397,7 +397,7 @@ static SDL_Rect GetWindowedRect(int32 clientWidth, int32 clientHeight)
 // sampfuncs' options, applied out of the console's frame
 static bool s_bOptionsChanged;
 
-static void OnOptionChanged()
+static void OnOptionChanged(CConVarBase&)
 {
     s_bOptionsChanged = true;
 }

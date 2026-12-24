@@ -22,8 +22,11 @@ enum eConVarFlags
 class CConVarBase
 {
 public:
-    // after a change, not for the ini's value on the start
-    typedef void (*ChangeProc)();
+    // after a change, not for a file's value
+    typedef void (*ChangeProc)(CConVarBase& variable);
+
+    CConVarBase(const CConVarBase&) = delete;
+    CConVarBase& operator=(const CConVarBase&) = delete;
 
     static CConVarBase* GetFirst();
     CConVarBase* GetNext() const
@@ -51,18 +54,17 @@ public:
     virtual std::string GetLimitsText() const = 0;
     // false if the text's no value of its type
     virtual bool SetText(const char* pText) = 0;
+    // a file's value, one that's no value of its type leaves it as it is
+    virtual void LoadText(const char* pText) = 0;
     virtual void Reset() = 0;
-    void Toggle();
+    // between 0 and 1, off and on
+    virtual void Toggle() = 0;
 
 protected:
     CConVarBase(const char* pName, const char* pDescription, int32 flags, ChangeProc pChangeProc);
     void Changed();
 
 private:
-    friend class CConsole;
-    // the ini's
-    virtual void LoadText(const char* pText) = 0;
-
     const char* m_pName;
     const char* m_pDescription;
     int32 m_flags;
@@ -85,15 +87,28 @@ public:
         return m_value;
     }
     void Set(T value);
+    T GetMin() const
+    {
+        return m_min;
+    }
+    T GetMax() const
+    {
+        return m_max;
+    }
 
     std::string GetText() const override;
     std::string GetDefaultText() const override;
     std::string GetLimitsText() const override;
     bool SetText(const char* pText) override;
+    void LoadText(const char* pText) override;
     void Reset() override;
+    void Toggle() override;
+
+protected:
+    virtual std::string ValueToText(T value) const;
+    virtual bool TextToValue(const char* pText, T& value) const;
 
 private:
-    void LoadText(const char* pText) override;
     T Limit(T value) const;
 
     T m_value;
@@ -101,6 +116,34 @@ private:
     T m_min;
     T m_max;
     bool m_bLimits;
+};
+
+// a number whose values have names, the console and the files take either and show the name
+class CConVarList : public CConVar<int32>
+{
+public:
+    template <int32 N>
+    CConVarList(const char* pName, int32 defaultValue, const char* const (&aNames)[N], const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL) :
+        CConVar<int32>(pName, defaultValue, 0, N - 1, pDescription, flags, pChangeProc), m_pNames(aNames), m_numNames(N)
+    {}
+
+    int32 GetNumNames() const
+    {
+        return m_numNames;
+    }
+    const char* GetValueName(int32 value) const
+    {
+        return m_pNames[value];
+    }
+    std::string GetLimitsText() const override;
+
+protected:
+    std::string ValueToText(int32 value) const override;
+    bool TextToValue(const char* pText, int32& value) const override;
+
+private:
+    const char* const* m_pNames;
+    int32 m_numNames;
 };
 
 enum eConsoleCompletion

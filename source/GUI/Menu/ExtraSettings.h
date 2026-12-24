@@ -1,5 +1,5 @@
 // The extra settings, the imgui menu's graphics, audio and misc settings (GUI/Menu/GraphicsMenu.cpp): kept in extrasettings.ini
-// in the user files, beside gta_sa.set, as "[section]" and "key = value" lines
+// in the user files, beside gta_sa.set, as "[section]" and "key = value" lines. The console has them too, as variables
 #pragma once
 
 #include "../../Core/_types.h"

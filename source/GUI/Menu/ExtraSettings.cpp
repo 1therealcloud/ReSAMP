@@ -2,126 +2,145 @@
 #include "ExtraSettings.h"
 
 #include "../../Core/Charset.h"
+#include "../../Core/Console.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/IniFile.h"
+#include "../../Core/Log.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Renderer/RwStuff/TexDb.h"
 #include "../../Renderer/World/RealSkybox.h"
 
 #include <math.h>
 #include <stdio.h>
-#include <stdlib.h>
 
 #define EXTRA_SETTINGS_FILE "extrasettings.ini"
 
-// EXTRA_SETTING_CHARSET's: iconv's name, the file's too, NULL for the system's, and the list's
-static const struct
-{
-    const char* pCharset;
-    const char* pName;
-} aCharsets[] = {
-    {NULL, "System default"},
-    {"CP1251", "Cyrillic (1251)"},
-    {"CP1252", "Western European (1252)"},
-    {"CP1250", "Central European (1250)"},
-    {"CP1253", "Greek (1253)"},
-    {"CP1254", "Turkish (1254)"},
-    {"CP1255", "Hebrew (1255)"},
-    {"CP1256", "Arabic (1256)"},
-    {"CP1257", "Baltic (1257)"},
-    {"CP1258", "Vietnamese (1258)"},
-    {"CP874", "Thai (874)"},
-    {"CP932", "Japanese (932)"},
-    {"CP936", "Chinese Simplified (936)"},
-    {"CP949", "Korean (949)"},
-    {"CP950", "Chinese Traditional (950)"},
-    {"UTF-8", "Unicode (UTF-8)"},
-};
+// EXTRA_SETTING_CHARSET's: iconv's names but the first, and the list's
+static const char* const aCharsets[] = {"system", "CP1251", "CP1252", "CP1250", "CP1253", "CP1254", "CP1255", "CP1256",
+                                        "CP1257", "CP1258", "CP874",  "CP932",  "CP936",  "CP949",  "CP950",  "UTF-8"};
+static const char* const aCharsetNames[] = {"System default",
+                                            "Cyrillic (1251)",
+                                            "Western European (1252)",
+                                            "Central European (1250)",
+                                            "Greek (1253)",
+                                            "Turkish (1254)",
+                                            "Hebrew (1255)",
+                                            "Arabic (1256)",
+                                            "Baltic (1257)",
+                                            "Vietnamese (1258)",
+                                            "Thai (874)",
+                                            "Japanese (932)",
+                                            "Chinese Simplified (936)",
+                                            "Korean (949)",
+                                            "Chinese Traditional (950)",
+                                            "Unicode (UTF-8)"};
+static_assert(SDL_arraysize(aCharsets) == SDL_arraysize(aCharsetNames), "charsets");
 
-// where each is in the file, how many values it has and its default
-static const struct
-{
-    const char* pSection;
-    const char* pKey;
-    int32 numValues;
-    int32 defaultValue;
-} aSettingInfo[NUM_EXTRA_SETTINGS] = {
-    {"graphics", "reflex", 3, 0},
-    {"graphics", "raytracing", 2, 0},
-    {"graphics", "ambientocclusion", 4, AO_MODE_OFF},
-    {"graphics", "rtlights", 2, 0},
-    {"graphics", "clouds", 4, SKY_DEFAULT},
-    {"graphics", "reflections", 3, 0},
-    {"graphics", "grass", 2, 0},
-    {"graphics", "volumetriclights", 2, 0},
-    {"graphics", "raineffects", 2, 0},
-    {"graphics", "tessellation", 2, 0},
-    {"graphics", "texturevariation", 2, 1},
-    {"graphics", "vegetationwind", 2, 1},
-    {"graphics", "speedblur", 2, 1},
-    {"graphics", "nitroblur", 2, 1},
-    {"audio", "reverb", 2, 0},
-    {"audio", "echo", 2, 0},
-    {"audio", "occlusion", 2, 0},
-    {"audio", "hrtf", 2, 0},
-    {"graphics", "swapchainformat", 2, 0},
-    {"graphics", "occlusionculling", 2, 0},
-    {"graphics", "batchdraws", 2, 1},
-    {"graphics", "gpuculling", 2, 1},
-    {"misc", "charset", (int32)(sizeof(aCharsets) / sizeof(aCharsets[0])), 0},
-};
+static const char* const aOffOn[] = {"off", "on"};
+static const char* const aReflexModes[] = {"off", "on", "boost"};
+static const char* const aAoModes[] = {"off", "ssao", "gtao", "rtao"};
+static const char* const aSkyModes[] = {"default", "low", "high", "skybox"};
+static const char* const aReflectionModes[] = {"off", "screen", "raytraced"};
+static const char* const aSwapchainFormats[] = {"bgra8", "rgba8"};
 
-static int32 s_aValues[NUM_EXTRA_SETTINGS];
+static void OnSettingChanged(CConVarBase& variable);
+static void OnMultiplierChanged(CConVarBase& variable);
+
+// the console's variables, the file's keys are their names. eExtraSetting's order
+static CConVarList s_aSettings[] = {
+    {"reflex", 0, aReflexModes, "NVIDIA Reflex, lower input latency", 0, OnSettingChanged},
+    {"raytracing", 0, aOffOn, "Ray traced shadows from the sun and the moon", 0, OnSettingChanged},
+    {"ambientocclusion", AO_MODE_OFF, aAoModes, "Darker corners and gaps, rtao with raytracing only", 0, OnSettingChanged},
+    {"rtlights", 0, aOffOn, "Ray traced lights, with raytracing", 0, OnSettingChanged},
+    {"clouds", SKY_DEFAULT, aSkyModes, "The sky: the game's, volumetric clouds or RealSkybox", 0, OnSettingChanged},
+    {"reflections", 0, aReflectionModes, "Reflections, of the screen or ray traced", 0, OnSettingChanged},
+    {"grass", 0, aOffOn, "Grass on the ground", 0, OnSettingChanged},
+    {"volumetriclights", 0, aOffOn, "Lights glow in the fog and the rain, with rtlights", 0, OnSettingChanged},
+    {"raineffects", 0, aOffOn, "The rain's splashes and rings", 0, OnSettingChanged},
+    {"tessellation", 0, aOffOn, "Rounder cars and people up close", 0, OnSettingChanged},
+    {"texturevariation", 1, aOffOn, "Ground textures without visible repeats", 0, OnSettingChanged},
+    {"vegetationwind", 1, aOffOn, "Trees and plants sway in the wind", 0, OnSettingChanged},
+    {"speedblur", 1, aOffOn, "The view blurs when driving fast", 0, OnSettingChanged},
+    {"nitroblur", 1, aOffOn, "The view blurs when the nitro fires", 0, OnSettingChanged},
+    {"reverb", 0, aOffOn, "Rooms, tunnels and streets reverberate", 0, OnSettingChanged},
+    {"echo", 0, aOffOn, "Far walls send gunshots and explosions back", 0, OnSettingChanged},
+    {"occlusion", 0, aOffOn, "Sounds behind walls and under water are muffled", 0, OnSettingChanged},
+    {"hrtf", 0, aOffOn, "3D sound for headphones", 0, OnSettingChanged},
+    {"swapchainformat", 0, aSwapchainFormats, "The format of the images the game shows", CVAR_RESTART, OnSettingChanged},
+    {"occlusionculling", 0, aOffOn, "What's hidden behind walls and hills isn't drawn", 0, OnSettingChanged},
+    {"batchdraws", 1, aOffOn, "Buildings are drawn with less work for the CPU", 0, OnSettingChanged},
+    {"gpuculling", 1, aOffOn, "The GPU finds what's in view, with batchdraws", 0, OnSettingChanged},
+    {"charset", 0, aCharsets, "What the servers' text is in", 0, OnSettingChanged},
+};
+static_assert(SDL_arraysize(s_aSettings) == NUM_EXTRA_SETTINGS, "settings");
 
 static const char* const EXTRA_MULT_SECTION = "tuning";
 
-static const struct
-{
-    const char* pKey;
-    float fMin;
-    float fMax;
-} aMultiplierInfo[NUM_EXTRA_MULTIPLIERS] = {
-    {"cloudspeed", 0.0f, 5.0f},
-    {"cloudcoverage", 0.0f, 2.0f},
-    {"cloudshadows", 0.0f, 2.0f},
-    {"starsspeed", 0.0f, 5.0f},
-    {"skybrightness", 0.5f, 2.0f},
-    {"skysunset", 0.0f, 2.0f},
-    {"sunhalo", 0.0f, 2.0f},
-    {"horizonglow", 0.0f, 2.0f},
-    {"shadowdarkness", 0.0f, 2.0f},
-    {"shadowsoftness", 0.0f, 3.0f},
-    {"sunshafts", 0.0f, 3.0f},
-    {"aostrength", 0.0f, 1.5f},
-    {"aoradius", 0.5f, 2.0f},
-    {"skyocclusion", 0.0f, 2.0f},
-    // capped: brighter lamps and headlights at night show players more
-    {"lightbrightness", 0.0f, 1.5f},
-    {"lightglow", 0.0f, 3.0f},
-    {"wetreflections", 0.0f, 2.0f},
-    {"glassreflections", 0.0f, 2.0f},
-    {"rainripples", 0.0f, 2.0f},
-    {"rainsplashes", 0.0f, 3.0f},
-    {"vegetationsway", 0.0f, 3.0f},
+// eExtraMultiplier's order
+static CConVar<float> s_aMultipliers[] = {
+    {"cloudspeed", 1.0f, 0.0f, 5.0f, "How fast the clouds move", 0, OnMultiplierChanged},
+    {"cloudcoverage", 1.0f, 0.0f, 2.0f, "How much of the sky the volumetric clouds cover", 0, OnMultiplierChanged},
+    {"cloudshadows", 1.0f, 0.0f, 2.0f, "How dark the clouds' shadows are", 0, OnMultiplierChanged},
+    {"starsspeed", 1.0f, 0.0f, 5.0f, "How fast the skybox's stars turn", 0, OnMultiplierChanged},
+    {"skybrightness", 1.0f, 0.5f, 2.0f, "How bright the skybox's clouds are", 0, OnMultiplierChanged},
+    {"skysunset", 1.0f, 0.0f, 2.0f, "How orange the skybox's clouds get at sunset", 0, OnMultiplierChanged},
+    {"sunhalo", 1.0f, 0.0f, 2.0f, "The hazy glow around the sun", 0, OnMultiplierChanged},
+    {"horizonglow", 1.0f, 0.0f, 2.0f, "The low sun's glow along the horizon", 0, OnMultiplierChanged},
+    {"shadowdarkness", 1.0f, 0.0f, 2.0f, "How dark the ray traced shadows are", 0, OnMultiplierChanged},
+    {"shadowsoftness", 1.0f, 0.0f, 3.0f, "How soft the ray traced shadows' edges get", 0, OnMultiplierChanged},
+    {"sunshafts", 1.0f, 0.0f, 3.0f, "How bright the sunlight in the air between shadows is", 0, OnMultiplierChanged},
+    {"aostrength", 1.0f, 0.0f, 1.5f, "How dark the ambient occlusion is", 0, OnMultiplierChanged},
+    {"aoradius", 1.0f, 0.5f, 2.0f, "How far the ambient occlusion reaches", 0, OnMultiplierChanged},
+    {"skyocclusion", 1.0f, 0.0f, 2.0f, "How dark it gets where the sky is hidden, with rtao", 0, OnMultiplierChanged},
+    {"lightbrightness", 1.0f, 0.0f, 3.0f, "How brightly the ray traced lights light things", 0, OnMultiplierChanged},
+    {"lightglow", 1.0f, 0.0f, 3.0f, "How much the volumetric lights glow", 0, OnMultiplierChanged},
+    {"wetreflections", 1.0f, 0.0f, 2.0f, "How strongly wet ground reflects", 0, OnMultiplierChanged},
+    {"glassreflections", 1.0f, 0.0f, 2.0f, "How strongly building glass reflects", 0, OnMultiplierChanged},
+    {"rainripples", 1.0f, 0.0f, 2.0f, "How strong the rain's rings on puddles are", 0, OnMultiplierChanged},
+    {"rainsplashes", 1.0f, 0.0f, 3.0f, "How many splashes the rain makes", 0, OnMultiplierChanged},
+    {"vegetationsway", 1.0f, 0.0f, 3.0f, "How much trees and plants sway", 0, OnMultiplierChanged},
 };
+static_assert(SDL_arraysize(s_aMultipliers) == NUM_EXTRA_MULTIPLIERS, "multipliers");
 
-static float s_afMultipliers[NUM_EXTRA_MULTIPLIERS];
+// a few changes saved at once, the menu's
+static bool s_bSaveLater;
 
-#define CHARSET_SYSTEM_KEY "system"
-
-static const char* GetCharsetKey(int32 value)
+static const char* GetSection(int32 setting)
 {
-    return aCharsets[value].pCharset ? aCharsets[value].pCharset : CHARSET_SYSTEM_KEY;
+    if (setting >= EXTRA_SETTING_REVERB && setting <= EXTRA_SETTING_HRTF)
+        return "audio";
+    return setting == EXTRA_SETTING_CHARSET ? "misc" : "graphics";
 }
 
 static void ApplyCharset()
 {
-    SetServerCharset(aCharsets[s_aValues[EXTRA_SETTING_CHARSET]].pCharset);
+    int32 value = s_aSettings[EXTRA_SETTING_CHARSET].Get();
+    SetServerCharset(value ? aCharsets[value] : NULL);
+}
+
+static void OnSettingChanged(CConVarBase& variable)
+{
+    int32 setting = (int32)(static_cast<CConVarList*>(&variable) - s_aSettings);
+    if (setting == EXTRA_SETTING_CHARSET)
+        ApplyCharset();
+    if (s_bSaveLater)
+        return;
+    // the menu doesn't offer those, the console takes any
+    int32 used = CExtraSettings::Get(setting);
+    if (used != s_aSettings[setting].Get())
+        CLog::Print("! %s: can't be %s now, %s is used", variable.GetName(), variable.GetText().c_str(), s_aSettings[setting].GetValueName(used));
+    CExtraSettings::Save();
+}
+
+static void OnMultiplierChanged(CConVarBase&)
+{
+    if (!s_bSaveLater)
+        CExtraSettings::Save();
 }
 
 const char* CExtraSettings::GetCharsetName(int32 value)
 {
-    return value >= 0 && value < aSettingInfo[EXTRA_SETTING_CHARSET].numValues ? aCharsets[value].pName : "";
+    return value >= 0 && value < (int32)SDL_arraysize(aCharsetNames) ? aCharsetNames[value] : "";
 }
 
 static void GetPath(char* pPath, size_t size)
@@ -129,57 +148,38 @@ static void GetPath(char* pPath, size_t size)
     snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING EXTRA_SETTINGS_FILE, CFileMgr::GetUserDirectory());
 }
 
+static void LoadVariable(const CIniFile& ini, const char* pSection, CConVarBase& variable)
+{
+    if (const std::string* pValue = ini.Get(pSection, variable.GetName()))
+        variable.LoadText(pValue->c_str());
+}
+
 void CExtraSettings::Load()
 {
-    for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
-        s_afMultipliers[i] = 1.0f;
     char path[GAME_MAX_PATH * 2];
     GetPath(path, sizeof(path));
 
     CIniFile ini;
     ini.Load(path);
     for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
-    {
-        s_aValues[i] = aSettingInfo[i].defaultValue;
-        if (i == EXTRA_SETTING_CHARSET)
-        {
-            const std::string* pValue = ini.Get(aSettingInfo[i].pSection, aSettingInfo[i].pKey);
-            for (int32 j = 0; pValue && j < aSettingInfo[i].numValues; j++)
-            {
-                if (SDL_strcasecmp(pValue->c_str(), GetCharsetKey(j)) == 0)
-                    s_aValues[i] = j;
-            }
-            continue;
-        }
-        int32 value;
-        if (ini.Get(aSettingInfo[i].pSection, aSettingInfo[i].pKey, value) && value >= 0 && value < aSettingInfo[i].numValues)
-            s_aValues[i] = value;
-    }
+        LoadVariable(ini, GetSection(i), s_aSettings[i]);
+    for (CConVar<float>& multiplier : s_aMultipliers)
+        LoadVariable(ini, EXTRA_MULT_SECTION, multiplier);
     // the old on/off ao key, on was rtao with ray tracing, else ssao
-    if (!ini.Get(aSettingInfo[EXTRA_SETTING_AO].pSection, aSettingInfo[EXTRA_SETTING_AO].pKey))
+    if (!ini.Get("graphics", s_aSettings[EXTRA_SETTING_AO].GetName()))
     {
         const std::string* pOld = ini.Get("graphics", "ao");
         if (pOld && *pOld == "1")
-            s_aValues[EXTRA_SETTING_AO] = s_aValues[EXTRA_SETTING_RAY_TRACING] != 0 ? AO_MODE_RTAO : AO_MODE_SSAO;
+            s_aSettings[EXTRA_SETTING_AO].LoadText(s_aSettings[EXTRA_SETTING_RAY_TRACING].Get() != 0 ? "rtao" : "ssao");
     }
-    // the old swapchain format key, rgba8 or anything else for bgra8
-    if (!ini.Get(aSettingInfo[EXTRA_SETTING_SWAPCHAIN_FORMAT].pSection, aSettingInfo[EXTRA_SETTING_SWAPCHAIN_FORMAT].pKey))
-    {
-        const std::string* pOld = ini.Get("vulkan", "swapchain-format");
-        if (pOld && SDL_strcasecmp(pOld->c_str(), "rgba8") == 0)
-            s_aValues[EXTRA_SETTING_SWAPCHAIN_FORMAT] = 1;
-    }
+    // the old swapchain format key
+    if (!ini.Get("graphics", s_aSettings[EXTRA_SETTING_SWAPCHAIN_FORMAT].GetName()))
+        if (const std::string* pOld = ini.Get("vulkan", "swapchain-format"))
+            s_aSettings[EXTRA_SETTING_SWAPCHAIN_FORMAT].LoadText(pOld->c_str());
 #ifdef RW_VULKAN
     // only at startup, the pipelines are made for it
-    rw::vk::preferRgba8Swapchain(s_aValues[EXTRA_SETTING_SWAPCHAIN_FORMAT] == 1);
+    rw::vk::preferRgba8Swapchain(s_aSettings[EXTRA_SETTING_SWAPCHAIN_FORMAT].Get() == 1);
 #endif
-    for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
-    {
-        s_afMultipliers[i] = 1.0f;
-        float value;
-        if (ini.Get(EXTRA_MULT_SECTION, aMultiplierInfo[i].pKey, value) && value >= aMultiplierInfo[i].fMin && value <= aMultiplierInfo[i].fMax)
-            s_afMultipliers[i] = value;
-    }
     ApplyCharset();
 }
 
@@ -191,14 +191,9 @@ void CExtraSettings::Save()
     CIniFile ini;
     ini.Load(path);
     for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
-    {
-        if (i == EXTRA_SETTING_CHARSET)
-            ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, GetCharsetKey(s_aValues[i]));
-        else
-            ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, s_aValues[i]);
-    }
-    for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
-        ini.Set(EXTRA_MULT_SECTION, aMultiplierInfo[i].pKey, s_afMultipliers[i]);
+        ini.Set(GetSection(i), s_aSettings[i].GetName(), s_aSettings[i].GetText().c_str());
+    for (const CConVar<float>& multiplier : s_aMultipliers)
+        ini.Set(EXTRA_MULT_SECTION, multiplier.GetName(), multiplier.GetText().c_str());
     ini.Save(path);
 }
 
@@ -207,9 +202,9 @@ int32 CExtraSettings::GetNumValues(int32 setting)
 #ifdef RW_VULKAN
     // the ray traced reflections only with ray tracing
     if (setting == EXTRA_SETTING_REFLECTIONS && !rw::vk::rtSupported())
-        return aSettingInfo[setting].numValues - 1;
+        return s_aSettings[setting].GetNumNames() - 1;
 #endif
-    return aSettingInfo[setting].numValues;
+    return s_aSettings[setting].GetNumNames();
 }
 
 bool CExtraSettings::IsAvailable(int32 setting)
@@ -303,52 +298,48 @@ int32 CExtraSettings::Get(int32 setting)
 {
     if (!IsAvailable(setting))
         return 0;
+    int32 value = s_aSettings[setting].Get();
     // rtao without ray tracing falls back to gtao, the rest to off
-    if (!IsValueAvailable(setting, s_aValues[setting]))
+    if (!IsValueAvailable(setting, value))
         return setting == EXTRA_SETTING_AO ? AO_MODE_GTAO : 0;
     // a value the device can't do is the highest one it can, the screen space reflections for the ray traced ones
     int32 numValues = GetNumValues(setting);
-    return s_aValues[setting] < numValues ? s_aValues[setting] : numValues - 1;
+    return value < numValues ? value : numValues - 1;
 }
 
 void CExtraSettings::Set(int32 setting, int32 value)
 {
-    if (!IsAvailable(setting) || value < 0 || value >= GetNumValues(setting) || !IsValueAvailable(setting, value) || value == s_aValues[setting])
-        return;
-    s_aValues[setting] = value;
-    if (setting == EXTRA_SETTING_CHARSET)
-        ApplyCharset();
-    Save();
+    if (IsAvailable(setting) && value >= 0 && value < GetNumValues(setting) && IsValueAvailable(setting, value))
+        s_aSettings[setting].Set(value);
 }
 
 void CExtraSettings::Reset()
 {
-    for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
-        s_aValues[i] = aSettingInfo[i].defaultValue;
-    for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
-        s_afMultipliers[i] = 1.0f;
-    ApplyCharset();
+    s_bSaveLater = true;
+    for (CConVarList& setting : s_aSettings)
+        setting.Reset();
+    for (CConVar<float>& multiplier : s_aMultipliers)
+        multiplier.Reset();
+    s_bSaveLater = false;
     Save();
 }
 
 float CExtraSettings::GetMultiplier(int32 multiplier)
 {
-    return s_afMultipliers[multiplier];
+    return s_aMultipliers[multiplier].Get();
 }
 
 void CExtraSettings::GetMultiplierRange(int32 multiplier, float* pMin, float* pMax)
 {
-    *pMin = aMultiplierInfo[multiplier].fMin;
-    *pMax = aMultiplierInfo[multiplier].fMax;
+    *pMin = s_aMultipliers[multiplier].GetMin();
+    *pMax = s_aMultipliers[multiplier].GetMax();
 }
 
 void CExtraSettings::SetMultiplier(int32 multiplier, float value, bool bSave)
 {
     if (!isfinite(value))
         return;
-    value = roundf(value * 100.0f) / 100.0f;
-    value = value < aMultiplierInfo[multiplier].fMin ? aMultiplierInfo[multiplier].fMin : value > aMultiplierInfo[multiplier].fMax ? aMultiplierInfo[multiplier].fMax : value;
-    s_afMultipliers[multiplier] = value;
-    if (bSave)
-        Save();
+    s_bSaveLater = !bSave;
+    s_aMultipliers[multiplier].Set(roundf(value * 100.0f) / 100.0f);
+    s_bSaveLater = false;
 }

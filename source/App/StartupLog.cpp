@@ -33,11 +33,11 @@ static std::string GetLogPath()
     return std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING "console.log";
 }
 
-static void OnLoggingChanged();
+static void OnLoggingChanged(CConVarBase&);
 static CConVar s_logging("logging", true, "Enable logging", CVAR_SAVE | CVAR_OPTION, OnLoggingChanged);
 static CConVar s_exceptionHandler("exception-handler", true, "Use built-in exception handler", CVAR_SAVE | CVAR_OPTION | CVAR_RESTART);
 
-static void OnLoggingChanged()
+static void OnLoggingChanged(CConVarBase&)
 {
     if (s_logging.Get())
         CLog::Open(GetLogPath().c_str(), false);

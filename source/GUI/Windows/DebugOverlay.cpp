@@ -51,13 +51,13 @@ static const ImU32 COLOUR_FPS = IM_COL32(0xff, 0xd2, 0x3f, 0xc8);
 // the fps counter's lucida console 9, an em of 12 pixels, its line as high, half as big again
 static const float OVERLAY_FONT_SIZE = 18.0f;
 
-static void OnDebugChanged();
+static void OnDebugChanged(CConVarBase&);
 static CConVar s_fps("fps", false, "Show fps counter", CVAR_SAVE | CVAR_OPTION | CVAR_TOGGLE);
 static CConVar s_debugMode("debug-mode", false, "Debug mode", CVAR_SAVE | CVAR_OPTION | CVAR_TOGGLE, OnDebugChanged);
 
 static ImFont* s_pFont;
 
-static void OnDebugChanged()
+static void OnDebugChanged(CConVarBase&)
 {
     CLog::SetDebug(s_debugMode.Get());
 }
@@ -446,7 +446,7 @@ static void PrintSwapchain()
 
 void CDebugOverlay::Init()
 {
-    OnDebugChanged();
+    CLog::SetDebug(s_debugMode.Get());
     CConsole::AddCommand("getfps", "print current fps to console output", CmdGetFps, true);
     CConsole::AddCommand("debug", "toggle debug mode", CmdDebug, true);
 }
