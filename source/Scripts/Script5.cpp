@@ -3,7 +3,6 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
-#include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Messages.h"
@@ -1081,7 +1080,7 @@ void CRunningScript::CharInAngledAreaCheckCommand(int32 CurrCommand)
         HighlightArea = ScriptParams[6];
     }
 
-    RadiansBetweenFirstTwoPoints = CGeneral::GetRadianAngleBetweenPoints(TargetX1, TargetY1, TargetX2, TargetY2);
+    RadiansBetweenFirstTwoPoints = CMaths::GetRadianAngleBetweenPoints(TargetX1, TargetY1, TargetX2, TargetY2);
     RadiansBetweenPoints1and4 = RadiansBetweenFirstTwoPoints + HALFPI;
 
     while (RadiansBetweenPoints1and4 < 0.0f)
@@ -1248,7 +1247,7 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(int32 CurrCommand)
         HighlightArea = ScriptParams[6];
     }
 
-    RadiansBetweenFirstTwoPoints = CGeneral::GetRadianAngleBetweenPoints(TargetX1, TargetY1, TargetX2, TargetY2);
+    RadiansBetweenFirstTwoPoints = CMaths::GetRadianAngleBetweenPoints(TargetX1, TargetY1, TargetX2, TargetY2);
     RadiansBetweenPoints1and4 = RadiansBetweenFirstTwoPoints + HALFPI;
 
     while (RadiansBetweenPoints1and4 < 0.0f)
@@ -1380,7 +1379,7 @@ void CRunningScript::FlameInAngledAreaCheckCommand(int32 CurrCommand)
         HighlightArea = ScriptParams[5];
     }
 
-    RadiansBetweenFirstTwoPoints = CGeneral::GetRadianAngleBetweenPoints(TargetX1, TargetY1, TargetX2, TargetY2);
+    RadiansBetweenFirstTwoPoints = CMaths::GetRadianAngleBetweenPoints(TargetX1, TargetY1, TargetX2, TargetY2);
     RadiansBetweenPoints1and4 = RadiansBetweenFirstTwoPoints + HALFPI;
 
     while (RadiansBetweenPoints1and4 < 0.0f)

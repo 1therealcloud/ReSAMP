@@ -1107,7 +1107,7 @@ int8 CRunningScript::ProcessCommands1500To1599(int32 CurrCommand)
         }
         case COMMAND_GET_HEADING_FROM_VECTOR_2D:
             CollectParameters(2);
-            temp_float = CGeneral::GetATanOfXY(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+            temp_float = CMaths::GetATanOfXY(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
             temp_float = RADTODEG(temp_float);
             temp_float = temp_float - 90.0f;
             while (temp_float < 0.0f)

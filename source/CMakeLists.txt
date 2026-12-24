@@ -134,7 +134,6 @@ add_executable(gta_sa WIN32
 	Core/FileMgr.cpp
 	World/Fire.cpp
 	World/Game.cpp
-	Core/General.cpp
 	Core/KeyGen.cpp
 	Core/StbImage.cpp
 	Core/Log.cpp

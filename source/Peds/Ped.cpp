@@ -435,7 +435,7 @@ bool CPed::CanSeeEntity(CEntity* pEntity, float viewAngle)
 {
     float fViewAngle, fHeadingAngle, AngleDiff;
 
-    fViewAngle = DEGTORAD(CGeneral::GetAngleBetweenPoints(pEntity->GetPosition().x, pEntity->GetPosition().y, GetPosition().x, GetPosition().y));
+    fViewAngle = DEGTORAD(CMaths::GetAngleBetweenPoints(pEntity->GetPosition().x, pEntity->GetPosition().y, GetPosition().x, GetPosition().y));
     if (fViewAngle > TWOPI)
     {
         fViewAngle -= TWOPI;
@@ -859,8 +859,8 @@ void CPed::CalculateNewVelocity()
         fBestHeading = m_fDesiredHeading;
 
         fMaxHeadingChange = DEGTORAD(m_fHeadingChangeRate) * CTimer::GetTimeStep();
-        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
-        fBestHeading = CGeneral::LimitRadianAngle(fBestHeading);
+        m_fCurrentHeading = CMaths::LimitRadianAngle(m_fCurrentHeading);
+        fBestHeading = CMaths::LimitRadianAngle(fBestHeading);
 
         if (m_fCurrentHeading + PI < fBestHeading)
             fBestHeading -= TWOPI;
@@ -3841,8 +3841,8 @@ void CPed::PositionAttachedPed()
                 break;
         }
 
-        fAttachedHeading = CGeneral::LimitRadianAngle(fAttachedHeading);
-        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
+        fAttachedHeading = CMaths::LimitRadianAngle(fAttachedHeading);
+        m_fCurrentHeading = CMaths::LimitRadianAngle(m_fCurrentHeading);
 
         float fHeadingDiff = m_fCurrentHeading - fAttachedHeading;
 
@@ -3856,7 +3856,7 @@ void CPed::PositionAttachedPed()
         else if (fHeadingDiff < -m_fAttachHeadingLimit)
             m_fCurrentHeading = fAttachedHeading - m_fAttachHeadingLimit;
 
-        m_fCurrentHeading = CGeneral::LimitRadianAngle(m_fCurrentHeading);
+        m_fCurrentHeading = CMaths::LimitRadianAngle(m_fCurrentHeading);
     }
 
     Matrix2.SetRotateZ(m_fCurrentHeading - fEntHeading);

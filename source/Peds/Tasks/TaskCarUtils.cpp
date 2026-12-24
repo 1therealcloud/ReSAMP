@@ -7,7 +7,7 @@
 #include "../../Collision/ColModel.h"
 #include "../../Collision/ColPoint.h"
 #include "../../Collision/ColSphere.h"
-#include "../../Core/General.h"
+#include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector2D.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/HierarchyIds.h"
@@ -697,7 +697,7 @@ bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed& ped, const CVehicle& vehi
     else if (bAtTheCar || (float)(CTimer::GetTimeInMilliseconds() - iEnterCarStartTime) > ms_fPlayerMinQuitTime)
     {
         CVector2D vecStick(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
-        float fInputDirn = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vecStick.x, vecStick.y) - TheCamera.Orientation;
+        float fInputDirn = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vecStick.x, vecStick.y) - TheCamera.Orientation;
         float fInputMag = vecStick.Magnitude() * (1.0f / PAD_STICK_RANGE);
         if (fInputDirn > fTaskHeading + PI)
             fInputDirn -= (2.0f * PI);
@@ -1149,7 +1149,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CA
     if (CTimer::GetTimeInMilliseconds() < (uint32)m_iBlendTime)
     {
         CVector vecDiffToBlend;
-        float fDesiredHeading = CGeneral::LimitRadianAngle(pPed->m_fDesiredHeading);
+        float fDesiredHeading = CMaths::LimitRadianAngle(pPed->m_fDesiredHeading);
         float fCurrentHeading = pPed->m_fCurrentHeading;
 
         fTimeleft = m_iBlendTime - CTimer::GetTimeInMilliseconds();

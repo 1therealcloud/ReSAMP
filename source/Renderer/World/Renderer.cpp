@@ -1,6 +1,5 @@
 #include "Renderer.h"
 
-#include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Templates/PtrList.h"
 #include "../../GUI/Windows/CmdProcs.h"
@@ -1240,7 +1239,7 @@ void CRenderer::ScanSectorList(int32 BlockX, int32 BlockY)
     else
     {
         float angle = CMaths::ATan2(-diffX, diffY) - ms_fCameraHeading;
-        if (CMaths::Abs(CGeneral::LimitRadianAngle(angle)) < 0.36f)
+        if (CMaths::Abs(CMaths::LimitRadianAngle(angle)) < 0.36f)
             bPrioritySector = true;
     }
 
@@ -1349,7 +1348,7 @@ void CRenderer::ScanBigBuildingList(int32 BlockX, int32 BlockY)
         else
         {
             float angle = CMaths::ATan2(-diffX, diffY) - ms_fCameraHeading;
-            if (CMaths::Abs(CGeneral::LimitRadianAngle(angle)) <= 0.7f)
+            if (CMaths::Abs(CMaths::LimitRadianAngle(angle)) <= 0.7f)
                 bPrioritySector = true;
         }
 

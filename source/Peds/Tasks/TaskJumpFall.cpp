@@ -2668,9 +2668,9 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed* pPlayerPed)
     }
     else if (moveBlendRatio > 0.0f)
     {
-        float fStickAngle = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2DStickVector.x, vec2DStickVector.y);
+        float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2DStickVector.x, vec2DStickVector.y);
         fStickAngle = fStickAngle - TheCamera.Orientation;
-        pPlayerPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(fStickAngle);
+        pPlayerPed->m_fDesiredHeading = CMaths::LimitRadianAngle(fStickAngle);
 
         m_fThrustAngle = THRUST_MAX_ANGLE * moveBlendRatio * (-JETPACK_STICK_THRUST_ANGLE_FRAC * JETPACK_BLEND_RATIO_TO_STICK);
     }
@@ -3175,9 +3175,9 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* pPed)
                     float fStickY = pPad->GetPedWalkUpDown();
                     if (CMaths::Abs(fStickX) > 0.0f || CMaths::Abs(fStickY) > 0.0f)
                     {
-                        float fNewHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
+                        float fNewHeading = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
                         fNewHeading -= TheCamera.Orientation;
-                        fNewHeading = CGeneral::LimitRadianAngle(fNewHeading);
+                        fNewHeading = CMaths::LimitRadianAngle(fNewHeading);
                         pPed->m_fDesiredHeading = fNewHeading;
                     }
 

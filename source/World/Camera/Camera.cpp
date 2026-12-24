@@ -1943,7 +1943,7 @@ void CCam::Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation
         GetVectorsReadyForRW();
 
         float CamDirection;
-        CamDirection = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
+        CamDirection = CMaths::GetATanOfXY(Front.x, Front.y) - HALFPI;
         ((CPed*)TheCamera.pTargetEntity)->m_fCurrentHeading = CamDirection;
         ((CPed*)TheCamera.pTargetEntity)->m_fDesiredHeading = CamDirection;
 
@@ -2279,12 +2279,12 @@ void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTarge
     fGroundDistance = PlayerToCam.Magnitude2D();
 
     if (PlayerToCam.x == 0.0f && PlayerToCam.y == 0.0f)
-        TempBeta = CGeneral::GetATanOfXY(m_cameraMatrix.xy, m_cameraMatrix.yy);
+        TempBeta = CMaths::GetATanOfXY(m_cameraMatrix.xy, m_cameraMatrix.yy);
     else
-        TempBeta = CGeneral::GetATanOfXY(PlayerToCam.x, PlayerToCam.y);
+        TempBeta = CMaths::GetATanOfXY(PlayerToCam.x, PlayerToCam.y);
 
     if (fGroundDistance != 0.0f || PlayerToCam.z != 0.0f)
-        TempAlpha = CGeneral::GetATanOfXY(fGroundDistance, PlayerToCam.z);
+        TempAlpha = CMaths::GetATanOfXY(fGroundDistance, PlayerToCam.z);
 
     CVector Front(CMaths::Cos(TempBeta) * CMaths::Cos(TempAlpha), CMaths::Sin(TempBeta) * CMaths::Cos(TempAlpha), CMaths::Sin(TempAlpha));
     ResultantCameraPos = TheTargetPos - fDefaultDistFromPlayer * Front;
@@ -3113,7 +3113,7 @@ void CCamera::SetCameraDirectlyBehindForFollowPed_CamOnAString()
     CPlayerPed* ThePlayer = FindPlayerPed();
     if (ThePlayer)
     {
-        m_PedOrientForBehindOrInFront = CGeneral::GetATanOfXY(ThePlayer->GetMatrix().GetForward().x, ThePlayer->GetMatrix().GetForward().y);
+        m_PedOrientForBehindOrInFront = CMaths::GetATanOfXY(ThePlayer->GetMatrix().GetForward().x, ThePlayer->GetMatrix().GetForward().y);
     }
 }
 
@@ -3129,7 +3129,7 @@ void CCamera::SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed* pP
         REGISTER_REFERENCE(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity, &TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
 
         m_bCamDirectlyInFront = true;
-        m_PedOrientForBehindOrInFront = CGeneral::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
+        m_PedOrientForBehindOrInFront = CMaths::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
     }
 }
 
@@ -3246,7 +3246,7 @@ void CCamera::StartTransition(int16 Mode)
         if (pTargetEntity->GetIsTypePed())
         {
             float CamDirection;
-            CamDirection = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
+            CamDirection = CMaths::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
             ((CPed*)pTargetEntity)->m_fCurrentHeading = CamDirection;
             ((CPed*)pTargetEntity)->m_fDesiredHeading = CamDirection;
         }
@@ -3287,7 +3287,7 @@ void CCamera::StartTransition(int16 Mode)
 
             if (m_bJustCameOutOfGarage)
             {
-                Cams[ActiveCam].Beta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
+                Cams[ActiveCam].Beta = CMaths::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
                 Cams[ActiveCam].m_fTransitionBeta = 0.0f;
             }
 
@@ -3302,7 +3302,7 @@ void CCamera::StartTransition(int16 Mode)
                 {
                     float TargetOrientation = 0.0f;
                     float TempBeta = 0.0f;
-                    TempBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+                    TempBeta = CMaths::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
                     TargetOrientation = TempBeta;
                     float CamDiff = TempBeta - TargetOrientation;
                     while (CamDiff > PI)
@@ -3331,7 +3331,7 @@ void CCamera::StartTransition(int16 Mode)
                 bool FixedModeSpecialCaseActive = false;
                 if (Cams[ActiveCam].Mode == CCam::MODE_FIXED)
                     FixedModeSpecialCaseActive = true;
-                float CurrentCamBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+                float CurrentCamBeta = CMaths::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
                 if (FixedModeSpecialCaseActive)
                     Cams[ActiveCam].m_fTransitionBeta = CurrentCamBeta;
                 else
@@ -3492,8 +3492,8 @@ void CCamera::StoreValuesDuringInterPol(CVector& TheSource, CVector& TheTarget, 
 
     CVector VecForBetaAlpha = TheSource - TargetDuringInter;
     float DistOnGround = CMaths::Sqrt(VecForBetaAlpha.x * VecForBetaAlpha.x + VecForBetaAlpha.y * VecForBetaAlpha.y);
-    m_fBetaDuringInterPol = CGeneral::GetATanOfXY(VecForBetaAlpha.x, VecForBetaAlpha.y);
-    m_fAlphaDuringInterPol = CGeneral::GetATanOfXY(DistOnGround, VecForBetaAlpha.z);
+    m_fBetaDuringInterPol = CMaths::GetATanOfXY(VecForBetaAlpha.x, VecForBetaAlpha.y);
+    m_fAlphaDuringInterPol = CMaths::GetATanOfXY(DistOnGround, VecForBetaAlpha.z);
 }
 
 void CCamera::UpdateSoundDistances()
@@ -6464,7 +6464,7 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
             Speed = FindPlayerSpeed();
             Speed.z = 0.0f;
             Speed.Normalise();
-            float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(60.0f);
+            float HorizontalAng = CMaths::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(60.0f);
             Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
             Speed.Normalise();
             FixedCoors += Speed * HELI_CAM_DIST_AWAY_TWO;
@@ -6510,7 +6510,7 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
             Speed = FindPlayerSpeed();
             Speed.z = 0.0f;
             Speed.Normalise();
-            float HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(190.0f);
+            float HorizontalAng = CMaths::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(190.0f);
             Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
             Speed.Normalise();
             FixedCoors += Speed * HELI_CAM_DIST_AWAY_THREE;
@@ -6557,7 +6557,7 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
                 FixedCoors.z -= HELI_CAM_DIST_AWAY_FOUR;
 
             Speed = FindPlayerSpeed();
-            HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(145.0f);
+            HorizontalAng = CMaths::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(145.0f);
             Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
             Speed.z = 0.0f;
             Speed.Normalise();
@@ -6604,7 +6604,7 @@ bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
                 FixedCoors.z -= 1.0f;
 
             Speed = FindPlayerSpeed();
-            HorizontalAng = CGeneral::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(28.0f);
+            HorizontalAng = CMaths::GetATanOfXY(Speed.x, Speed.y) + DEGTORAD(28.0f);
             Speed += CVector(CMaths::Cos(HorizontalAng), CMaths::Sin(HorizontalAng), 0.0f);
             Speed.z = 0.0f;
             Speed.Normalise();
@@ -6921,7 +6921,7 @@ void CCam::Process()
             if (CamTargetEntity->GetMatrix().GetForward().x == 0.0f && CamTargetEntity->GetMatrix().GetForward().y == 0.0f)
                 TargetOrientation = 0.0f;
             else
-                TargetOrientation = CGeneral::GetATanOfXY(CamTargetEntity->GetMatrix().GetForward().x, CamTargetEntity->GetMatrix().GetForward().y);
+                TargetOrientation = CMaths::GetATanOfXY(CamTargetEntity->GetMatrix().GetForward().x, CamTargetEntity->GetMatrix().GetForward().y);
 
             CVector TempFront(0.0f, 0.0f, 0.0f);
             TempFront.x = CamTargetEntity->GetMatrix().GetForward().x;
@@ -7003,7 +7003,7 @@ void CCam::Process()
             if (CamTargetEntity->GetMatrix().GetForward().x == 0.0f && CamTargetEntity->GetMatrix().GetForward().y == 0.0f)
                 TargetOrientation = 0.0f;
             else
-                TargetOrientation = CGeneral::GetATanOfXY(CamTargetEntity->GetMatrix().GetForward().x, CamTargetEntity->GetMatrix().GetForward().y);
+                TargetOrientation = CMaths::GetATanOfXY(CamTargetEntity->GetMatrix().GetForward().x, CamTargetEntity->GetMatrix().GetForward().y);
 
             SpeedVarDesired = 0.0f;
             SpeedVar = 0.0f;
@@ -7205,8 +7205,8 @@ void CCam::Process()
 
     CVector VecForBetaAlpha = Source - m_cvecTargetCoorsForFudgeInter;
     float DistOnGround = CMaths::Sqrt(VecForBetaAlpha.x * VecForBetaAlpha.x + VecForBetaAlpha.y * VecForBetaAlpha.y);
-    m_fTrueBeta = CGeneral::GetATanOfXY(VecForBetaAlpha.x, VecForBetaAlpha.y);
-    m_fTrueAlpha = CGeneral::GetATanOfXY(DistOnGround, VecForBetaAlpha.z);
+    m_fTrueBeta = CMaths::GetATanOfXY(VecForBetaAlpha.x, VecForBetaAlpha.y);
+    m_fTrueAlpha = CMaths::GetATanOfXY(DistOnGround, VecForBetaAlpha.z);
 
     if (TheCamera.m_uiTransitionState == 0)
     {
@@ -7453,7 +7453,7 @@ bool CCam::LookRight(bool bIsRight)
 
         CVector CarForward = CamTargetEntity->GetMatrix().GetForward();
         CarForward.Normalise();
-        float CarAngle = CGeneral::GetATanOfXY(CarForward.x, CarForward.y) + Offset * signForLeftRightSwitch;
+        float CarAngle = CMaths::GetATanOfXY(CarForward.x, CarForward.y) + Offset * signForLeftRightSwitch;
 
         Source.x = TargetCoors.x + GroundDistance * CMaths::Cos(CarAngle);
         Source.y = TargetCoors.y + GroundDistance * CMaths::Sin(CarAngle);
@@ -8973,7 +8973,7 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         Beta += CTimer::GetTimeStep() * BetaSpeed;
 
     if (TheCamera.m_bJustCameOutOfGarage)
-        Beta = CGeneral::GetATanOfXY(Front.x, Front.y) + PI;
+        Beta = CMaths::GetATanOfXY(Front.x, Front.y) + PI;
 
     ClipBeta();
 
@@ -10042,8 +10042,8 @@ void CCamera::CamControl()
                                 CrimToPlayerDist = CMaths::Sqrt(PlayerToCrimVector.x * PlayerToCrimVector.x + PlayerToCrimVector.y * PlayerToCrimVector.y);
                                 PlayerToCamDistance = CMaths::Sqrt(PlayerToCamVector.x * PlayerToCamVector.x + PlayerToCamVector.y * PlayerToCamVector.y);
 
-                                PlayerToCamAngle = CGeneral::GetATanOfXY(PlayerToCamVector.x, PlayerToCamVector.y);
-                                PlayerToCrimAngle = CGeneral::GetATanOfXY(PlayerToCrimVector.x, PlayerToCrimVector.y);
+                                PlayerToCamAngle = CMaths::GetATanOfXY(PlayerToCamVector.x, PlayerToCamVector.y);
+                                PlayerToCrimAngle = CMaths::GetATanOfXY(PlayerToCrimVector.x, PlayerToCrimVector.y);
 
                                 ReqMode = PlayerWeaponMode.Mode;
                                 float SpecialFixedSyphonDist = 0.0f;
@@ -10402,7 +10402,7 @@ void CCamera::CamControl()
                         (Cams[ActiveCam].Mode == CCam::MODE_CAMERA))
                     {
                         float CamDirection;
-                        CamDirection = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - (PI / 2);
+                        CamDirection = CMaths::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - (PI / 2);
                         ((CPed*)pTargetEntity)->m_fCurrentHeading = CamDirection;
                         ((CPed*)pTargetEntity)->m_fDesiredHeading = CamDirection;
                     }
@@ -10418,11 +10418,11 @@ void CCamera::CamControl()
                         {
                             CamToPlayer.y = 1.0f;
                         }
-                        Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(CamToPlayer.x, CamToPlayer.y);
+                        Cams[ActiveCam].m_fTransitionBeta = CMaths::GetATanOfXY(CamToPlayer.x, CamToPlayer.y);
                     }
                     else
                     {
-                        Cams[ActiveCam].m_fTransitionBeta = (CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI);
+                        Cams[ActiveCam].m_fTransitionBeta = (CMaths::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI);
                     }
                 }
             }
@@ -10765,14 +10765,14 @@ void CCamera::Process()
     if (Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f)
         BetaBefore = 0.0f;
     else
-        BetaBefore = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+        BetaBefore = CMaths::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
 
     Cams[ActiveCam].Process();
 
     if (Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f)
         BetaAfter = 0.0f;
     else
-        BetaAfter = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+        BetaAfter = CMaths::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
 
     if (m_uiTransitionState)
     {
@@ -10872,7 +10872,7 @@ void CCamera::Process()
                 CVector TempForGroundDist = m_vecSourceWhenInterPol - TempTargetWhenInterPol;
                 if (TempForGroundDist.Magnitude2D() < MinDistCamAwayFromPlayWhenInter)
                 {
-                    float VecAngle = CGeneral::GetATanOfXY(TempForGroundDist.x, TempForGroundDist.y);
+                    float VecAngle = CMaths::GetATanOfXY(TempForGroundDist.x, TempForGroundDist.y);
                     m_vecSourceWhenInterPol.x = TempTargetWhenInterPol.x + CMaths::Cos(VecAngle) * MinDistCamAwayFromPlayWhenInter;
                     m_vecSourceWhenInterPol.y = TempTargetWhenInterPol.y + CMaths::Sin(VecAngle) * MinDistCamAwayFromPlayWhenInter;
                 }
@@ -10923,7 +10923,7 @@ void CCamera::Process()
                 TempForGroundDist = FinalSource - TempTargetWhenInterPol;
                 if (TempForGroundDist.Magnitude2D() < MinDistCamAwayFromPlayWhenInter)
                 {
-                    float VecAngle = CGeneral::GetATanOfXY(TempForGroundDist.x, TempForGroundDist.y);
+                    float VecAngle = CMaths::GetATanOfXY(TempForGroundDist.x, TempForGroundDist.y);
                     FinalSource.x = TempTargetWhenInterPol.x + CMaths::Cos(VecAngle) * MinDistCamAwayFromPlayWhenInter;
                     FinalSource.y = TempTargetWhenInterPol.y + CMaths::Sin(VecAngle) * MinDistCamAwayFromPlayWhenInter;
                 }
@@ -10960,8 +10960,8 @@ void CCamera::Process()
 
         CVector VecForBetaAlpha = FinalSource - TempTargetWhenInterPol;
         float DistOnGround = CMaths::Sqrt(VecForBetaAlpha.x * VecForBetaAlpha.x + VecForBetaAlpha.y * VecForBetaAlpha.y);
-        float TempTrueAlpha = CGeneral::GetATanOfXY(DistOnGround, VecForBetaAlpha.z);
-        float TempTrueBeta = CGeneral::GetATanOfXY(VecForBetaAlpha.x, VecForBetaAlpha.y);
+        float TempTrueAlpha = CMaths::GetATanOfXY(DistOnGround, VecForBetaAlpha.z);
+        float TempTrueBeta = CMaths::GetATanOfXY(VecForBetaAlpha.x, VecForBetaAlpha.y);
 
         Cams[ActiveCam].KeepTrackOfTheSpeed(FinalSource, TempTargetWhenInterPol, FinalUp, TempTrueAlpha, TempTrueBeta, FinalFOV);
     }
@@ -11396,5 +11396,5 @@ void CCamera::SetCameraDirectlyInFrontForFollowPed_CamOnAString()
 
     CPlayerPed* ThePlayer = FindPlayerPed();
     if (ThePlayer)
-        m_PedOrientForBehindOrInFront = CGeneral::GetATanOfXY(ThePlayer->GetMatrix().GetForward().x, ThePlayer->GetMatrix().GetForward().y);
+        m_PedOrientForBehindOrInFront = CMaths::GetATanOfXY(ThePlayer->GetMatrix().GetForward().x, ThePlayer->GetMatrix().GetForward().y);
 }

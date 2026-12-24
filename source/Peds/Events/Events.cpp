@@ -3,6 +3,7 @@
 #include "../../Animation/RpAnimBlend.h"
 #include "../../Audio/GlobalSpeechContexts.h"
 #include "../../Core/General.h"
+#include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
@@ -1261,7 +1262,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* pPed)
         pPed->SetPedPositionInCar();
     }
     if (m_pVehicle->GetMatrix().GetUp().z < 0.0f)
-        pPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(m_pVehicle->GetHeading() + PI);
+        pPed->m_fDesiredHeading = CMaths::LimitRadianAngle(m_pVehicle->GetHeading() + PI);
     else
         pPed->m_fDesiredHeading = m_pVehicle->GetHeading();
     pPed->m_fCurrentHeading = pPed->m_fDesiredHeading;

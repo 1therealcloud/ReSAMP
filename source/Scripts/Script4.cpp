@@ -3,7 +3,6 @@
 #include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColModel.h"
-#include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Matrix.h"
 #include "../Core/Timer.h"
@@ -1256,7 +1255,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
             TempCoors = pVehicle->GetPosition();
             Diff = TempCoors - CVector(*(float*)&ScriptParams[1], *(float*)&ScriptParams[2], 0.0f);
-            NewHeading = CGeneral::GetATanOfXY(Diff.x, Diff.y);
+            NewHeading = CMaths::GetATanOfXY(Diff.x, Diff.y);
             NewHeading += HALFPI;
             if (NewHeading > TWOPI)
                 NewHeading -= TWOPI;

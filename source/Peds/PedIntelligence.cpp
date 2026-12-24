@@ -5,6 +5,7 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColSphere.h"
 #include "../Core/General.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Templates/PtrList.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
@@ -177,8 +178,8 @@ bool CPedStuckChecker::TestPedStuck(CPed* pPed, CEventGroup* pEventGroup)
             if (nPlaceOnGround > -1)
             {
                 pPed->SetPosition(pPed->GetPosition() + 0.25f * vecCheckDelta);
-                pPed->m_fCurrentHeading = CGeneral::GetRadianAngleBetweenPoints(vecCheckDelta.x, vecCheckDelta.y, 0.0f, 0.0f);
-                pPed->m_fDesiredHeading = pPed->m_fCurrentHeading = CGeneral::LimitRadianAngle(pPed->m_fCurrentHeading);
+                pPed->m_fCurrentHeading = CMaths::GetRadianAngleBetweenPoints(vecCheckDelta.x, vecCheckDelta.y, 0.0f, 0.0f);
+                pPed->m_fDesiredHeading = pPed->m_fCurrentHeading = CMaths::LimitRadianAngle(pPed->m_fCurrentHeading);
                 pPed->SetOrientation(0.0f, 0.0f, pPed->m_fCurrentHeading);
             }
 
@@ -452,7 +453,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed& ped, CEventGroup* pEve
                             bBoxCentre = bBoxCentre - ped.GetPosition();
 
                             float theta = CMaths::ATan2(-bBoxCentre.x, bBoxCentre.y);
-                            float theta2 = CGeneral::LimitRadianAngle(fVehicleHeading - theta);
+                            float theta2 = CMaths::LimitRadianAngle(fVehicleHeading - theta);
                             float cornerAngle = CMaths::ATan2(bBoxVMax.x - bBoxVMin.x, bBoxVMax.y - bBoxVMin.y);
 
                             CVector vecHitOffset = ped.GetPosition() - pVehicle->GetPosition();

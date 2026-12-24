@@ -1398,9 +1398,9 @@ bool CWeapon::FireAreaEffect(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
 
     float fShotHeading = 0.0f;
     if (pTargetEnt)
-        fShotHeading = CGeneral::GetAngleBetweenPoints(pTargetEnt->GetPosition().x, pTargetEnt->GetPosition().y, vecShotOrigin.x, vecShotOrigin.y);
+        fShotHeading = CMaths::GetAngleBetweenPoints(pTargetEnt->GetPosition().x, pTargetEnt->GetPosition().y, vecShotOrigin.x, vecShotOrigin.y);
     else if (pTargetPosn)
-        fShotHeading = CGeneral::GetAngleBetweenPoints(pTargetPosn->x, pTargetPosn->y, vecShotOrigin.x, vecShotOrigin.y);
+        fShotHeading = CMaths::GetAngleBetweenPoints(pTargetPosn->x, pTargetPosn->y, vecShotOrigin.x, vecShotOrigin.y);
     else
         fShotHeading = RADTODEG(pEntity->GetHeading());
 

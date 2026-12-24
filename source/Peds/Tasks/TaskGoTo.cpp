@@ -4,7 +4,6 @@
 #include "../../Animation/RpAnimBlend.h"
 #include "../../Collision/ColSphere.h"
 #include "../../Collision/SurfaceTable.h"
-#include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/ModelInfo.h"
@@ -243,8 +242,8 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* pPed)
             QuitIK(pPed);
             return true;
         }
-        float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
-        fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+        float fDesiredHeading = CMaths::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+        fDesiredHeading = CMaths::LimitRadianAngle(fDesiredHeading);
         pPed->SetDesiredHeading(fDesiredHeading);
     }
     if (m_bNewTarget)
@@ -299,8 +298,8 @@ bool CTaskSimpleGoToPointFine::ProcessPed(CPed* pPed)
     }
 
     SetBlendedMoveAnim(pPed);
-    float heading = CGeneral::GetRadianAngleBetweenPoints(pedToTarget.x, pedToTarget.y, 0.0f, 0.0f);
-    heading = CGeneral::LimitRadianAngle(heading);
+    float heading = CMaths::GetRadianAngleBetweenPoints(pedToTarget.x, pedToTarget.y, 0.0f, 0.0f);
+    heading = CMaths::LimitRadianAngle(heading);
     pPed->SetDesiredHeading(heading);
     SetUpIK(pPed);
     return false;
@@ -527,7 +526,7 @@ bool CTaskSimpleAchieveHeading::ProcessPed(CPed* pPed)
     pPed->SetMoveState(PEDMOVE_STILL);
     pPed->SetMoveAnim();
     pPed->SetDesiredHeading(m_fDesiredHeading);
-    float fDiff = CMaths::Abs(CGeneral::LimitRadianAngle(CMaths::Abs(m_fDesiredHeading - pPed->GetCurrentHeading())));
+    float fDiff = CMaths::Abs(CMaths::LimitRadianAngle(CMaths::Abs(m_fDesiredHeading - pPed->GetCurrentHeading())));
     if (fDiff < m_fHeadingTolerance)
     {
         pPed->SetDesiredHeading(pPed->GetCurrentHeading());
@@ -1376,7 +1375,7 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CPed* pPed) cons
     CVector vDir;
     vDir.FromSubtract(vTarget, pPed->GetPosition());
     vDir.Normalise();
-    const float fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
+    const float fTargetHeading = CMaths::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
     return fTargetHeading;
 }
 
@@ -1459,7 +1458,7 @@ bool CTaskSimpleSlideToCoord::ProcessPed(CPed* pPed)
     if (bFinishedAnim && f2 < ms_fPosAccuracy * ms_fPosAccuracy)
     {
         float fHeadingDiff = pPed->GetCurrentHeading() - pPed->GetDesireadHeading();
-        fHeadingDiff = CGeneral::LimitRadianAngle(fHeadingDiff);
+        fHeadingDiff = CMaths::LimitRadianAngle(fHeadingDiff);
         if (CMaths::Abs(fHeadingDiff) < ms_fHeadingAccuracy)
             return true;
     }

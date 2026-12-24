@@ -1,7 +1,6 @@
 #include "Player.h"
 
 #include "../App/Skeleton.h"
-#include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Templates/PtrList.h"
 #include "../Core/Timer.h"
@@ -116,8 +115,8 @@ void CPlayerInfo::EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distan
 {
     float PedOrientation, CarOrientation, AngleDiff, Closeness;
 
-    PedOrientation = CGeneral::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
-    CarOrientation = CGeneral::GetATanOfXY(pEntity->GetPosition().x - pPed->GetPosition().x, pEntity->GetPosition().y - pPed->GetPosition().y);
+    PedOrientation = CMaths::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
+    CarOrientation = CMaths::GetATanOfXY(pEntity->GetPosition().x - pPed->GetPosition().x, pEntity->GetPosition().y - pPed->GetPosition().y);
     AngleDiff = PedOrientation - CarOrientation;
     while (AngleDiff > PI)
         AngleDiff -= TWOPI;

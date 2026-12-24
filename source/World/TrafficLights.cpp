@@ -2,7 +2,6 @@
 
 #include "PathFind.h"
 // for MIN_HORIZONTAL_ACCEL
-#include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
@@ -246,7 +245,7 @@ int32 CTrafficLights::FindTrafficLightTypeFromOrientation(float Orientation)
 
 float CTrafficLights::FindOrientationForTrafficLightType(CEntity* pEntity)
 {
-    return ((180.0f / PI) * (CGeneral::GetATanOfXY(pEntity->GetMatrix().GetForward().x, pEntity->GetMatrix().GetForward().y)));
+    return ((180.0f / PI) * (CMaths::GetATanOfXY(pEntity->GetMatrix().GetForward().x, pEntity->GetMatrix().GetForward().y)));
 }
 
 int32 CTrafficLights::FindTrafficLightType(CEntity* pEntity)

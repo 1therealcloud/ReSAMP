@@ -1223,7 +1223,7 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* pPed)
                         CVector2D vecStick(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
                         float fInputMag = vecStick.Magnitude() / PAD_STICK_RANGE;
                         float fTargetHeading = CMaths::ATan2(-(pTaskGoTo->GetTarget().x - pPed->GetPosition().x), pTaskGoTo->GetTarget().y - pPed->GetPosition().y);
-                        float fInputDirn = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vecStick.x, vecStick.y) - TheCamera.Orientation;
+                        float fInputDirn = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vecStick.x, vecStick.y) - TheCamera.Orientation;
                         if (fInputDirn > fTargetHeading + PI)
                             fInputDirn -= TWOPI;
                         else if (fInputDirn < fTargetHeading - PI)

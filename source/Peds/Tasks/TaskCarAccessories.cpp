@@ -5,7 +5,7 @@
 #include "../../Animation/RpAnimBlend.h"
 #include "../../Audio/GameAudioEvents.h"
 #include "../../Collision/ColModel.h"
-#include "../../Core/General.h"
+#include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Matrix.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/HierarchyIds.h"
@@ -443,8 +443,8 @@ void CTaskSimpleCarAlign::FixHeading(CPed* pPed)
             B.FromSubtract(pPed->GetForward(), APrime);
             CVector vForward;
             vForward.FromSubtract(B, APrime);
-            float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vForward.x, vForward.y, 0.0f, 0.0f);
-            fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+            float fDesiredHeading = CMaths::GetRadianAngleBetweenPoints(vForward.x, vForward.y, 0.0f, 0.0f);
+            fDesiredHeading = CMaths::LimitRadianAngle(fDesiredHeading);
             pPed->SetDesiredHeading(fDesiredHeading);
             pPed->SetCurrentHeading(fDesiredHeading);
         }
@@ -1667,7 +1667,7 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* pPed)
         taskSetPedOut.ProcessPed(pPed);
         CCarEnterExit::RemoveCarSitAnim(*pPed);
         if (m_pTargetVehicle->GetMatrix().GetUp().z < 0.0f)
-            pPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(m_pTargetVehicle->GetHeading() + PI);
+            pPed->m_fDesiredHeading = CMaths::LimitRadianAngle(m_pTargetVehicle->GetHeading() + PI);
         else
             pPed->m_fDesiredHeading = m_pTargetVehicle->GetHeading();
         pPed->SetHeading(pPed->m_fCurrentHeading = pPed->m_fDesiredHeading);
@@ -2827,8 +2827,8 @@ bool CTaskSimpleWaitUntilPedIsOutCar::ProcessPed(CPed* pPed)
         m_bFirstTime = false;
         CTaskSimpleStandStill task(0, false, false, 8.0f);
         task.ProcessPed(pPed);
-        float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(m_vDir.x, m_vDir.y, 0.0f, 0.0f);
-        fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
+        float fDesiredHeading = CMaths::GetRadianAngleBetweenPoints(m_vDir.x, m_vDir.y, 0.0f, 0.0f);
+        fDesiredHeading = CMaths::LimitRadianAngle(fDesiredHeading);
         pPed->SetDesiredHeading(fDesiredHeading);
     }
     if (m_pTargetPed->m_nPedFlags.bInVehicle)

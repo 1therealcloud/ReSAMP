@@ -6,7 +6,6 @@
 #include "../Audio/GameAudioEvents.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/Collision.h"
-#include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Radar.h"
@@ -421,7 +420,7 @@ void CPlayerPed::ProcessControl()
         {
             m_nLookTimer = 0;
             float fCamHeading = CMaths::ATan2(-TheCamera.Cams[TheCamera.ActiveCam].Front.x, TheCamera.Cams[TheCamera.ActiveCam].Front.y);
-            fCamHeading = CGeneral::LimitRadianAngle(fCamHeading);
+            fCamHeading = CMaths::LimitRadianAngle(fCamHeading);
 
             float fAbsDiff = CMaths::Abs(fCamHeading - m_fCurrentHeading);
 
@@ -429,8 +428,8 @@ void CPlayerPed::ProcessControl()
             {
                 if (fAbsDiff > (PI * 5.0f / 6.0f) && fAbsDiff < (PI * 7.0f / 6.0f))
                 {
-                    float fLimitAngle1 = CGeneral::LimitRadianAngle(m_fCurrentHeading - (PI * 5.0f / 6.0f));
-                    float fLimitAngle2 = CGeneral::LimitRadianAngle(m_fCurrentHeading + (PI * 5.0f / 6.0f));
+                    float fLimitAngle1 = CMaths::LimitRadianAngle(m_fCurrentHeading - (PI * 5.0f / 6.0f));
+                    float fLimitAngle2 = CMaths::LimitRadianAngle(m_fCurrentHeading + (PI * 5.0f / 6.0f));
 
                     if (m_fLookHeading == 999999.0f || m_nPedFlags.bIsDucking)
                         fCamHeading = fLimitAngle1;

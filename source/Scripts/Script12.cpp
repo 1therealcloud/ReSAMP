@@ -2,7 +2,6 @@
 #include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioZones.h"
-#include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Timer.h"
@@ -1561,7 +1560,7 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
 
 bool IsVecIn2dAngledArea(CVector& vecPos, float TargetX1, float TargetY1, float TargetX2, float TargetY2, float DistanceFrom1To4)
 {
-    float RadiansBetweenFirstTwoPoints = CGeneral::GetRadianAngleBetweenPoints(TargetX1, TargetY1, TargetX2, TargetY2);
+    float RadiansBetweenFirstTwoPoints = CMaths::GetRadianAngleBetweenPoints(TargetX1, TargetY1, TargetX2, TargetY2);
     float RadiansBetweenPoints1and4 = RadiansBetweenFirstTwoPoints + HALFPI;
 
     while (RadiansBetweenPoints1and4 < 0.0f)

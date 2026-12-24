@@ -573,8 +573,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed* pPlayerPed)
         {
             if (moveBlendRatio > 1.0f)
                 moveBlendRatio = 1.0f;
-            float fStickAngle = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - TheCamera.Orientation;
-            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+            float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - TheCamera.Orientation;
+            fStickAngle = CMaths::LimitRadianAngle(fStickAngle);
             CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
             vec2dStickVector.x = moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
             vec2dStickVector.y = -(moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetForward()));
@@ -620,7 +620,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed* pPlayerPed)
     }
     else
     {
-        fStickAngle = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
+        fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
         moveBlendRatio = vec2dStickVector.Magnitude();
         if (moveBlendRatio > 1.0f)
             moveBlendRatio = 1.0f;
@@ -643,7 +643,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed* pPlayerPed)
                 pPlayerPed->GetPlayerData()->m_vecFightMovement.y = -moveBlendRatio;
             pPlayerPed->GetPlayerData()->m_vecFightMovement.x = 0.0f;
             fStickAngle -= TheCamera.Orientation;
-            pPlayerPed->m_fDesiredHeading = CGeneral::LimitRadianAngle(fStickAngle);
+            pPlayerPed->m_fDesiredHeading = CMaths::LimitRadianAngle(fStickAngle);
         }
 
         if (!pPlayerPed->m_pEntLockOnTarget && vec2dStickVector.y <= 0.0f && pFightTask->GetCurrentCommand() < MCOMMAND_ATTACK_1)
@@ -781,8 +781,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed* pPlayerPed)
     {
         if (moveBlendRatio > 0.0)
         {
-            float fStickAngle = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - TheCamera.Orientation;
-            fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+            float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - TheCamera.Orientation;
+            fStickAngle = CMaths::LimitRadianAngle(fStickAngle);
             // sa-mp: only the local ped steers with the stick, a remote one keeps its synced heading
             if (!pNetGame || pPlayerPed == FindPlayerPed())
                 pPlayerPed->m_fDesiredHeading = fStickAngle;
@@ -812,8 +812,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed* pPlayerPed, const b
 
     if (moveBlendRatio > 0.0f)
     {
-        float fStickAngle = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY) - fCamOrientation;
-        fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
+        float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY) - fCamOrientation;
+        fStickAngle = CMaths::LimitRadianAngle(fStickAngle);
         // sa-mp: only the local ped steers with the stick
         if (!pNetGame || pPlayerPed == FindPlayerPed())
             pPlayerPed->m_fDesiredHeading = fStickAngle;
@@ -1741,8 +1741,8 @@ void CTaskSimpleSwim::ProcessEffects(CPed* pPed)
         if (m_nSwimState == SWIM_BREAST || m_nSwimState == SWIM_CRAWL)
         {
             CVector forward = pPed->GetMatrix().GetForward();
-            float angle = CGeneral::GetAngleBetweenPoints(forward.x, forward.y, 0.0f, 0.0f);
-            angle = CGeneral::LimitAngle(angle) + 180.0f;
+            float angle = CMaths::GetAngleBetweenPoints(forward.x, forward.y, 0.0f, 0.0f);
+            angle = CMaths::LimitAngle(angle) + 180.0f;
             FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, SWIM_WAKE_ALPHA, SWIM_WAKE_SIZE, 0.0f, SWIM_WAKE_LIFE);
             CVector vel(0.0f, 0.0f, 0.0f);
             if (bEffectsTick)

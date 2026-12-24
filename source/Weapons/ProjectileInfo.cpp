@@ -137,7 +137,7 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
 
             fHeading = pEntProjOwner->GetHeading();
             if (pEntProjOwner->GetIsTypeVehicle())
-                fHeading = CGeneral::LimitRadianAngle(fHeading + PI);
+                fHeading = CMaths::LimitRadianAngle(fHeading + PI);
 
             mat.SetTranslate(0.0f, 0.0f, 0.0f);
             mat.RotateZ(fHeading);

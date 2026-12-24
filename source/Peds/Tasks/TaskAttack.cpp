@@ -3295,14 +3295,14 @@ void CTaskSimpleGangDriveBy::AimGun(CPed* pPed)
     pPed->GetBonePosition(vecAimFrom, BONETAG_R_UPPERARM, false);
     vecAimFrom.x = pPed->GetPosition().x;
     vecAimFrom.y = pPed->GetPosition().y;
-    float desiredYaw = CGeneral::GetRadianAngleBetweenPoints(vecAimAt.x, vecAimAt.y, vecAimFrom.x, vecAimFrom.y);
+    float desiredYaw = CMaths::GetRadianAngleBetweenPoints(vecAimAt.x, vecAimAt.y, vecAimFrom.x, vecAimFrom.y);
     float desiredPitch = 0.0f;
     if (pPed->m_pMyVehicle && pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
     {
         float xD = vecAimFrom.x - vecAimAt.x;
         float yD = vecAimFrom.y - vecAimAt.y;
         float xyMag = CMaths::Sqrt(xD * xD + yD * yD);
-        desiredPitch = CGeneral::GetRadianAngleBetweenPoints(vecAimAt.z, xyMag, vecAimFrom.z, 0.0f);
+        desiredPitch = CMaths::GetRadianAngleBetweenPoints(vecAimAt.z, xyMag, vecAimFrom.z, 0.0f);
         float fSideAngle = desiredYaw - pPed->m_pMyVehicle->GetHeading();
         fSideAngle = CMaths::Sin(fSideAngle);
         desiredPitch += fSideAngle * ((CBike*)pPed->m_pMyVehicle)->RideAnimData.m_fLeanAngle;

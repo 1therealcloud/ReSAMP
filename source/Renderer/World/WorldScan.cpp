@@ -1,6 +1,5 @@
 #include "WorldScan.h"
 
-#include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 
 #include <tracy/Tracy.hpp>
@@ -71,7 +70,7 @@ void CWorldScan::ScanWorld(rw::V2d* Points, int32 NumPoints, void (*HitFunc)(int
         {
             if (C != CurrentIndex)
             {
-                float Angle = CGeneral::GetATanOfXY(Points[C].x - Points[CurrentIndex].x, Points[C].y - Points[CurrentIndex].y);
+                float Angle = CMaths::GetATanOfXY(Points[C].x - Points[CurrentIndex].x, Points[C].y - Points[CurrentIndex].y);
                 float AngleDiff = Angle - CurrentAngle;
                 while (AngleDiff < 0.0f)
                     AngleDiff += TWOPI;
