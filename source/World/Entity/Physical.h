@@ -93,6 +93,10 @@ public:
     uint8 m_nNoOfCollisionRecords;
     uint8 m_LastMaterialToHaveBeenStandingOn;
     CEntity* m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS];
+    // optimisation: for CWorld::Process, which leaves out the collision passes that can't free a ped in a crowd. it
+    // touched something that moves and isn't a remote player this frame, and last frame's passes didn't free it
+    bool m_bHitOtherThanCrowd;
+    bool m_bWedgedInCrowd;
     float m_fTrueDistanceTravelled;
     float m_fDamageImpulseMagnitude;
     CEntity* m_pDamageEntity;
@@ -221,6 +225,7 @@ public:
     void FlushCollisionRecords()
     {
         m_nNoOfCollisionRecords = 0;
+        m_bHitOtherThanCrowd = false;
     }
     void AddCollisionRecord(CEntity* pEntity);
     float GetDamageImpulseMagnitude() const

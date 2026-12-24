@@ -1331,6 +1331,39 @@ static void ProcessEntityControl(CEntity* pEntity)
     }
 }
 
+// a remote player's ped pressed only by others like it
+static bool IsPressedByCrowd(CEntity* pEntity)
+{
+    return pEntity->GetIsTypePed() && ((CPed*)pEntity)->IsRemotePlayer() && !pEntity->GetHasHitWall() && !((CPhysical*)pEntity)->m_bHitOtherThanCrowd;
+}
+
+// by its sync, its player stands and the ped isn't left behind. the ped's own speed doesn't tell, those it runs into take
+// it away. the height doesn't count, the ground holds the ped and an npc's is often off
+static bool IsStandingBySync(CPed* pPed)
+{
+    const float STANDING_SPEED = 0.01f; // half a metre a second
+    const float LEFT_BEHIND = 0.5f;
+    CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pPed);
+    if (!pRemote)
+        return false;
+    const ONFOOT_SYNC_DATA& sync = pRemote->m_ofSync;
+    return !sync.lrAnalog && !sync.udAnalog && sync.vecMoveSpeed.MagnitudeSqr() < STANDING_SPEED * STANDING_SPEED &&
+           (sync.vecPos - pPed->GetPosition()).Magnitude2D() < LEFT_BEHIND;
+}
+
+// optimisation: in a tight crowd the passes after the first free next to nobody, and they were most of the frame. a ped
+// they didn't free last frame only does the first one, which lets it go as soon as there's room, and all of them every
+// few frames. not one that's on its way somewhere, the passes do free those, and not next to a vehicle, a moving
+// object, a wall or our own ped
+static bool SkipsCollisionPasses(CEntity* pEntity)
+{
+    const uint32 ALL_PASSES_PERIOD = 8;
+    if (!IsPressedByCrowd(pEntity) || !((CPhysical*)pEntity)->m_bWedgedInCrowd || !IsStandingBySync((CPed*)pEntity))
+        return false;
+    // by turns, not all of them in one frame
+    return (CTimer::m_FrameCounter + CPools::GetPedPool().GetJustIndex((CPed*)pEntity)) % ALL_PASSES_PERIOD != 0;
+}
+
 void CWorld::Process()
 {
     ZoneScopedN("CWorld::Process");
@@ -1437,7 +1470,7 @@ void CWorld::Process()
             pEntity = (CEntity*)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
-            if (!pEntity->GetIsInSafePosition())
+            if (!pEntity->GetIsInSafePosition() && !SkipsCollisionPasses(pEntity))
             {
                 pEntity->ProcessCollision();
                 pEntity->UpdateRwMatrix();
@@ -1453,7 +1486,7 @@ void CWorld::Process()
         pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (!pEntity->GetIsInSafePosition())
+        if (!pEntity->GetIsInSafePosition() && !SkipsCollisionPasses(pEntity))
         {
             pEntity->SetIsStuck(true);
             pEntity->ProcessCollision();
@@ -1476,7 +1509,7 @@ void CWorld::Process()
         pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (!pEntity->GetIsInSafePosition())
+        if (!pEntity->GetIsInSafePosition() && !SkipsCollisionPasses(pEntity))
         {
             pEntity->ProcessShift();
             pEntity->UpdateRwMatrix();
@@ -1496,12 +1529,21 @@ void CWorld::Process()
         pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (!pEntity->GetIsInSafePosition())
+        if (pEntity->GetIsInSafePosition())
         {
-            pEntity->ProcessShift();
-            pEntity->UpdateRwMatrix();
-            pEntity->UpdateRwFrame();
-            CCollisionGrid::Update(pEntity);
+            if (pEntity->GetIsPhysical())
+                ((CPhysical*)pEntity)->m_bWedgedInCrowd = false;
+        }
+        else
+        {
+            if (!SkipsCollisionPasses(pEntity))
+            {
+                pEntity->ProcessShift();
+                pEntity->UpdateRwMatrix();
+                pEntity->UpdateRwFrame();
+                CCollisionGrid::Update(pEntity);
+            }
+            ((CPhysical*)pEntity)->m_bWedgedInCrowd = !pEntity->GetIsInSafePosition() && IsPressedByCrowd(pEntity);
 
             if (!pEntity->GetIsInSafePosition())
             {

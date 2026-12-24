@@ -99,6 +99,8 @@ CPhysical::CPhysical()
     m_pMovingListNode = NULL;
     m_nNoOfStaticFrames = 0;
     m_nNoOfCollisionRecords = 0;
+    m_bHitOtherThanCrowd = false;
+    m_bWedgedInCrowd = false;
     // zeroed, the original leaves garbage the player's sprint check reads before any ground hit
     m_LastMaterialToHaveBeenStandingOn = 0;
 
@@ -527,6 +529,9 @@ void CPhysical::AddCollisionRecord(CEntity* pEntity)
         if (((CVehicle*)pEntity)->CarAlarmState == CAR_ALARM_FITTED)
             ((CVehicle*)pEntity)->CarAlarmState = CAR_ALARM_DURATION;
     }
+
+    if (pEntity->GetIsTypeVehicle() || (pEntity->GetIsTypeObject() && !pEntity->GetIsStatic()) || (pEntity->GetIsTypePed() && !((CPed*)pEntity)->IsRemotePlayer()))
+        m_bHitOtherThanCrowd = true;
 
     if (GetUsesCollisionRecords())
     {
