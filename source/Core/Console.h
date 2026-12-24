@@ -51,6 +51,7 @@ public:
     virtual std::string GetLimitsText() const = 0;
     // false if the text's no value of its type
     virtual bool SetText(const char* pText) = 0;
+    virtual void Reset() = 0;
     void Toggle();
 
 protected:
@@ -89,6 +90,7 @@ public:
     std::string GetDefaultText() const override;
     std::string GetLimitsText() const override;
     bool SetText(const char* pText) override;
+    void Reset() override;
 
 private:
     void LoadText(const char* pText) override;
@@ -155,7 +157,12 @@ public:
     static void SetUnknownCommandHandler(ConsoleUnknownCommandProc proc);
     static void FindCompletions(const char* text, std::vector<ConsoleCompletion>& completions);
 
+    // a line, or a few with ';' between them
     static void Execute(const char* text);
-    // a line the user typed: std::cin's if a thread waits on it, else executed
+    // a file's lines, its name is from the ini's folder, with or without .cfg. False if there's none
+    static bool ExecuteFile(const char* name);
+    // a line the user typed: std::cin's if a thread waits on it, else executed and kept in the history
     static void Submit(const char* text);
+    // the submitted lines, the oldest first
+    static const std::vector<std::string>& GetHistory();
 };

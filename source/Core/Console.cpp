@@ -4,6 +4,7 @@
 #include "IniFile.h"
 #include "Log.h"
 #include "Platform/platform.h"
+#include "_stl_extensions.h"
 
 #include <condition_variable>
 #include <deque>
@@ -23,6 +24,9 @@ static const char* const CONSOLE_MACRO_SECTION = "macro";
 static const size_t CONSOLE_MAX_LINES = 2000;
 // macros in macros, this deep
 static const int CONSOLE_MAX_MACRO_DEPTH = 8;
+// files run from files, this deep
+static const int CONSOLE_MAX_FILE_DEPTH = 8;
+static const size_t CONSOLE_MAX_HISTORY = 50;
 
 struct Command
 {
@@ -44,6 +48,7 @@ static uint64 s_firstLine;
 
 static std::vector<Command> s_commands;
 static CIniFile::KeyList s_macros;
+static std::vector<std::string> s_history;
 static ConsoleUnknownCommandProc s_pUnknownCommandProc;
 
 // the variables
@@ -191,6 +196,12 @@ bool CConVar<T>::SetText(const char* pText)
         return false;
     Set(value);
     return true;
+}
+
+template <typename T>
+void CConVar<T>::Reset()
+{
+    Set(m_default);
 }
 
 template <typename T>
@@ -468,25 +479,40 @@ void CConsole::SetCommandDescription(const char* name, const char* description)
         command->description = description ? description : "";
 }
 
+// the window starts the second column at the tab, the spaces line it up in the log's file
+static void PrintColumns(const std::string& first, const std::string& second)
+{
+    CLog::Print("%-30s\t%s", first.c_str(), second.c_str());
+}
+
 static void PrintCommand(const Command& command)
 {
-    CLog::Print("%s  ---  %s", command.name.c_str(), command.description.empty() ? "[no description]" : command.description.c_str());
+    PrintColumns(command.name, command.description.empty() ? "[no description]" : command.description);
 }
 
 static void PrintVariable(const CConVarBase& variable)
 {
     std::string limits = variable.GetLimitsText();
-    CLog::Print("%s = %s (default %s%s%s)  ---  %s%s", variable.GetName(), variable.GetText().c_str(), variable.GetDefaultText().c_str(), limits.empty() ? "" : ", ",
-                limits.c_str(), variable.GetDescription(), variable.HasFlag(CVAR_RESTART) ? " (from the next start)" : "");
+    std::string text = std::string(variable.GetDescription()) + " (default " + variable.GetDefaultText();
+    if (!limits.empty())
+        text += ", " + limits;
+    if (variable.HasFlag(CVAR_RESTART))
+        text += ", from the next start";
+    PrintColumns(std::string(variable.GetName()) + " = " + variable.GetText(), text + ")");
 }
 
-static void CmdList(const char* params)
+static std::vector<const Command*> GetSortedCommands()
 {
     std::vector<const Command*> sorted;
     for (const Command& command : s_commands)
         sorted.push_back(&command);
     std::sort(sorted.begin(), sorted.end(), [](const Command* a, const Command* b) { return a->name < b->name; });
+    return sorted;
+}
 
+static void PrintAll()
+{
+    std::vector<const Command*> sorted = GetSortedCommands();
     CLog::Print("* Console commands:");
     for (const Command* command : sorted)
     {
@@ -514,7 +540,7 @@ static void CmdHelp(const char* params)
 {
     if (!*params)
     {
-        CmdList(params);
+        PrintAll();
         return;
     }
     if (const Command* command = FindCommand(params))
@@ -523,6 +549,74 @@ static void CmdHelp(const char* params)
         PrintVariable(*variable);
     else
         CLog::Print("! Unknown command '%s'", params);
+}
+
+static void CmdFind(const char* params)
+{
+    if (!*params)
+    {
+        CLog::Print("! find what? find <text>");
+        return;
+    }
+    std::string text = ToLower(params);
+    auto matches = [&text](const std::string& name, const std::string& description) {
+        return ToLower(name).find(text) != std::string::npos || ToLower(description).find(text) != std::string::npos;
+    };
+
+    bool bFound = false;
+    for (const Command* command : GetSortedCommands())
+    {
+        if (matches(command->name, command->description))
+        {
+            PrintCommand(*command);
+            bFound = true;
+        }
+    }
+    for (const CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
+    {
+        if (matches(variable->GetName(), variable->GetDescription()))
+        {
+            PrintVariable(*variable);
+            bFound = true;
+        }
+    }
+    if (!bFound)
+        CLog::Print("! nothing with '%s'", params);
+}
+
+static void PrintValue(const CConVarBase& variable)
+{
+    CLog::Print("%s = %s%s", variable.GetName(), variable.GetText().c_str(), variable.HasFlag(CVAR_RESTART) ? " (from the next start)" : "");
+}
+
+static void CmdReset(const char* params)
+{
+    CConVarBase* variable = CConVarBase::Find(params);
+    if (!variable)
+    {
+        CLog::Print("! no variable '%s'", params);
+        return;
+    }
+    variable->Reset();
+    PrintValue(*variable);
+}
+
+static void CmdToggle(const char* params)
+{
+    CConVarBase* variable = CConVarBase::Find(params);
+    if (!variable)
+    {
+        CLog::Print("! no variable '%s'", params);
+        return;
+    }
+    variable->Toggle();
+    PrintValue(*variable);
+}
+
+static void CmdExec(const char* params)
+{
+    if (!CConsole::ExecuteFile(params))
+        CLog::Print("! can't run '%s'", params);
 }
 
 static void CmdClear(const char* params)
@@ -553,8 +647,8 @@ void CConsole::FindCompletions(const char* text, std::vector<ConsoleCompletion>&
             completions.push_back({macro.first.c_str(), COMPLETION_MACRO});
     }
     std::sort(completions.begin(), completions.end(), [](const ConsoleCompletion& a, const ConsoleCompletion& b) { return strcmp(a.pText, b.pText) < 0; });
-    // nothing more to complete
-    if (completions.size() == 1 && strcmp(completions[0].pText, text) == 0)
+    // nothing more to complete, a variable's shows its value
+    if (completions.size() == 1 && completions[0].type != COMPLETION_VARIABLE && strcmp(completions[0].pText, text) == 0)
         completions.clear();
 }
 
@@ -608,14 +702,11 @@ static void ExecuteVariable(CConVarBase& variable, const char* params)
         CLog::Print("! '%s' is no value for %s", params, variable.GetName());
         return;
     }
-    CLog::Print("%s = %s%s", variable.GetName(), variable.GetText().c_str(), variable.HasFlag(CVAR_RESTART) ? " (from the next start)" : "");
+    PrintValue(variable);
 }
 
-void CConsole::Execute(const char* text)
+static void ExecuteLine(std::string line)
 {
-    std::string line = text;
-    ExpandMacros(line);
-
     size_t start = line.find_first_not_of(' ');
     if (start == std::string::npos)
         return;
@@ -645,6 +736,81 @@ void CConsole::Execute(const char* text)
         command->proc(params.c_str());
 }
 
+// a ';' ends a line only before a known name, a script's or a plugin's command may have it in its text. At the end it's
+// dropped after the console's own names
+static bool IsSeparator(const std::string& line, size_t start, size_t pos)
+{
+    size_t next = line.find_first_not_of("; ", pos);
+    if (next != std::string::npos)
+        return CConsole::HasCommand(line.substr(next, line.find_first_of("; ", next) - next).c_str());
+    size_t first = line.find_first_not_of(' ', start);
+    std::string name = line.substr(first, line.find_first_of("; ", first) - first);
+    const Command* command = FindCommand(name.c_str());
+    return command ? command->bBuiltIn : CConVarBase::Find(name.c_str()) != NULL;
+}
+
+void CConsole::Execute(const char* text)
+{
+    std::string line = text;
+    ExpandMacros(line);
+
+    size_t start = 0;
+    bool bQuoted = false;
+    for (size_t i = 0; i < line.size(); i++)
+    {
+        if (line[i] == '"')
+            bQuoted = !bQuoted;
+        if (line[i] != ';' || bQuoted || !IsSeparator(line, start, i))
+            continue;
+        ExecuteLine(line.substr(start, i - start));
+        start = i + 1;
+    }
+    ExecuteLine(line.substr(start));
+}
+
+static FILE* OpenConfig(const std::string& name)
+{
+    // the folder of the ini
+    size_t slash = s_iniPath.find_last_of("/\\");
+    std::string path = (slash == std::string::npos ? std::string() : s_iniPath.substr(0, slash + 1)) + name;
+    FILE* file = GameFOpen(path.c_str(), "rb");
+    return file ? file : GameFOpen((path + ".cfg").c_str(), "rb");
+}
+
+bool CConsole::ExecuteFile(const char* name)
+{
+    static int s_depth;
+    if (!*name || s_depth >= CONSOLE_MAX_FILE_DEPTH)
+        return false;
+    FILE* file = OpenConfig(name);
+    if (!file)
+        return false;
+    std::string data;
+    char buffer[4096];
+    size_t read;
+    while ((read = fread(buffer, 1, sizeof(buffer), file)) > 0)
+        data.append(buffer, read);
+    fclose(file);
+
+    s_depth++;
+    size_t start = data.compare(0, 3, "\xEF\xBB\xBF") == 0 ? 3 : 0;
+    while (start < data.size())
+    {
+        size_t end = data.find_first_of("\r\n", start);
+        if (end == std::string::npos)
+            end = data.size();
+        std::string line = data.substr(start, end - start);
+        std::replace(line.begin(), line.end(), '\t', ' ');
+        size_t first = line.find_first_not_of(' ');
+        // the comments' lines
+        if (first != std::string::npos && line[first] != '#' && line[first] != ';' && line.compare(first, 2, "//") != 0)
+            Execute(line.c_str());
+        start = end + 1;
+    }
+    s_depth--;
+    return true;
+}
+
 void CConsole::SetUnknownCommandHandler(ConsoleUnknownCommandProc proc)
 {
     s_pUnknownCommandProc = proc;
@@ -653,9 +819,22 @@ void CConsole::SetUnknownCommandHandler(ConsoleUnknownCommandProc proc)
 void CConsole::Submit(const char* text)
 {
     if (s_pCin && s_pCin->IsWaiting())
+    {
         s_pCin->Push(text);
-    else
-        Execute(text);
+        return;
+    }
+    if (strspn(text, " ") != strlen(text) && (s_history.empty() || s_history.back() != text))
+    {
+        s_history.push_back(text);
+        if (s_history.size() > CONSOLE_MAX_HISTORY)
+            s_history.erase(s_history.begin());
+    }
+    Execute(text);
+}
+
+const std::vector<std::string>& CConsole::GetHistory()
+{
+    return s_history;
 }
 
 // the console
@@ -674,8 +853,12 @@ void CConsole::Init(const char* pIniPath)
     }
     s_ini.GetKeys(CONSOLE_MACRO_SECTION, s_macros);
 
-    AddCommand("cmdlist", "show all console commands", CmdList, true);
-    AddCommand("help", "show help message (use 'help <command>' to get command description)", CmdHelp, true);
+    AddCommand("help", "show all commands and variables, or one: help <name>", CmdHelp, true);
+    AddCommand("cmdlist", "sampfuncs' name for help", CmdHelp, true);
+    AddCommand("find", "find commands and variables by a part of the name or the description: find <text>", CmdFind, true);
+    AddCommand("reset", "set a variable to its default: reset <name>", CmdReset, true);
+    AddCommand("toggle", "switch a variable between 0 and 1: toggle <name>", CmdToggle, true);
+    AddCommand("exec", "run the commands of a file from the user files: exec <file.cfg>", CmdExec, true);
     AddCommand("clear", "clear console output", CmdClear, true);
 }
 

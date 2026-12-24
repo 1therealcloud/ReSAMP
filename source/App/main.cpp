@@ -60,6 +60,7 @@ psGlobalType PsGlobal;
 uint32 gGameState;
 
 static CConVar s_multiprocess("multiprocess", false, "Enable multiprocess", CVAR_SAVE | CVAR_OPTION | CVAR_RESTART);
+static bool s_bAutoexec;
 
 rw::bool32 bRWInitialised;
 
@@ -561,6 +562,10 @@ static int GameMain(void* instance)
                     CLog::Print("* init: done");
                     gGameState = GS_PLAYING_GAME;
                     AudioEngine.InitialisePostLoading();
+                    // once, the scripts' and the plugins' commands are there too
+                    if (!s_bAutoexec && CConsole::ExecuteFile("autoexec.cfg"))
+                        CLog::Print("* autoexec.cfg ran");
+                    s_bAutoexec = true;
                     break;
 
                 case GS_PLAYING_GAME:

@@ -77,6 +77,8 @@ static const float CONSOLE_LIST_WIDTH = 240.0f;
 
 // sampfuncs' small fonts 8 (tahoma stands in) and consolas 8 bold for the title, a bit bigger to be readable
 static const float CONSOLE_FONT_SIZE = 16.0f;
+// a tab's column in font sizes, past the longest variable's name and value
+static const float CONSOLE_COLUMN = 13.0f;
 
 // its options dialog's
 static const float OPTIONS_WIDTH = 300.0f;
@@ -95,6 +97,7 @@ struct ColourRun
     uint32 start;
     uint32 end;
     ImU32 colour;
+    bool bColumn; // after a tab
 };
 
 struct Line
@@ -121,8 +124,10 @@ static ImFont* s_pTitleFont;
 
 // the window's frame after it opened: its place and the focus
 static bool s_bAppearing;
-// its place is set again at another scale, s_aRect is what it was at the old one
+// its place is set again at another scale. s_aRect changes only when the user moves it, not when a small screen does
 static float s_fScale;
+static ImVec2 s_lastPos;
+static ImVec2 s_lastSize;
 static bool s_bOptionsOpen;
 static bool s_bOptionsAppearing;
 static char s_szInput[512];
@@ -132,6 +137,9 @@ static int s_listIndex = -1;
 static bool s_bEnterList;
 static bool s_bFocusInput;
 static bool s_bCaretToEnd;
+// the history's line in the input, -1 while it's typed, and what was typed before it
+static int s_historyIndex = -1;
+static std::string s_historyDraft;
 // the selected lines, inclusive, -1 without
 static int s_selectionAnchor = -1;
 static int s_selectionEnd = -1;
@@ -171,6 +179,7 @@ static void AddLine(const char* text)
     Line line;
     ImU32 colour = Argb(COLOUR_TEXT);
     uint32 runStart = 0;
+    bool bColumn = false;
 
     line.width = -1.0f;
     line.text.reserve(end - text);
@@ -180,18 +189,46 @@ static void AddLine(const char* text)
         if (ParseColourTag(text, end, tagColour))
         {
             if (line.text.size() > runStart)
-                line.runs.push_back({runStart, (uint32)line.text.size(), colour});
+            {
+                line.runs.push_back({runStart, (uint32)line.text.size(), colour, bColumn});
+                bColumn = false;
+            }
             runStart = (uint32)line.text.size();
             colour = tagColour;
             text += 8;
             continue;
         }
+        // one at the start is an indent
+        if (*text == '\t' && !line.text.empty())
+        {
+            if (line.text.size() > runStart)
+                line.runs.push_back({runStart, (uint32)line.text.size(), colour, bColumn});
+            line.text += *text++;
+            runStart = (uint32)line.text.size();
+            bColumn = true;
+            continue;
+        }
         line.text += *text++;
     }
     if (line.text.size() > runStart)
-        line.runs.push_back({runStart, (uint32)line.text.size(), colour});
+        line.runs.push_back({runStart, (uint32)line.text.size(), colour, bColumn});
 
     s_lines.push_back(std::move(line));
+}
+
+// where a run starts, x is the end of the one before it
+static float GetRunStart(const ColourRun& run, float x)
+{
+    float column = SDL_roundf(CONSOLE_COLUMN * ImGui::GetFontSize());
+    return run.bColumn ? (SDL_floorf(x / column) + 1.0f) * column : x;
+}
+
+static float MeasureLine(const Line& line)
+{
+    float x = 0.0f;
+    for (const ColourRun& run : line.runs)
+        x = GetRunStart(run, x) + ImGui::CalcTextSize(line.text.c_str() + run.start, line.text.c_str() + run.end).x;
+    return x;
 }
 
 // the console's new lines in, those it dropped out
@@ -383,7 +420,7 @@ static void DrawOutput(ImVec2 pos, ImVec2 size, float k)
     for (; s_numMeasured < s_lines.size(); s_numMeasured++)
     {
         Line& line = s_lines[s_numMeasured];
-        line.width = ImGui::CalcTextSize(line.text.c_str(), line.text.c_str() + line.text.size()).x;
+        line.width = MeasureLine(line);
         s_fMaxWidth = SDL_max(s_fMaxWidth, line.width);
     }
 
@@ -430,12 +467,13 @@ static void DrawOutput(ImVec2 pos, ImVec2 size, float k)
         bool bSelected = s_selectionAnchor >= 0 && i >= selectionFirst && i <= selectionLast;
         if (bSelected)
             drawList->AddRectFilled(ImVec2(inner.Min.x, linePos.y), ImVec2(inner.Max.x, linePos.y + lineHeight), Argb(COLOUR_SELECTION));
-        float x = linePos.x;
+        float x = 0.0f;
         for (const ColourRun& run : line.runs)
         {
             const char* begin = line.text.c_str() + run.start;
             const char* end = line.text.c_str() + run.end;
-            drawList->AddText(ImVec2(x, linePos.y + textOffset), bSelected ? Argb(COLOUR_SELECTED_TEXT) : run.colour, begin, end);
+            x = GetRunStart(run, x);
+            drawList->AddText(ImVec2(linePos.x + x, linePos.y + textOffset), bSelected ? Argb(COLOUR_SELECTED_TEXT) : run.colour, begin, end);
             x += ImGui::CalcTextSize(begin, end).x;
         }
     }
@@ -506,6 +544,29 @@ static void ReplaceInput(ImGuiInputTextCallbackData* data, const char* text)
     data->InsertChars(0, text);
 }
 
+// a line from it edited since is a typed one
+static bool IsInHistory(const char* text)
+{
+    const std::vector<std::string>& history = CConsole::GetHistory();
+    return s_historyIndex >= 0 && s_historyIndex < (int)history.size() && history[s_historyIndex] == text;
+}
+
+static void MoveInHistory(ImGuiInputTextCallbackData* data, int step)
+{
+    const std::vector<std::string>& history = CConsole::GetHistory();
+    if (!IsInHistory(data->Buf))
+    {
+        s_historyDraft = data->Buf;
+        s_historyIndex = (int)history.size();
+    }
+    int index = s_historyIndex + step;
+    if (index < 0 || history.empty())
+        return;
+    bool bDraft = index >= (int)history.size();
+    s_historyIndex = bDraft ? -1 : index;
+    ReplaceInput(data, bDraft ? s_historyDraft.c_str() : history[index].c_str());
+}
+
 static int InputCallback(ImGuiInputTextCallbackData* data)
 {
     switch (data->EventFlag)
@@ -515,9 +576,11 @@ static int InputCallback(ImGuiInputTextCallbackData* data)
             if (!s_suggestions.empty())
                 ReplaceInput(data, s_suggestions[0].pText);
             break;
-        // down goes into the list
+        // up goes back in the history, down returns in it or goes into the list
         case ImGuiInputTextFlags_CallbackHistory:
-            if (data->EventKey == ImGuiKey_DownArrow && !s_suggestions.empty())
+            if (data->EventKey == ImGuiKey_UpArrow || IsInHistory(data->Buf))
+                MoveInHistory(data, data->EventKey == ImGuiKey_UpArrow ? -1 : 1);
+            else if (data->EventKey == ImGuiKey_DownArrow && !s_suggestions.empty())
                 s_bEnterList = true;
             break;
         case ImGuiInputTextFlags_CallbackAlways:
@@ -622,6 +685,13 @@ static void DrawSuggestions(ImVec2 pos, float k)
             drawList->AddRectFilled(rowPos, ImVec2(rowPos.x + width, rowPos.y + rowHeight), Argb(rowColour));
             drawList->AddText(ImVec2(rowPos.x + CONSOLE_TEXT_PADDING * k, rowPos.y + SDL_roundf((rowHeight - ImGui::GetFontSize()) * 0.5f)),
                               SuggestionColour(s_suggestions[i].type), s_suggestions[i].pText);
+            // a variable's value at the right
+            if (s_suggestions[i].type == COMPLETION_VARIABLE)
+            {
+                std::string value = CConVarBase::Find(s_suggestions[i].pText)->GetText();
+                float valueX = rowPos.x + width - CONSOLE_TEXT_PADDING * k - ImGui::CalcTextSize(value.c_str()).x;
+                drawList->AddText(ImVec2(valueX, rowPos.y + SDL_roundf((rowHeight - ImGui::GetFontSize()) * 0.5f)), Argb(COLOUR_TEXT), value.c_str());
+            }
         }
     }
     ImGui::End();
@@ -712,7 +782,8 @@ static void DrawWindow(float k)
     float inputHeight = SDL_roundf(CONSOLE_INPUT_HEIGHT * k);
     float gap = SDL_roundf(CONSOLE_GAP * k);
 
-    if (s_bAppearing || k != s_fScale)
+    bool bPlaced = s_bAppearing || k != s_fScale;
+    if (bPlaced)
     {
         // kept on the screen
         ImVec2 size(SDL_roundf(s_aRect[2] * k), SDL_roundf(s_aRect[3] * k));
@@ -759,10 +830,15 @@ static void DrawWindow(float k)
         ImVec2 size = ImGui::GetWindowSize();
         ImDrawList* drawList = ImGui::GetWindowDrawList();
 
-        s_aRect[0] = (int32)SDL_roundf(pos.x / k);
-        s_aRect[1] = (int32)SDL_roundf(pos.y / k);
-        s_aRect[2] = (int32)SDL_roundf(size.x / k);
-        s_aRect[3] = (int32)SDL_roundf(size.y / k);
+        if (!bPlaced && (pos.x != s_lastPos.x || pos.y != s_lastPos.y || size.x != s_lastSize.x || size.y != s_lastSize.y))
+        {
+            s_aRect[0] = (int32)SDL_roundf(pos.x / k);
+            s_aRect[1] = (int32)SDL_roundf(pos.y / k);
+            s_aRect[2] = (int32)SDL_roundf(size.x / k);
+            s_aRect[3] = (int32)SDL_roundf(size.y / k);
+        }
+        s_lastPos = pos;
+        s_lastSize = size;
 
         // the title
         // sampfuncs' smaller bold consolas
@@ -844,6 +920,7 @@ static void DrawWindow(float k)
         {
             execute = s_szInput;
             s_szInput[0] = '\0';
+            s_historyIndex = -1;
             s_listIndex = -1;
             s_bFocusInput = true;
         }
