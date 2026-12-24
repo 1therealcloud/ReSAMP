@@ -27,6 +27,8 @@ public:
 
     void ResetDialogControls(CDXUTDialog* dialog);
     void Show(bool show);
+    // its place on the screen
+    void Recalc();
     bool IsVisible()
     {
         return m_bEnabled;

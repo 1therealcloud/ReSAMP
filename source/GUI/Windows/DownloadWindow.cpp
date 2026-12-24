@@ -62,13 +62,20 @@ void CDownloadWindow::ResetFonts()
     if (!m_pDialog)
         return;
     m_pDialog->SetSize(m_nWidth, m_nHeight);
-    m_nX = GuiScreenWidth() / 2 - m_nWidth / 2;
-    m_nY = GuiScreenHeight() / 2 - m_nHeight / 2;
-    m_pDialog->SetLocation(m_nX, m_nY);
+    Recalc();
     m_nListHeight = m_nHeight - m_pDialog->GetCaptionHeight();
     FontSize measured = pDefaultFont->GetLittleTextScreenSize("Y", 0);
     m_pList->SetLocation(2, measured.cy + 2);
     m_pList->SetSize(m_nWidth - 4, m_nListHeight - measured.cy - 4);
+}
+
+void CDownloadWindow::Recalc()
+{
+    if (!m_pDialog)
+        return;
+    m_nX = GuiScreenWidth() / 2 - m_nWidth / 2;
+    m_nY = GuiScreenHeight() / 2 - m_nHeight / 2;
+    m_pDialog->SetLocation(m_nX, m_nY);
 }
 
 void CDownloadWindow::GetRect(RECT* out)

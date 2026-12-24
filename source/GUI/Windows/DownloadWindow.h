@@ -39,6 +39,8 @@ public:
 
     void ResetDialogControls(CDXUTDialog* dialog);
     void ResetFonts();
+    // its place on the screen
+    void Recalc();
     void ClearRecords();
     void Show(uint32 mode);
     void Hide();

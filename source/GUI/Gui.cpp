@@ -27,6 +27,8 @@
 
 static bool s_initialised;
 static int s_fontScreenWidth;
+// the screen the windows were placed on
+static int s_layoutWidth, s_layoutHeight;
 
 CDXUTDialogResourceManager* g_pDialogResources;
 CDXUTDialog* g_pGameUiDialog;
@@ -231,6 +233,23 @@ void GuiShutdown()
     s_initialised = false;
 }
 
+// the windows' places on the screen, which the size of the game's window changes
+static void GuiUpdateLayout()
+{
+    s_layoutWidth = GuiScreenWidth();
+    s_layoutHeight = GuiScreenHeight();
+    // the open input keeps its own size: the screen's would take the clicks that close it
+    if (pCmdWindow->IsActive())
+        pCmdWindow->ResetLayout();
+    else if (g_pGameUiDialog)
+        g_pGameUiDialog->SetSize(GuiScreenWidth(), GuiScreenHeight());
+    pScoreBoard->Recalc();
+    pSpawnScreen->Recalc();
+    pDownloadWindow->Recalc();
+    if (pDialog->IsActive())
+        pDialog->Recalc();
+}
+
 void GuiRecreateFonts()
 {
     if (!s_initialised)
@@ -241,12 +260,8 @@ void GuiRecreateFonts()
     pChatWindow->RecalcFontSize();
     pChatWindow->UpdateScrollbar();
     GuiRefreshDialogFonts();
-    // the open input keeps its own size: the screen's would take the clicks that close it
-    if (pCmdWindow->IsActive())
-        pCmdWindow->ResetLayout();
-    else if (g_pGameUiDialog)
-        g_pGameUiDialog->SetSize(GuiScreenWidth(), GuiScreenHeight());
-    pScoreBoard->Recalc();
+    pDialog->ResetFonts();
+    GuiUpdateLayout();
 }
 
 void GuiPreRender()
@@ -338,6 +353,8 @@ void GuiRender2d()
     GuiInitialise();
     if (GuiScreenWidth() != s_fontScreenWidth)
         GuiRecreateFonts();
+    else if (GuiScreenWidth() != s_layoutWidth || GuiScreenHeight() != s_layoutHeight)
+        GuiUpdateLayout();
 
     // samp calls it where the game called Render2dStuff, ahead of the present
     GuiProcessInputEnabling();

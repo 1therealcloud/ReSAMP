@@ -56,7 +56,10 @@ public:
     // an ime composition runs in the input
     bool IsInputHidden();
     void Draw();
+    // its place and its controls' for the screen
     void Recalc();
+    // an open one measured again with new fonts, what's typed or selected stays
+    void ResetFonts();
     RECT* GetRect(RECT* rect);
     bool IsActive()
     {
@@ -72,6 +75,7 @@ public:
     }
 
 private:
+    void MeasureContent();
     int GetTextWidth(const char* text);
     int GetFontHeight();
     // limit counts characters, output holds limit * UTF8_MAX_CHAR + 1 bytes
