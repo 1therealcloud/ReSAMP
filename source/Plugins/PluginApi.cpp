@@ -2,6 +2,7 @@
 
 #include "../Audio/ScriptAudioStream.h"
 #include "../Core/Charset.h"
+#include "../Core/Console.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
@@ -10,7 +11,7 @@
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
 #include "../FrontEnd/Text.h"
-#include "../GUI/Windows/Console.h"
+#include "../GUI/Windows/ConsoleWindow.h"
 #include "../Scripts/Commands.h"
 #include "../Scripts/CustomScript.h"
 #include "../Scripts/Script.h"
@@ -549,7 +550,7 @@ public:
 
     bool IsOpen() override
     {
-        return CConsole::IsOpen();
+        return CConsoleWindow::IsOpen();
     }
 };
 

@@ -9,6 +9,7 @@
 #include "../Audio/Hardware/AEAudioHardware.h"
 #include "../Audio/Hardware/AEAudioMixer.h"
 #include "../Core/Archive/ArchiveFiles.h"
+#include "../Core/Console.h"
 #include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
@@ -21,7 +22,8 @@
 #include "../GUI/Menu/ExtraSettings.h"
 #include "../GUI/Menu/ImGuiMenu.h"
 #include "../GUI/Screenshot.h"
-#include "../GUI/Windows/Console.h"
+#include "../GUI/Windows/ConsoleWindow.h"
+#include "../GUI/Windows/DebugOverlay.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/NetGame.h"
@@ -329,6 +331,8 @@ static int GameMain(void* instance)
 
     // console.ini, before the single instance check its multiprocess option skips and the log its start opens
     CConsole::Init();
+    CConsoleWindow::Init();
+    CDebugOverlay::Init();
     // sampfuncs' multiprocess lets another copy run
     if (!CConsole::GetOption(CONSOLE_MULTIPROCESS) && isAlreadyRunning())
     {
@@ -626,6 +630,7 @@ static int GameMain(void* instance)
     AudioEngine.Shutdown();
     FreeVideoModeList();
     CImGuiMenu::Shutdown();
+    CConsoleWindow::Shutdown();
     CConsole::Shutdown();
     RsEventHandler(rsRWTERMINATE, NULL);
     ExceptionsSetWindow(NULL);

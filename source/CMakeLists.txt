@@ -136,6 +136,7 @@ add_executable(gta_sa WIN32
 	World/Game.cpp
 	Core/KeyGen.cpp
 	Core/StbImage.cpp
+	Core/Console.cpp
 	Core/IniFile.cpp
 	Core/Log.cpp
 	App/Frame.cpp
@@ -368,7 +369,8 @@ add_executable(gta_sa WIN32
 	GUI/Menu/GraphicsMenu.cpp
 	GUI/Gui.cpp
 	GUI/Menu/ImGuiMenu.cpp
-	GUI/Windows/Console.cpp
+	GUI/Windows/ConsoleWindow.cpp
+	GUI/Windows/DebugOverlay.cpp
 	GUI/DXUT/GuiBase.cpp
 	GUI/Windows/HelpDialog.cpp
 	GUI/Labels/Label.cpp

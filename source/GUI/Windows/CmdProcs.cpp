@@ -1,6 +1,7 @@
 #include "CmdProcs.h"
 
 #include "../../App/Skeleton.h"
+#include "../../Core/Console.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Network/LocalPlayer.h"
@@ -25,7 +26,6 @@
 #include "../Labels/Label.h"
 #include "ChatWindow.h"
 #include "CmdWindow.h"
-#include "Console.h"
 #include "DeathWindow.h"
 
 #include <SDL3/SDL_events.h>

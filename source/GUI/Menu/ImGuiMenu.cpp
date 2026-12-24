@@ -1,8 +1,10 @@
 // The imgui menu: dear imgui's context, its sdl3 input and its renderer on librw's device
 #include "ImGuiMenu.h"
 
+#include "../DXUT/FontFace.h"
 #include "../Windows/CmdWindow.h"
-#include "../Windows/Console.h"
+#include "../Windows/ConsoleWindow.h"
+#include "../Windows/DebugOverlay.h"
 #include "GraphicsMenu.h"
 
 #include <imgui.h>
@@ -27,7 +29,7 @@ static const float IMGUI_MENU_STYLE_FONT_SIZE = 13.0f;
 static const float IMGUI_MENU_FONT_SCALE = 1.0f / 1.5f;
 
 static bool s_bInitialised;
-// the graphics menu, the console is CConsole's
+// the graphics menu, the console is CConsoleWindow's
 static bool s_bOpen;
 // the text the console's key types is dropped
 static bool s_bDropText;
@@ -464,6 +466,17 @@ static void DrawOverlay()
 }
 #endif
 
+ImFont* CImGuiMenu::AddFont(const char* faceName, int weight)
+{
+    std::string path;
+    int index = 0;
+    if (!FontFindFile(faceName, weight, path, index))
+        return NULL;
+    ImFontConfig config;
+    config.FontNo = index;
+    return ImGui::GetIO().Fonts->AddFontFromFileTTF(path.c_str(), 0.0f, &config);
+}
+
 void CImGuiMenu::Init(SDL_Window* pWindow)
 {
     if (s_bInitialised || !pWindow)
@@ -475,7 +488,8 @@ void CImGuiMenu::Init(SDL_Window* pWindow)
     // the windows' places aren't kept in an imgui.ini in the game's folder
     io.IniFilename = NULL;
     io.Fonts->AddFontDefaultVector();
-    CConsole::InitFonts();
+    CConsoleWindow::InitFonts();
+    CDebugOverlay::InitFonts();
 
 #ifdef RW_VULKAN
     bool bPlatform = ImGui_ImplSDL3_InitForVulkan(pWindow);
@@ -524,12 +538,12 @@ void CImGuiMenu::Shutdown()
     s_bInitialised = false;
     s_bOpen = false;
     s_bFrameReady = false;
-    CConsole::SetOpen(false);
+    CConsoleWindow::SetOpen(false);
 }
 
 bool CImGuiMenu::IsOpen()
 {
-    return s_bOpen || CConsole::IsOpen();
+    return s_bOpen || CConsoleWindow::IsOpen();
 }
 
 // nothing held or pressed carries over
@@ -552,16 +566,16 @@ void CImGuiMenu::SetOpen(bool bOpen)
 
 static void SetConsoleOpen(bool bOpen)
 {
-    if (bOpen == CConsole::IsOpen())
+    if (bOpen == CConsoleWindow::IsOpen())
         return;
-    CConsole::SetOpen(bOpen);
+    CConsoleWindow::SetOpen(bOpen);
     ResetInput();
 }
 
 bool CImGuiMenu::WantsTextInput()
 {
     // the console has the keyboard while it's open
-    return CConsole::IsOpen() || (s_bOpen && ImGui::GetIO().WantTextInput);
+    return CConsoleWindow::IsOpen() || (s_bOpen && ImGui::GetIO().WantTextInput);
 }
 
 // like sa-mp's scoreboard the keyboard stays the game's, the menu takes only its key, esc and a focused text field's.
@@ -596,15 +610,15 @@ static bool ProcessKey(const SDL_Event& event)
         s_bKeyTaken[scancode] = true;
         return true;
     }
-    if (CConsole::IsToggleKey(scancode))
+    if (CConsoleWindow::IsToggleKey(scancode))
     {
         // sampfuncs': not over the pause menu or while sa-mp's chat input or a menu text field is
         bool bMenuTyping = s_bOpen && ImGui::GetIO().WantTextInput;
         bool bChatTyping = pCmdWindow && pCmdWindow->IsActive();
-        if (CConsole::IsOpen() || (!FrontEndMenuManager.IsField5cSet() && !bMenuTyping && !bChatTyping))
+        if (CConsoleWindow::IsOpen() || (!FrontEndMenuManager.IsField5cSet() && !bMenuTyping && !bChatTyping))
         {
             if (!key.repeat)
-                SetConsoleOpen(!CConsole::IsOpen());
+                SetConsoleOpen(!CConsoleWindow::IsOpen());
             s_bDropText = true;
             s_bKeyTaken[scancode] = true;
             return true;
@@ -617,7 +631,7 @@ static bool ProcessKey(const SDL_Event& event)
     }
 
     // esc closes the console first
-    if (scancode == SDL_SCANCODE_ESCAPE && CConsole::IsOpen())
+    if (scancode == SDL_SCANCODE_ESCAPE && CConsoleWindow::IsOpen())
     {
         if (!key.repeat)
             SetConsoleOpen(false);
@@ -730,7 +744,7 @@ static void UpdateScale()
 
 void CImGuiMenu::Frame()
 {
-    if (!s_bInitialised || (!IsOpen() && !CConsole::HasOverlay()))
+    if (!s_bInitialised || (!IsOpen() && !CDebugOverlay::IsVisible()))
         return;
     if (FrontEndMenuManager.IsField5cSet())
     {
@@ -759,13 +773,13 @@ void CImGuiMenu::Frame()
             s_bInitialised = false;
             s_bOpen = false;
             s_bFrameReady = false;
-            CConsole::SetOpen(false);
+            CConsoleWindow::SetOpen(false);
             return;
         }
     }
 #endif
     // optimisation: the overlay alone is drawn again when it changes, else what the last frame drew is
-    bool bOverlayChanged = CConsole::UpdateOverlay();
+    bool bOverlayChanged = CDebugOverlay::Update();
     if (!IsOpen() && !bOverlayChanged && s_bOverlayDrawn)
     {
         s_bFrameReady = true;
@@ -794,7 +808,8 @@ void CImGuiMenu::Frame()
     bool bOpen = true;
     if (s_bOpen)
         CGraphicsMenu::Draw(&bOpen);
-    CConsole::Draw(s_fScale);
+    CConsoleWindow::Draw(s_fScale);
+    CDebugOverlay::Draw(s_fScale);
 
     ImGui::Render();
     s_bFrameReady = true;

@@ -2,7 +2,9 @@
 
 #include <SDL3/SDL.h>
 
-// Dear ImGui over the game, the in-game settings menu (GraphicsMenu.cpp's window) and the console (Console.cpp). F11
+struct ImFont;
+
+// Dear ImGui over the game, the in-game settings menu (GraphicsMenu.cpp's window) and the console (ConsoleWindow.cpp). F11
 // opens and closes the menu, Esc and its window's close button close it. Open, like sa-mp's scoreboard, it has the mouse
 // and the game keeps the keyboard; the console has both. librw draws them over the finished frame, after the gamma
 // curve, so screenshots don't have them
@@ -11,6 +13,8 @@ class CImGuiMenu
 public:
     // once the window and the device are there; the menu stays off if it can't start
     static void Init(SDL_Window* pWindow);
+    // a font of the system's, NULL (the menu's own) if there's none
+    static ImFont* AddFont(const char* faceName, int weight);
     // before the device goes
     static void Shutdown();
 

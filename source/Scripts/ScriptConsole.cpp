@@ -1,8 +1,8 @@
 #include "ScriptConsole.h"
 
+#include "../Core/Console.h"
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
-#include "../GUI/Windows/Console.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "Commands.h"
 #include "CustomScript.h"
