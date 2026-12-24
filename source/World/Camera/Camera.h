@@ -663,8 +663,7 @@ public:
     }
     bool IsSphereVisible(const CVector& posn, float radius, const CMatrix* pMat)
     {
-        CVector vecCentre(posn.x, posn.y, posn.z);
-        rw::V3d::transformPoints(&vecCentre, &vecCentre, 1, (const rw::Matrix*)pMat);
+        const CVector vecCentre = *pMat * posn;
         if (vecCentre.y + radius < CDraw::GetNearClipZ())
             return false;
         if (vecCentre.y - radius > CDraw::GetFarClipZ())

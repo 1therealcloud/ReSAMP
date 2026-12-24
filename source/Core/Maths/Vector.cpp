@@ -1,6 +1,7 @@
 #include "Vector.h"
 
 #include "Matrix.h"
+#include "SIMD.h"
 
 CVector CrossProduct(const CVector& v1, const CVector& v2)
 {
@@ -11,39 +12,39 @@ CVector CrossProduct(const CVector& v1, const CVector& v2)
     return vec;
 }
 
+SIMD_BEGIN
+
 CVector Multiply3x3(const CMatrix& m, const CVector& v)
 {
     CVector vec;
-    vec.x = m.xx * v.x + m.xy * v.y + m.xz * v.z;
-    vec.y = m.yx * v.x + m.yy * v.y + m.yz * v.z;
-    vec.z = m.zx * v.x + m.zy * v.y + m.zz * v.z;
+    (Vec4::LoadColumn(&m.xx) * Vec4::Splat(v.x) + Vec4::LoadColumn(&m.xy) * Vec4::Splat(v.y) + Vec4::LoadColumn(&m.xz) * Vec4::Splat(v.z)).Store3(&vec.x);
     return vec;
 }
 
 CVector Multiply3x3(const CVector& v, const CMatrix& m)
 {
     CVector vec;
-    vec.x = m.xx * v.x + m.yx * v.y + m.zx * v.z;
-    vec.y = m.xy * v.x + m.yy * v.y + m.zy * v.z;
-    vec.z = m.xz * v.x + m.yz * v.y + m.zz * v.z;
+    Vec4 a = Vec4::LoadColumn(&m.xx);
+    Vec4 b = Vec4::LoadColumn(&m.xy);
+    Vec4 c = Vec4::LoadColumn(&m.xz);
+    Vec4::Transpose3(a, b, c);
+    (a * Vec4::Splat(v.x) + b * Vec4::Splat(v.y) + c * Vec4::Splat(v.z)).Store3(&vec.x);
     return vec;
 }
 
 void CVector::FromMultiply(const CMatrix& m, const CVector& v)
 {
-    x = m.tx + m.xx * v.x + m.xy * v.y + m.xz * v.z;
-    y = m.ty + m.yx * v.x + m.yy * v.y + m.yz * v.z;
-    z = m.tz + m.zx * v.x + m.zy * v.y + m.zz * v.z;
+    (Vec4::LoadColumn(&m.tx) + Vec4::LoadColumn(&m.xx) * Vec4::Splat(v.x) + Vec4::LoadColumn(&m.xy) * Vec4::Splat(v.y) + Vec4::LoadColumn(&m.xz) * Vec4::Splat(v.z)).Store3(&x);
 }
 
 CVector operator*(const CMatrix& m, const CVector& v)
 {
     CVector vec;
-    vec.x = m.xx * v.x + m.xy * v.y + m.xz * v.z + m.tx;
-    vec.y = m.yx * v.x + m.yy * v.y + m.yz * v.z + m.ty;
-    vec.z = m.zx * v.x + m.zy * v.y + m.zz * v.z + m.tz;
+    (Vec4::LoadColumn(&m.xx) * Vec4::Splat(v.x) + Vec4::LoadColumn(&m.xy) * Vec4::Splat(v.y) + Vec4::LoadColumn(&m.xz) * Vec4::Splat(v.z) + Vec4::LoadColumn(&m.tx)).Store3(&vec.x);
     return vec;
 }
+
+SIMD_END
 
 void CVector::Normalise()
 {

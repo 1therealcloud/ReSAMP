@@ -398,6 +398,12 @@ endif()
 # the system's headers have names of the game's
 set_source_files_properties(Core/Platform/windows.cpp Core/Platform/posix.cpp Core/Platform/linux.cpp Core/Platform/macos.cpp
 	PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+# Core/Maths/SIMD.h's functions inlined in a debug build too
+if(MSVC)
+	set_source_files_properties(Core/Maths/Matrix.cpp Core/Maths/Vector.cpp World/Entity/Placeable.cpp Collision/Collision.cpp
+		Renderer/Pipes/CustomBuildingDNPipeline.cpp
+		PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:Debug>:/Ob1>")
+endif()
 
 # the commit, branch and day of the build for the console's start, looked at on each build
 find_package(Git QUIET)

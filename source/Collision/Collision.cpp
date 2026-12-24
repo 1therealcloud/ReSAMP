@@ -2,6 +2,7 @@
 
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Matrix.h"
+#include "../Core/Maths/SIMD.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -31,9 +32,6 @@
 
 #include <algorithm>
 #include <new>
-#if defined(__SSE2__) || defined(ARCH_X64)
-#include <emmintrin.h>
-#endif
 
 // unused loop timer; UpdateAverage's body isn't known (nothing calls it)
 class CLoopTimer
@@ -1575,7 +1573,7 @@ static int32 FilterSpheres(const CColSphere* aSpheres, int32 nSpheres, const CMa
 {
     int32 n = 0;
     int32 i = 0;
-#if defined(__SSE2__) || defined(ARCH_X64)
+#ifdef SIMD_SSE2
     const __m128 vLooseMul = _mm_set1_ps(1.7321f);
     for (; i + 4 <= nSpheres; i += 4)
     {
@@ -1641,28 +1639,25 @@ static int32 FilterSpheres(const CColSphere* aSpheres, int32 nSpheres, const CMa
     return n;
 }
 
+SIMD_BEGIN
+
 // Invert(matTo) * matFrom, from matFrom's space to matTo's
 // optimisation: the same sums in the same order without the temporary matrices
 static void GetMatrixBetween(const CMatrix& matTo, const CMatrix& matFrom, CMatrix& result)
 {
-    const CMatrix& t = matTo;
     const CMatrix& f = matFrom;
-    float tx = -(t.xx * t.tx + t.yx * t.ty + t.zx * t.tz);
-    float ty = -(t.xy * t.tx + t.yy * t.ty + t.zy * t.tz);
-    float tz = -(t.xz * t.tx + t.yz * t.ty + t.zz * t.tz);
-    result.xx = t.xx * f.xx + t.yx * f.yx + t.zx * f.zx;
-    result.yx = t.xy * f.xx + t.yy * f.yx + t.zy * f.zx;
-    result.zx = t.xz * f.xx + t.yz * f.yx + t.zz * f.zx;
-    result.xy = t.xx * f.xy + t.yx * f.yy + t.zx * f.zy;
-    result.yy = t.xy * f.xy + t.yy * f.yy + t.zy * f.zy;
-    result.zy = t.xz * f.xy + t.yz * f.yy + t.zz * f.zy;
-    result.xz = t.xx * f.xz + t.yx * f.yz + t.zx * f.zz;
-    result.yz = t.xy * f.xz + t.yy * f.yz + t.zy * f.zz;
-    result.zz = t.xz * f.xz + t.yz * f.yz + t.zz * f.zz;
-    result.tx = t.xx * f.tx + t.yx * f.ty + t.zx * f.tz + tx;
-    result.ty = t.xy * f.tx + t.yy * f.ty + t.zy * f.tz + ty;
-    result.tz = t.xz * f.tx + t.yz * f.ty + t.zz * f.tz + tz;
+    Vec4 right = Vec4::LoadColumn(&matTo.xx);
+    Vec4 forward = Vec4::LoadColumn(&matTo.xy);
+    Vec4 up = Vec4::LoadColumn(&matTo.xz);
+    Vec4::Transpose3(right, forward, up);
+    const Vec4 pos = (right * Vec4::Splat(matTo.tx) + forward * Vec4::Splat(matTo.ty) + up * Vec4::Splat(matTo.tz)) * Vec4::Splat(-1.0f);
+    (right * Vec4::Splat(f.xx) + forward * Vec4::Splat(f.yx) + up * Vec4::Splat(f.zx)).Store4(&result.xx);
+    (right * Vec4::Splat(f.xy) + forward * Vec4::Splat(f.yy) + up * Vec4::Splat(f.zy)).Store4(&result.xy);
+    (right * Vec4::Splat(f.xz) + forward * Vec4::Splat(f.yz) + up * Vec4::Splat(f.zz)).Store4(&result.xz);
+    (right * Vec4::Splat(f.tx) + forward * Vec4::Splat(f.ty) + up * Vec4::Splat(f.tz) + pos).Store4(&result.tx);
 }
+
+SIMD_END
 
 static void GrowBox(CBox& box, const CVector& point, float radius)
 {

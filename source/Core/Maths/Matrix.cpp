@@ -2,6 +2,7 @@
 
 #include "Maths.h"
 #include "Quaternion.h"
+#include "SIMD.h"
 
 #include <string.h>
 
@@ -471,73 +472,47 @@ rw::Matrix* CMatrix::CopyToRwMatrix(rw::Matrix* pMatrix) const
     return pMatrix;
 }
 
+SIMD_BEGIN
+
 CMatrix& Invert(const CMatrix& m, CMatrix& output)
 {
-    output.tx = 0.0f;
-    output.ty = 0.0f;
-    output.tz = 0.0f;
-    output.xx = m.xx;
-    output.yx = m.xy;
-    output.zx = m.xz;
-    output.xy = m.yx;
-    output.yy = m.yy;
-    output.zy = m.yz;
-    output.xz = m.zx;
-    output.yz = m.zy;
-    output.zz = m.zz;
-    output.tx += output.xx * m.tx;
-    output.ty += output.yx * m.tx;
-    output.tz += output.zx * m.tx;
-    output.tx += output.xy * m.ty;
-    output.ty += output.yy * m.ty;
-    output.tz += output.zy * m.ty;
-    output.tx += output.xz * m.tz;
-    output.ty += output.yz * m.tz;
-    output.tz += output.zz * m.tz;
-    output.tx *= -1.0f;
-    output.ty *= -1.0f;
-    output.tz *= -1.0f;
+    Vec4 right = Vec4::LoadColumn(&m.xx);
+    Vec4 forward = Vec4::LoadColumn(&m.xy);
+    Vec4 up = Vec4::LoadColumn(&m.xz);
+    Vec4::Transpose3(right, forward, up);
+    const Vec4 pos = Vec4::Splat(0.0f) + right * Vec4::Splat(m.tx) + forward * Vec4::Splat(m.ty) + up * Vec4::Splat(m.tz);
+    // the pads too, pad1 is the rw matrix's flags
+    right.Store4(&output.xx);
+    forward.Store4(&output.xy);
+    up.Store4(&output.xz);
+    (pos * Vec4::Splat(-1.0f)).Store4(&output.tx);
     return output;
 }
 
 CMatrix operator*(const CMatrix& m1, const CMatrix& m2)
 {
     CMatrix mat;
+    const Vec4 right = Vec4::LoadColumn(&m1.xx);
+    const Vec4 forward = Vec4::LoadColumn(&m1.xy);
+    const Vec4 up = Vec4::LoadColumn(&m1.xz);
     // silentpatch: pad1 is the rw matrix's flags, left as whatever was on the stack a product passed on as one (the
-    // hydra's jets) could read as identity
-    mat.pad1 = 0;
-    mat.xx = m1.xx * m2.xx + m1.xy * m2.yx + m1.xz * m2.zx;
-    mat.yx = m1.yx * m2.xx + m1.yy * m2.yx + m1.yz * m2.zx;
-    mat.zx = m1.zx * m2.xx + m1.zy * m2.yx + m1.zz * m2.zx;
-    mat.xy = m1.xx * m2.xy + m1.xy * m2.yy + m1.xz * m2.zy;
-    mat.yy = m1.yx * m2.xy + m1.yy * m2.yy + m1.yz * m2.zy;
-    mat.zy = m1.zx * m2.xy + m1.zy * m2.yy + m1.zz * m2.zy;
-    mat.xz = m1.xx * m2.xz + m1.xy * m2.yz + m1.xz * m2.zz;
-    mat.yz = m1.yx * m2.xz + m1.yy * m2.yz + m1.yz * m2.zz;
-    mat.zz = m1.zx * m2.xz + m1.zy * m2.yz + m1.zz * m2.zz;
-    mat.tx = m1.xx * m2.tx + m1.xy * m2.ty + m1.xz * m2.tz + m1.tx;
-    mat.ty = m1.yx * m2.tx + m1.yy * m2.ty + m1.yz * m2.tz + m1.ty;
-    mat.tz = m1.zx * m2.tx + m1.zy * m2.ty + m1.zz * m2.tz + m1.tz;
+    // hydra's jets) could read as identity. The pads are stored as 0
+    (right * Vec4::Splat(m2.xx) + forward * Vec4::Splat(m2.yx) + up * Vec4::Splat(m2.zx)).Store4(&mat.xx);
+    (right * Vec4::Splat(m2.xy) + forward * Vec4::Splat(m2.yy) + up * Vec4::Splat(m2.zy)).Store4(&mat.xy);
+    (right * Vec4::Splat(m2.xz) + forward * Vec4::Splat(m2.yz) + up * Vec4::Splat(m2.zz)).Store4(&mat.xz);
+    (right * Vec4::Splat(m2.tx) + forward * Vec4::Splat(m2.ty) + up * Vec4::Splat(m2.tz) + Vec4::LoadColumn(&m1.tx)).Store4(&mat.tx);
     return mat;
 }
 
 CMatrix operator+(const CMatrix& m1, const CMatrix& m2)
 {
     CMatrix mat;
-    mat.xx = m1.xx + m2.xx;
-    mat.yx = m1.yx + m2.yx;
-    mat.zx = m1.zx + m2.zx;
-    mat.xy = m1.xy + m2.xy;
-    mat.yy = m1.yy + m2.yy;
-    mat.zy = m1.zy + m2.zy;
-    mat.xz = m1.xz + m2.xz;
-    mat.yz = m1.yz + m2.yz;
-    mat.zz = m1.zz + m2.zz;
-    mat.tx = m1.tx + m2.tx;
-    mat.ty = m1.ty + m2.ty;
-    mat.tz = m1.tz + m2.tz;
+    for (int32 i = 0; i < 16; i += 4)
+        (Vec4::LoadColumn(&m1.xx + i) + Vec4::LoadColumn(&m2.xx + i)).Store4(&mat.xx + i);
     return mat;
 }
+
+SIMD_END
 
 void CMatrix::Update()
 {
