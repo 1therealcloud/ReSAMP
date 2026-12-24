@@ -4,6 +4,7 @@
 #include "../../Collision/ColModel.h"
 #include "../../Collision/ColStore.h"
 #include "../../Core/CdStream.h"
+#include "../../Core/Charset.h"
 #include "../../Core/Directory.h"
 #include "../../Core/Exceptions.h"
 #include "../../Core/FileMgr.h"
@@ -235,7 +236,9 @@ int32 CStreaming::AddImageToList(const char* pName, bool bRegisterFiles)
             StrCopy(ms_files[i].m_name, pImageName);
             ms_files[i].m_lsn = lsn;
             ms_files[i].m_bRegister = bRegisterFiles;
-            CLog::Print("* image: %s", pImageName);
+            char utf8Name[GAME_MAX_PATH * 2];
+            SystemToUtf8(pImageName, utf8Name, sizeof(utf8Name));
+            CLog::Print("* image: %s", utf8Name);
             return i;
         }
     }

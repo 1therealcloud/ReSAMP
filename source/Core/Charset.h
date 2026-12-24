@@ -18,6 +18,8 @@ size_t ConvertCharset(const char* fromCharset, const char* toCharset, const char
 // the server's charset to utf-8 and back, same contract
 size_t ServerToUtf8(const char* text, char* out, size_t outSize);
 size_t Utf8ToServer(const char* text, char* out, size_t outSize);
+// the system's charset (the game's file paths) to utf-8 for the log, same contract. plain ascii takes no converter
+size_t SystemToUtf8(const char* text, char* out, size_t outSize);
 // the most bytes one character takes in utf-8; a buffer for n characters of server text takes n * this + 1
 #define UTF8_MAX_CHAR 4
 // the bytes of text's first character, a broken one ends where it breaks; 0 at the end

@@ -7,6 +7,7 @@
 #include <mutex>
 
 #include <errno.h>
+#include <stdio.h>
 #include <string.h>
 #include <wchar.h>
 
@@ -163,6 +164,19 @@ size_t ServerToUtf8(const char* text, char* out, size_t outSize)
 size_t Utf8ToServer(const char* text, char* out, size_t outSize)
 {
     return ConvertCharset("UTF-8", GetServerCharset(), text, out, outSize);
+}
+
+size_t SystemToUtf8(const char* text, char* out, size_t outSize)
+{
+    const char* end = text;
+    while (end && *end && (unsigned char)*end < 0x80)
+        end++;
+    if (end && *end)
+        return ConvertCharset(GetSystemCharset(), "UTF-8", text, out, outSize);
+    if (outSize == 0)
+        return 0;
+    snprintf(out, outSize, "%s", text ? text : "");
+    return strlen(out);
 }
 
 size_t Utf8CharLength(const char* text)

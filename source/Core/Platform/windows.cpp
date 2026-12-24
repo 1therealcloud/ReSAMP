@@ -641,10 +641,19 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
     if (snapshot != INVALID_HANDLE_VALUE)
     {
-        MODULEENTRY32 entry;
+        MODULEENTRY32W entry;
         entry.dwSize = sizeof(entry);
-        for (BOOL more = Module32First(snapshot, &entry); more; more = Module32Next(snapshot, &entry))
-            fprintf(file, "%s    %p    %08lx    %s\n", entry.szModule, (void*)entry.modBaseAddr, entry.modBaseSize, entry.szExePath);
+        for (BOOL more = Module32FirstW(snapshot, &entry); more; more = Module32NextW(snapshot, &entry))
+        {
+            // the log is utf-8
+            char name[SDL_arraysize(entry.szModule) * 3];
+            char modulePath[SDL_arraysize(entry.szExePath) * 3];
+            if (!WideCharToMultiByte(CP_UTF8, 0, entry.szModule, -1, name, sizeof(name), NULL, NULL))
+                name[0] = '\0';
+            if (!WideCharToMultiByte(CP_UTF8, 0, entry.szExePath, -1, modulePath, sizeof(modulePath), NULL, NULL))
+                modulePath[0] = '\0';
+            fprintf(file, "%s    %p    %08lx    %s\n", name, (void*)entry.modBaseAddr, entry.modBaseSize, modulePath);
+        }
         CloseHandle(snapshot);
     }
     fclose(file);

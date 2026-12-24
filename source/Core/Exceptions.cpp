@@ -1,5 +1,6 @@
 #include "Exceptions.h"
 
+#include "Charset.h"
 #include "Platform/platform.h"
 
 #include <SDL3/SDL.h>
@@ -19,6 +20,8 @@ static char s_title[64];
 static SDL_Window* s_pWindow;
 // what the code said before it raised the error, empty for a fault
 static char s_reason[512];
+// the same for the log
+static char s_reasonUtf8[1024];
 
 static void SDLCALL MinimizeWindow(void*)
 {
@@ -44,7 +47,7 @@ static void OnCrashReported(const char* cause, const char* location)
     if (FILE* file = fopen(s_logPath, "a"))
     {
         if (s_reason[0])
-            fprintf(file, "! the game crashed: %s (%s) at %s\n", s_reason, cause, location);
+            fprintf(file, "! the game crashed: %s (%s) at %s\n", s_reasonUtf8, cause, location);
         else
             fprintf(file, "! the game crashed: %s at %s\n", cause, location);
         fclose(file);
@@ -66,6 +69,7 @@ void FatalError(const char* format, ...)
         va_start(args, format);
         vsnprintf(s_reason, sizeof(s_reason), format, args);
         va_end(args);
+        SystemToUtf8(s_reason, s_reasonUtf8, sizeof(s_reasonUtf8));
     }
     RaiseFatalError();
 }

@@ -1,7 +1,7 @@
 #include "FontFace.h"
 
 #include "../../Core/Charset.h"
-#include "../../Core/FileMgr.h"
+#include "../../Core/Log.h"
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -445,7 +445,7 @@ void FontAddPrivateFile(const char* path)
     size_t count = s_fontPrivateFaces.size();
     FontScanFile(path, s_fontPrivateFaces);
     if (s_fontPrivateFaces.size() == count)
-        CFileMgr::LogError("font couldn't be loaded: %s", path);
+        CLog::Print("! font couldn't be loaded: %s", path);
     s_fontFamilyCache.clear();
 }
 

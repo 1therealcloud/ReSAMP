@@ -1,7 +1,9 @@
 #include "StartupLog.h"
 
+#include "../Core/Charset.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
+#include "../Core/Platform/platform.h"
 #include "../ModLoader/ModLoader.h"
 
 #include <SDL3/SDL.h>
@@ -117,10 +119,17 @@ void LogStartup(int argc, char** argv)
     CLog::Print("command line: %s", commandLine.c_str());
     CLog::Print("");
 
-    CLog::Print("* game folder: %s", CFileMgr::GetRootDirectory());
-    CLog::Print("* user files: %s", CFileMgr::GetUserDirectory());
+    // the log is utf-8, the paths are in the system's charset
+    char path[GAME_MAX_PATH * UTF8_MAX_CHAR + 1];
+    SystemToUtf8(CFileMgr::GetRootDirectory(), path, sizeof(path));
+    CLog::Print("* game folder: %s", path);
+    SystemToUtf8(CFileMgr::GetUserDirectory(), path, sizeof(path));
+    CLog::Print("* user files: %s", path);
     if (CModLoader::IsPresent())
-        CLog::Print("* mod loader: %s, %d mods", CModLoader::GetRootPath().c_str(), (int)CModLoader::GetActiveMods().size());
+    {
+        SystemToUtf8(CModLoader::GetRootPath().c_str(), path, sizeof(path));
+        CLog::Print("* mod loader: %s, %d mods", path, (int)CModLoader::GetActiveMods().size());
+    }
 }
 
 void LogRenderDevice()

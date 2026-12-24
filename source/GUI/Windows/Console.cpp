@@ -7,6 +7,7 @@
 #include "../../Audio/Hardware/AEAudioMixer.h"
 #include "../../Collision/ColPoint.h"
 #include "../../Collision/ColStore.h"
+#include "../../Core/Charset.h"
 #include "../../Core/Exceptions.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/Log.h"
@@ -497,7 +498,10 @@ static std::streambuf* s_pOldCin;
 
 static void DebugOutput(const char* text, size_t length)
 {
-    s_pDebugOutput->sputn(text, (std::streamsize)length);
+    // windows gives it in the system's charset, the console is utf-8
+    std::string ansi(text, length);
+    std::string utf8(length * UTF8_MAX_CHAR + 1, '\0');
+    s_pDebugOutput->sputn(utf8.data(), (std::streamsize)SystemToUtf8(ansi.c_str(), &utf8[0], utf8.size()));
 }
 
 static void HookStreams()
