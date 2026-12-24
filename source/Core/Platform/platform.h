@@ -139,6 +139,11 @@ void SetAppDefaults();
 // a path in an environment variable of this process, for the libraries that read one. One the user set stays
 void SetPathVariable(const char* name, const char* path);
 
+// the processor's cores this process can run on, not counting a core's second thread; at least 1
+int32_t GetNumPhysicalCores();
+// the calling thread's, for the debugger and the profiler
+void SetCurrentThreadName(const char* name);
+
 // memory
 
 // the process's memory in bytes: its committed private memory and its resident set (what is in ram); false if unknown

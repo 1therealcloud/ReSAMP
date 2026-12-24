@@ -5,6 +5,7 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
+#include "../Core/Threading/Thread.h"
 #include "../Renderer/RwStuff/Setup.h"
 #include "ClientConfig.h"
 #include "Windows/ChatWindow.h"
@@ -169,7 +170,7 @@ static bool SaveScreen(const char* path, int index, bool photo)
     // the last writer has ended or is about to
     if (s_writer.thread.joinable())
         s_writer.thread.join();
-    s_writer.thread = std::thread(WriteScreenshots);
+    s_writer.thread = CThread::Start("Screenshots", THREADPRIORITY_LOW, WriteScreenshots);
     return true;
 }
 

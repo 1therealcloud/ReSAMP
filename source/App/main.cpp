@@ -15,6 +15,7 @@
 #include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
 #include "../Core/Platform/platform.h"
+#include "../Core/Threading/JobManager.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/LoadingScreen.h"
 #include "../FrontEnd/Text.h"
@@ -221,6 +222,7 @@ rw::bool32 RsInitialize()
         return FALSE;
     }
 
+    CJobManager::Initialise();
     CFileMgr::Initialise();
     // mod loader: before the game loads anything, its files can come from the mods
     CModLoader::Init();
@@ -636,6 +638,7 @@ static int GameMain(void* instance)
     }
 
     AudioEngine.Shutdown();
+    CJobManager::Shutdown();
     FreeVideoModeList();
     CImGuiMenu::Shutdown();
     CConsoleWindow::Shutdown();

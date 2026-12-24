@@ -5,6 +5,7 @@
 #include "../Audio/Hardware/AEAudioHardware.h"
 #include "../Core/CdStream.h"
 #include "../Core/Platform/platform.h"
+#include "../Core/Threading/Thread.h"
 #include "../Core/_stl_extensions.h"
 #include "ModFiles.h"
 #include "ModLoader.h"
@@ -584,7 +585,7 @@ void CModAudio::BuildBanks(tBankLookup* pLookup, int16 NumBanks, int16 NumBankSl
     gbBankReaderQuit = false;
     gbBankReadQueued = false;
     gbBankReading = false;
-    gBankReader = std::thread(BankReaderThread);
+    gBankReader = CThread::Start("Sound banks", THREADPRIORITY_NORMAL, BankReaderThread);
 }
 
 void CModAudio::RebuildBanks(tBankLookup* pLookup, int16 NumBanks, std::vector<bool>& changed)

@@ -147,6 +147,8 @@ add_executable(gta_sa WIN32
 	World/Pools.cpp
 	Core/Templates/PtrList.cpp
 	Core/Templates/QuadTree.cpp
+	Core/Threading/JobManager.cpp
+	Core/Threading/Thread.cpp
 	World/References.cpp
 	Renderer/World/Renderer.cpp
 	World/Ropes.cpp

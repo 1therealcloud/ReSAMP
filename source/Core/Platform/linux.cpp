@@ -4,6 +4,8 @@
 #include <dirent.h>
 #include <link.h>
 #include <poll.h>
+#include <pthread.h>
+#include <sched.h>
 #include <ucontext.h>
 #include <unistd.h>
 #include <unordered_map>
@@ -217,6 +219,41 @@ void CloseDirectoryWatcher(DirectoryWatcher* watcher)
     close(watcher->notify);
     close(watcher->stop);
     delete watcher;
+}
+
+int32_t GetNumPhysicalCores()
+{
+    cpu_set_t set;
+    CPU_ZERO(&set);
+    if (sched_getaffinity(0, sizeof(set), &set) != 0)
+        return 1;
+
+    // a core's threads have the same list of siblings
+    std::vector<std::string> cores;
+    for (int cpu = 0; cpu < CPU_SETSIZE; cpu++)
+    {
+        if (!CPU_ISSET(cpu, &set))
+            continue;
+        char text[256];
+        snprintf(text, sizeof(text), "/sys/devices/system/cpu/cpu%d/topology/thread_siblings_list", cpu);
+        FILE* file = fopen(text, "r");
+        // unknown, it counts as a core of its own
+        if (!file || !fgets(text, sizeof(text), file))
+            snprintf(text, sizeof(text), "cpu%d", cpu);
+        if (file)
+            fclose(file);
+        if (std::find(cores.begin(), cores.end(), text) == cores.end())
+            cores.push_back(text);
+    }
+    return cores.empty() ? 1 : (int32_t)cores.size();
+}
+
+void SetCurrentThreadName(const char* name)
+{
+    // a longer one is refused
+    char text[16];
+    snprintf(text, sizeof(text), "%s", name);
+    pthread_setname_np(pthread_self(), text);
 }
 
 bool GetProcessMemory(uint64_t* committed, uint64_t* resident)

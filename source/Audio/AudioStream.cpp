@@ -4,6 +4,7 @@
 
 #include "../App/App.h"
 #include "../App/Skeleton.h"
+#include "../Core/Threading/Thread.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/ClientConfig.h"
 #include "../GUI/Gui.h"
@@ -1096,7 +1097,7 @@ void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bo
     s_bActive = true;
     try
     {
-        std::thread(Worker, std::string(s_szURL)).detach();
+        CThread::Start("Audio url", THREADPRIORITY_NORMAL, Worker, std::string(s_szURL)).detach();
     }
     catch (...)
     {
@@ -1179,7 +1180,7 @@ CNetAudioSource* NetAudioSourceOpen(const char* szURL)
     CNetAudioSource* pSource = new CNetAudioSource;
     try
     {
-        std::thread(NetWorker, pSource, std::string(szURL)).detach();
+        CThread::Start("Audio url 3d", THREADPRIORITY_NORMAL, NetWorker, pSource, std::string(szURL)).detach();
     }
     catch (...)
     {

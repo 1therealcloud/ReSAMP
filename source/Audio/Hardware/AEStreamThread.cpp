@@ -1,6 +1,7 @@
 #include "AEStreamThread.h"
 
 #include "../../Core/Platform/platform.h"
+#include "../../Core/Threading/Thread.h"
 #include "AEAudioUtility.h"
 #include "AEStreamingChannel.h"
 #include "AEStreamingDecoder.h"
@@ -43,7 +44,7 @@ bool CAEStreamThread::Initialise(CAEStreamingChannel* pStreamingChannel, const t
 void CAEStreamThread::Start()
 {
     m_bActive = true;
-    m_thread = std::thread(MainLoop, this);
+    m_thread = CThread::Start("Audio stream", THREADPRIORITY_NORMAL, MainLoop, this);
 }
 
 void CAEStreamThread::Stop()

@@ -6,6 +6,7 @@
 #include <mach-o/dyld.h>
 #include <mach/mach.h>
 #include <mutex>
+#include <pthread.h>
 #include <strings.h>
 #include <unistd.h>
 
@@ -212,6 +213,20 @@ static bool GetTaskMemory(task_vm_info_data_t* info)
     mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
     memset(info, 0, sizeof(*info));
     return task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)info, &count) == KERN_SUCCESS;
+}
+
+int32_t GetNumPhysicalCores()
+{
+    int32_t cores = 0;
+    size_t size = sizeof(cores);
+    if (sysctlbyname("hw.physicalcpu", &cores, &size, NULL, 0) != 0 || cores < 1)
+        return 1;
+    return cores;
+}
+
+void SetCurrentThreadName(const char* name)
+{
+    pthread_setname_np(name);
 }
 
 bool GetProcessMemory(uint64_t* committed, uint64_t* resident)

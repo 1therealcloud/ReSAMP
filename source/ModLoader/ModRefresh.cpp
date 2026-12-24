@@ -4,6 +4,7 @@
 #include "../Collision/SurfaceTable.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Platform/platform.h"
+#include "../Core/Threading/Thread.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Radar.h"
@@ -183,8 +184,6 @@ static void TakeBurst(const std::string& root, CWatchBurst& burst)
 
 static void WatcherThread(DirectoryWatcher* pWatcher, std::string root)
 {
-    SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
-
     CWatchBurst burst = CWatchBurst();
     bool bPending = false;
     uint64 lastChange = 0;
@@ -242,7 +241,7 @@ void CModLoader::UpdateWatcher()
         Log("Warning: The mods' folder can't be watched for changes.");
         return;
     }
-    s_watcher = std::thread(WatcherThread, s_pWatcher, GetRootPath());
+    s_watcher = CThread::Start("Mod watcher", THREADPRIORITY_LOW, WatcherThread, s_pWatcher, GetRootPath());
     Log("Watching the mods' folder for changes.");
 }
 

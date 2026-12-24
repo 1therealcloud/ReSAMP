@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <tlhelp32.h>
+#include <vector>
 // after windows.h
 #include <dbghelp.h>
 
@@ -41,6 +42,36 @@ const char* GetSystemCharset()
     if (!charset[0] || !CharsetExists(charset))
         StrCopy(charset, "WINDOWS-1252");
     return charset;
+}
+
+int32_t GetNumPhysicalCores()
+{
+    DWORD size = 0;
+    GetLogicalProcessorInformation(NULL, &size);
+    std::vector<SYSTEM_LOGICAL_PROCESSOR_INFORMATION> infos(size / sizeof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION));
+    if (infos.empty() || !GetLogicalProcessorInformation(infos.data(), &size))
+        return SDL_GetNumLogicalCPUCores();
+
+    DWORD_PTR processMask, systemMask;
+    if (!GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask) || !processMask)
+        processMask = ~(DWORD_PTR)0;
+    int32_t cores = 0;
+    for (const SYSTEM_LOGICAL_PROCESSOR_INFORMATION& info : infos)
+    {
+        if (info.Relationship == RelationProcessorCore && (info.ProcessorMask & processMask))
+            cores++;
+    }
+    return cores > 0 ? cores : 1;
+}
+
+void SetCurrentThreadName(const char* name)
+{
+    // windows 10's
+    typedef HRESULT(WINAPI * SetThreadDescriptionProc)(HANDLE, PCWSTR);
+    static SetThreadDescriptionProc proc = (SetThreadDescriptionProc)(void*)GetProcAddress(GetModuleHandleA("kernel32.dll"), "SetThreadDescription");
+    WCHAR wide[64];
+    if (proc && MultiByteToWideChar(CP_UTF8, 0, name, -1, wide, 64))
+        proc(GetCurrentThread(), wide);
 }
 
 void DebugOutput(const char* text)

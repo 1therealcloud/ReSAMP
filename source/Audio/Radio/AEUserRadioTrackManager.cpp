@@ -13,6 +13,7 @@
 #endif
 #include "../../Core/MemoryMgr.h"
 #include "../../Core/Platform/platform.h"
+#include "../../Core/Threading/Thread.h"
 #include "../../World/Camera/Camera.h"
 #include "../Hardware/AEAudioUtility.h"
 #include "../Hardware/AEDataStream.h"
@@ -441,7 +442,7 @@ bool CUserTracksStuff::startUtraxThread()
     {
         case USER_TRACKS_SCAN_IDLE:
             m_nScanState = USER_TRACKS_SCAN_RUNNING;
-            std::thread(writeUtraxThread, this).detach();
+            CThread::Start("User tracks", THREADPRIORITY_NORMAL, writeUtraxThread, this).detach();
             return false;
         case USER_TRACKS_SCAN_RUNNING:
             return false;

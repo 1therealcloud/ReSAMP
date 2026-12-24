@@ -7,6 +7,7 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
+#include "../Core/Threading/JobManager.h"
 #include "../ModLoader/ModLoader.h"
 
 #include <SDL3/SDL.h>
@@ -140,6 +141,7 @@ void LogRenderDevice()
 {
     CLog::Print("");
     CLog::Print("* CPU: %s, %d threads", CCpuInfo::GetName(), CCpuInfo::GetNumThreads());
+    CLog::Print("* workers: %d", CJobManager::GetNumThreads() - 1);
     if (*CCpuInfo::GetInstructionSets())
         CLog::Print("* instruction sets: %s", CCpuInfo::GetInstructionSets());
 #ifdef RW_VULKAN
