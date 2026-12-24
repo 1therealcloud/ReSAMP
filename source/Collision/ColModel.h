@@ -13,9 +13,6 @@ class CColTriangle;
 class CColTrianglePlane;
 class CColTriangleBvh;
 
-template <class T>
-class CLink;
-
 // the box, then the sphere
 class CBoundingBox
 {
@@ -149,9 +146,7 @@ public:
     void GetShadTrianglePoint(CVector& pt, int32 index) const;
     void CalculateTrianglePlanes();
     void RemoveTrianglePlanes();
-    void SetLinkPtr(CLink<CCollisionData*>* pLink);
-    CLink<CCollisionData*>* GetLinkPtr();
-    // optimisation: the triangles' tree, kept after the link pointer; null with no planes or few triangles
+    // optimisation: the triangles' tree, kept after the planes; null with no planes or few triangles
     CColTriangleBvh* GetTriangleBvh();
     // the count and the sections come right before the triangles here
     int32 GetNoOfColModelSections()
@@ -198,4 +193,26 @@ public:
     void CalculateTrianglePlanes();
     void RemoveTrianglePlanes();
     void MakeMultipleAlloc();
+};
+
+// a col model as one test takes it: a test with other bounds, or with other or no lines or triangles, sets them here and
+// not in the model, which all the entities of it share
+class CColModelView : public CBoundingBox
+{
+public:
+    CCollisionData* m_pColData;
+    int32 m_nNoOfTriangles;
+    // or disks
+    int32 m_nNoOfLines;
+    const CColLine* m_pLineArray;
+
+    CColModelView(CColModel& colModel) : CBoundingBox(colModel), m_pColData(colModel.m_pColData), m_nNoOfTriangles(0), m_nNoOfLines(0), m_pLineArray(NULL)
+    {
+        if (m_pColData)
+        {
+            m_nNoOfTriangles = m_pColData->m_nNoOfTriangles;
+            m_nNoOfLines = m_pColData->m_nNoOfLines;
+            m_pLineArray = m_pColData->m_pLineArray;
+        }
+    }
 };

@@ -142,6 +142,8 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
             m_pBoxArray[i] = cCol.m_pBoxArray[i];
     }
 
+    // the planes are the old triangles'
+    CCollision::RemoveTrianglePlanes(this);
     if (cCol.m_nNoOfTriangles == 0)
     {
         m_nNoOfTriangles = 0;
@@ -240,25 +242,23 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
     return *this;
 }
 
-// the pointer-aligned slots after the planes: the link pointer, then the tree's
-static void** LinkSlot(CColTrianglePlane* aPlanes, int32 nTriangles)
+// the pointer aligned slot after the planes: the tree's
+static CColTriangleBvh** TreeSlot(CColTrianglePlane* aPlanes, int32 nTriangles)
 {
     uintptr_t ptr = (uintptr_t)&aPlanes[nTriangles];
     ptr = (ptr + sizeof(void*) - 1) & ~(uintptr_t)(sizeof(void*) - 1);
-    return (void**)ptr;
+    return (CColTriangleBvh**)ptr;
 }
 
 void CCollisionData::CalculateTrianglePlanes()
 {
-    // room for the link pointer after the planes (SetLinkPtr)
-    m_pTrianglePlaneArray = (CColTrianglePlane*)CMemoryMgr::Malloc(
-        // room for an 8-byte link pointer at an 8-byte boundary too, and the tree's after it
-        m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane) + 2 * sizeof(void*), 0);
+    // room for the tree's pointer after the planes, at a pointer's boundary
+    m_pTrianglePlaneArray = (CColTrianglePlane*)CMemoryMgr::Malloc(m_nNoOfTriangles * sizeof(CColTrianglePlane) + 2 * sizeof(void*), 0);
 
     for (int32 i = 0; i < m_nNoOfTriangles; i++)
         m_pTrianglePlaneArray[i].Set(m_pTriCompressedVectorArray, m_pTriangleArray[i]);
 
-    LinkSlot(m_pTrianglePlaneArray, m_nNoOfTriangles)[1] = CColTriangleBvh::Build(this);
+    *TreeSlot(m_pTrianglePlaneArray, m_nNoOfTriangles) = CColTriangleBvh::Build(this);
 }
 
 // the vectors are compressed here, 1/128 to a unit (CompressedFloat.h)
@@ -286,19 +286,9 @@ void CCollisionData::RemoveTrianglePlanes()
     m_pTrianglePlaneArray = NULL;
 }
 
-void CCollisionData::SetLinkPtr(CLink<CCollisionData*>* pLink)
-{
-    LinkSlot(m_pTrianglePlaneArray, m_nNoOfTriangles)[0] = pLink;
-}
-
-CLink<CCollisionData*>* CCollisionData::GetLinkPtr()
-{
-    return (CLink<CCollisionData*>*)LinkSlot(m_pTrianglePlaneArray, m_nNoOfTriangles)[0];
-}
-
 CColTriangleBvh* CCollisionData::GetTriangleBvh()
 {
-    return m_pTrianglePlaneArray ? (CColTriangleBvh*)LinkSlot(m_pTrianglePlaneArray, m_nNoOfTriangles)[1] : NULL;
+    return m_pTrianglePlaneArray ? *TreeSlot(m_pTrianglePlaneArray, m_nNoOfTriangles) : NULL;
 }
 
 // the m_deleteUncompressed bit decides whether the data is freed at all
@@ -328,6 +318,7 @@ void CColModel::MakeMultipleAlloc()
 
     p_newCollData->Copy(*m_pColData);
 
+    CCollision::RemoveTrianglePlanes(m_pColData);
     CMemoryMgr::Free(m_pColData);
     m_pColData = p_newCollData;
     m_useSingleAlloc = false;

@@ -51,7 +51,6 @@ public:
     void UpdateAverage();
 };
 
-CLinkList<CCollisionData*> CCollision::ms_colModelCache;
 static bool gbTryDoubleSidedCollision;
 // set by CCam::Process_FollowCar_SA
 bool gTopSphereCastTest = false;
@@ -90,25 +89,16 @@ float CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
 
 void CCollision::Init()
 {
-    ms_colModelCache.Init(COL_MODEL_CACHE_SIZE);
     CColStore::Initialise();
 }
 
 void CCollision::Shutdown()
 {
-    CLink<CCollisionData*>* pNextLink = ms_colModelCache.GetLast()->GetPrevious();
-    while (pNextLink != ms_colModelCache.GetFirst())
-    {
-        if (pNextLink->item)
-            pNextLink->item->RemoveTrianglePlanes();
-        pNextLink = pNextLink->GetPrevious();
-    }
-    ms_colModelCache.Shutdown();
     CColStore::Shutdown();
 }
 
 // optimisation: the triangles a tree found, for the test that asked
-static uint16 s_aNearTriangles[32768];
+static thread_local uint16 s_aNearTriangles[32768];
 
 void CCollision::CalculateTrianglePlanes(CColModel* pModel)
 {
@@ -117,32 +107,12 @@ void CCollision::CalculateTrianglePlanes(CColModel* pModel)
         CalculateTrianglePlanes(pColData);
 }
 
+// optimisation: the planes and the tree stay until the model's gone, 50 models had them at a time and each test moved its
+// model in their list
 void CCollision::CalculateTrianglePlanes(CCollisionData* pColData)
 {
-    CLink<CCollisionData*>* pLink;
-
-    if (pColData->m_nNoOfTriangles == 0)
-        return;
-
-    if (pColData->m_pTrianglePlaneArray)
-    {
-        pLink = pColData->GetLinkPtr();
-        pLink->Remove();
-        ms_colModelCache.GetFirst()->Insert(pLink);
-    }
-    else
-    {
-        pLink = ms_colModelCache.Insert(pColData);
-        if (pLink == NULL)
-        {
-            CLink<CCollisionData*>* pOldLink = ms_colModelCache.GetLast()->GetPrevious();
-            pOldLink->item->RemoveTrianglePlanes();
-            ms_colModelCache.Remove(pOldLink);
-            pLink = ms_colModelCache.Insert(pColData);
-        }
+    if (pColData->m_nNoOfTriangles != 0 && !pColData->m_pTrianglePlaneArray)
         pColData->CalculateTrianglePlanes();
-        pColData->SetLinkPtr(pLink);
-    }
 }
 
 void CCollision::RemoveTrianglePlanes(CColModel* pModel)
@@ -154,10 +124,6 @@ void CCollision::RemoveTrianglePlanes(CColModel* pModel)
 
 void CCollision::RemoveTrianglePlanes(CCollisionData* pColData)
 {
-    if (pColData->m_pTrianglePlaneArray == NULL)
-        return;
-    CLink<CCollisionData*>* pLink = pColData->GetLinkPtr();
-    ms_colModelCache.Remove(pLink);
     pColData->RemoveTrianglePlanes();
 }
 
@@ -1354,7 +1320,7 @@ bool CCollision::TestLineOfSight(const CColLine& line, const CMatrix& mat, CColM
     if (pColData == NULL)
         return false;
 
-    static CMatrix matTransform;
+    CMatrix matTransform;
 
     Invert(mat, matTransform);
 
@@ -1405,7 +1371,7 @@ bool CCollision::TestLineOfSight(const CColLine& line, const CMatrix& mat, CColM
 bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
                                     bool bShootThroughStuff)
 {
-    static CMatrix matTransform;
+    CMatrix matTransform;
     CCollisionData* pColData = colModel.GetCollisionData();
     if (pColData == NULL)
         return false;
@@ -1472,7 +1438,7 @@ bool CCollision::ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, C
     if (pColData == NULL)
         return false;
 
-    static CStoredCollPoly TempStoredPoly;
+    CStoredCollPoly TempStoredPoly;
     float DeltaX, DeltaY, DeltaZ;
     CColLine TempLine;
     int32 i;
@@ -1700,28 +1666,30 @@ static CBox GetReach(const CColSphere* aSpheres, const int32* aIndices, int32 nI
     return reach;
 }
 
-int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, const CMatrix& matB, CColModel& colModelB, CColPoint* aColPoints, CColPoint* aLineColPoints,
-                                   float* aLineRatios, bool bReturnAllCollisions)
+int32 CCollision::ProcessColModels(const CMatrix& matA, const CColModelView& colModelA, const CMatrix& matB, const CColModelView& colModelB, CColPoint* aColPoints,
+                                   CColPoint* aLineColPoints, float* aLineRatios, bool bReturnAllCollisions)
 {
     ZoneScopedN("CCollision::ProcessColModels");
-    static CColSphere aSpheresA[MAX_COLMODEL_TEST_SPHERES];
-    static CColSphere aSpheresB[MAX_COLMODEL_TEST_SPHERES];
-    static CColLine aLinesA[MAX_COLMODEL_TEST_LINES];
-    static int32 aSphereIndicesA[MAX_COLMODEL_TEST_SPHERES];
-    static int32 aSphereIndicesB[MAX_COLMODEL_TEST_SPHERES];
-    static int32 aBoxIndicesA[MAX_COLMODEL_TEST_BOXES];
-    static int32 aBoxIndicesB[MAX_COLMODEL_TEST_BOXES];
-    static int32 aTriangleIndicesA[MAX_COLMODEL_TEST_TRIANGLES];
-    static int32 aTriangleIndicesB[MAX_COLMODEL_TEST_TRIANGLES];
-    static int32 aLineIndicesA[MAX_COLMODEL_TEST_LINES];
-    static bool aCollided[MAX_COLMODEL_TEST_LINES];
-    static CMatrix matAB;
-    static CMatrix matBA;
+    CColSphere aSpheresA[MAX_COLMODEL_TEST_SPHERES];
+    CColSphere aSpheresB[MAX_COLMODEL_TEST_SPHERES];
+    CColLine aLinesA[MAX_COLMODEL_TEST_LINES];
+    int32 aSphereIndicesA[MAX_COLMODEL_TEST_SPHERES];
+    int32 aSphereIndicesB[MAX_COLMODEL_TEST_SPHERES];
+    int32 aBoxIndicesA[MAX_COLMODEL_TEST_BOXES];
+    int32 aBoxIndicesB[MAX_COLMODEL_TEST_BOXES];
+    int32 aTriangleIndicesA[MAX_COLMODEL_TEST_TRIANGLES];
+    int32 aTriangleIndicesB[MAX_COLMODEL_TEST_TRIANGLES];
+    int32 aLineIndicesA[MAX_COLMODEL_TEST_LINES];
+    bool aCollided[MAX_COLMODEL_TEST_LINES];
+    CMatrix matAB;
+    CMatrix matBA;
 
     CColSphere* pSphere;
 
-    CCollisionData* pColDataA = colModelA.GetCollisionData();
-    CCollisionData* pColDataB = colModelB.GetCollisionData();
+    CCollisionData* pColDataA = colModelA.m_pColData;
+    CCollisionData* pColDataB = colModelB.m_pColData;
+    // two of one model: the original leaves both without disks, the count is the model's
+    const int32 nNoOfDisksB = pColDataA == pColDataB ? colModelA.m_nNoOfLines : colModelB.m_nNoOfLines;
 
     bool bCollided = false;
     int32 i, j;
@@ -1755,19 +1723,19 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
     int32 nNoOfSphereIndicesA = FilterSpheres(pColDataA->m_pSphereArray, pColDataA->m_nNoOfSpheres, matAB, bLooseA, boxBInA, colModelB.GetBoundBox(), aSpheresA, aSphereIndicesA);
 
     // optimisation: B's spheres only meet A's spheres, lines, disks, boxes and triangles
-    if (nNoOfSphereIndicesA == 0 && pColDataA->m_nNoOfLines == 0 && !pColDataA->m_useDisksNotLines && pColDataA->m_nNoOfBoxes == 0 && pColDataA->m_nNoOfTriangles == 0)
+    if (nNoOfSphereIndicesA == 0 && colModelA.m_nNoOfLines == 0 && !pColDataA->m_useDisksNotLines && pColDataA->m_nNoOfBoxes == 0 && colModelA.m_nNoOfTriangles == 0)
         return 0;
 
     int32 nNoOfSphereIndicesB = FilterSpheres(pColDataB->m_pSphereArray, pColDataB->m_nNoOfSpheres, matBA, bLooseB, boxAInB, colModelA.GetBoundBox(), aSpheresB, aSphereIndicesB);
 
-    if (nNoOfSphereIndicesA == 0 && pColDataA->m_nNoOfLines == 0 && nNoOfSphereIndicesB == 0)
+    if (nNoOfSphereIndicesA == 0 && colModelA.m_nNoOfLines == 0 && nNoOfSphereIndicesB == 0)
         return 0;
 
     int32 nNoOfDiskIndicesB = 0;
-    if (pColDataB->m_useDisksNotLines && pColDataB->m_nNoOfDisks)
+    if (pColDataB->m_useDisksNotLines && nNoOfDisksB)
     {
         // the disks go after the spheres, as indices past the sphere count
-        for (i = 0; i < pColDataB->m_nNoOfDisks && i + pColDataB->m_nNoOfSpheres < MAX_COLMODEL_TEST_SPHERES; i++)
+        for (i = 0; i < nNoOfDisksB && i + pColDataB->m_nNoOfSpheres < MAX_COLMODEL_TEST_SPHERES; i++)
         {
             CColSphere& disk = aSpheresB[i + pColDataB->m_nNoOfSpheres];
             disk.m_fRadius = pColDataB->m_pDiskArray[i].m_fRadius;
@@ -1789,10 +1757,10 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
     if (!pColDataA->m_useDisksNotLines)
     {
         CBox reach = GetReach(aSpheresA, aSphereIndicesA, nNoOfSphereIndicesA);
-        for (i = 0; i < pColDataA->m_nNoOfLines; i++)
+        for (i = 0; i < colModelA.m_nNoOfLines; i++)
         {
-            GrowBox(reach, matAB * pColDataA->m_pLineArray[i].m_vecStart, TRIANGLE_REACH_SLACK);
-            GrowBox(reach, matAB * pColDataA->m_pLineArray[i].m_vecEnd, TRIANGLE_REACH_SLACK);
+            GrowBox(reach, matAB * colModelA.m_pLineArray[i].m_vecStart, TRIANGLE_REACH_SLACK);
+            GrowBox(reach, matAB * colModelA.m_pLineArray[i].m_vecEnd, TRIANGLE_REACH_SLACK);
         }
         ShrinkBox(boxNearA, reach);
     }
@@ -1810,11 +1778,12 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
         }
     }
 
-    CalculateTrianglePlanes(pColDataB);
+    if (colModelB.m_nNoOfTriangles)
+        CalculateTrianglePlanes(pColDataB);
     CColTrianglePlane* pPlanesB = pColDataB->m_pTrianglePlaneArray;
 
     int32 nNoOfTriangleIndicesB = 0;
-    if (pColDataB->m_nNoOfTriangles)
+    if (colModelB.m_nNoOfTriangles)
     {
         const CColTriangleBvh* pBvh = pColDataB->GetTriangleBvh();
         if (pColDataB->m_useColModelSections && pBvh)
@@ -1883,7 +1852,7 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
         }
         else
         {
-            for (i = 0; i < pColDataB->m_nNoOfTriangles; i++)
+            for (i = 0; i < colModelB.m_nNoOfTriangles; i++)
             {
                 if (TestSphereTriangle(sphereBoundA, pColDataB->m_pTriCompressedVectorArray, pColDataB->m_pTriangleArray[i], pColDataB->m_pTrianglePlaneArray[i]))
                 {
@@ -1916,7 +1885,7 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
                 if (ProcessSphereSphere(aSpheresA[aSphereIndicesA[j]], pColDataB->m_pSphereArray[aSphereIndicesB[i]], aColPoints[nNoOfCollisions], fDistanceSqr))
                     bCollided = true;
             }
-            else if (pColDataB->m_useDisksNotLines && pColDataB->m_nNoOfDisks)
+            else if (pColDataB->m_useDisksNotLines && nNoOfDisksB)
             {
                 if (ProcessSphereSphere(aSpheresA[aSphereIndicesA[j]], pColDataB->m_pDiskArray[aSphereIndicesB[i] - pColDataB->m_nNoOfSpheres], aColPoints[nNoOfCollisions],
                                         fDistanceSqr))
@@ -1976,17 +1945,17 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
         CVector vecTempColPt, vecTempColNorm;
         float fWheelOffsetCalc;
 
-        for (int32 k = 0; k < pColDataA->m_nNoOfDisks; k++)
+        for (int32 k = 0; k < colModelA.m_nNoOfLines; k++)
             pColDataA->m_pDiskArray[k].m_vecCentre.z = aLineRatios[k];
 
-        for (i = 0; i < pColDataA->m_nNoOfDisks; i++)
+        for (i = 0; i < colModelA.m_nNoOfLines; i++)
         {
             aSpheresA[i].m_fRadius = pColDataA->m_pDiskArray[i].m_fRadius;
             aSpheresA[i].m_vecCentre = matAB * pColDataA->m_pDiskArray[i].m_vecCentre;
             aSpheresA[i].m_data = pColDataA->m_pDiskArray[i].m_data;
         }
 
-        for (i = 0; i < pColDataA->m_nNoOfDisks; i++)
+        for (i = 0; i < colModelA.m_nNoOfLines; i++)
         {
             aCollided[i] = false;
             aColPoints[nNoOfCollisions].SetDepth(-1.0f);
@@ -2098,14 +2067,14 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
     }
     else
     {
-        for (i = 0; i < pColDataA->m_nNoOfLines; i++)
+        for (i = 0; i < colModelA.m_nNoOfLines; i++)
         {
-            aLinesA[i].m_vecStart = matAB * pColDataA->m_pLineArray[i].m_vecStart;
-            aLinesA[i].m_vecEnd = matAB * pColDataA->m_pLineArray[i].m_vecEnd;
+            aLinesA[i].m_vecStart = matAB * colModelA.m_pLineArray[i].m_vecStart;
+            aLinesA[i].m_vecEnd = matAB * colModelA.m_pLineArray[i].m_vecEnd;
         }
 
         int32 nNoOfLineIndicesA = 0;
-        for (i = 0; i < pColDataA->m_nNoOfLines; i++)
+        for (i = 0; i < colModelA.m_nNoOfLines; i++)
         {
             aLineIndicesA[nNoOfLineIndicesA] = i;
             nNoOfLineIndicesA++;
@@ -2152,21 +2121,21 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, co
     int32 nNoOfBoxIndicesA = 0;
     int32 nExtraCollisions = 0;
 
-    if (nNoOfSphereIndicesB > 0 && (pColDataA->m_nNoOfTriangles || pColDataA->m_nNoOfBoxes))
+    if (nNoOfSphereIndicesB > 0 && (colModelA.m_nNoOfTriangles || pColDataA->m_nNoOfBoxes))
     {
         CColSphere sphereBoundB;
         sphereBoundB.m_fRadius = colModelB.GetBoundSphere().m_fRadius;
         sphereBoundB.m_vecCentre = matBA * colModelB.GetBoundSphere().m_vecCentre;
 
-        if (pColDataA->m_nNoOfTriangles)
+        if (colModelA.m_nNoOfTriangles)
         {
-            CalculateTrianglePlanes(&colModelA);
+            CalculateTrianglePlanes(pColDataA);
 
             // optimisation: only the triangles the tree finds near B's chosen spheres, in the same order
             CBox boxNearB = GetSphereBox(sphereBoundB);
             ShrinkBox(boxNearB, GetReach(aSpheresB, aSphereIndicesB, nNoOfSphereIndicesB));
             const CColTriangleBvh* pBvhA = pColDataA->GetTriangleBvh();
-            int32 nTrianglesA = pBvhA ? pBvhA->FindNearBox(boxNearB.m_vecMin, boxNearB.m_vecMax, s_aNearTriangles) : pColDataA->m_nNoOfTriangles;
+            int32 nTrianglesA = pBvhA ? pBvhA->FindNearBox(boxNearB.m_vecMin, boxNearB.m_vecMax, s_aNearTriangles) : colModelA.m_nNoOfTriangles;
             for (int32 k = 0; k < nTrianglesA; k++)
             {
                 i = pBvhA ? s_aNearTriangles[k] : k;

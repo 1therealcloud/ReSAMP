@@ -4528,9 +4528,9 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
 
     {
         CColModel& ColModel = GetColModel();
-        CCollisionData* pColData = ColModel.GetCollisionData();
 
-        int32 nNoOfLines = pColData->m_nNoOfLines;
+        CColModelView view(ColModel);
+        CColModelView otherView(pEntity->GetColModel());
         int32 nNoOfCollisions = 0;
         int32 nNoOfWheelCollisions = 0;
 
@@ -4554,35 +4554,18 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
 
         if (m_nPhysicalFlags.bHalfSpeedCollision || m_nPhysicalFlags.bSkipLineCol || pEntity->GetIsTypePed() || (m_nModelIndex == -2 && pEntity->GetIsTypeVehicle()))
         {
-            pColData->m_nNoOfLines = 0;
+            view.m_nNoOfLines = 0;
         }
 
-        int32 nNoOfTris = -1;
-        int32 nOtherNoOfTris = -1;
         if (m_pTowingVehicle == pEntity || m_pVehicleBeingTowed == pEntity)
         {
-            nNoOfTris = pColData->m_nNoOfTriangles;
-            pColData->m_nNoOfTriangles = 0;
-            nOtherNoOfTris = pEntity->GetColModel().GetCollisionData()->m_nNoOfTriangles;
-            pEntity->GetColModel().GetCollisionData()->m_nNoOfTriangles = 0;
+            view.m_nNoOfTriangles = 0;
+            otherView.m_nNoOfTriangles = 0;
         }
 
-        nNoOfCollisions = CCollision::ProcessColModels(GetMatrix(), ColModel, pEntity->GetMatrix(), pEntity->GetColModel(), aColPoints, aAutomobileColPoints, aWheelRatios, false);
+        nNoOfCollisions = CCollision::ProcessColModels(GetMatrix(), view, pEntity->GetMatrix(), otherView, aColPoints, aAutomobileColPoints, aWheelRatios, false);
 
-        if (nOtherNoOfTris >= 0)
-        {
-            pEntity->GetColModel().GetCollisionData()->m_nNoOfTriangles = nOtherNoOfTris;
-        }
-        if (nNoOfTris >= 0)
-        {
-            pColData->m_nNoOfTriangles = nNoOfTris;
-        }
-
-        if (pColData->m_nNoOfLines == 0)
-        {
-            pColData->m_nNoOfLines = nNoOfLines;
-        }
-        else
+        if (view.m_nNoOfLines != 0)
         {
             for (int32 i = 0; i < MAX_WHEELS; i++)
             {

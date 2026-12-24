@@ -2203,16 +2203,16 @@ int32 CBike::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 
     {
         CColModel& colModel = GetColModel();
-        CCollisionData* pColData = colModel.GetCollisionData();
+        CColModelView view(colModel);
         int32 nNoOfCollisions = 0;
         int32 nNoOfWheelCollisions = 0;
 
         float aOldWheelRatios[4] = {m_aWheelRatios[0], m_aWheelRatios[1], m_aWheelRatios[2], m_aWheelRatios[3]};
 
         if (m_nPhysicalFlags.bSkipLineCol || m_nPhysicalFlags.bHalfSpeedCollision || pEntity->GetIsTypePed())
-            pColData->m_nNoOfLines = 0;
+            view.m_nNoOfLines = 0;
 
-        nNoOfCollisions = CCollision::ProcessColModels(GetMatrix(), colModel, pEntity->GetMatrix(), pEntity->GetColModel(), aColPoints, m_aWheelColPoints, m_aWheelRatios, false);
+        nNoOfCollisions = CCollision::ProcessColModels(GetMatrix(), view, pEntity->GetMatrix(), pEntity->GetColModel(), aColPoints, m_aWheelColPoints, m_aWheelRatios, false);
 
         if (pDriver && m_nTestPedCollision)
         {
@@ -2248,9 +2248,7 @@ int32 CBike::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
             }
         }
 
-        if (pColData->m_nNoOfLines == 0)
-            pColData->m_nNoOfLines = NUM_BIKE_WHEEL_LINES;
-        else
+        if (view.m_nNoOfLines != 0)
         {
             for (int32 i = 0; i < NUM_BIKE_WHEEL_LINES; i++)
             {

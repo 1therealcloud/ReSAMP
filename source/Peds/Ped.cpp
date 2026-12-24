@@ -1476,50 +1476,43 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
     if (pEntity->GetIsTypeVehicle() && ((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         bProcessingBoat = true;
 
+    // without the lines the bounds are the model's, with them they grow to hold them
+    CColModelView pedView(*pPedCol);
+    CColLine aLegLines[2] = {pColData->m_pLineArray[0], pColData->m_pLineArray[1]};
+
     if (!m_nPhysicalFlags.bSkipLineCol && !m_nPhysicalFlags.bHalfSpeedCollision && !m_nPhysicalFlags.bForceHitReturnFalse && !m_pAttachToEntity && !pEntity->GetIsTypePed())
     {
         if (!GetCollisionProcessed())
             SetCollisionProcessed(true);
 
-        pColData->m_pLineArray[0].m_vecStart.z = 0.0f;
-        pColData->m_pLineArray[0].m_vecEnd.z = -1.0f;
+        aLegLines[0].m_vecStart.z = 0.0f;
+        aLegLines[0].m_vecEnd.z = -1.0f;
         bDoLegLine = true;
 
         if (GetWasStanding())
-            pColData->m_pLineArray[0].m_vecEnd.z += fGroundColLineOffset;
+            aLegLines[0].m_vecEnd.z += fGroundColLineOffset;
 
         fTopOfCol = pColData->m_pSphereArray[2].m_vecCentre.z + pColData->m_pSphereArray[2].m_fRadius;
         if (m_nPedFlags.bCheckColAboveHead)
         {
             float fDistGroundToCol = 1.0f + (pColData->m_pSphereArray[0].m_vecCentre.z - pColData->m_pSphereArray[0].m_fRadius);
 
-            pColData->m_pLineArray[1].m_vecStart.z = fTopOfCol;
-            pColData->m_pLineArray[1].m_vecStart.z -= fDistGroundToCol;
-            pColData->m_pLineArray[1].m_vecEnd.z = fTopOfCol;
-            pColData->m_pLineArray[1].m_vecEnd.z += fDistGroundToCol;
-        }
+            aLegLines[1].m_vecStart.z = fTopOfCol;
+            aLegLines[1].m_vecStart.z -= fDistGroundToCol;
+            aLegLines[1].m_vecEnd.z = fTopOfCol;
+            aLegLines[1].m_vecEnd.z += fDistGroundToCol;
 
-        if (m_nPedFlags.bCheckColAboveHead)
-        {
-            pColData->m_nNoOfLines = 2;
-            pPedCol->SetBoundRadius(pColData->m_pLineArray[1].m_vecEnd.z);
-            pPedCol->SetBoundBoxMaxZ(pColData->m_pLineArray[1].m_vecEnd.z);
-            pPedCol->SetBoundBoxMinZ(pColData->m_pLineArray[0].m_vecEnd.z);
+            pedView.m_nNoOfLines = 2;
+            pedView.SetBoundRadius(aLegLines[1].m_vecEnd.z);
+            pedView.SetBoundBoxMaxZ(aLegLines[1].m_vecEnd.z);
         }
         else
         {
-            pColData->m_nNoOfLines = 1;
-            pPedCol->SetBoundRadius(CMaths::Abs(pColData->m_pLineArray[0].m_vecEnd.z));
-            pPedCol->SetBoundBoxMaxZ(0.95f);
-            pPedCol->SetBoundBoxMinZ(pColData->m_pLineArray[0].m_vecEnd.z);
+            pedView.m_nNoOfLines = 1;
+            pedView.SetBoundRadius(CMaths::Abs(aLegLines[0].m_vecEnd.z));
         }
-    }
-    else
-    {
-        pColData->m_nNoOfLines = 0;
-        pPedCol->SetBoundRadius(1.0f);
-        pPedCol->SetBoundBoxMaxZ(0.95f);
-        pPedCol->SetBoundBoxMinZ(-1.0f);
+        pedView.SetBoundBoxMinZ(aLegLines[0].m_vecEnd.z);
+        pedView.m_pLineArray = aLegLines;
     }
 
     bool bGetAllCollisions = false;
@@ -1527,16 +1520,11 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
         bGetAllCollisions = true;
 
     int32 nNoOfCollisions =
-        CCollision::ProcessColModels(GetMatrix(), *pPedCol, pEntity->GetMatrix(), pEntity->GetColModel(), aColPoints, aLegColPoints, aLegLineRatios, bGetAllCollisions);
+        CCollision::ProcessColModels(GetMatrix(), pedView, pEntity->GetMatrix(), pEntity->GetColModel(), aColPoints, aLegColPoints, aLegLineRatios, bGetAllCollisions);
     float fOldZPos = GetMatrix().GetTranslate().z;
 
     if (bDoLegLine)
     {
-        pColData->m_nNoOfLines = 0;
-        pPedCol->SetBoundRadius(1.0f);
-        pPedCol->SetBoundBoxMinZ(-1.0f);
-        pPedCol->SetBoundBoxMaxZ(0.95f);
-
         if (aLegLineRatios[0] < 1.0f)
         {
             if (!GetIsStanding() || GetMatrix().GetTranslate().z < aLegColPoints[0].GetPosition().z + 1.0f ||
@@ -1687,7 +1675,7 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
             m_vecMoveSpeed.z = 0.0f;
             SetIsStanding(true);
 
-            if (GetMatrix().GetTranslate().z > fOldZPos + 0.1f && pColData->m_nNoOfLines == 0 && IsPlayer())
+            if (GetMatrix().GetTranslate().z > fOldZPos + 0.1f && IsPlayer())
                 nNoOfCollisions = CCollision::ProcessColModels(GetMatrix(), *pPedCol, pEntity->GetMatrix(), pEntity->GetColModel(), aColPoints, NULL, NULL, false);
         }
         else
