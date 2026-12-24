@@ -32,6 +32,11 @@ static const float WAVE_FREQUENCY_COMING = 1.06f;
 static const float WAVE_FREQUENCY_GONE = 0.92f;
 static const float WAVE_GAIN_HF_GONE = 0.25f;
 
+// a far explosion is duller: from where on, where it's the dullest and the high frequencies left there, besides the air's part
+static const float FAR_EXPLOSION_START = 30.0f;
+static const float FAR_EXPLOSION_END = 250.0f;
+static const float FAR_EXPLOSION_GAIN_HF = 0.3f;
+
 // 0 as it comes, 1 once it has passed, the ears are at the half
 static float GetWavePass(float fTimeMs)
 {
@@ -51,6 +56,11 @@ static float GetWaveFrequency(float fTimeMs)
     return CMaths::Lerp(WAVE_FREQUENCY_COMING, WAVE_FREQUENCY_GONE, GetWavePass(fTimeMs));
 }
 
+static float GetWaveGainHF(float fTimeMs)
+{
+    return CMaths::Lerp(1.0f, WAVE_GAIN_HF_GONE, GetWavePass(fTimeMs * 0.5f));
+}
+
 // the client variable keeps the time of the last update, each one moves the sound on from there
 static void UpdateWave(CAESound* pSound, float fTimeMs)
 {
@@ -65,7 +75,7 @@ static void UpdateWave(CAESound* pSound, float fTimeMs)
 
     pSound->SetEmittedVolume(pSound->GetEmittedVolume() + GetWaveVolume(fTimeMs) - GetWaveVolume(fLastTimeMs));
     pSound->SetRelativeFrequency(pSound->GetRelativeFrequency() * GetWaveFrequency(fTimeMs) / GetWaveFrequency(fLastTimeMs));
-    pSound->SetGainHF(CMaths::Lerp(1.0f, WAVE_GAIN_HF_GONE, GetWavePass(fTimeMs * 0.5f)));
+    pSound->SetGainHF(pSound->GetGainHF() * GetWaveGainHF(fTimeMs) / GetWaveGainHF(fLastTimeMs));
     pSound->SetClientVariable(fTimeMs);
 }
 
@@ -92,21 +102,30 @@ void CAEExplosionAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPo
         {
             fEventVolume = m_pAudioEventVolumes[AudioEvent] + fVolumeOffsetdB;
 
-            int32 nDelay = CAEAudioEnvironment::GetSoundDelay((vPosition - TheCamera.GetPosition()).Magnitude());
+            fDistance = (vPosition - TheCamera.GetPosition()).Magnitude();
+            int32 nDelay = CAEAudioEnvironment::GetSoundDelay(fDistance);
+            float fFar = CMaths::Clamp((fDistance - FAR_EXPLOSION_START) / (FAR_EXPLOSION_END - FAR_EXPLOSION_START), 0.0f, 1.0f);
+            float fGainHF = CMaths::Lerp(1.0f, FAR_EXPLOSION_GAIN_HF, fFar);
 
             ExplosionFrequencyIndex = (m_nLastExplosionFrequencyIndex + 1) % 3;
             m_nLastExplosionFrequencyIndex = ExplosionFrequencyIndex;
 
             LocalSound.Initialise(SND_BANK_SLOT_EXPLOSIONS, SND_GENRL_EXPLOSIONS_NEAR_L, this, vPosition, fEventVolume, 2.0f,
                                   gfExplosionFrequencyVariations[ExplosionFrequencyIndex], 1.0f, 0, 4, 0.06f, 0);
+            LocalSound.SetGainHF(fGainHF);
+            LocalSound.SetOutside(true);
             AESoundManager.RequestNewSound(&LocalSound, nDelay);
 
             LocalSound.Initialise(SND_BANK_SLOT_EXPLOSIONS, SND_GENRL_EXPLOSIONS_MAIN_L, this, vPosition, fEventVolume, 4.0f,
                                   gfExplosionFrequencyVariations[ExplosionFrequencyIndex], 1.0f, 0, 4, 0.06f, 0);
+            LocalSound.SetGainHF(fGainHF);
+            LocalSound.SetOutside(true);
             AESoundManager.RequestNewSound(&LocalSound, nDelay);
 
             LocalSound.Initialise(SND_BANK_SLOT_EXPLOSIONS, SND_GENRL_EXPLOSIONS_LOWBEE_L, this, vPosition, fEventVolume, 7.5f,
                                   gfExplosionFrequencyVariations[ExplosionFrequencyIndex], 1.0f, 0, 4, 0.06f, 0);
+            LocalSound.SetGainHF(fGainHF);
+            LocalSound.SetOutside(true);
             AESoundManager.RequestNewSound(&LocalSound, nDelay);
 
             CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, &vPosition);
@@ -140,6 +159,8 @@ void CAEExplosionAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPo
                 LocalSound.SetAudioEvent(AE_EXPLOSION_SOUND_CAT_WAVE_LEFT);
                 LocalSound.SetClientVariable(0.0f);
             }
+            LocalSound.SetGainHF(fGainHF);
+            LocalSound.SetOutside(true);
             AESoundManager.RequestNewSound(&LocalSound, nDelay);
 
             LocalSound.Initialise(SND_BANK_SLOT_EXPLOSIONS, SND_GENRL_EXPLOSIONS_DISTANT_L, this, vRight, fDistantVolume, 12.0f, fFrequencyScalingFactorR * fWaveFrequency, 1.0f, 0,
@@ -149,6 +170,8 @@ void CAEExplosionAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPo
                 LocalSound.SetAudioEvent(AE_EXPLOSION_SOUND_CAT_WAVE_RIGHT);
                 LocalSound.SetClientVariable(0.0f);
             }
+            LocalSound.SetGainHF(fGainHF);
+            LocalSound.SetOutside(true);
             AESoundManager.RequestNewSound(&LocalSound, nDelay);
         }
     }
