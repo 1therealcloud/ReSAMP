@@ -37,6 +37,9 @@ static bool s_bDropText;
 static bool s_bFrameReady;
 // the last frame's drawing is the overlay's alone, CImGuiMenu::Frame can show it again
 static bool s_bOverlayDrawn;
+// the debug mode's crosshair and distance, built and drawn every frame over the rest
+static ImDrawList* s_pCrosshairList;
+static ImDrawData s_crosshairData;
 // keys whose press the menu took, their release is the menu's too
 static bool s_bKeyTaken[SDL_SCANCODE_COUNT];
 // buttons whose press went to sa-mp's cursor, their release goes there too
@@ -95,8 +98,9 @@ static bool InitRenderer()
     // its own pool, for the font atlas
     init.DescriptorPoolSize = IMGUI_IMPL_VULKAN_MINIMUM_SAMPLED_IMAGE_POOL_SIZE;
     init.MinImageCount = 2;
-    // its buffers go round as many draws: a frame's are free again once librw's frames in flight are done with them
-    init.ImageCount = SDL_max(SDL_max(info.numImages, info.numFrames), init.MinImageCount);
+    // its buffers go round as many draws, two a frame with the crosshair's: a frame's are free again once librw's frames
+    // in flight are done with them
+    init.ImageCount = SDL_max(SDL_max(info.numImages, info.numFrames), init.MinImageCount) * 2;
     init.UseDynamicRendering = true;
     init.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
     init.PipelineInfoMain.PipelineRenderingCreateInfo = {VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO};
@@ -434,11 +438,15 @@ static void DrawOverlay(VkCommandBuffer cmd)
         vkCmdSetViewport(cmd, 0, 1, &viewport);
         vkCmdSetScissor(cmd, 0, 1, &scissor);
         vkCmdDraw(cmd, 3, 1, 0, 0);
-        return;
     }
-    ImDrawData* pData = ImGui::GetDrawData();
-    UpdateTextures(pData);
-    ImGui_ImplVulkan_RenderDrawData(pData, cmd);
+    else
+    {
+        ImDrawData* pData = ImGui::GetDrawData();
+        UpdateTextures(pData);
+        ImGui_ImplVulkan_RenderDrawData(pData, cmd);
+    }
+    if (s_crosshairData.Valid)
+        ImGui_ImplVulkan_RenderDrawData(&s_crosshairData, cmd);
 }
 #else
 static bool InitRenderer()
@@ -463,8 +471,39 @@ static void DrawOverlay()
 
     ZoneScopedN("ImGuiMenu render");
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    if (s_crosshairData.Valid)
+        ImGui_ImplOpenGL3_RenderDrawData(&s_crosshairData);
 }
 #endif
+
+// after the frame's ImGui::Render, or for the last one's shown again
+static void BuildCrosshair()
+{
+    s_crosshairData.Clear();
+    if (!s_pCrosshairList)
+        s_pCrosshairList = IM_NEW(ImDrawList)(ImGui::GetDrawListSharedData());
+    const ImDrawData* pData = ImGui::GetDrawData();
+    s_pCrosshairList->_ResetForNewFrame();
+    s_pCrosshairList->_SetPixelDensity(pData->FramebufferScale.x);
+    s_pCrosshairList->PushClipRectFullScreen();
+    s_pCrosshairList->PushTexture(ImGui::GetIO().Fonts->TexRef);
+    if (!CDebugOverlay::DrawCrosshair(s_pCrosshairList, s_fScale))
+        return;
+    s_crosshairData.DisplayPos = pData->DisplayPos;
+    s_crosshairData.DisplaySize = pData->DisplaySize;
+    s_crosshairData.FramebufferScale = pData->FramebufferScale;
+    s_crosshairData.OwnerViewport = pData->OwnerViewport;
+    s_crosshairData.AddDrawList(s_pCrosshairList);
+    s_crosshairData.Valid = true;
+}
+
+// before the context goes
+static void DestroyCrosshair()
+{
+    s_crosshairData.Clear();
+    IM_DELETE(s_pCrosshairList);
+    s_pCrosshairList = NULL;
+}
 
 ImFont* CImGuiMenu::AddFont(const char* faceName, int weight)
 {
@@ -533,6 +572,7 @@ void CImGuiMenu::Shutdown()
     rw::gl3::setOverlayCallback(NULL);
 #endif
     ShutdownRenderer();
+    DestroyCrosshair();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
     s_bInitialised = false;
@@ -770,6 +810,7 @@ void CImGuiMenu::Frame()
             // the menu's off from here
             rw::vk::setOverlayCallback(NULL);
             rw::vk::setOverlayPrepareCallback(NULL);
+            DestroyCrosshair();
             ImGui_ImplSDL3_Shutdown();
             ImGui::DestroyContext();
             s_bInitialised = false;
@@ -784,6 +825,7 @@ void CImGuiMenu::Frame()
     bool bOverlayChanged = CDebugOverlay::Update();
     if (!IsOpen() && !bOverlayChanged && s_bOverlayDrawn)
     {
+        BuildCrosshair();
         s_bFrameReady = true;
         return;
     }
@@ -814,6 +856,7 @@ void CImGuiMenu::Frame()
     CDebugOverlay::Draw(s_fScale);
 
     ImGui::Render();
+    BuildCrosshair();
     s_bFrameReady = true;
 
     if (!bOpen)

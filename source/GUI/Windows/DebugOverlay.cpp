@@ -50,6 +50,8 @@ static const ImU32 COLOUR_FPS = IM_COL32(0xff, 0xd2, 0x3f, 0xc8);
 
 // the fps counter's lucida console 9, an em of 12 pixels, its line as high, half as big again
 static const float OVERLAY_FONT_SIZE = 18.0f;
+// the debug lines and the distance under the crosshair
+static const float DEBUG_FONT_SIZE = OVERLAY_FONT_SIZE * 0.85f;
 
 static void OnDebugChanged(CConVarBase&);
 static CConVar s_fps("fps", false, "Show fps counter", CVAR_SAVE | CVAR_OPTION | CVAR_TOGGLE);
@@ -108,9 +110,8 @@ static void CmdGetFps(const char* params)
 }
 
 // sampfuncs' font has its glyphs outlined, and a shadow of them
-static void DrawOutlinedText(ImVec2 pos, ImU32 colour, const char* text, float k)
+static void DrawOutlinedText(ImDrawList* drawList, ImVec2 pos, ImU32 colour, const char* text, float size, float k)
 {
-    ImDrawList* drawList = ImGui::GetForegroundDrawList();
     float offset = SDL_max(1.0f, SDL_roundf(k));
     ImU32 black = colour & IM_COL32_A_MASK;
     // the shadow first, a step down and right, then the outline
@@ -120,9 +121,9 @@ static void DrawOutlinedText(ImVec2 pos, ImU32 colour, const char* text, float k
         for (int y = -1; y <= 1; y++)
             for (int x = -1; x <= 1; x++)
                 if (x || y || pass == 1)
-                    drawList->AddText(ImVec2(at.x + x * offset, at.y + y * offset), black, text);
+                    drawList->AddText(s_pFont, size, ImVec2(at.x + x * offset, at.y + y * offset), black, text);
     }
-    drawList->AddText(pos, colour, text);
+    drawList->AddText(s_pFont, size, pos, colour, text);
 }
 
 static void DrawFps(float k)
@@ -130,7 +131,8 @@ static void DrawFps(float k)
     char text[16];
     snprintf(text, sizeof(text), "%d", s_nShownFps);
     ImVec2 size = ImGui::CalcTextSize(text);
-    DrawOutlinedText(ImVec2(SDL_roundf(ImGui::GetIO().DisplaySize.x - size.x - 4.0f * k), SDL_roundf(2.0f * k)), COLOUR_FPS, text, k);
+    DrawOutlinedText(ImGui::GetForegroundDrawList(), ImVec2(SDL_roundf(ImGui::GetIO().DisplaySize.x - size.x - 4.0f * k), SDL_roundf(2.0f * k)), COLOUR_FPS, text,
+                     ImGui::GetFontSize(), k);
 }
 
 static int Percent(int32 part, int32 total)
@@ -209,13 +211,20 @@ static const char* FormatFloat(char* text, size_t size, float value)
 }
 
 // the entity at the middle of the screen and how far it is
-static CEntity* GetAimEntity(const CVector& camPos, const CVector& camFront, CEntity* pIgnore, float* pDistance)
+static CEntity* GetAimEntity(float* pDistance)
 {
+    // the world comes with the pools
+    if (!CPools::ms_pPedPool)
+        return NULL;
+    CEntity* pIgnore = FindPlayerVehicle();
+    if (!pIgnore)
+        pIgnore = FindPlayerPed();
+    const CVector camPos = TheCamera.GetPosition();
     CColPoint colPoint;
     CEntity* pEntity = NULL;
     CEntity* pOldIgnore = CWorld::pIgnoreEntity;
     CWorld::pIgnoreEntity = pIgnore;
-    bool bHit = CWorld::ProcessLineOfSight(camPos, camPos + camFront * DEBUG_AIM_RANGE, colPoint, pEntity, true, true, true, true, true, false, false, false);
+    bool bHit = CWorld::ProcessLineOfSight(camPos, camPos + TheCamera.GetForward() * DEBUG_AIM_RANGE, colPoint, pEntity, true, true, true, true, true, false, false, false);
     CWorld::pIgnoreEntity = pOldIgnore;
     if (!bHit || !pEntity)
         return NULL;
@@ -307,9 +316,10 @@ static void DrawDebug(float k)
 
     const CRenderer::CullStats& cull = CRenderer::GetCullStats();
     int32 numCulled = cull.numFrustum + cull.numOccluded + cull.numBehindDepth;
-    snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%), occlusion %d (%d%%), hi-z %d (%d%%), gpu %d", numCulled, cull.numTested,
-             Percent(numCulled, cull.numTested), cull.numFrustum, Percent(cull.numFrustum, cull.numTested), cull.numOccluded, Percent(cull.numOccluded, cull.numTested),
-             cull.numBehindDepth, Percent(cull.numBehindDepth, cull.numTested), cull.numGpu);
+    snprintf(lines[numLines++], sizeof(lines[0]), "culling: %d of %d tested (%d%%), frustum %d (%d%%)", numCulled, cull.numTested, Percent(numCulled, cull.numTested),
+             cull.numFrustum, Percent(cull.numFrustum, cull.numTested));
+    snprintf(lines[numLines++], sizeof(lines[0]), "occlusion %d (%d%%), hi-z %d (%d%%), gpu %d", cull.numOccluded, Percent(cull.numOccluded, cull.numTested), cull.numBehindDepth,
+             Percent(cull.numBehindDepth, cull.numTested), cull.numGpu);
     int32 depthAge = COcclusion::GetDepthAge();
     if (depthAge == -2)
         snprintf(lines[numLines++], sizeof(lines[0]), "hi-z: no depth");
@@ -317,23 +327,20 @@ static void DrawDebug(float k)
         snprintf(lines[numLines++], sizeof(lines[0]), "hi-z: depth %d ms old", depthAge);
 
     CVector camPos = TheCamera.GetPosition();
-    CVector camFront = TheCamera.GetForward();
-    CEntity* pIgnore = NULL;
     if (CPlayerPed* pPlayer = FindPlayerPed())
     {
         const CVector& playerPos = pPlayer->GetPosition();
         CVehicle* pVehicle = FindPlayerVehicle();
-        pIgnore = pVehicle ? (CEntity*)pVehicle : pPlayer;
         CVector speed = pVehicle ? pVehicle->GetMoveSpeed() : pPlayer->GetMoveSpeed();
         snprintf(lines[numLines++], sizeof(lines[0]), "player: %.2f %.2f %.2f, rotating %.1f, %s m/s", playerPos.x, playerPos.y, playerPos.z, RADTODEG(pPlayer->GetHeading()),
                  FormatFloat(a, sizeof(a), speed.Magnitude() * MS_PER_SPEED_UNIT));
         snprintf(lines[numLines++], sizeof(lines[0]), "interior: %d, state: %s", pPlayer->GetAreaCode(), GetPlayerState(pPlayer, pVehicle));
     }
-    float aimDistance = 0.0f;
-    CEntity* pAim = GetAimEntity(camPos, camFront, pIgnore, &aimDistance);
+    snprintf(lines[numLines++], sizeof(lines[0]), "camera: %.2f, %.2f, %.2f", camPos.x, camPos.y, camPos.z);
+    float aimDistance;
+    CEntity* pAim = GetAimEntity(&aimDistance);
     if (pAim)
     {
-        snprintf(lines[numLines++], sizeof(lines[0]), "camera: %.2f, %.2f, %.2f, distance %s", camPos.x, camPos.y, camPos.z, FormatFloat(a, sizeof(a), aimDistance));
         static const char* const aEntityTypes[] = {"nothing", "building", "vehicle", "ped", "object", "dummy", "not in pools"};
         static const char* const aModelTypes[] = {"none", "atomic", "mlo", "timed", "weapon", "clump", "vehicle", "ped", "lod", "extra comps"};
         CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pAim->GetModelIndex());
@@ -348,10 +355,7 @@ static void DrawDebug(float k)
                  modelType < (int32)SDL_arraysize(aModelTypes) ? aModelTypes[modelType] : "?");
     }
     else
-    {
-        snprintf(lines[numLines++], sizeof(lines[0]), "camera: %.2f, %.2f, %.2f, distance -", camPos.x, camPos.y, camPos.z);
         snprintf(lines[numLines++], sizeof(lines[0]), "obj: -");
-    }
 
     // the zones load with the map
     if (CPools::ms_pPedPool)
@@ -377,33 +381,9 @@ static void DrawDebug(float k)
                      20.0f * log10f(SDL_max(reverb.fEchoGain, 0.001f)), reverb.fEchoDelay * 1000.0f);
     }
 
-    // minecraft's f3 crosshair at half its length: the world's axes from the screen's centre in the camera's orientation,
-    // 5 of its gui pixels long at its automatic gui scale, 4 pixels wide black lines under 2 pixels wide coloured ones. its x, y and z
-    // are east, up and south, those directions keep its colours here
-    ImDrawList* drawList = ImGui::GetForegroundDrawList();
-    const ImVec2& displaySize = ImGui::GetIO().DisplaySize;
-    ImVec2 centre(SDL_roundf(displaySize.x * 0.5f), SDL_roundf(displaySize.y * 0.5f));
-    float guiScale = SDL_max(SDL_min(SDL_floorf(displaySize.x / 320.0f), SDL_floorf(displaySize.y / 240.0f)), 1.0f);
-    CVector camUp = TheCamera.GetUp();
-    CVector camRight = CrossProduct(camFront, camUp);
-    struct
-    {
-        CVector dir;
-        ImU32 colour;
-        float depth;
-    } axes[] = {{CVector(1.0f, 0.0f, 0.0f), IM_COL32(0xff, 0x00, 0x00, 0xff)},
-                {CVector(0.0f, 0.0f, 1.0f), IM_COL32(0x00, 0xff, 0x00, 0xff)},
-                {CVector(0.0f, -1.0f, 0.0f), IM_COL32(0x7f, 0x7f, 0xff, 0xff)}};
-    for (auto& axis : axes)
-        axis.depth = DotProduct(axis.dir, camFront);
-    // the farthest first, the nearer ones cover it
-    std::sort(std::begin(axes), std::end(axes), [](const auto& a, const auto& b) { return a.depth > b.depth; });
-    for (const auto& axis : axes)
-    {
-        ImVec2 end(centre.x + DotProduct(axis.dir, camRight) * 5.0f * guiScale, centre.y - DotProduct(axis.dir, camUp) * 5.0f * guiScale);
-        drawList->AddLine(centre, end, IM_COL32_BLACK, 4.0f);
-        drawList->AddLine(centre, end, axis.colour, 2.0f);
-    }
+    // the crosshair's distance is drawn outside of imgui's frame, where new glyphs can't be added
+    for (const char* pChar = "0123456789."; *pChar; pChar++)
+        ImGui::GetFontBaked()->FindGlyph(*pChar);
 
     // under where the chat's input box opens (CChatWindow::Render's bottom, CCmdWindow::ResetLayout's height), and
     // the f5 stats then: a title and up to 27 lines in its font from 10 down
@@ -416,7 +396,7 @@ static void DrawDebug(float k)
     ImVec2 pos(SDL_roundf(10.0f * k), SDL_roundf(top + 10.0f * k));
     for (int i = 0; i < numLines; i++)
     {
-        DrawOutlinedText(pos, COLOUR_DEBUG, lines[i], k);
+        DrawOutlinedText(ImGui::GetForegroundDrawList(), pos, COLOUR_DEBUG, lines[i], ImGui::GetFontSize(), k);
         pos.y += ImGui::GetFontSize();
     }
 }
@@ -454,6 +434,8 @@ void CDebugOverlay::Init()
 void CDebugOverlay::InitFonts()
 {
     s_pFont = CImGuiMenu::AddFont("Lucida Console", 400);
+    if (!s_pFont)
+        s_pFont = ImGui::GetIO().Fonts->Fonts[0];
 }
 
 bool CDebugOverlay::IsVisible()
@@ -501,10 +483,62 @@ void CDebugOverlay::Draw(float fFontSize)
         return;
 
     float k = fFontSize / CONSOLE_BASE_FONT_SIZE;
-    ImGui::PushFont(s_pFont, SDL_roundf(OVERLAY_FONT_SIZE * k));
     if (s_fps.Get())
+    {
+        ImGui::PushFont(s_pFont, SDL_roundf(OVERLAY_FONT_SIZE * k));
         DrawFps(k);
+        ImGui::PopFont();
+    }
     if (s_debugMode.Get())
+    {
+        ImGui::PushFont(s_pFont, SDL_roundf(DEBUG_FONT_SIZE * k));
         DrawDebug(k);
-    ImGui::PopFont();
+        ImGui::PopFont();
+    }
+}
+
+// minecraft's f3 crosshair at half its length: the world's axes from the screen's centre in the camera's orientation,
+// 5 of its gui pixels long at its automatic gui scale, 4 pixels wide black lines under 2 pixels wide coloured ones. its x, y and z
+// are east, up and south, those directions keep its colours here
+bool CDebugOverlay::DrawCrosshair(ImDrawList* pDrawList, float fFontSize)
+{
+    if (!s_debugMode.Get())
+        return false;
+
+    const ImVec2& displaySize = ImGui::GetIO().DisplaySize;
+    ImVec2 centre(SDL_roundf(displaySize.x * 0.5f), SDL_roundf(displaySize.y * 0.5f));
+    float guiScale = SDL_max(SDL_min(SDL_floorf(displaySize.x / 320.0f), SDL_floorf(displaySize.y / 240.0f)), 1.0f);
+    CVector camFront = TheCamera.GetForward();
+    CVector camUp = TheCamera.GetUp();
+    CVector camRight = CrossProduct(camFront, camUp);
+    struct
+    {
+        CVector dir;
+        ImU32 colour;
+        float depth;
+    } axes[] = {{CVector(1.0f, 0.0f, 0.0f), IM_COL32(0xff, 0x00, 0x00, 0xff)},
+                {CVector(0.0f, 0.0f, 1.0f), IM_COL32(0x00, 0xff, 0x00, 0xff)},
+                {CVector(0.0f, -1.0f, 0.0f), IM_COL32(0x7f, 0x7f, 0xff, 0xff)}};
+    for (auto& axis : axes)
+        axis.depth = DotProduct(axis.dir, camFront);
+    // the farthest first, the nearer ones cover it
+    std::sort(std::begin(axes), std::end(axes), [](const auto& a, const auto& b) { return a.depth > b.depth; });
+    for (const auto& axis : axes)
+    {
+        ImVec2 end(centre.x + DotProduct(axis.dir, camRight) * 5.0f * guiScale, centre.y - DotProduct(axis.dir, camUp) * 5.0f * guiScale);
+        pDrawList->AddLine(centre, end, IM_COL32_BLACK, 4.0f);
+        pDrawList->AddLine(centre, end, axis.colour, 2.0f);
+    }
+
+    float distance;
+    if (GetAimEntity(&distance))
+    {
+        float k = fFontSize / CONSOLE_BASE_FONT_SIZE;
+        char text[16];
+        snprintf(text, sizeof(text), "%.2f", distance);
+        float fontSize = SDL_roundf(DEBUG_FONT_SIZE * k);
+        ImVec2 size = s_pFont->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, text);
+        DrawOutlinedText(pDrawList, ImVec2(SDL_roundf(centre.x - size.x * 0.5f), SDL_roundf(centre.y + 5.0f * guiScale + 4.0f * k)), COLOUR_DEBUG, text, fontSize, k);
+    }
+    return true;
 }
