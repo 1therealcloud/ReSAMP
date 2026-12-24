@@ -113,8 +113,9 @@ public:
     static float DistToLineSqr(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint);
     static bool CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox* pBox, CColSphere* pSph, CColSphere* pA, CColSphere* pB);
     static bool TestLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, bool bSeeThroughStuff, bool bShootThroughStuff);
+    // fGrowth widens the model's bound box and spheres for this test
     static bool ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
-                                   bool bShootThroughStuff);
+                                   bool bShootThroughStuff, float fGrowth = 0.0f);
     static bool ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
                                     bool bShootThroughStuff, CStoredCollPoly* pStoredPoly);
     // changes neither model, but for the disks of a monster truck as A, which are moved to their ratios

@@ -240,6 +240,8 @@ public:
     }
     void CreateHitColModelSkinned(rw::Clump* pClump);
     CColModel* AnimatePedColModelSkinned(rw::Clump* pClump);
+    // for a line test: NULL when the line misses the model's box, grown by fGrowth. mat is the ped's
+    CColModel* AnimatePedColModelSkinned(rw::Clump* pClump, const CMatrix& mat, const CColLine& line, float fGrowth);
     CColModel* AnimatePedColModelSkinnedWorld(rw::Clump* pClump);
     void SetAudioPedType(int16 apt)
     {

@@ -1369,7 +1369,7 @@ bool CCollision::TestLineOfSight(const CColLine& line, const CMatrix& mat, CColM
 }
 
 bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
-                                    bool bShootThroughStuff)
+                                    bool bShootThroughStuff, float fGrowth)
 {
     CMatrix matTransform;
     CCollisionData* pColData = colModel.GetCollisionData();
@@ -1380,7 +1380,10 @@ bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CC
 
     CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
 
-    if (!TestLineBox(lineTransform, colModel.GetBoundBox()))
+    CBox box = colModel.GetBoundBox();
+    box.m_vecMin -= CVector(fGrowth, fGrowth, fGrowth);
+    box.m_vecMax += CVector(fGrowth, fGrowth, fGrowth);
+    if (!TestLineBox(lineTransform, box))
         return false;
 
     float fRatio = fCollisionRatio;
@@ -1392,7 +1395,9 @@ bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CC
         if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pSphereArray[i].m_data.m_nSurfaceType))
             continue;
 
-        ProcessLineSphere(lineTransform, pColData->m_pSphereArray[i], colPoint, fRatio);
+        CColSphere sphere = pColData->m_pSphereArray[i];
+        sphere.m_fRadius += fGrowth;
+        ProcessLineSphere(lineTransform, sphere, colPoint, fRatio);
     }
 
     for (int32 i = 0; i < pColData->m_nNoOfBoxes; i++)

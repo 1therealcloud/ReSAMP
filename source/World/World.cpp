@@ -784,53 +784,24 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
                 pEntity8->SetScanCode(GetCurrentScanCode());
                 fStoredRatio = fRatio;
 
+                // Weapon spread makes the shot a cone: the model grows by the cone's radius at the entity's distance
+                float fConeRadius = 0.0f;
+                if (fWeaponSpreadRate > 0.0f)
+                    fConeRadius = fWeaponSpreadRate * (pEntity8->GetPosition() - line.m_vecStart).Magnitude();
+
                 // A ped is tested against its animated spheres; the options reach peds with their collision off
                 if (pEntity8->GetIsTypePed())
                 {
                     if (pEntity8->GetUsesCollision() || ((CPed*)pEntity8)->m_pAttachToEntity || (bProcessDeadPeds && !((CPed*)pEntity8)->IsAlive()) ||
                         (bProcessBikers && ((CPed*)pEntity8)->m_nPedFlags.bTestForShotInVehicle))
-                        pColModel = ((CPedModelInfo*)CModelInfo::GetModelInfo(pEntity8->GetModelIndex()))->AnimatePedColModelSkinned((rw::Clump*)pEntity8->m_pRwObject);
+                        pColModel = ((CPedModelInfo*)CModelInfo::GetModelInfo(pEntity8->GetModelIndex()))
+                                        ->AnimatePedColModelSkinned((rw::Clump*)pEntity8->m_pRwObject, pEntity8->GetMatrix(), line, fConeRadius);
                 }
                 else if (pEntity8->GetUsesCollision())
                     pColModel = &pEntity8->GetColModel();
 
-                CCollisionData* pColData;
-                if (pColModel && (pColData = pColModel->GetCollisionData()) != NULL)
-                {
-                    float fConeRadius = 0.0f;
-                    // Weapon spread makes the shot a cone: the model grows by the cone's radius at the
-                    // entity's distance while the line is tested, and shrinks back after
-                    if (fWeaponSpreadRate > 0.0f)
-                    {
-                        fConeRadius = fWeaponSpreadRate * (pEntity8->GetPosition() - line.m_vecStart).Magnitude();
-                        pColModel->m_boxBound.m_vecMin.x -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMin.y -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMin.z -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.x += fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.y += fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.z += fConeRadius;
-                        pColModel->m_sphereBound.m_fRadius += fConeRadius;
-                        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
-                            pColData->m_pSphereArray[i].m_fRadius += fConeRadius;
-                    }
-
-                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), *pColModel, colPoint, fRatio, bSeeThroughStuff, bShootThroughStuff))
-                        refEntityPtr = pEntity8;
-
-                    if (fConeRadius > 0.0f)
-                    {
-                        pColModel->m_boxBound.m_vecMin.x += fConeRadius;
-                        pColModel->m_boxBound.m_vecMin.y += fConeRadius;
-                        pColModel->m_boxBound.m_vecMin.z += fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.x -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.y -= fConeRadius;
-                        pColModel->m_boxBound.m_vecMax.z -= fConeRadius;
-                        pColModel->m_sphereBound.m_fRadius -= fConeRadius;
-                        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
-                            pColData->m_pSphereArray[i].m_fRadius -= fConeRadius;
-                        CEntity::InvalidateAllBounds();
-                    }
-                }
+                if (pColModel && CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), *pColModel, colPoint, fRatio, bSeeThroughStuff, bShootThroughStuff, fConeRadius))
+                    refEntityPtr = pEntity8;
 
                 if (bDoingCarTyres && ((CVehicle*)pEntity8)->SetUpWheelColModel(&TempCol))
                 {
