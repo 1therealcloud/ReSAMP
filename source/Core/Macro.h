@@ -1,0 +1,41 @@
+// the game's macros, stdafx.h brings them to every file
+#pragma once
+
+#include "Platform/common.h"
+
+#define _STR(x) #x
+#define STR(x) _STR(x)
+// "file(line) : " format, so vs makes it clickable in output
+#define FILE_LINE __FILE__ "(" STR(__LINE__) ") : "
+
+// usage: #pragma todo("text")
+#define todo(msg) message(FILE_LINE "TODO: " msg)
+#define fixme(msg) message(FILE_LINE "FIXME: " msg)
+
+// gcc and clang don't expand an unknown pragma, so they skip these: quietly (gcc before 13 also needs
+// -Wno-unknown-pragmas, its preprocessor ignores this)
+#if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
+#endif
+
+// inlined always, whatever the compiler thinks of it: for small functions in long loops. A debug build of msvc's needs /Ob1
+// for the file to do it (source/CMakeLists.txt)
+#if defined(COMPILER_MSVC)
+#define IC __forceinline
+#else
+#define IC inline __attribute__((always_inline))
+#endif
+
+// a failed check's report, a crash with the expression, the place and the text in the log and the window (Exceptions.cpp)
+[[noreturn]] void CheckFailed(const char* expression, const char* file, int line, const char* format, ...);
+
+// for a bug in the code: what a server, a mod or a player's file gives is logged and skipped instead.
+// usage: VERIFY(pFile); or with a printf text: VERIFY(pFile, "can't open %s", path);
+#define VERIFY(expression, ...) ((expression) ? (void)0 : CheckFailed(#expression, __FILE__, __LINE__, "" __VA_ARGS__))
+
+// the same in a debug build only, elsewhere the expression isn't evaluated
+#ifdef _DEBUG
+#define ASSERT(expression, ...) VERIFY(expression, __VA_ARGS__)
+#else
+#define ASSERT(expression, ...) ((void)sizeof(!(expression)))
+#endif

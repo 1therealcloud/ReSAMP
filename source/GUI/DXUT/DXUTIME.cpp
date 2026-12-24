@@ -14,7 +14,6 @@
 #include <immdev.h>
 #include <strsafe.h>
 
-#include <assert.h>
 #include <stdlib.h>
 #include <wctype.h>
 
@@ -341,7 +340,7 @@ void CDXUTIMEEditBox::TruncateCompString(bool bUseBackSpace, int iNewStrLen)
 
     HWND window = DXUTGetHWND();
     int cc = lstrlenW(s_CompString.GetBuffer());
-    assert(iNewStrLen == 0 || iNewStrLen >= cc);
+    ASSERT(iNewStrLen == 0 || iNewStrLen >= cc);
 
     // caret to the end of the composition string
     for (int i = 0; i < cc - s_nCompCaret; ++i)

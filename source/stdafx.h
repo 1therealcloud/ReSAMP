@@ -1,23 +1,8 @@
 #pragma once
 
+#include "Core/Macro.h"
 #include "Core/Platform/common.h"
 #include "Core/_crt_extensions.h"
-
-// #pragma todo("text") | fixme("text")
-#define _STR(x) #x
-#define STR(x) _STR(x)
-// "file(line) : " format, so vs makes it clickable in output
-#define FILE_LINE __FILE__ "(" STR(__LINE__) ") : "
-
-// usage: #pragma todo("text")
-#define todo(msg) message(FILE_LINE "TODO: " msg)
-#define fixme(msg) message(FILE_LINE "FIXME: " msg)
-
-// gcc and clang don't expand an unknown pragma, so they skip these: quietly (gcc before 13 also needs
-// -Wno-unknown-pragmas, its preprocessor ignores this)
-#if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
-#pragma GCC diagnostic ignored "-Wunknown-pragmas"
-#endif
 
 // clang-format off
 #include <rw.h>

@@ -55,6 +55,7 @@ public:
     T* GetSlot(int32 index);
     bool GetIsFree(int32 index)
     {
+        ASSERT(index >= 0 && index < m_nSize, "slot %d of %d", index, m_nSize);
         return m_aFlags[index] >> POOL_FLAG_IS_FREE_SHIFT;
     }
     int32 GetReference(int32 index)
@@ -154,6 +155,7 @@ inline T* CPool<T, S>::New(int32 index)
 template <typename T, typename S>
 inline void CPool<T, S>::Delete(T* pT)
 {
+    ASSERT(IsValidPtr(pT), "not the pool's item, or a deleted one");
     int32 index = (int32)((StorageType*)pT - m_aStorage);
     SetIsFree(index, true);
     if (index < m_nFreeIndex)
@@ -163,6 +165,7 @@ inline void CPool<T, S>::Delete(T* pT)
 template <typename T, typename S>
 inline T* CPool<T, S>::GetSlot(int32 index)
 {
+    ASSERT(index >= 0 && index < m_nSize, "slot %d of %d", index, m_nSize);
     if (m_aFlags[index] & POOL_FLAG_IS_FREE)
         return NULL;
     return (T*)&m_aStorage[index];

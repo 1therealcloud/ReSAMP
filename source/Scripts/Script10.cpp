@@ -951,7 +951,7 @@ int8 CRunningScript::ProcessCommands1900To1999(int32 CurrCommand)
             return 0;
         case COMMAND_CUSTOM_PLATE_DESIGN_FOR_NEXT_CAR:
             CollectParameters(2);
-            pModelInfo = CModelInfo::GetModelInfo(ScriptParams[0]);
+            pModelInfo = (uint32)ScriptParams[0] < NUM_MODEL_INFOS ? CModelInfo::GetModelInfo(ScriptParams[0]) : NULL;
             if (pModelInfo && pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
             {
                 pVehicleModelInfo = (CVehicleModelInfo*)pModelInfo;

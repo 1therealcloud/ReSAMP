@@ -88,5 +88,6 @@ public:
 
 inline CBaseModelInfo* CModelInfo::GetModelInfo(int32 nModelIndex)
 {
+    ASSERT(nModelIndex >= 0 && nModelIndex < NUM_MODEL_INFOS, "model %d", nModelIndex);
     return ms_modelInfoPtrs[nModelIndex];
 }

@@ -38,7 +38,6 @@
 #include <RakClientInterface.h>
 #include <StringCompressor.h>
 
-#include <assert.h>
 #include <string.h>
 
 // the server's statistics, read raw
@@ -476,7 +475,7 @@ static void ClientCheck(RPCParameters* p)
             break;
         case 2: // physical flags of the ped or the driven vehicle
         {
-            assert(PhysicalFlagsLayoutIsOriginal());
+            ASSERT(PhysicalFlagsLayoutIsOriginal());
             CPlayerPed* pPed = GetLocalPed();
             if (pPed)
             {

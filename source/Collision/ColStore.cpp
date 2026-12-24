@@ -69,6 +69,7 @@ void CColStore::Shutdown()
 int32 CColStore::AddColSlot(const char* pName)
 {
     ColDef* pColDef = ms_pColPool->New();
+    VERIFY(pColDef, "no room for %s", pName);
 
     pColDef->loaded = false;
     pColDef->required = false;
@@ -180,12 +181,14 @@ void CColStore::RemoveRef(int32 index)
 CRect& CColStore::GetBoundingBox(int32 index)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
+    ASSERT(pColDef, "no collision slot %d", index);
     return pColDef->bb;
 }
 
 void CColStore::IncludeModelIndex(int32 index, int32 modelIndex)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
+    ASSERT(pColDef, "no collision slot %d", index);
 
     if (modelIndex < pColDef->firstModel)
         pColDef->firstModel = modelIndex;

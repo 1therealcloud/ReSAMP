@@ -74,6 +74,23 @@ void FatalError(const char* format, ...)
     RaiseFatalError();
 }
 
+void CheckFailed(const char* expression, const char* file, int line, const char* format, ...)
+{
+    // from the source folder on, what's before it is the building computer's
+    for (const char* p = file; (p = strstr(p, "source")) != NULL; p++)
+    {
+        if (p[6] == '\\' || p[6] == '/')
+            file = p;
+    }
+
+    char text[512];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(text, sizeof(text), format, args);
+    va_end(args);
+    FatalError("check failed: %s, %s:%d%s%s", expression, file, line, text[0] ? ": " : "", text);
+}
+
 static void OnTerminate()
 {
     if (std::exception_ptr pending = std::current_exception())
