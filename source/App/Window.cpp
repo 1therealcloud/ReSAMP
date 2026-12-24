@@ -20,6 +20,9 @@
 #include "Skeleton.h"
 
 #include <SDL3/SDL.h>
+#if defined(PLATFORM_WINDOWS)
+#include <commctrl.h>
+#endif
 
 #include <stdio.h>
 
@@ -44,6 +47,27 @@ rw::bool32 bMultipleMonitors;
 
 // the sdl window librw's gl3 device draws into; PSGLOBAL(m_field0) keeps its win32 handle
 SDL_Window* gWindow;
+
+#if defined(PLATFORM_WINDOWS) && !defined(RW_VULKAN)
+// gl drivers take a window over exclusively when its client area is exactly the screen's size, the screen blinked each
+// time windows showed something over it (the volume bar). fullscreen it's a row taller, past the screen's bottom
+static LRESULT CALLBACK FullscreenWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR data)
+{
+    if (message == WM_WINDOWPOSCHANGING)
+    {
+        WINDOWPOS* pPos = (WINDOWPOS*)lParam;
+        LONG style = GetWindowLong(hWnd, GWL_STYLE);
+        if (!(pPos->flags & SWP_NOSIZE) && (style & WS_POPUP) && (style & WS_CAPTION) != WS_CAPTION)
+        {
+            MONITORINFO info = {sizeof(info)};
+            GetMonitorInfo(MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST), &info);
+            if (pPos->cx == info.rcMonitor.right - info.rcMonitor.left && pPos->cy == info.rcMonitor.bottom - info.rcMonitor.top)
+                pPos->cy++;
+        }
+    }
+    return DefSubclassProc(hWnd, message, wParam, lParam);
+}
+#endif
 
 // sdl makes the window (hidden until librw has its context, as the original's had no WS_VISIBLE), and librw
 // gets it through EngineOpenParams
@@ -70,7 +94,11 @@ void* InitInstance(void* instance)
 
 #if defined(PLATFORM_WINDOWS)
     // the win32 handle, which the gui takes
-    return SDL_GetPointerProperty(SDL_GetWindowProperties(gWindow), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+    HWND hWnd = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(gWindow), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+#if !defined(RW_VULKAN)
+    SetWindowSubclass(hWnd, FullscreenWndProc, 0, 0);
+#endif
+    return hWnd;
 #else
     return gWindow;
 #endif
