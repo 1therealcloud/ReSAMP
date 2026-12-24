@@ -3,8 +3,8 @@
 
 #include "../../Core/Charset.h"
 #include "../../Core/FileMgr.h"
+#include "../../Core/IniFile.h"
 #include "../../Core/Platform/platform.h"
-#include "../../ModLoader/ModLoaderIni.h"
 #include "../../Renderer/RwStuff/TexDb.h"
 #include "../../Renderer/World/RealSkybox.h"
 
@@ -136,27 +136,24 @@ void CExtraSettings::Load()
     char path[GAME_MAX_PATH * 2];
     GetPath(path, sizeof(path));
 
-    CModLoaderIni ini;
+    CIniFile ini;
     ini.Load(path);
     for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
     {
         s_aValues[i] = aSettingInfo[i].defaultValue;
-        const std::string* pValue = ini.Get(aSettingInfo[i].pSection, aSettingInfo[i].pKey);
-        if (!pValue)
-            continue;
         if (i == EXTRA_SETTING_CHARSET)
         {
-            for (int32 j = 0; j < aSettingInfo[i].numValues; j++)
+            const std::string* pValue = ini.Get(aSettingInfo[i].pSection, aSettingInfo[i].pKey);
+            for (int32 j = 0; pValue && j < aSettingInfo[i].numValues; j++)
             {
                 if (SDL_strcasecmp(pValue->c_str(), GetCharsetKey(j)) == 0)
                     s_aValues[i] = j;
             }
             continue;
         }
-        char* pEnd;
-        long value = strtol(pValue->c_str(), &pEnd, 10);
-        if (pEnd != pValue->c_str() && *pEnd == '\0' && value >= 0 && value < aSettingInfo[i].numValues)
-            s_aValues[i] = (int32)value;
+        int32 value;
+        if (ini.Get(aSettingInfo[i].pSection, aSettingInfo[i].pKey, value) && value >= 0 && value < aSettingInfo[i].numValues)
+            s_aValues[i] = value;
     }
     // the old on/off ao key, on was rtao with ray tracing, else ssao
     if (!ini.Get(aSettingInfo[EXTRA_SETTING_AO].pSection, aSettingInfo[EXTRA_SETTING_AO].pKey))
@@ -179,12 +176,8 @@ void CExtraSettings::Load()
     for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
     {
         s_afMultipliers[i] = 1.0f;
-        const std::string* pValue = ini.Get(EXTRA_MULT_SECTION, aMultiplierInfo[i].pKey);
-        if (!pValue)
-            continue;
-        char* pEnd;
-        float value = strtof(pValue->c_str(), &pEnd);
-        if (pEnd != pValue->c_str() && *pEnd == '\0' && isfinite(value) && value >= aMultiplierInfo[i].fMin && value <= aMultiplierInfo[i].fMax)
+        float value;
+        if (ini.Get(EXTRA_MULT_SECTION, aMultiplierInfo[i].pKey, value) && value >= aMultiplierInfo[i].fMin && value <= aMultiplierInfo[i].fMax)
             s_afMultipliers[i] = value;
     }
     ApplyCharset();
@@ -195,20 +188,17 @@ void CExtraSettings::Save()
     char path[GAME_MAX_PATH * 2];
     GetPath(path, sizeof(path));
 
-    CModLoaderIni ini;
+    CIniFile ini;
     ini.Load(path);
     for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
     {
-        char value[16];
-        snprintf(value, sizeof(value), "%d", s_aValues[i]);
-        ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, i == EXTRA_SETTING_CHARSET ? GetCharsetKey(s_aValues[i]) : value);
+        if (i == EXTRA_SETTING_CHARSET)
+            ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, GetCharsetKey(s_aValues[i]));
+        else
+            ini.Set(aSettingInfo[i].pSection, aSettingInfo[i].pKey, s_aValues[i]);
     }
     for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
-    {
-        char value[16];
-        snprintf(value, sizeof(value), "%.2f", s_afMultipliers[i]);
-        ini.Set(EXTRA_MULT_SECTION, aMultiplierInfo[i].pKey, value);
-    }
+        ini.Set(EXTRA_MULT_SECTION, aMultiplierInfo[i].pKey, s_afMultipliers[i]);
     ini.Save(path);
 }
 

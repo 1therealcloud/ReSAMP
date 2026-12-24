@@ -20,13 +20,13 @@
 
 #include "../../Core/FileMgr.h"
 #include "../../Core/General.h"
+#include "../../Core/IniFile.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Core/Timer.h"
 #include "../../GUI/Menu/ExtraSettings.h"
 #include "../../ModLoader/ModFiles.h"
 #include "../../ModLoader/ModLoader.h"
-#include "../../ModLoader/ModLoaderIni.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Game.h"
 #include "../../World/Weather/Clock.h"
@@ -125,7 +125,7 @@ static void ReadIni()
     else
         path = std::string(CFileMgr::GetRootDirectory()) + SKYBOX_INI_FILE;
 
-    CModLoaderIni ini;
+    CIniFile ini;
     if (!ini.Load(path.c_str()))
         return;
     const struct
@@ -146,17 +146,8 @@ static void ReadIni()
         {"CloudsMultSunrise", &s_ini.fCloudsMultSunrise},
     };
     for (const auto& entry : aFloats)
-    {
-        const std::string* pValue = ini.Get("Skybox", entry.pKey);
-        if (!pValue)
-            continue;
-        char* pEnd;
-        float fValue = strtof(pValue->c_str(), &pEnd);
-        if (pEnd != pValue->c_str() && isfinite(fValue))
-            *entry.pValue = fValue;
-    }
-    if (const std::string* pValue = ini.Get("Skybox", "SkyboxFogType"))
-        s_ini.fogType = atoi(pValue->c_str());
+        ini.Get("Skybox", entry.pKey, *entry.pValue);
+    ini.Get("Skybox", "SkyboxFogType", s_ini.fogType);
     if (s_ini.fSizeXY <= 0.0f || s_ini.fSizeZ <= 0.0f)
     {
         s_ini.fSizeXY = sSkyboxIni().fSizeXY;

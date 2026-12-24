@@ -1,13 +1,15 @@
-// Mod Loader's ini files (modloader.ini, .profiles/*.ini, .data/config.ini), kept line by line so writing one back
-// keeps its comments, order and spacing. Sections and keys match in any case; a key's value ends at a ';' or '#'
+// an ini file (the console's, the extra settings', mod loader's), kept line by line so writing one back keeps its
+// comments, order and spacing. Sections and keys match in any case; a key's value ends at a ';' or '#'
 // comment, and a key can be a line of its own without '=' (IgnoreMods' "_ignore")
 #pragma once
+
+#include "_types.h"
 
 #include <string>
 #include <utility>
 #include <vector>
 
-class CModLoaderIni
+class CIniFile
 {
 public:
     typedef std::vector<std::pair<std::string, std::string>> KeyList;
@@ -18,6 +20,9 @@ public:
 
     // the value of a section's first such key, NULL if there's none
     const std::string* Get(const char* pSection, const char* pKey) const;
+    // the number the value starts with, false if there's none: value stays as it was, the default
+    bool Get(const char* pSection, const char* pKey, int32& value) const;
+    bool Get(const char* pSection, const char* pKey, float& value) const;
     // a section's keys and values in order, those of every section of that name
     void GetKeys(const char* pSection, KeyList& keys) const;
     // the section names in order, each once
@@ -25,6 +30,8 @@ public:
 
     // the first such key gets the value, else "key = value" goes at the end of the section (made if there's none)
     void Set(const char* pSection, const char* pKey, const char* pValue);
+    void Set(const char* pSection, const char* pKey, int32 value);
+    void Set(const char* pSection, const char* pKey, float value, int32 decimals = 2);
     // a line of the key alone, at the end of the section, if it doesn't have the key
     void AddKey(const char* pSection, const char* pKey);
     // takes out the section's lines of that key

@@ -10,11 +10,11 @@
 #include "../../Core/Charset.h"
 #include "../../Core/Exceptions.h"
 #include "../../Core/FileMgr.h"
+#include "../../Core/IniFile.h"
 #include "../../Core/Log.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Text.h"
-#include "../../ModLoader/ModLoaderIni.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Network/NetGame.h"
 #include "../../Network/Pools/ActorPool.h"
@@ -206,7 +206,7 @@ struct Suggestion
     ImU32 colour;
 };
 
-static CModLoaderIni s_ini;
+static CIniFile s_ini;
 static char s_iniPath[GAME_MAX_PATH];
 static char s_logPath[GAME_MAX_PATH];
 static bool s_aOptions[NUM_CONSOLE_OPTIONS];
@@ -220,7 +220,7 @@ static std::deque<Line> s_lines;
 static bool s_bNewLines;
 
 static std::vector<Command> s_commands;
-static CModLoaderIni::KeyList s_macros;
+static CIniFile::KeyList s_macros;
 static ConsoleUnknownCommandProc s_pUnknownCommandProc;
 
 static bool s_bOpen;
@@ -279,17 +279,12 @@ static void MakePath(char* buffer, size_t size, const char* name)
 
 static void SaveIni()
 {
-    char value[16];
-
     if (!s_iniPath[0])
         return;
     for (int32 i = 0; i < NUM_CONSOLE_OPTIONS; i++)
-        s_ini.Set(CONSOLE_SECTION, aOptionInfo[i].pKey, s_aOptions[i] ? "1" : "0");
+        s_ini.Set(CONSOLE_SECTION, aOptionInfo[i].pKey, s_aOptions[i]);
     for (int32 i = 0; i < 4; i++)
-    {
-        snprintf(value, sizeof(value), "%d", s_aRect[i]);
-        s_ini.Set(CONSOLE_SECTION, aRectKeys[i], value);
-    }
+        s_ini.Set(CONSOLE_SECTION, aRectKeys[i], s_aRect[i]);
     s_ini.Save(s_iniPath);
 }
 
@@ -819,17 +814,14 @@ void CConsole::Init()
 
     for (int32 i = 0; i < NUM_CONSOLE_OPTIONS; i++)
     {
-        const std::string* value = s_ini.Get(CONSOLE_SECTION, aOptionInfo[i].pKey);
         // logging and the crash handler are on until console.ini says otherwise, the rest off
-        s_aOptions[i] = value ? atoi(value->c_str()) != 0 : i == CONSOLE_LOGGING || i == CONSOLE_CRASH_HANDLER;
+        int32 value = i == CONSOLE_LOGGING || i == CONSOLE_CRASH_HANDLER;
+        s_ini.Get(CONSOLE_SECTION, aOptionInfo[i].pKey, value);
+        s_aOptions[i] = value != 0;
     }
     CLog::SetDebug(s_aOptions[CONSOLE_DEBUG]);
     for (int32 i = 0; i < 4; i++)
-    {
-        const std::string* value = s_ini.Get(CONSOLE_SECTION, aRectKeys[i]);
-        if (value && !value->empty())
-            s_aRect[i] = atoi(value->c_str());
-    }
+        s_ini.Get(CONSOLE_SECTION, aRectKeys[i], s_aRect[i]);
     s_ini.GetKeys(CONSOLE_MACRO_SECTION, s_macros);
 
     ::AddCommand("cmdlist", "show all console commands", CmdList, true);

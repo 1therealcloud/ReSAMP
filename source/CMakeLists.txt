@@ -136,6 +136,7 @@ add_executable(gta_sa WIN32
 	World/Game.cpp
 	Core/KeyGen.cpp
 	Core/StbImage.cpp
+	Core/IniFile.cpp
 	Core/Log.cpp
 	App/Frame.cpp
 	Peds/Input/Pad.cpp
@@ -186,7 +187,6 @@ add_executable(gta_sa WIN32
 	ModLoader/ModLoader.cpp
 	ModLoader/ModRefresh.cpp
 	ModLoader/ModStreaming.cpp
-	ModLoader/ModLoaderIni.cpp
 	ModLoader/ModLoaderMenu.cpp
 	Plugins/PluginApi.cpp
 	Plugins/PluginCamera.cpp

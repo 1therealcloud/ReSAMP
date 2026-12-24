@@ -1,10 +1,11 @@
-// Mod Loader's ini files, kept line by line
-#include "ModLoaderIni.h"
+#include "IniFile.h"
 
-#include "../Core/Platform/platform.h"
-#include "../Core/_stl_extensions.h"
+#include "Platform/platform.h"
+#include "_stl_extensions.h"
 
+#include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static bool IsBlank(char c)
@@ -21,7 +22,7 @@ static std::string Trim(const std::string& text, size_t start, size_t end)
     return text.substr(start, end - start);
 }
 
-void CModLoaderIni::ParseLine(Line& line)
+void CIniFile::ParseLine(Line& line)
 {
     const std::string& text = line.text;
     size_t start = 0;
@@ -75,7 +76,7 @@ void CModLoaderIni::ParseLine(Line& line)
     line.value = text.substr(valueStart, valueEnd - valueStart);
 }
 
-bool CModLoaderIni::Load(const char* pPath)
+bool CIniFile::Load(const char* pPath)
 {
     m_aLines.clear();
     m_bBom = false;
@@ -119,7 +120,7 @@ bool CModLoaderIni::Load(const char* pPath)
     return true;
 }
 
-bool CModLoaderIni::Save(const char* pPath) const
+bool CIniFile::Save(const char* pPath) const
 {
     std::string data;
     if (m_bBom)
@@ -137,7 +138,7 @@ bool CModLoaderIni::Save(const char* pPath) const
     return fclose(pFile) == 0 && written;
 }
 
-const std::string* CModLoaderIni::Get(const char* pSection, const char* pKey) const
+const std::string* CIniFile::Get(const char* pSection, const char* pKey) const
 {
     bool inSection = false;
     for (const Line& line : m_aLines)
@@ -150,7 +151,33 @@ const std::string* CModLoaderIni::Get(const char* pSection, const char* pKey) co
     return NULL;
 }
 
-void CModLoaderIni::GetKeys(const char* pSection, KeyList& keys) const
+bool CIniFile::Get(const char* pSection, const char* pKey, int32& value) const
+{
+    const std::string* pValue = Get(pSection, pKey);
+    if (!pValue)
+        return false;
+    char* pEnd;
+    long number = strtol(pValue->c_str(), &pEnd, 10);
+    if (pEnd == pValue->c_str())
+        return false;
+    value = (int32)number;
+    return true;
+}
+
+bool CIniFile::Get(const char* pSection, const char* pKey, float& value) const
+{
+    const std::string* pValue = Get(pSection, pKey);
+    if (!pValue)
+        return false;
+    char* pEnd;
+    float number = strtof(pValue->c_str(), &pEnd);
+    if (pEnd == pValue->c_str() || !isfinite(number))
+        return false;
+    value = number;
+    return true;
+}
+
+void CIniFile::GetKeys(const char* pSection, KeyList& keys) const
 {
     bool inSection = false;
     keys.clear();
@@ -163,7 +190,7 @@ void CModLoaderIni::GetKeys(const char* pSection, KeyList& keys) const
     }
 }
 
-void CModLoaderIni::GetSections(std::vector<std::string>& sections) const
+void CIniFile::GetSections(std::vector<std::string>& sections) const
 {
     sections.clear();
     for (const Line& line : m_aLines)
@@ -184,7 +211,7 @@ void CModLoaderIni::GetSections(std::vector<std::string>& sections) const
     }
 }
 
-bool CModLoaderIni::FindSection(const char* pSection, size_t& header, size_t& end) const
+bool CIniFile::FindSection(const char* pSection, size_t& header, size_t& end) const
 {
     for (size_t i = 0; i < m_aLines.size(); i++)
     {
@@ -200,7 +227,7 @@ bool CModLoaderIni::FindSection(const char* pSection, size_t& header, size_t& en
     return false;
 }
 
-void CModLoaderIni::AddLine(const char* pSection, const std::string& text)
+void CIniFile::AddLine(const char* pSection, const std::string& text)
 {
     Line line;
     line.text = text;
@@ -230,7 +257,7 @@ void CModLoaderIni::AddLine(const char* pSection, const std::string& text)
     m_aLines.push_back(line);
 }
 
-void CModLoaderIni::Set(const char* pSection, const char* pKey, const char* pValue)
+void CIniFile::Set(const char* pSection, const char* pKey, const char* pValue)
 {
     bool inSection = false;
     for (Line& line : m_aLines)
@@ -250,7 +277,19 @@ void CModLoaderIni::Set(const char* pSection, const char* pKey, const char* pVal
     AddLine(pSection, std::string(pKey) + " = " + pValue);
 }
 
-void CModLoaderIni::AddKey(const char* pSection, const char* pKey)
+void CIniFile::Set(const char* pSection, const char* pKey, int32 value)
+{
+    Set(pSection, pKey, std::to_string(value).c_str());
+}
+
+void CIniFile::Set(const char* pSection, const char* pKey, float value, int32 decimals)
+{
+    char text[64];
+    snprintf(text, sizeof(text), "%.*f", decimals, value);
+    Set(pSection, pKey, text);
+}
+
+void CIniFile::AddKey(const char* pSection, const char* pKey)
 {
     size_t header, end;
     if (FindSection(pSection, header, end))
@@ -264,7 +303,7 @@ void CModLoaderIni::AddKey(const char* pSection, const char* pKey)
     AddLine(pSection, pKey);
 }
 
-void CModLoaderIni::Remove(const char* pSection, const char* pKey)
+void CIniFile::Remove(const char* pSection, const char* pKey)
 {
     bool inSection = false;
     for (size_t i = 0; i < m_aLines.size();)

@@ -3,12 +3,12 @@
 #include "ModLoader.h"
 
 #include "../App/Input/Keyboard.h"
+#include "../Core/IniFile.h"
 #include "../Core/Platform/platform.h"
 #include "../Core/_stl_extensions.h"
 #include "DataMerge.h"
 #include "ModAudio.h"
 #include "ModFiles.h"
-#include "ModLoaderIni.h"
 #include "ModLoaderMenu.h"
 
 #include <mutex>
@@ -180,7 +180,7 @@ static void CopyTemplate(const std::string& templatePath, const std::string& pat
 {
     if (GetPathType(path.c_str()) != PATH_NONE)
         return;
-    CModLoaderIni ini;
+    CIniFile ini;
     if (ini.Load(templatePath.c_str()) && !ini.Save(path.c_str()))
         CModLoader::Log("Warning: Failed to create \"%s\" from its template.", path.c_str());
 }
@@ -314,17 +314,17 @@ static int32 ClampPriority(const CModLoaderFolder& folder, int32 priority)
     return std::max(0, std::min(priority, folder.priorityLimit));
 }
 
-static void ReadList(const CModLoaderIni& ini, const CModLoaderProfile& profile, const char* pType, std::vector<std::string>& list)
+static void ReadList(const CIniFile& ini, const CModLoaderProfile& profile, const char* pType, std::vector<std::string>& list)
 {
-    CModLoaderIni::KeyList keys;
+    CIniFile::KeyList keys;
     ini.GetKeys(GetProfileSection(profile, pType).c_str(), keys);
     for (const auto& key : keys)
         list.push_back(ToLower(key.first));
 }
 
-static void ReadProfile(CModLoaderProfile& profile, const CModLoaderIni& ini)
+static void ReadProfile(CModLoaderProfile& profile, const CIniFile& ini)
 {
-    CModLoaderIni::KeyList keys;
+    CIniFile::KeyList keys;
 
     ini.GetKeys(GetProfileSection(profile, "Config").c_str(), keys);
     for (const auto& key : keys)
@@ -404,7 +404,7 @@ static void ResolveParents(CModLoaderProfile& profile)
 
 // the profiles of an ini, the [Profiles.Name.Type] sections' names. A name the folder has already is the first one's,
 // the one in modloader.ini or in the .profiles ini first by name
-static void ReadProfiles(CModLoaderFolder& folder, const CModLoaderIni& ini, const std::string& path)
+static void ReadProfiles(CModLoaderFolder& folder, const CIniFile& ini, const std::string& path)
 {
     std::vector<std::string> sections;
     ini.GetSections(sections);
@@ -473,7 +473,7 @@ static void LoadFolderConfig(CModLoaderFolder& folder)
     folder.profiles.clear();
     folder.priorityLimit = MODLOADER_DEFAULT_PRIORITY_LIMIT;
 
-    CModLoaderIni ini;
+    CIniFile ini;
     std::string profileName = MODLOADER_DEFAULT_PROFILE;
     if (ini.Load(path.c_str()))
     {
@@ -491,7 +491,7 @@ static void LoadFolderConfig(CModLoaderFolder& folder)
     GetProfileFiles(folder, files);
     for (const std::string& file : files)
     {
-        CModLoaderIni profileIni;
+        CIniFile profileIni;
         if (profileIni.Load(file.c_str()))
             ReadProfiles(folder, profileIni, file);
         else
@@ -707,11 +707,11 @@ void CModLoader::LoadBasicConfig()
     std::string path = GetBasicConfigPath();
     CopyTemplate(path + ".0", path);
 
-    CModLoaderIni ini;
+    CIniFile ini;
     if (!ini.Load(path.c_str()))
         return;
 
-    CModLoaderIni::KeyList keys;
+    CIniFile::KeyList keys;
     ini.GetKeys("Config", keys);
     for (const auto& key : keys)
     {
@@ -741,7 +741,7 @@ void CModLoader::SaveBasicConfig()
     MakeDirectory(JoinPath(s_rootPath, ".data").c_str());
 
     // the file as it is, its keys changed
-    CModLoaderIni ini;
+    CIniFile ini;
     ini.Load(path.c_str());
     ini.Set("Config", "EnableMenu", BoolText(ms_bEnableMenu));
     ini.Set("Config", "EnablePlugins", BoolText(ms_bEnablePlugins));
@@ -799,7 +799,7 @@ void CModLoader::SetModIgnored(const std::string& name, bool bIgnored)
     std::string section = GetProfileSection(profile, "IgnoreMods");
     // the file the profile came from, as it is
     const std::string& path = profile.iniPath;
-    CModLoaderIni ini;
+    CIniFile ini;
     ini.Load(path.c_str());
 
     if (bIgnored)
@@ -830,7 +830,7 @@ void CModLoader::SetModPriority(const std::string& name, int32 priority)
     std::string section = GetProfileSection(profile, "Priority");
     // the file the profile came from, as it is
     const std::string& path = profile.iniPath;
-    CModLoaderIni ini;
+    CIniFile ini;
     ini.Load(path.c_str());
 
     // the default priority isn't written
