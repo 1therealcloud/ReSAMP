@@ -1,6 +1,7 @@
 #include "ObjectEdit.h"
 
 #include "../Collision/ColPoint.h"
+#include "../Core/Maths/Maths.h"
 #include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../Network/NetGame.h"
@@ -510,7 +511,7 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
     }
     else if (m_nMode == 1)
     {
-        m_fRotation[axis] = NormalizeAngle(difference * OBJECT_EDIT_ROTATION_FACTOR + m_fRotation[axis]);
+        m_fRotation[axis] = CMaths::NormalizeAngle(difference * OBJECT_EDIT_ROTATION_FACTOR + m_fRotation[axis]);
         pool->StopObject(m_wObjectId);
         pool->SetRotation(m_wObjectId, CVector(m_fRotation[0], m_fRotation[1], m_fRotation[2]));
     }
@@ -527,7 +528,7 @@ void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
     else if (m_nMode == 1)
     {
         float* value = &((float*)&info->vecRot)[axis];
-        *value = NormalizeAngle(difference * OBJECT_EDIT_ROTATION_FACTOR + *value);
+        *value = CMaths::NormalizeAngle(difference * OBJECT_EDIT_ROTATION_FACTOR + *value);
     }
     else if (m_nMode == 2)
     {

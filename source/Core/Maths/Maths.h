@@ -87,6 +87,16 @@ public:
     static float Max(float v1, float v2);
     static float Clamp(float val, const float minval, const float maxval);
     static bool Eq(const float val1, const float val2, const float epsilon);
+    static float Lerp(float a, float b, float t)
+    {
+        return a + (b - a) * t;
+    }
+    static float SmoothStep(float fEdge0, float fEdge1, float fValue);
+
+    // degrees. sa-mp's GameNormalizeAngle: one 360 step towards -180..180, 180 stays (LimitAngle makes it -180)
+    static float NormalizeAngle(float fAngle);
+    // sa-mp's CObject::GetAngleDifference
+    static float GetAngleDifference(float fFrom, float fTo);
 
     static float MultNorm(float a, float b)
     {
@@ -143,4 +153,10 @@ inline float CMaths::Clamp(const float val, const float minval, const float maxv
 inline bool CMaths::Eq(const float val1, const float val2, const float epsilon)
 {
     return Abs(val1 - val2) < epsilon;
+}
+
+inline float CMaths::SmoothStep(float fEdge0, float fEdge1, float fValue)
+{
+    float t = Clamp((fValue - fEdge0) / (fEdge1 - fEdge0), 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t);
 }

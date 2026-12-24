@@ -1,5 +1,6 @@
 #include "CloudLayer.h"
 
+#include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../GUI/Menu/ExtraSettings.h"
 #include "../../World/Game.h"
@@ -52,18 +53,6 @@ bool IsCloudLayerEnabled()
 }
 
 #ifdef RW_VULKAN
-static float SmoothStep(float fEdge0, float fEdge1, float fValue)
-{
-    float t = (fValue - fEdge0) / (fEdge1 - fEdge0);
-    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    return t * t * (3.0f - 2.0f * t);
-}
-
-static float Mix(float a, float b, float t)
-{
-    return a + (b - a) * t;
-}
-
 // where the layer's drawn from, the camera's frame: under it before the scene, in or over it after
 static bool IsCameraUnderLayer()
 {
@@ -87,9 +76,9 @@ void CloudLayerRender()
     s_fDriftY = fmodf(s_fDriftY, CLOUD_DRIFT_WRAP);
 
     rw::vk::CloudParams params;
-    float fCoverage = Mix(CLOUD_COVERAGE_SUNNY, CLOUD_COVERAGE_EXTRA_SUNNY, CWeather::ExtraSunnyness);
-    fCoverage = Mix(fCoverage, CLOUD_COVERAGE_CLOUDY, CWeather::CloudCoverage > 1.0f ? 1.0f : CWeather::CloudCoverage);
-    fCoverage = Mix(fCoverage, CLOUD_COVERAGE_RAIN, CMaths::Max(CWeather::Rain, CWeather::Foggyness));
+    float fCoverage = CMaths::Lerp(CLOUD_COVERAGE_SUNNY, CLOUD_COVERAGE_EXTRA_SUNNY, CWeather::ExtraSunnyness);
+    fCoverage = CMaths::Lerp(fCoverage, CLOUD_COVERAGE_CLOUDY, CWeather::CloudCoverage > 1.0f ? 1.0f : CWeather::CloudCoverage);
+    fCoverage = CMaths::Lerp(fCoverage, CLOUD_COVERAGE_RAIN, CMaths::Max(CWeather::Rain, CWeather::Foggyness));
     fCoverage = CMaths::Min(fCoverage * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_COVERAGE), 1.0f);
     params.coverage = fCoverage;
     params.bottom = CLOUD_BOTTOM;
@@ -100,11 +89,11 @@ void CloudLayerRender()
     // by day the sun, after it sets its glow off the horizon still reaching up to them, at night the moon
     CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     float fSunZ = vecToSun.z;
-    float fGlow = SmoothStep(-0.05f, 0.1f, fSunZ);
+    float fGlow = CMaths::SmoothStep(-0.05f, 0.1f, fSunZ);
     // over 1 rtshadow.frag's shadow goes negative
-    params.shadow = CMaths::Min(CLOUD_SHADOW * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SHADOWS), 1.0f) * SmoothStep(0.0f, 0.15f, fSunZ) *
-                    (1.0f - SmoothStep(CLOUD_COVERAGE_CLOUDY, CLOUD_COVERAGE_RAIN, fCoverage));
-    float fSun = SmoothStep(CLOUD_TWILIGHT_END, 0.0f, fSunZ);
+    params.shadow = CMaths::Min(CLOUD_SHADOW * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SHADOWS), 1.0f) * CMaths::SmoothStep(0.0f, 0.15f, fSunZ) *
+                    (1.0f - CMaths::SmoothStep(CLOUD_COVERAGE_CLOUDY, CLOUD_COVERAGE_RAIN, fCoverage));
+    float fSun = CMaths::SmoothStep(CLOUD_TWILIGHT_END, 0.0f, fSunZ);
     CVector vecToMoon = CLOUD_TO_MOON;
     vecToMoon.Normalise();
     vecToSun.Normalise();
@@ -113,11 +102,11 @@ void CloudLayerRender()
     params.toSun.x = vecToLight.x;
     params.toSun.y = vecToLight.y;
     params.toSun.z = vecToLight.z;
-    params.sunColor[0] = Mix(CTimeCycle::GetSkyBottomRed(), CTimeCycle::GetSunCoreRed(), fGlow) / 255.0f * CLOUD_SUN_LIGHT;
-    params.sunColor[1] = Mix(CTimeCycle::GetSkyBottomGreen(), CTimeCycle::GetSunCoreGreen(), fGlow) / 255.0f * CLOUD_SUN_LIGHT;
-    params.sunColor[2] = Mix(CTimeCycle::GetSkyBottomBlue(), CTimeCycle::GetSunCoreBlue(), fGlow) / 255.0f * CLOUD_SUN_LIGHT;
+    params.sunColor[0] = CMaths::Lerp(CTimeCycle::GetSkyBottomRed(), CTimeCycle::GetSunCoreRed(), fGlow) / 255.0f * CLOUD_SUN_LIGHT;
+    params.sunColor[1] = CMaths::Lerp(CTimeCycle::GetSkyBottomGreen(), CTimeCycle::GetSunCoreGreen(), fGlow) / 255.0f * CLOUD_SUN_LIGHT;
+    params.sunColor[2] = CMaths::Lerp(CTimeCycle::GetSkyBottomBlue(), CTimeCycle::GetSunCoreBlue(), fGlow) / 255.0f * CLOUD_SUN_LIGHT;
     for (int i = 0; i < 3; i++)
-        params.sunColor[i] = Mix(CLOUD_MOON_LIGHT, params.sunColor[i], fSun);
+        params.sunColor[i] = CMaths::Lerp(CLOUD_MOON_LIGHT, params.sunColor[i], fSun);
     // the sky's colour, more of the horizon's, its glow lights them from the side
     params.ambient[0] = (CTimeCycle::GetSkyTopRed() * 0.4f + CTimeCycle::GetSkyBottomRed() * 0.6f) / 255.0f;
     params.ambient[1] = (CTimeCycle::GetSkyTopGreen() * 0.4f + CTimeCycle::GetSkyBottomGreen() * 0.6f) / 255.0f;

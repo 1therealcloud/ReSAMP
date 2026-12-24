@@ -719,13 +719,6 @@ static void AddNearRainSplashes()
     }
 }
 
-static float RainSmoothStep(float fEdge0, float fEdge1, float fValue)
-{
-    float t = (fValue - fEdge0) / (fEdge1 - fEdge0);
-    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    return t * t * (3.0f - 2.0f * t);
-}
-
 // Rain Effects: this frame's lights for the lit streaks, the nearest point lights and headlights (the vehicles'
 // directional lights) that the rain falls round
 static void FindRainLights()
@@ -798,7 +791,7 @@ static CVector GetRainLight(const CVector& vecPos)
         {
             if (fDist < 0.01f)
                 continue;
-            fFade *= RainSmoothStep(RAIN_LIT_SPOT_COS_LOW, RAIN_LIT_SPOT_COS_HIGH, DotProduct(vecTo, rain.vecDir) / fDist);
+            fFade *= CMaths::SmoothStep(RAIN_LIT_SPOT_COS_LOW, RAIN_LIT_SPOT_COS_HIGH, DotProduct(vecTo, rain.vecDir) / fDist);
         }
         vecLight.x += rain.fColour[0] * fFade * RAIN_LIT_GAIN;
         vecLight.y += rain.fColour[1] * fFade * RAIN_LIT_GAIN;

@@ -96,6 +96,3 @@ private:
     void ProcessMovement(NetObject* pNetObject);
     void ProcessAttachment(NetObject* pNetObject);
 };
-
-// sa-mp's GameNormalizeAngle: one 360 step towards -180..180
-float NormalizeAngle(float fAngle);

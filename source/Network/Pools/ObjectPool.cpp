@@ -114,24 +114,6 @@ static void StopMotion(NetObject* pNet)
     pNet->bIsMoving = false;
 }
 
-float NormalizeAngle(float fAngle)
-{
-    double dAngle = fAngle;
-    if (dAngle > 180.0)
-        dAngle -= 360.0;
-    if (dAngle < -180.0)
-        dAngle += 360.0;
-    return (float)dAngle;
-}
-
-// sa-mp's CObject::GetAngleDifference
-static float GetAngleDifference(float fFrom, float fTo)
-{
-    fTo = NormalizeAngle(fTo);
-    fTo -= fFrom;
-    return NormalizeAngle(fTo);
-}
-
 // as sa-mp's CObject::Move
 void CNetObjectPool::MoveObject(uint16 wObjectID, CVector vecTarget, float fSpeed, CVector vecTargetRot)
 {
@@ -162,12 +144,12 @@ void CNetObjectPool::MoveObject(uint16 wObjectID, CVector vecTarget, float fSpee
         pNet->vecTargetRot = vecTargetRot;
         float fX, fY, fZ;
         pObject->GetEulerInverted(&fX, &fY, &fZ);
-        pNet->vecTargetEuler.x = NormalizeAngle(vecTargetRot.y);
-        pNet->vecTargetEuler.y = NormalizeAngle(vecTargetRot.x);
-        pNet->vecTargetEuler.z = NormalizeAngle(vecTargetRot.z);
-        pNet->vecEulerDelta.x = GetAngleDifference(fX, pNet->vecTargetEuler.x);
-        pNet->vecEulerDelta.y = GetAngleDifference(fY, pNet->vecTargetEuler.y);
-        pNet->vecEulerDelta.z = GetAngleDifference(fZ, pNet->vecTargetEuler.z);
+        pNet->vecTargetEuler.x = CMaths::NormalizeAngle(vecTargetRot.y);
+        pNet->vecTargetEuler.y = CMaths::NormalizeAngle(vecTargetRot.x);
+        pNet->vecTargetEuler.z = CMaths::NormalizeAngle(vecTargetRot.z);
+        pNet->vecEulerDelta.x = CMaths::GetAngleDifference(fX, pNet->vecTargetEuler.x);
+        pNet->vecEulerDelta.y = CMaths::GetAngleDifference(fY, pNet->vecTargetEuler.y);
+        pNet->vecEulerDelta.z = CMaths::GetAngleDifference(fZ, pNet->vecTargetEuler.z);
         CMatrix rot;
         rot.SetRotate(DEGTORAD(vecTargetRot.x), DEGTORAD(vecTargetRot.y), DEGTORAD(vecTargetRot.z));
         pNet->quatStart.Set(pObject->GetMatrix());
@@ -333,7 +315,7 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject)
         float fX, fY, fZ;
         pObject->GetEulerInverted(&fX, &fY, &fZ);
         float fDesired = pNetObject->vecTargetEuler.z - (1.0f - fProgress) * pNetObject->vecEulerDelta.z;
-        float fTurn = GetAngleDifference(fZ, fDesired) * 0.01f;
+        float fTurn = CMaths::GetAngleDifference(fZ, fDesired) * 0.01f;
         if (fTurn > 0.001f)
             fTurn = 0.001f;
         else if (fTurn < -0.001f)

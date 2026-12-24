@@ -255,15 +255,6 @@ static void SetPedHeadingDegrees(CPed* pPed, float heading)
     pPed->UpdateRwMatrix();
 }
 
-static float WrapHeading180(float heading)
-{
-    if (heading > 180.0f)
-        heading -= 360.0f;
-    if (-180.0f > heading)
-        heading += 360.0f;
-    return heading;
-}
-
 CPedParachute* CPedParachute::Find(const CPed* pPed)
 {
     for (int32 i = 0; i < MAX_PARACHUTES; i++)
@@ -592,7 +583,7 @@ void CPedParachute::ProcessSkydive(CPad* pPad)
     delta *= GetParachuteEase30(1.0f / 20.0f); // as at 30 fps
     m_roll += delta;
     m_heading -= m_roll / 5.0f * GetParachuteStep30(); // as at 30 fps
-    m_heading = WrapHeading180(m_heading);
+    m_heading = CMaths::NormalizeAngle(m_heading);
 
     delta = stickY / 4.267f;
     delta -= m_pitch;
@@ -769,7 +760,7 @@ void CPedParachute::ProcessOpen(CPad* pPad, bool bResumed)
         delta *= GetParachuteEase30(1.0f / 20.0f); // as at 30 fps
         m_roll += delta;
         m_heading -= m_roll / 15.0f * GetParachuteStep30(); // as at 30 fps
-        m_heading = WrapHeading180(m_heading);
+        m_heading = CMaths::NormalizeAngle(m_heading);
 
         m_velocity.x = -(CMaths::Sin(DEGTORAD(m_heading)) * PARACHUTE_FLOAT_SPEED);
         m_velocity.y = CMaths::Cos(DEGTORAD(m_heading)) * PARACHUTE_FLOAT_SPEED;

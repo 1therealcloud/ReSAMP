@@ -421,13 +421,6 @@ static const float SKY_TWILIGHT_END = -0.2f;
 #include "../shaders/gl/inc/skyatmo_vert.inc"
 #endif
 
-static float SkySmoothStep(float fEdge0, float fEdge1, float fValue)
-{
-    float t = (fValue - fEdge0) / (fEdge1 - fEdge0);
-    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    return t * t * (3.0f - 2.0f * t);
-}
-
 static rwsky::Shader* GetSkyAtmosphereShader()
 {
     static rwsky::Shader* s_pShader;
@@ -456,12 +449,12 @@ static rwsky::Shader* SetUpSkyAtmosphere(int32 nVertices)
 
     CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     vecToSun.Normalise();
-    float fDay = SkySmoothStep(SKY_TWILIGHT_END, SKY_GLOW_LOW, vecToSun.z);
+    float fDay = CMaths::SmoothStep(SKY_TWILIGHT_END, SKY_GLOW_LOW, vecToSun.z);
     float fHaze = GetRtScatterWeather();
     float fSunBrightness = CMaths::Max(CTimeCycle::GetSunCoreRed(), CMaths::Max(CTimeCycle::GetSunCoreGreen(), CTimeCycle::GetSunCoreBlue())) / 255.0f;
     float fHalo = SKY_HALO * CExtraSettings::GetMultiplier(EXTRA_MULT_SUN_HALO) * fHaze * fSunBrightness * fDay;
     float fGlow = SKY_GLOW * CExtraSettings::GetMultiplier(EXTRA_MULT_HORIZON_GLOW) * (1.0f + (fHaze - 1.0f) * SKY_GLOW_HAZE) * fDay *
-                  (1.0f - SkySmoothStep(SKY_GLOW_LOW, SKY_GLOW_HIGH, vecToSun.z));
+                  (1.0f - CMaths::SmoothStep(SKY_GLOW_LOW, SKY_GLOW_HIGH, vecToSun.z));
     if (fHalo <= 0.0f && fGlow <= 0.0f)
         return GetSkyShader();
 

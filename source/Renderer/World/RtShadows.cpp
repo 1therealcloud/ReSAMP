@@ -1,5 +1,6 @@
 #include "RtShadows.h"
 
+#include "../../Core/Maths/Maths.h"
 #include "../../World/Weather/Weather.h"
 
 #ifdef RW_VULKAN
@@ -610,13 +611,6 @@ static void AddList(CPtrList& list, const CVector& vecCamPos)
 // where CClouds::Render draws the moon, from the camera
 static const CVector RT_SHADOW_TO_MOON(0.0f, -100.0f, 15.0f);
 
-static float SmoothStep(float fEdge0, float fEdge1, float fValue)
-{
-    float t = (fValue - fEdge0) / (fEdge1 - fEdge0);
-    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    return t * t * (3.0f - 2.0f * t);
-}
-
 // the frame's point lights and the stored headlights, the nearest to the camera
 static int32 GatherLights(rw::vk::RtLight* pLights)
 {
@@ -695,7 +689,7 @@ static void SetLightHaze(rw::vk::RtLight* pLights, int32 nLights, float fWeather
 {
     float fDensity = RT_LIGHT_HAZE_CLEAR * fWeatherScatter + RT_LIGHT_HAZE_RAIN * CWeather::Rain + RT_LIGHT_HAZE_FOG * CWeather::Foggyness;
     fDensity *= CExtraSettings::GetMultiplier(EXTRA_MULT_LIGHT_GLOW) * (1.0f - CWeather::UnderWaterness) *
-                SmoothStep(RT_LIGHT_HAZE_DARK_LOW, RT_LIGHT_HAZE_DARK_HIGH, CCustomBuildingDNPipeline::GetDNBalanceParam());
+                CMaths::SmoothStep(RT_LIGHT_HAZE_DARK_LOW, RT_LIGHT_HAZE_DARK_HIGH, CCustomBuildingDNPipeline::GetDNBalanceParam());
     if (CExtraSettings::Get(EXTRA_SETTING_VOLUMETRIC_LIGHTS) == 0 || CGame::currArea != AREA_MAIN_MAP)
         fDensity = 0.0f;
     const CVector& vecCam = TheCamera.GetPosition();
@@ -706,7 +700,7 @@ static void SetLightHaze(rw::vk::RtLight* pLights, int32 nLights, float fWeather
         rw::vk::RtLight& light = pLights[i];
         bool bSpot = light.spotCos != 0.0f;
         CVector vecDist(light.pos.x - vecCam.x, light.pos.y - vecCam.y, light.pos.z - vecCam.z);
-        float fFade = 1.0f - SmoothStep(0.75f * RT_LIGHT_HAZE_RANGE, RT_LIGHT_HAZE_RANGE, vecDist.Magnitude() - light.range);
+        float fFade = 1.0f - CMaths::SmoothStep(0.75f * RT_LIGHT_HAZE_RANGE, RT_LIGHT_HAZE_RANGE, vecDist.Magnitude() - light.range);
         float fHaze = nHazy < RT_LIGHT_HAZE_MAX ? fDensity * fFade * (bSpot ? RT_LIGHT_HAZE_SPOT : RT_LIGHT_HAZE_POINT) : 0.0f;
         float fLevel = MAX(light.color[0], MAX(light.color[1], light.color[2]));
         float fScale = fLevel > 0.0f ? fHaze * MAX(fLevel, RT_LIGHT_HAZE_MIN_LEVEL) / fLevel : 0.0f;
@@ -735,10 +729,10 @@ void RtShadowsBuild()
     CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     float light;
     if (vecToSun.z > 0.0f)
-        light = SmoothStep(RT_SHADOW_SUN_FADE_LOW, RT_SHADOW_SUN_FADE_HIGH, vecToSun.z);
+        light = CMaths::SmoothStep(RT_SHADOW_SUN_FADE_LOW, RT_SHADOW_SUN_FADE_HIGH, vecToSun.z);
     else
     {
-        light = RT_SHADOW_MOON_STRENGTH * (1.0f - SmoothStep(RT_SHADOW_MOON_FADE_LOW, RT_SHADOW_MOON_FADE_HIGH, vecToSun.z));
+        light = RT_SHADOW_MOON_STRENGTH * (1.0f - CMaths::SmoothStep(RT_SHADOW_MOON_FADE_LOW, RT_SHADOW_MOON_FADE_HIGH, vecToSun.z));
         vecToSun = RT_SHADOW_TO_MOON;
     }
     if (CGame::currArea != AREA_MAIN_MAP)
