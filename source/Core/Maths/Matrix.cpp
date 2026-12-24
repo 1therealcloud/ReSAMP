@@ -512,7 +512,33 @@ CMatrix operator+(const CMatrix& m1, const CMatrix& m2)
     return mat;
 }
 
+void TransformPoints(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3d* pSource)
+{
+    const Vec4 right = Vec4::LoadColumn(&m.xx);
+    const Vec4 forward = Vec4::LoadColumn(&m.xy);
+    const Vec4 up = Vec4::LoadColumn(&m.xz);
+    const Vec4 pos = Vec4::LoadColumn(&m.tx);
+    while (num--)
+    {
+        (right * Vec4::Splat(pSource->x) + forward * Vec4::Splat(pSource->y) + up * Vec4::Splat(pSource->z) + pos).Store3(&pResult->x);
+        pSource++;
+        pResult++;
+    }
+}
+
 SIMD_END
+
+void TransformVectors(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3d* pSource)
+{
+    while (num--)
+    {
+        const rw::V3d v = *pSource++;
+        pResult->x = m.xx * v.x + m.xy * v.y + m.xz * v.z;
+        pResult->y = m.yx * v.x + m.yy * v.y + m.yz * v.z;
+        pResult->z = m.zx * v.x + m.zy * v.y + m.zz * v.z;
+        pResult++;
+    }
+}
 
 void CMatrix::Update()
 {

@@ -148,6 +148,8 @@ CMatrix& Invert(const CMatrix& m, CMatrix& output);
 CMatrix operator*(const CMatrix& m1, const CMatrix& m2);
 CMatrix operator+(const CMatrix& m1, const CMatrix& m2);
 CVector operator*(const CMatrix& m, const CVector& v);
+void TransformPoints(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3d* pSource);
+void TransformVectors(rw::V3d* pResult, int32 num, const CMatrix& m, const rw::V3d* pSource);
 
 inline CMatrix& CMatrix::operator*=(const CMatrix& m)
 {

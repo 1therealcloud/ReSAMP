@@ -71,3 +71,38 @@ float CVector::NormaliseAndMag()
     *this *= rsqr;
     return 1.0f / rsqr;
 }
+
+void RotateVecAboutVec(rw::V3d* vecRes, rw::V3d* vec, rw::V3d* axis, float angle)
+{
+    float c = CMaths::CosTabel(angle);
+    float s = CMaths::SinTabel(angle);
+    float t = 1.0f - c;
+
+    float txx = t * axis->x * axis->x;
+    float tyy = t * axis->y * axis->y;
+    float tzz = t * axis->z * axis->z;
+
+    float txy = t * axis->x * axis->y;
+    float txz = t * axis->x * axis->z;
+    float tyz = t * axis->y * axis->z;
+
+    float sx = s * axis->x;
+    float sy = s * axis->y;
+    float sz = s * axis->z;
+
+    float Ax = txx + c;
+    float Ay = txy - sz;
+    float Az = txz + sy;
+
+    float Bx = txy + sz;
+    float By = tyy + c;
+    float Bz = tyz - sx;
+
+    float Cx = txz - sy;
+    float Cy = tyz + sx;
+    float Cz = tzz + c;
+
+    vecRes->x = vec->x * Ax + vec->y * Ay + vec->z * Az;
+    vecRes->y = vec->x * Bx + vec->y * By + vec->z * Bz;
+    vecRes->z = vec->x * Cx + vec->y * Cy + vec->z * Cz;
+}
