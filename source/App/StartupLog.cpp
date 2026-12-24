@@ -1,6 +1,7 @@
 #include "StartupLog.h"
 
 #include "../Core/Charset.h"
+#include "../Core/CpuInfo.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
@@ -12,17 +13,6 @@
 
 #include <ctime>
 #include <string>
-
-#if defined(PLATFORM_MACOS)
-#include <sys/sysctl.h>
-#elif defined(ARCH_X64) || defined(ARCH_X86)
-#define HAVE_CPUID
-#ifdef COMPILER_MSVC
-#include <intrin.h>
-#else
-#include <cpuid.h>
-#endif
-#endif
 
 using Days = std::chrono::duration<int32, std::ratio<86400>>;
 
@@ -47,39 +37,6 @@ static int32 GetBuildNumber()
     build.tm_mday = BUILD_DAY;
     auto days = std::chrono::system_clock::from_time_t(std::mktime(&build)) - std::chrono::system_clock::from_time_t(std::mktime(&first));
     return std::chrono::round<Days>(days).count();
-}
-
-static void GetCpuName(char* name, size_t size)
-{
-    snprintf(name, size, "unknown");
-#if defined(PLATFORM_MACOS)
-    // cpuid is x86's only, this one names apple's too
-    char brand[64];
-    size_t length = sizeof(brand);
-    if (sysctlbyname("machdep.cpu.brand_string", brand, &length, NULL, 0) == 0)
-        snprintf(name, size, "%s", brand);
-#elif defined(HAVE_CPUID)
-    uint32 regs[13] = {};
-#ifdef COMPILER_MSVC
-    int info[4];
-    __cpuid(info, 0x80000000);
-    if ((uint32)info[0] < 0x80000004)
-        return;
-    for (int32 i = 0; i < 3; i++)
-        __cpuid((int*)&regs[i * 4], 0x80000002 + i);
-#else
-    if (__get_cpuid_max(0x80000000, NULL) < 0x80000004)
-        return;
-    for (int32 i = 0; i < 3; i++)
-        __get_cpuid(0x80000002 + i, &regs[i * 4], &regs[i * 4 + 1], &regs[i * 4 + 2], &regs[i * 4 + 3]);
-#endif
-    // intel's has spaces ahead
-    const char* brand = (const char*)regs;
-    while (*brand == ' ')
-        brand++;
-    if (*brand)
-        snprintf(name, size, "%s", brand);
-#endif
 }
 
 void LogStartup(int argc, char** argv)
@@ -134,10 +91,10 @@ void LogStartup(int argc, char** argv)
 
 void LogRenderDevice()
 {
-    char cpuName[64];
-    GetCpuName(cpuName, sizeof(cpuName));
     CLog::Print("");
-    CLog::Print("* CPU: %s", cpuName);
+    CLog::Print("* CPU: %s, %d threads", CCpuInfo::GetName(), CCpuInfo::GetNumThreads());
+    if (*CCpuInfo::GetInstructionSets())
+        CLog::Print("* instruction sets: %s", CCpuInfo::GetInstructionSets());
 #ifdef RW_VULKAN
     rw::vk::DeviceInfo info;
     rw::vk::getDeviceInfo(&info);

@@ -313,6 +313,7 @@ add_executable(gta_sa WIN32
 	FrontEnd/Messages.cpp
 	FrontEnd/Text.cpp
 	Core/Charset.cpp
+	Core/CpuInfo.cpp
 	Vehicles/Automobile.cpp
 	Vehicles/Bike.cpp
 	Vehicles/Bmx.cpp
