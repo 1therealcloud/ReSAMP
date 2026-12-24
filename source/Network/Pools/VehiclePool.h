@@ -29,7 +29,7 @@ struct NEW_VEHICLE
     int32_t cColor2;
 };
 #pragma pack(pop)
-static_assert(sizeof(NEW_VEHICLE) == 63, "NEW_VEHICLE wire size");
+VALIDATE_SIZE(NEW_VEHICLE, 63);
 
 // sa-mp side state for one networked vehicle (what sa-mp's CVehicle wrapper held)
 struct NetVehicle

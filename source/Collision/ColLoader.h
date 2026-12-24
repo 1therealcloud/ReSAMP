@@ -21,7 +21,7 @@ struct tColHeader
     char name[COL_NAME_LENGTH];
     uint16 modelId;
 };
-static_assert(sizeof(tColHeader) == 32, "a col record's header is 32 bytes");
+VALIDATE_SIZE(tColHeader, 32);
 
 // reads the col files' records into the models' collision
 class CColLoader

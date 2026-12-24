@@ -2159,4 +2159,4 @@ void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
 
 // gta_sa.set holds a CControllerConfig for each action and way of control (SaveSettings, LoadSettings); every
 // platform reads and writes PC's file
-static_assert(sizeof(CControllerConfig) == 8, "CControllerConfig is 8 bytes in PC's gta_sa.set");
+VALIDATE_SIZE(CControllerConfig, 8); // as in PC's gta_sa.set

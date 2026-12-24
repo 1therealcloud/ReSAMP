@@ -44,7 +44,7 @@
 static RakNetStatisticsStruct s_srvNetStats;
 static uint32 s_srvNetStatsSerial;
 static uint32 s_srvNetStatsTick;
-static_assert(sizeof(RakNetStatisticsStruct) == 0x128, "SrvNetStats is read raw");
+VALIDATE_SIZE(RakNetStatisticsStruct, 0x128); // SrvNetStats is read raw
 
 const RakNetStatisticsStruct& NetGetServerStats(uint32* serial, uint32* tick)
 {
@@ -400,11 +400,11 @@ void NetCarModEvent(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof" // ccolmodel has a constructor, its layout is still the plain one
 #endif
-static_assert(offsetof(CColModel, m_level) == 0x28, "CColModel::m_level gta_sa offset");
+VALIDATE_OFFSET(CColModel, m_level, 0x28); // as in gta_sa
 #if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
 #pragma GCC diagnostic pop
 #endif
-static_assert(sizeof(CPhysical::CPhysicalFlags) == 4, "CPhysical flags are one dword");
+VALIDATE_SIZE(CPhysical::CPhysicalFlags, 4); // one dword
 
 // bitfield order is the compiler's choice and can't be checked at compile time before c++20: msvc puts
 // bExtraHeavy in bit 0 and bCarriedByRope in bit 31, which is what the server gets for type 2

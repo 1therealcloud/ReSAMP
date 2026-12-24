@@ -3,7 +3,7 @@
 #include "../../GUI/Gui.h"
 
 // ShowTextDraw is read as TEXT_DRAW_TRANSMIT and handed to CTextDraw as TextDrawTransmit, field for field
-static_assert(sizeof(TextDrawTransmit) == 63, "TextDrawTransmit wire size");
+VALIDATE_SIZE(TextDrawTransmit, 63);
 
 CTextDrawPool::CTextDrawPool()
 {

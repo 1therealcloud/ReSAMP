@@ -8,7 +8,7 @@
 // wire layouts must stay byte-identical to sa-mp 0.3.7
 
 // CVector is three packed floats inside every sync record
-static_assert(sizeof(CVector) == 12, "CVector wire size");
+VALIDATE_SIZE(CVector, 12);
 
 // a nan or inf from the network is never valid, whatever packet or rpc it came in
 inline bool IsFinite(float f)
@@ -224,20 +224,20 @@ enum
 
 #pragma pack(pop)
 
-static_assert(sizeof(CGameQuaternion) == 16, "CGameQuaternion wire size");
+VALIDATE_SIZE(CGameQuaternion, 16);
 
-static_assert(sizeof(ONFOOT_SYNC_DATA) == 68, "ONFOOT_SYNC_DATA wire size");
+VALIDATE_SIZE(ONFOOT_SYNC_DATA, 68);
 
-static_assert(sizeof(INCAR_SYNC_DATA) == 63, "INCAR_SYNC_DATA wire size");
+VALIDATE_SIZE(INCAR_SYNC_DATA, 63);
 
-static_assert(sizeof(AIM_SYNC_DATA) == 31, "AIM_SYNC_DATA wire size");
+VALIDATE_SIZE(AIM_SYNC_DATA, 31);
 
-static_assert(sizeof(TRAILER_SYNC_DATA) == 54, "TRAILER_SYNC_DATA wire size");
+VALIDATE_SIZE(TRAILER_SYNC_DATA, 54);
 
-static_assert(sizeof(PASSENGER_SYNC_DATA) == 24, "PASSENGER_SYNC_DATA wire size");
+VALIDATE_SIZE(PASSENGER_SYNC_DATA, 24);
 
-static_assert(sizeof(UNOCCUPIED_SYNC_DATA) == 67, "UNOCCUPIED_SYNC_DATA wire size");
+VALIDATE_SIZE(UNOCCUPIED_SYNC_DATA, 67);
 
-static_assert(sizeof(BULLET_SYNC_DATA) == 40, "BULLET_SYNC_DATA wire size");
+VALIDATE_SIZE(BULLET_SYNC_DATA, 40);
 
-static_assert(sizeof(SPECTATOR_SYNC_DATA) == 18, "SPECTATOR_SYNC_DATA wire size");
+VALIDATE_SIZE(SPECTATOR_SYNC_DATA, 18);

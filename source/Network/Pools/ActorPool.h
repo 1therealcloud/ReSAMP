@@ -17,7 +17,7 @@ struct NEW_ACTOR
     uint8_t bInvulnerable;
 };
 #pragma pack(pop)
-static_assert(sizeof(NEW_ACTOR) == 27, "NEW_ACTOR wire size");
+VALIDATE_SIZE(NEW_ACTOR, 27);
 
 struct NetActor
 {

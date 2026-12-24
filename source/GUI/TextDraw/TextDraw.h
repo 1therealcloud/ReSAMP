@@ -79,12 +79,12 @@ public:
 };
 #pragma pack(pop)
 
-static_assert(sizeof(TextDrawTransmit) == 63, "TextDrawTransmit size");
-static_assert(sizeof(TextDrawData) == 91, "TextDrawData size");
-static_assert(offsetof(TextDrawData, textureSlot) == 0x40, "TextDrawData::textureSlot");
-static_assert(offsetof(TextDrawState, format) == 0x963, "TextDrawState::format");
-static_assert(offsetof(TextDrawState, hovered) == 0x9d1, "TextDrawState::hovered");
-static_assert(sizeof(CTextDraw) == 0x9d6, "CTextDraw size");
+VALIDATE_SIZE(TextDrawTransmit, 63);
+VALIDATE_SIZE(TextDrawData, 91);
+VALIDATE_OFFSET(TextDrawData, textureSlot, 0x40);
+VALIDATE_OFFSET(TextDrawState, format, 0x963);
+VALIDATE_OFFSET(TextDrawState, hovered, 0x9d1);
+VALIDATE_SIZE(CTextDraw, 0x9d6);
 
 // texture slots shared by style 4 sprites and style 5 previews, each a CSprite2d's texture
 extern rw::Texture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];

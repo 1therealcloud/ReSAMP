@@ -13,7 +13,7 @@ struct PICKUP
     float fZ;
 };
 #pragma pack(pop)
-static_assert(sizeof(PICKUP) == 20, "PICKUP wire size");
+VALIDATE_SIZE(PICKUP, 20);
 
 struct DROPPED_WEAPON
 {

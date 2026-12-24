@@ -80,7 +80,7 @@ public:
     uint8 TrafficLightsCycle : 2;
     uint8 BridgeLights : 1;
 };
-static_assert(sizeof(CCarPathLink) == PF_FILE_CAR_PATH_LINK_SIZE, "nodes*.dat link size");
+VALIDATE_SIZE(CCarPathLink, PF_FILE_CAR_PATH_LINK_SIZE);
 
 class CNodeAddress
 {

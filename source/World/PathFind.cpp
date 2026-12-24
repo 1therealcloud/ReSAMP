@@ -38,7 +38,7 @@ struct CPathNodeSerialize
     uint8 Density : 4;
     uint8 SpecialFunction : 4;
 };
-static_assert(sizeof(CPathNodeSerialize) == 28, "nodes*.dat's nodes are 28 bytes");
+VALIDATE_SIZE(CPathNodeSerialize, 28);
 static_assert(sizeof(CPathNode) == sizeof(CPathNodeSerialize) - 2 * sizeof(uint32), "CPathNode is a file node less its pointers");
 
 CPathFind ThePaths;

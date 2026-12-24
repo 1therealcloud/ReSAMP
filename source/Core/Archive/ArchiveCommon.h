@@ -38,7 +38,7 @@ struct SAA_ENTRY
         uint32 dwDataBlock;
     };
 };
-static_assert(sizeof(SAA_ENTRY) == 8, "SAA_ENTRY is the file's 8 bytes");
+VALIDATE_SIZE(SAA_ENTRY, 8);
 
 struct SAA_FILE_HEADER
 {
@@ -75,4 +75,4 @@ struct SAA_FILE_HEADER
         };
     } headerV2; /* 8 bytes */
 };
-static_assert(sizeof(SAA_FILE_HEADER) == 256, "SAA_FILE_HEADER is the file's 256 bytes");
+VALIDATE_SIZE(SAA_FILE_HEADER, 256);

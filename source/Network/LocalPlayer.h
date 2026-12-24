@@ -20,7 +20,7 @@ struct PLAYER_SPAWN_INFO
     int32_t iSpawnWeaponsAmmo[3];
 };
 #pragma pack(pop)
-static_assert(sizeof(PLAYER_SPAWN_INFO) == 46, "PLAYER_SPAWN_INFO wire size");
+VALIDATE_SIZE(PLAYER_SPAWN_INFO, 46);
 
 class CLocalPlayer;
 

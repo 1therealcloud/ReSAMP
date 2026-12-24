@@ -39,7 +39,7 @@ typedef struct
     uint32 texMaskNames;
     uint32 matCols;
 } BreakInfo_tSerialize;
-static_assert(sizeof(BreakInfo_tSerialize) == 0x34, "the breakable plugin's header is 0x34 bytes");
+VALIDATE_SIZE(BreakInfo_tSerialize, 0x34);
 
 // the breakable plugin's ID
 #define rwID_BREAKABLEPLUGIN 0x253F2FD

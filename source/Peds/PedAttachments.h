@@ -22,7 +22,7 @@ struct NET_ATTACHED_OBJECT
     uint32_t dwMaterialColor2;
 };
 #pragma pack(pop)
-static_assert(sizeof(NET_ATTACHED_OBJECT) == 52, "NET_ATTACHED_OBJECT wire size");
+VALIDATE_SIZE(NET_ATTACHED_OBJECT, 52);
 
 void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo);
 void PlayerRemoveAttachedObject(uint16 wPlayerID, int iIndex);

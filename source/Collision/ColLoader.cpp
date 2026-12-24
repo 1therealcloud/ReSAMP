@@ -71,9 +71,9 @@ struct tColModelFile
 #define COL2_MODEL_SIZE 76
 #define COL3_MODEL_SIZE 88
 #define COL4_MODEL_SIZE 92
-static_assert(offsetof(tColModelFile, m_nNoOfShadTriangles) == COL2_MODEL_SIZE, "COL2's models are 76 bytes");
-static_assert(offsetof(tColModelFile, m_shadEdgeOffset) == COL3_MODEL_SIZE, "COL3's models are 88 bytes");
-static_assert(sizeof(tColModelFile) == COL4_MODEL_SIZE, "COL4's models are 92 bytes");
+VALIDATE_OFFSET(tColModelFile, m_nNoOfShadTriangles, COL2_MODEL_SIZE);
+VALIDATE_OFFSET(tColModelFile, m_shadEdgeOffset, COL3_MODEL_SIZE);
+VALIDATE_SIZE(tColModelFile, COL4_MODEL_SIZE);
 
 template <class T>
 static T* FromFileOffset(uintptr_t base, uint32 offset)

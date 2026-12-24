@@ -35,7 +35,7 @@ struct TEXT_DRAW_TRANSMIT
     int16_t wColor2;
 };
 #pragma pack(pop)
-static_assert(sizeof(TEXT_DRAW_TRANSMIT) == 63, "TEXT_DRAW_TRANSMIT wire size");
+VALIDATE_SIZE(TEXT_DRAW_TRANSMIT, 63);
 
 #define MAX_TEXT_DRAW_LINE 800
 

@@ -3,6 +3,8 @@
 
 #include "Platform/common.h"
 
+#include <stddef.h>
+
 #define _STR(x) #x
 #define STR(x) _STR(x)
 // "file(line) : " format, so vs makes it clickable in output
@@ -39,3 +41,8 @@
 #else
 #define ASSERT(expression, ...) ((void)sizeof(!(expression)))
 #endif
+
+// a struct's layout checked when it's compiled: what goes over the network or lies in the files byte for byte. The
+// compiler's error has the file and the line itself. usage: VALIDATE_SIZE(AIM_SYNC_DATA, 31);
+#define VALIDATE_SIZE(type, size) static_assert(sizeof(type) == (size), #type " has to be " #size " bytes")
+#define VALIDATE_OFFSET(type, field, offset) static_assert(offsetof(type, field) == (offset), #type "::" #field " has to be at " #offset)

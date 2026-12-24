@@ -24,7 +24,7 @@
 float gfLaRiotsLightMult = 1.0f;
 
 CTimeCycleTables CTimeCycle::ms_Tables;
-static_assert(sizeof(CTimeCycleTables) == 0x24a8, "the tables lie back to back, as the original's do");
+VALIDATE_SIZE(CTimeCycleTables, 0x24a8); // the tables lie back to back, as the original's do
 bool CTimeCycle::m_bExtraColourOn;
 int32 CTimeCycle::m_NumBoxes;
 CColourSet CTimeCycle::m_CurrentColours;
