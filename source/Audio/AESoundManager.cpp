@@ -1,5 +1,7 @@
 #include "AESoundManager.h"
 
+#include "../Collision/ColPoint.h"
+#include "../Collision/SurfaceTable.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../GUI/Menu/ExtraSettings.h"
@@ -598,18 +600,46 @@ static const float UNDERWATER_GAIN_HF = 0.05f;
 // a car's, a ped's or a heli's sound as big as it, a big object's no bigger than this
 static const float SOUND_MAX_RADIUS = 8.0f;
 
-// buildings and objects but the sound's own, glass and fences let it through
-static bool IsOccluded(CAESound* pSound)
+// how much of the wall's muffling the lighter materials have
+static const float OCCLUSION_GLASS = 0.35f;
+static const float OCCLUSION_THIN = 0.6f;
+
+static float GetSurfaceOcclusion(uint32 surface)
+{
+    // poles, the sound goes round them
+    if (surface == SURFACE_TYPE_LAMP_POST || surface == SURFACE_TYPE_SCAFFOLD_POLE)
+        return 0.0f;
+    if (g_surfaceInfos.IsGlass(surface))
+        return OCCLUSION_GLASS;
+    if (g_surfaceInfos.IsAudioWood(surface) || surface == SURFACE_TYPE_THIN_METAL_SHEET || surface == SURFACE_TYPE_CARDBOARDBOX || surface == SURFACE_TYPE_HEDGE)
+        return OCCLUSION_THIN;
+    return 1.0f;
+}
+
+// 0 to 1 by what's between: buildings and objects but the sound's own. Chain fences let it through
+static float GetOcclusion(CAESound* pSound)
 {
     CVector camPos = TheCamera.GetPosition();
     CVector toSound = *pSound->GetpPosition() - camPos;
     float distance = toSound.Magnitude();
     if (distance < OCCLUSION_MIN_DISTANCE)
-        return false;
+        return 0.0f;
     CWorld::pIgnoreEntity = pSound->GetpPhysicalEntity();
-    bool bClear = CWorld::GetIsLineOfSightClear(camPos, camPos + toSound * ((distance - OCCLUSION_END_SHORT) / distance), true, false, false, true, false, true, false);
+    CVector end = camPos + toSound * ((distance - OCCLUSION_END_SHORT) / distance);
+    CColPoint colPoint;
+    CEntity* pHit = NULL;
+    float occlusion = 0.0f;
+    if (CWorld::ProcessLineOfSight(camPos, end, colPoint, pHit, true, false, false, true, false, true, false, false))
+    {
+        occlusion = GetSurfaceOcclusion(colPoint.GetSurfaceTypeB());
+        // a light one may have a wall behind it, which the way back meets first
+        if (occlusion < 1.0f && CWorld::ProcessLineOfSight(end, camPos, colPoint, pHit, true, false, false, true, false, true, false, false))
+            occlusion = CMaths::Max(occlusion, GetSurfaceOcclusion(colPoint.GetSurfaceTypeB()));
+    }
+    else if (CWorld::ProcessLineOfSight(camPos, end, colPoint, pHit, true, false, false, true, false, false, false, false) && g_surfaceInfos.IsGlass(colPoint.GetSurfaceTypeB()))
+        occlusion = OCCLUSION_GLASS;
     CWorld::pIgnoreEntity = NULL;
-    return !bClear;
+    return occlusion;
 }
 
 void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
@@ -622,7 +652,7 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
     {
         tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
         if (ref != -1 && m_afOcclusionTarget[ref] < 0.0f)
-            m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() || !IsOccluded(&m_VirtuallyPlayingSoundList[ref]) ? 0.0f : 1.0f;
+            m_afOcclusion[ref] = m_afOcclusionTarget[ref] = m_VirtuallyPlayingSoundList[ref].GetFrontEnd() ? 0.0f : GetOcclusion(&m_VirtuallyPlayingSoundList[ref]);
     }
     if (TimeElapsed > 0)
         m_nOcclusionRayTime += TimeElapsed;
@@ -638,7 +668,7 @@ void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
     {
         tSoundReference ref = m_PhysicallyPlayingSoundList[m_nNextOcclusionChannel++ % m_AllocatedPhysicalChannels].GetSoundReference();
         if (ref != -1 && !m_VirtuallyPlayingSoundList[ref].GetFrontEnd())
-            m_afOcclusionTarget[ref] = IsOccluded(&m_VirtuallyPlayingSoundList[ref]) ? 1.0f : 0.0f;
+            m_afOcclusionTarget[ref] = GetOcclusion(&m_VirtuallyPlayingSoundList[ref]);
     }
     float step = TimeElapsed / OCCLUSION_FADE_MS;
     for (int32 i = 0; i < m_AllocatedPhysicalChannels; i++)
