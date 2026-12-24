@@ -136,7 +136,7 @@ void CEntity::SetModelIndexNoCreate(uint32 index)
 
     m_nModelIndex = index;
     if (GetIsTypeObject())
-        CCollisionGrid::ObjectsChanged();
+        CCollisionGrid::ObjectChanged((CPhysical*)this);
 
     m_nFlags.bHasPreRenderEffects = HasPreRenderEffects();
 

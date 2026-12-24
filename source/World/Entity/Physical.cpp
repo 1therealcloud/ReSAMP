@@ -176,7 +176,7 @@ void CPhysical::Remove()
     }
 
     if (GetIsTypeObject())
-        CCollisionGrid::ObjectsChanged();
+        CCollisionGrid::ObjectChanged(this);
 
     CEntryInfoNode* pInfoNode = m_listEntryInfo.GetHeadPtr();
     while (pInfoNode)
@@ -205,8 +205,9 @@ void CPhysical::RemoveAndAdd()
     }
 
     m_nSectorListStamp = ++ms_nSectorListStamp;
+    // the lists it leaves, and at the end those it's in
     if (GetIsTypeObject())
-        CCollisionGrid::ObjectsChanged();
+        CCollisionGrid::ObjectChanged(this);
 
     CEntryInfoNode* pOldInfoNode = m_listEntryInfo.GetHeadPtr();
     CEntryInfoNode* pInfoNode;
@@ -273,6 +274,9 @@ void CPhysical::RemoveAndAdd()
         pOldInfoNode->Remove(m_listEntryInfo);
         delete pOldInfoNode;
     }
+
+    if (GetIsTypeObject())
+        CCollisionGrid::ObjectChanged(this);
 }
 
 void CPhysical::AddToMovingList()
@@ -1006,8 +1010,6 @@ void CPhysical::Add()
     }
 
     m_nSectorListStamp = ++ms_nSectorListStamp;
-    if (GetIsTypeObject())
-        CCollisionGrid::ObjectsChanged();
 
     CRect rect = GetBoundRect();
 
@@ -1040,6 +1042,9 @@ void CPhysical::Add()
             pInfoNode->Add(m_listEntryInfo);
         }
     }
+
+    if (GetIsTypeObject())
+        CCollisionGrid::ObjectChanged(this);
 }
 
 void CPhysical::ApplyAirResistance()
@@ -1567,7 +1572,7 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
             if (count == 1 || count == 2)
                 nNear = CCollisionGrid::FindInList(this, centre, radius, (CPtrListDoubleLink*)pList, count == 1, apNear, NUM_VEHICLES);
             else
-                nNear = CCollisionGrid::FindNearInSector(this, centre, radius, pList, count == 3, apNear, NUM_VEHICLES);
+                nNear = CCollisionGrid::FindNearInSector(this, centre, radius, pList, apNear, NUM_VEHICLES);
         }
 
         CPtrNode* pNode = nNear < 0 ? pList->GetHeadPtr() : NULL;
@@ -2062,6 +2067,12 @@ void CPhysical::UnsetIsInSafePosition()
     m_vecMoveSpeed *= -1.0f;
     m_vecTurnSpeed *= -1.0f;
     SetIsInSafePosition(false);
+
+    // it's back where it was before its turn
+    if (GetIsTypeObject())
+        CCollisionGrid::ObjectChanged(this);
+    else
+        CCollisionGrid::Update(this);
 }
 
 void CPhysical::ApplyFriction()
@@ -3071,14 +3082,7 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
             if (!pPhysical->m_nPhysicalFlags.bInfiniteMass)
             {
                 if (pPhysical->GetIsInSafePosition())
-                {
-                    pPhysical->m_vecMoveSpeed *= -1.0f;
-                    pPhysical->m_vecTurnSpeed *= -1.0f;
-                    pPhysical->ApplySpeed();
-                    pPhysical->m_vecMoveSpeed *= -1.0f;
-                    pPhysical->m_vecTurnSpeed *= -1.0f;
-                    pPhysical->SetIsInSafePosition(false);
-                }
+                    pPhysical->UnsetIsInSafePosition();
 
                 pPhysical->ApplyForce(vecForceB, vecOffsetB, true);
             }
@@ -3140,13 +3144,20 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
         // the list's near ones come from CCollisionGrid, in the list's order
         static CEntity* apNear[NUM_VEHICLES];
         int32 nNear = -1, nextNear = 0;
-        uint32 nStamp = CCollisionGrid::GetBoundsStamp();
+        const uint32* pnChanges = NULL;
+        uint32 nChanges = 0;
         if (CCollisionGrid::IsActive())
         {
+            if (count == 1)
+            {
+                pnChanges = &CCollisionGrid::GetChangeCount(pList);
+                nChanges = *pnChanges;
+            }
+
             if (count == 0 || count == 2)
                 nNear = CCollisionGrid::FindInList(this, centre, radius, (CPtrListDoubleLink*)pList, count == 2, apNear, NUM_VEHICLES);
             else
-                nNear = CCollisionGrid::FindNearInSector(this, centre, radius, pList, count == 1, apNear, NUM_VEHICLES);
+                nNear = CCollisionGrid::FindNearInSector(this, centre, radius, pList, apNear, NUM_VEHICLES);
         }
 
         CPtrNode* pNode = nNear < 0 ? pList->GetHeadPtr() : NULL;
@@ -3162,11 +3173,11 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                 pEntity = apNear[nextNear++];
             bIsTouching = true;
 
-            // a hit changed the objects, the found ones may be gone. The done ones have the scan code
-            if (count == 1 && nNear >= 0 && nStamp != CCollisionGrid::GetBoundsStamp())
+            // a hit changed the list's objects, the found ones may be gone. The done ones have the scan code
+            if (pnChanges && nNear >= 0 && nChanges != *pnChanges)
             {
-                nStamp = CCollisionGrid::GetBoundsStamp();
-                nNear = CCollisionGrid::FindNearInSector(this, centre, radius, pList, true, apNear, NUM_VEHICLES);
+                nChanges = *pnChanges;
+                nNear = CCollisionGrid::FindNearInSector(this, centre, radius, pList, apNear, NUM_VEHICLES);
                 nextNear = 0;
                 pNode = nNear < 0 ? pList->GetHeadPtr() : NULL;
                 continue;
