@@ -1,5 +1,6 @@
 #include "ConsoleWindow.h"
 
+#include "../../Core/Charset.h"
 #include "../../Core/Console.h"
 #include "../../Core/IniFile.h"
 #include "../../Core/Log.h"
@@ -57,6 +58,8 @@ enum : uint32
     COLOUR_OWNED_COMMAND = 0xff9cb2d8,
     COLOUR_MACRO = 0xffb9d99d,
     COLOUR_VARIABLE = 0xffd9c79d,
+    // over the character it replaces
+    COLOUR_OVERWRITE_CARET = 0x80d5dadd,
 };
 
 // sampfuncs' sizes in pixels at CONSOLE_BASE_FONT_SIZE
@@ -140,6 +143,13 @@ static bool s_bCaretToEnd;
 // the history's line in the input, -1 while it's typed, and what was typed before it
 static int s_historyIndex = -1;
 static std::string s_historyDraft;
+// insert's mode: what's typed goes over the text
+static bool s_bOverwrite;
+// the input as its last callback left it, and the characters typed since
+static int s_lastLength;
+static int s_lastCaret;
+static bool s_bLastSelection;
+static int s_numTyped;
 // the selected lines, inclusive, -1 without
 static int s_selectionAnchor = -1;
 static int s_selectionEnd = -1;
@@ -567,6 +577,18 @@ static void MoveInHistory(ImGuiInputTextCallbackData* data, int step)
     ReplaceInput(data, bDraft ? s_historyDraft.c_str() : history[index].c_str());
 }
 
+// imgui's own overwriting replaces bytes, it would cut utf-8 characters
+static void OverwriteTyped(ImGuiInputTextCallbackData* data)
+{
+    int inserted = data->BufTextLen - s_lastLength;
+    if (!s_bOverwrite || !s_numTyped || s_bLastSelection || inserted <= 0 || data->CursorPos != s_lastCaret + inserted)
+        return;
+    size_t end = data->CursorPos;
+    for (int pos = s_lastCaret; pos < data->CursorPos; pos += (int)Utf8CharLength(data->Buf + pos))
+        end += Utf8CharLength(data->Buf + end);
+    data->DeleteChars(data->CursorPos, (int)end - data->CursorPos);
+}
+
 static int InputCallback(ImGuiInputTextCallbackData* data)
 {
     switch (data->EventFlag)
@@ -584,6 +606,7 @@ static int InputCallback(ImGuiInputTextCallbackData* data)
                 s_bEnterList = true;
             break;
         case ImGuiInputTextFlags_CallbackAlways:
+            OverwriteTyped(data);
             if (s_bCaretToEnd)
             {
                 data->CursorPos = data->SelectionStart = data->SelectionEnd = data->BufTextLen;
@@ -596,7 +619,17 @@ static int InputCallback(ImGuiInputTextCallbackData* data)
         default:
             break;
     }
+    s_lastLength = data->BufTextLen;
+    s_lastCaret = data->CursorPos;
+    s_bLastSelection = data->HasSelection();
     return 0;
+}
+
+// a block as wide as the character under it
+static float GetOverwriteCaretWidth()
+{
+    const char* text = s_lastCaret < (int)strlen(s_szInput) ? s_szInput + s_lastCaret : " ";
+    return SDL_roundf(SDL_max(ImGui::CalcTextSize(text, text + Utf8CharLength(text)).x, ImGui::GetFontSize() * 0.3f));
 }
 
 // the list has the keyboard: the input's widget is inactive, its keys come here
@@ -897,10 +930,20 @@ static void DrawWindow(float k)
             ImGui::SetKeyboardFocusHere();
             s_bFocusInput = false;
         }
+        if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && !io.KeyCtrl && !io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Insert, false))
+            s_bOverwrite = !s_bOverwrite;
+        s_numTyped = io.InputQueueCharacters.Size;
+        ImGuiStyle& style = ImGui::GetStyle();
+        float caretSize = style.InputTextCursorSize;
+        if (s_bOverwrite)
+            style.InputTextCursorSize = GetOverwriteCaretWidth();
+        ImGui::PushStyleColor(ImGuiCol_InputTextCursor, Argb(s_bOverwrite ? COLOUR_OVERWRITE_CARET : COLOUR_TEXT));
         ImGuiInputTextFlags inputFlags =
             ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackCompletion | ImGuiInputTextFlags_CallbackHistory | ImGuiInputTextFlags_CallbackAlways;
         if (ImGui::InputText("##input", s_szInput, sizeof(s_szInput), inputFlags, InputCallback))
             bExecute = true;
+        ImGui::PopStyleColor();
+        style.InputTextCursorSize = caretSize;
         ImGui::PopStyleVar();
         if (s_bEnterList)
         {

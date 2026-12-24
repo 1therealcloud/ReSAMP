@@ -739,6 +739,8 @@ static void UpdateScale()
     ImGui::StyleColorsDark(&style);
     style.ScaleAllSizes(fFontSize / IMGUI_MENU_STYLE_FONT_SIZE);
     style.FontSizeBase = fFontSize;
+    // the scaling cuts a small font's caret to nothing
+    style.InputTextCursorSize = SDL_max(1.0f, SDL_roundf(fFontSize / IMGUI_MENU_STYLE_FONT_SIZE));
     ImGui::GetStyle() = style;
 }
 
