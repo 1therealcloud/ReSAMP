@@ -1,5 +1,6 @@
 #include "TimeCycle.h"
 
+#include "../../Core/Exceptions.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
@@ -308,6 +309,8 @@ void CTimeCycle::Initialise(bool bPalFile)
         {
             for (pLine = CFileMgr::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0'); pLine = CFileMgr::LoadLine(fid))
                 ;
+            if (!pLine)
+                FatalError("DATA\\TIMECYC.DAT is missing or cut short");
 
             // silentpatch: the pc file has no directional multiplier
             fDirLightMult = 1.0f;
