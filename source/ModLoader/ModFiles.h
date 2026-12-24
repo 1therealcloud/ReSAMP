@@ -21,13 +21,15 @@ enum eModFileType : uint8
     MODFILE_FXT,     // gxt keys, a text file
     MODFILE_AUDIO,   // banks and streams, CModAudio's
     MODFILE_IGNORED, // files the game doesn't use, or that the port leaves out (scm, rrr, cutscenes)
-    MODFILE_ARCHIVE, // an .img: its entries are files of their own, as if in a folder of its name
+    MODFILE_ARCHIVE, // an .img or .img.zst: its entries are files of their own, as if in a folder of its name
 };
+
+struct SDL_IOStream;
 
 struct CModFile
 {
     const CMod* pMod;
-    std::string relPath; // inside the mod folder as on disk, '/' separated
+    std::string relPath; // inside the mod folder as on disk, '/' separated. a .img.zst without its .zst
     std::string absPath; // an archive entry's is the archive's
     std::string key;     // relPath lowercased
     size_t nameOffset;   // where the file name starts in key
@@ -81,6 +83,9 @@ public:
 
     // the streamed files (MODFILE_STREAM and MODFILE_CLOTHES), in load order. Main thread only
     static const std::vector<const CModFile*>& GetStreamFiles();
+    // an archive or any other file by its absPath, a .img.zst as the .img it holds
+    static SDL_IOStream* OpenStream(const std::string& absPath);
+    static bool IsPacked(const std::string& absPath);
     // a string kept until the game ends, for the pointers handed out
     static const char* KeepString(const std::string& text);
     // the files the game takes by name, each with what tells it changed (its path, size and last write): "g:" and

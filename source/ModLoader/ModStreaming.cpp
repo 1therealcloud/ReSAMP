@@ -73,6 +73,8 @@ static SDL_IOStream* s_pImageStream;
 static uint64 s_imagePosn;
 static SDL_IOStream* s_pReadFile;
 static int32 s_readFileIndex = -1;
+// the packed archives, kept open: opening one reads its table of files
+static std::unordered_map<std::string, SDL_IOStream*> s_packedFiles;
 // the image's slot in CStreaming::ms_files, -1 without one
 static int32 s_imageIndex = -1;
 
@@ -118,6 +120,39 @@ static void CloseReadFile()
         SDL_CloseIO(s_pReadFile);
     s_pReadFile = NULL;
     s_readFileIndex = -1;
+}
+
+static void CloseReadFiles()
+{
+    CloseReadFile();
+    for (const auto& file : s_packedFiles)
+        SDL_CloseIO(file.second);
+    s_packedFiles.clear();
+}
+
+// NULL if it can't be opened
+static SDL_IOStream* GetReadFile(int32 index)
+{
+    const std::string& absPath = s_imageFiles[index].absPath;
+    if (CModFiles::IsPacked(absPath))
+    {
+        auto it = s_packedFiles.find(absPath);
+        if (it != s_packedFiles.end())
+            return it->second;
+        SDL_IOStream* pStream = CModFiles::OpenStream(absPath);
+        if (pStream)
+            s_packedFiles[absPath] = pStream;
+        return pStream;
+    }
+
+    // an archive's entries share its handle
+    if (s_readFileIndex == -1 || s_imageFiles[s_readFileIndex].absPath != absPath)
+    {
+        CloseReadFile();
+        s_pReadFile = CModFiles::OpenStream(absPath);
+        s_readFileIndex = s_pReadFile ? index : -1;
+    }
+    return s_pReadFile;
 }
 
 static Sint64 SDLCALL ImageSize(void* userdata)
@@ -167,19 +202,12 @@ static size_t SDLCALL ImageRead(void* userdata, void* ptr, size_t size, SDL_IOSt
 
         if (fromFile != 0)
         {
-            // an archive's entries share its handle
-            int32 index = (int32)(it - s_imageFiles.begin());
-            if (s_readFileIndex == -1 || s_imageFiles[s_readFileIndex].absPath != it->absPath)
-            {
-                CloseReadFile();
-                s_pReadFile = SDL_IOFromFile(it->absPath.c_str(), "rb");
-                s_readFileIndex = s_pReadFile ? index : -1;
-            }
+            SDL_IOStream* pFile = GetReadFile((int32)(it - s_imageFiles.begin()));
             // a file gone or cut short since the scan fails the read, the streaming retries it
-            if (!s_pReadFile || SDL_SeekIO(s_pReadFile, (Sint64)(it->offset + offset), SDL_IO_SEEK_SET) < 0 || SDL_ReadIO(s_pReadFile, pOut + done, fromFile) != fromFile)
+            if (!pFile || SDL_SeekIO(pFile, (Sint64)(it->offset + offset), SDL_IO_SEEK_SET) < 0 || SDL_ReadIO(pFile, pOut + done, fromFile) != fromFile)
             {
                 CModLoader::Log("Warning: Failed to read \"%s\" for the streaming", it->absPath.c_str());
-                CloseReadFile();
+                CloseReadFiles();
                 *status = SDL_IO_STATUS_ERROR;
                 break;
             }
@@ -203,7 +231,7 @@ static size_t SDLCALL ImageWrite(void* userdata, const void* ptr, size_t size, S
 static bool SDLCALL ImageClose(void* userdata)
 {
     SDL_LockMutex(s_pImageMutex);
-    CloseReadFile();
+    CloseReadFiles();
     s_pImageStream = NULL;
     SDL_UnlockMutex(s_pImageMutex);
     return true;
@@ -305,7 +333,7 @@ static void ReadPlayerItems()
 // coach.dff is a vehicle and a clothes item both: the clothes one holds more than one clump
 static bool HasManyClumps(const CModFile& file)
 {
-    SDL_IOStream* pStream = SDL_IOFromFile(file.absPath.c_str(), "rb");
+    SDL_IOStream* pStream = CModFiles::OpenStream(file.absPath);
     if (!pStream)
         return false;
     struct
@@ -899,7 +927,7 @@ void CModStreaming::Refresh()
     CStreaming::FlushChannels();
     // a file read before may have been written again or replaced since
     SDL_LockMutex(s_pImageMutex);
-    CloseReadFile();
+    CloseReadFiles();
     SDL_UnlockMutex(s_pImageMutex);
 
     std::unordered_map<int32, std::string> stampsBefore;
