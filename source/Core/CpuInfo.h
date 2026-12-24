@@ -12,4 +12,6 @@ public:
     static int32 GetNumThreads();
     // the simd sets both the processor and the system support, separated by spaces, empty if there are none
     static const char* GetInstructionSets();
+    // for picking a loop's version, see Maths/SIMD.h
+    static bool HasAVX2();
 };

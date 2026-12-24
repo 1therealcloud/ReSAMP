@@ -92,3 +92,8 @@ const char* CCpuInfo::GetInstructionSets()
     static const std::string sets = ReadInstructionSets();
     return sets.c_str();
 }
+
+bool CCpuInfo::HasAVX2()
+{
+    return SDL_HasAVX2();
+}

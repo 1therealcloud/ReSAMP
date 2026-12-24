@@ -1,5 +1,7 @@
 #include "CustomBuildingDNPipeline.h"
 
+#include "../../Core/CpuInfo.h"
+#include "../../Core/Maths/SIMD.h"
 #include "../../Core/MemoryMgr.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/WindPlugin.h"
@@ -74,6 +76,45 @@ void UpdateDNWorkingIndex(uint32 index)
     CCustomBuildingDNPipeline::m_AtmDNWorkingIndex = index;
 }
 
+typedef void (*BlendColoursProc)(rw::RGBA* pOut, const rw::RGBA* pDay, const rw::RGBA* pNight, int32 num, float fBalance, bool bKeepDayAlpha);
+
+SIMD_BEGIN
+
+static void BlendColours(rw::RGBA* pOut, const rw::RGBA* pDay, const rw::RGBA* pNight, int32 num, float fBalance, bool bKeepDayAlpha)
+{
+    const float fInverse = 1.0f - fBalance;
+    const Vec4 day = Vec4::Set(fInverse, fInverse, fInverse, bKeepDayAlpha ? 1.0f : fInverse);
+    const Vec4 night = Vec4::Set(fBalance, fBalance, fBalance, bKeepDayAlpha ? 0.0f : fBalance);
+    for (int32 i = 0; i < num; i++)
+        (Vec4::LoadBytes(&pDay[i].red) * day + Vec4::LoadBytes(&pNight[i].red) * night).StoreBytes(&pOut[i].red);
+}
+
+#ifdef SIMD_SSE2
+// optimisation: two colours at a time
+SIMD_AVX2 static void BlendColoursAvx2(rw::RGBA* pOut, const rw::RGBA* pDay, const rw::RGBA* pNight, int32 num, float fBalance, bool bKeepDayAlpha)
+{
+    const float fInverse = 1.0f - fBalance;
+    const Vec8 day = Vec8::Twice(Vec4::Set(fInverse, fInverse, fInverse, bKeepDayAlpha ? 1.0f : fInverse));
+    const Vec8 night = Vec8::Twice(Vec4::Set(fBalance, fBalance, fBalance, bKeepDayAlpha ? 0.0f : fBalance));
+    int32 i = 0;
+    for (; i + 2 <= num; i += 2)
+        (Vec8::LoadBytes(&pDay[i].red) * day + Vec8::LoadBytes(&pNight[i].red) * night).StoreBytes(&pOut[i].red);
+    Vec8::End();
+    BlendColours(pOut + i, pDay + i, pNight + i, num - i, fBalance, bKeepDayAlpha);
+}
+#endif
+
+SIMD_END
+
+static BlendColoursProc PickBlendColours()
+{
+#ifdef SIMD_SSE2
+    if (CCpuInfo::HasAVX2())
+        return BlendColoursAvx2;
+#endif
+    return BlendColours;
+}
+
 // blends the night and day tables into the geometry's prelit colours
 void UpdateAtomicPrelitColours(rw::Atomic* pAtomic, float fBalance)
 {
@@ -91,17 +132,9 @@ void UpdateAtomicPrelitColours(rw::Atomic* pAtomic, float fBalance)
     else if (fBalance > 1.0f)
         fBalance = 1.0f;
 
-    float fInverse = 1.0f - fBalance;
+    static const BlendColoursProc s_pBlendColours = PickBlendColours();
     // the wind's sway mask is the day alpha, kept as it is
-    const bool wind = IsAtomicWindShaded(pAtomic);
-
-    for (int32 i = 0; i < numVertices; i++)
-    {
-        pPrelit[i].red = (pDayTable[i].red * fInverse) + (pNightTable[i].red * fBalance);
-        pPrelit[i].blue = (pDayTable[i].blue * fInverse) + (pNightTable[i].blue * fBalance);
-        pPrelit[i].green = (pDayTable[i].green * fInverse) + (pNightTable[i].green * fBalance);
-        pPrelit[i].alpha = wind ? pDayTable[i].alpha : (pDayTable[i].alpha * fInverse) + (pNightTable[i].alpha * fBalance);
-    }
+    s_pBlendColours(pPrelit, pDayTable, pNightTable, numVertices, fBalance, IsAtomicWindShaded(pAtomic));
 
     pGeom->unlock();
 }
