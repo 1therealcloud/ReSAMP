@@ -1,8 +1,11 @@
 #include "Skeleton.h"
 
 #include "../Core/Archive/ArchiveFiles.h"
+#include "../Core/Charset.h"
+#include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
+#include "../Core/Platform/platform.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/RwStuff/Setup.h"
 #include "App.h"
@@ -108,6 +111,13 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
     openParams.height = RsGlobal.screenHeight;
     openParams.windowtitle = RsGlobal.appName;
 
+#ifdef RW_VULKAN
+    const std::string cacheDir = CFileMgr::GetUserPath("cache");
+    char utf8CacheDir[GAME_MAX_PATH * UTF8_MAX_CHAR + 1];
+    SystemToUtf8(cacheDir.c_str(), utf8CacheDir, sizeof(utf8CacheDir));
+    if (MakeDirectory(cacheDir.c_str()))
+        rw::vk::setCacheDir(utf8CacheDir);
+#endif
     if (!rw::Engine::open(&openParams))
     {
         CLog::Print("! renderware: engine open failed: %s", rw::getErrorText());
