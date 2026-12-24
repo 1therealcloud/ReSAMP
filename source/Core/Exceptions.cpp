@@ -10,12 +10,33 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(PLATFORM_WINDOWS)
+#include <crtdbg.h>
+#endif
 
 static char s_logPath[GAME_MAX_PATH];
 static char s_title[64];
 static SDL_Window* s_pWindow;
 // what the code said before it raised the error, empty for a fault
 static char s_reason[512];
+
+static void SDLCALL MinimizeWindow(void*)
+{
+    SDL_SetWindowRelativeMouseMode(s_pWindow, false);
+    SDL_ShowCursor();
+    SDL_MinimizeWindow(s_pWindow);
+}
+
+void ExceptionsMinimizeWindow()
+{
+    if (!s_pWindow)
+        return;
+    // another thread doesn't wait for the main one, it may be stuck waiting for that thread
+    if (SDL_IsMainThread())
+        MinimizeWindow(NULL);
+    else
+        SDL_RunOnMainThread(MinimizeWindow, NULL, false);
+}
 
 static void OnCrashReported(const char* cause, const char* location)
 {
@@ -32,9 +53,7 @@ static void OnCrashReported(const char* cause, const char* location)
     char message[2048];
     snprintf(message, sizeof(message), "The game crashed.\n\n%s%sCause: %s\nWhere: %s\n\nThe report is at the end of %s", s_reason, s_reason[0] ? "\n" : "", cause, location,
              s_logPath);
-    // a fullscreen window would cover the message
-    if (s_pWindow)
-        SDL_HideWindow(s_pWindow);
+    ExceptionsMinimizeWindow();
     ShowMessageBox(s_title, message, MESSAGEBOX_ERROR);
 }
 
@@ -86,6 +105,23 @@ static void OnInvalidParameter(const wchar_t*, const wchar_t*, const wchar_t*, u
 {
     FatalError("invalid argument to a c runtime function");
 }
+
+#if defined(_DEBUG)
+// the debug crt's own window (abort, retry, ignore) comes up ahead of the handlers above
+static int OnCrtReport(int type, char*, int*)
+{
+    if (type != _CRT_WARN)
+        ExceptionsMinimizeWindow();
+    return 0;
+}
+
+// assert's, in place of the crt's: its window goes through the report hook too
+extern "C" void __cdecl _wassert(const wchar_t* message, const wchar_t* file, unsigned line)
+{
+    if (_CrtDbgReportW(_CRT_ASSERT, file, (int)line, NULL, L"%ls", message) == 1)
+        __debugbreak();
+}
+#endif
 #endif
 
 void ExceptionsSetWindow(SDL_Window* window)
@@ -105,5 +141,8 @@ void ExceptionsInstall(const char* path, const char* title)
     signal(SIGABRT, OnAbort);
     _set_purecall_handler(OnPureCall);
     _set_invalid_parameter_handler(OnInvalidParameter);
+#if defined(_DEBUG)
+    _CrtSetReportHook2(_CRT_RPTHOOK_INSTALL, OnCrtReport);
+#endif
 #endif
 }

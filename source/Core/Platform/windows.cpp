@@ -55,6 +55,8 @@ void ShowMessageBox(const char* title, const char* text, eMessageBox type)
         icon = MB_ICONERROR;
     else if (type == MESSAGEBOX_WARNING)
         icon = MB_ICONWARNING;
+    // the game may still hold the cursor in its window
+    ClipCursor(NULL);
     MessageBoxA(NULL, text, title, MB_OK | icon | MB_TOPMOST | MB_TASKMODAL | MB_SETFOREGROUND);
 }
 

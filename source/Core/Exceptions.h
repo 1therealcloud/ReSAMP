@@ -5,8 +5,10 @@
 
 // path is the log the report goes to, title the window's
 void ExceptionsInstall(const char* path, const char* title);
-// the game's window, hidden before the report's shows: a fullscreen one would cover it
+// the game's window, minimized before an error's window shows
 void ExceptionsSetWindow(struct SDL_Window* window);
+// minimizes it and lets go of the mouse: a fullscreen one would cover the error's window and hold the cursor
+void ExceptionsMinimizeWindow();
 
 // a fatal error found by the code itself, its text in the log and the window, reported as a crash
 [[noreturn]] void FatalError(const char* format, ...);

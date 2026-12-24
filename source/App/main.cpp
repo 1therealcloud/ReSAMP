@@ -418,6 +418,7 @@ static int GameMain(void* instance)
         char message[1024];
         snprintf(message, sizeof(message), "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with %s support, update your graphics driver.\n\n%s", api,
                  *reason ? reason : "");
+        ExceptionsMinimizeWindow();
         ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
         ExceptionsSetWindow(NULL);
         SDL_DestroyWindow(gWindow);
