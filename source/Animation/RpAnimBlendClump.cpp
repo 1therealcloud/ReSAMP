@@ -1,4 +1,3 @@
-#include "../Core/General.h"
 #include "../Core/KeyGen.h"
 #include "../ModelInfo/HierarchyIds.h"
 #include "../Renderer/RwStuff/Handy.h"
@@ -25,14 +24,14 @@ static void FrameFindByNameCBskin(AnimBlendFrameData* pFrameData, void* pData)
 
     if (animName)
     {
-        if (!CGeneral::faststricmp((const char*)pData, animName))
+        if (!StrICmp((const char*)pData, animName))
             pFrameDataFound = pFrameData;
     }
 }
 
 static void FrameFindByNameCBnonskin(AnimBlendFrameData* pFrameData, void* pData)
 {
-    if (!CGeneral::faststricmp((const char*)pData, GetFrameNodeName(pFrameData->pFrame)))
+    if (!StrICmp((const char*)pData, GetFrameNodeName(pFrameData->pFrame)))
         pFrameDataFound = pFrameData;
 }
 

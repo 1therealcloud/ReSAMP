@@ -8,7 +8,6 @@
 #include "../../Core/Directory.h"
 #include "../../Core/Exceptions.h"
 #include "../../Core/FileMgr.h"
-#include "../../Core/General.h"
 #include "../../Core/KeyGen.h"
 #include "../../Core/Log.h"
 #include "../../Core/Maths/Maths.h"
@@ -481,32 +480,32 @@ void CStreaming::ReadIniFile()
 
         pToken1 = strtok(pLine, " ,\t");
         pToken2 = strtok(NULL, " ,\t");
-        if (!CGeneral::faststricmp(pToken1, "memory") && !memFound)
+        if (!StrICmp(pToken1, "memory") && !memFound)
         {
             ms_memoryAvailable = atoi(pToken2) * 1024;
         }
-        else if (!CGeneral::faststricmp(pToken1, "devkit_memory"))
+        else if (!StrICmp(pToken1, "devkit_memory"))
         {
             ms_memoryAvailable = atoi(pToken2) * 1024;
             memFound = true;
         }
-        else if (!CGeneral::faststricmp(pToken1, "vehicles"))
+        else if (!StrICmp(pToken1, "vehicles"))
         {
             desiredNumVehiclesLoaded = atoi(pToken2);
         }
-        else if (!CGeneral::faststricmp(pToken1, "pe_lightchangerate"))
+        else if (!StrICmp(pToken1, "pe_lightchangerate"))
         {
             CPostEffects::SCREEN_EXTRA_MULT_CHANGE_RATE = atof(pToken2);
         }
-        else if (!CGeneral::faststricmp(pToken1, "pe_lightingbasecap"))
+        else if (!StrICmp(pToken1, "pe_lightingbasecap"))
         {
             CPostEffects::SCREEN_EXTRA_MULT_BASE_CAP = atof(pToken2);
         }
-        else if (!CGeneral::faststricmp(pToken1, "pe_lightingbasemult"))
+        else if (!StrICmp(pToken1, "pe_lightingbasemult"))
         {
             CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = atof(pToken2);
         }
-        else if (!CGeneral::faststricmp(pToken1, "def_brightness_pal"))
+        else if (!StrICmp(pToken1, "def_brightness_pal"))
         {
             FrontEndMenuManager.m_field3c = atoi(pToken2);
         }

@@ -2,7 +2,6 @@
 
 #include "../Animation/AnimManagerData.h"
 #include "../Collision/SurfaceTable.h"
-#include "../Core/General.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../Renderer/World/VisibilityPlugins.h"
@@ -58,7 +57,7 @@ void CPedModelInfo::DeleteRwObject()
 
 rw::Frame* FindPedFrameFromNameCB(rw::Frame* pFrame, void* pData)
 {
-    if (CGeneral::faststricmp(((RwObjectNameAssoc*)pData)->pName + 1, GetFrameNodeName(pFrame) + 1) == 0)
+    if (StrICmp(((RwObjectNameAssoc*)pData)->pName + 1, GetFrameNodeName(pFrame) + 1) == 0)
     {
         ((RwObjectNameAssoc*)pData)->pObject = (rw::Object*)pFrame;
         return NULL;
@@ -247,7 +246,7 @@ CPedStats* CPedStats::GetPedStatInfo(char* pString)
 {
     for (uint16 i = 0; i < PEDSTAT_NUM; i++)
     {
-        if (CGeneral::faststrcmp(ms_apPedStats[i].m_sPedStatName, pString) == 0)
+        if (strcmp(ms_apPedStats[i].m_sPedStatName, pString) == 0)
             return &ms_apPedStats[i];
     }
 
@@ -258,7 +257,7 @@ ePedStats CPedStats::GetPedStatType(char* pString)
 {
     for (uint16 i = 0; i < PEDSTAT_NUM; i++)
     {
-        if (CGeneral::faststrcmp(ms_apPedStats[i].m_sPedStatName, pString) == 0)
+        if (strcmp(ms_apPedStats[i].m_sPedStatName, pString) == 0)
             return (ePedStats)i;
     }
 
