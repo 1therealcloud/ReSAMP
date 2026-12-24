@@ -1,5 +1,5 @@
-// floats four and eight at a time, for the insides of maths functions and long loops. Vec4 is sse2 where the build has
-// it, plain floats elsewhere. Vec8 is avx2, only in functions marked SIMD_AVX2 that are called after CCpuInfo::HasAVX2
+// floats four and eight at a time, for the insides of maths functions and long loops. Vec4 is sse2 or 64-bit arm's
+// neon where the build has them, plain floats elsewhere. Vec8 is avx2, only in functions marked SIMD_AVX2 that are called after CCpuInfo::HasAVX2
 #pragma once
 
 #include "../Platform/common.h"
@@ -9,6 +9,9 @@
 #if defined(ARCH_X64) || defined(__SSE2__) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
 #define SIMD_SSE2
 #include <immintrin.h>
+#elif defined(ARCH_ARM64)
+#define SIMD_NEON
+#include <arm_neon.h>
 #endif
 
 #include <string.h>
@@ -136,6 +139,70 @@ SIMD_AVX2 SIMD_INLINE Vec8 operator+(const Vec8& a, const Vec8& b)
 SIMD_AVX2 SIMD_INLINE Vec8 operator*(const Vec8& a, const Vec8& b)
 {
     return _mm256_mul_ps(a.v, b.v);
+}
+#elif defined(SIMD_NEON)
+struct Vec4
+{
+    float32x4_t v;
+
+    SIMD_INLINE Vec4() {}
+    SIMD_INLINE Vec4(float32x4_t value) : v(value) {}
+
+    SIMD_INLINE static Vec4 Splat(float f)
+    {
+        return vdupq_n_f32(f);
+    }
+    SIMD_INLINE static Vec4 Set(float x, float y, float z, float w)
+    {
+        const float values[4] = {x, y, z, w};
+        return vld1q_f32(values);
+    }
+    SIMD_INLINE static Vec4 LoadColumn(const float* p)
+    {
+        return vsetq_lane_f32(0.0f, vld1q_f32(p), 3);
+    }
+    SIMD_INLINE static Vec4 LoadBytes(const uint8* p)
+    {
+        uint32 bytes;
+        memcpy(&bytes, p, sizeof(bytes));
+        return vcvtq_f32_u32(vmovl_u16(vget_low_u16(vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(bytes))))));
+    }
+    SIMD_INLINE void Store3(float* p) const
+    {
+        vst1_f32(p, vget_low_f32(v));
+        vst1q_lane_f32(p + 2, v, 2);
+    }
+    SIMD_INLINE void Store4(float* p) const
+    {
+        vst1q_f32(p, v);
+    }
+    SIMD_INLINE void StoreBytes(uint8* p) const
+    {
+        const uint16x4_t words = vqmovn_u32(vcvtq_u32_f32(v));
+        const uint32 bytes = vget_lane_u32(vreinterpret_u32_u8(vqmovn_u16(vcombine_u16(words, words))), 0);
+        memcpy(p, &bytes, sizeof(bytes));
+    }
+    SIMD_INLINE static void Transpose3(Vec4& a, Vec4& b, Vec4& c)
+    {
+        const float32x4_t zero = vdupq_n_f32(0.0f);
+        const float32x4_t abEven = vtrn1q_f32(a.v, b.v);
+        const float32x4_t abOdd = vtrn2q_f32(a.v, b.v);
+        const float32x4_t cEven = vtrn1q_f32(c.v, zero);
+        const float32x4_t cOdd = vtrn2q_f32(c.v, zero);
+        a.v = vcombine_f32(vget_low_f32(abEven), vget_low_f32(cEven));
+        b.v = vcombine_f32(vget_low_f32(abOdd), vget_low_f32(cOdd));
+        c.v = vcombine_f32(vget_high_f32(abEven), vget_high_f32(cEven));
+    }
+};
+
+// not vfmaq_f32: it rounds once, the results would differ from sse2's
+SIMD_INLINE Vec4 operator+(const Vec4& a, const Vec4& b)
+{
+    return vaddq_f32(a.v, b.v);
+}
+SIMD_INLINE Vec4 operator*(const Vec4& a, const Vec4& b)
+{
+    return vmulq_f32(a.v, b.v);
 }
 #else
 struct Vec4
