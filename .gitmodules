@@ -16,9 +16,6 @@
 [submodule "third-party/librw"]
 	path = third-party/librw
 	url = https://github.com/1therealcloud/librw.git
-[submodule "third-party/librwgta"]
-	path = third-party/librwgta
-	url = https://github.com/aap/librwgta.git
 [submodule "third-party/curl"]
 	path = third-party/curl
 	url = https://github.com/curl/curl.git

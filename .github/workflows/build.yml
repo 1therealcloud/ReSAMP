@@ -35,8 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # by hand: checkout's submodule step walks librwgta's nested ones, which have no url. librw's vulkan
-      # backend has its own (headers, volk, vma, vk-bootstrap)
+      # by hand: of the nested ones only librw's are needed, its vulkan backend's (headers, volk, vma, vk-bootstrap)
       - name: submodules
         run: |
           git submodule update --init --depth 1
@@ -125,8 +124,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # by hand: checkout's submodule step walks librwgta's nested ones, which have no url. librw's vulkan
-      # backend has its own (headers, volk, vma, vk-bootstrap)
+      # by hand: of the nested ones only librw's are needed, its vulkan backend's (headers, volk, vma, vk-bootstrap)
       - name: submodules
         run: |
           git submodule update --init --depth 1
@@ -168,8 +166,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # by hand: checkout's submodule step walks librwgta's nested ones, which have no url. librw's vulkan
-      # backend has its own (headers, volk, vma, vk-bootstrap)
+      # by hand: of the nested ones only librw's are needed, its vulkan backend's (headers, volk, vma, vk-bootstrap)
       - name: submodules
         run: |
           git submodule update --init --depth 1

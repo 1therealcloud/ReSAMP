@@ -91,17 +91,6 @@ if(WIN32 OR APPLE)
 endif()
 add_subdirectory(librw EXCLUDE_FROM_ALL)
 
-add_library(librwgta STATIC
-	librwgta/src/buildingpipe.cpp
-	librwgta/src/collisions.cpp
-	librwgta/src/colourcodepipe.cpp
-	librwgta/src/gtaplg.cpp
-	librwgta/src/leedspipe.cpp
-	librwgta/src/rsps2.cpp
-	librwgta/src/rsxbox.cpp)
-target_include_directories(librwgta PUBLIC librwgta/src)
-target_link_libraries(librwgta PUBLIC librw)
-
 set(RAKNET_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory(RakNet EXCLUDE_FROM_ALL)
 
