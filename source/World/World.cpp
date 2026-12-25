@@ -2212,6 +2212,9 @@ void CWorld::RemoveReferencesToDeletedObject(CEntity* pToBeDeletedEntity)
         }
     }
 
+    // what sleeps on it falls
+    CVehicle::WakeOnObject(pToBeDeletedEntity);
+
     CVehiclePool& VehPool = CPools::GetVehiclePool();
     CVehicle* pVehicle;
     i = VehPool.GetSize();

@@ -6431,16 +6431,20 @@ bool CVehicle::CanPedLeanOut(CPed* pPed) const
 }
 
 // a car's or a bike's wheels' ground
-static CPhysical** GetGroundPhysicals(CVehicle* pVehicle, int32& nNum)
+static CPhysical** GetGroundPhysicals(CVehicle* pVehicle, int32& nNum, CVector*& pOffsets, CColPoint*& pColPoints)
 {
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         nNum = MAX_WHEELS;
+        pOffsets = ((CAutomobile*)pVehicle)->m_aGroundOffsets;
+        pColPoints = ((CAutomobile*)pVehicle)->m_aWheelColPoints;
         return ((CAutomobile*)pVehicle)->m_aGroundPhysicalPtrs;
     }
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
     {
         nNum = NUM_BIKE_WHEEL_LINES;
+        pOffsets = ((CBike*)pVehicle)->m_aGroundOffsets;
+        pColPoints = ((CBike*)pVehicle)->m_aWheelColPoints;
         return ((CBike*)pVehicle)->m_aGroundPhysicalPtrs;
     }
     nNum = 0;
@@ -6448,28 +6452,44 @@ static CPhysical** GetGroundPhysicals(CVehicle* pVehicle, int32& nNum)
 }
 
 // optimisation: an object the server placed stays where it is, what rests on it sleeps as on the map's ground. one
-// that moves or is attached keeps it awake, the object pool wakes it when the object's placed elsewhere or deleted
-bool CVehicle::IsOnMovingPhysical()
+// that moves or is attached keeps it awake, the object pool wakes it when the object's placed elsewhere or deleted.
+// a car on an empty car sleeps when that one does, a heap goes to sleep from the bottom up
+CVehicle::eGroundMotion CVehicle::GetGroundMotion()
 {
+    static const float GROUND_MOVED_DISTANCE = 0.05f;
     if (!m_nVehicleFlags.bRestingOnPhysical)
-        return false;
+        return GROUND_STILL;
     int32 nNum;
-    CPhysical** apGround = GetGroundPhysicals(this, nNum);
+    CVector* pOffsets;
+    CColPoint* pColPoints;
+    CPhysical** apGround = GetGroundPhysicals(this, nNum, pOffsets, pColPoints);
     if (!apGround)
-        return true;
+        return GROUND_MOVING;
+    eGroundMotion motion = GROUND_STILL;
     for (int32 i = 0; i < nNum; i++)
     {
         const CPhysical* pGround = apGround[i];
         if (!pGround)
             continue;
+        if (pGround->GetIsTypeVehicle())
+        {
+            if ((pGround->GetStatus() != STATUS_ABANDONED && pGround->GetStatus() != STATUS_WRECKED) || pGround->m_nNoOfStaticFrames == 0)
+                return GROUND_MOVING;
+            // placed elsewhere, by the server or the player who syncs it
+            if ((pGround->GetPosition() + pOffsets[i] - pColPoints[i].GetPosition()).MagnitudeSqr() > CMaths::Sqr(GROUND_MOVED_DISTANCE))
+                return GROUND_MOVING;
+            if (pGround->m_nNoOfStaticFrames <= PHYSICAL_MAX_STATIC_FRAMES)
+                motion = GROUND_SETTLING;
+            continue;
+        }
         if (!pGround->GetIsTypeObject() || pGround->m_wNetPoolID == 0xFFFF || pGround->m_pAttachToEntity)
-            return true;
+            return GROUND_MOVING;
         const CVector& vecMove = pGround->m_vecMoveSpeed;
         const CVector& vecTurn = pGround->m_vecTurnSpeed;
         if (vecMove.x != 0.0f || vecMove.y != 0.0f || vecMove.z != 0.0f || vecTurn.x != 0.0f || vecTurn.y != 0.0f || vecTurn.z != 0.0f)
-            return true;
+            return GROUND_MOVING;
     }
-    return false;
+    return motion;
 }
 
 void CVehicle::WakeOnObject(CEntity* pObject)
@@ -6481,12 +6501,16 @@ void CVehicle::WakeOnObject(CEntity* pObject)
         if (!pVehicle)
             continue;
         int32 nNum;
-        CPhysical** apGround = GetGroundPhysicals(pVehicle, nNum);
+        CVector* pOffsets;
+        CColPoint* pColPoints;
+        CPhysical** apGround = GetGroundPhysicals(pVehicle, nNum, pOffsets, pColPoints);
         for (int32 w = 0; w < nNum; w++)
         {
             if (apGround[w] == pObject)
             {
                 pVehicle->m_nNoOfStaticFrames = 0;
+                // else it's put to sleep at once, as one whose collision wasn't needed
+                pVehicle->m_nVehicleFlags.bVehicleColProcessed = true;
                 break;
             }
         }

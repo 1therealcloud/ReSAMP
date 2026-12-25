@@ -712,8 +712,15 @@ public:
     void ApplyBoatWaterResistance(struct tBoatHandlingData* pBoatHandling, float fVolumeUnderWater);
     bool AddWheelDirtAndWater(CColPoint& WheelColPoint, bool bProduceWheelDrops, bool bWheelsSpinning, bool bWheelInWater);
     bool BladeColSectorList(class CPtrList& list, CColModel& TestColModel, CMatrix& mat, int16 nAxis, float fImpactMult);
-    // resting on something that moves it, and waking what sleeps on an object the server moves or deletes
-    bool IsOnMovingPhysical();
+    // what the wheels rest on: it moves, it's a car about to sleep, or it's still and the car on it may sleep.
+    // and waking what sleeps on what's moved or deleted
+    enum eGroundMotion
+    {
+        GROUND_STILL,
+        GROUND_SETTLING,
+        GROUND_MOVING
+    };
+    eGroundMotion GetGroundMotion();
     static void WakeOnObject(CEntity* pObject);
 
     // sa-mp's CVehicle wrappers (VehicleScript.cpp)

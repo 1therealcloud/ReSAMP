@@ -919,11 +919,12 @@ void CBike::ProcessControl()
         }
     }
 
-    if (IsOnMovingPhysical())
-    {
+    // on a car that's about to sleep it counts its still frames too, they stop in the same frame
+    eGroundMotion groundMotion = GetGroundMotion();
+    if (groundMotion != GROUND_STILL)
         bSkipPhysics = false;
+    if (groundMotion == GROUND_MOVING)
         m_nNoOfStaticFrames = 0;
-    }
 
     VehicleDamage(0.0f, 0, NULL, NULL, NULL, WEAPONTYPE_RAMMEDBYCAR);
 
