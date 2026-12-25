@@ -556,6 +556,8 @@ static void PrepareRwObject(rw::Object* pObject)
 {
     if (!pObject)
         return;
+    // the worker can't, the dirty list is the main thread's
+    ((rw::Frame*)pObject->parent)->syncHierarchy();
     if (pObject->type == rw::Atomic::ID)
         PrepareAtomic((rw::Atomic*)pObject);
     else
@@ -611,7 +613,7 @@ bool CRenderer::PrepareParts()
             CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
             for (int32 i = 0; i < pModelInfo->GetNum2dEffects(); i++)
                 if (pModelInfo->Get2dEffect(i)->m_type == ET_ROADSIGN)
-                    PrepareAtomic(pModelInfo->Get2dEffect(i)->attr.rs.m_rsAtomic);
+                    PrepareRwObject((rw::Object*)pModelInfo->Get2dEffect(i)->attr.rs.m_rsAtomic);
         }
     }
     CustomPipePreparePart();
