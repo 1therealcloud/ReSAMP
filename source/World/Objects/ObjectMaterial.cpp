@@ -98,13 +98,16 @@ static void LoadTexture(NetObjectMaterial* pMat)
         if (!CTxdStore::GetTxd(slot))
             return;
     }
-    rw::Texture* pTex = CTxdStore::GetTxd(slot)->find(pMat->szTexture);
+    // as sa-mp reads it, with the reference: the txd's parents are searched too
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(slot);
+    rw::Texture* pTex = rw::Texture::read(pMat->szTexture, NULL);
+    CTxdStore::PopCurrentTxd();
     if (!pTex)
         return;
     // the ref keeps the txd from being streamed out while the object uses it
     CTxdStore::AddRef(slot);
     pMat->iTxdSlot = slot;
-    pTex->addRef();
     pMat->pTexture = pTex;
 }
 
