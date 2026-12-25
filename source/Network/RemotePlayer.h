@@ -117,6 +117,8 @@ public:
     }
     // sa-mp's GetStatus() == 2: no sync for 1.5s (3s standing still or as a passenger), not while getting in or out
     bool IsPaused();
+    // on foot, not riding anything and not getting in or out: its ped goes where the sync says and nothing else moves it
+    bool WalksBySync();
     float GetReportedHealth()
     {
         return m_fReportedHealth;
@@ -155,6 +157,8 @@ private:
     void UpdateOnFootPositionAndSpeed(CVector* vecPos, CVector* vecMoveSpeed);
     void UpdateOnFootTargetPosition();
     void ClearSyncedKeys();
+    // no keys while the state doesn't match the ped
+    uint16 GetSyncedKeys();
     void UpdateOnFootRotation();
     void UpdateInCarMatrixAndSpeed(CGameQuaternion* quat, CVector* vecPos, CVector* vecMoveSpeed);
     void UpdateInCarTargetPosition();
@@ -191,9 +195,11 @@ private:
     uint32 m_dwLastHeadUpdate;
     uint32 m_dwWaitForEntryExitAnims;
     uint32 m_dwPlayerColor;
-    uint8 m_byteStatus;   // sa-mp's status, 2 paused
-    bool m_bRemovedForRC; // the ped is out of the world while driving an rc vehicle
-    bool m_bShotLHand;    // twin weapons' synced shots take turns between the hands, the last from the left
+    uint8 m_byteStatus;    // sa-mp's status, 2 paused
+    bool m_bRemovedForRC;  // the ped is out of the world while driving an rc vehicle
+    uint16 m_wLastKeys;    // applied last
+    uint16 m_wPressedKeys; // seen since, a press may be over before its ped's turn (CWorldTick)
+    bool m_bShotLHand;     // twin weapons' synced shots take turns between the hands, the last from the left
 
     CVector m_vecOnFootTargetPos;
     CVector m_vecOnFootTargetSpeed;

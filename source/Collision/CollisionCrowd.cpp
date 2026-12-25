@@ -7,6 +7,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
+#include "../World/WorldTick.h"
 
 #include <string.h>
 
@@ -49,6 +50,7 @@ static float s_endX[NUM_PEDS + 4], s_endY[NUM_PEDS + 4];
 static float s_speedX[NUM_PEDS], s_speedY[NUM_PEDS];
 static float s_pushX[NUM_PEDS], s_pushY[NUM_PEDS];
 static float s_share[NUM_PEDS];
+static float s_step[NUM_PEDS];
 // by the pool's index, when the ped last touched a wall and which ped it was
 static uint32 s_anWallTime[NUM_PEDS];
 static CPed* s_apWallPeds[NUM_PEDS];
@@ -138,8 +140,7 @@ void CCollisionCrowd::Begin()
 {
     s_nPeds = 0;
     memset(s_abIn, 0, sizeof(s_abIn));
-    float fTimeStep = CTimer::GetTimeStep();
-    if (fTimeStep <= 0.0f)
+    if (CTimer::GetTimeStep() <= 0.0f)
         return;
 
     for (CPtrNode* pNode = CWorld::ms_listMovingEntityPtrs.GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
@@ -158,8 +159,9 @@ void CCollisionCrowd::Begin()
         s_z[i] = pos.z;
         s_speedX[i] = pPed->m_vecMoveSpeed.x;
         s_speedY[i] = pPed->m_vecMoveSpeed.y;
-        s_endX[i] = pos.x + s_speedX[i] * fTimeStep;
-        s_endY[i] = pos.y + s_speedY[i] * fTimeStep;
+        s_step[i] = CWorldTick::GetStep(pPed);
+        s_endX[i] = pos.x + s_speedX[i] * s_step[i];
+        s_endY[i] = pos.y + s_speedY[i] * s_step[i];
         s_pushX[i] = s_pushY[i] = 0.0f;
         s_share[i] = 1.0f;
         CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pPed);
@@ -193,7 +195,7 @@ void CCollisionCrowd::Begin()
                 continue;
             float shareA = s_share[a] / shares, shareB = 1.0f - shareA;
             float closing = -((s_speedX[a] - s_speedX[b]) * pair.nx + (s_speedY[a] - s_speedY[b]) * pair.ny);
-            float excess = closing - CMaths::Max(pair.gap, 0.0f) / fTimeStep;
+            float excess = closing - CMaths::Max(pair.gap, 0.0f) / CMaths::Max(s_step[a], s_step[b]);
             if (excess > 0.0f)
             {
                 s_speedX[a] += pair.nx * excess * shareA;

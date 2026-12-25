@@ -228,7 +228,7 @@ bool CTaskSimpleGetUp::StartAnim(CPed* pPed)
              ((CVehicle*)pPed->m_pNOCollisionVehicle)->GetBaseVehicleType() != VEHICLE_TYPE_BIKE &&
              ((CVehicle*)pPed->m_pNOCollisionVehicle)->GetVehicleType() != VEHICLE_TYPE_QUADBIKE && IsVehiclePointerValid((CVehicle*)pPed->m_pNOCollisionVehicle))
     {
-        if (((CTimer::m_FrameCounter + pPed->RandomSeed + GETUP_CAR_TEST_FRAME_OFFSET) & GETUP_CAR_TEST_FRAME_MASK) == 0)
+        if (((pPed->GetTickFrame() + pPed->RandomSeed + GETUP_CAR_TEST_FRAME_OFFSET) & GETUP_CAR_TEST_FRAME_MASK) == 0)
         {
             if (CCollision::ProcessColModels(pPed->GetMatrix(), CModelInfo::GetColModel(pPed->m_nModelIndex), pPed->m_pNOCollisionVehicle->GetMatrix(),
                                              CModelInfo::GetColModel(pPed->m_pNOCollisionVehicle->GetModelIndex()), aTempPedColPts, NULL, NULL, false) > 0)

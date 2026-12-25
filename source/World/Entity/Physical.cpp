@@ -319,7 +319,13 @@ void CPhysical::RemoveFromMovingList()
         m_pMovingListNode->Remove(CWorld::ms_listMovingEntityPtrs);
         delete m_pMovingListNode;
         m_pMovingListNode = NULL;
+        CWorldTick::Forget(this);
     }
+}
+
+uint32 CPhysical::GetTickFrame() const
+{
+    return CTimer::m_FrameCounter - m_tick.nFramesSkipped;
 }
 
 void CPhysical::SetDamagedPieceRecord(float fImpulseMagnitude, CEntity* pEntity, CColPoint& colPoint, float fReverseNormal)
@@ -2085,9 +2091,18 @@ void CPhysical::ApplySpeed()
 
 void CPhysical::UnsetIsInSafePosition()
 {
+    // it hasn't moved this frame, what it's hit with stays in its speed for its turn
+    if (m_tick.bWaits)
+        return;
+    // back by its own time step, not by that of what ran into it
+    const float fTimeStep = CTimer::ms_fTimeStep;
+    const float fStepShare = CWorldTick::GetStepShare(this);
+    if (fStepShare != 1.0f)
+        CTimer::SetTimeStep(fTimeStep * fStepShare);
     m_vecMoveSpeed *= -1.0f;
     m_vecTurnSpeed *= -1.0f;
     ApplySpeed();
+    CTimer::ms_fTimeStep = fTimeStep;
     m_vecMoveSpeed *= -1.0f;
     m_vecTurnSpeed *= -1.0f;
     SetIsInSafePosition(false);

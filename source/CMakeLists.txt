@@ -158,6 +158,7 @@ add_executable(gta_sa WIN32
 	World/Weather/TimeCycle.cpp
 	Core/Timer.cpp
 	World/World.cpp
+	World/WorldTick.cpp
 	World/Zones.cpp
 	World/Camera/ScriptCamera.cpp
 	Renderer/World/Effects/Fx.cpp

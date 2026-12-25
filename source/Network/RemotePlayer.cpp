@@ -94,6 +94,7 @@ CRemotePlayer::CRemotePlayer()
     m_dwPlayerColor = 0;
     m_bRemovedForRC = false;
     m_bShotLHand = false;
+    m_wLastKeys = m_wPressedKeys = 0;
     m_bShowGlobalMarker = false;
     m_sGlobalMarkerPos[0] = m_sGlobalMarkerPos[1] = m_sGlobalMarkerPos[2] = 0;
     m_iGlobalMarker = -1;
@@ -189,6 +190,27 @@ bool CRemotePlayer::IsPaused()
     return m_byteStatus == 2;
 }
 
+bool CRemotePlayer::WalksBySync()
+{
+    if (!m_pPlayerPed || m_byteState != PLAYER_STATE_ONFOOT || GetSurfingEntity() || m_ofSync.byteSpecialAction == SPECIAL_ACTION_ENTER_VEHICLE ||
+        m_ofSync.byteSpecialAction == SPECIAL_ACTION_EXIT_VEHICLE || m_pPlayerPed->HasLeaveCarTask())
+        return false;
+    CTask* pTask = m_pPlayerPed->GetPedIntelligence()->GetTaskPrimary();
+    int iType = pTask ? pTask->GetTaskType() : CTaskTypes::TASK_NONE;
+    return iType != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER && iType != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER &&
+           iType != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED && iType != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED;
+}
+
+uint16 CRemotePlayer::GetSyncedKeys()
+{
+    bool bInVehicle = m_pPlayerPed->IsInVehicle();
+    if (m_byteState == PLAYER_STATE_DRIVER && bInVehicle)
+        return m_icSync.wKeys;
+    if (m_byteState == PLAYER_STATE_PASSENGER && bInVehicle)
+        return m_psSync.wKeys;
+    return m_byteState == PLAYER_STATE_ONFOOT && !bInVehicle ? m_ofSync.wKeys : 0;
+}
+
 // a ped held in place still falls to the height it stands at, without its speed it hung in the air
 static CVector GetStandingSpeed(CPlayerPed* pPed, float fHeight)
 {
@@ -202,6 +224,8 @@ void CRemotePlayer::Process()
     ZoneScopedN("CRemotePlayer::Process");
     if (!pNetGame || !m_pPlayerPed || m_byteState == PLAYER_STATE_NONE)
         return;
+
+    m_wPressedKeys |= GetSyncedKeys();
 
     CNetVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
     uint32 dwNow = TickCount();
@@ -1131,8 +1155,14 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
 
     CControllerState& last = s_LastKeys[m_iGameSlot];
     CControllerState& prev = s_PrevKeys[m_iGameSlot];
-    if (s_KeysFrame[m_iGameSlot] != CTimer::m_FrameCounter)
+    // a shot between the ped's turns doesn't take a press from the next one
+    if (s_KeysFrame[m_iGameSlot] != CTimer::m_FrameCounter && !m_pPlayerPed->m_tick.bWaits)
     {
+        // pressed and released since the last turn, the right stick's bits aren't keys
+        if (m_pPlayerPed->m_tick.nFramesWaited)
+            keys |= m_wPressedKeys & ~m_wLastKeys & 0x7ff;
+        m_wLastKeys = keys;
+        m_wPressedKeys = 0;
         CControllerState now;
         BuildControllerState(now, last, lr, ud, keys, bInVehicle, m_bJetpack);
         prev = last;

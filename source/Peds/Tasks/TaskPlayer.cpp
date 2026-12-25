@@ -164,7 +164,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
 
     if (!pPlayerPed->m_pFire && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
     {
-        if (pPad->TargetJustDown() || TheCamera._pad1f[1] || (pPad->GetTarget() && m_nLastFrameProcessed < CTimer::m_FrameCounter - 1))
+        if (pPad->TargetJustDown() || TheCamera._pad1f[1] || (pPad->GetTarget() && m_nLastFrameProcessed < pPlayerPed->GetTickFrame() - 1))
         {
             if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER)
                 TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER, 0, 0);
@@ -887,7 +887,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* pPed)
 
         ProcessPlayerWeapon(pPlayerPed);
     }
-    m_nLastFrameProcessed = CTimer::m_FrameCounter;
+    m_nLastFrameProcessed = pPlayerPed->GetTickFrame();
     return false;
 }
 
@@ -1313,13 +1313,13 @@ void CTaskSimpleSwim::ProcessControlAI(CPed* pPed)
 
     if (m_pTargetPed && m_pTargetPed->GetIsStanding() && !m_pTargetPed->m_nPhysicalFlags.bIsInWater)
     {
-        if (((CTimer::m_FrameCounter + pPed->RandomSeed + SWIM_CLIMB_TEST_FRAME_OFFSET) & SWIM_CLIMB_TEST_FRAME_MASK) == 0 &&
+        if (((pPed->GetTickFrame() + pPed->RandomSeed + SWIM_CLIMB_TEST_FRAME_OFFSET) & SWIM_CLIMB_TEST_FRAME_MASK) == 0 &&
             CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
             m_nSwimState = SWIM_JUMP;
     }
     else if (pPed->m_nPedFlags.bCanClimbOntoBoat && !m_pTargetPed->m_nPhysicalFlags.bIsInWater && (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() < SWIM_CLIMB_ONTO_BOAT_DIST)
     {
-        if (((CTimer::m_FrameCounter + pPed->RandomSeed + SWIM_CLIMB_TEST_FRAME_OFFSET) & SWIM_CLIMB_TEST_FRAME_MASK) == 0 &&
+        if (((pPed->GetTickFrame() + pPed->RandomSeed + SWIM_CLIMB_TEST_FRAME_OFFSET) & SWIM_CLIMB_TEST_FRAME_MASK) == 0 &&
             CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
             m_nSwimState = SWIM_JUMP;
     }

@@ -58,6 +58,7 @@
 #include "Pickups.h"
 #include "Pools.h"
 #include "References.h"
+#include "WorldTick.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -1351,7 +1352,7 @@ static bool SkipsCollisionPasses(CEntity* pEntity)
     if (!IsPressedByCrowd(pEntity) || !((CPhysical*)pEntity)->m_bWedgedInCrowd || !IsStandingBySync((CPed*)pEntity))
         return false;
     // by turns, not all of them in one frame
-    return (CTimer::m_FrameCounter + CPools::GetPedPool().GetJustIndex((CPed*)pEntity)) % ALL_PASSES_PERIOD != 0;
+    return (((CPhysical*)pEntity)->GetTickFrame() + CPools::GetPedPool().GetJustIndex((CPed*)pEntity)) % ALL_PASSES_PERIOD != 0;
 }
 
 void CWorld::Process()
@@ -1365,14 +1366,22 @@ void CWorld::Process()
     if (CTimer::IsTick30Period(64))
         CReferences::PruneAllReferencesInWorld();
 
+    CWorldTick::BeginFrame();
+
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
         pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (!pEntity->m_nFlags.bRemoveFromWorld)
+        if (pEntity->m_nFlags.bRemoveFromWorld)
+            continue;
+        CWorldTick::Begin(pEntity);
+        if (!CWorldTick::Waits(pEntity))
+        {
+            CWorldTickTime tickTime(pEntity);
             pEntity->UpdateAnim();
+        }
     }
 
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
@@ -1385,9 +1394,12 @@ void CWorld::Process()
         {
             RemoveEntityInsteadOfProcessingIt(pEntity);
         }
-        else
+        else if (!CWorldTick::Waits(pEntity))
         {
-            ProcessEntityControl(pEntity);
+            {
+                CWorldTickTime tickTime(pEntity);
+                ProcessEntityControl(pEntity);
+            }
 
             if (pEntity->GetIsStatic())
                 ((CPhysical*)pEntity)->RemoveFromMovingList();
@@ -1403,7 +1415,7 @@ void CWorld::Process()
         pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity->GetWasPostponed())
+        if (pEntity->GetWasPostponed() && !CWorldTick::Waits(pEntity))
         {
             if (pEntity->m_nFlags.bRemoveFromWorld)
             {
@@ -1411,7 +1423,10 @@ void CWorld::Process()
             }
             else
             {
-                ProcessEntityControl(pEntity);
+                {
+                    CWorldTickTime tickTime(pEntity);
+                    ProcessEntityControl(pEntity);
+                }
 
                 if (pEntity->GetIsStatic())
                     ((CPhysical*)pEntity)->RemoveFromMovingList();
@@ -1444,6 +1459,7 @@ void CWorld::Process()
 
         if (!pEntity->GetIsInSafePosition())
         {
+            CWorldTickTime tickTime(pEntity);
             pEntity->ProcessCollision();
             pEntity->UpdateRwMatrix();
             pEntity->UpdateRwFrame();
@@ -1463,6 +1479,7 @@ void CWorld::Process()
 
             if (!pEntity->GetIsInSafePosition() && !SkipsCollisionPasses(pEntity))
             {
+                CWorldTickTime tickTime(pEntity);
                 pEntity->ProcessCollision();
                 pEntity->UpdateRwMatrix();
                 pEntity->UpdateRwFrame();
@@ -1479,6 +1496,7 @@ void CWorld::Process()
 
         if (!pEntity->GetIsInSafePosition() && !SkipsCollisionPasses(pEntity))
         {
+            CWorldTickTime tickTime(pEntity);
             pEntity->SetIsStuck(true);
             pEntity->ProcessCollision();
             pEntity->UpdateRwMatrix();
@@ -1502,6 +1520,7 @@ void CWorld::Process()
 
         if (!pEntity->GetIsInSafePosition() && !SkipsCollisionPasses(pEntity))
         {
+            CWorldTickTime tickTime(pEntity);
             pEntity->ProcessShift();
             pEntity->UpdateRwMatrix();
             pEntity->UpdateRwFrame();
@@ -1522,11 +1541,13 @@ void CWorld::Process()
 
         if (pEntity->GetIsInSafePosition())
         {
-            if (pEntity->GetIsPhysical())
+            // one that waits is only marked so
+            if (pEntity->GetIsPhysical() && !CWorldTick::Waits(pEntity))
                 ((CPhysical*)pEntity)->m_bWedgedInCrowd = false;
         }
         else
         {
+            CWorldTickTime tickTime(pEntity);
             if (!SkipsCollisionPasses(pEntity))
             {
                 pEntity->ProcessShift();
@@ -1554,6 +1575,7 @@ void CWorld::Process()
 
     CCollisionCrowd::End();
     CCollisionGrid::End();
+    CWorldTick::End();
 
     g_ikChainMan.Update(CTimer::GetTimeStepInSeconds());
 

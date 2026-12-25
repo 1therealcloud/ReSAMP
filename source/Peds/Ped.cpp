@@ -1251,7 +1251,7 @@ void CPed::ProcessControl()
     if (m_nPedFlags.bPartOfAttackWave && (CGame::currArea != AREA_MAIN_MAP || FindPlayerCoors().z > WORLD_INTERIOR_MIN_Z))
         return;
 
-    if (((CTimer::m_FrameCounter + RandomSeed) % 32) == 0)
+    if (((GetTickFrame() + RandomSeed) % 32) == 0)
         PruneReferences();
 
     int32 alpha = CVisibilityPlugins::GetClumpAlpha((rw::Clump*)GetRwObject());

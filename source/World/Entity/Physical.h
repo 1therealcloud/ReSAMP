@@ -4,6 +4,7 @@
 #include "../../Core/_types.h"
 #include "../../Weapons/WeaponInfo.h"
 #include "../EntryInfoList.h"
+#include "../WorldTick.h"
 #include "Entity.h"
 
 class CColPoint;
@@ -97,6 +98,9 @@ public:
     // touched something that moves and isn't a remote player this frame, and last frame's passes didn't free it
     bool m_bHitOtherThanCrowd;
     bool m_bWedgedInCrowd;
+    STick m_tick;
+    // CTimer::m_FrameCounter without the frames it waited, for what's done once in some frames
+    uint32 GetTickFrame() const;
     float m_fTrueDistanceTravelled;
     float m_fDamageImpulseMagnitude;
     CEntity* m_pDamageEntity;

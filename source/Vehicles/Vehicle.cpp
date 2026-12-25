@@ -5632,9 +5632,9 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
         static uint32 nHornDownTime = 0;
         static uint32 nLastFrame = 0;
         static bool bHornWasDown = false;
-        if (nLastFrame + 1 != CTimer::m_FrameCounter)
+        if (nLastFrame + 1 != GetTickFrame())
             bHornWasDown = false;
-        nLastFrame = CTimer::m_FrameCounter;
+        nLastFrame = GetTickFrame();
 
         bool bHornDown = Pads[0].GetHorn();
         uint32 nHornHeldTime = CTimer::GetTimeInMilliseconds() - nHornDownTime;

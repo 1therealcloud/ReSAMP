@@ -98,7 +98,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* pPed, CEventGroup* pEventGroup)
         if ((m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 4.0f) && vecMoveDelta.MagnitudeSqr() < m_nStuckCounter * 0.01f) ||
             (pPed->m_nNoOfCollisionRecords > 1 && m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) && CMaths::Abs(vecMoveDelta.z) < m_nStuckCounter * 0.004f))
         {
-            if (!((3 + pPed->RandomSeed + CTimer::m_FrameCounter) & 7))
+            if (!((3 + pPed->RandomSeed + pPed->GetTickFrame()) & 7))
             {
                 vecCheckDelta = pPed->GetPosition();
                 vecCheckDelta.z += 1.0f;
