@@ -18,6 +18,8 @@
 #define BOX_CORNER_RATIO 1.7321f
 // for the rounding, and a clump whose frame is scaled
 #define SPINE_REACH_SLACK 0.5f
+// how far from the ped any animation could take the spine, for one that isn't posed yet
+#define SPINE_MAX_REACH 5.0f
 
 static rw::Matrix* GetBoneMatrix(rw::HAnimHierarchy* pHierarchy, int32 boneId)
 {
@@ -185,21 +187,26 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump)
 // crowd placed those of every ped in the sectors it crossed
 CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump, const CMatrix& mat, const CColLine& line, float fGrowth)
 {
+    // optimisation: most are far off the line, and need no matrices and no pose
+    CVector toPed = mat.GetTranslate() - line.m_vecStart;
+    CVector delta = line.m_vecEnd - line.m_vecStart;
+    float fLengthSqr = delta.MagnitudeSqr();
+    float fRatio = fLengthSqr > 0.0f ? MIN(MAX(DotProduct(toPed, delta) / fLengthSqr, 0.0f), 1.0f) : 0.0f;
+    float fDistanceSqr = (toPed - delta * fRatio).MagnitudeSqr();
+    float fMaxReach = SPINE_MAX_REACH + (PED_ANIM_HIT_COL_HALF_SIZE + fGrowth) * BOX_CORNER_RATIO;
+    if (fDistanceSqr > fMaxReach * fMaxReach)
+        return NULL;
+
     PoseUnseen(pClump);
     if (m_pHitColModel)
     {
         const rw::Matrix& frameMatrix = pClump->getFrame()->matrix;
         rw::Matrix* pSpineMatrix = GetBoneMatrix(GetAnimHierarchyFromSkinClump(pClump), BONETAG_SPINE1);
 
-        // most are far off the line, and need no matrices: the box is within its corner's distance of the spine, and
-        // the spine as far from the ped as in the clump's frame
-        CVector toPed = mat.GetTranslate() - line.m_vecStart;
-        CVector delta = line.m_vecEnd - line.m_vecStart;
-        float fLengthSqr = delta.MagnitudeSqr();
-        float fRatio = fLengthSqr > 0.0f ? MIN(MAX(DotProduct(toPed, delta) / fLengthSqr, 0.0f), 1.0f) : 0.0f;
+        // the box is within its corner's distance of the spine, and the spine as far from the ped as in the clump's frame
         CVector spine(pSpineMatrix->pos.x - frameMatrix.pos.x, pSpineMatrix->pos.y - frameMatrix.pos.y, pSpineMatrix->pos.z - frameMatrix.pos.z);
         float fReach = spine.Magnitude() + (PED_ANIM_HIT_COL_HALF_SIZE + fGrowth) * BOX_CORNER_RATIO + SPINE_REACH_SLACK;
-        if ((toPed - delta * fRatio).MagnitudeSqr() > fReach * fReach)
+        if (fDistanceSqr > fReach * fReach)
             return NULL;
 
         rw::Matrix* pInvertMatrix = CGame::m_pWorkingMatrix1;
