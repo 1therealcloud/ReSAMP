@@ -627,8 +627,8 @@ bool CRenderer::PrepareParts()
         else if (pEntity->GetIsTypeVehicle())
         {
             CVehicle* pVehicle = (CVehicle*)pEntity;
-            // the lights' beams and what keeps the water out of a boat are im3d, the main thread's
-            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT || pVehicle->m_bLightOnFR || pVehicle->m_bLightOnFL)
+            // what keeps the water out of a boat is drawn from the main thread's buffer
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT)
                 return false;
             pVehicle->UpdateRemapTexture();
             if (pVehicle->pDriver && !PreparePed(pVehicle->pDriver))

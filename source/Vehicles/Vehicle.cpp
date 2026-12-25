@@ -5802,40 +5802,24 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
     verts[3] = lightPos + lightForward * 3.0f + lightUpVec * 0.5f;
     verts[4] = lightPos + lightForward * 0.2f;
 
-    TempBufferRenderIndexList[0] = 0;
-    TempBufferRenderIndexList[1] = 1;
-    TempBufferRenderIndexList[2] = 4;
-
-    TempBufferRenderIndexList[3] = 1;
-    TempBufferRenderIndexList[4] = 3;
-    TempBufferRenderIndexList[5] = 4;
-
-    TempBufferRenderIndexList[6] = 2;
-    TempBufferRenderIndexList[7] = 3;
-    TempBufferRenderIndexList[8] = 4;
-
-    TempBufferRenderIndexList[9] = 0;
-    TempBufferRenderIndexList[10] = 2;
-    TempBufferRenderIndexList[11] = 4;
-
-    TempBufferIndicesStored = 12;
+    // its own, vehicles are drawn by several threads
+    static uint16 s_aIndices[12] = {0, 1, 4, 1, 3, 4, 2, 3, 4, 0, 2, 4};
+    rw::RWDEVICE::Im3DVertex aVertices[5];
 
     for (int32 i = 0; i < 5; i++)
     {
         uint8 alpha = col;
         if (i == 2 || i == 3)
             alpha = 0;
-        TempVertexBuffer.m_3d[i].setX(verts[i].x);
-        TempVertexBuffer.m_3d[i].setY(verts[i].y);
-        TempVertexBuffer.m_3d[i].setZ(verts[i].z);
-        TempVertexBuffer.m_3d[i].setColor(255, 255, 255, alpha);
+        aVertices[i].setX(verts[i].x);
+        aVertices[i].setY(verts[i].y);
+        aVertices[i].setZ(verts[i].z);
+        aVertices[i].setColor(255, 255, 255, alpha);
     }
 
-    TempBufferVerticesStored = 5;
-
-    rw::im3d::Transform(TempVertexBuffer.m_3d, 5, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
+    rw::im3d::Transform(aVertices, 5, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
     {
-        rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+        rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, s_aIndices, 12);
         rw::im3d::End();
     }
 
