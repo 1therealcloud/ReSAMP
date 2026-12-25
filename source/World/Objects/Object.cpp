@@ -5,6 +5,7 @@
 #include "../../Collision/ColPoint.h"
 #include "../../Collision/ColStore.h"
 #include "../../Collision/ColTriangle.h"
+#include "../../Collision/CollisionGrid.h"
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Templates/PtrList.h"
@@ -218,6 +219,7 @@ void CObject::Init()
     m_nObjectFlags.bCalculateLighting = false;
     m_nObjectFlags.bEnableDisabledAttractors = false;
     m_nObjectFlags.bDoPreRenderButDontRender = false;
+    m_nObjectFlags.bOnlyCarried = false;
 
     if (m_nModelIndex != -1)
     {
@@ -665,6 +667,14 @@ void CObject::Render()
     }
 }
 
+void CObject::SetNoCollisionWith(CPhysical* pPhysical)
+{
+    if (m_pNOCollisionVehicle == pPhysical)
+        return;
+    m_pNOCollisionVehicle = pPhysical;
+    CCollisionGrid::ObjectChanged(this);
+}
+
 void CObject::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol)
 {
     if (m_pNOCollisionVehicle == pPhysical || pPhysical->m_pNOCollisionVehicle == this)
@@ -702,7 +712,7 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingSh
     {
         bSkipCol = true;
         if (pPhysical->GetIsTypeVehicle())
-            m_pNOCollisionVehicle = pPhysical;
+            SetNoCollisionWith(pPhysical);
     }
     else if (pPhysical->GetIsTypeVehicle())
     {
@@ -729,7 +739,7 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingSh
                     if (vecCentre.z < pPhysical->GetPosition().z)
                     {
                         bSkipCol = true;
-                        m_pNOCollisionVehicle = pPhysical;
+                        SetNoCollisionWith(pPhysical);
                     }
                     else
                     {
@@ -737,7 +747,7 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingSh
                         if ((matInv * vecCentre).z < 0.0f)
                         {
                             bSkipCol = true;
-                            m_pNOCollisionVehicle = pPhysical;
+                            SetNoCollisionWith(pPhysical);
                         }
                     }
                 }
@@ -830,6 +840,26 @@ uint8 CObject::SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, boo
     }
 
     return nNumChecks;
+}
+
+// optimisation: an attached object never goes static, but one that doesn't test the world itself (sa-mp's) is only put
+// where what it's attached to is. there's nothing to process till it's hit or gets into water. its speed is kept as it is
+// and doesn't move it
+bool CObject::IsOnlyCarried() const
+{
+    if (!m_pAttachToEntity || !m_nPhysicalFlags.bDontProcessCollisionOurSelves || GetIsStatic())
+        return false;
+    if (m_nPhysicalFlags.bDoorPhysics || m_nPhysicalFlags.bHangingPhysics || m_nPhysicalFlags.bPoolBallPhysics || m_nPhysicalFlags.bIsInWater ||
+        (m_pAttachToEntity->GetIsPhysical() && ((CPhysical*)m_pAttachToEntity)->m_nPhysicalFlags.bIsInWater))
+        return false;
+    if (m_nPhysicalFlags.bCollidedThisFrame || GetHasContacted() || GetHasHitWall() || !GetIsInSafePosition() || m_nNoOfCollisionRecords || m_fDamageImpulseMagnitude != 0.0f ||
+        m_nObjectFlags.bLandedOnMovingCol || m_nObjectFlags.bHasExploded)
+        return false;
+    if (m_vecMoveFriction.x != 0.0f || m_vecMoveFriction.y != 0.0f || m_vecMoveFriction.z != 0.0f || m_vecTurnFriction.x != 0.0f || m_vecTurnFriction.y != 0.0f ||
+        m_vecTurnFriction.z != 0.0f)
+        return false;
+    // it may have an animation
+    return !m_pRwObject || m_pRwObject->type != rw::Clump::ID;
 }
 
 void CObject::SetIsStatic(bool bIsStatic)

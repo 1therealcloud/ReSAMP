@@ -1004,6 +1004,8 @@ void CEntity::Add()
 void CEntity::Add(const CRect& unclippedRect)
 {
     m_nBoundCacheGen = 0;
+    if (GetIsTypeBuilding())
+        CCollisionGrid::BuildingsChanged();
     CRect clippedRect = unclippedRect;
 
     if (clippedRect.left < -WORLD_HALF_SIZE)
@@ -1076,6 +1078,8 @@ void CEntity::Add(const CRect& unclippedRect)
 void CEntity::Remove()
 {
     m_nBoundCacheGen = 0;
+    if (GetIsTypeBuilding())
+        CCollisionGrid::BuildingsChanged();
     CRect unclippedRect = GetBoundRect();
     CRect clippedRect = unclippedRect;
 

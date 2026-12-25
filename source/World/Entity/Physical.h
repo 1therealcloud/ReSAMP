@@ -133,6 +133,8 @@ public:
     virtual void ProcessShift();
     virtual bool TestCollision(bool bApplySpeed);
     virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
+    // the same, by what's kept of the buildings near
+    int32 TestEntity(CEntity* pEntity, CColPoint* aColPoints);
     void AddToMovingList();
     void RemoveFromMovingList();
     CMatrix& GetMatrix()

@@ -137,6 +137,8 @@ public:
         uint32 bCalculateLighting : 1;
         uint32 bEnableDisabledAttractors : 1;
         uint32 bDoPreRenderButDontRender : 1;
+        // off the moving list, see IsOnlyCarried
+        uint32 bOnlyCarried : 1;
     };
     CObject::CObjectFlags m_nObjectFlags;
     uint8 m_nCollisionDamageEffect;
@@ -228,6 +230,9 @@ public:
     virtual void SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol);
     virtual uint8 SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& bDoPreCheckAtHalfSpeed);
     virtual void SetIsStatic(bool bIsStatic);
+    bool IsOnlyCarried() const;
+    // till they don't touch
+    void SetNoCollisionWith(CPhysical* pPhysical);
     virtual void Teleport(CVector NewCoors, bool bClearOrientation);
 
     // sa-mp's CObject wrappers (ObjectScript.cpp)

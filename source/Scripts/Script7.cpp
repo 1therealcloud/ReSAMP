@@ -574,7 +574,7 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
             CollectParameters(2);
             pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
             pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
-            pObj->m_pNOCollisionVehicle = pVehicle;
+            pObj->SetNoCollisionWith(pVehicle);
             return 0;
         case COMMAND_GET_MAX_WANTED_LEVEL:
         {

@@ -1660,6 +1660,39 @@ static CBox GetSphereBox(const CSphere& sphere)
     return box;
 }
 
+// as ProcessColModels looks for what's near a model
+bool CCollision::IsAnythingNear(CColModel& colModel, const CColSphere& sphere)
+{
+    CCollisionData* pColData = colModel.GetCollisionData();
+    if (!pColData || !TestSphereBox(sphere, colModel.GetBoundBox()))
+        return false;
+    // a few disks aren't worth a look
+    if (pColData->m_useDisksNotLines)
+        return true;
+    for (int32 i = 0; i < pColData->m_nNoOfSpheres; i++)
+    {
+        if (TestSphereSphere(sphere, pColData->m_pSphereArray[i]))
+            return true;
+    }
+    for (int32 i = 0; i < pColData->m_nNoOfBoxes; i++)
+    {
+        if (TestSphereBox(sphere, pColData->m_pBoxArray[i]))
+            return true;
+    }
+    if (pColData->m_nNoOfTriangles == 0)
+        return false;
+    CalculateTrianglePlanes(pColData);
+    const CColTriangleBvh* pBvh = pColData->GetTriangleBvh();
+    const int32 nTriangles = pBvh ? pBvh->FindNearSphere(sphere, s_aNearTriangles) : pColData->m_nNoOfTriangles;
+    for (int32 k = 0; k < nTriangles; k++)
+    {
+        const int32 i = pBvh ? s_aNearTriangles[k] : k;
+        if (TestSphereTriangle(sphere, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i], pColData->m_pTrianglePlaneArray[i]))
+            return true;
+    }
+    return false;
+}
+
 // around the chosen spheres
 static CBox GetReach(const CColSphere* aSpheres, const int32* aIndices, int32 nIndices)
 {

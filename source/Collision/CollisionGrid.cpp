@@ -1,11 +1,15 @@
 #include "CollisionGrid.h"
 
 #include "../Core/Templates/PtrList.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/EntryInfoNode.h"
 #include "../World/Pools.h"
+#include "../World/World.h"
+#include "ColModel.h"
+#include "Collision.h"
 #include "CollisionCrowd.h"
 
 #include <tracy/Tracy.hpp>
@@ -76,7 +80,8 @@ struct CSectorBound
 
 struct CSectorBounds
 {
-    // the frame they're of, 0 when the list changed
+    // of the collision they were made with (an object's) or of the buildings, 0 when the list changed
+    uint32 nStamp;
     uint32 nFrame;
     uint32 nChanges;
     std::vector<CSectorBound> aBounds;
@@ -84,7 +89,32 @@ struct CSectorBounds
 
 static const size_t MAX_SECTORS_KEPT = 256;
 static std::unordered_map<CPtrList*, CSectorBounds> gaSectorBounds;
-static uint32 gnFrame;
+
+// goes up with every change of the buildings or the collision that's loaded
+static uint32 s_nBuildingsStamp = 1;
+static uint32 s_nFrame;
+// a static object (a pickup on the water) may be moved without a word to anyone, so the objects' bounds aren't kept longer
+static const uint32 OBJECT_BOUNDS_FRAMES = 8;
+static uint32 s_nBoundsGeneration;
+
+// what's known of a building around a ped or a vehicle
+struct SBuildingNear
+{
+    CEntity* pBuilding = nullptr;
+    // of the buildings it was found out with, 0 when it wasn't
+    uint32 nStamp = 0;
+    CVector vecCentre;
+    float fRadius = 0.0f;
+    bool bNothing = false;
+};
+static const int32 MAX_BUILDINGS_NEAR = 12;
+struct SBuildingsNear
+{
+    SBuildingNear aNear[MAX_BUILDINGS_NEAR];
+    int32 nNext = 0;
+};
+static SBuildingsNear s_aPedBuildings[NUM_PEDS];
+static SBuildingsNear s_aVehicleBuildings[NUM_VEHICLES];
 
 // GetIsTouching has the last word, the searches only have to never leave out one it takes
 static constexpr float NEAR_SLACK = 0.05f;
@@ -143,8 +173,15 @@ void CCollisionGrid::Begin()
     BeginGrid(gVehicleGrid);
     if (gaSectorBounds.size() > MAX_SECTORS_KEPT)
         gaSectorBounds.clear();
-    if (++gnFrame == 0)
-        gnFrame = 1;
+    s_nFrame++;
+    // these may have been moved where they are, by their control, a rope or the server
+    for (CPtrNode* pNode = CWorld::GetObjectsWithControlCodePtrList().GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+        ObjectMoved((CPhysical*)pNode->GetPtr());
+    for (CPtrNode* pNode = CWorld::GetMovingEntityPtrList().GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+    {
+        if (((CEntity*)pNode->GetPtr())->GetIsTypeObject())
+            ObjectMoved((CPhysical*)pNode->GetPtr());
+    }
     ms_bActive = true;
 }
 
@@ -159,7 +196,11 @@ void CCollisionGrid::End()
 
 void CCollisionGrid::Update(CEntity* pEntity)
 {
-    if (!ms_bActive || !(pEntity->GetIsTypePed() || pEntity->GetIsTypeVehicle()))
+    if (!ms_bActive)
+        return;
+    if (pEntity->GetIsTypeObject())
+        ObjectMoved((CPhysical*)pEntity);
+    if (!pEntity->GetIsTypePed() && !pEntity->GetIsTypeVehicle())
         return;
 
     CGrid& grid = pEntity->GetIsTypeVehicle() ? gVehicleGrid : gPedGrid;
@@ -172,15 +213,43 @@ void CCollisionGrid::Update(CEntity* pEntity)
 
 void CCollisionGrid::ObjectChanged(CPhysical* pObject)
 {
-    // Begin makes them all again
-    if (!ms_bActive)
-        return;
-
     for (CEntryInfoNode* pNode = pObject->m_listEntryInfo.GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
     {
-        CSectorBounds& sector = gaSectorBounds[pNode->GetListPtr()];
-        sector.nFrame = 0;
-        sector.nChanges++;
+        auto it = gaSectorBounds.find(pNode->GetListPtr());
+        if (it == gaSectorBounds.end())
+            continue;
+        it->second.nStamp = 0;
+        it->second.nChanges++;
+    }
+}
+
+static CSectorBound GetBound(CEntity* pEntity)
+{
+    CSectorBound bound;
+    bound.pEntity = pEntity;
+    pEntity->GetBoundSphere(bound.centre, bound.radius);
+    // found from anywhere, the walk lets the tie go when the two don't touch
+    if (pEntity->GetIsPhysical() && ((CPhysical*)pEntity)->m_pNOCollisionVehicle)
+        bound.radius = 1.0e9f;
+    return bound;
+}
+
+void CCollisionGrid::ObjectMoved(CPhysical* pObject)
+{
+    for (CEntryInfoNode* pNode = pObject->m_listEntryInfo.GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+    {
+        auto it = gaSectorBounds.find(pNode->GetListPtr());
+        if (it == gaSectorBounds.end() || it->second.nStamp == 0)
+            continue;
+        it->second.nChanges++;
+        for (CSectorBound& bound : it->second.aBounds)
+        {
+            if (bound.pEntity == pObject)
+            {
+                bound = GetBound(pObject);
+                break;
+            }
+        }
     }
 }
 
@@ -265,15 +334,87 @@ static void CollectBounds(CPtrList* pList, std::vector<CSectorBound>& aBounds)
 {
     aBounds.clear();
     for (CPtrNode* pNode = pList->GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+        aBounds.push_back(GetBound((CEntity*)pNode->GetPtr()));
+}
+
+void CCollisionGrid::BuildingsChanged()
+{
+    if (++s_nBuildingsStamp == 0)
+        s_nBuildingsStamp = 1;
+}
+
+static uint32 GetBuildingsStamp()
+{
+    if (s_nBoundsGeneration != CEntity::ms_nBoundsGeneration)
     {
-        CSectorBound bound;
-        bound.pEntity = (CEntity*)pNode->GetPtr();
-        bound.pEntity->GetBoundSphere(bound.centre, bound.radius);
-        // found from anywhere, the walk lets the tie go when the two don't touch
-        if (bound.pEntity->GetIsPhysical() && ((CPhysical*)bound.pEntity)->m_pNOCollisionVehicle)
-            bound.radius = 1.0e9f;
-        aBounds.push_back(bound);
+        s_nBoundsGeneration = CEntity::ms_nBoundsGeneration;
+        CCollisionGrid::BuildingsChanged();
     }
+    return s_nBuildingsStamp;
+}
+
+// all that its tests with a building may reach, whatever the bounds they take
+static void GetReach(CPhysical* pThis, CVector& centre, float& reach)
+{
+    // the line under a ped's feet gets longer with the time step, the one over its head ends above it. a bike is tested
+    // with its rider
+    const float PED_REACH = 1.7f;
+    const float RIDER_REACH = 2.0f;
+    if (pThis->GetIsTypePed())
+    {
+        centre = pThis->GetPosition();
+        reach = PED_REACH;
+        return;
+    }
+    const CColModel& colModel = pThis->GetColModel();
+    const CVector &offset = colModel.GetBoundOffset(), &boxMin = colModel.GetBoundBoxMin(), &boxMax = colModel.GetBoundBoxMax();
+    const CVector corner(CMaths::Max(boxMax.x - offset.x, offset.x - boxMin.x), CMaths::Max(boxMax.y - offset.y, offset.y - boxMin.y),
+                         CMaths::Max(boxMax.z - offset.z, offset.z - boxMin.z));
+    centre = pThis->GetMatrix() * offset;
+    reach = CMaths::Max(colModel.GetBoundRadius(), corner.Magnitude()) + NEAR_SLACK;
+    if (((CVehicle*)pThis)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        reach += RIDER_REACH;
+}
+
+bool CCollisionGrid::IsNothingNear(CPhysical* pThis, CEntity* pBuilding)
+{
+    const float GROWTH = 0.6f;
+    if (!pBuilding->GetIsTypeBuilding() || !(pThis->GetIsTypePed() || pThis->GetIsTypeVehicle()))
+        return false;
+    SBuildingsNear& buildings =
+        pThis->GetIsTypePed() ? s_aPedBuildings[CPools::GetPedPool().GetJustIndex((CPed*)pThis)] : s_aVehicleBuildings[CPools::GetVehiclePool().GetJustIndex((CVehicle*)pThis)];
+    CVector centre;
+    float reach;
+    GetReach(pThis, centre, reach);
+    const uint32 nStamp = GetBuildingsStamp();
+    SBuildingNear* pKept = nullptr;
+    for (SBuildingNear& kept : buildings.aNear)
+    {
+        if (kept.pBuilding != pBuilding)
+            continue;
+        const float fRoom = kept.fRadius - reach;
+        if (kept.nStamp == nStamp && fRoom >= 0.0f && (centre - kept.vecCentre).MagnitudeSqr() <= fRoom * fRoom)
+            return kept.bNothing;
+        pKept = &kept;
+        break;
+    }
+    if (!pKept)
+    {
+        pKept = &buildings.aNear[buildings.nNext];
+        buildings.nNext = (buildings.nNext + 1) % MAX_BUILDINGS_NEAR;
+    }
+
+    pKept->pBuilding = pBuilding;
+    pKept->nStamp = nStamp;
+    pKept->vecCentre = centre;
+    pKept->fRadius = reach * (1.0f + GROWTH);
+    CMatrix matInverse;
+    Invert(pBuilding->GetMatrix(), matInverse);
+    CColSphere sphere;
+    sphere.m_vecCentre = matInverse * centre;
+    sphere.m_fRadius = pKept->fRadius;
+    pKept->bNothing = !CCollision::IsAnythingNear(pBuilding->GetColModel(), sphere);
+    return pKept->bNothing;
 }
 
 int32 CCollisionGrid::FindNearInSector(CPhysical* pThis, const CVector& centre, float radius, CPtrList* pList, CEntity** apFound, int32 nMaxFound)
@@ -282,10 +423,13 @@ int32 CCollisionGrid::FindNearInSector(CPhysical* pThis, const CVector& centre, 
         return 0;
 
     CSectorBounds& sector = gaSectorBounds[pList];
-    if (sector.nFrame != gnFrame)
+    const bool bBuildings = ((CEntity*)pList->GetHeadPtr()->GetPtr())->GetIsTypeBuilding();
+    const uint32 nStamp = bBuildings ? GetBuildingsStamp() : CEntity::ms_nBoundsGeneration;
+    if (sector.nStamp != nStamp || (!bBuildings && s_nFrame - sector.nFrame >= OBJECT_BOUNDS_FRAMES))
     {
         CollectBounds(pList, sector.aBounds);
-        sector.nFrame = gnFrame;
+        sector.nStamp = nStamp;
+        sector.nFrame = s_nFrame;
     }
 
     int32 nFound = 0;

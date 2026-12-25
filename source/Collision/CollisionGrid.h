@@ -29,13 +29,23 @@ public:
     static int32 FindInList(CPhysical* pThis, const CVector& centre, float radius, CPtrListDoubleLink* pList, bool bVehicles, CEntity** apFound, int32 nMaxFound);
 
     // optimisation: a sector's buildings or objects near the sphere, in the list's order, from an array of their bounds
-    // made once a frame and kept until the list changes. With them those tied by m_pNOCollisionVehicle, as FindInList has.
+    // kept until the list changes. With them those tied by m_pNOCollisionVehicle, as FindInList has.
     // Returns how many, -1 when they don't fit
     static int32 FindNearInSector(CPhysical* pThis, const CVector& centre, float radius, CPtrList* pList, CEntity** apFound, int32 nMaxFound);
-    // an object was added, moved, will be removed or got another model: the bounds of the lists it's in are made again
+    // an object was added, will be removed, got another model or a tie by m_pNOCollisionVehicle: the bounds of the lists
+    // it's in are made again
     static void ObjectChanged(CPhysical* pObject);
+    // it was only moved, within its sectors
+    static void ObjectMoved(CPhysical* pObject);
     // how many times that happened to a list, good until End
     static const uint32& GetChangeCount(CPtrList* pList);
+
+    // optimisation: most of the buildings whose bound sphere a ped or a vehicle touches have nothing anywhere near it, and
+    // each pass tested them all to find that out. it's found out for a sphere grown around the one that moves, and again
+    // only when it gets out of that or the buildings or their collision change
+    static bool IsNothingNear(CPhysical* pThis, CEntity* pBuilding);
+    // a building was added or removed
+    static void BuildingsChanged();
 
 private:
     static bool ms_bActive;

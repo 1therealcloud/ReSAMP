@@ -231,12 +231,12 @@ void CWorld::UpdateMoved(CPhysical* pPhysical)
     if (pPhysical->IsInSectorsOf(pPhysical->GetBoundRect()))
     {
         if (pPhysical->GetIsTypeObject())
-            CCollisionGrid::ObjectChanged(pPhysical);
+            CCollisionGrid::ObjectMoved(pPhysical);
     }
     else
         pPhysical->RemoveAndAdd();
 
-    if (!pPhysical->GetIsStatic())
+    if (!pPhysical->GetIsStatic() && !(pPhysical->GetIsTypeObject() && ((CObject*)pPhysical)->m_nObjectFlags.bOnlyCarried))
         pPhysical->AddToMovingList();
 }
 
@@ -1355,6 +1355,32 @@ static bool SkipsCollisionPasses(CEntity* pEntity)
     return (((CPhysical*)pEntity)->GetTickFrame() + CPools::GetPedPool().GetJustIndex((CPed*)pEntity)) % ALL_PASSES_PERIOD != 0;
 }
 
+// it's in its sectors and its frame has its matrix
+static bool IsWhereItWasPut(CPhysical* pPhysical)
+{
+    if (!pPhysical->GetRwObject() || !pPhysical->m_pMat)
+        return false;
+    const CMatrix& mat = *pPhysical->m_pMat;
+    const rw::Matrix& frame = ((rw::Frame*)pPhysical->GetRwObject()->parent)->matrix;
+    return mat.tx == frame.pos.x && mat.ty == frame.pos.y && mat.tz == frame.pos.z && mat.xx == frame.right.x && mat.yx == frame.right.y && mat.zx == frame.right.z &&
+           mat.xy == frame.up.x && mat.yy == frame.up.y && mat.zy == frame.up.z && mat.xz == frame.at.x && mat.yz == frame.at.y && mat.zz == frame.at.z &&
+           pPhysical->IsInSectorsOf(pPhysical->GetBoundRect());
+}
+
+// optimisation: a vehicle asleep on its wheels isn't moved by its collision and tests nothing in it. what wakes it (a hit,
+// the server, its ground) changes one of these
+static bool IsStillInPlace(CEntity* pEntity)
+{
+    if (!pEntity->GetIsTypeVehicle() || (pEntity->GetStatus() != STATUS_ABANDONED && pEntity->GetStatus() != STATUS_WRECKED))
+        return false;
+    CVehicle* pVehicle = (CVehicle*)pEntity;
+    const CVector &vecMove = pVehicle->m_vecMoveSpeed, &vecTurn = pVehicle->m_vecTurnSpeed;
+    if (vecMove.x != 0.0f || vecMove.y != 0.0f || vecMove.z != 0.0f || vecTurn.x != 0.0f || vecTurn.y != 0.0f || vecTurn.z != 0.0f || pVehicle->GetIsStuck() ||
+        pVehicle->m_nPhysicalFlags.bTrainForceCol || pVehicle->GetGroundMotion() != CVehicle::GROUND_STILL)
+        return false;
+    return IsWhereItWasPut(pVehicle);
+}
+
 void CWorld::Process()
 {
     ZoneScopedN("CWorld::Process");
@@ -1457,7 +1483,12 @@ void CWorld::Process()
         pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (!pEntity->GetIsInSafePosition())
+        if (!pEntity->GetIsInSafePosition() && IsStillInPlace(pEntity))
+        {
+            ((CPhysical*)pEntity)->m_fTrueDistanceTravelled = 0.0f;
+            pEntity->SetIsInSafePosition(true);
+        }
+        else if (!pEntity->GetIsInSafePosition())
         {
             CWorldTickTime tickTime(pEntity);
             pEntity->ProcessCollision();
@@ -1647,11 +1678,24 @@ void CWorld::ProcessAttachedEntities()
     while (i--)
     {
         pObject = ObjPool.GetSlot(i);
+        if (!pObject)
+            continue;
 
-        if (pObject && pObject->m_pAttachToEntity)
+        if (pObject->m_pAttachToEntity)
         {
             pObject->PositionAttachedEntity();
-            UpdateMoved(pObject);
+            pObject->m_nObjectFlags.bOnlyCarried = pObject->IsOnlyCarried();
+            if (pObject->m_nObjectFlags.bOnlyCarried)
+                pObject->RemoveFromMovingList();
+            // on something that stands still
+            if (!pObject->m_nObjectFlags.bOnlyCarried || !IsWhereItWasPut(pObject))
+                UpdateMoved(pObject);
+        }
+        else if (pObject->m_nObjectFlags.bOnlyCarried)
+        {
+            pObject->m_nObjectFlags.bOnlyCarried = false;
+            if (!pObject->GetIsStatic() && pObject->m_listEntryInfo.GetHeadPtr())
+                pObject->AddToMovingList();
         }
     }
 }

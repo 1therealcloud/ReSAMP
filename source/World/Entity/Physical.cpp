@@ -1653,7 +1653,7 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
                 if (!bSwitchOffCol && !bSkipTest)
                 {
                     pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-                    int32 nNoOfCollisions = ProcessEntityCollision(pEntity, aColPoints);
+                    int32 nNoOfCollisions = TestEntity(pEntity, aColPoints);
 
                     if (nNoOfCollisions > 0)
                     {
@@ -1719,6 +1719,18 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
 static const float DUMPTRUCK_DETATCH_IMPULSE = 500.0f;
 static const float DUMPTRUCK_DETATCH_MAXSPEED = 0.3f;
 static const float FORKLIFT_DETACH_OBJECT_IMPULSE = 0.1f;
+
+int32 CPhysical::TestEntity(CEntity* pEntity, CColPoint* aColPoints)
+{
+    if (!CCollisionGrid::IsNothingNear(this, pEntity))
+        return ProcessEntityCollision(pEntity, aColPoints);
+    // what a test that finds nothing leaves
+    if (GetIsTypeVehicle())
+        ((CVehicle*)this)->m_nVehicleFlags.bVehicleColProcessed = true;
+    else if (!m_nPhysicalFlags.bSkipLineCol && !m_nPhysicalFlags.bHalfSpeedCollision && !m_nPhysicalFlags.bForceHitReturnFalse && !m_pAttachToEntity)
+        ((CPed*)this)->m_nPedFlags.bOnBoat = false;
+    return 0;
+}
 
 int32 CPhysical::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 {
@@ -3255,7 +3267,7 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                     pEntity->SetScanCode(CWorld::GetCurrentScanCode());
                     if (!bSkipTest)
                     {
-                        nNoOfCollisions = ProcessEntityCollision(pEntity, aColPoints);
+                        nNoOfCollisions = TestEntity(pEntity, aColPoints);
                         if (m_nPhysicalFlags.bForceHitReturnFalse && !bSwitchOffCol && nNoOfCollisions > 0)
                             return true;
                         else if (nNoOfCollisions == 0 && m_pNOCollisionVehicle == pEntity && this == FindPlayerPed())
@@ -3266,7 +3278,7 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                 {
                     pEntity->SetScanCode(CWorld::GetCurrentScanCode());
 
-                    nNoOfCollisions = ProcessEntityCollision(pEntity, aColPoints);
+                    nNoOfCollisions = TestEntity(pEntity, aColPoints);
 
                     if (nNoOfCollisions > 0)
                     {
@@ -3402,7 +3414,7 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                 {
                     pEntity->SetScanCode(CWorld::GetCurrentScanCode());
 
-                    nNoOfCollisions = ProcessEntityCollision(pEntity, aColPoints);
+                    nNoOfCollisions = TestEntity(pEntity, aColPoints);
 
                     CPhysical* pPhysical = (CPhysical*)pEntity;
 

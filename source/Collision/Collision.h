@@ -118,6 +118,8 @@ public:
                                    bool bShootThroughStuff, float fGrowth = 0.0f);
     static bool ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
                                     bool bShootThroughStuff, CStoredCollPoly* pStoredPoly);
+    // whether a sphere in the model's space reaches any of its spheres, boxes or triangles
+    static bool IsAnythingNear(CColModel& colModel, const CColSphere& sphere);
     // changes neither model, but for the disks of a monster truck as A, which are moved to their ratios
     static int32 ProcessColModels(const CMatrix& matA, const CColModelView& colModelA, const CMatrix& matB, const CColModelView& colModelB, CColPoint* aColPoints,
                                   CColPoint* aLineColPoints, float* aLineRatios, bool bReturnAllCollisions);

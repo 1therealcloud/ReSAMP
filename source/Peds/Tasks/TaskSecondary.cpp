@@ -562,7 +562,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* pPed, bool bAtSpeed)
         if (m_pHoldEntity->GetIsTypeObject())
         {
             CObject* pObj = (CObject*)m_pHoldEntity;
-            pObj->m_pNOCollisionVehicle = pPed;
+            pObj->SetNoCollisionWith(pPed);
 
             if (pObj->m_nPhysicalFlags.bInfiniteMass && bAtSpeed)
             {
