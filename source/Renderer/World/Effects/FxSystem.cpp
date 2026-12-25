@@ -100,6 +100,14 @@ void FxSystemBP_c::Render(rw::Camera* camPtr, float brightness, bool doHeatHaze)
         m_fxPrimBPPtrs[i]->Render(camPtr, 0, brightness, doHeatHaze);
 }
 
+bool FxSystemBP_c::HasSoftParticles()
+{
+    for (int32 i = 0; i < m_numFxPrimBPs; i++)
+        if (m_fxPrimBPPtrs[i]->HasSoftParticles())
+            return true;
+    return false;
+}
+
 bool FxSystemBP_c::FreePrtFromSystem(FxSystem_c* pFxSys)
 {
     for (int32 i = 0; i < m_numFxPrimBPs; i++)

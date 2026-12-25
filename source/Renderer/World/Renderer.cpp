@@ -258,17 +258,28 @@ void CRenderer::RenderRoads()
     }
 }
 
-void CRenderer::RenderFadingInEntities()
+static void SetFadingInStates()
 {
-    CRenderZone zone("CRenderer::RenderFadingInEntities");
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
     DeActivateDirectional();
     SetAmbientColours();
+}
 
-    CVisibilityPlugins::RenderFadingEntities();
+void CRenderer::RenderFadingInVehiclesSolid(int32 half)
+{
+    CRenderZone zone("CRenderer::RenderFadingInVehiclesSolid");
+    SetFadingInStates();
+    CVisibilityPlugins::RenderFadingVehiclesSolid(half);
+}
+
+void CRenderer::RenderFadingInEntities(int32 half)
+{
+    CRenderZone zone("CRenderer::RenderFadingInEntities");
+    SetFadingInStates();
+    CVisibilityPlugins::RenderFadingEntities(half);
 }
 
 void CRenderer::RenderFadingInUnderwaterEntities()
@@ -636,6 +647,11 @@ bool CRenderer::PrepareParts()
     }
     CustomPipePreparePart();
     return true;
+}
+
+void CRenderer::SplitParts()
+{
+    CVisibilityPlugins::SplitFadingEntities(s_nNoOfDeferredPeds);
 }
 
 void CRenderer::RenderDeferredPeds()

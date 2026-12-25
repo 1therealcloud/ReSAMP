@@ -14,6 +14,11 @@ bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, 
 // bOnWorker: its peds and vehicles are left for a worker, which draws them from RenderWeaponPeds on
 void RenderScene(bool bOnWorker = false);
 void RenderWeaponPeds();
+// the jobs that draw the scene's parts, and which one this thread is in, 0 also for the main one
+#define NUM_SCENE_PART_JOBS 2
+int32 GetScenePartJob();
+// the radar where a worker has built it, false where it hasn't
+bool PutRadarPart();
 // before what the worker's draws read is changed, or drawn with their state
 void WaitForSceneParts();
 void RenderEffects();

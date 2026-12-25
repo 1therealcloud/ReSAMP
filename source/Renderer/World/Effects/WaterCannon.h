@@ -46,4 +46,5 @@ public:
     static void UpdateOne(uint32 ID, CVector* pCoors, CVector* pSpeed);
     static void Update();
     static void Render();
+    static bool HasAny();
 };

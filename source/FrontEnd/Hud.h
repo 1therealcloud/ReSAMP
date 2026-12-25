@@ -134,6 +134,11 @@ public:
     static void DrawAreaName();
     static void DrawMissionTimers();
     static void DrawRadar();
+    static bool IsRadarDrawn();
+    // after CRadar::UpdateMap, with the states Draw begins with. leaves those of SetStatesAfterRadar
+    static void RenderRadar();
+    static void SetStatesBefore();
+    static void SetStatesAfterRadar();
     static void DrawHelpText();
     static void DrawScriptText(bool bBeforeFade);
     static void DrawSubtitles();

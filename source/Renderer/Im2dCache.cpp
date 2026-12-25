@@ -1,5 +1,7 @@
 #include "Im2dCache.h"
 
+#include <mutex>
+
 #include <string.h>
 
 typedef rw::RWDEVICE::Im2DVertex Im2dVertex;
@@ -11,9 +13,11 @@ static const int32 s_aStates[] = {
 static const int32 NUM_STATES = sizeof(s_aStates) / sizeof(s_aStates[0]);
 static_assert(NUM_STATES <= 16, "CIm2dCache::Batch::states");
 
-static CIm2dCache* s_pRecording;
-static bool s_bDraw;
+// the thread's: a part's draws are recorded while the main thread draws its own
+static thread_local CIm2dCache* s_pRecording;
+static thread_local bool s_bDraw;
 static rw::Device s_device;
+static std::mutex s_hookMutex;
 
 static bool IsTriangles(int32 primType)
 {
@@ -28,6 +32,11 @@ void CIm2dCache::BeginRecord(bool bDraw)
     m_batches.clear();
     m_bValid = false;
     s_pRecording = this;
+
+    // they stay, and draw where the thread isn't recording
+    std::lock_guard<std::mutex> lock(s_hookMutex);
+    if (rw::engine->device.im2DRenderPrimitive == RecordPrimitive)
+        return;
     s_device = rw::engine->device;
     rw::engine->device.im2DRenderPrimitive = RecordPrimitive;
     rw::engine->device.im2DRenderIndexedPrimitive = RecordIndexedPrimitive;
@@ -37,10 +46,6 @@ void CIm2dCache::BeginRecord(bool bDraw)
 
 void CIm2dCache::EndRecord()
 {
-    rw::engine->device.im2DRenderPrimitive = s_device.im2DRenderPrimitive;
-    rw::engine->device.im2DRenderIndexedPrimitive = s_device.im2DRenderIndexedPrimitive;
-    rw::engine->device.im2DRenderLine = s_device.im2DRenderLine;
-    rw::engine->device.im2DRenderTriangle = s_device.im2DRenderTriangle;
     s_pRecording = nullptr;
     m_bValid = true;
 }
@@ -162,32 +167,40 @@ void CIm2dCache::Add(int32 primType, void* vertices, int32 numVertices, const ui
 
 void CIm2dCache::RecordPrimitive(rw::PrimitiveType primType, void* vertices, int32 numVertices)
 {
-    s_pRecording->Add(primType, vertices, numVertices, nullptr, 0);
-    if (s_bDraw)
+    if (s_pRecording)
+        s_pRecording->Add(primType, vertices, numVertices, nullptr, 0);
+    if (!s_pRecording || s_bDraw)
         s_device.im2DRenderPrimitive(primType, vertices, numVertices);
 }
 
 void CIm2dCache::RecordIndexedPrimitive(rw::PrimitiveType primType, void* vertices, int32 numVertices, void* indices, int32 numIndices)
 {
-    s_pRecording->Add(primType, vertices, numVertices, (const uint16*)indices, numIndices);
-    if (s_bDraw)
+    if (s_pRecording)
+        s_pRecording->Add(primType, vertices, numVertices, (const uint16*)indices, numIndices);
+    if (!s_pRecording || s_bDraw)
         s_device.im2DRenderIndexedPrimitive(primType, vertices, numVertices, indices, numIndices);
 }
 
 void CIm2dCache::RecordLine(void* vertices, int32 numVertices, int32 vert1, int32 vert2)
 {
-    Im2dVertex* pVertices = (Im2dVertex*)vertices;
-    Im2dVertex line[2] = {pVertices[vert1], pVertices[vert2]};
-    s_pRecording->Add(rw::PRIMTYPELINELIST, line, 2, nullptr, 0);
-    if (s_bDraw)
+    if (s_pRecording)
+    {
+        Im2dVertex* pVertices = (Im2dVertex*)vertices;
+        Im2dVertex line[2] = {pVertices[vert1], pVertices[vert2]};
+        s_pRecording->Add(rw::PRIMTYPELINELIST, line, 2, nullptr, 0);
+    }
+    if (!s_pRecording || s_bDraw)
         s_device.im2DRenderLine(vertices, numVertices, vert1, vert2);
 }
 
 void CIm2dCache::RecordTriangle(void* vertices, int32 numVertices, int32 vert1, int32 vert2, int32 vert3)
 {
-    Im2dVertex* pVertices = (Im2dVertex*)vertices;
-    Im2dVertex triangle[3] = {pVertices[vert1], pVertices[vert2], pVertices[vert3]};
-    s_pRecording->Add(rw::PRIMTYPETRILIST, triangle, 3, nullptr, 0);
-    if (s_bDraw)
+    if (s_pRecording)
+    {
+        Im2dVertex* pVertices = (Im2dVertex*)vertices;
+        Im2dVertex triangle[3] = {pVertices[vert1], pVertices[vert2], pVertices[vert3]};
+        s_pRecording->Add(rw::PRIMTYPETRILIST, triangle, 3, nullptr, 0);
+    }
+    if (!s_pRecording || s_bDraw)
         s_device.im2DRenderTriangle(vertices, numVertices, vert1, vert2, vert3);
 }

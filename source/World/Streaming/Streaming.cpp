@@ -33,6 +33,7 @@
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/Wanted.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
+#include "../../Renderer/World/Frame.h"
 #include "../../Renderer/World/PostEffects.h"
 #include "../../Renderer/World/Renderer.h"
 #include "../../Vehicles/Vehicle.h"
@@ -1910,20 +1911,23 @@ void CStreaming::StartRenderEntities()
     pCurrentRenderLink = ms_rwObjectInstances.GetFirst();
 }
 
-static std::vector<CLink<CEntity*>*> s_apPartLinks;
+static std::vector<CLink<CEntity*>*> s_apPartLinks[NUM_SCENE_PART_JOBS];
 
 void CStreaming::RenderEntitiesOfParts()
 {
-    for (CLink<CEntity*>* pLink : s_apPartLinks)
-        RenderEntity(pLink);
-    s_apPartLinks.clear();
+    for (std::vector<CLink<CEntity*>*>& links : s_apPartLinks)
+    {
+        for (CLink<CEntity*>* pLink : links)
+            RenderEntity(pLink);
+        links.clear();
+    }
 }
 
 void CStreaming::RenderEntity(CLink<CEntity*>* pLink)
 {
     if (rw::vk::inPart())
     {
-        s_apPartLinks.push_back(pLink);
+        s_apPartLinks[GetScenePartJob()].push_back(pLink);
         return;
     }
     if (pLink && pLink != pCurrentRenderLink)

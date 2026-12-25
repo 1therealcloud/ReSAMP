@@ -33,9 +33,6 @@ static const char* const FX_SOFT_TEXTURES[] = {"smoke",     "collisionsmoke", "b
                                                "gensplash", "boatsplash",     "splash_up",      "carsplash",   "cement"};
 static const int32 FX_NUM_SOFT_TEXTURES = sizeof(FX_SOFT_TEXTURES) / sizeof(FX_SOFT_TEXTURES[0]);
 
-// how deep the particles RenderAddTri adds fade in, in their normals' x: 0 for not at all
-static float s_softDepth;
-
 // built from Renderer/shaders/vk/softparticle.vert and softparticle.frag by Renderer/shaders/gen.py
 #include "../../shaders/vk/spv/softparticle_frag.spv.inc"
 #include "../../shaders/vk/spv/softparticle_vert.spv.inc"
@@ -45,11 +42,13 @@ static rwsoft::Shader* s_pSoftShader;
 static bool s_bSoftShaderTried;
 // what's behind the particles: rw::vk::sceneDistance's raster
 static rw::Texture* s_pSoftDistance;
+// it for a part, made before the part's drawn (FxManager_c::PreparePart)
+static rw::Raster* s_pPartDistance;
 
 // the soft particles' shader and what's behind them for what's drawn until FxSoftEnd, false where they stay hard
 static bool FxSoftBegin(rw::Camera* camPtr)
 {
-    if (camPtr != Scene.camera || (rw::Camera*)rw::engine->currentCamera != camPtr)
+    if (camPtr != Scene.camera || rw::vk::currentCamera() != camPtr)
         return false;
     ZoneScopedN("FxSoftBegin");
 
@@ -71,7 +70,7 @@ static bool FxSoftBegin(rw::Camera* camPtr)
         return false;
 
     // the frame's first soft prim makes it, after the opaque scene
-    rw::Raster* pRaster = rwsoft::sceneDistance();
+    rw::Raster* pRaster = rwsoft::inPart() ? s_pPartDistance : rwsoft::sceneDistance();
     if (!pRaster)
         return false;
     s_pSoftDistance->raster = pRaster;
@@ -79,6 +78,20 @@ static bool FxSoftBegin(rw::Camera* camPtr)
     rwsoft::im3dOverrideShader = s_pSoftShader;
     rwsoft::setTexture(1, s_pSoftDistance);
     return true;
+}
+
+bool FxEmitterBP_c::HasSoftParticles()
+{
+    return m_particleList.GetNumItems() != 0 && m_isSoft && m_alphaOn && g_blendFunctions[m_srcBlendId] == rw::BLENDSRCALPHA;
+}
+
+bool FxEmitterBP_c::PreparePartSoft()
+{
+    // the first ones make what's needed
+    if (!s_pSoftShader || !s_pSoftDistance)
+        return false;
+    s_pPartDistance = rwsoft::preparePartDistance();
+    return s_pPartDistance != NULL;
 }
 
 static void FxSoftEnd()
@@ -89,25 +102,41 @@ static void FxSoftEnd()
     s_pSoftDistance->raster = NULL;
 }
 
-rw::RWDEVICE::Im3DVertex* g_pVertex3d;
-rw::Matrix* g_pMatrix;
-rw::Raster* g_pRaster;
-uint32 g_rwFlags;
-int g_numTris;
-int g_numVertices;
+// the triangles held back to be drawn at once. the main thread's and a part's: the particles are drawn by a worker while the
+// main thread draws the broken objects
+struct FxTriangles_t
+{
+    rw::RWDEVICE::Im3DVertex m_aVertices[TEMPBUFFERVERTSIZE];
+    rw::RWDEVICE::Im3DVertex* m_pVertex;
+    rw::Matrix* m_pMatrix;
+    rw::Raster* m_pRaster;
+    uint32 m_nFlags;
+    int32 m_nNumTris;
+    int32 m_nNumVertices;
+    // how deep the particles RenderAddTri adds fade in, in their normals' x: 0 for not at all
+    float m_fSoftDepth;
+};
+
+static FxTriangles_t s_aTriangles[2];
+
+static FxTriangles_t& GetTriangles()
+{
+    return s_aTriangles[rwsoft::inPart() ? 1 : 0];
+}
 
 void RenderBegin(rw::Raster* pRaster, rw::Matrix* pMatrix, uint32 rwFlags)
 {
+    FxTriangles_t& tris = GetTriangles();
     void* currRaster;
 
-    g_pRaster = pRaster;
-    g_pMatrix = pMatrix;
-    g_rwFlags = rwFlags;
+    tris.m_pRaster = pRaster;
+    tris.m_pMatrix = pMatrix;
+    tris.m_nFlags = rwFlags;
 
-    g_numTris = 0;
-    g_numVertices = 0;
+    tris.m_nNumTris = 0;
+    tris.m_nNumVertices = 0;
 
-    g_pVertex3d = TempVertexBuffer.m_3d;
+    tris.m_pVertex = tris.m_aVertices;
 
     currRaster = (rw::Raster*)rw::GetRenderStatePtr(rw::TEXTURERASTER);
 
@@ -118,72 +147,74 @@ void RenderBegin(rw::Raster* pRaster, rw::Matrix* pMatrix, uint32 rwFlags)
 void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u1, float v1, float u2, float v2, float u3, float v3, int32 r1,
                   int32 g1, int32 b1, int32 a1, int32 r2, int32 g2, int32 b2, int32 a2, int32 r3, int32 g3, int32 b3, int32 a3)
 {
-    g_pVertex3d->setX(x1);
-    g_pVertex3d->setY(y1);
-    g_pVertex3d->setZ(z1);
-    g_pVertex3d->setNormalX(s_softDepth);
-    g_pVertex3d->setColor(r1, g1, b1, a1);
-    g_pVertex3d++;
-    g_numVertices++;
+    FxTriangles_t& tris = GetTriangles();
+    tris.m_pVertex->setX(x1);
+    tris.m_pVertex->setY(y1);
+    tris.m_pVertex->setZ(z1);
+    tris.m_pVertex->setNormalX(tris.m_fSoftDepth);
+    tris.m_pVertex->setColor(r1, g1, b1, a1);
+    tris.m_pVertex++;
+    tris.m_nNumVertices++;
 
-    g_pVertex3d->setX(x2);
-    g_pVertex3d->setY(y2);
-    g_pVertex3d->setZ(z2);
-    g_pVertex3d->setNormalX(s_softDepth);
-    g_pVertex3d->setColor(r2, g2, b2, a2);
-    g_pVertex3d++;
-    g_numVertices++;
+    tris.m_pVertex->setX(x2);
+    tris.m_pVertex->setY(y2);
+    tris.m_pVertex->setZ(z2);
+    tris.m_pVertex->setNormalX(tris.m_fSoftDepth);
+    tris.m_pVertex->setColor(r2, g2, b2, a2);
+    tris.m_pVertex++;
+    tris.m_nNumVertices++;
 
-    g_pVertex3d->setX(x3);
-    g_pVertex3d->setY(y3);
-    g_pVertex3d->setZ(z3);
-    g_pVertex3d->setNormalX(s_softDepth);
-    g_pVertex3d->setColor(r3, g3, b3, a3);
-    g_pVertex3d++;
-    g_numVertices++;
+    tris.m_pVertex->setX(x3);
+    tris.m_pVertex->setY(y3);
+    tris.m_pVertex->setZ(z3);
+    tris.m_pVertex->setNormalX(tris.m_fSoftDepth);
+    tris.m_pVertex->setColor(r3, g3, b3, a3);
+    tris.m_pVertex++;
+    tris.m_nNumVertices++;
 
-    if (g_pRaster)
+    if (tris.m_pRaster)
     {
-        g_pVertex3d[-3].setU(u1);
-        g_pVertex3d[-3].setV(v1);
-        g_pVertex3d[-2].setU(u2);
-        g_pVertex3d[-2].setV(v2);
-        g_pVertex3d[-1].setU(u3);
-        g_pVertex3d[-1].setV(v3);
+        tris.m_pVertex[-3].setU(u1);
+        tris.m_pVertex[-3].setV(v1);
+        tris.m_pVertex[-2].setU(u2);
+        tris.m_pVertex[-2].setV(v2);
+        tris.m_pVertex[-1].setU(u3);
+        tris.m_pVertex[-1].setV(v3);
     }
 
-    g_numTris++;
+    tris.m_nNumTris++;
 
-    if (g_numVertices >= TEMPBUFFERVERTSIZE - 3 || g_numTris >= 4095)
+    if (tris.m_nNumVertices >= TEMPBUFFERVERTSIZE - 3 || tris.m_nNumTris >= 4095)
     {
-        rw::im3d::Transform(TempVertexBuffer.m_3d, g_numTris * 3, g_pMatrix, g_rwFlags);
+        rw::im3d::Transform(tris.m_aVertices, tris.m_nNumTris * 3, tris.m_pMatrix, tris.m_nFlags);
         {
             rw::im3d::RenderPrimitive(rw::PRIMTYPETRILIST);
             rw::im3d::End();
         }
 
-        g_numTris = 0;
-        g_numVertices = 0;
+        tris.m_nNumTris = 0;
+        tris.m_nNumVertices = 0;
 
-        g_pVertex3d = TempVertexBuffer.m_3d;
+        tris.m_pVertex = tris.m_aVertices;
     }
 }
 
 void RenderEnd()
 {
-    if (g_numTris)
+    FxTriangles_t& tris = GetTriangles();
+    if (tris.m_nNumTris)
     {
         ZoneScopedN("fx RenderEnd");
-        rw::im3d::Transform(TempVertexBuffer.m_3d, g_numTris * 3, g_pMatrix, g_rwFlags);
+        rw::im3d::Transform(tris.m_aVertices, tris.m_nNumTris * 3, tris.m_pMatrix, tris.m_nFlags);
         {
             rw::im3d::RenderPrimitive(rw::PRIMTYPETRILIST);
             rw::im3d::End();
         }
 
-        g_numTris = 0;
-        g_numVertices = 0;
+        tris.m_nNumTris = 0;
+        tris.m_nNumVertices = 0;
 
-        g_pVertex3d = TempVertexBuffer.m_3d;
+        tris.m_pVertex = tris.m_aVertices;
     }
 }
 
@@ -228,7 +259,7 @@ static void RenderBatchedQuads(int32 numQuads)
             if (quad->raster != rasters[r])
                 continue;
 
-            s_softDepth = quad->softDepth;
+            GetTriangles().m_fSoftDepth = quad->softDepth;
 
             RenderAddTri(quad->topLeft.x, quad->topLeft.y, quad->topLeft.z, quad->bottomRight.x, quad->bottomRight.y, quad->bottomRight.z, quad->topRight.x, quad->topRight.y,
                          quad->topRight.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red,
@@ -412,8 +443,8 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
     int32 numBatchedQuads = 0;
 
     // soft particles, of the blends that fade with the alpha
-    bool soft = m_isSoft && m_alphaOn && g_blendFunctions[m_srcBlendId] == rw::BLENDSRCALPHA && FxSoftBegin(camPtr);
-    s_softDepth = 0.0f;
+    bool soft = HasSoftParticles() && FxSoftBegin(camPtr);
+    GetTriangles().m_fSoftDepth = 0.0f;
 
     RenderBegin(pRaster, NULL, rw::im3d::VERTEXUV);
 
@@ -592,7 +623,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
         }
 
         if (soft)
-            s_softDepth = CMaths::Clamp(CMaths::Max(renderInfo.size.x, renderInfo.size.y) * FX_SOFT_DEPTH_SCALE, FX_SOFT_DEPTH_MIN, FX_SOFT_DEPTH_MAX);
+            GetTriangles().m_fSoftDepth = CMaths::Clamp(CMaths::Max(renderInfo.size.x, renderInfo.size.y) * FX_SOFT_DEPTH_SCALE, FX_SOFT_DEPTH_MIN, FX_SOFT_DEPTH_MAX);
 
         float red = renderInfo.colour.red;
         float green = renderInfo.colour.green;
@@ -763,7 +794,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             quad->bottomLeft.y = prtPos.y + bottom.y + left.y;
             quad->bottomLeft.z = prtPos.z + bottom.z + left.z;
             quad->colour = renderInfo.colour;
-            quad->softDepth = s_softDepth;
+            quad->softDepth = GetTriangles().m_fSoftDepth;
 
             prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
             continue;
@@ -789,7 +820,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
     if (soft)
         FxSoftEnd();
-    s_softDepth = 0.0f;
+    GetTriangles().m_fSoftDepth = 0.0f;
 }
 
 void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness)

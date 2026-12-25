@@ -152,6 +152,21 @@ void FxManager_c::Render(rw::Camera* camPtr, bool doHeatHaze)
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 }
 
+bool FxManager_c::PreparePart()
+{
+    m_isPartSoft = false;
+    for (FxSystemBP_c* fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetHead(); fxSysBPPtr && !m_isPartSoft; fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetNext(fxSysBPPtr))
+        m_isPartSoft = fxSysBPPtr->HasSoftParticles();
+    return !m_isPartSoft || FxEmitterBP_c::PreparePartSoft();
+}
+
+void FxManager_c::PutPart()
+{
+    // what's behind them, the part has its raster
+    if (m_isPartSoft)
+        rw::vk::sceneDistance();
+}
+
 FxSystem_c* FxManager_c::CreateFxSystem(const char* bpName, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation)
 {
     return CreateFxSystem(FindFxSystemBP(bpName), offsetMat, parentMat, forceCreation);

@@ -33,7 +33,11 @@ public:
     static void RenderBoatAlphaAtomics();
     // a boat drawn on its own (a model preview), whose atomics can't wait in the boat list for the fading entities
     static void RenderClumpBoatAlphaAtomics(rw::Clump* pClump);
-    static void RenderFadingEntities();
+    // optimisation: the sorted list in two halves by how long they take to draw, for two workers. the far one, half 0, is
+    // drawn after nWithFar peds. without it all is in the far one
+    static void SplitFadingEntities(int32 nWithFar);
+    static void RenderFadingVehiclesSolid(int32 half);
+    static void RenderFadingEntities(int32 half);
     // the opaque meshes of the sorted buildings and objects that aren't fading, with the rest of the world
     static void RenderSortedEntitiesOpaqueMeshes();
     static void RenderFadingUnderwaterEntities();
@@ -90,14 +94,8 @@ public:
     static void SetRenderWareCamera(rw::Camera* pCamera);
     static float GetDistanceSquaredFromCamera(rw::V3d* pVec);
     static void RenderWeaponPedsForPC();
-    static void ResetWeaponPedsForPC()
-    {
-        ms_weaponPedsForPC.Clear();
-    }
-    static void AddWeaponPedForPC(CPed* pPed)
-    {
-        ms_weaponPedsForPC.Insert(pPed);
-    }
+    static void ResetWeaponPedsForPC();
+    static void AddWeaponPedForPC(CPed* pPed);
 
 private:
     static void* AtomicConstructor(void* atom, int32 offset, int32 size);
@@ -138,13 +136,11 @@ private:
     static float ms_cullBigCompsDist;
     // of the vehicle being drawn, the main thread's and the parts' worker's
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaList;
-    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaPartList;
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo>& GetAlphaAtomicList();
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaEntityList;
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaUnderwaterEntityList;
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaBoatAtomicList;
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaReallyDrawLastList;
-    static CLinkList<CPed*> ms_weaponPedsForPC;
 };
 
 inline bool operator>=(const CVisibilityPlugins::AlphaObjectInfo& a, const CVisibilityPlugins::AlphaObjectInfo& b)
