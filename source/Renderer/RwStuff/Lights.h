@@ -13,9 +13,10 @@ extern rw::RGBAf DirectionalLightColourForFrame;
 void SetLightsWithTimeOfDayColour(rw::World* world);
 rw::World* LightsCreate(rw::World* world);
 rw::World* LightsDestroy(rw::World* world);
-// the world with a worker's lights, for rw::vk::setPartWorld, and around the draws on the worker
-rw::World* LightsGetPartWorld();
-void LightsBeginPart();
+// the world with a worker's lights, for rw::vk::setPartWorld, and around the draws on the worker, which is one of
+// NUM_SCENE_PART_JOBS
+rw::World* LightsGetPartWorld(int32 job);
+void LightsBeginPart(int32 job);
 void LightsEndPart();
 void WorldReplaceNormalLightsWithScorched(rw::World* world, float Darkness);
 void AddAnExtraDirectionalLight(rw::World* world, float DirX, float DirY, float DirZ, float R, float G, float B);

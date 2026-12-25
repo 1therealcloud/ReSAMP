@@ -109,17 +109,31 @@ void CAEAudioHardware::Service()
 {
     ZoneScopedN("CAEAudioHardware::Service");
 
-    AEAudioMixer.Service();
-
+    ServiceMixer();
     // the original commits the 3D listener's deferred settings here: the mixer's positions apply at once
     RescaleChannelVolumes();
+    ServiceChannels(~0ull);
+    ServiceBanks();
+}
+
+void CAEAudioHardware::ServiceMixer()
+{
+    AEAudioMixer.Service();
+}
+
+void CAEAudioHardware::ServiceChannels(uint64 nChannels)
+{
+    for (int i = 1; i < m_nNumAudioChannels; i++)
+        if (nChannels >> i & 1)
+            m_pPhysicalAudioChannels[i]->SynchPlayback();
 
     for (int i = 1; i < m_nNumAudioChannels; i++)
-        m_pPhysicalAudioChannels[i]->SynchPlayback();
+        if (nChannels >> i & 1)
+            m_pPhysicalAudioChannels[i]->Service();
+}
 
-    for (int i = 1; i < m_nNumAudioChannels; i++)
-        m_pPhysicalAudioChannels[i]->Service();
-
+void CAEAudioHardware::ServiceBanks()
+{
     m_pBankLoader->UpdateVirtualChannels(&m_VirtualChannelSettings, m_VirtualChannelSoundLengths, m_VirtualChannelLoopTimes);
     m_pBankLoader->readAudioStreams();
 }

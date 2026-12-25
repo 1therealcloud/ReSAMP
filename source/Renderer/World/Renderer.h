@@ -102,9 +102,14 @@ public:
     // after RenderEverythingBarRoads: whether a worker may draw RenderDeferredPeds' and RenderFadingInEntities', with what
     // only the main thread can do for them done
     static bool PrepareParts();
+    // shares them between the two workers
+    static void SplitParts();
     // the vehicles and peds RenderEverythingBarRoads would sort or leave for later, before it. it skips them then
     static void SortMovingEntities();
-    static void RenderFadingInEntities();
+    // what's sorted, its far half (0) and its near one (1), as SplitFadingEntities has them: the vehicles' solid meshes and
+    // then the rest
+    static void RenderFadingInVehiclesSolid(int32 half);
+    static void RenderFadingInEntities(int32 half);
     static void RenderFadingInUnderwaterEntities();
     static void RenderFirstPersonVehicle();
     static void RenderOneRoad(CEntity* pEntity);

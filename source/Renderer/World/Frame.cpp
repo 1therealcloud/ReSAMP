@@ -10,6 +10,7 @@
 #include "../../FrontEnd/Hud.h"
 #include "../../FrontEnd/Messages.h"
 #include "../../FrontEnd/OnscreenTimer.h"
+#include "../../FrontEnd/Radar.h"
 #include "../../GUI/Gui.h"
 #include "../../GUI/Menu/ExtraSettings.h"
 #include "../../Peds/Input/Pad.h"
@@ -51,6 +52,7 @@
 #include "Clouds.h"
 #include "Coronas.h"
 #include "Effects/Fx.h"
+#include "Effects/FxManager.h"
 #include "Effects/Skidmarks.h"
 #include "Effects/SpecialFX.h"
 #include "Effects/WaterCannon.h"
@@ -64,6 +66,7 @@
 #include "StencilShadows.h"
 #include "VisibilityPlugins.h"
 
+#include <atomic>
 #include <tracy/Tracy.hpp>
 
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
@@ -192,19 +195,30 @@ static void RenderSkyBehindWorld()
     rw::SetRenderState(rw::ALPHATESTREF, nAlphaRef);
 }
 
-// the peds, the vehicles with all that's sorted, and the weapons: parts of the frame's draws a worker builds while the
-// main thread draws the rest around them. one worker, the parts' vehicles
-// share the list of the atomics drawn after them
+// the peds, the vehicles with all that's sorted, and the weapons: parts of the frame's draws workers build while the
+// main thread draws the rest around them. what's sorted is by two, the peds with its far half, the weapons are by the
+// one that's done last
 enum
 {
     SCENE_PART_PEDS,
-    SCENE_PART_SORTED,
+    // the vehicles' solid meshes, then what's sorted
+    SCENE_PART_FAR_SOLID,
+    SCENE_PART_NEAR_SOLID,
+    SCENE_PART_FAR,
+    SCENE_PART_NEAR,
     SCENE_PART_WEAPONS,
     NUM_SCENE_PARTS
 };
 static rw::vk::DrawPart* s_apParts[NUM_SCENE_PARTS];
 static bool s_bPartsStarted;
 static CJobGroup s_partGroup;
+static thread_local int32 s_nPartJob;
+static std::atomic<int32> s_nPartJobsLeft;
+
+int32 GetScenePartJob()
+{
+    return s_nPartJob;
+}
 
 static void RenderPart(int32 part)
 {
@@ -213,8 +227,13 @@ static void RenderPart(int32 part)
         case SCENE_PART_PEDS:
             CRenderer::RenderDeferredPeds();
             break;
-        case SCENE_PART_SORTED:
-            CRenderer::RenderFadingInEntities();
+        case SCENE_PART_FAR_SOLID:
+        case SCENE_PART_NEAR_SOLID:
+            CRenderer::RenderFadingInVehiclesSolid(part - SCENE_PART_FAR_SOLID);
+            break;
+        case SCENE_PART_FAR:
+        case SCENE_PART_NEAR:
+            CRenderer::RenderFadingInEntities(part - SCENE_PART_FAR);
             break;
         case SCENE_PART_WEAPONS:
             CVisibilityPlugins::RenderWeaponPedsForPC();
@@ -223,21 +242,29 @@ static void RenderPart(int32 part)
     }
 }
 
-static void RenderParts()
+static void RecordPart(int32 part)
+{
+    rw::vk::setPartWorld(s_apParts[part], LightsGetPartWorld(s_nPartJob));
+    rw::vk::beginPart(s_apParts[part]);
+    RenderPart(part);
+    rw::vk::endPart(s_apParts[part]);
+}
+
+static void RenderParts(int32 job)
 {
     ZoneScopedN("RenderParts");
+    s_nPartJob = job;
     rw::Frame::syncAtOnce(TRUE);
-    LightsBeginPart();
-    for (int32 i = 0; i < NUM_SCENE_PARTS; i++)
-    {
-        if (!s_apParts[i])
-            continue;
-        rw::vk::beginPart(s_apParts[i]);
-        RenderPart(i);
-        rw::vk::endPart(s_apParts[i]);
-    }
+    LightsBeginPart(job);
+    if (job == 0)
+        RecordPart(SCENE_PART_PEDS);
+    RecordPart(SCENE_PART_FAR_SOLID + job);
+    RecordPart(SCENE_PART_FAR + job);
+    if (s_nPartJobsLeft.fetch_sub(1) == 1)
+        RecordPart(SCENE_PART_WEAPONS);
     LightsEndPart();
     rw::Frame::syncAtOnce(FALSE);
+    s_nPartJob = 0;
 }
 
 static void RenderOrPutPart(int32 part)
@@ -248,8 +275,86 @@ static void RenderOrPutPart(int32 part)
         RenderPart(part);
 }
 
+// the particles, a part a worker builds from the scene's start on
+static rw::vk::DrawPart* s_pFxPart;
+static CJobGroup s_fxGroup;
+
+static void StartFxPart()
+{
+    if (!g_fxMan.PreparePart())
+        return;
+    s_pFxPart = rw::vk::openPart();
+    if (!s_pFxPart)
+        return;
+    CJobManager::RunJobLater(s_fxGroup, [pPart = s_pFxPart] {
+        rw::vk::beginPart(pPart);
+        // as they are after the scene
+        rw::SetRenderState(rw::GSALPHATEST, FALSE);
+        rw::SetRenderState(rw::FOGENABLE, FALSE);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+        rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+        g_fx.Render(TheCamera.m_pRwCamera, false);
+        rw::vk::endPart(pPart);
+    });
+}
+
+static void RenderOrPutFx()
+{
+    if (!s_pFxPart)
+    {
+        g_fx.Render(TheCamera.m_pRwCamera, false);
+        return;
+    }
+    g_fxMan.PutPart();
+    rw::vk::putPart(s_pFxPart);
+    s_pFxPart = NULL;
+    // as it leaves them
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+}
+
+// the radar, the same way
+static rw::vk::DrawPart* s_pRadarPart;
+static CJobGroup s_radarGroup;
+
+static void StartRadarPart()
+{
+    if (!CHud::IsRadarDrawn() || FrontEndMenuManager.m_field5c)
+        return;
+    s_pRadarPart = rw::vk::openPart();
+    if (!s_pRadarPart)
+        return;
+    CRadar::UpdateMap();
+    CJobManager::RunJobLater(s_radarGroup, [pPart = s_pRadarPart] {
+        rw::vk::beginPart(pPart);
+        // as Render2dStuff has them
+        rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+        rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+        rw::SetRenderState(rw::GSALPHATEST, FALSE);
+        CHud::SetStatesBefore();
+        CHud::RenderRadar();
+        rw::vk::endPart(pPart);
+    });
+}
+
+bool PutRadarPart()
+{
+    if (!s_pRadarPart)
+        return false;
+    rw::vk::putPart(s_pRadarPart);
+    s_pRadarPart = NULL;
+    CHud::SetStatesAfterRadar();
+    return true;
+}
+
 void WaitForSceneParts()
 {
+    s_fxGroup.Wait();
+    s_radarGroup.Wait();
+    s_pFxPart = s_pRadarPart = NULL;
     if (!s_bPartsStarted)
         return;
     s_partGroup.Wait();
@@ -274,10 +379,12 @@ static void StartParts()
         // nothing is queued, it's so for all of them
         if (!s_apParts[i])
             return;
-        rw::vk::setPartWorld(s_apParts[i], LightsGetPartWorld());
     }
+    CRenderer::SplitParts();
     s_bPartsStarted = true;
-    CJobManager::RunJobLater(s_partGroup, [] { RenderParts(); });
+    s_nPartJobsLeft.store(NUM_SCENE_PART_JOBS);
+    for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
+        CJobManager::RunJobLater(s_partGroup, [i] { RenderParts(i); });
 }
 
 void RenderScene(bool bOnWorker)
@@ -304,7 +411,11 @@ void RenderScene(bool bOnWorker)
 
     // the main thread can't wait for a part no other one builds
     if (bOnWorker && bSkyLast && CJobManager::GetNumThreads() > 1)
+    {
         StartParts();
+        StartFxPart();
+        StartRadarPart();
+    }
 
     CRenderer::RenderRoads();
 
@@ -336,8 +447,9 @@ void RenderScene(bool bOnWorker)
         RtShadowsRender();
     }
 
-    RenderOrPutPart(SCENE_PART_SORTED);
-    if (s_apParts[SCENE_PART_SORTED])
+    for (int32 i = SCENE_PART_FAR_SOLID; i <= SCENE_PART_NEAR; i++)
+        RenderOrPutPart(i);
+    if (s_apParts[SCENE_PART_NEAR])
     {
         // as they leave it
         DeActivateDirectional();
@@ -412,8 +524,11 @@ void RenderEffects()
 
     CCoronas::Render();
 
-    g_fx.Render(TheCamera.m_pRwCamera, false);
+    RenderOrPutFx();
 
+    // they make new ones
+    if (CWaterCannons::HasAny())
+        s_fxGroup.Wait();
     CWaterCannons::Render();
 
     CWaterLevel::RenderWaterFog();
@@ -443,6 +558,8 @@ void RenderEffects()
     // the scene the cars reflect next frame, not graded or blurred twice
     CustomPipeTakeSceneCopy();
 
+    // the heat haze is known then, and may draw them again
+    s_fxGroup.Wait();
     CPostEffects::Render();
 }
 

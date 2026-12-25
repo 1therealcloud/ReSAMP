@@ -36,12 +36,17 @@ class FxManager_c
 public:
     FxMemoryPool_c m_fxMemPool;
     bool m_foundHeatHazeInfo;
+    bool m_isPartSoft;
     FxManager_c();
     ~FxManager_c();
     bool Init();
     void Exit();
     void Update(rw::Camera* camPtr, float deltaTime);
     void Render(rw::Camera* camPtr, bool doHeatHaze);
+    // optimisation: before a part Render is to be recorded into by a worker is opened, false where it has to be the main
+    // thread's. and before that part's put
+    bool PreparePart();
+    void PutPart();
     bool LoadFxProject(const char* filename);
     FxSystem_c* CreateFxSystem(const char* bpName, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation);
     FxSystem_c* CreateFxSystem(const char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation);

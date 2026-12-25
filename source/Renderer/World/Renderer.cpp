@@ -258,17 +258,28 @@ void CRenderer::RenderRoads()
     }
 }
 
-void CRenderer::RenderFadingInEntities()
+static void SetFadingInStates()
 {
-    CRenderZone zone("CRenderer::RenderFadingInEntities");
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
     DeActivateDirectional();
     SetAmbientColours();
+}
 
-    CVisibilityPlugins::RenderFadingEntities();
+void CRenderer::RenderFadingInVehiclesSolid(int32 half)
+{
+    CRenderZone zone("CRenderer::RenderFadingInVehiclesSolid");
+    SetFadingInStates();
+    CVisibilityPlugins::RenderFadingVehiclesSolid(half);
+}
+
+void CRenderer::RenderFadingInEntities(int32 half)
+{
+    CRenderZone zone("CRenderer::RenderFadingInEntities");
+    SetFadingInStates();
+    CVisibilityPlugins::RenderFadingEntities(half);
 }
 
 void CRenderer::RenderFadingInUnderwaterEntities()
@@ -616,8 +627,8 @@ bool CRenderer::PrepareParts()
         else if (pEntity->GetIsTypeVehicle())
         {
             CVehicle* pVehicle = (CVehicle*)pEntity;
-            // the lights' beams and what keeps the water out of a boat are im3d, the main thread's
-            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT || pVehicle->m_bLightOnFR || pVehicle->m_bLightOnFL)
+            // what keeps the water out of a boat is drawn from the main thread's buffer
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT)
                 return false;
             pVehicle->UpdateRemapTexture();
             if (pVehicle->pDriver && !PreparePed(pVehicle->pDriver))
@@ -636,6 +647,11 @@ bool CRenderer::PrepareParts()
     }
     CustomPipePreparePart();
     return true;
+}
+
+void CRenderer::SplitParts()
+{
+    CVisibilityPlugins::SplitFadingEntities(s_nNoOfDeferredPeds);
 }
 
 void CRenderer::RenderDeferredPeds()

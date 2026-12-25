@@ -4,6 +4,7 @@
 #include "../Core/_types.h"
 #include "AEBasicDefinitions.h"
 
+class CVehicle;
 class CAEAudioEntity;
 class CAEPhysicallyPlayingSound;
 class CAESound;
@@ -334,14 +335,28 @@ class CAESoundManager
     // how much the player is in a closed car, 0 to 1
     float m_fInCar;
 
-    void UpdateOcclusion(int16 TimeElapsed);
+    // the frame's, for the service's job
+    int16 m_nTimeElapsed;
+    bool m_bOcclusion;
+    bool m_bUnderwater;
+    CVehicle* m_pCar;
+    // the channels whose new sound waits for its ray
+    uint64 m_nChannelsHeld;
+
+    void WaitForService();
+    void ServiceChannels();
+    void SetChannelLowPass(int32 nChannel);
+    void EaseOcclusion();
+    void UpdateOcclusion();
 
 public:
     CAESoundManager() {}
     ~CAESoundManager() {}
     bool Initialise();
     void Terminate();
-    void Service();
+    // optimisation: on a worker the sounds are a job's till FinishService, what else asks for them waits for it
+    void Service(bool bOnWorker = false);
+    void FinishService();
     void Reset();
     void PauseManually(bool On);
     // it starts after the delay, in ms

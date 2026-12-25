@@ -28,6 +28,7 @@
 #include "../Renderer/ScreenScale.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/Sprite2d.h"
+#include "../Renderer/World/Frame.h"
 #include "../Scripts/Script.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
@@ -546,21 +547,26 @@ void CHud::DrawWeaponAmmo(CPed* pPed, int32 x, int32 y, float fAlpha)
     CFont::SetEdge(0);
 }
 
-void CHud::DrawRadar()
+bool CHud::IsRadarDrawn()
 {
-    ZoneScopedN("CHud::DrawRadar");
+    if (CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 || bScriptDontDisplayRadar || TheCamera.m_WideScreenOn || GuiHudHidden())
+        return false;
+
     if (CEntryExitManager::GetEnterState() == EE_ENTERING || CEntryExitManager::GetEnterState() == EE_CAMERA_FADE)
-        return;
+        return false;
 
     // the menu's radar mode: 2 is off, 1 the blips only
     if (FrontEndMenuManager.m_field24 == 2)
-        return;
+        return false;
 
     // flashing
     // 30 Hz ticks, to blink at any frame rate as at 30 fps
-    if (m_ItemToFlash == HUD_FLASH_RADAR && !(CTimer::m_RealFrameCounter30 & 8))
-        return;
+    return m_ItemToFlash != HUD_FLASH_RADAR || (CTimer::m_RealFrameCounter30 & 8);
+}
 
+void CHud::DrawRadar()
+{
+    ZoneScopedN("CHud::DrawRadar");
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
 
     CRadar::DrawMap();
@@ -1088,25 +1094,44 @@ void CHud::DrawBustedWastedMessage()
         BigMessageInUse[BIG_MESSAGE_WASTED] = 0.0f;
 }
 
+void CHud::SetStatesBefore()
+{
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
+}
+
+void CHud::SetStatesAfterRadar()
+{
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+}
+
+void CHud::RenderRadar()
+{
+    // optimisation: the radar's tiles, areas and blips go out batched
+    static CIm2dCache s_radarBatch;
+    s_radarBatch.BeginRecord(false);
+    DrawRadar();
+    s_radarBatch.EndRecord();
+    s_radarBatch.Replay();
+}
+
 void CHud::Draw()
 {
     CRenderZone zone("CHud::Draw");
     if (CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33)
         return;
 
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
-    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
-    rw::SetRenderState(rw::FOGENABLE, FALSE);
-
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
-    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
-
-    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
-    rw::SetRenderState(rw::ALPHATESTREF, 0);
+    SetStatesBefore();
 
     if (!TheCamera.m_WideScreenOn)
     {
@@ -1121,15 +1146,11 @@ void CHud::Draw()
         DrawMissionTimers();
     }
 
-    if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn && !GuiHudHidden())
+    // The multiplayer HUD does not expose the single-player vital-stats overlay on the stats key.
+    if (IsRadarDrawn() && !PutRadarPart())
     {
-        // The multiplayer HUD does not expose the single-player vital-stats overlay on the stats key.
-        // optimisation: the radar's tiles, areas and blips go out batched
-        static CIm2dCache s_radarBatch;
-        s_radarBatch.BeginRecord(false);
-        DrawRadar();
-        s_radarBatch.EndRecord();
-        s_radarBatch.Replay();
+        CRadar::UpdateMap();
+        RenderRadar();
     }
 
     if (m_Wants_To_Draw_3dMarkers == true && !TheCamera.m_WideScreenOn)

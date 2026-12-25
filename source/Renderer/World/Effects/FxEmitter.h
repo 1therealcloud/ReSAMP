@@ -68,6 +68,9 @@ public:
     virtual int32 Update(float deltaTime);
     virtual void Render(rw::Camera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze);
     void RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness);
+    virtual bool HasSoftParticles();
+    // what the soft ones need for a part, false where it isn't there yet
+    static bool PreparePartSoft();
     virtual bool FreePrtFromPrim(FxSystem_c* pFxSys);
     bool UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr);
     bool IsFxInfoPresent(int32 type);

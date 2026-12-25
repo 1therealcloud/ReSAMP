@@ -43,7 +43,7 @@
 
 CAudioEngine AudioEngine;
 
-void CAudioEngine::Service()
+void CAudioEngine::Service(bool bOnWorker)
 {
     ZoneScopedN("CAudioEngine::Service");
 
@@ -77,8 +77,18 @@ void CAudioEngine::Service()
     m_ScriptAudioEntity.Service();
     CAEPedSpeechAudioEntity::Service();
 
-    AESoundManager.Service();
+    AESoundManager.Service(bOnWorker);
+    m_bServiceStarted = bOnWorker;
+    if (!bOnWorker)
+        CAEPoliceScannerAudioEntity::Service();
+}
 
+void CAudioEngine::FinishService()
+{
+    if (!m_bServiceStarted)
+        return;
+    m_bServiceStarted = false;
+    AESoundManager.FinishService();
     CAEPoliceScannerAudioEntity::Service();
 }
 

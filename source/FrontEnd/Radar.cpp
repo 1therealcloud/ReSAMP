@@ -1684,6 +1684,21 @@ void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
     }
 }
 
+static void GetRadarTile(int32& tileX, int32& tileY)
+{
+    CVector2D posn;
+    posn.x = CRadar::vec2DRadarOrigin.x + 3000.0f;
+    posn.y = CRadar::vec2DRadarOrigin.y + 3000.0f;
+
+    tileX = CMaths::Floor(posn.x / RADAR_TILE_SIZE);
+    tileY = CMaths::Ceil((RADAR_NUM_TILES - 1) - posn.y / RADAR_TILE_SIZE);
+}
+
+static bool IsRadarMapDrawn()
+{
+    return CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP && FrontEndMenuManager.m_field24 != 1;
+}
+
 void CRadar::DrawRadarMap()
 {
     {
@@ -1691,15 +1706,9 @@ void CRadar::DrawRadarMap()
         DrawRadarMask();
     }
 
-    CVector2D posn;
-    posn.x = vec2DRadarOrigin.x + 3000.0f;
-    posn.y = vec2DRadarOrigin.y + 3000.0f;
-
-    int32 tileX = CMaths::Floor(posn.x / RADAR_TILE_SIZE);
-    int32 tileY = CMaths::Ceil((RADAR_NUM_TILES - 1) - posn.y / RADAR_TILE_SIZE);
-
+    int32 tileX, tileY;
+    GetRadarTile(tileX, tileY);
     SetupRadarRect(tileX, tileY);
-    StreamRadarSections(tileX, tileY);
 
     rw::SetRenderState(rw::FOGENABLE, FALSE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
@@ -1748,8 +1757,9 @@ void CRadar::DrawRadarMap()
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);
 }
 
-void CRadar::DrawMap()
+void CRadar::UpdateMap()
 {
+    SetupAirstripBlips();
     CalculateCachedSinCos();
 
     if (FindPlayerVehicle())
@@ -1792,7 +1802,17 @@ void CRadar::DrawMap()
 
     vec2DRadarOrigin = CVector2D::ConvertTo2D(FindPlayerCentreOfWorldForMap(0));
 
-    if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP && FrontEndMenuManager.m_field24 != 1)
+    if (IsRadarMapDrawn())
+    {
+        int32 tileX, tileY;
+        GetRadarTile(tileX, tileY);
+        StreamRadarSections(tileX, tileY);
+    }
+}
+
+void CRadar::DrawMap()
+{
+    if (IsRadarMapDrawn())
         DrawRadarMap();
 }
 
@@ -2233,7 +2253,9 @@ void CRadar::DrawBlips()
     int32 left = SCREEN_SCALE_X(60.0f);
     int32 right = RsGlobal.screenWidth - SCREEN_SCALE_X(60.0f);
 
-    SetupAirstripBlips();
+    // the radar's are set by UpdateMap, others read the blips while it's drawn
+    if (FrontEndMenuManager.DisplayingMap)
+        SetupAirstripBlips();
 
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);

@@ -62,7 +62,8 @@ int32 CVisibilityPlugins::ms_clumpPluginOffset = -1;
 rw::V3d* CVisibilityPlugins::ms_pCameraPosn;
 rw::Camera* CVisibilityPlugins::ms_pCamera;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaList;
-CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaPartList;
+// the parts' jobs'
+static CLinkList<CVisibilityPlugins::AlphaObjectInfo> s_alphaPartLists[NUM_SCENE_PART_JOBS];
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaBoatAtomicList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaEntityList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaUnderwaterEntityList;
@@ -75,9 +76,12 @@ float CVisibilityPlugins::ms_pedLodDist;
 float CVisibilityPlugins::ms_pedFadeDist;
 float CVisibilityPlugins::ms_cullCompsDist;
 float CVisibilityPlugins::ms_cullBigCompsDist;
-CLinkList<CPed*> CVisibilityPlugins::ms_weaponPedsForPC;
+static CLinkList<CPed*> s_weaponPedsForPC[NUM_SCENE_PART_JOBS];
 
 // the thread's vehicle's
+// the near half's first of the sorted entities, NULL when all are the far one's
+static CLink<CVisibilityPlugins::AlphaObjectInfo>* s_pNearFadingEntities;
+
 static thread_local float gVehicleDistanceFromCamera;
 static thread_local float gAngleWithHorizontal;
 
@@ -160,9 +164,12 @@ void CVisibilityPlugins::Initialise()
     m_alphaList.GetFirst()->item.dist = 0.0f;
     m_alphaList.GetLast()->item.dist = 100000000.0f;
 
-    m_alphaPartList.Init(20);
-    m_alphaPartList.GetFirst()->item.dist = 0.0f;
-    m_alphaPartList.GetLast()->item.dist = 100000000.0f;
+    for (CLinkList<AlphaObjectInfo>& list : s_alphaPartLists)
+    {
+        list.Init(20);
+        list.GetFirst()->item.dist = 0.0f;
+        list.GetLast()->item.dist = 100000000.0f;
+    }
 
     m_alphaBoatAtomicList.Init(20);
     m_alphaBoatAtomicList.GetFirst()->item.dist = 0.0f;
@@ -180,35 +187,40 @@ void CVisibilityPlugins::Initialise()
     m_alphaReallyDrawLastList.GetFirst()->item.dist = 0.0f;
     m_alphaReallyDrawLastList.GetLast()->item.dist = 100000000.0f;
 
-    ms_weaponPedsForPC.Init(100);
+    for (CLinkList<CPed*>& list : s_weaponPedsForPC)
+        list.Init(100);
 }
 
 void CVisibilityPlugins::Shutdown()
 {
     m_alphaList.Shutdown();
-    m_alphaPartList.Shutdown();
+    for (CLinkList<AlphaObjectInfo>& list : s_alphaPartLists)
+        list.Shutdown();
     m_alphaBoatAtomicList.Shutdown();
     m_alphaEntityList.Shutdown();
     m_alphaUnderwaterEntityList.Shutdown();
     m_alphaReallyDrawLastList.Shutdown();
-    ms_weaponPedsForPC.Shutdown();
+    for (CLinkList<CPed*>& list : s_weaponPedsForPC)
+        list.Shutdown();
 }
 
-void CVisibilityPlugins::RenderWeaponPedsForPC()
+void CVisibilityPlugins::ResetWeaponPedsForPC()
 {
-    CRenderZone zone("CVisibilityPlugins::RenderWeaponPedsForPC");
-    CLink<CPed*>* pLink = ms_weaponPedsForPC.GetLast()->GetPrevious();
+    for (CLinkList<CPed*>& list : s_weaponPedsForPC)
+        list.Clear();
+}
+
+void CVisibilityPlugins::AddWeaponPedForPC(CPed* pPed)
+{
+    s_weaponPedsForPC[GetScenePartJob()].Insert(pPed);
+}
+
+static void RenderWeaponPeds(CLinkList<CPed*>& list)
+{
+    CLink<CPed*>* pLink = list.GetLast()->GetPrevious();
     CPed* pPed;
 
-    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
-    rw::SetRenderState(rw::FOGENABLE, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-
-    rw::SetRenderState(rw::ALPHATESTREF, 20);
-
-    while (pLink != ms_weaponPedsForPC.GetFirst())
+    while (pLink != list.GetFirst())
     {
         pPed = pLink->item;
 
@@ -234,6 +246,21 @@ void CVisibilityPlugins::RenderWeaponPedsForPC()
         pPed->ResetGunFlashAlpha();
         pLink = pLink->GetPrevious();
     }
+}
+
+void CVisibilityPlugins::RenderWeaponPedsForPC()
+{
+    CRenderZone zone("CVisibilityPlugins::RenderWeaponPedsForPC");
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+
+    rw::SetRenderState(rw::ALPHATESTREF, 20);
+
+    for (CLinkList<CPed*>& list : s_weaponPedsForPC)
+        RenderWeaponPeds(list);
 }
 
 void CVisibilityPlugins::SetModelInfoIndex(rw::Atomic* pAtomic, int32 index)
@@ -867,7 +894,7 @@ int32 CVisibilityPlugins::GetClumpAlpha(rw::Clump* pClump)
 
 CLinkList<CVisibilityPlugins::AlphaObjectInfo>& CVisibilityPlugins::GetAlphaAtomicList()
 {
-    return rw::vk::inPart() ? m_alphaPartList : m_alphaList;
+    return rw::vk::inPart() ? s_alphaPartLists[GetScenePartJob()] : m_alphaList;
 }
 
 void CVisibilityPlugins::InitAlphaAtomicList()
@@ -878,6 +905,7 @@ void CVisibilityPlugins::InitAlphaAtomicList()
 void CVisibilityPlugins::InitAlphaEntityList()
 {
     ZoneScopedN("CVisibilityPlugins::InitAlphaEntityList");
+    s_pNearFadingEntities = NULL;
     m_alphaEntityList.Clear();
     m_alphaBoatAtomicList.Clear();
     m_alphaUnderwaterEntityList.Clear();
@@ -1061,22 +1089,28 @@ static CEntity* GetRenderedEntity(const CVisibilityPlugins::AlphaObjectInfo& inf
     return NULL;
 }
 
-void CVisibilityPlugins::RenderOrderedList(CLinkList<AlphaObjectInfo>& list)
+// from pFrom back to the one before pEnd
+static void RenderOrderedLinks(CLink<CVisibilityPlugins::AlphaObjectInfo>* pFrom, CLink<CVisibilityPlugins::AlphaObjectInfo>* pEnd)
 {
-    CLink<AlphaObjectInfo>* pLink;
+    CLink<CVisibilityPlugins::AlphaObjectInfo>* pLink;
 
     // optimisation: the entities' render data fetched ahead, as the opaque list's
     CEntity* apEntities[MAX_PREFETCH_ENTITIES];
     int32 n = 0;
-    for (pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst() && n < MAX_PREFETCH_ENTITIES; pLink = pLink->GetPrevious())
+    for (pLink = pFrom; pLink != pEnd && n < MAX_PREFETCH_ENTITIES; pLink = pLink->GetPrevious())
         apEntities[n++] = GetRenderedEntity(pLink->item);
 
     int32 i = 0;
-    for (pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst(); pLink = pLink->GetPrevious(), i++)
+    for (pLink = pFrom; pLink != pEnd; pLink = pLink->GetPrevious(), i++)
     {
         CRenderer::PrefetchRenderData(apEntities, i, n);
         pLink->item.RenderFn(pLink->item.pObj, pLink->item.dist);
     }
+}
+
+void CVisibilityPlugins::RenderOrderedList(CLinkList<AlphaObjectInfo>& list)
+{
+    RenderOrderedLinks(list.GetLast()->GetPrevious(), list.GetFirst());
 }
 
 // a sorted entity whose opaque meshes RenderSortedEntitiesOpaqueMeshes drew
@@ -1128,8 +1162,8 @@ struct SBatchedVehicle
     CVisibilityPlugins::AlphaObjectInfo* pInfo;
     int32 firstBlended, lastBlended;
 };
-static std::vector<SBatchedVehicle> s_batchedVehicles;
-static size_t s_nBatchedVehicle;
+static thread_local std::vector<SBatchedVehicle> s_batchedVehicles;
+static thread_local size_t s_nBatchedVehicle;
 
 static void RenderBatchedVehicle(void* pObj, float dist)
 {
@@ -1138,19 +1172,70 @@ static void RenderBatchedVehicle(void* pObj, float dist)
     vehicle.pInfo->RenderFn = CVisibilityPlugins::RenderEntity;
 }
 
-// optimisation: all the vehicles' opaque meshes at once before the list, only the blended ones back to front with the
-// rest of it
-static void BatchVehicles(CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list)
+// about how long an entity of the list takes to draw
+static int32 GetFadingEntityCost(const CVisibilityPlugins::AlphaObjectInfo& info)
 {
+    if (info.RenderFn == RenderEntityNothing)
+        return 0;
+    if (!((CEntity*)info.pObj)->GetIsTypeVehicle())
+        return 1;
+    // the near ones have more of their parts drawn
+    return info.dist < 40.0f ? 12 : 4;
+}
+
+void CVisibilityPlugins::SplitFadingEntities(int32 nWithFar)
+{
+    CLink<AlphaObjectInfo>* pEnd = m_alphaEntityList.GetFirst();
+    int32 total = nWithFar, numShared = 0;
+    for (CLink<AlphaObjectInfo>* pLink = pEnd->GetNext(); pLink != m_alphaEntityList.GetLast(); pLink = pLink->GetNext())
+    {
+        total += GetFadingEntityCost(pLink->item);
+        // these write their alpha to their model's materials
+        CEntity* pEntity = (CEntity*)pLink->item.pObj;
+        if (pEntity->m_nFlags.bHasRoadsignText)
+            numShared++;
+        else if (pEntity->GetIsTypeVehicle())
+        {
+            const int32 type = ((CVehicle*)pEntity)->GetVehicleType();
+            if (type == VEHICLE_TYPE_HELI || type == VEHICLE_TYPE_PLANE)
+                numShared++;
+        }
+    }
+    s_pNearFadingEntities = NULL;
+    if (numShared > 1)
+        return;
+    int32 cost = nWithFar;
+    CLink<AlphaObjectInfo>* pLink = m_alphaEntityList.GetLast()->GetPrevious();
+    for (; pLink != pEnd && cost * 2 < total; pLink = pLink->GetPrevious())
+        cost += GetFadingEntityCost(pLink->item);
+    s_pNearFadingEntities = pLink;
+}
+
+static void GetFadingHalf(int32 half, CLink<CVisibilityPlugins::AlphaObjectInfo>*& pFrom, CLink<CVisibilityPlugins::AlphaObjectInfo>*& pEnd)
+{
+    CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list = CVisibilityPlugins::GetAlphaList();
+    CLink<CVisibilityPlugins::AlphaObjectInfo>* pNear = s_pNearFadingEntities ? s_pNearFadingEntities : list.GetFirst();
+    pFrom = half == 0 ? list.GetLast()->GetPrevious() : pNear;
+    pEnd = half == 0 ? pNear : list.GetFirst();
+}
+
+// optimisation: all the half's vehicles' opaque meshes at once before the list, only the blended ones back to front with
+// the rest of it
+void CVisibilityPlugins::RenderFadingVehiclesSolid(int32 half)
+{
+    CLink<AlphaObjectInfo>*pFrom, *pEnd;
+    GetFadingHalf(half, pFrom, pEnd);
+    if (pFrom == pEnd)
+        return;
     s_batchedVehicles.clear();
     s_nBatchedVehicle = 0;
     if (CPostEffects::IsVisionFXActive() || !CustomPipeCarBatchBegin())
         return;
-    for (CLink<CVisibilityPlugins::AlphaObjectInfo>* pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst(); pLink = pLink->GetPrevious())
+    for (CLink<AlphaObjectInfo>* pLink = pFrom; pLink != pEnd; pLink = pLink->GetPrevious())
     {
-        CVisibilityPlugins::AlphaObjectInfo& info = pLink->item;
+        AlphaObjectInfo& info = pLink->item;
         CEntity* pEntity = (CEntity*)info.pObj;
-        if (info.RenderFn != CVisibilityPlugins::RenderEntity || !pEntity->GetIsTypeVehicle() || pEntity->m_nFlags.bDistanceFade || CustomPipeIsTessellated(info.dist))
+        if (info.RenderFn != RenderEntity || !pEntity->GetIsTypeVehicle() || pEntity->m_nFlags.bDistanceFade || CustomPipeIsTessellated(info.dist))
             continue;
         // the lights' beams and a boat's own list are drawn along with them
         CVehicle* pVehicle = (CVehicle*)pEntity;
@@ -1164,12 +1249,13 @@ static void BatchVehicles(CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list)
     CustomPipeCarBatchEnd();
 }
 
-void CVisibilityPlugins::RenderFadingEntities()
+void CVisibilityPlugins::RenderFadingEntities(int32 half)
 {
-    BatchVehicles(m_alphaEntityList);
-    RenderOrderedList(m_alphaEntityList);
-
-    RenderBoatAlphaAtomics();
+    CLink<AlphaObjectInfo>*pFrom, *pEnd;
+    GetFadingHalf(half, pFrom, pEnd);
+    RenderOrderedLinks(pFrom, pEnd);
+    if (half == 1)
+        RenderBoatAlphaAtomics();
 }
 
 void CVisibilityPlugins::RenderFadingUnderwaterEntities()

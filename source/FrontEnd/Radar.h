@@ -281,6 +281,8 @@ public:
     static void DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip);
     static void DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip);
     static void ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uint8 R, uint8 G, uint8 B, uint8 A, uint8 h);
+    // where the radar is and its tiles, before it's drawn. the main thread's, it asks for models
+    static void UpdateMap();
     static void DrawMap();
     static void DrawBlips();
     static void DrawRadarSection(int32 x, int32 y);

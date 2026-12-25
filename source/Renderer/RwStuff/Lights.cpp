@@ -2,6 +2,7 @@
 
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector.h"
+#include "../World/Frame.h"
 #include "RenderEnv.h"
 
 #include <tracy/Tracy.hpp>
@@ -14,7 +15,7 @@ struct SLightSet
     rw::Light* pDirect;
     rw::Light* pExtraDirectionals[6];
 };
-static SLightSet s_mainSet, s_partSet;
+static SLightSet s_mainSet, s_partSets[NUM_SCENE_PART_JOBS];
 
 thread_local int32 NumExtraDirLightsInWorld;
 thread_local rw::Light* pExtraDirectionals[6];
@@ -72,16 +73,17 @@ static void UseLightSet(const SLightSet& set)
     memcpy(pExtraDirectionals, set.pExtraDirectionals, sizeof(set.pExtraDirectionals));
 }
 
-rw::World* LightsGetPartWorld()
+rw::World* LightsGetPartWorld(int32 job)
 {
-    return s_partSet.pWorld;
+    return s_partSets[job].pWorld;
 }
 
-void LightsBeginPart()
+void LightsBeginPart(int32 job)
 {
-    UseLightSet(s_partSet);
-    s_partSet.pDirect->getFrame()->transform(&s_mainSet.pDirect->getFrame()->matrix, rw::COMBINEREPLACE);
-    RemoveExtraDirectionalLights(s_partSet.pWorld);
+    const SLightSet& set = s_partSets[job];
+    UseLightSet(set);
+    set.pDirect->getFrame()->transform(&s_mainSet.pDirect->getFrame()->matrix, rw::COMBINEREPLACE);
+    RemoveExtraDirectionalLights(set.pWorld);
     SetAmbientColours();
     DeActivateDirectional();
 }
@@ -149,9 +151,10 @@ rw::World* LightsCreate(rw::World* world)
     rw::BBox bbox;
     bbox.sup = {1.0f, 1.0f, 1.0f};
     bbox.inf = {-1.0f, -1.0f, -1.0f};
-    SLightSet* apSets[] = {&s_partSet, &s_mainSet};
-    for (SLightSet* pSet : apSets)
+    // the main one last, it's the one in use then
+    for (int32 i = 0; i <= NUM_SCENE_PART_JOBS; i++)
     {
+        SLightSet* pSet = i < NUM_SCENE_PART_JOBS ? &s_partSets[i] : &s_mainSet;
         pSet->pWorld = pSet == &s_mainSet ? world : rw::World::create(&bbox);
         if (!CreateLightSet(pSet->pWorld))
             return NULL;
@@ -200,12 +203,14 @@ static rw::World* DestroyLightSet(rw::World* world)
 
 rw::World* LightsDestroy(rw::World* world)
 {
-    if (s_partSet.pWorld)
+    for (SLightSet& set : s_partSets)
     {
-        UseLightSet(s_partSet);
-        DestroyLightSet(s_partSet.pWorld);
-        s_partSet.pWorld->destroy();
-        s_partSet = {};
+        if (!set.pWorld)
+            continue;
+        UseLightSet(set);
+        DestroyLightSet(set.pWorld);
+        set.pWorld->destroy();
+        set = {};
         UseLightSet(s_mainSet);
     }
     s_mainSet = {};

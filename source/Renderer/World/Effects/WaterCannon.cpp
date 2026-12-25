@@ -372,6 +372,14 @@ void CWaterCannons::Update()
     }
 }
 
+bool CWaterCannons::HasAny()
+{
+    for (int32 i = 0; i < NUM_WATERCANNONS; i++)
+        if (aCannons[i].ID)
+            return true;
+    return false;
+}
+
 void CWaterCannons::Render()
 {
     CRenderZone zone("CWaterCannons::Render");
