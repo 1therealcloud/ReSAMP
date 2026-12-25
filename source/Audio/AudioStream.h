@@ -9,6 +9,8 @@ void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bo
 void AudioStreamStop(bool bWait = true);
 // per frame, feeds the worker the radio volume and distance
 void AudioStreamProcess();
+// the song and the station at the bottom left, once the stream gave both
+void AudioStreamDraw();
 
 // a url decoded on its own thread, for cleo's audio streams: interleaved f32 pcm taken on the game's thread
 class CNetAudioSource;

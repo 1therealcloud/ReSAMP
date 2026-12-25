@@ -109,6 +109,8 @@ public:
         return m_bIsSpectating;
     }
     void ProcessSpectating();
+    // what sa-mp measures distances to us from: the camera while spectating or in rc mode, else the ped
+    CVector GetViewPosition();
 
     // misc state used by rpcs and gui
     void SetPlayerColor(uint32 dwColor);

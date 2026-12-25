@@ -1301,14 +1301,15 @@ static void ScrSetNumberPlate(RPCParameters* rpcParams)
     SCRIPT_BS;
     uint16 wVehicleID;
     uint8 len;
-    char szPlate[33];
+    char szPlate[33], szPlateUtf8[32 * UTF8_MAX_CHAR + 1];
     bsData.Read(wVehicleID);
     bsData.Read(len);
     if (len > 32)
         return;
     bsData.Read(szPlate, len);
     szPlate[len] = 0;
-    pNetGame->GetVehiclePool()->SetNumberPlate(wVehicleID, szPlate);
+    ServerToUtf8(szPlate, szPlateUtf8, sizeof(szPlateUtf8));
+    pNetGame->GetVehiclePool()->SetNumberPlate(wVehicleID, szPlateUtf8);
 }
 
 static void ScrPutPlayerInVehicle(RPCParameters* rpcParams)

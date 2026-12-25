@@ -1044,6 +1044,7 @@ void CVehicleModelInfo::SetEnvMapCoeff(float coeff)
 void CVehicleModelInfo::DeleteRwObject()
 {
     m_dirtMaterials.clear();
+    m_plateMaterials.clear();
     m_platebackMaterials.clear();
 
     if (m_pStructure)
@@ -2103,15 +2104,20 @@ void CVehicleModelInfo::SetCarCustomPlate()
     CCustomCarPlateMgr::GeneratePlateText(plateText, CARPLATE_NUM_CHARS);
 
     // found before SetupClump gives them the design's texture and its name
+    m_plateMaterials.clear();
     m_platebackMaterials.clear();
     FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics)
     {
         rw::Geometry* pGeom = rw::Atomic::fromClump(lnk)->geometry;
         for (rw::int32 i = 0; i < pGeom->matList.numMaterials; i++)
         {
-            rw::Material* pPlateback = pGeom->matList.materials[i];
-            if (pPlateback->texture && !StrICmp(pPlateback->texture->name, "carpback"))
-                m_platebackMaterials.push_back(pPlateback);
+            rw::Material* pMaterial = pGeom->matList.materials[i];
+            if (!pMaterial->texture)
+                continue;
+            if (!StrICmp(pMaterial->texture->name, "carplate"))
+                m_plateMaterials.push_back(pMaterial);
+            else if (!StrICmp(pMaterial->texture->name, "carpback"))
+                m_platebackMaterials.push_back(pMaterial);
         }
     }
 

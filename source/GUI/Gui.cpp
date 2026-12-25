@@ -2,6 +2,7 @@
 
 #include "../App/Input/Keyboard.h"
 #include "../App/Skeleton.h"
+#include "../Audio/AudioStream.h"
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
@@ -395,6 +396,7 @@ static void GuiDrawOverlay()
             ZoneScopedN("gui player tags");
             ClientDrawPlayerTags();
             ClientDrawDebugLabels();
+            AudioStreamDraw();
         }
 
         // the scoreboard, or the stats while F5 or F10 is held, is all that gets drawn

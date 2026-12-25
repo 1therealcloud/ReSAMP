@@ -67,11 +67,7 @@ void CPed::SetActorHealth(float fHealth)
 
 void CPed::NetKill()
 {
-    // the jetpack task is deleted, not dropped
-    CPedIntelligence* pIntel = GetPedIntelligence();
-    CTask* pPrimary = pIntel->GetTaskPrimary();
-    if (pPrimary && pPrimary->GetTaskType() == CTaskTypes::TASK_SIMPLE_JETPACK)
-        pIntel->AddTaskPrimary(nullptr, true);
+    SetJetpack(false);
     ExtinguishPedAndVehicleFire();
     Teleport(GetPosition(), false);
     SetActorHealth(0.0f);

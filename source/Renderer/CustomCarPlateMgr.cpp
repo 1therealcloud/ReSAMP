@@ -1,11 +1,19 @@
 #include "CustomCarPlateMgr.h"
 
 #include "../Core/General.h"
+#include "../GUI/DXUT/FontRender.h"
+#include "../GUI/DXUT/GuiBase.h"
 #include "RwStuff/Handy.h"
 #include "RwStuff/TxdStore.h"
 
 #include <stdlib.h>
 #include <string.h>
+#include <string>
+
+// sa-mp's plate is drawn at twice the width it's kept at
+#define NET_PLATE_WIDTH 64
+#define NET_PLATE_HEIGHT 32
+#define NET_PLATE_DEFAULT_TEXT "XYZSR998"
 
 static uint8 currentCarPlateDesign;
 static rw::Material* pPlateMaterial;
@@ -13,6 +21,7 @@ static uint8* pLockedCharsetRaster;
 uint16* CCustomCarPlateMgr::pPalette1555Tab[CARPLATEMGR_PLATEDESIGN_NUM];
 rw::Texture* CCustomCarPlateMgr::pPlatebackTexTab[CARPLATEMGR_PLATEDESIGN_NUM];
 rw::Texture* CCustomCarPlateMgr::pCharsetTex;
+rw::Texture* CCustomCarPlateMgr::pDefaultNetPlateTex;
 
 bool CCustomCarPlateMgr::Initialise()
 {
@@ -90,6 +99,12 @@ void CCustomCarPlateMgr::Shutdown()
 
         pCharsetTex->destroy();
         pCharsetTex = NULL;
+    }
+
+    if (pDefaultNetPlateTex)
+    {
+        pDefaultNetPlateTex->destroy();
+        pDefaultNetPlateTex = NULL;
     }
 
     for (int32 i = 0; i < CARPLATEMGR_PLATEDESIGN_NUM; i++)
@@ -381,6 +396,53 @@ rw::Texture* CCustomCarPlateMgr::CreatePlateTexture(char* PlateText, uint8 plate
     // silentpatch: filtered, the plate's text shimmered unfiltered
     pTex->setFilter(rw::Texture::LINEAR);
 
+    return pTex;
+}
+
+rw::Texture* CCustomCarPlateMgr::CreatePlateTexture(const char* szText)
+{
+    if (!*szText)
+    {
+        if (!pDefaultNetPlateTex)
+            pDefaultNetPlateTex = CreatePlateTexture(NET_PLATE_DEFAULT_TEXT);
+        if (pDefaultNetPlateTex)
+            pDefaultNetPlateTex->addRef();
+        return pDefaultNetPlateTex;
+    }
+    if (!pDefaultFont)
+        return NULL;
+
+    const int width = NET_PLATE_WIDTH * 2;
+    std::vector<uint32> drawn(width * NET_PLATE_HEIGHT, 0xffbeb6a8);
+    std::string plain = szText;
+    ChatStripColorTags(&plain[0]);
+    CGuiFont* pFont = pDefaultFont->m_pLicensePlateFont;
+    static const int outline[4][2] = {{0, -2}, {2, 0}, {0, 2}, {-2, 0}};
+    for (const int(&offset)[2] : outline)
+    {
+        RECT rect = {offset[0], 3 + offset[1], width, NET_PLATE_HEIGHT};
+        pFont->DrawTextToImage(plain.c_str(), &rect, DT_NOCLIP | DT_CENTER | DT_VCENTER, 0xb4f0eee4, drawn.data(), width, NET_PLATE_HEIGHT, false);
+    }
+    RECT rect = {0, 3, width, NET_PLATE_HEIGHT};
+    pFont->DrawTextToImage(szText, &rect, DT_NOCLIP | DT_CENTER | DT_VCENTER, 0xee444470, drawn.data(), width, NET_PLATE_HEIGHT, false);
+
+    GuiImage plate = {NET_PLATE_WIDTH, NET_PLATE_HEIGHT, std::vector<uint32>(NET_PLATE_WIDTH * NET_PLATE_HEIGHT)};
+    for (size_t i = 0; i < plate.pixels.size(); i++)
+    {
+        // the average of two pixels, a byte at a time
+        uint32 a = drawn[i * 2], b = drawn[i * 2 + 1];
+        plate.pixels[i] = ((a & b) + (((a ^ b) & 0xfefefefe) >> 1)) | 0xff000000;
+    }
+    rw::Raster* pRaster = GuiCreateRaster(plate, false);
+    if (!pRaster)
+        return NULL;
+    rw::Texture* pTex = rw::Texture::create(pRaster);
+    if (!pTex)
+    {
+        pRaster->destroy();
+        return NULL;
+    }
+    pTex->setFilter(rw::Texture::LINEAR);
     return pTex;
 }
 

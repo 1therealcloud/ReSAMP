@@ -93,6 +93,13 @@ void CNetObjectPool::SetPosition(uint16 wObjectID, CVector vecPos)
         return;
     // COMMAND_SET_OBJECT_COORDINATES
     pNet->pObject->Teleport(vecPos, false);
+    // a move still running goes on to its target from here
+    if (pNet->bIsMoving)
+    {
+        pNet->vecStart = vecPos;
+        pNet->qwMoveStartCounter = SDL_GetPerformanceCounter();
+        pNet->fMoveDistance = (pNet->vecTarget - vecPos).Magnitude();
+    }
     CVehicle::WakeOnObject(pNet->pObject);
 }
 
@@ -159,7 +166,7 @@ void CNetObjectPool::MoveObject(uint16 wObjectID, CVector vecTarget, float fSpee
     }
     else
         pNet->bRotationEnabled = false;
-    pNet->fMoveDistance = (vecTarget - pObject->GetPosition()).Magnitude();
+    pNet->fMoveDistance = pNet->fTurnDistance = (vecTarget - pObject->GetPosition()).Magnitude();
     if (CPlayerPool* pPlayers = pNetGame->GetPlayerPool())
         if (CLocalPlayer* pLocal = pPlayers->GetLocalPlayer())
             pLocal->ProcessSurfing();
@@ -312,6 +319,8 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject)
     mat.GetTranslate() = pNetObject->vecStart + vecDelta * fProgress;
     if (pNetObject->bRotationEnabled)
     {
+        // put further away than it began it waits with the turn, sa-mp's went past the start
+        fProgress = CMaths::Max(0.0f, 1.0f - pNetObject->fMoveDistance * (1.0f - fProgress) / pNetObject->fTurnDistance);
         float fX, fY, fZ;
         pObject->GetEulerInverted(&fX, &fY, &fZ);
         float fDesired = pNetObject->vecTargetEuler.z - (1.0f - fProgress) * pNetObject->vecEulerDelta.z;

@@ -734,11 +734,9 @@ bool CLocalPlayer::ProcessUnoccupiedSync(uint16 wVehicleID, CVehicle* pVehicle)
     bool bClear = pVehicle->pDriver && pVehicle->pDriver->m_nPedFlags.bInVehicle;
     if (!bClear)
     {
-        // CEntity::GetDistanceToLocalPlayer measures from the camera while spectating or in rc mode
-        CVector vecFrom = (m_bIsSpectating || m_bInRCMode) ? TheCamera.GetPosition() : pPed->GetPosition();
         CVector vecSpeed = pVehicle->GetMoveSpeed();
         bool bStill = vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f;
-        bClear = (pVehicle->GetPosition() - vecFrom).Magnitude() > UNOCCUPIED_SYNC_RANGE || bStill || pVehicle->m_pTowingVehicle;
+        bClear = (pVehicle->GetPosition() - GetViewPosition()).Magnitude() > UNOCCUPIED_SYNC_RANGE || bStill || pVehicle->m_pTowingVehicle;
     }
     if (bClear)
     {
@@ -1476,6 +1474,11 @@ void CLocalPlayer::ToggleSpectating(bool bToggle)
     m_bSpectateProcessed = false;
 }
 
+CVector CLocalPlayer::GetViewPosition()
+{
+    return m_bIsSpectating || m_bInRCMode ? TheCamera.GetPosition() : GetPed()->GetPosition();
+}
+
 void CLocalPlayer::SpectatePlayer(uint16 wPlayerID)
 {
     CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
@@ -1746,7 +1749,7 @@ void CLocalPlayer::ProcessPassengerEntry()
 
     uint16 wID = pNetGame->GetVehiclePool()->FindNearestToLocalPlayerPed();
     CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wID);
-    if (!pVehicle || !((pVehicle->GetPosition() - pPed->GetPosition()).Magnitude() < PASSENGER_ENTRY_RANGE))
+    if (!pVehicle || !((pVehicle->GetPosition() - GetViewPosition()).Magnitude() < PASSENGER_ENTRY_RANGE))
         return;
 
     // weapon parachute gets in the way

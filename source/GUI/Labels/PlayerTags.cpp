@@ -154,7 +154,7 @@ static int FindTaggedPlayers(TaggedPlayer* tagged)
         else
         {
             rw::V3d bone;
-            ped->GetBonePosition(bone, BONETAG_HEAD, false);
+            ped->GetBonePosition(bone, BONETAG_JAW, false);
             position = CVector(bone.x, bone.y, bone.z);
         }
         // optimisation: a tag behind the camera isn't drawn, it skips the line of sight

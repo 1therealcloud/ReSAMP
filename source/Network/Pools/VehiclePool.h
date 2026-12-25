@@ -41,10 +41,9 @@ struct NetVehicle
     int iObjectiveMarker; // radar blip handle for the objective
     int iMarker;          // vehicle blip handle
     uint8 byteColor1, byteColor2;
-    bool bColorChanged;
-    bool bInModShop; // the colours aren't forced while the driver is in a mod shop
+    bool bColorChanged; // the server or a mod shop gave the colours
+    bool bInModShop;    // the colours aren't forced while the driver is in a mod shop
     bool bSiren;
-    char szNumberPlate[33];
     int iInterior;
     uint32 dwLastUnoccupiedSync;
     uint16 wUnoccupiedSyncer; // player id that last synced it while empty

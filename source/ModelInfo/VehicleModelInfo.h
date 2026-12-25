@@ -241,7 +241,8 @@ private:
     CVehicleStructure* m_pStructure;
     // the vehiclegrunge256 materials CCarFXRenderer::RemapDirt swaps the dirt level's texture on
     std::vector<rw::Material*> m_dirtMaterials;
-    // the carpback materials, each vehicle's plate design swapped onto them at render
+    // the carplate and carpback materials, each vehicle's plate and its design swapped onto them at render
+    std::vector<rw::Material*> m_plateMaterials;
     std::vector<rw::Material*> m_platebackMaterials;
     uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS];
     uint8 m_numPossibleColours;
@@ -527,6 +528,10 @@ public:
     rw::Material* GetCustomPlateMaterial()
     {
         return pCustomPlateMaterial;
+    }
+    const std::vector<rw::Material*>& GetPlateMaterials() const
+    {
+        return m_plateMaterials;
     }
     const std::vector<rw::Material*>& GetPlatebackMaterials() const
     {

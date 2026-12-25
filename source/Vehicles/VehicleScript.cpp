@@ -351,24 +351,14 @@ void CVehicle::SetDoorsLocked(bool bLocked)
     m_eDoorLockState = bLocked ? CARLOCK_LOCKED : CARLOCK_UNLOCKED;
 }
 
-// SetVehicleNumberPlate: the plate text on the vehicle's own plate texture
+// SetVehicleNumberPlate: sa-mp's plate on the vehicle's own plate texture, swapped in at render
 void CVehicle::SetNumberPlateText(const char* szPlate)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
     if (!pModelInfo || !pModelInfo->CustomCarPlatingAvailable())
         return;
 
-    // the charset plate holds 8 characters, centred like the game's own
-    char szText[CARPLATE_NUM_CHARS + 1];
-    memset(szText, ' ', CARPLATE_NUM_CHARS);
-    szText[CARPLATE_NUM_CHARS] = 0;
-    size_t len = strlen(szPlate);
-    if (len > CARPLATE_NUM_CHARS)
-        len = CARPLATE_NUM_CHARS;
-    memcpy(szText + (CARPLATE_NUM_CHARS - len) / 2, szPlate, len);
-
-    // as CVehicle::CustomCarPlate_TextureCreate, the vehicle's own plate texture swapped in at render
-    rw::Texture* pTex = CCustomCarPlateMgr::CreatePlateTexture(szText, m_nPlateDesign);
+    rw::Texture* pTex = CCustomCarPlateMgr::CreatePlateTexture(szPlate);
     if (!pTex)
         return;
     CustomCarPlate_TextureDestroy();
@@ -392,15 +382,15 @@ void CVehicle::SetDoorParams(const uint8 params[16])
 {
     // door ratios only do anything on automobiles (CVehicle::OpenDoor is empty)
     if (params[4] <= 1)
-        OpenDoor(nullptr, CAR_BONNET, BONNET, params[4] ? 1.0f : 0.0f, false);
+        OpenDoor(nullptr, CAR_BONNET, BONNET, params[4] ? 1.0f : 0.0f, true);
     if (params[5] <= 1)
-        OpenDoor(nullptr, CAR_BOOT, BOOT, params[5] ? 1.0f : 0.0f, false);
+        OpenDoor(nullptr, CAR_BOOT, BOOT, params[5] ? 1.0f : 0.0f, true);
     // driver, passenger, rear left, rear right
     static const int32 doorNodes[4] = {CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR, CAR_DOOR_RR};
     for (int i = 0; i < 4; i++)
     {
         if (params[8 + i] <= 1)
-            OpenDoor(nullptr, doorNodes[i], (eDoors)(FRONT_LEFT_DOOR + i), params[8 + i] ? 1.0f : 0.0f, false);
+            OpenDoor(nullptr, doorNodes[i], (eDoors)(FRONT_LEFT_DOOR + i), params[8 + i] ? 1.0f : 0.0f, true);
         // windows are inverted: 0 is open
         if (params[12 + i] == 0)
             SetWindowOpenFlag((uint8)doorNodes[i]);

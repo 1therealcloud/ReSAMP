@@ -4,9 +4,12 @@
 
 #include "../App/App.h"
 #include "../App/Skeleton.h"
+#include "../Core/Charset.h"
 #include "../Core/Threading/Thread.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/ClientConfig.h"
+#include "../GUI/DXUT/FontRender.h"
+#include "../GUI/DXUT/GuiBase.h"
 #include "../GUI/Gui.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
@@ -59,6 +62,8 @@
 #define PREBUFFER_BUFFERS 10
 #define DECODE_FRAMES 2048
 #define DECODER_MAX_CHANNELS 8
+// characters of the title and of the station
+#define STREAM_TEXT_CHARS 256
 // a cleo stream's pcm decoded ahead of the game's thread
 #define NET_SOURCE_AHEAD_FRAMES (96 * 1024)
 // the least an mp3 read waits for: dr_mp3 asks for 64 kB at once, seconds of a live stream
@@ -72,6 +77,10 @@ static char s_szURL[257];
 static CVector s_vecPos;
 static float s_fRadius = 50.0f;
 static bool s_bUsePos;
+// what the stream says it plays, in utf-8, written by the worker
+static std::mutex s_TextMutex;
+static char s_szTitle[STREAM_TEXT_CHARS * UTF8_MAX_CHAR + 1];
+static char s_szStation[STREAM_TEXT_CHARS * UTF8_MAX_CHAR + 1];
 
 template <typename T>
 static T Min(T a, T b)
@@ -145,10 +154,12 @@ class CStreamConnection
     // a shoutcast v1 reply's "ICY 200 OK" header, in the body
     int m_nIcyState; // 0 deciding, 1 in the icy header, 2 audio
     std::string m_IcyHeader;
-    // icy metadata blocks interleaved with the audio, dropped
+    // icy metadata blocks interleaved with the audio, taken out of it
+    curl_slist* m_pHeaders;
     uint32 m_nMetaInt;
     uint32 m_nMetaLeft;
-    uint32 m_nMetaSkip;
+    uint32 m_nMetaSize;
+    std::string m_Meta;
 
     void Reset()
     {
@@ -162,7 +173,30 @@ class CStreamConnection
         m_ContentType.clear();
         m_nIcyState = 0;
         m_IcyHeader.clear();
-        m_nMetaInt = m_nMetaLeft = m_nMetaSkip = 0;
+        m_pHeaders = nullptr;
+        m_nMetaInt = m_nMetaLeft = m_nMetaSize = 0;
+        m_Meta.clear();
+    }
+
+    // sa-mp's stream, the only one whose title and station are shown
+    bool IsShown()
+    {
+        return &m_Control == &s_Control;
+    }
+
+    // "StreamTitle='artist - title';StreamUrl='...';", padded with zeros
+    void ParseMetadata()
+    {
+        std::string title;
+        size_t start = m_Meta.find("StreamTitle='");
+        if (start != std::string::npos)
+        {
+            // deviation: up to the quote too, sa-mp cut a title at a ; of its own
+            title = m_Meta.substr(start + strlen("StreamTitle='"));
+            title = title.substr(0, title.find("';")).substr(0, STREAM_TEXT_CHARS);
+        }
+        std::lock_guard<std::mutex> lock(s_TextMutex);
+        ServerToUtf8(title.c_str(), s_szTitle, sizeof(s_szTitle));
     }
 
     // a header line, "name: value"
@@ -180,18 +214,30 @@ class CStreamConnection
         }
         else if (name == "icy-metaint")
             m_nMetaInt = (uint32)strtoul(value.c_str(), nullptr, 10);
+        else if (name == "icy-name" && IsShown())
+        {
+            std::lock_guard<std::mutex> lock(s_TextMutex);
+            ServerToUtf8(value.substr(0, STREAM_TEXT_CHARS).c_str(), s_szStation, sizeof(s_szStation));
+        }
     }
 
     void AppendAudio(const uint8* pData, size_t size)
     {
         while (size)
         {
-            if (m_nMetaSkip)
+            if (m_nMetaSize)
             {
-                size_t n = Min<size_t>(size, m_nMetaSkip);
-                m_nMetaSkip -= (uint32)n;
+                size_t n = Min<size_t>(size, m_nMetaSize - m_Meta.size());
+                m_Meta.append((const char*)pData, n);
                 pData += n;
                 size -= n;
+                if (m_Meta.size() == m_nMetaSize)
+                {
+                    if (IsShown())
+                        ParseMetadata();
+                    m_Meta.clear();
+                    m_nMetaSize = 0;
+                }
             }
             else if (!m_nMetaInt)
             {
@@ -201,7 +247,7 @@ class CStreamConnection
             else if (!m_nMetaLeft)
             {
                 // the metadata's length byte, in 16-byte blocks
-                m_nMetaSkip = pData[0] * 16;
+                m_nMetaSize = pData[0] * 16;
                 m_nMetaLeft = m_nMetaInt;
                 pData++;
                 size--;
@@ -360,8 +406,12 @@ public:
         curl_easy_setopt(m_pEasy, CURLOPT_WRITEDATA, this);
         curl_easy_setopt(m_pEasy, CURLOPT_HEADERFUNCTION, OnHeader);
         curl_easy_setopt(m_pEasy, CURLOPT_HEADERDATA, this);
-        // bass asked for shoutcast metadata (Icy-MetaData: 1) and nothing read it; it isn't asked for, and a
-        // server sending it anyway has its blocks dropped
+        // the title comes in the metadata; a server sending it unasked has its blocks taken out all the same
+        if (IsShown())
+        {
+            m_pHeaders = curl_slist_append(nullptr, "Icy-MetaData: 1");
+            curl_easy_setopt(m_pEasy, CURLOPT_HTTPHEADER, m_pHeaders);
+        }
 #if LIBCURL_VERSION_NUM >= 0x081400
         // the cleanup doesn't wait for a resolver thread stuck in getaddrinfo
         curl_multi_setopt(m_pMulti, CURLMOPT_QUICK_EXIT, 1L);
@@ -392,6 +442,7 @@ public:
             curl_multi_remove_handle(m_pMulti, m_pEasy);
         if (m_pEasy)
             curl_easy_cleanup(m_pEasy);
+        curl_slist_free_all(m_pHeaders);
         if (m_pMulti)
             curl_multi_cleanup(m_pMulti);
         Reset();
@@ -450,6 +501,16 @@ public:
     uint64 GetPosition()
     {
         return m_nConsumed;
+    }
+
+    // ogg's comments, utf-8 already
+    void SetTitle(const char* szArtist, const char* szTitle)
+    {
+        if (!IsShown())
+            return;
+        std::string title = szArtist && szTitle ? std::string(szArtist) + " - " + szTitle : szTitle ? szTitle : szArtist ? szArtist : "";
+        std::lock_guard<std::mutex> lock(s_TextMutex);
+        Utf8Copy(s_szTitle, sizeof(s_szTitle), title.c_str(), STREAM_TEXT_CHARS);
     }
 
     // waits for numBytes without reading them, returns what's buffered
@@ -646,6 +707,16 @@ class CVorbisDecoder : public CStreamDecoder
 {
     OggVorbis_File m_File;
     bool m_bInitialised = false;
+    CStreamConnection* m_pConn = nullptr;
+    // the chain's link whose comments were read
+    int m_nLink = 0;
+
+    void ReadComments()
+    {
+        vorbis_comment* pComment = ov_comment(&m_File, -1);
+        if (pComment)
+            m_pConn->SetTitle(vorbis_comment_query(pComment, "artist", 0), vorbis_comment_query(pComment, "title", 0));
+    }
 
 public:
     ~CVorbisDecoder()
@@ -664,6 +735,8 @@ public:
             return false;
         m_nChannels = pInfo->channels;
         m_nSampleRate = pInfo->rate;
+        m_pConn = pConn;
+        ReadComments();
         return true;
     }
     uint32 Read(float* pOut, uint32 numFrames) override
@@ -683,6 +756,11 @@ public:
                 return 0;
             m_nChannels = pInfo->channels;
             m_nSampleRate = pInfo->rate;
+            if (bitstream != m_nLink)
+            {
+                m_nLink = bitstream;
+                ReadComments();
+            }
             for (long i = 0; i < frames; i++)
             {
                 for (uint32 c = 0; c < m_nChannels; c++)
@@ -1089,6 +1167,7 @@ void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bo
     s_vecPos = vecPos;
     s_fRadius = fRadius;
     s_bUsePos = bUsePos;
+    s_szTitle[0] = s_szStation[0] = 0;
     // sa-mp.cfg audiomsgoff, toggled by /audiomsg
     if (!(g_pConfig && g_pConfig->GetIntValue("audiomsgoff")) && pChatWindow)
         pChatWindow->AddInfoMessage("Audio stream: %s", s_szURL);
@@ -1268,4 +1347,20 @@ void AudioStreamProcess()
             fGain = fRadioVolume * 0.7f;
     }
     s_fGain = fGain;
+}
+
+void AudioStreamDraw()
+{
+    if (!s_bActive)
+        return;
+    char szText[sizeof(s_szTitle) + sizeof(s_szStation) + 3];
+    {
+        std::lock_guard<std::mutex> lock(s_TextMutex);
+        if (!s_szTitle[0] || !s_szStation[0])
+            return;
+        snprintf(szText, sizeof(szText), "%s - %s", s_szTitle, s_szStation);
+    }
+    int height = GuiScreenHeight();
+    RECT rect = {15, height - 20, GuiScreenWidth(), height + 10};
+    pDefaultFont->DrawLittleText(szText, rect, DT_NOCLIP, 0x99ffffff, false);
 }

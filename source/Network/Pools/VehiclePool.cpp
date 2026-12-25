@@ -48,7 +48,7 @@ static float DistToLocalPed(CVehicle* pVehicle)
     CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return 99999.0f;
-    return (pVehicle->GetPosition() - pPed->GetPosition()).Magnitude();
+    return (pVehicle->GetPosition() - pNetGame->GetPlayerPool()->GetLocalPlayer()->GetViewPosition()).Magnitude();
 }
 
 void CNetVehiclePool::SetTires(uint16 VehicleID, uint8 byteTires)
@@ -118,6 +118,7 @@ bool CNetVehiclePool::Create(NEW_VEHICLE* pNew)
         pVehicle->m_colour2 = (uint8)pNew->cColor2;
     nv->byteColor1 = pVehicle->m_colour1;
     nv->byteColor2 = pVehicle->m_colour2;
+    nv->bColorChanged = pNew->aColor1 != -1 || pNew->aColor2 != -1 || pNew->cColor1 != -1 || pNew->cColor2 != -1;
     return true;
 }
 
@@ -234,14 +235,8 @@ void CNetVehiclePool::LinkToInterior(uint16 VehicleID, int iInterior)
 void CNetVehiclePool::SetNumberPlate(uint16 VehicleID, const char* szPlate)
 {
     NetVehicle* nv = GetSlot(VehicleID);
-    if (!nv)
-        return;
-    strncpy(nv->szNumberPlate, szPlate, sizeof(nv->szNumberPlate) - 1);
-    nv->szNumberPlate[sizeof(nv->szNumberPlate) - 1] = 0;
-    CVehicle* pVehicle = nv->pVehicle;
-    if (!pVehicle)
-        return;
-    pVehicle->SetNumberPlateText(nv->szNumberPlate);
+    if (nv && nv->pVehicle)
+        nv->pVehicle->SetNumberPlateText(szPlate);
 }
 
 void CNetVehiclePool::SetParamsEx(uint16 VehicleID, const uint8 params[16])
@@ -402,12 +397,11 @@ void CNetVehiclePool::Process()
         }
         nv->bLightsOn = bLights;
 
-        // colours
+        // the server's colours stay, a pay'n'spray doesn't change them
         if (nv->bColorChanged && !nv->bInModShop && (pVehicle->m_colour1 != nv->byteColor1 || pVehicle->m_colour2 != nv->byteColor2))
         {
             pVehicle->m_colour1 = nv->byteColor1;
             pVehicle->m_colour2 = nv->byteColor2;
-            nv->bColorChanged = false;
         }
 
         ProcessMarkers((uint16)i);

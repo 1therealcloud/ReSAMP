@@ -56,6 +56,8 @@ struct NetObject
     CVector vecStart;
     uint64 qwMoveStartCounter;
     float fMoveDistance;
+    // the distance the move began with, the rotation goes by how much of it is left
+    float fTurnDistance;
     // attachments (CreateObject)
     uint16 wAttachedVehicleID;
     uint16 wAttachedObjectID;

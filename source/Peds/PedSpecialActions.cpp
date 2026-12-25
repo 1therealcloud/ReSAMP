@@ -614,10 +614,19 @@ void CPed::SetJetpack(bool bOn)
     if (m_nPedFlags.bInVehicle)
         return;
     CPedIntelligence* pIntel = GetPedIntelligence();
-    if (bOn && !pIntel->GetTaskJetPack())
-        pIntel->AddTaskPrimary(new CTaskSimpleJetPack(nullptr, 10.0f, 0, nullptr), false);
-    else if (!bOn && pIntel->GetTaskJetPack())
-        pIntel->GetTaskJetPack()->DropJetPack(this);
+    if (bOn)
+    {
+        if (!pIntel->GetTaskJetPack())
+            pIntel->AddTaskPrimary(new CTaskSimpleJetPack(nullptr, 10.0f, 0, nullptr), false);
+        return;
+    }
+    // the task is deleted, not dropped as a pickup; aborted first, that stops its sound and takes the weapon back
+    CTask* pTask = pIntel->GetTaskPrimary();
+    if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_JETPACK)
+    {
+        pTask->MakeAbortable(this, CTask::ABORT_PRIORITY_URGENT, nullptr);
+        pIntel->AddTaskPrimary(nullptr, true);
+    }
 }
 
 bool CPed::UsingCellphone()

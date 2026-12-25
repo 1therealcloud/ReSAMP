@@ -529,7 +529,7 @@ static void ClientCheck(RPCParameters* p)
             SendClientCheckResponse(0x45, dwArg, byteResult);
             break;
         case 0x48:
-            SendClientCheckResponse(0x48, RakNet::GetTime(), 0);
+            SendClientCheckResponse(0x48, (RakNet::GetTime() & 0xfffffff) | 0x30000000, 0);
             break;
     }
 }

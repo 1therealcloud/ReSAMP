@@ -54,9 +54,10 @@ static void UpdateRegistration(NetObject* pNet)
         s_objects.erase(pNet->pObject);
 }
 
-static CRGBA ArgbToRGBA(uint32 argb)
+// the server sends a script's argb as abgr, red in the lowest byte
+static CRGBA AbgrToRGBA(uint32 abgr)
 {
-    return CRGBA((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >> 24) & 0xFF);
+    return CRGBA(abgr & 0xFF, (abgr >> 8) & 0xFF, (abgr >> 16) & 0xFF, (abgr >> 24) & 0xFF);
 }
 
 static void ReleaseTexture(NetObjectMaterial* pMat)
@@ -225,7 +226,7 @@ static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
         // an alpha-0 colour (servers send 00ffffff and the like) leaves the material as it is, sa-mp shows these
         if (pMat->byteType == 1 && (pMat->dwColor >> 24))
         {
-            CRGBA col = ArgbToRGBA(pMat->dwColor);
+            CRGBA col = AbgrToRGBA(pMat->dwColor);
             rw::RGBA rgba = {col.red, col.green, col.blue, col.alpha};
             pMaterial->color = rgba;
             bColour = true;

@@ -60,8 +60,7 @@ void CLabelPool::Draw()
         return;
     CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
     CVector vecCam = TheCamera.GetPosition();
-    // distance reference is the camera while spectating or in rc mode
-    CVector vecRef = (pLocal->IsSpectating() || pLocal->IsInRCMode()) ? vecCam : pLocalPed->GetPosition();
+    CVector vecRef = pLocal->GetViewPosition();
 
     for (int i = 0; i <= GetLastId(); i++)
     {

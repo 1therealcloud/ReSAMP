@@ -602,7 +602,7 @@ void CVehicle::ResetAfterRender()
     CVehicleModelInfo::ResetEditableMaterials((rw::Clump*)GetRwObject());
     CCustomCarEnvMapPipeline::SetDirtLevel(0);
 
-    CustomCarPlate_AfterRenderingStop((CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex));
+    CustomCarPlate_AfterRenderingStop();
 }
 
 void CVehicle::Render()
@@ -836,50 +836,44 @@ bool CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo* pModelInfo)
     else if (!IsLawEnforcementVehicle() && CGeneral::GetRandomNumberInRange(0, 20) == 0)
         m_nPlateDesign = CGeneral::GetRandomNumberInRange(0, CARPLATEMGR_PLATEDESIGN_NUM);
 
-    pCustomPlateTexture = CCustomCarPlateMgr::CreatePlateTexture(plateText, m_nPlateDesign);
+    // a server's vehicle has sa-mp's default plate until SetVehicleNumberPlate
+    pCustomPlateTexture = pNetGame ? CCustomCarPlateMgr::CreatePlateTexture("") : CCustomCarPlateMgr::CreatePlateTexture(plateText, m_nPlateDesign);
     pModelInfo->SetCustomCarPlateText(NULL);
     pModelInfo->SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
     return true;
 }
 
 // the textures the vehicle's plate swapped out, back once it's drawn
-static rw::Texture* s_pOldPlateTexture;
-static std::vector<rw::Texture*> s_oldPlatebackTextures;
+static std::vector<std::pair<rw::Material*, rw::Texture*>> s_oldPlateTextures;
 
 void CVehicle::CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* pModelInfo)
 {
-    rw::Material* pMaterial = pModelInfo->GetCustomPlateMaterial();
-    if (!pMaterial || !pCustomPlateTexture)
+    if (!pCustomPlateTexture)
         return;
 
-    s_pOldPlateTexture = pMaterial->texture;
-    s_pOldPlateTexture->addRef();
-    pMaterial->setTexture(pCustomPlateTexture);
-
+    // all of them, the game's only did the last: the rear one or a damaged bumper's had the model's text
+    for (rw::Material* pPlate : pModelInfo->GetPlateMaterials())
+    {
+        s_oldPlateTextures.push_back({pPlate, pPlate->texture});
+        pPlate->texture->addRef();
+        pPlate->setTexture(pCustomPlateTexture);
+    }
     for (rw::Material* pPlateback : pModelInfo->GetPlatebackMaterials())
     {
-        s_oldPlatebackTextures.push_back(pPlateback->texture);
+        s_oldPlateTextures.push_back({pPlateback, pPlateback->texture});
         pPlateback->texture->addRef();
         CCustomCarPlateMgr::SetupMaterialPlatebackTexture(pPlateback, m_nPlateDesign);
     }
 }
 
-void CVehicle::CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* pModelInfo)
+void CVehicle::CustomCarPlate_AfterRenderingStop()
 {
-    if (!s_pOldPlateTexture)
-        return;
-
-    pModelInfo->GetCustomPlateMaterial()->setTexture(s_pOldPlateTexture);
-    s_pOldPlateTexture->destroy();
-    s_pOldPlateTexture = NULL;
-
-    const std::vector<rw::Material*>& platebacks = pModelInfo->GetPlatebackMaterials();
-    for (size_t i = 0; i < s_oldPlatebackTextures.size(); i++)
+    for (auto& [pMaterial, pTexture] : s_oldPlateTextures)
     {
-        platebacks[i]->setTexture(s_oldPlatebackTextures[i]);
-        s_oldPlatebackTextures[i]->destroy();
+        pMaterial->setTexture(pTexture);
+        pTexture->destroy();
     }
-    s_oldPlatebackTextures.clear();
+    s_oldPlateTextures.clear();
 }
 
 void CVehicle::CustomCarPlate_TextureDestroy()

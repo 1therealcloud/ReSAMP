@@ -31,6 +31,7 @@
 #include "../World/Camera/Camera.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
+#include "LocalPlayer.h"
 #include "NetGame.h"
 #include "Pools/ObjectPool.h"
 #include "Pools/PlayerPool.h"
@@ -1058,10 +1059,9 @@ uint32 CRemotePlayer::GetPlayerColorAsARGB()
 
 float CRemotePlayer::GetDistanceFromLocalPlayer()
 {
-    CPed* pLocal = GetLocalPed();
-    if (!m_pPlayerPed || !pLocal)
+    if (!m_pPlayerPed || !GetLocalPed())
         return 10000.0f;
-    return (m_pPlayerPed->GetPosition() - pLocal->GetPosition()).Magnitude();
+    return (m_pPlayerPed->GetPosition() - pNetGame->GetPlayerPool()->GetLocalPlayer()->GetViewPosition()).Magnitude();
 }
 
 // sa-mp CPed::SetKeys: synced key word to an engine controller state

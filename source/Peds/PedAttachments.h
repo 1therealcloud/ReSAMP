@@ -19,7 +19,7 @@ struct NET_ATTACHED_OBJECT
     CVector vecOffset;
     CVector vecRot; // degrees
     CVector vecScale;
-    uint32_t dwMaterialColor1; // argb, 0 is none
+    uint32_t dwMaterialColor1; // abgr, 0 is none
     uint32_t dwMaterialColor2;
 };
 #pragma pack(pop)
