@@ -279,6 +279,30 @@ void CPhysical::RemoveAndAdd()
         CCollisionGrid::ObjectChanged(this);
 }
 
+// whether the sectors it's listed in are those under the rectangle
+bool CPhysical::IsInSectorsOf(const CRect& rect)
+{
+    int32 nLeft = SECTOR_FROM_COORD(rect.left);
+    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
+    int32 nRight = SECTOR_FROM_COORD(rect.right);
+    int32 nTop = SECTOR_FROM_COORD(rect.top);
+
+    int32 nListed = 0;
+    for (CEntryInfoNode* pNode = m_listEntryInfo.GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+    {
+        bool bFound = false;
+        for (int32 y = nBottom; y <= nTop && !bFound; y++)
+        {
+            for (int32 x = nLeft; x <= nRight && !bFound; x++)
+                bFound = pNode->GetRepeatSectorPtr() == &CWorld::GetRepeatSector(x, y);
+        }
+        if (!bFound)
+            return false;
+        nListed++;
+    }
+    return nListed == (nRight - nLeft + 1) * (nTop - nBottom + 1);
+}
+
 void CPhysical::AddToMovingList()
 {
     if (!m_pMovingListNode && !m_nFlags.bIsStaticWaitingForCollision)

@@ -7,6 +7,8 @@
 #include "../Network/Pools/ObjectPool.h"
 #include "../Network/Pools/PlayerPool.h"
 #include "../Renderer/RwStuff/Handy.h"
+#include "../Renderer/World/Effects/SpecialFX.h"
+#include "../Renderer/World/RtShadows.h"
 #include "../World/Objects/Object.h"
 #include "../World/Objects/ObjectMaterial.h"
 #include "../World/Pools.h"
@@ -161,10 +163,8 @@ static void PlaceOnBone(CPed* pPed, rw::HAnimHierarchy* pHierarchy, NetPedAttach
 
     CMatrix newMatrix;
     newMatrix.UpdateMatrix(&mat);
-    CWorld::Remove(pObject);
     pObject->SetMatrix(newMatrix);
-    pObject->UpdateRwFrame();
-    CWorld::Add(pObject);
+    CWorld::UpdateMoved(pObject);
 }
 
 // the objects of players that left or whose ped went away. sa-mp does this in ProcessAccessories, after
@@ -199,6 +199,28 @@ void RemoveStaleAttachedObjects()
     }
 }
 
+// the mirrors and the ray traced shadows show what the camera doesn't
+static bool NeedsBones(CPed* pPed)
+{
+    // the scan found it behind something
+    const bool bSeen = !pPed->m_nFlags.bOffscreen && pPed->GetIsOnScreen();
+    return bSeen || pPed == GetLocalPed() || CMirrors::TypeOfMirror != CMirrors::MIRTYPE_NONE || AreRtShadowsEnabled();
+}
+
+// optimisation: an off-screen ped's objects are only near it, in the render list the frame it's seen
+static void FollowOffScreen(CPed* pPed, NetPedAttachment* const* ppAttachments)
+{
+    static const float FOLLOW_DISTANCE = 1.0f;
+    for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
+    {
+        CObject* pObject = ppAttachments[i] ? ppAttachments[i]->pNet->pObject : nullptr;
+        if (!pObject || (pObject->GetPosition() - pPed->GetPosition()).MagnitudeSqr() < CMaths::Sqr(FOLLOW_DISTANCE))
+            continue;
+        pObject->SetPosition(pPed->GetPosition());
+        CWorld::UpdateMoved(pObject);
+    }
+}
+
 // as sa-mp's CPed::ProcessAccessories, run for each player from CPlayerPool::ProcessPlayerPosesAndAccessories
 void ProcessAttachedObjects()
 {
@@ -217,6 +239,11 @@ void ProcessAttachedObjects()
         rw::HAnimHierarchy* pHierarchy = nullptr;
         if (pPed && pPed->m_pRwObject)
         {
+            if (!NeedsBones(pPed))
+            {
+                FollowOffScreen(pPed, s_pAttachments[p]);
+                continue;
+            }
             pPed->UpdateRpHAnim();
             pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
         }

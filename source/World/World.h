@@ -177,6 +177,8 @@ public:
                                           bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static void ProcessPedsAfterPreRender();
     static void Remove(CEntity* pEntity);
+    // what Remove and Add around a move do, for what moves every frame
+    static void UpdateMoved(CPhysical* pPhysical);
     static void SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);

@@ -120,6 +120,7 @@ public:
     CPhysical();
     virtual ~CPhysical();
     void RemoveAndAdd();
+    bool IsInSectorsOf(const CRect& rect);
     virtual void Add();
     virtual void Remove();
     virtual CRect GetBoundRect() const;

@@ -221,6 +221,24 @@ void CWorld::Remove(CEntity* pEntity)
         ((CPhysical*)pEntity)->RemoveFromMovingList();
 }
 
+// optimisation: the lists are left alone while it stays in its sectors, their nodes aren't freed and made each frame
+void CWorld::UpdateMoved(CPhysical* pPhysical)
+{
+    pPhysical->UpdateRwMatrix();
+    pPhysical->UpdateRwFrame();
+
+    if (pPhysical->IsInSectorsOf(pPhysical->GetBoundRect()))
+    {
+        if (pPhysical->GetIsTypeObject())
+            CCollisionGrid::ObjectChanged(pPhysical);
+    }
+    else
+        pPhysical->RemoveAndAdd();
+
+    if (!pPhysical->GetIsStatic())
+        pPhysical->AddToMovingList();
+}
+
 // walks the sectors under the line until one blocks it. a line within a row or a column of sectors is a plain loop;
 // otherwise DiCo, the line's slope, gives the Y at which it leaves each column, and that column's run of Y tiles is
 // tested. ProcessLineOfSight walks the same way
@@ -1610,14 +1628,8 @@ void CWorld::ProcessAttachedEntities()
 
         if (pObject && pObject->m_pAttachToEntity)
         {
-            // Out of the world while it moves, to land in the lists of the sectors it ends up in
-            Remove(pObject);
-
             pObject->PositionAttachedEntity();
-            pObject->UpdateRwMatrix();
-            pObject->UpdateRwFrame();
-
-            Add(pObject);
+            UpdateMoved(pObject);
         }
     }
 }
