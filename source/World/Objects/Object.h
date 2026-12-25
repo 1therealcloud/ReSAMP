@@ -150,6 +150,7 @@ public:
     uint8 m_colour2;
     uint8 m_colour3;
     uint8 m_colour4;
+    uint8 m_dirtLevel; // of the car it flew off
     uint32 m_nEndOfLifeTime;
     float m_fHealth;
     float m_fOriginalAngle;

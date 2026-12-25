@@ -18,15 +18,15 @@
 #include "../../World/Game.h"
 #include "../../World/Sector.h"
 #include "../../World/Weather/Clock.h"
-#include "../../World/Weather/TimeCycle.h"
 #include "../../World/Weather/Weather.h"
 #include "../../World/World.h"
-#include "../Draw.h"
+#include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingDNPipeline.h"
 #include "../Pipes/CustomPipelinesCommon.h"
 #include "../RenderZone.h"
 #include "../RwStuff/Lights.h"
 #include "Effects/SpecialFX.h"
+#include "FrameView.h"
 #include "PointLights.h"
 #include "VisibilityPlugins.h"
 
@@ -205,7 +205,8 @@ static float GetScatterWeather(int16 nWeather)
 
 float GetRtScatterWeather()
 {
-    return GetScatterWeather(CWeather::OldWeatherType) * (1.0f - CWeather::InterpolationValue) + GetScatterWeather(CWeather::NewWeatherType) * CWeather::InterpolationValue;
+    return GetScatterWeather(g_view.weather.OldWeatherType) * (1.0f - g_view.weather.InterpolationValue) +
+           GetScatterWeather(g_view.weather.NewWeatherType) * g_view.weather.InterpolationValue;
 }
 
 bool AreRtShadowsEnabled()
@@ -377,24 +378,24 @@ static int32 s_nCulledCasters;
 // CCamera::IsSphereVisible tests them, up to fRange
 static bool CanReachView(const CVector& vecCentre, float fRadius, const CVector& vecSweep, float fRange)
 {
-    CVector vecA = TheCamera.GetInverseMatrix() * vecCentre;
+    CVector vecA = g_view.camInverse * vecCentre;
     CVector vecB = vecA + vecSweep;
     float fR = fRadius + RT_SHADOW_CULL_MARGIN;
-    float fFar = CMaths::Min(CDraw::GetFarClipZ(), fRange);
-    if (CMaths::Max(vecA.y, vecB.y) + fR < CDraw::GetNearClipZ())
+    float fFar = CMaths::Min(g_view.farClip, fRange);
+    if (CMaths::Max(vecA.y, vecB.y) + fR < g_view.nearClip)
         return false;
     if (CMaths::Min(vecA.y, vecB.y) - fR > fFar)
         return false;
-    const CVector& vecLeft = TheCamera.GetLeftFrustumNormal();
+    const CVector& vecLeft = g_view.frustumLeft;
     if (vecA.x * vecLeft.x + vecA.y * vecLeft.y > fR && vecB.x * vecLeft.x + vecB.y * vecLeft.y > fR)
         return false;
-    const CVector& vecRight = TheCamera.GetRightFrustumNormal();
+    const CVector& vecRight = g_view.frustumRight;
     if (vecA.x * vecRight.x + vecA.y * vecRight.y > fR && vecB.x * vecRight.x + vecB.y * vecRight.y > fR)
         return false;
-    const CVector& vecBottom = TheCamera.GetBottomFrustumNormal();
+    const CVector& vecBottom = g_view.frustumBottom;
     if (vecA.y * vecBottom.y + vecA.z * vecBottom.z > fR && vecB.y * vecBottom.y + vecB.z * vecBottom.z > fR)
         return false;
-    const CVector& vecTop = TheCamera.GetTopFrustumNormal();
+    const CVector& vecTop = g_view.frustumTop;
     if (vecA.y * vecTop.y + vecA.z * vecTop.z > fR && vecB.y * vecTop.y + vecB.z * vecTop.z > fR)
         return false;
     return true;
@@ -499,9 +500,12 @@ static void AddVehicle(CVehicle* pVehicle)
     pModelInfo->SetVehicleColour(pVehicle->m_colour1, pVehicle->m_colour2, pVehicle->m_colour3, pVehicle->m_colour4);
     CVehicleModelInfo::SetupLightFlags(pVehicle);
     CVehicleModelInfo::SetRemapTexture(pVehicle->GetRemapTexture());
-    CVehicleModelInfo::SetEditableMaterials((rw::Clump*)pObject);
+    // a helicopter is drawn with the model's own
+    if (pVehicle->GetVehicleType() != VEHICLE_TYPE_HELI)
+        CVehicleModelInfo::SetDirtTexture(CCarFXRenderer::GetDirtTexture(pVehicle->GetBodyDirtLevelUInt8()));
+    pModelInfo->SetEditableMaterials();
     AddRwObject(pObject);
-    CVehicleModelInfo::ResetEditableMaterials((rw::Clump*)pObject);
+    CVehicleModelInfo::ResetEditableMaterials();
 }
 
 static void AddEntity(CEntity* pEntity, const CVector& vecCamPos)
@@ -587,7 +591,7 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
     for (int32 i = 0; i < s_nSpotLights; i++)
         aAll[nLights++] = s_aSpotLights[i];
     // the flashes fading out, the faded ones go
-    uint32 nNow = CTimer::GetTimeInMilliseconds();
+    uint32 nNow = g_view.time;
     int32 nKept = 0;
     for (int32 i = 0; i < s_nFlashes; i++)
     {
@@ -623,7 +627,7 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
     }
     // the nearest, their range taken off
     static float aDist[NUM_POINTLIGHTS_RT + RT_MAX_SPOT_LIGHTS + RT_MAX_FLASHES];
-    const CVector& vecCam = TheCamera.GetPosition();
+    const CVector& vecCam = g_view.GetCamPosition();
     for (int32 i = 0; i < nLights; i++)
     {
         CVector vecDist(aAll[i].pos.x - vecCam.x, aAll[i].pos.y - vecCam.y, aAll[i].pos.z - vecCam.z);
@@ -654,12 +658,12 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
 // it is, none for the others
 static void SetLightHaze(rw::vk::RtLight* pLights, int32 nLights, float fWeatherScatter)
 {
-    float fDensity = RT_LIGHT_HAZE_CLEAR * fWeatherScatter + RT_LIGHT_HAZE_RAIN * CWeather::Rain + RT_LIGHT_HAZE_FOG * CWeather::Foggyness;
-    fDensity *= CExtraSettings::GetMultiplier(EXTRA_MULT_LIGHT_GLOW) * (1.0f - CWeather::UnderWaterness) *
+    float fDensity = RT_LIGHT_HAZE_CLEAR * fWeatherScatter + RT_LIGHT_HAZE_RAIN * g_view.weather.Rain + RT_LIGHT_HAZE_FOG * g_view.weather.Foggyness;
+    fDensity *= CExtraSettings::GetMultiplier(EXTRA_MULT_LIGHT_GLOW) * (1.0f - g_view.weather.UnderWaterness) *
                 CMaths::SmoothStep(RT_LIGHT_HAZE_DARK_LOW, RT_LIGHT_HAZE_DARK_HIGH, CCustomBuildingDNPipeline::GetDNBalanceParam());
-    if (CExtraSettings::Get(EXTRA_SETTING_VOLUMETRIC_LIGHTS) == 0 || CGame::currArea != AREA_MAIN_MAP)
+    if (CExtraSettings::Get(EXTRA_SETTING_VOLUMETRIC_LIGHTS) == 0 || g_view.area != AREA_MAIN_MAP)
         fDensity = 0.0f;
-    const CVector& vecCam = TheCamera.GetPosition();
+    const CVector& vecCam = g_view.GetCamPosition();
     int32 nHazy = 0;
     // they're the nearest first, their range taken off
     for (int32 i = 0; i < nLights; i++)
@@ -693,7 +697,7 @@ void RtShadowsBuild()
 
     // the same darkness as the stencil shadows', none indoors or when the timecycle has none. by day from the sun,
     // at night weaker from the moon, fading out and in around the horizon
-    CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+    CVector vecToSun = g_view.vecToSun;
     float light;
     if (vecToSun.z > 0.0f)
         light = CMaths::SmoothStep(RT_SHADOW_SUN_FADE_LOW, RT_SHADOW_SUN_FADE_HIGH, vecToSun.z);
@@ -702,9 +706,9 @@ void RtShadowsBuild()
         light = RT_SHADOW_MOON_STRENGTH * (1.0f - CMaths::SmoothStep(RT_SHADOW_MOON_FADE_LOW, RT_SHADOW_MOON_FADE_HIGH, vecToSun.z));
         vecToSun = RT_SHADOW_TO_MOON;
     }
-    if (CGame::currArea != AREA_MAIN_MAP)
+    if (g_view.area != AREA_MAIN_MAP)
         light = 0.0f;
-    float strength = RT_SHADOW_ALPHA * CTimeCycle::GetShadowStrength() / 256.0f / 255.0f * light;
+    float strength = RT_SHADOW_ALPHA * g_view.colours.m_nShadowStrength / 256.0f / 255.0f * light;
 
 #ifdef TRACY_ENABLE
     s_nCasters = 0;
@@ -721,20 +725,20 @@ void RtShadowsBuild()
         s_fCasterRange = MAX(s_fCasterRange, RT_REFLECT_RANGE);
         // what a ray that hits nothing sees, and how what it hits is lit and fogged
         rw::vk::RtReflectParams params;
-        params.skyTop.red = CTimeCycle::GetSkyTopRed() / 255.0f;
-        params.skyTop.green = CTimeCycle::GetSkyTopGreen() / 255.0f;
-        params.skyTop.blue = CTimeCycle::GetSkyTopBlue() / 255.0f;
+        params.skyTop.red = g_view.colours.m_nSkyTopRed / 255.0f;
+        params.skyTop.green = g_view.colours.m_nSkyTopGreen / 255.0f;
+        params.skyTop.blue = g_view.colours.m_nSkyTopBlue / 255.0f;
         params.skyTop.alpha = 1.0f;
-        params.skyBottom.red = CTimeCycle::GetSkyBottomRed() / 255.0f;
-        params.skyBottom.green = CTimeCycle::GetSkyBottomGreen() / 255.0f;
-        params.skyBottom.blue = CTimeCycle::GetSkyBottomBlue() / 255.0f;
+        params.skyBottom.red = g_view.colours.m_nSkyBottomRed / 255.0f;
+        params.skyBottom.green = g_view.colours.m_nSkyBottomGreen / 255.0f;
+        params.skyBottom.blue = g_view.colours.m_nSkyBottomBlue / 255.0f;
         params.skyBottom.alpha = 1.0f;
         params.ambient = AmbientLightColourForFrame_PedsCarsAndObjects;
         params.sunColor = DirectionalLightColourForFrame;
-        params.toSun = *(rw::V3d*)&CTimeCycle::m_vecDirnLightToSun;
+        params.toSun = *(rw::V3d*)&g_view.vecDirnLightToSun;
         params.fogColor = params.skyBottom;
-        params.fogStart = CTimeCycle::GetFogStart();
-        params.fogEnd = CTimeCycle::GetFarClip();
+        params.fogStart = g_view.colours.m_fFogStart;
+        params.fogEnd = g_view.colours.m_fFarClip;
         params.range = RT_REFLECT_RAY_RANGE;
         rw::vk::rtSetReflections(&params);
     }
@@ -744,13 +748,13 @@ void RtShadowsBuild()
     if (s_bSun || s_bAo || s_bLights || s_bReflections)
     {
         // every caster around the camera, the ones off the screen too: they shadow what's on it
-        const CVector& vecCamPos = TheCamera.GetPosition();
+        const CVector& vecCamPos = g_view.GetCamPosition();
         s_camPos.x = vecCamPos.x;
         s_camPos.y = vecCamPos.y;
         s_camPos.z = vecCamPos.z;
         CVector vecShadow = -vecToSun;
         vecShadow.Normalise();
-        s_vecShadowView = Multiply3x3(TheCamera.GetInverseMatrix(), vecShadow) * RT_SHADOW_CASTER_RANGE;
+        s_vecShadowView = Multiply3x3(g_view.camInverse, vecShadow) * RT_SHADOW_CASTER_RANGE;
         int32 nLeft = (int32)SECTOR_FROM_COORD(vecCamPos.x - s_fCasterRange);
         int32 nTop = (int32)SECTOR_FROM_COORD(vecCamPos.y - s_fCasterRange);
         int32 nRight = (int32)SECTOR_FROM_COORD(vecCamPos.x + s_fCasterRange);
@@ -785,24 +789,24 @@ void RtShadowsBuild()
     rw::vk::rtSetSky(s_bAo ? RT_SKY_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_SKY_OCCLUSION) : 0.0f, RT_SKY_LENGTH, RT_SKY_RANGE);
     // the sky above more than the horizon
     rw::RGBAf skyColour;
-    skyColour.red = (CTimeCycle::GetSkyTopRed() * 0.7f + CTimeCycle::GetSkyBottomRed() * 0.3f) / 255.0f;
-    skyColour.green = (CTimeCycle::GetSkyTopGreen() * 0.7f + CTimeCycle::GetSkyBottomGreen() * 0.3f) / 255.0f;
-    skyColour.blue = (CTimeCycle::GetSkyTopBlue() * 0.7f + CTimeCycle::GetSkyBottomBlue() * 0.3f) / 255.0f;
+    skyColour.red = (g_view.colours.m_nSkyTopRed * 0.7f + g_view.colours.m_nSkyBottomRed * 0.3f) / 255.0f;
+    skyColour.green = (g_view.colours.m_nSkyTopGreen * 0.7f + g_view.colours.m_nSkyBottomGreen * 0.3f) / 255.0f;
+    skyColour.blue = (g_view.colours.m_nSkyTopBlue * 0.7f + g_view.colours.m_nSkyBottomBlue * 0.3f) / 255.0f;
     skyColour.alpha = 1.0f;
     rw::vk::rtSetSkyTint(&skyColour, s_bSun ? RT_SKY_TINT : 0.0f);
     float fSoftness = CExtraSettings::GetMultiplier(EXTRA_MULT_SHADOW_SOFTNESS);
     rw::vk::rtSetSoftness(RT_SUN_SOFTNESS * fSoftness, RT_LIGHT_SIZE * fSoftness);
     // the sun's core colour, as bright as its shadows are strong, by the weather and the sun's height
-    float fWeatherScatter =
-        GetScatterWeather(CWeather::OldWeatherType) * (1.0f - CWeather::InterpolationValue) + GetScatterWeather(CWeather::NewWeatherType) * CWeather::InterpolationValue;
+    float fWeatherScatter = GetScatterWeather(g_view.weather.OldWeatherType) * (1.0f - g_view.weather.InterpolationValue) +
+                            GetScatterWeather(g_view.weather.NewWeatherType) * g_view.weather.InterpolationValue;
     float fLowSun = 1.0f - MIN(vecToSun.z / RT_SCATTER_LOW_SUN_HEIGHT, 1.0f);
     float fScatter = s_bSun && vecToSun.z > 0.0f
                          ? RT_SCATTER_BRIGHTNESS * CExtraSettings::GetMultiplier(EXTRA_MULT_SUN_SHAFTS) * light * fWeatherScatter * (1.0f + RT_SCATTER_LOW_SUN * fLowSun * fLowSun)
                          : 0.0f;
     rw::RGBAf sunColour;
-    sunColour.red = CTimeCycle::GetSunCoreRed() / 255.0f * fScatter;
-    sunColour.green = CTimeCycle::GetSunCoreGreen() / 255.0f * fScatter;
-    sunColour.blue = CTimeCycle::GetSunCoreBlue() / 255.0f * fScatter;
+    sunColour.red = g_view.colours.m_nSunCoreRed / 255.0f * fScatter;
+    sunColour.green = g_view.colours.m_nSunCoreGreen / 255.0f * fScatter;
+    sunColour.blue = g_view.colours.m_nSunCoreBlue / 255.0f * fScatter;
     sunColour.alpha = 1.0f;
     rw::vk::rtSetScatter(&sunColour, fScatter > 0.0f ? RT_SCATTER_DENSITY * fWeatherScatter : 0.0f, RT_SCATTER_LENGTH);
     SetLightHaze(aLights, nLights, fWeatherScatter);
@@ -833,7 +837,7 @@ void RtShadowsRender()
 bool IsRtWetActive()
 {
     // the reflections are traced for the scene's camera, a mirror's pass keeps the coronas' ones
-    return s_bReflections && CWeather::WetRoads > 0.0f && CGame::currArea == AREA_MAIN_MAP && !CMirrors::bRenderingReflection && rw::vk::rtReflectionsReady();
+    return s_bReflections && g_view.weather.WetRoads > 0.0f && g_view.area == AREA_MAIN_MAP && !CMirrors::bRenderingReflection && rw::vk::rtReflectionsReady();
 }
 
 void RtReflectionsRenderWet()
@@ -841,17 +845,17 @@ void RtReflectionsRenderWet()
     if (!IsRtWetActive())
         return;
     CRenderZone zone("RtReflectionsRenderWet");
-    float fRipples = CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0 ? CWeather::Rain * CExtraSettings::GetMultiplier(EXTRA_MULT_RAIN_RIPPLES) : 0.0f;
+    float fRipples = CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0 ? g_view.weather.Rain * CExtraSettings::GetMultiplier(EXTRA_MULT_RAIN_RIPPLES) : 0.0f;
     // only what's drawn, WetRoads itself drives the handling
-    float fWet = CWeather::WetRoads * CExtraSettings::GetMultiplier(EXTRA_MULT_WET_REFLECTIONS);
-    rw::vk::rtRenderWet(CMaths::Min(fWet, 1.0f), CMaths::Min(fRipples, 1.0f), (CTimer::GetTimeInMilliseconds() % RT_RIPPLE_TIME_WRAP) / 1000.0f);
+    float fWet = g_view.weather.WetRoads * CExtraSettings::GetMultiplier(EXTRA_MULT_WET_REFLECTIONS);
+    rw::vk::rtRenderWet(CMaths::Min(fWet, 1.0f), CMaths::Min(fRipples, 1.0f), (g_view.time % RT_RIPPLE_TIME_WRAP) / 1000.0f);
 }
 
 bool RtShadowsBeginWater()
 {
     // from under it they fall on the bed, drawn after the water. optimisation: none in a mirror's pass, the casters
     // are built after it, nor is its depth saved
-    if (!AreRtShadowsEnabled() || !(s_bSun || s_bAo || s_bLights) || CWeather::UnderWaterness > 0.0f || CMirrors::bRenderingReflection)
+    if (!AreRtShadowsEnabled() || !(s_bSun || s_bAo || s_bLights) || g_view.weather.UnderWaterness > 0.0f || CMirrors::bRenderingReflection)
         return false;
     return rw::vk::saveDepth() != 0;
 }

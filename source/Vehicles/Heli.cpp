@@ -21,6 +21,7 @@
 #include "../Renderer/World/Coronas.h"
 #include "../Renderer/World/Effects/FxManager.h"
 #include "../Renderer/World/Effects/FxSystem.h"
+#include "../Renderer/World/FrameView.h"
 #include "../Renderer/World/RtShadows.h"
 #include "../Renderer/World/Shadows.h"
 #include "../Renderer/World/VisibilityPlugins.h"
@@ -32,7 +33,6 @@
 #include "../World/Streaming/Streaming.h"
 #include "../World/Water/WaterLevel.h"
 #include "../World/Weather/Clock.h"
-#include "../World/Weather/Weather.h"
 #include "../World/Weather/WindModifiers.h"
 #include "../World/World.h"
 #include "../World/ZoneCull.h"
@@ -589,7 +589,7 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
 
         CVector fakePos = position + targetVec * 100.0f;
 
-        CVector lightToCam = TheCamera.GetPosition() - position;
+        CVector lightToCam = g_view.GetCamPosition() - position;
         lightToCam.Normalise();
 
         float dotBrightness = DotProduct(targetVec, lightToCam);
@@ -605,7 +605,7 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
         // optimisation: no cone, its ground light or its line of sight when they're off the screen. the cone ends 100
         // from its top at most, the ground light at the target, as wide as 120 at most
         const float length = (targetPos - position).Magnitude();
-        if (!TheCamera.IsSphereVisible(position, MAX(100.0f + topRadius, length + 120.0f)))
+        if (!g_view.IsSphereVisible(position, MAX(100.0f + topRadius, length + 120.0f)))
             return;
 
         CColPoint colPoint;
@@ -733,7 +733,7 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
 
             if (forward.Magnitude2D() < 100.0f && side.Magnitude2D() < 100.0f)
             {
-                CVector camToLight = targetPos - TheCamera.GetPosition();
+                CVector camToLight = targetPos - g_view.GetCamPosition();
                 camToLight.z = 0.0f;
                 float distToCam = camToLight.Magnitude();
 

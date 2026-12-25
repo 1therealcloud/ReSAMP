@@ -14,7 +14,6 @@
 #include "../../World/Objects/Object.h"
 #include "../../World/Pools.h"
 #include "../../World/Sector.h"
-#include "../../World/Weather/TimeCycle.h"
 #include "../../World/World.h"
 #include "../Color.h"
 #include "../RenderZone.h"
@@ -22,6 +21,7 @@
 #include "../Sprite.h"
 #include "../Sprite2d.h"
 #include "Effects/Fx.h"
+#include "FrameView.h"
 #include "RtShadows.h"
 
 // the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
@@ -606,7 +606,7 @@ bool RenderStencilShadows()
 
     CRGBA colour(0, 0, 0, 80); // samp: darker shadows
 
-    colour.alpha = (colour.alpha * CTimeCycle::GetShadowStrength()) >> 8;
+    colour.alpha = (colour.alpha * g_view.colours.m_nShadowStrength) >> 8;
     CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), colour);
     rw::SetRenderState(rw::STENCILENABLE, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);

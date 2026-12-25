@@ -590,7 +590,8 @@ void CVehicle::SetupRender()
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
     // silentpatch: bikes have plates too
-    CustomCarPlate_BeforeRenderingStart(pModelInfo);
+    if (pCustomPlateTexture)
+        CVehicleModelInfo::SetPlateTextures(pCustomPlateTexture, CCustomCarPlateMgr::GetPlatebackTexture(m_nPlateDesign));
 
     // a worker's was updated before (CRenderer::PrepareParts)
     if (!rw::vk::inPart())
@@ -599,24 +600,20 @@ void CVehicle::SetupRender()
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
     CVehicleModelInfo::SetupLightFlags(this);
     CVehicleModelInfo::SetRemapTexture(m_pRemapTexture);
-    CVehicleModelInfo::SetEditableMaterials((rw::Clump*)GetRwObject());
+    pModelInfo->SetEditableMaterials();
 }
 
 void CVehicle::ResetAfterRender()
 {
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
-    CVehicleModelInfo::ResetEditableMaterials((rw::Clump*)GetRwObject());
+    CVehicleModelInfo::ResetEditableMaterials();
     CCustomCarEnvMapPipeline::SetDirtLevel(0);
-
-    CustomCarPlate_AfterRenderingStop();
 }
 
 void CVehicle::Render()
 {
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-
-    CCarFXRenderer::RemapDirt(pModelInfo->GetDirtMaterials(), GetBodyDirtLevelUInt8() & 0xf);
+    CVehicleModelInfo::SetDirtTexture(CCarFXRenderer::GetDirtTexture(GetBodyDirtLevelUInt8()));
     CCustomCarEnvMapPipeline::SetDirtLevel(GetBodyDirtLevelUInt8() & 0xf);
     CEntity::Render();
 }
@@ -848,39 +845,6 @@ bool CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo* pModelInfo)
     pModelInfo->SetCustomCarPlateText(NULL);
     pModelInfo->SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
     return true;
-}
-
-// the textures the vehicle's plate swapped out, back once it's drawn
-static std::vector<std::pair<rw::Material*, rw::Texture*>> s_oldPlateTextures;
-
-void CVehicle::CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* pModelInfo)
-{
-    if (!pCustomPlateTexture)
-        return;
-
-    // all of them, the game's only did the last: the rear one or a damaged bumper's had the model's text
-    for (rw::Material* pPlate : pModelInfo->GetPlateMaterials())
-    {
-        s_oldPlateTextures.push_back({pPlate, pPlate->texture});
-        pPlate->texture->addRef();
-        pPlate->setTexture(pCustomPlateTexture);
-    }
-    for (rw::Material* pPlateback : pModelInfo->GetPlatebackMaterials())
-    {
-        s_oldPlateTextures.push_back({pPlateback, pPlateback->texture});
-        pPlateback->texture->addRef();
-        CCustomCarPlateMgr::SetupMaterialPlatebackTexture(pPlateback, m_nPlateDesign);
-    }
-}
-
-void CVehicle::CustomCarPlate_AfterRenderingStop()
-{
-    for (auto& [pMaterial, pTexture] : s_oldPlateTextures)
-    {
-        pMaterial->setTexture(pTexture);
-        pTexture->destroy();
-    }
-    s_oldPlateTextures.clear();
 }
 
 void CVehicle::CustomCarPlate_TextureDestroy()

@@ -4,11 +4,11 @@
 #include "../../../Core/Maths/Maths.h"
 #include "../../../Core/Maths/Vector.h"
 #include "../../../Core/Timer.h"
-#include "../../../World/Camera/Camera.h"
 #include "../../../World/Water/WaterLevel.h"
 #include "../../../World/Weather/Weather.h"
 #include "../../RwStuff/Setup.h"
 #include "../../Sprite.h"
+#include "../FrameView.h"
 #include "Fx.h"
 #include "FxManager.h"
 #include "FxSystem.h"
@@ -444,7 +444,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
         // a chance by the frame's step, every drawn frame made the smoke as thick as the frame rate (and kept it coming
         // while paused)
-        if (renderInfo.smokeType > -1 && (rand() % 10000) * 0.0001f < CTimer::GetTimeStepRatio30())
+        if (renderInfo.smokeType > -1 && (rand() % 10000) * 0.0001f < (g_view.timeStep / TIMER_STEP_AT_30FPS))
         {
             float bright = CGeneral::GetRandomNumberInRange(-renderInfo.smokeBright, renderInfo.smokeBright) / 255.0f;
 
@@ -476,8 +476,8 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             {
                 CVector vecCurrOffset = CVector(prtPtr->m_pos) - *(CVector*)&camMat->pos;
                 CVector vecPos = prtPtr->m_pos;
-                CVector vecPrevOffset = vecPos - CVector(prtPtr->m_vel) * CTimer::GetTimeStepInSeconds();
-                vecPrevOffset -= TheCamera.GetOldMatrix().GetTranslate();
+                CVector vecPrevOffset = vecPos - CVector(prtPtr->m_vel) * (g_view.timeStep / TIMER_STEPS_PER_SECOND);
+                vecPrevOffset -= g_view.vecCamOld;
 
                 prevToCurrVec = (vecCurrOffset - vecPrevOffset) * renderInfo.trailTime;
             }

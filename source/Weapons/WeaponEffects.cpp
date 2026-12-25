@@ -10,9 +10,9 @@
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/ScreenScale.h"
 #include "../Renderer/Sprite.h"
+#include "../Renderer/World/FrameView.h"
 #include "../Vehicles/HandlingMgr.h"
 #include "../Vehicles/Vehicle.h"
-#include "../World/Camera/Camera.h"
 #include "../World/World.h"
 #include "Weapon.h"
 #include "WeaponInfo.h"
@@ -97,7 +97,7 @@ void CWeaponEffects::ClearCrossHairImmediately(int32 Index)
 void CWeaponEffects::Render()
 {
     CRenderZone zone("CWeaponEffects::Render");
-    if (TheCamera.m_WideScreenOn)
+    if (g_view.bWideScreen)
         return;
 
     rw::V3d ScreenCoords;
@@ -109,7 +109,7 @@ void CWeaponEffects::Render()
 
     for (int32 C = 0; C < NUM_CROSSHAIRS; C++)
     {
-        if (gCrossHair[C].clearTargetTimer && gCrossHair[C].clearTargetTimer < CTimer::GetTimeInMilliseconds())
+        if (gCrossHair[C].clearTargetTimer && gCrossHair[C].clearTargetTimer < g_view.time)
         {
             gCrossHair[C].m_bRender = false;
             gCrossHair[C].clearTargetTimer = 0;
@@ -154,7 +154,7 @@ void CWeaponEffects::Render()
 
                     rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCrossHairTexFlight[1]->raster);
                     static float newx, newy;
-                    float rotate = (CTimer::GetTimeInMilliseconds() % 1024) * (TWOPI / 1024.0f);
+                    float rotate = (g_view.time % 1024) * (TWOPI / 1024.0f);
                     gCrossHair[C].m_fRadius -= rotate * 20.0f;
                     if (gCrossHair[C].m_fRadius < 0.0f)
                         gCrossHair[C].m_fRadius = 0.0f;

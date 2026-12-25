@@ -18,6 +18,7 @@
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/Sprite.h"
 #include "../../Renderer/World/Effects/SpecialFX.h"
+#include "../../Renderer/World/FrameView.h"
 #include "../../Renderer/World/PostEffects.h"
 #include "../../Renderer/World/RtShadows.h"
 #include "../../Renderer/World/WorldScan.h"
@@ -26,7 +27,6 @@
 #include "../Camera/Camera.h"
 #include "../Game.h"
 #include "../Objects/Object.h"
-#include "../Weather/TimeCycle.h"
 #include "../Weather/Weather.h"
 #include "../World.h"
 
@@ -1148,7 +1148,7 @@ static bool s_bWaterRtReflections;
 // nor from under the surface
 static bool CanTraceWaterReflections()
 {
-    return CustomPipeCanTraceReflections() && !CMirrors::bRenderingReflection && CWeather::UnderWaterness <= 0.0f && GetWaterRtShader();
+    return CustomPipeCanTraceReflections() && !CMirrors::bRenderingReflection && g_view.weather.UnderWaterness <= 0.0f && GetWaterRtShader();
 }
 
 // the vertices from nFirst on are of WaterLayer: water.vert takes it from their normals' x, 1 for the second layer, which
@@ -1175,7 +1175,7 @@ static void WrapTextureShift(float& Shift)
 
 void CWaterLevel::RenderWater()
 {
-    if (!CGame::CanSeeWaterFromCurrArea())
+    if (!g_view.bWaterSeen)
         return;
     CRenderZone zone("RenderWater");
 
@@ -1199,7 +1199,7 @@ void CWaterLevel::RenderWater()
         int32 BlockY = m_BlocksToBeRenderedOutsideWorldY[Block];
         // unused
         static float TweakDist;
-        bool bDetailed = (TheCamera.GetPosition() - CVector((BlockX + 0.5f) * WATER_BLOCK_SIZE_F - WORLD_HALF_SIZE, (BlockY + 0.5f) * WATER_BLOCK_SIZE_F - WORLD_HALF_SIZE, 0.0f))
+        bool bDetailed = (g_view.GetCamPosition() - CVector((BlockX + 0.5f) * WATER_BLOCK_SIZE_F - WORLD_HALF_SIZE, (BlockY + 0.5f) * WATER_BLOCK_SIZE_F - WORLD_HALF_SIZE, 0.0f))
                              .Magnitude2D() < fDetailedSeaBedDist;
         bool bBlockOne = true;
         bool bBlockTwo = false;
@@ -1276,20 +1276,20 @@ void CWaterLevel::RenderWater()
 
     static float Sh1;
 
-    CurrentTextureShiftU += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowX * 0.08f;
-    CurrentTextureShiftV += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowY * 0.08f;
+    CurrentTextureShiftU += g_view.timeStep * fTextureScrollSpeed * m_CurrentFlowX * 0.08f;
+    CurrentTextureShiftV += g_view.timeStep * fTextureScrollSpeed * m_CurrentFlowY * 0.08f;
     WrapTextureShift(CurrentTextureShiftU);
     WrapTextureShift(CurrentTextureShiftV);
 
-    CurrentTextureShiftSecondU += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowX * 0.04f;
-    CurrentTextureShiftSecondV += CTimer::GetTimeStep() * fTextureScrollSpeed * m_CurrentFlowY * 0.04f;
+    CurrentTextureShiftSecondU += g_view.timeStep * fTextureScrollSpeed * m_CurrentFlowX * 0.04f;
+    CurrentTextureShiftSecondV += g_view.timeStep * fTextureScrollSpeed * m_CurrentFlowY * 0.04f;
     WrapTextureShift(CurrentTextureShiftSecondU);
     WrapTextureShift(CurrentTextureShiftSecondV);
 
-    float Arg = (CTimer::GetTimeInMilliseconds() & 4095) * (TWOPI / 4096.0f);
-    TextureShiftU = CurrentTextureShiftU + CMaths::Sin(Arg) * CWeather::Wavyness * 0.08f;
-    TextureShiftV = CurrentTextureShiftV + CMaths::Cos(Arg) * CWeather::Wavyness * 0.08f;
-    Arg = (CTimer::GetTimeInMilliseconds() & 8191) * (TWOPI / 8192.0f);
+    float Arg = (g_view.time & 4095) * (TWOPI / 4096.0f);
+    TextureShiftU = CurrentTextureShiftU + CMaths::Sin(Arg) * g_view.weather.Wavyness * 0.08f;
+    TextureShiftV = CurrentTextureShiftV + CMaths::Cos(Arg) * g_view.weather.Wavyness * 0.08f;
+    Arg = (g_view.time & 8191) * (TWOPI / 8192.0f);
     TextureShiftSecondU = CurrentTextureShiftSecondU;
     TextureShiftSecondV = CurrentTextureShiftSecondV + CMaths::Cos(Arg) * 0.04f * 0.6f;
 
@@ -1300,13 +1300,13 @@ void CWaterLevel::RenderWater()
     TextureShiftHighLightU += CMaths::Sin(Arg) * TEXTURE_SCALE_HIGHLIGHT;
     TextureShiftHighLightV += CMaths::Cos(Arg) * TEXTURE_SCALE_HIGHLIGHT;
 
-    WaterColor.red = CTimeCycle::GetWaterRed();
-    WaterColor.green = CTimeCycle::GetWaterGreen();
-    WaterColor.blue = CTimeCycle::GetWaterBlue();
+    WaterColor.red = g_view.colours.m_fWaterRed;
+    WaterColor.green = g_view.colours.m_fWaterGreen;
+    WaterColor.blue = g_view.colours.m_fWaterBlue;
 
     WaterColorDebug = WaterColor;
 
-    AlphaSecond = CTimeCycle::GetWaterAlpha() * 0.5f;
+    AlphaSecond = g_view.colours.m_fWaterAlpha * 0.5f;
     int32 Alpha = (AlphaSecond << 8) / (256 - AlphaSecond);
     AlphaMain = 255;
     if (Alpha <= 255)
@@ -1342,7 +1342,7 @@ void CWaterLevel::RenderWater()
                 WaterColor.red = 255.0f * ((Quad & 15) / 16.0f);
                 WaterColor.green = 255.0f * (((Quad / 16) & 15) / 16.0f);
                 WaterColor.blue = 255.0f * (((Quad / 256) & 15) / 16.0f);
-                WaterColor.alpha = CTimeCycle::GetWaterAlpha();
+                WaterColor.alpha = g_view.colours.m_fWaterAlpha;
                 WaterColorDebug = WaterColor;
             }
             RenderWaterRectangle(m_aVertices[m_aQuads[Quad].Index1].m_X, m_aVertices[m_aQuads[Quad].Index2].m_X, m_aVertices[m_aQuads[Quad].Index1].m_Y,
@@ -1456,20 +1456,20 @@ void CWaterLevel::CalculateWavesForCoordinate(int32 X, int32 Y, float BigWavesAm
 
     Mult = MultX[(X / 2) & 7] * MultY[(Y / 2) & 7];
 
-    Mult *= CWeather::Wavyness;
+    Mult *= g_view.weather.Wavyness;
 
     // the cosines are the table read a quarter turn on
-    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) + X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
+    ArgToSinus = ((g_view.time - m_nWaterTimeOffset) % 5000) * (TWOPI / 5000.0f) + X * (TWOPI / 64.0f) + Y * (TWOPI / 64.0f);
     *pResultHeight += Mult * BigWavesMult * BigWavesAmpl * CMaths::SinTabel(ArgToSinus);
     CalculatedCos = Mult * BigWavesMult * BigWavesAmpl * (TWOPI / 64.0f) * (CMaths::ms_SinTable[(int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
     *pNormal = CVector(-CalculatedCos, -CalculatedCos, 1.0f);
 
-    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3500) * (TWOPI / 3500.0f) + X * (TWOPI / 26.0f) + Y * (TWOPI / 52.0f);
+    ArgToSinus = ((g_view.time - m_nWaterTimeOffset) % 3500) * (TWOPI / 3500.0f) + X * (TWOPI / 26.0f) + Y * (TWOPI / 52.0f);
     *pResultHeight += Mult * SmallWavesMult1 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
     CalculatedCos = Mult * SmallWavesMult1 * SmallWavesAmpl * (TWOPI / 26.0f) * (CMaths::ms_SinTable[(int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
     *pNormal += CVector(CalculatedCos, CalculatedCos, 0.0f);
 
-    ArgToSinus = ((CTimer::GetTimeInMilliseconds() - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
+    ArgToSinus = ((g_view.time - m_nWaterTimeOffset) % 3000) * (TWOPI / 3000.0f) + Y * (TWOPI / 20.0f);
     *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
     CalculatedCos = Mult * SmallWavesMult2 * SmallWavesAmpl * (TWOPI / 20.0f) * (CMaths::ms_SinTable[(int32)(ArgToSinus * SIN_TABLE_SIZE / TWOPI + SIN_TABLE_SIZE / 4) & 0xff]);
     *pNormal += CVector(CalculatedCos, 0.0f, 0.0f);
@@ -1484,7 +1484,7 @@ void CWaterLevel::CalculateWavesForCoordinate(int32 X, int32 Y, float BigWavesAm
     *pResultHighLight = DotProduct(CVector(0.577f, 0.577f, 0.577f), *pNormal);
     const float Val1 = 8.0f;
     const float Val2 = 5.0f;
-    *pResultHighLight = CWeather::SunGlare * CLAMP(*pResultHighLight * Val1 - Val2, 0.0f, 0.99f);
+    *pResultHighLight = g_view.weather.SunGlare * CLAMP(*pResultHighLight * Val1 - Val2, 0.0f, 0.99f);
 }
 
 void CWaterLevel::CalculateWavesOnlyForCoordinate(int32 X, int32 Y, float BigWavesAmpl, float SmallWavesAmpl, float* pResultHeight)
@@ -1514,7 +1514,7 @@ void CWaterLevel::CalculateWavesOnlyForCoordinate(int32 X, int32 Y, float BigWav
 void CWaterLevel::RenderHighDetailWaterTriangle(int32 X1, int32 Y1, CRenPar P1, int32 X2, int32 Y2, CRenPar P2, int32 X3, int32 Y3, CRenPar P3)
 {
     CVector CenterPos = CVector((X1 + X2 + X3) * 0.3333333f, (Y1 + Y2 + Y3) * 0.3333333f, P1.m_Z);
-    if (!TheCamera.IsSphereVisible(CenterPos, (X2 - X1) * 0.71f))
+    if (!g_view.IsSphereVisible(CenterPos, (X2 - X1) * 0.71f))
         return;
 
     int32 SizeInPolys = (X2 - X1) / 2;
@@ -1600,7 +1600,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
             break;
     }
 
-    CVector CamPos = TheCamera.GetPosition();
+    CVector CamPos = g_view.GetCamPosition();
 
     for (int32 YLoop = 0; YLoop <= SizeInPolys; YLoop++)
     {
@@ -1766,7 +1766,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle(int32 MinX, int32 MaxX, int32 Y
     float dX = (MaxX - MinX) * 0.5f;
     float dY = (Y1 - Y2) * 0.5f;
     float Radius = CMaths::Sqrt(dX * dX + dY * dY);
-    if (!TheCamera.IsSphereVisible(CenterPos, Radius))
+    if (!g_view.IsSphereVisible(CenterPos, Radius))
         return;
 
     int32 MinY, MaxY;
@@ -1867,7 +1867,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
             break;
     }
 
-    const CVector CamPos = TheCamera.GetPosition();
+    const CVector CamPos = g_view.GetCamPosition();
     int32 CalculatedCoorsX, CalculatedCoorsY;
     float CalculatedCoorsZ, BigWaves, SmallWaves;
 
@@ -2048,10 +2048,10 @@ void CWaterLevel::RenderFlatWaterRectangle_OneLayer(int32 MinX, int32 MaxX, int3
 
 void CWaterLevel::SetCameraRange()
 {
-    CameraRangeMinX = 2 * (int32)CMaths::Floor((TheCamera.GetPosition().x - DETAILEDWATERDIST) * 0.5f);
-    CameraRangeMaxX = 2 * (int32)CMaths::Ceil((TheCamera.GetPosition().x + DETAILEDWATERDIST) * 0.5f);
-    CameraRangeMinY = 2 * (int32)CMaths::Floor((TheCamera.GetPosition().y - DETAILEDWATERDIST) * 0.5f);
-    CameraRangeMaxY = 2 * (int32)CMaths::Ceil((TheCamera.GetPosition().y + DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMinX = 2 * (int32)CMaths::Floor((g_view.GetCamPosition().x - DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMaxX = 2 * (int32)CMaths::Ceil((g_view.GetCamPosition().x + DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMinY = 2 * (int32)CMaths::Floor((g_view.GetCamPosition().y - DETAILEDWATERDIST) * 0.5f);
+    CameraRangeMaxY = 2 * (int32)CMaths::Ceil((g_view.GetCamPosition().y + DETAILEDWATERDIST) * 0.5f);
 }
 
 void CWaterLevel::RenderWaterTriangle(int32 X1, int32 Y1, CRenPar P1, int32 X2, int32 Y2, CRenPar P2, int32 X3, int32 Y3, CRenPar P3)
@@ -2385,7 +2385,7 @@ void CWaterLevel::RenderBoatWakes()
             fWakeAlphaA = pBoat->m_fWakeBoatSpeed[0] * 0.01f;
             fWakeAlphaA *= 0.0f;
 
-            CVector camToBoat = pBoat->GetPosition() - TheCamera.GetPosition();
+            CVector camToBoat = pBoat->GetPosition() - g_view.GetCamPosition();
             camToBoat.z = 0.0f;
             float distToBoat = camToBoat.Magnitude();
             if (distToBoat > 50.0f)
@@ -2459,7 +2459,7 @@ void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D&
                                     float& fWakeZ)
 {
     float fLocalY, fLocalX, fArg1;
-    float TimeAngle = (CTimer::GetTimeInMilliseconds() & 4095) * (6.283f / 4096.0f);
+    float TimeAngle = (g_view.time & 4095) * (6.283f / 4096.0f);
     float fCurrentWakeFractionA, fCurrentWakeFractionB, fCurrentWakeZ;
     CVector2D vecSegA, vecSegB, vecSegC, vecSegD;
 
@@ -2523,7 +2523,7 @@ void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D&
         fLocalY = (vecSegA.y + fLocalYAdd) / 32.0f;
         fLocalY -= CMaths::Floor(fLocalY);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * g_view.weather.WindClipped) * CMaths::Sin(fArg1);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(vecSegA.x);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(vecSegA.y);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setZ(fCurrentWakeZ);
@@ -2533,7 +2533,7 @@ void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D&
         fLocalY = (vecSegB.y + fLocalYAdd) / 32.0f;
         fLocalY -= CMaths::Floor(fLocalY);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * g_view.weather.WindClipped) * CMaths::Sin(fArg1);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(vecSegB.x);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(vecSegB.y);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(fCurrentWakeZ);
@@ -2543,7 +2543,7 @@ void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D&
         fLocalY = (vecSegC.y + fLocalYAdd) / 32.0f;
         fLocalY -= CMaths::Floor(fLocalY);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * g_view.weather.WindClipped) * CMaths::Sin(fArg1);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setX(vecSegC.x);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setY(vecSegC.y);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setZ(fCurrentWakeZ);
@@ -2553,7 +2553,7 @@ void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D&
         fLocalY = (vecSegD.y + fLocalYAdd) / 32.0f;
         fLocalY -= CMaths::Floor(fLocalY);
         fArg1 = TimeAngle + (fLocalX + fLocalY) * 6.2831855f;
-        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * CWeather::WindClipped) * CMaths::Sin(fArg1);
+        fCurrentWakeZ = fWakeZ + (0.2f + 0.4f * g_view.weather.WindClipped) * CMaths::Sin(fArg1);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setX(vecSegD.x);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setY(vecSegD.y);
         TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setZ(fCurrentWakeZ);
@@ -2647,7 +2647,7 @@ void CWaterLevel::SetUpWaterFog(int32 minX, int32 minY, int32 maxX, int32 maxY)
     if (gWaterFogIndex >= MAX_WATER_FOG)
         return;
 
-    CVector posPlayer = FindPlayerCoors();
+    CVector posPlayer = g_view.vecPlayer;
 
     float z;
     float bigWaves, smallWaves;
@@ -2691,7 +2691,7 @@ void CWaterLevel::RenderWaterFog()
     if (!m_bWaterFog || !m_bWaterFogScript)
         return;
 
-    if (CWeather::UnderWaterness >= CPostEffects::GetWaterFXStartUnderWaterness())
+    if (g_view.weather.UnderWaterness >= CPostEffects::GetWaterFXStartUnderWaterness())
     {
         gWaterFogIndex = 0;
         return;
@@ -2699,7 +2699,7 @@ void CWaterLevel::RenderWaterFog()
 
     int32 volumeDensity;
 
-    volumeDensity = CWeather::WaterFogFXControl * m_WaterFogDensity;
+    volumeDensity = g_view.weather.WaterFogFXControl * m_WaterFogDensity;
 
     if (volumeDensity == 0)
     {
@@ -2715,7 +2715,7 @@ void CWaterLevel::RenderWaterFog()
 
     if (gbPlayerIsInsideWaterFog)
     {
-        fWaterFogInsideFader += m_fWaterFogInsideFadeSpeed * CTimer::GetTimeStep();
+        fWaterFogInsideFader += m_fWaterFogInsideFadeSpeed * g_view.timeStep;
         if (fWaterFogInsideFader > 1.0f)
         {
             fWaterFogInsideFader = 1.0f;
@@ -2724,11 +2724,11 @@ void CWaterLevel::RenderWaterFog()
     }
     else
     {
-        fWaterFogVolumeLeaveFadeWaitTimer -= CTimer::GetTimeStep();
+        fWaterFogVolumeLeaveFadeWaitTimer -= g_view.timeStep;
         if (fWaterFogVolumeLeaveFadeWaitTimer <= 0.0f)
         {
             fWaterFogVolumeLeaveFadeWaitTimer = 0.0f;
-            fWaterFogInsideFader -= m_fWaterFogInsideFadeSpeed * CTimer::GetTimeStep();
+            fWaterFogInsideFader -= m_fWaterFogInsideFadeSpeed * g_view.timeStep;
             if (fWaterFogInsideFader < 0.0f)
             {
                 fWaterFogInsideFader = 0.0f;
@@ -2742,7 +2742,7 @@ void CWaterLevel::RenderWaterFog()
     {
         int32 waterFogInsideAlpha = m_WaterFogInsideCol.alpha * fWaterFogInsideFader;
 
-        waterFogInsideAlpha = waterFogInsideAlpha * CWeather::WaterFogFXControl;
+        waterFogInsideAlpha = waterFogInsideAlpha * g_view.weather.WaterFogFXControl;
 
         CPostEffects::ImmediateModeRenderStatesStore();
         CPostEffects::ImmediateModeRenderStatesSet();

@@ -18,6 +18,7 @@
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
+#include "../../Renderer/Pipes/CarFXRenderer.h"
 #include "../../Renderer/Pipes/CustomBuildingRenderer.h"
 #include "../../Renderer/RwStuff/Handy.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
@@ -254,6 +255,7 @@ void CObject::Init()
     ObjectMessage = 0;
     ObjectMessageAmount = 0;
     m_colour1 = m_colour2 = 0;
+    m_dirtLevel = 0;
     m_nParentModelIndex = -1;
     m_Garage = -1;
     LastDamagedWeaponType = -1;
@@ -645,10 +647,8 @@ void CObject::Render()
 
         // silentpatch: the colours were set but never put on the part's materials, and its inside shows
         CVehicleModelInfo::ClearLightFlags();
-        if (GetRwObject()->type == rw::Atomic::ID)
-            CVehicleModelInfo::SetEditableMaterials((rw::Atomic*)GetRwObject());
-        else
-            CVehicleModelInfo::SetEditableMaterials((rw::Clump*)GetRwObject());
+        CVehicleModelInfo::SetDirtTexture(CCarFXRenderer::GetDirtTexture(m_dirtLevel));
+        pModelInfo->SetEditableMaterials();
         cullMode = rw::GetRenderState(rw::CULLMODE);
         rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
     }
@@ -660,7 +660,7 @@ void CObject::Render()
 
     if (bCarPart)
     {
-        CVehicleModelInfo::ResetEditableMaterials(NULL);
+        CVehicleModelInfo::ResetEditableMaterials();
         rw::SetRenderState(rw::CULLMODE, cullMode);
     }
 }

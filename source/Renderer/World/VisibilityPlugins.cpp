@@ -17,6 +17,7 @@
 #include "../RenderZone.h"
 #include "../RwStuff/Lights.h"
 #include "Frame.h"
+#include "FrameView.h"
 #include "PostEffects.h"
 #include "Renderer.h"
 
@@ -61,6 +62,7 @@ int32 CVisibilityPlugins::ms_clumpPluginOffset = -1;
 rw::V3d* CVisibilityPlugins::ms_pCameraPosn;
 rw::Camera* CVisibilityPlugins::ms_pCamera;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaList;
+CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaPartList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaBoatAtomicList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaEntityList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaUnderwaterEntityList;
@@ -75,8 +77,9 @@ float CVisibilityPlugins::ms_cullCompsDist;
 float CVisibilityPlugins::ms_cullBigCompsDist;
 CLinkList<CPed*> CVisibilityPlugins::ms_weaponPedsForPC;
 
-float gVehicleDistanceFromCamera;
-static float gAngleWithHorizontal;
+// the thread's vehicle's
+static thread_local float gVehicleDistanceFromCamera;
+static thread_local float gAngleWithHorizontal;
 
 inline void CVisibilityPlugins::RenderVehicleCB_ControlRenderMultiPassLOD(rw::Atomic* pAtomic, float vehicleDistanceFromCamera)
 {
@@ -157,6 +160,10 @@ void CVisibilityPlugins::Initialise()
     m_alphaList.GetFirst()->item.dist = 0.0f;
     m_alphaList.GetLast()->item.dist = 100000000.0f;
 
+    m_alphaPartList.Init(20);
+    m_alphaPartList.GetFirst()->item.dist = 0.0f;
+    m_alphaPartList.GetLast()->item.dist = 100000000.0f;
+
     m_alphaBoatAtomicList.Init(20);
     m_alphaBoatAtomicList.GetFirst()->item.dist = 0.0f;
     m_alphaBoatAtomicList.GetLast()->item.dist = 100000000.0f;
@@ -179,6 +186,7 @@ void CVisibilityPlugins::Initialise()
 void CVisibilityPlugins::Shutdown()
 {
     m_alphaList.Shutdown();
+    m_alphaPartList.Shutdown();
     m_alphaBoatAtomicList.Shutdown();
     m_alphaEntityList.Shutdown();
     m_alphaUnderwaterEntityList.Shutdown();
@@ -857,9 +865,14 @@ int32 CVisibilityPlugins::GetClumpAlpha(rw::Clump* pClump)
     return CLUMPPLG(pClump, m_alpha);
 }
 
+CLinkList<CVisibilityPlugins::AlphaObjectInfo>& CVisibilityPlugins::GetAlphaAtomicList()
+{
+    return rw::vk::inPart() ? m_alphaPartList : m_alphaList;
+}
+
 void CVisibilityPlugins::InitAlphaAtomicList()
 {
-    m_alphaList.Clear();
+    GetAlphaAtomicList().Clear();
 }
 
 void CVisibilityPlugins::InitAlphaEntityList()
@@ -878,7 +891,7 @@ bool CVisibilityPlugins::InsertAtomicIntoSortedList(rw::Atomic* pAtomic, float d
     info.RenderFn = renderFn;
     info.dist = dist;
 
-    return m_alphaList.InsertSorted(info) != NULL;
+    return GetAlphaAtomicList().InsertSorted(info) != NULL;
 }
 
 bool CVisibilityPlugins::InsertAtomicIntoBoatSortedList(rw::Atomic* pAtomic, float dist)
@@ -932,7 +945,7 @@ bool CVisibilityPlugins::InsertEntityIntoReallyDrawLastList(CEntity* pEntity, fl
 
 void CVisibilityPlugins::RenderAlphaAtomics()
 {
-    RenderOrderedList(m_alphaList);
+    RenderOrderedList(GetAlphaAtomicList());
 }
 
 void CVisibilityPlugins::RenderBoatAlphaAtomics()
@@ -1022,7 +1035,7 @@ void CVisibilityPlugins::RenderEntity(void* pObj, float dist)
     }
     else
     {
-        if (!CGame::currArea && !pModelInfo->GetDontWriteZBuffer())
+        if (!g_view.area && !pModelInfo->GetDontWriteZBuffer())
             rw::SetRenderState(rw::ALPHATESTREF, 100);
         else
             rw::SetRenderState(rw::ALPHATESTREF, 0);

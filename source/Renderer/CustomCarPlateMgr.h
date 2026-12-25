@@ -39,5 +39,9 @@ public:
     // sa-mp's plate: utf-8 text with {RRGGBB} tags, the one every vehicle without a plate shares when it's empty
     static rw::Texture* CreatePlateTexture(const char* szText);
     static rw::Material* SetupMaterialPlatebackTexture(rw::Material* pMaterial, uint8 plateDesign);
+    static rw::Texture* GetPlatebackTexture(uint8 plateDesign)
+    {
+        return pPlatebackTexTab[plateDesign];
+    }
     static bool GeneratePlateText(char* pDestBuf, int32 maxNumChars);
 };

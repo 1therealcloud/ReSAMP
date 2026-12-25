@@ -136,7 +136,10 @@ private:
     static float ms_pedFadeDist;
     static float ms_cullCompsDist;
     static float ms_cullBigCompsDist;
+    // of the vehicle being drawn, the main thread's and the parts' worker's
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaList;
+    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaPartList;
+    static CLinkList<CVisibilityPlugins::AlphaObjectInfo>& GetAlphaAtomicList();
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaEntityList;
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaUnderwaterEntityList;
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaBoatAtomicList;
@@ -148,5 +151,3 @@ inline bool operator>=(const CVisibilityPlugins::AlphaObjectInfo& a, const CVisi
 {
     return a.dist >= b.dist;
 }
-
-extern "C" float gVehicleDistanceFromCamera;

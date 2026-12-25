@@ -2,8 +2,6 @@
 
 #include "../../Core/_types.h"
 
-#include <vector>
-
 // the dirt levels, from clean to the full grunge texture
 #define NUM_DIRT_TEXTURES 16
 
@@ -22,5 +20,8 @@ public:
     static rw::Atomic* SetCustomFXAtomicRenderPipelinesVMICB(rw::Atomic* pAtomic, void* pData);
     static void SetFxEnvMapLightMult(float m);
     static rw::bool32 InitialiseDirtTexture();
-    static void RemapDirt(const std::vector<rw::Material*>& materials, uint32 dirtLevel);
+    static rw::Texture* GetDirtTexture(uint32 dirtLevel)
+    {
+        return ms_aDirtTextures[dirtLevel];
+    }
 };

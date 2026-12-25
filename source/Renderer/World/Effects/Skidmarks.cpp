@@ -7,6 +7,7 @@
 #include "../../RenderZone.h"
 #include "../../RwStuff/TxdStore.h"
 #include "../../Sprite.h"
+#include "../FrameView.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -152,13 +153,13 @@ void CSkidmarks::Render()
 
             int16 OverAllI;
 
-            if (pSkidmark->Status == CActiveSkidmark::ACTIVE || CTimer::GetTimeInMilliseconds() < pSkidmark->FadeOutTime)
+            if (pSkidmark->Status == CActiveSkidmark::ACTIVE || g_view.time < pSkidmark->FadeOutTime)
             {
                 OverAllI = 255;
             }
             else
             {
-                OverAllI = 255 * (pSkidmark->RemoveTime - CTimer::GetTimeInMilliseconds()) / (pSkidmark->RemoveTime - aSkidmarks[C].FadeOutTime);
+                OverAllI = 255 * (pSkidmark->RemoveTime - g_view.time) / (pSkidmark->RemoveTime - aSkidmarks[C].FadeOutTime);
             }
 
             const int32 numPoints = pSkidmark->NumPoints;

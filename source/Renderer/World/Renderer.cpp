@@ -35,6 +35,7 @@
 #include "../RwStuff/Setup.h"
 #include "Effects/SpecialFX.h"
 #include "Frame.h"
+#include "FrameView.h"
 #include "GpuScene.h"
 #include "PointLights.h"
 #include "PostEffects.h"
@@ -413,9 +414,8 @@ bool CRenderer::SortMovingEntity(CEntity* pEntity, bool bDeferPeds)
             if (((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
             {
                 // not from the wheel camera, from first person looking to the side, or while the boat is faded
-                if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_WHEELCAM ||
-                      (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && TheCamera.GetLookDirection() != LOOKING_FORWARD &&
-                       TheCamera.GetLookDirection() != LOOKING_BEHIND) ||
+                if (!(g_view.camMode == CCam::MODE_WHEELCAM ||
+                      (g_view.camMode == CCam::MODE_1STPERSON && g_view.camLookDirection != LOOKING_FORWARD && g_view.camLookDirection != LOOKING_BEHIND) ||
                       CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pEntity->GetRwObject()) != 255))
                     bUnderwater = true;
             }
@@ -448,7 +448,7 @@ void CRenderer::SortMovingEntities()
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     const int32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
-    if (CGame::currArea == AREA_MAIN_MAP)
+    if (g_view.area == AREA_MAIN_MAP)
         rw::SetRenderState(rw::ALPHATESTREF, 140);
     DeActivateDirectional();
     SetAmbientColours();
@@ -468,7 +468,7 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
-    if (CGame::currArea == AREA_MAIN_MAP)
+    if (g_view.area == AREA_MAIN_MAP)
         rw::SetRenderState(rw::ALPHATESTREF, 140);
 
     CustomPipeBatchBegin();
@@ -519,7 +519,7 @@ void CRenderer::RenderDeferredAlpha()
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
-    if (CGame::currArea == AREA_MAIN_MAP)
+    if (g_view.area == AREA_MAIN_MAP)
         rw::SetRenderState(rw::ALPHATESTREF, 140);
 
     // back to front, the lists are front to back, and the lods behind the rest
@@ -575,6 +575,17 @@ static bool PreparePed(CPed* pPed)
     return true;
 }
 
+// a boat's or another's the main thread draws, whose weapons would go in the list the worker's draws
+static bool HasArmedOccupant(CVehicle* pVehicle)
+{
+    if (pVehicle->pDriver && pVehicle->pDriver->m_pWeaponClump)
+        return true;
+    for (int32 i = 0; i < MAX_PASSENGERS; i++)
+        if (pVehicle->pPassengers[i] && pVehicle->pPassengers[i]->m_pWeaponClump)
+            return true;
+    return false;
+}
+
 bool CRenderer::PrepareParts()
 {
     // their lights are changed around each
@@ -584,6 +595,14 @@ bool CRenderer::PrepareParts()
     for (int32 i = 0; i < s_nNoOfDeferredPeds; i++)
         if (!PreparePed((CPed*)s_aDeferredPedPtrs[i]))
             return false;
+
+    CLinkList<CVisibilityPlugins::AlphaObjectInfo>& underwater = CVisibilityPlugins::GetAlphaUnderwaterList();
+    for (CLink<CVisibilityPlugins::AlphaObjectInfo>* pLink = underwater.GetFirst()->GetNext(); pLink != underwater.GetLast(); pLink = pLink->GetNext())
+    {
+        CEntity* pEntity = (CEntity*)pLink->item.pObj;
+        if (pEntity->GetIsTypeVehicle() && HasArmedOccupant((CVehicle*)pEntity))
+            return false;
+    }
 
     CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list = CVisibilityPlugins::GetAlphaList();
     for (CLink<CVisibilityPlugins::AlphaObjectInfo>* pLink = list.GetFirst()->GetNext(); pLink != list.GetLast(); pLink = pLink->GetNext())
@@ -627,7 +646,7 @@ void CRenderer::RenderDeferredPeds()
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
-    if (CGame::currArea == AREA_MAIN_MAP)
+    if (g_view.area == AREA_MAIN_MAP)
         rw::SetRenderState(rw::ALPHATESTREF, 140);
 
     for (int32 i = 0; i < s_nNoOfDeferredPeds; i++)

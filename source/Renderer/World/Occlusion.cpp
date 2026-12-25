@@ -3,6 +3,7 @@
 #include "../../Core/Timer.h"
 #include "../../World/Camera/Camera.h"
 #include "../RenderZone.h"
+#include "FrameView.h"
 #include "GpuScene.h"
 
 // past this the camera's view differs too much from the depth's
@@ -18,7 +19,7 @@ static uint32 s_nLastCapture;
 void COcclusion::CaptureDepth()
 {
     CRenderZone zone("COcclusion::CaptureDepth");
-    uint32 now = CTimer::GetTimeInMilliseconds();
+    uint32 now = g_view.time;
     if (!CGpuScene::IsEnabled() || (now - s_nLastCapture < DEPTH_CULL_CAPTURE_INTERVAL && now >= s_nLastCapture))
         return;
     s_nLastCapture = now;

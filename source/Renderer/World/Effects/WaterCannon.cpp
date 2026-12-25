@@ -17,6 +17,7 @@
 #include "../../../World/Pools.h"
 #include "../../../World/World.h"
 #include "../../RenderZone.h"
+#include "../FrameView.h"
 #include "Fx.h"
 #include "FxSystem.h"
 #include "FxUtils.h"
@@ -151,7 +152,7 @@ void CWaterCannon::Render()
                     float Length;
 
                     Diff = aPoints[NextIndex] - aPoints[Index];
-                    Offset[0] = CrossProduct(Diff, TheCamera.GetMatrix().GetForward());
+                    Offset[0] = CrossProduct(Diff, g_view.camMatrix.GetForward());
                     Length = Offset[0].Magnitude();
                     Offset[0] *= 0.05f / Length;
                     bOffsetCalculated = true;
@@ -209,7 +210,7 @@ void CWaterCannon::Render()
 
                     // the splashes are added once per 30 Hz tick, spread over a 30 fps frame, at any frame
                     // rate as at 30 fps (and no divide by a 0 ms frame)
-                    for (int32 k = 0; k < 2 && CTimer::GetTicks30(); k++)
+                    for (int32 k = 0; k < 2 && g_view.ticks30; k++)
                     {
                         float timeSince = 1000.0f / 30.0f;
                         g_fx.m_fxSysWaterSplash->AddParticle(&testColPoint.GetPosition(), &vel, k / timeSince, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT,

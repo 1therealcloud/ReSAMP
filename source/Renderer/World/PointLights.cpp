@@ -2,15 +2,14 @@
 
 #include "../../Collision/ColPoint.h"
 #include "../../Core/Maths/Maths.h"
-#include "../../Core/Timer.h"
 #include "../../World/Camera/Camera.h"
-#include "../../World/Weather/Weather.h"
 #include "../../World/World.h"
 #include "../RenderZone.h"
 #include "../RwStuff/Lights.h"
 #include "../RwStuff/Setup.h"
 #include "../Sprite.h"
 #include "Clouds.h"
+#include "FrameView.h"
 #include "RtShadows.h"
 
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS_RT];
@@ -191,7 +190,7 @@ void CPointLights::RenderFogEffect()
         {
             if (aLights[Light].FogEffect == FOGEFF_ON)
             {
-                OurFoggyness = CWeather::Foggyness;
+                OurFoggyness = g_view.weather.Foggyness;
                 EFFECTSIZERADIUS = POINTLIGHT_FOG_RADIUS;
             }
             else
@@ -277,7 +276,7 @@ void CPointLights::RenderFogEffect()
                                                     CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, FogSizes[RandomKey] * ScaleX,
                                                                                                       FogSizes[RandomKey] * ScaleY, I * aLights[Light].Red,
                                                                                                       I * aLights[Light].Green, I * aLights[Light].Blue, I, RecipZ,
-                                                                                                      (CTimer::GetTimeInMilliseconds() & 8191) * (6.28 / 8192.0), 255);
+                                                                                                      (g_view.time & 8191) * (6.28 / 8192.0), 255);
                                                 }
                                             }
                                         }
@@ -310,8 +309,8 @@ void CPointLights::RenderFogEffect()
                                                         (LoopY - aLights[Light].Coors.y) * (LoopY - aLights[Light].Coors.y));
                                     if (Dist < EFFECTSIZERADIUS)
                                     {
-                                        CamDist = CMaths::Sqrt((LoopX - TheCamera.GetPosition().x) * (LoopX - TheCamera.GetPosition().x) +
-                                                               (LoopY - TheCamera.GetPosition().y) * (LoopY - TheCamera.GetPosition().y));
+                                        CamDist = CMaths::Sqrt((LoopX - g_view.GetCamPosition().x) * (LoopX - g_view.GetCamPosition().x) +
+                                                               (LoopY - g_view.GetCamPosition().y) * (LoopY - g_view.GetCamPosition().y));
                                         if (CamDist < POINTLIGHT_FOG_CAMERA_DIST)
                                         {
                                             if (CamDist < POINTLIGHT_FOG_FULL_CAMERA_DIST)
@@ -325,10 +324,10 @@ void CPointLights::RenderFogEffect()
                                             if (CSprite::CalcScreenCoors(CVector(LoopX, LoopY, ZVal + 1.6f), &ScreenCoors, &ScaleX, &ScaleY, true, true))
                                             {
                                                 const float RecipZ = 1.0f / ScreenCoors.z;
-                                                CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(
-                                                    ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, FogSizes[RandomKey] * ScaleX, FogSizes[RandomKey] * ScaleY * 0.7f,
-                                                    I * aLights[Light].Red, I * aLights[Light].Green, I * aLights[Light].Blue, I, RecipZ,
-                                                    ((CTimer::GetTimeInMilliseconds() + RandomKey * 2300) & 32767) * (6.28 / 32768.0), 255);
+                                                CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, FogSizes[RandomKey] * ScaleX,
+                                                                                                  FogSizes[RandomKey] * ScaleY * 0.7f, I * aLights[Light].Red,
+                                                                                                  I * aLights[Light].Green, I * aLights[Light].Blue, I, RecipZ,
+                                                                                                  ((g_view.time + RandomKey * 2300) & 32767) * (6.28 / 32768.0), 255);
                                             }
                                         }
                                     }

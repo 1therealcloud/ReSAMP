@@ -153,7 +153,6 @@ enum VehiclePartPosn
 #define VEHICLE_GAME_NAME_LENGTH 8     // m_gameName, the GXT key of the vehicle's name
 // tabCustomPlateText's characters plus a NUL (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS)
 #define CARPLATE_TEXT_LENGTH 8
-#define VEHICLE_COLOUR_NONE 255             // m_lastCol before a colour is chosen
 #define VEHICLE_STEER_ANGLE_NOT_SET 999.99f // Init's m_steerAngle, not set yet
 
 // the material colours that mark a vehicle's paint and its lights in its model
@@ -239,15 +238,14 @@ public:
 
 private:
     CVehicleStructure* m_pStructure;
-    // the vehiclegrunge256 materials CCarFXRenderer::RemapDirt swaps the dirt level's texture on
+    // the vehiclegrunge256 materials, drawn with the dirt level's texture
     std::vector<rw::Material*> m_dirtMaterials;
-    // the carplate and carpback materials, each vehicle's plate and its design swapped onto them at render
+    // the carplate and carpback materials, drawn with each vehicle's plate and its design
     std::vector<rw::Material*> m_plateMaterials;
     std::vector<rw::Material*> m_platebackMaterials;
     uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS];
     uint8 m_numPossibleColours;
     uint8 m_lastColUsed;
-    uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];
     int16 m_upgradeModels[VEH_UPGRADE_MAX];
     // texture dictionary slots
     int16 m_remaps[NUM_VEHICLE_REMAPS];
@@ -260,8 +258,13 @@ private:
     static rw::Texture* ms_pLightsOnTexture;
     static int16 ms_numWheelUpgrades[NUM_WHEEL_UPGRADE_CLASSES];
     static int16 ms_upgradeWheels[NUM_WHEEL_UPGRADE_CLASSES][MAX_WHEEL_UPGRADES];
-    static uint8 ms_currentCol[NUM_VEHICLE_COLOUR_SLOTS];
-    static rw::Texture* ms_pRemapTexture;
+    // what the thread's vehicle is drawn with (SwapMaterialCB), a worker draws some
+    static thread_local uint8 ms_currentCol[NUM_VEHICLE_COLOUR_SLOTS];
+    static thread_local rw::Texture* ms_pRemapTexture;
+    static thread_local rw::Texture* ms_pDirtTexture;
+    static thread_local rw::Texture* ms_pPlateTexture;
+    static thread_local rw::Texture* ms_pPlatebackTexture;
+    static thread_local const CVehicleModelInfo* ms_pDrawnModel;
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
 
@@ -276,7 +279,7 @@ public:
     };
 
 private:
-    static bool ms_lightsOn[4];
+    static thread_local bool ms_lightsOn[4];
 
 public:
     class CLinkedUpgradeList
@@ -383,10 +386,6 @@ public:
     }
     void ChooseVehicleColour(uint8& col1, uint8& col2, uint8& col3, uint8& col4, int32 inc);
     void SetEnvMapCoeff(float coeff);
-    const std::vector<rw::Material*>& GetDirtMaterials() const
-    {
-        return m_dirtMaterials;
-    }
     int32 GetNumRemaps();
     void AddRemap(int16 txdIndex);
     int32 GetRemapTxdIndex(int16 index)
@@ -396,6 +395,15 @@ public:
     static void SetRemapTexture(rw::Texture* pRemap)
     {
         ms_pRemapTexture = pRemap;
+    }
+    static void SetDirtTexture(rw::Texture* pDirt)
+    {
+        ms_pDirtTexture = pDirt;
+    }
+    static void SetPlateTextures(rw::Texture* pPlate, rw::Texture* pPlateback)
+    {
+        ms_pPlateTexture = pPlate;
+        ms_pPlatebackTexture = pPlateback;
     }
     static void LoadEnvironmentMaps();
     void SetRenderPipelines();
@@ -454,9 +462,10 @@ public:
         return nCarplateDesign;
     }
     static rw::Material* HasAlphaMaterialCB(rw::Material* pMaterial, void* pData);
-    static void SetEditableMaterials(rw::Clump* pClump);
-    static void SetEditableMaterials(rw::Atomic* pAtomic);
-    static rw::Atomic* SetEditableMaterialsCB(rw::Atomic* pAtomic, void* pData);
+    // the thread's atomics are drawn with the colours, lights, remap, dirt and plate set instead of the model's own,
+    // until ResetEditableMaterials. the materials themselves stay as they are, another thread may be drawing them
+    void SetEditableMaterials();
+    static void ResetEditableMaterials();
     void SetAtomicRenderCallbacks();
     void SetVehicleComponentFlags(rw::Frame* pFrame, uint32 flags);
     // declared but never defined
@@ -529,16 +538,7 @@ public:
     {
         return pCustomPlateMaterial;
     }
-    const std::vector<rw::Material*>& GetPlateMaterials() const
-    {
-        return m_plateMaterials;
-    }
-    const std::vector<rw::Material*>& GetPlatebackMaterials() const
-    {
-        return m_platebackMaterials;
-    }
     void PreprocessHierarchy();
-    static void ResetEditableMaterials(rw::Clump* pClump);
     static rw::Frame* CollapseFramesCB(rw::Frame* pFrame, void* pData);
     static rw::Object* MoveObjectsCB(rw::Object* pObj, void* pData);
     static rw::Atomic* SetAtomicRendererCB(rw::Atomic* pAtomic, void* pData);
@@ -547,7 +547,7 @@ public:
     static rw::Atomic* SetAtomicRendererCB_Train(rw::Atomic* pAtomic, void* pData);
     static rw::Atomic* SetAtomicRendererCB_BigVehicle(rw::Atomic* pAtomic, void* pData);
     static rw::Atomic* HideDamagedAtomicCB(rw::Atomic* pAtomic, void* pData);
-    static rw::Material* SetEditableMaterialsCB(rw::Material* pMat, void* pData);
+    static void SwapMaterialCB(rw::Atomic* pAtomic, rw::vk::MaterialSwap* pSwap);
     static rw::Material* SetEnvironmentMapCB(rw::Material* pMaterial, void* pData);
     static rw::Atomic* SetEnvironmentMapAtomicCB(rw::Atomic* pAtomic, void* pData);
     static rw::Atomic* SetEnvMapCoeffAtomicCB(rw::Atomic* pAtomic, void* pData);

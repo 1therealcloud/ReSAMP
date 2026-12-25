@@ -205,7 +205,7 @@ static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
         if (!pMat->byteType)
             continue;
         rw::Material* pMaterial = pGeometry->matList.materials[i];
-        rw::vk::MaterialSwap swap = {pMaterial, pMat->pTexture ? pMat->pTexture : pMaterial->texture, pMaterial->color};
+        rw::vk::MaterialSwap swap = {pMaterial, pMat->pTexture ? pMat->pTexture : pMaterial->texture, pMaterial->color, pMaterial->surfaceProps};
         // an alpha-0 colour (servers send 00ffffff and the like) leaves the material as it is, sa-mp shows these
         if (pMat->byteType == 1 && (pMat->dwColor >> 24))
         {

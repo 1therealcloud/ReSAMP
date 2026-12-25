@@ -4,6 +4,7 @@
 #include "../Core/Maths/Matrix.h"
 #include "Draw.h"
 #include "Sprite2d.h"
+#include "World/FrameView.h"
 
 bool CSprite::m_bFlushSpriteBufferSwitchZTest;
 static int32 nSpriteBufferIndex;
@@ -21,8 +22,8 @@ bool CSprite::CalcScreenCoors(const rw::V3d& In, rw::V3d* pResult, float* pScale
 {
     float nearClip, farClip;
 
-    nearClip = CDraw::GetNearClipZ();
-    farClip = CDraw::GetFarClipZ();
+    nearClip = g_view.nearClip;
+    farClip = g_view.farClip;
 
     *pResult = *m_pViewMatrix * *(CVector*)&In;
 
@@ -38,8 +39,8 @@ bool CSprite::CalcScreenCoors(const rw::V3d& In, rw::V3d* pResult, float* pScale
     *pScaleX = recipZ * CDraw::GetScreenWidth();
     *pScaleY = recipZ * CDraw::GetScreenHeight();
 
-    *pScaleX *= DEFAULT_FOV / CDraw::GetFOV();
-    *pScaleY *= DEFAULT_FOV / CDraw::GetFOV();
+    *pScaleX *= DEFAULT_FOV / g_view.fov;
+    *pScaleY *= DEFAULT_FOV / g_view.fov;
 
     return true;
 }
@@ -144,8 +145,7 @@ void CSprite::RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float Scr
     verts[3].setScreenY(y[3]);
 
     const float ZBufferVal =
-        (m_f2DFarScreenZ - m_f2DNearScreenZ) * (ScreenZ - CDraw::GetNearClipZ()) * CDraw::GetFarClipZ() / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * ScreenZ) +
-        m_f2DNearScreenZ;
+        (m_f2DFarScreenZ - m_f2DNearScreenZ) * (ScreenZ - g_view.nearClip) * g_view.farClip / ((g_view.farClip - g_view.nearClip) * ScreenZ) + m_f2DNearScreenZ;
 
     rw::RGBA col;
     col.red = R * Intensity16 >> 8;
@@ -263,8 +263,7 @@ void CSprite::RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, fl
     verts[3].setScreenY(y[3]);
 
     const float ZBufferVal =
-        (rw::im2d::GetFarZ() - rw::im2d::GetNearZ()) * (ScreenZ - CDraw::GetNearClipZ()) * CDraw::GetFarClipZ() / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * ScreenZ) +
-        rw::im2d::GetNearZ();
+        (rw::im2d::GetFarZ() - rw::im2d::GetNearZ()) * (ScreenZ - g_view.nearClip) * g_view.farClip / ((g_view.farClip - g_view.nearClip) * ScreenZ) + rw::im2d::GetNearZ();
 
     verts[0].setScreenZ(ZBufferVal);
     verts[0].setRecipCameraZ(RecipZ);
@@ -349,8 +348,7 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float ScreenX, float Scre
     verts[3].setScreenY(y[3]);
 
     const float ZBufferVal =
-        (m_f2DFarScreenZ - m_f2DNearScreenZ) * (ScreenZ - CDraw::GetNearClipZ()) * CDraw::GetFarClipZ() / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * ScreenZ) +
-        m_f2DNearScreenZ;
+        (m_f2DFarScreenZ - m_f2DNearScreenZ) * (ScreenZ - g_view.nearClip) * g_view.farClip / ((g_view.farClip - g_view.nearClip) * ScreenZ) + m_f2DNearScreenZ;
 
     rw::RGBA col;
     col.red = R * Intensity16 >> 8;
@@ -409,8 +407,7 @@ void CSprite::RenderOneXLUSprite_Triangle(float ScreenX1, float ScreenY1, float 
     verts[2].setScreenY(ScreenY3);
 
     const float ZBufferVal =
-        (rw::im2d::GetFarZ() - rw::im2d::GetNearZ()) * (ScreenZ - CDraw::GetNearClipZ()) * CDraw::GetFarClipZ() / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * ScreenZ) +
-        rw::im2d::GetNearZ();
+        (rw::im2d::GetFarZ() - rw::im2d::GetNearZ()) * (ScreenZ - g_view.nearClip) * g_view.farClip / ((g_view.farClip - g_view.nearClip) * ScreenZ) + rw::im2d::GetNearZ();
 
     verts[0].setScreenZ(ZBufferVal);
     verts[0].setRecipCameraZ(RecipZ);
@@ -493,8 +490,7 @@ void CSprite::RenderOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, flo
     verts[3].setScreenY(y[3]);
 
     const float ZBufferVal =
-        (rw::im2d::GetFarZ() - rw::im2d::GetNearZ()) * (ScreenZ - CDraw::GetNearClipZ()) * CDraw::GetFarClipZ() / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * ScreenZ) +
-        rw::im2d::GetNearZ();
+        (rw::im2d::GetFarZ() - rw::im2d::GetNearZ()) * (ScreenZ - g_view.nearClip) * g_view.farClip / ((g_view.farClip - g_view.nearClip) * ScreenZ) + rw::im2d::GetNearZ();
 
     verts[0].setScreenZ(ZBufferVal);
     verts[0].setRecipCameraZ(RecipZ);
@@ -579,8 +575,7 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float S
     verts[3].setScreenY(y[3]);
 
     const float ZBufferVal =
-        (m_f2DFarScreenZ - m_f2DNearScreenZ) * (ScreenZ - CDraw::GetNearClipZ()) * CDraw::GetFarClipZ() / ((CDraw::GetFarClipZ() - CDraw::GetNearClipZ()) * ScreenZ) +
-        m_f2DNearScreenZ;
+        (m_f2DFarScreenZ - m_f2DNearScreenZ) * (ScreenZ - g_view.nearClip) * g_view.farClip / ((g_view.farClip - g_view.nearClip) * ScreenZ) + m_f2DNearScreenZ;
 
     rw::RGBA col;
     col.red = R * Intensity16 >> 8;

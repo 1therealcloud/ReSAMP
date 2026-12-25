@@ -23,13 +23,13 @@
 #include "../../World/Fire.h"
 #include "../../World/Water/WaterLevel.h"
 #include "../../World/Weather/TimeCycle.h"
-#include "../../World/Weather/Weather.h"
 #include "../../World/World.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RenderZone.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Sprite.h"
 #include "Effects/SpecialFX.h"
+#include "FrameView.h"
 #include "PointLights.h"
 #include "RealTimeShadow.h"
 
@@ -934,7 +934,7 @@ void CShadows::RenderStaticShadows()
                 rw::RWDEVICE::Im3DVertex* pVertices;
                 uint16* pIndices;
                 RenderBuffer::StartStoring((pCurrentBunch->NumPoints - 2) * 3, pCurrentBunch->NumPoints, &pIndices, &pVertices);
-                int32 QuickAlpha = aStaticShadows[RenderShadowNum].Brightness * (1.0f - CWeather::Foggyness * 0.5f);
+                int32 QuickAlpha = aStaticShadows[RenderShadowNum].Brightness * (1.0f - g_view.weather.Foggyness * 0.5f);
 
                 for (int32 C = 0; C < pCurrentBunch->NumPoints; C++)
                 {
@@ -1676,7 +1676,7 @@ void CShadows::UpdateStaticShadows()
     for (int32 C = 0; C < MAX_STATIC_SHADOWS; C++)
     {
         if (aStaticShadows[C].pFirstBunch && !aStaticShadows[C].UpdatedThisFrame &&
-            (!aStaticShadows[C].bFromTree || CTimer::m_snTimeInMilliseconds > aStaticShadows[C].TimeAdded + TREE_SHADOW_KEEP_TIME))
+            (!aStaticShadows[C].bFromTree || g_view.time > aStaticShadows[C].TimeAdded + TREE_SHADOW_KEEP_TIME))
         {
             aStaticShadows[C].Free();
         }

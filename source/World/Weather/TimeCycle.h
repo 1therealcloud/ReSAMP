@@ -438,16 +438,4 @@ public:
     {
         return m_CurrentColours.m_fFogStart;
     }
-    static void SetFogRed(uint16 Fog)
-    {
-        m_CurrentColours.m_nSkyBottomRed = Fog;
-    }
-    static void SetFogGreen(uint16 Fog)
-    {
-        m_CurrentColours.m_nSkyBottomGreen = Fog;
-    }
-    static void SetFogBlue(uint16 Fog)
-    {
-        m_CurrentColours.m_nSkyBottomBlue = Fog;
-    }
 };

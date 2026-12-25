@@ -15,6 +15,7 @@
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/Sprite.h"
+#include "../Renderer/World/FrameView.h"
 #include "../Scripts/Script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
@@ -211,9 +212,9 @@ void CRope::Render()
 {
     int32 C;
 
-    if (TheCamera.IsSphereVisible(aCoors[ROPE_NUM_POINTS / 2], 20.0f))
+    if (g_view.IsSphereVisible(aCoors[ROPE_NUM_POINTS / 2], 20.0f))
     {
-        float Dist = (TheCamera.GetPosition() - aCoors[0]).Magnitude2D();
+        float Dist = (g_view.GetCamPosition() - aCoors[0]).Magnitude2D();
         if (Dist < 120.0f)
         {
             DefinedState();

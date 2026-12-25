@@ -21,6 +21,7 @@
 #include "../Pipes/CustomPipelinesCommon.h"
 #include "../RwStuff/Lights.h"
 #include "../RwStuff/Setup.h"
+#include "FrameView.h"
 #include "Occlusion.h"
 #include "PointLights.h"
 #include "PostEffects.h"
@@ -308,8 +309,8 @@ static void EndTests(uint32 dispatch)
         return;
     tGpuTestDispatch* pDispatch = &s_aTestDispatches[dispatch % GPU_TEST_HISTORY];
     pDispatch->number = dispatch;
-    pDispatch->time = CTimer::GetTimeInMilliseconds();
-    pDispatch->vecCamera = s_params.clip[3] != 0.0f ? CVector(s_params.depthCam[0], s_params.depthCam[1], s_params.depthCam[2]) : TheCamera.GetPosition();
+    pDispatch->time = g_view.time;
+    pDispatch->vecCamera = s_params.clip[3] != 0.0f ? CVector(s_params.depthCam[0], s_params.depthCam[1], s_params.depthCam[2]) : g_view.GetCamPosition();
     for (int32 i = 0; i < s_nTests; i++)
     {
         tGpuTestSlot* pSlot = &s_aTestSlots[s_aTests[i].slot];

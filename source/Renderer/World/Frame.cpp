@@ -30,8 +30,10 @@
 #include "../../World/Ropes.h"
 #include "../../World/Streaming/Streaming.h"
 #include "../../World/Water/WaterLevel.h"
+#include "../../World/Weather/Clock.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/Weather/Weather.h"
+#include "../../World/ZoneCull.h"
 #include "../Color.h"
 #include "../Draw.h"
 #include "../Font.h"
@@ -52,6 +54,7 @@
 #include "Effects/Skidmarks.h"
 #include "Effects/SpecialFX.h"
 #include "Effects/WaterCannon.h"
+#include "FrameView.h"
 #include "Occlusion.h"
 #include "PointLights.h"
 #include "PostEffects.h"
@@ -121,11 +124,9 @@ static bool IsSkyDrawnLast()
 bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha)
 {
     CRenderZone zone("DoRWStuffStartOfFrame_Horizon");
-    float ViewWindow = CMaths::Tan((CDraw::GetFOV() * (PI / 360.0f)));
+    float ViewWindow = CMaths::Tan((g_view.fov * (PI / 360.0f)));
 
-    CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
-
-    CameraSize(Scene.camera, NULL, ViewWindow, CDraw::GetAspectRatio());
+    CameraSize(Scene.camera, NULL, ViewWindow, g_view.aspectRatio);
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 
@@ -193,7 +194,8 @@ static void RenderSkyBehindWorld()
 }
 
 // the peds, the vehicles with all that's sorted, and the weapons: parts of the frame's draws a worker builds while the
-// main thread draws the rest around them. one worker, a model's materials are changed for each vehicle
+// main thread draws the rest around them. one worker, the parts' vehicles
+// share the list of the atomics drawn after them
 enum
 {
     SCENE_PART_PEDS,
@@ -282,7 +284,7 @@ static void StartParts()
 void RenderScene(bool bOnWorker)
 {
     CRenderZone zone("RenderScene");
-    bool bUnderWater = CWeather::UnderWaterness > 0.0f;
+    bool bUnderWater = g_view.weather.UnderWaterness > 0.0f;
     // the main camera's, the mirror's has none
     const bool bSkyLast = !CMirrors::bRenderingReflection && IsSkyDrawnLast();
 
@@ -346,14 +348,14 @@ void RenderScene(bool bOnWorker)
         rw::SetRenderState(rw::FOGENABLE, TRUE);
         rw::SetRenderState(rw::VERTEXALPHA, TRUE);
         rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
-        rw::SetRenderState(rw::ALPHATESTREF, CGame::currArea == AREA_MAIN_MAP ? 100 : 0);
+        rw::SetRenderState(rw::ALPHATESTREF, g_view.area == AREA_MAIN_MAP ? 100 : 0);
     }
 
     if (!CMirrors::bRenderingReflection)
     {
         float zFix = smallestZUnit * gBufferFixAmount;
         float clipNearOld = Scene.camera->nearPlane;
-        float lookDownAmount = TheCamera.Cams[TheCamera.ActiveCam].Front.z;
+        float lookDownAmount = g_view.camFront.z;
         lookDownAmount = lookDownAmount > 0.0f ? 0.0f : -lookDownAmount;
         float n = (zFix + (zFix * 0.25f - zFix) * lookDownAmount) * (Scene.camera->farPlane - clipNearOld);
 
@@ -606,4 +608,105 @@ void UpdateRenderEnv()
     env.wind = CWeather::Wind;
     env.wetRoads = CWeather::WetRoads;
     env.bInterior = CGame::currArea != AREA_MAIN_MAP;
+}
+
+void TakeFrameViewCamera()
+{
+    SFrameView& view = g_view;
+    view.camMatrix = TheCamera.GetMatrix();
+    view.camInverse = TheCamera.GetInverseMatrix();
+    view.frustumLeft = TheCamera.GetLeftFrustumNormal();
+    view.frustumRight = TheCamera.GetRightFrustumNormal();
+    view.frustumBottom = TheCamera.GetBottomFrustumNormal();
+    view.frustumTop = TheCamera.GetTopFrustumNormal();
+    view.camRoll = TheCamera.GetRoll();
+}
+
+void TakeFrameView()
+{
+    ZoneScopedN("TakeFrameView");
+    SFrameView& view = g_view;
+    TakeFrameViewCamera();
+    view.bMirror = TheCamera.m_bMirrorActive;
+    if (view.bMirror)
+        view.mirrorInverse = TheCamera.GetMirrorInverseMatrix();
+    view.vecCamOld = TheCamera.GetOldMatrix().GetTranslate();
+    const CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
+    view.camFront = cam.Front;
+    view.camMode = cam.Mode;
+    view.camLooking = cam.DirectionWasLooking;
+    view.camLookDirection = TheCamera.GetLookDirection();
+    view.camOrientation = TheCamera.Orientation;
+    view.bWideScreen = TheCamera.m_WideScreenOn;
+    view.fov = CDraw::GetFOV();
+    view.nearClip = CDraw::GetNearClipZ();
+    view.farClip = CDraw::GetFarClipZ();
+    view.aspectRatio = CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
+
+    view.time = CTimer::GetTimeInMilliseconds();
+    view.timeStep = CTimer::GetTimeStep();
+    view.ticks30 = CTimer::GetTicks30();
+    view.frameCounter = CTimer::m_FrameCounter;
+    view.frameCounter30 = CTimer::m_FrameCounter30;
+    view.bCodePause = CTimer::m_CodePause;
+
+    view.clockMonths = CClock::GetGameClockMonths();
+    view.clockDays = CClock::GetGameClockDays();
+    view.clockHours = CClock::GetGameClockHours();
+    view.clockMinutes = CClock::GetGameClockMinutes();
+    view.minutesSinceMidnight = CClock::GetMinutesSinceMidnight();
+    view.dayNightBalance = GetDayNightBalance();
+
+    view.colours = CTimeCycle::m_CurrentColours;
+    view.belowHorizonGrey = CTimeCycle::m_BelowHorizonGrey;
+    view.vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+    view.vecDirnLightToSun = CTimeCycle::m_vecDirnLightToSun;
+    view.fogReduction = CTimeCycle::m_FogReduction;
+    view.bExtraColour = CTimeCycle::m_bExtraColourOn;
+
+    view.weather.OldWeatherType = CWeather::OldWeatherType;
+    view.weather.NewWeatherType = CWeather::NewWeatherType;
+    view.weather.ForcedWeatherType = CWeather::ForcedWeatherType;
+    view.weather.WeatherRegion = CWeather::WeatherRegion;
+    view.weather.InterpolationValue = CWeather::InterpolationValue;
+    view.weather.CloudCoverage = CWeather::CloudCoverage;
+    view.weather.Foggyness = CWeather::Foggyness;
+    view.weather.Foggyness_SF = CWeather::Foggyness_SF;
+    view.weather.ExtraSunnyness = CWeather::ExtraSunnyness;
+    view.weather.Rainbow = CWeather::Rainbow;
+    view.weather.Rain = CWeather::Rain;
+    view.weather.UnderWaterness = CWeather::UnderWaterness;
+    view.weather.WaterDepth = CWeather::WaterDepth;
+    view.weather.Wind = CWeather::Wind;
+    view.weather.WindDir = CWeather::WindDir;
+    view.weather.WindClipped = CWeather::WindClipped;
+    view.weather.Wavyness = CWeather::Wavyness;
+    view.weather.SunGlare = CWeather::SunGlare;
+    view.weather.HeatHaze = CWeather::HeatHaze;
+    view.weather.HeatHazeFXControl = CWeather::HeatHazeFXControl;
+    view.weather.WaterFogFXControl = CWeather::WaterFogFXControl;
+    view.weather.HeadLightsSpectrum = CWeather::HeadLightsSpectrum;
+    view.weather.WetRoads = CWeather::WetRoads;
+    view.weather.LightningFlash = CWeather::LightningFlash;
+
+    view.area = CGame::currArea;
+    view.bWaterSeen = CGame::CanSeeWaterFromCurrArea();
+    view.bCamNoRain = CCullZones::CamNoRain();
+    view.bPlayerNoRain = CCullZones::PlayerNoRain();
+
+    CPlayerPed* pPlayer = FindPlayerPed();
+    view.bPlayer = pPlayer != NULL;
+    if (pPlayer)
+    {
+        view.playerArea = pPlayer->GetAreaCode();
+        view.playerLighting = pPlayer->GetLightingFromCol(false);
+        view.vecPlayer = FindPlayerCoors();
+    }
+    CVehicle* pVehicle = FindPlayerVehicle();
+    view.bPlayerInVehicle = pVehicle != NULL;
+    if (pVehicle)
+    {
+        view.playerVehicleFront = pVehicle->GetMatrix().GetForward();
+        view.vecPlayerVehicle = pVehicle->GetPosition();
+    }
 }

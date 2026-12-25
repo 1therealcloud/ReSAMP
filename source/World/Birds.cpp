@@ -11,6 +11,7 @@
 #include "../Renderer/Sprite.h"
 #include "../Renderer/World/Clouds.h"
 #include "../Renderer/World/Effects/SpecialFX.h"
+#include "../Renderer/World/FrameView.h"
 #include "Camera/Camera.h"
 #include "Game.h"
 #include "Water/WaterLevel.h"
@@ -308,7 +309,7 @@ void CBirds::Render()
 
             // flying birds bob up and down once a flap
             if (pBird->Activity == CACT_FLYAWAYATRANDOM || pBird->Activity == CACT_FLYTOWARDSCAM)
-                BirdMat.tz += 0.1f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + Bird * 100) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
+                BirdMat.tz += 0.1f * CMaths::Sin(((g_view.time + Bird * 100) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
 
             rw::V3d ScreenCoors;
             if (CSprite::CalcScreenCoors(BirdMat.GetTranslate(), &ScreenCoors, &ScaleX, &ScaleY, false, true))
@@ -339,8 +340,8 @@ void CBirds::Render()
                     Scale = 0.5f;
 
                     // the wing's two segments flap a sixth of a flap apart, and birds bigger than scale 1 flap less far
-                    float Angle1 = -CMaths::Sin((((CTimer::GetTimeInMilliseconds() + Bird * 100) + (pBird->FlapTime / 6)) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
-                    float Angle2 = -CMaths::Sin(((CTimer::GetTimeInMilliseconds() + Bird * 100) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
+                    float Angle1 = -CMaths::Sin((((g_view.time + Bird * 100) + (pBird->FlapTime / 6)) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
+                    float Angle2 = -CMaths::Sin(((g_view.time + Bird * 100) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
 
                     Angle1 /= MAX(1.0f, pBird->Scale);
                     Angle2 /= MAX(1.0f, pBird->Scale);
@@ -354,7 +355,7 @@ void CBirds::Render()
                     static float UCoors[BIRD_VERTICES_PER_HALF] = {0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.5f};
                     static float VCoors[BIRD_VERTICES_PER_HALF] = {0.5f, 0.5f, 0.75f, 0.75f, 1.0f, 1.0f, 1.0f, 0.5f};
 
-                    CVector Diff = pBird->Coors - TheCamera.GetPosition();
+                    CVector Diff = pBird->Coors - g_view.GetCamPosition();
                     float Dist = Diff.Magnitude();
                     uint32 Opaqueness = 255;
 

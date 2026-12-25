@@ -774,13 +774,13 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
         if (noLighting)
         {
             // the original draws these black, with no texture
-            rwpipe::setMaterial(black, pMaterial->surfaceProps);
+            rwpipe::setMaterial(black, rw::vk::drawSurfaceProps(pMaterial));
             rwpipe::setTexture(0, NULL);
             params.envMode = PIPE_ENV_NONE;
         }
         else
         {
-            rwpipe::setMaterial(flags, colour, pMaterial->surfaceProps);
+            rwpipe::setMaterial(flags, colour, rw::vk::drawSurfaceProps(pMaterial));
             rwpipe::setTexture(0, (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pTexture : NULL);
         }
 

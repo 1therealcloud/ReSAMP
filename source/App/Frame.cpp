@@ -24,6 +24,7 @@
 #include "../Renderer/Sprite2d.h"
 #include "../Renderer/World/Effects/SpecialFX.h"
 #include "../Renderer/World/Frame.h"
+#include "../Renderer/World/FrameView.h"
 #include "../Renderer/World/GpuScene.h"
 #include "../Renderer/World/PointLights.h"
 #include "../Renderer/World/RealTimeShadow.h"
@@ -33,8 +34,6 @@
 #include "../World/Camera/Camera.h"
 #include "../World/Game.h"
 #include "../World/Objects/ObjectMaterial.h"
-#include "../World/Weather/TimeCycle.h"
-#include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "App.h"
 #include "Skeleton.h"
@@ -150,6 +149,9 @@ void Idle(void* param)
 
         g_realTimeShadowMan.Update();
 
+        // from here on the scene's drawing reads this, not the game's
+        TakeFrameView();
+
         // before the mirror's pass, it draws them too
         CGpuScene::Dispatch();
 
@@ -163,26 +165,23 @@ void Idle(void* param)
         // resolving its multisampled colour for nothing
         RtShadowsBuild();
 
-        if (CWeather::LightningFlash)
+        if (g_view.weather.LightningFlash)
         {
-            CTimeCycle::SetFogRed(255);
-            CTimeCycle::SetFogGreen(255);
-            CTimeCycle::SetFogBlue(255);
+            g_view.colours.m_nSkyBottomRed = g_view.colours.m_nSkyBottomGreen = g_view.colours.m_nSkyBottomBlue = 255;
             if (!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
                 return;
         }
         else
         {
-            if (!DoRWStuffStartOfFrame_Horizon(CTimeCycle::m_CurrentColours.m_nSkyTopRed, CTimeCycle::m_CurrentColours.m_nSkyTopGreen, CTimeCycle::m_CurrentColours.m_nSkyTopBlue,
-                                               CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
-                                               CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255))
+            if (!DoRWStuffStartOfFrame_Horizon(g_view.colours.m_nSkyTopRed, g_view.colours.m_nSkyTopGreen, g_view.colours.m_nSkyTopBlue, g_view.colours.m_nSkyBottomRed,
+                                               g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSkyBottomBlue, 255))
                 return;
         }
 
         DefinedState();
 
-        Scene.camera->setFarPlane(CTimeCycle::GetFarClip());
-        Scene.camera->fogPlane = CTimeCycle::GetFogStart();
+        Scene.camera->setFarPlane(g_view.colours.m_fFarClip);
+        Scene.camera->fogPlane = g_view.colours.m_fFogStart;
 
         CMirrors::RenderMirrorBuffer();
 

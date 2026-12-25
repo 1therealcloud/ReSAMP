@@ -26,6 +26,7 @@
 #include "../ScreenScale.h"
 #include "../Sprite.h"
 #include "CloudLayer.h"
+#include "FrameView.h"
 #include "PointLights.h"
 #include "RtShadows.h"
 #include "Shadows.h"
@@ -309,7 +310,7 @@ void CCoronas::Render()
 
                         if (aCoronas[Index].pTex)
                         {
-                            float FogEffect = CWeather::Foggyness * MIN(ShinyDudeScreen.z, 40.0f) / 40.0f + 1.0f;
+                            float FogEffect = g_view.weather.Foggyness * MIN(ShinyDudeScreen.z, 40.0f) / 40.0f + 1.0f;
 
                             if (aCoronas[Index].Identifier == SPECIALCORONA_SUNCORE)
                                 ShinyDudeScreen.z = Scene.camera->farPlane * 0.95f;
@@ -318,7 +319,7 @@ void CCoronas::Render()
                             rw::SetRenderStatePtr(rw::TEXTURERASTER, aCoronas[Index].pTex->raster);
 
                             CVector Coordinates = coronaCoords;
-                            CVector PullBack = Coordinates - TheCamera.GetPosition();
+                            CVector PullBack = Coordinates - g_view.GetCamPosition();
                             PullBack.Normalise();
                             Coordinates -= PullBack * aCoronas[Index].PullTowardsCam;
 
@@ -353,7 +354,7 @@ void CCoronas::Render()
                             CColPoint colPoint;
                             CEntity* pHitEntity;
                             bool bFlareVisible =
-                                !CWorld::ProcessLineOfSight(coronaCoords, TheCamera.GetPosition(), colPoint, pHitEntity, false, true, true, false, false, false, false, true);
+                                !CWorld::ProcessLineOfSight(coronaCoords, g_view.GetCamPosition(), colPoint, pHitEntity, false, true, true, false, false, false, false, true);
 
                             while (pFlareDef->Sprite)
                             {
@@ -376,13 +377,13 @@ void CCoronas::Render()
                             rw::SetRenderState(rw::ZTESTENABLE, TRUE);
                             bCurrentZTest = true;
 
-                            if (aCoronas[Index].FlareType == FLARETYPE_HEADLIGHTS && CWeather::HeadLightsSpectrum != 0.0f && CGame::currArea == AREA_MAIN_MAP)
+                            if (aCoronas[Index].FlareType == FLARETYPE_HEADLIGHTS && g_view.weather.HeadLightsSpectrum != 0.0f && g_view.area == AREA_MAIN_MAP)
                             {
                                 pFlareDef = HeadLightsFlareDef;
                                 while (pFlareDef->Sprite)
                                 {
                                     rw::RGBA TempCol;
-                                    TempCol.red = CWeather::HeadLightsSpectrum * (aCoronas[Index].Red * pFlareDef->RedMult) / 256.0f;
+                                    TempCol.red = g_view.weather.HeadLightsSpectrum * (aCoronas[Index].Red * pFlareDef->RedMult) / 256.0f;
                                     TempCol.green = 0;
                                     TempCol.blue = 0;
                                     TempCol.alpha = 255;
@@ -394,7 +395,7 @@ void CCoronas::Render()
 
                                     TempCol.red = 0;
                                     TempCol.green = 0;
-                                    TempCol.blue = CWeather::HeadLightsSpectrum * (aCoronas[Index].Blue * pFlareDef->BlueMult) / 256.0f;
+                                    TempCol.blue = g_view.weather.HeadLightsSpectrum * (aCoronas[Index].Blue * pFlareDef->BlueMult) / 256.0f;
                                     TempCol.alpha = 255;
 
                                     CSprite::RenderBufferedOneXLUSprite2D((pFlareDef->Position - 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
@@ -434,7 +435,7 @@ void CCoronas::RenderReflections()
     float RangeDist;
 
     // the ray traced reflections are drawn instead
-    if (CWeather::WetRoads <= 0.0f || IsRtWetActive())
+    if (g_view.weather.WetRoads <= 0.0f || IsRtWetActive())
     {
         for (int32 Index = 0; Index < MAX_NUM_CORONAS; Index++)
         {
@@ -471,7 +472,7 @@ void CCoronas::RenderReflections()
 
                 if (aCoronas[Index].bHasValidHeightAboveGround)
                 {
-                    if (((CTimer::m_FrameCounter + Index) & 15) == 0)
+                    if (((g_view.frameCounter + Index) & 15) == 0)
                     {
                         if (CWorld::ProcessVerticalLine(Coordinates, CORONA_GROUND_TEST_DEPTH, TestColPoint, TestEntity, true, false, false, false, true, false, NULL))
                         {
@@ -494,7 +495,7 @@ void CCoronas::RenderReflections()
 
                     if (HeightAboveRoad < CORONA_REFLECTION_MAX_HEIGHT)
                     {
-                        if (TheCamera.GetPosition().z >= Coordinates.z - HeightAboveRoad)
+                        if (g_view.GetCamPosition().z >= Coordinates.z - HeightAboveRoad)
                         {
                             CVector TempVec = Coordinates;
                             TempVec.z -= 2.0f * HeightAboveRoad;
@@ -515,7 +516,7 @@ void CCoronas::RenderReflections()
                                         Intensity = MAX(0.0f, Intensity);
                                     }
 
-                                    Intensity *= CWeather::WetRoads;
+                                    Intensity *= g_view.weather.WetRoads;
 
                                     ReflBrightness = (Intensity * (CORONA_REFLECTION_MAX_HEIGHT - HeightAboveRoad) * CORONA_REFLECTION_BRIGHTNESS) / CORONA_REFLECTION_MAX_HEIGHT;
 
@@ -545,7 +546,7 @@ void CCoronas::RenderReflections()
 
 float FadeVectorLocation(CVector Location, float Range)
 {
-    float Dist = (TheCamera.GetPosition() - Location).Magnitude2D();
+    float Dist = (g_view.GetCamPosition() - Location).Magnitude2D();
 
     if (Dist < Range + SUN_REFLECTION_FADE_DIST)
     {
@@ -561,17 +562,17 @@ float FadeVectorLocation(CVector Location, float Range)
 void CCoronas::RenderSunReflection()
 {
     CRenderZone zone("CCoronas::RenderSunReflection");
-    if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > -0.05f)
+    if (g_view.vecToSun.z > -0.05f)
     {
         CVector CamFront, CamRight;
         float Distance, SideDistance;
         uint8 Red, Green, Blue;
-        float Strength = (0.3f - ABS(CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z - 0.25f)) * 3.333f;
+        float Strength = (0.3f - ABS(g_view.vecToSun.z - 0.25f)) * 3.333f;
         int32 Segment;
 
-        Strength *= 1.0f - CWeather::CloudCoverage;
-        Strength *= 1.0f - CWeather::Foggyness;
-        Strength *= 1.0f - CWeather::Wind;
+        Strength *= 1.0f - g_view.weather.CloudCoverage;
+        Strength *= 1.0f - g_view.weather.Foggyness;
+        Strength *= 1.0f - g_view.weather.Wind;
         Strength *= CloudLayerSunVisibility();
 
         if (Strength > 0.0f)
@@ -583,16 +584,16 @@ void CCoronas::RenderSunReflection()
             Strength *= FadeVectorLocation(CVector(-1633.0f, 106.0f, 0.0f), 250.0f);
 
             Strength *= 0.25f;
-            Red = Strength * (CTimeCycle::GetSunCoronaRed() + CTimeCycle::GetSunCoreRed());
-            Green = Strength * (CTimeCycle::GetSunCoronaGreen() + CTimeCycle::GetSunCoreGreen());
-            Blue = Strength * (CTimeCycle::GetSunCoronaBlue() + CTimeCycle::GetSunCoreBlue());
+            Red = Strength * (g_view.colours.m_nSunCoronaRed + g_view.colours.m_nSunCoreRed);
+            Green = Strength * (g_view.colours.m_nSunCoronaGreen + g_view.colours.m_nSunCoreGreen);
+            Blue = Strength * (g_view.colours.m_nSunCoronaBlue + g_view.colours.m_nSunCoreBlue);
 
-            CVector SunOffset = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+            CVector SunOffset = g_view.vecToSun;
             SunOffset *= SUN_REFLECTION_DIST;
-            SunOffset += TheCamera.GetPosition();
-            SunOffset.z = CWeather::Wind * 0.5f + 0.1f;
+            SunOffset += g_view.GetCamPosition();
+            SunOffset.z = g_view.weather.Wind * 0.5f + 0.1f;
 
-            CamFront = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+            CamFront = g_view.vecToSun;
             CamFront.z = 0.0f;
             CamFront.Normalise();
 
@@ -639,7 +640,7 @@ void CCoronas::RenderSunReflection()
             {
                 Distance = 60 + 1440 * Segment / NUM_SUN_REFLECTION_SEGMENTS;
                 SideDistance = 30 + 970 * Segment / NUM_SUN_REFLECTION_SEGMENTS;
-                SideDistance += 10.0f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + Segment * 900) & 2047) * (TWOPI / 2048.0f));
+                SideDistance += 10.0f * CMaths::Sin(((g_view.time + Segment * 900) & 2047) * (TWOPI / 2048.0f));
 
                 TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
                 TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored - 1;

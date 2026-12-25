@@ -1,13 +1,11 @@
 #include "CloudLayer.h"
 
 #include "../../Core/Maths/Maths.h"
-#include "../../Core/Timer.h"
 #include "../../GUI/Menu/ExtraSettings.h"
 #include "../../World/Game.h"
-#include "../../World/Weather/TimeCycle.h"
-#include "../../World/Weather/Weather.h"
 #include "../RenderZone.h"
 #include "../RwStuff/Setup.h"
+#include "FrameView.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -55,21 +53,21 @@ static bool IsCameraUnderLayer()
 void CloudLayerRender()
 {
     s_fSunVisibility = 1.0f;
-    if (!IsCloudLayerEnabled() || !CGame::CanSeeOutSideFromCurrArea())
+    if (!IsCloudLayerEnabled() || g_view.area != AREA_MAIN_MAP)
         return;
     CRenderZone zone("CloudLayerRender");
 
-    float fSeconds = CTimer::GetTimeStep() / 50.0f * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SPEED);
+    float fSeconds = g_view.timeStep / 50.0f * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SPEED);
     // the still air's drift north east, the wind's along it
-    s_fDriftX += (CLOUD_DRIFT_CALM * 0.7f + CWeather::WindDir.x * CLOUD_DRIFT_WIND) * fSeconds;
-    s_fDriftY += (CLOUD_DRIFT_CALM * 0.7f + CWeather::WindDir.y * CLOUD_DRIFT_WIND) * fSeconds;
+    s_fDriftX += (CLOUD_DRIFT_CALM * 0.7f + g_view.weather.WindDir.x * CLOUD_DRIFT_WIND) * fSeconds;
+    s_fDriftY += (CLOUD_DRIFT_CALM * 0.7f + g_view.weather.WindDir.y * CLOUD_DRIFT_WIND) * fSeconds;
     s_fDriftX = fmodf(s_fDriftX, CLOUD_DRIFT_WRAP);
     s_fDriftY = fmodf(s_fDriftY, CLOUD_DRIFT_WRAP);
 
     rw::vk::CloudParams params;
-    float fCoverage = CMaths::Lerp(CLOUD_COVERAGE_SUNNY, CLOUD_COVERAGE_EXTRA_SUNNY, CWeather::ExtraSunnyness);
-    fCoverage = CMaths::Lerp(fCoverage, CLOUD_COVERAGE_CLOUDY, CWeather::CloudCoverage > 1.0f ? 1.0f : CWeather::CloudCoverage);
-    fCoverage = CMaths::Lerp(fCoverage, CLOUD_COVERAGE_RAIN, CMaths::Max(CWeather::Rain, CWeather::Foggyness));
+    float fCoverage = CMaths::Lerp(CLOUD_COVERAGE_SUNNY, CLOUD_COVERAGE_EXTRA_SUNNY, g_view.weather.ExtraSunnyness);
+    fCoverage = CMaths::Lerp(fCoverage, CLOUD_COVERAGE_CLOUDY, g_view.weather.CloudCoverage > 1.0f ? 1.0f : g_view.weather.CloudCoverage);
+    fCoverage = CMaths::Lerp(fCoverage, CLOUD_COVERAGE_RAIN, CMaths::Max(g_view.weather.Rain, g_view.weather.Foggyness));
     fCoverage = CMaths::Min(fCoverage * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_COVERAGE), 1.0f);
     params.coverage = fCoverage;
     params.bottom = CLOUD_BOTTOM;
@@ -78,7 +76,7 @@ void CloudLayerRender()
     params.drift[1] = s_fDriftY;
 
     // by day the sun, after it sets its glow off the horizon still reaching up to them, at night the moon
-    CVector vecToSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+    CVector vecToSun = g_view.vecToSun;
     float fSunZ = vecToSun.z;
     float fGlow = CMaths::SmoothStep(-0.05f, 0.1f, fSunZ);
     // over 1 rtshadow.frag's shadow goes negative
@@ -93,27 +91,27 @@ void CloudLayerRender()
     params.toSun.x = vecToLight.x;
     params.toSun.y = vecToLight.y;
     params.toSun.z = vecToLight.z;
-    params.sunColor[0] = CMaths::Lerp(CTimeCycle::GetSkyBottomRed(), CTimeCycle::GetSunCoreRed(), fGlow) / 255.0f * CLOUD_SUN_LIGHT;
-    params.sunColor[1] = CMaths::Lerp(CTimeCycle::GetSkyBottomGreen(), CTimeCycle::GetSunCoreGreen(), fGlow) / 255.0f * CLOUD_SUN_LIGHT;
-    params.sunColor[2] = CMaths::Lerp(CTimeCycle::GetSkyBottomBlue(), CTimeCycle::GetSunCoreBlue(), fGlow) / 255.0f * CLOUD_SUN_LIGHT;
+    params.sunColor[0] = CMaths::Lerp(g_view.colours.m_nSkyBottomRed, g_view.colours.m_nSunCoreRed, fGlow) / 255.0f * CLOUD_SUN_LIGHT;
+    params.sunColor[1] = CMaths::Lerp(g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSunCoreGreen, fGlow) / 255.0f * CLOUD_SUN_LIGHT;
+    params.sunColor[2] = CMaths::Lerp(g_view.colours.m_nSkyBottomBlue, g_view.colours.m_nSunCoreBlue, fGlow) / 255.0f * CLOUD_SUN_LIGHT;
     for (int i = 0; i < 3; i++)
         params.sunColor[i] = CMaths::Lerp(CLOUD_MOON_LIGHT, params.sunColor[i], fSun);
     // the sky's colour, more of the horizon's, its glow lights them from the side
-    params.ambient[0] = (CTimeCycle::GetSkyTopRed() * 0.4f + CTimeCycle::GetSkyBottomRed() * 0.6f) / 255.0f;
-    params.ambient[1] = (CTimeCycle::GetSkyTopGreen() * 0.4f + CTimeCycle::GetSkyBottomGreen() * 0.6f) / 255.0f;
-    params.ambient[2] = (CTimeCycle::GetSkyTopBlue() * 0.4f + CTimeCycle::GetSkyBottomBlue() * 0.6f) / 255.0f;
+    params.ambient[0] = (g_view.colours.m_nSkyTopRed * 0.4f + g_view.colours.m_nSkyBottomRed * 0.6f) / 255.0f;
+    params.ambient[1] = (g_view.colours.m_nSkyTopGreen * 0.4f + g_view.colours.m_nSkyBottomGreen * 0.6f) / 255.0f;
+    params.ambient[2] = (g_view.colours.m_nSkyTopBlue * 0.4f + g_view.colours.m_nSkyBottomBlue * 0.6f) / 255.0f;
     rw::vk::cloudsSetLayer(&params);
     if (IsCameraUnderLayer())
         rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH);
 
-    const CVector& vecSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
+    const CVector& vecSun = g_view.vecToSun;
     rw::V3d dir = {vecSun.x, vecSun.y, vecSun.z};
     s_fSunVisibility = rw::vk::cloudsTransmittance(dir);
 }
 
 void CloudLayerRenderOverScene()
 {
-    if (!IsCloudLayerEnabled() || !CGame::CanSeeOutSideFromCurrArea() || IsCameraUnderLayer())
+    if (!IsCloudLayerEnabled() || g_view.area != AREA_MAIN_MAP || IsCameraUnderLayer())
         return;
     CRenderZone zone("CloudLayerRenderOverScene");
     rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH);

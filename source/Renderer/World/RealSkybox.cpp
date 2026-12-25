@@ -23,20 +23,17 @@
 #include "../../Core/IniFile.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Platform/platform.h"
-#include "../../Core/Timer.h"
 #include "../../GUI/Menu/ExtraSettings.h"
 #include "../../ModLoader/ModFiles.h"
 #include "../../ModLoader/ModLoader.h"
-#include "../../World/Camera/Camera.h"
 #include "../../World/Game.h"
-#include "../../World/Weather/Clock.h"
-#include "../../World/Weather/TimeCycle.h"
 #include "../../World/Weather/Weather.h"
 #include "../RenderZone.h"
 #include "../RwStuff/Handy.h"
 #include "../RwStuff/Setup.h"
 #include "../RwStuff/TxdLoad.h"
 #include "Coronas.h"
+#include "FrameView.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -338,7 +335,7 @@ static sSkyboxTexture* GetWeatherTexture(int32 weather)
 
 static void RenderDome(const sSkyboxTexture* pTexture, float fScale, const rw::RGBAf& colour, float fAlpha)
 {
-    const CVector& vecCamera = TheCamera.GetPosition();
+    const CVector& vecCamera = g_view.GetCamPosition();
     float fAngle = DEGTORAD(pTexture->fRotation);
     float fSin = sinf(fAngle);
     float fCos = cosf(fAngle);
@@ -356,8 +353,8 @@ static void RenderDome(const sSkyboxTexture* pTexture, float fScale, const rw::R
     }
     float fDrawScale = fFar > 0.0f ? Scene.camera->farPlane * SKYBOX_FAR_SHARE / (fFar * SKYBOX_LAYER_SCALE * SKYBOX_LAYER_SCALE) : 0.0f;
     float fDensity = s_ini.fFogDistance;
-    if (CWeather::UnderWaterness > 0.4f)
-        fDensity *= 0.1f + (CWeather::UnderWaterness - 0.4f) * 10.0f;
+    if (g_view.weather.UnderWaterness > 0.4f)
+        fDensity *= 0.1f + (g_view.weather.UnderWaterness - 0.4f) * 10.0f;
 
     for (int32 i = 0; i < s_numVertices; i++)
     {
@@ -386,30 +383,30 @@ static void RenderDome(const sSkyboxTexture* pTexture, float fScale, const rw::R
 
 void RealSkyboxRender()
 {
-    if (!IsRealSkyboxEnabled() || !CGame::CanSeeOutSideFromCurrArea())
+    if (!IsRealSkyboxEnabled() || g_view.area != AREA_MAIN_MAP)
         return;
-    if (CTimeCycle::m_bExtraColourOn || CWeather::OldWeatherType == WEATHER_UNDERWATER || CWeather::NewWeatherType == WEATHER_UNDERWATER ||
-        CWeather::ForcedWeatherType == WEATHER_UNDERWATER)
+    if (g_view.bExtraColour || g_view.weather.OldWeatherType == WEATHER_UNDERWATER || g_view.weather.NewWeatherType == WEATHER_UNDERWATER ||
+        g_view.weather.ForcedWeatherType == WEATHER_UNDERWATER)
         return;
     CRenderZone zone("RealSkyboxRender");
 
-    bool bInCity = CWeather::WeatherRegion != WEATHERREGION_DEFAULT && CWeather::WeatherRegion != WEATHERREGION_DESERT;
+    bool bInCity = g_view.weather.WeatherRegion != WEATHERREGION_DEFAULT && g_view.weather.WeatherRegion != WEATHERREGION_DESERT;
     if (s_bFirstFrame)
     {
         s_fCity = bInCity ? 1.0f : 0.0f;
         s_bFirstFrame = false;
     }
-    float fFrames = CTimer::GetTimeStep() / SKYBOX_FRAME_STEP;
+    float fFrames = g_view.timeStep / SKYBOX_FRAME_STEP;
     s_fCity = Clamp01(s_fCity + (bInCity ? SKYBOX_CITY_RATE : -SKYBOX_CITY_RATE) * fFrames);
 
-    int32 oldWeather = GetSkyboxWeather(CWeather::OldWeatherType);
-    int32 newWeather = GetSkyboxWeather(CWeather::NewWeatherType);
+    int32 oldWeather = GetSkyboxWeather(g_view.weather.OldWeatherType);
+    int32 newWeather = GetSkyboxWeather(g_view.weather.NewWeatherType);
     sSkyboxTexture* pOld = GetWeatherTexture(oldWeather);
     sSkyboxTexture* pNew = GetWeatherTexture(newWeather);
     sSkyboxTexture* pStars = GetWeatherTexture(SKYBOX_STARS);
-    float fOldAlpha = 1.0f - CWeather::InterpolationValue;
-    float fNewAlpha = CWeather::InterpolationValue;
-    float fDayNight = GetDayNightBalance();
+    float fOldAlpha = 1.0f - g_view.weather.InterpolationValue;
+    float fNewAlpha = g_view.weather.InterpolationValue;
+    float fDayNight = g_view.dayNightBalance;
 
     // unused textures get a random start rotation, the stars the month's
     for (int32 i = 0; i < s_numTextures; i++)
@@ -419,13 +416,13 @@ void RealSkyboxRender()
         s_aTextures[i].bInUse = false;
     }
     if (pStars && !pStars->bInUse)
-        pStars->fRotation = CClock::GetGameClockMonths() * 30.0f;
+        pStars->fRotation = g_view.clockMonths * 30.0f;
 
     float fStarsAlpha = 0.0f;
     if (fDayNight > 0.0f)
     {
-        float fSky = (CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() + CTimeCycle::GetSkyBottomBlue() + CTimeCycle::GetSkyTopRed() + CTimeCycle::GetSkyTopGreen() +
-                      CTimeCycle::GetSkyTopBlue()) /
+        float fSky = (g_view.colours.m_nSkyBottomRed + g_view.colours.m_nSkyBottomGreen + g_view.colours.m_nSkyBottomBlue + g_view.colours.m_nSkyTopRed +
+                      g_view.colours.m_nSkyTopGreen + g_view.colours.m_nSkyTopBlue) /
                      255.0f;
         fStarsAlpha = (1.0f - Clamp01(fSky)) * fDayNight - s_fCity * s_ini.fStarsCityAlphaRemove * 0.5f;
     }
@@ -444,7 +441,7 @@ void RealSkyboxRender()
     if (pStars)
         pStars->fRotation = fmodf(pStars->fRotation + fStarsTurn, 360.0f);
 
-    float fLight = Clamp01((CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() + CTimeCycle::GetSkyBottomBlue()) * s_ini.fCloudsMultBrightness / 255.0f);
+    float fLight = Clamp01((g_view.colours.m_nSkyBottomRed + g_view.colours.m_nSkyBottomGreen + g_view.colours.m_nSkyBottomBlue) * s_ini.fCloudsMultBrightness / 255.0f);
     if (fDayNight != 0.0f && s_fCity != 0.0f)
         fLight -= fDayNight / 12.0f * (1.0f - s_fCity);
     fLight *= CMaths::Max(1.0f - fDayNight, s_ini.fCloudsNightDarkLimit);
@@ -453,7 +450,7 @@ void RealSkyboxRender()
 
     // sunrise orange, and the city's lights at night
     float fSunrise = 0.0f;
-    float fSunZ = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z;
+    float fSunZ = g_view.vecToSun.z;
     if (fSunZ > 0.0f)
     {
         if (fSunZ > 0.2f)

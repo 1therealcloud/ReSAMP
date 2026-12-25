@@ -20,7 +20,6 @@
 #include "../../World/Water/WaterLevel.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/Weather/Weather.h"
-#include "../../World/ZoneCull.h"
 #include "../Color.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RenderZone.h"
@@ -30,6 +29,7 @@
 #include "../Sprite.h"
 #include "Effects/Fx.h"
 #include "Effects/FxManager.h"
+#include "FrameView.h"
 #include "VisibilityPlugins.h"
 
 #include <tracy/Tracy.hpp>
@@ -447,7 +447,7 @@ void CPostEffects::Render()
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
     // optimisation: the frame is copied only for the effects that sample it, the colour filter blends without it
-    bool bUnderWater = CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness();
+    bool bUnderWater = g_view.weather.UnderWaterness >= GetWaterFXStartUnderWaterness();
     float fSpeedFX = GetSpeedFXSpeedForThisFrame();
     bool bSpeedFX = fSpeedFX >= FX_SPEED_VARS[0].fSpeedThreshHold;
     if (m_bNightVision || m_bInfraredVision || bUnderWater || bSpeedFX)
@@ -465,14 +465,14 @@ void CPostEffects::Render()
 
     rw::RGBA col;
     rw::RGBA col2;
-    col.red = CTimeCycle::GetPostFx1Red();
-    col.green = CTimeCycle::GetPostFx1Green();
-    col.blue = CTimeCycle::GetPostFx1Blue();
-    col.alpha = CTimeCycle::GetPostFx1Alpha();
-    col2.red = CTimeCycle::GetPostFx2Red();
-    col2.green = CTimeCycle::GetPostFx2Green();
-    col2.blue = CTimeCycle::GetPostFx2Blue();
-    col2.alpha = CTimeCycle::GetPostFx2Alpha();
+    col.red = g_view.colours.m_fPostFx1Red;
+    col.green = g_view.colours.m_fPostFx1Green;
+    col.blue = g_view.colours.m_fPostFx1Blue;
+    col.alpha = g_view.colours.m_fPostFx1Alpha;
+    col2.red = g_view.colours.m_fPostFx2Red;
+    col2.green = g_view.colours.m_fPostFx2Green;
+    col2.blue = g_view.colours.m_fPostFx2Blue;
+    col2.alpha = g_view.colours.m_fPostFx2Alpha;
 
     if (m_bNightVision)
     {
@@ -497,12 +497,12 @@ void CPostEffects::Render()
     col.green *= gfLaRiotsLightMult;
     col.blue *= gfLaRiotsLightMult;
 
-    if (FindPlayerPed())
+    if (g_view.bPlayer)
     {
-        float extraMultiplierChangeRate = SCREEN_EXTRA_MULT_CHANGE_RATE * CTimer::GetTimeStep();
-        if (CMaths::Abs(FindPlayerPed()->GetLightingFromCol(false) - extraMultiplierLocal) < extraMultiplierChangeRate)
-            extraMultiplierLocal = FindPlayerPed()->GetLightingFromCol(false);
-        else if (FindPlayerPed()->GetLightingFromCol(false) > extraMultiplierLocal)
+        float extraMultiplierChangeRate = SCREEN_EXTRA_MULT_CHANGE_RATE * g_view.timeStep;
+        if (CMaths::Abs(g_view.playerLighting - extraMultiplierLocal) < extraMultiplierChangeRate)
+            extraMultiplierLocal = g_view.playerLighting;
+        else if (g_view.playerLighting > extraMultiplierLocal)
             extraMultiplierLocal += extraMultiplierChangeRate;
         else
             extraMultiplierLocal -= extraMultiplierChangeRate;
@@ -541,24 +541,24 @@ void CPostEffects::Render()
 
     if (m_bRainEnable || currentStrength)
     {
-        if (currentStrength < CWeather::Rain * 128.0f)
+        if (currentStrength < g_view.weather.Rain * 128.0f)
             currentStrength++;
-        if (currentStrength > CWeather::Rain * 128.0f)
+        if (currentStrength > g_view.weather.Rain * 128.0f)
             currentStrength--;
         currentStrength = currentStrength < 0 ? 0 : currentStrength;
-        if (!CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && CWeather::UnderWaterness <= 0.0f && CGame::currArea == AREA_MAIN_MAP &&
-            TheCamera.GetPosition().z <= WEATHER_NO_RAIN_HEIGHT)
+        if (!g_view.bCamNoRain && !g_view.bPlayerNoRain && g_view.weather.UnderWaterness <= 0.0f && g_view.area == AREA_MAIN_MAP &&
+            g_view.GetCamPosition().z <= WEATHER_NO_RAIN_HEIGHT)
             Grain(currentStrength / 4);
     }
 
-    if (m_bHeatHazeFX || CWeather::HeatHaze > 0.0f || g_fxMan.m_foundHeatHazeInfo || CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
+    if (m_bHeatHazeFX || g_view.weather.HeatHaze > 0.0f || g_fxMan.m_foundHeatHazeInfo || g_view.weather.UnderWaterness >= GetWaterFXStartUnderWaterness())
     {
         if (m_bHeatHazeFX)
             HeatHazeFX(1.0f, false);
-        else if (CWeather::UnderWaterness >= GetWaterFXStartUnderWaterness())
+        else if (g_view.weather.UnderWaterness >= GetWaterFXStartUnderWaterness())
             HeatHazeFX(1.0f, false);
-        else if (CWeather::HeatHaze > 0.0f)
-            HeatHazeFX(CWeather::HeatHazeFXControl, false);
+        else if (g_view.weather.HeatHaze > 0.0f)
+            HeatHazeFX(g_view.weather.HeatHazeFXControl, false);
         else if (g_fxMan.m_foundHeatHazeInfo)
             HeatHazeFX(1.0f, true);
     }
@@ -568,7 +568,7 @@ void CPostEffects::Render()
 
     if (bUnderWater)
     {
-        float fDarknessMult = 1.0f - MIN(CWeather::WaterDepth, m_fWaterFullDarknessDepth) / m_fWaterFullDarknessDepth;
+        float fDarknessMult = 1.0f - MIN(g_view.weather.WaterDepth, m_fWaterFullDarknessDepth) / m_fWaterFullDarknessDepth;
 
         rw::RGBA col;
         float fXoffsetFactor = 1.0f;
@@ -594,7 +594,7 @@ void CPostEffects::Render()
         col.green = (float)g * fDarknessMult;
         col.blue = (float)b * fDarknessMult;
 
-        gfWaterGreen += CTimer::GetTimeStep();
+        gfWaterGreen += g_view.timeStep;
         if (gfWaterGreen > fWaterGreenMax)
             gfWaterGreen = fWaterGreenMax;
 
@@ -639,7 +639,7 @@ void CPostEffects::NightVision()
 
     if (m_fNightVisionSwitchOnFXCount > 0.0f)
     {
-        m_fNightVisionSwitchOnFXCount -= CTimer::GetTimeStep();
+        m_fNightVisionSwitchOnFXCount -= g_view.timeStep;
         if (m_fNightVisionSwitchOnFXCount <= 0.0f)
             m_fNightVisionSwitchOnFXCount = 0.0f;
 
@@ -912,7 +912,7 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
         TempBufferVerticesStored += 4;
         TempBufferIndicesStored += 6;
 
-        hpY[i] -= (int32)(hpS[i] * (CTimer::GetTimeStep() * 0.5f));
+        hpY[i] -= (int32)(hpS[i] * (g_view.timeStep * 0.5f));
         if (hpY[i] < 0)
         {
             hpX[i] = CGeneral::GetRandomNumberInRange(0, pRasterFrontBuffer->width - scanSizeX);
@@ -941,9 +941,9 @@ void CPostEffects::SpeedFX(float speed)
 {
     bool bLeftView = false;
     bool bRightView = false;
-    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
+    if (g_view.camLooking == LOOKING_LEFT)
         bLeftView = true;
-    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_RIGHT)
+    if (g_view.camLooking == LOOKING_RIGHT)
         bRightView = true;
     // the counts stay 0, which returns below
     int32 fxLoop = 0, shift = 0, speedFXShake = 0;
@@ -1145,7 +1145,7 @@ void CPostEffects::Grain(int32 strengthMask)
     // nofetch, every pixel is written; a lock without it would read the texture back first, stalling on the gpu
     uint8* pPixels = m_pGrainRaster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
     uint32 count = 0;
-    srand((unsigned int)(time(NULL) + CTimer::GetTimeInMilliseconds()));
+    srand((unsigned int)(time(NULL) + g_view.time));
     srand(CTimer::GetCurrentTimeInMilleseconds());
     for (int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
     {
@@ -1153,7 +1153,7 @@ void CPostEffects::Grain(int32 strengthMask)
         {
             count = 0;
             grainSeed++;
-            srand((unsigned int)(time(NULL) + grainSeed + CTimer::GetTimeInMilliseconds()));
+            srand((unsigned int)(time(NULL) + grainSeed + g_view.time));
         }
         pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
     }
@@ -1199,7 +1199,7 @@ void CPostEffects::UnderWaterRipple(rw::RGBA col, float xoffset, float yoffset, 
 
     for (y = 0; y < pRasterFrontBuffer->height; y += yoffset)
     {
-        xofs = xoffset * CMaths::Sin(CTimer::GetTimeAngle(speed) + y * freq);
+        xofs = xoffset * CMaths::Sin(g_view.GetTimeAngle(speed) + y * freq);
         u = (xofs + xoffset) / pRasterFrontBuffer->width;
         v = (float)y / pRasterFrontBuffer->height;
 
@@ -1223,7 +1223,7 @@ void CPostEffects::UnderWaterRipple(rw::RGBA col, float xoffset, float yoffset, 
         TempBufferVerticesStored += 2;
     }
 
-    xofs = CMaths::Sin(CTimer::GetTimeAngle(speed) + y * freq);
+    xofs = CMaths::Sin(g_view.GetTimeAngle(speed) + y * freq);
 
     u = (xofs + xoffset) / pRasterFrontBuffer->width;
     v = (float)y / pRasterFrontBuffer->height;

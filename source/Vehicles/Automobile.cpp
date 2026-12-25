@@ -2109,6 +2109,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
     pComponent->m_nObjectFlags.bParentIsACar = true;
     pComponent->m_colour1 = m_colour1;
     pComponent->m_colour2 = m_colour2;
+    pComponent->m_dirtLevel = GetBodyDirtLevelUInt8();
 
     pComponent->SetRemapTexture(m_pRemapTexture, m_remapTxdIndex);
 

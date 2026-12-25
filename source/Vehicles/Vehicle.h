@@ -571,8 +571,6 @@ public:
     uint32 GetPlaneOrdnanceRateOfFire(eOrdnanceType iType);
     CVector GetPlaneOrdnancePosition(eOrdnanceType iType);
     bool CustomCarPlate_TextureCreate(class CVehicleModelInfo* pModelInfo);
-    void CustomCarPlate_BeforeRenderingStart(class CVehicleModelInfo* pModelInfo);
-    void CustomCarPlate_AfterRenderingStop();
     bool IsPassenger(const CPed* pPed) const;
     bool CanPedLeanOut(CPed* pPed) const;
     bool IsPassenger(int iModelIndex) const;

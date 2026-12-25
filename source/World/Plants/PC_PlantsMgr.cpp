@@ -19,7 +19,7 @@
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/World/Effects/Fx.h"
-#include "../Camera/Camera.h"
+#include "../../Renderer/World/FrameView.h"
 #include "../Entity/Entity.h"
 #include "../Entity/Placeable.h"
 #include "../Sector.h"
@@ -195,7 +195,7 @@ float CPlantMgr::CalculateWindBending()
 static bool _IsLocTriVisible(CPlantLocTri* pLocTri)
 {
     // the camera's test, then the mirror's when one is active
-    return TheCamera.IsSphereVisible(pLocTri->m_Center, pLocTri->m_SphereRadius);
+    return g_view.IsSphereVisible(pLocTri->m_Center, pLocTri->m_SphereRadius);
 }
 
 void CPlantMgr::Render()

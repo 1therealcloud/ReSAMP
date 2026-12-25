@@ -7,6 +7,7 @@
 #include "../RwStuff/RenderEnv.h"
 #include "CustomPipelinesCommon.h"
 
+#include <mutex>
 #include <tracy/Tracy.hpp>
 
 #include <math.h>
@@ -226,7 +227,9 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
     const bool bNoExtraPasses = s_pHasNoExtraPasses(atomic);
 
     rw::Material* pMaterial = pInst->material;
-    uint32 passMask = CARFX_GET_PASS_CFG(pMaterial);
+    // as drawn, a light that's on has none
+    const rw::SurfaceProperties surfaceProps = rw::vk::drawSurfaceProps(pMaterial);
+    const uint32 passMask = *(uint32*)&surfaceProps.specular;
     CustomEnvMapPipeMaterialData* pEnvMatData = ENVMAPPIPEDATAPTR(pMaterial);
     bool bEnvMap1 = (passMask & CARFX_ENVMAP1_PASS_BIT) && !bNoExtraPasses;
     bool bEnvMap2 = (passMask & CARFX_ENVMAP2_PASS_BIT) && !bNoExtraPasses && ((geometryFlags & rw::Geometry::TEXTURED2) ? true : false);
@@ -683,6 +686,9 @@ CustomEnvMapPipeAtomicData* CCustomCarEnvMapPipeline::AllocEnvMapPipeAtomicData(
 
     if (pData == NULL)
     {
+        // the main thread and the parts' worker both draw cars
+        static std::mutex poolLock;
+        std::lock_guard<std::mutex> lock(poolLock);
         *ppData = m_gEnvMapPipeAtmDataPool->New();
         if (*ppData == NULL)
             return NULL;

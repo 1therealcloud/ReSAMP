@@ -4,8 +4,8 @@
 #include "../../../Core/General.h"
 #include "../../../Core/Maths/Rect.h"
 #include "../../../Core/Timer.h"
-#include "../../../World/Weather/TimeCycle.h"
 #include "../../Sprite.h"
+#include "../FrameView.h"
 #include "../PostEffects.h"
 #include "../Shadows.h"
 // ahead of Vehicle.h's HandlingMgr.h
@@ -564,7 +564,7 @@ void CBulletTraces::Render()
     {
         if (aTraces[i].bIsUsed)
         {
-            CVector camToStart = aTraces[i].Start - TheCamera.GetPosition();
+            CVector camToStart = aTraces[i].Start - g_view.GetCamPosition();
             camToStart.Normalise();
             CVector traceVec = aTraces[i].End - aTraces[i].Start;
             float traceLength = traceVec.Magnitude();
@@ -573,7 +573,7 @@ void CBulletTraces::Render()
             CVector offsetVec = CrossProduct(camToStart, traceVec);
             offsetVec.Normalise();
 
-            uint32 lifeTime = CTimer::GetTimeInMilliseconds() - aTraces[i].TimeCreated;
+            uint32 lifeTime = g_view.time - aTraces[i].TimeCreated;
             float lifeRatio = lifeTime / (float)aTraces[i].LifeTime;
             float invLifeRatio = 1.0f - lifeRatio;
 
@@ -676,8 +676,7 @@ void CMotionBlurStreaks::Render()
                 rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
                 rw::SetRenderState(rw::VERTEXALPHA, TRUE);
                 rw::SetRenderState(rw::FOGENABLE, TRUE);
-                rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
-                                                            CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
+                rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(g_view.colours.m_nSkyBottomRed, g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSkyBottomBlue, 255));
                 rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
                 rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
                 rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
@@ -821,7 +820,7 @@ void CBrightLights::Render()
             RenderOutGeometryBuffer();
 
         // flickers per 30 Hz tick
-        FlickerMin = (((CTimer::m_FrameCounter30 + CurrentLight * 7919u) * 2654435761u) >> 24) * 0.2f;
+        FlickerMin = (((g_view.frameCounter30 + CurrentLight * 7919u) * 2654435761u) >> 24) * 0.2f;
         CurrentType = aBrightLights[CurrentLight].Type;
 
         switch (CurrentType)
@@ -1424,7 +1423,7 @@ void C3dMarkers::Render()
         if (pMarker->m_bIsActive)
         {
             if ((pMarker->m_fCameraRange < MARKER3D_RENDER_RANGE || IgnoreRenderLimit || pMarker->m_nType == MARKER3D_TORUS) &&
-                TheCamera.IsSphereVisible2d(pMarker->m_mat.GetTranslate(), 2.0f))
+                g_view.IsSphereVisible2d(pMarker->m_mat.GetTranslate(), 2.0f))
             {
                 pMarker->Render();
             }
@@ -2232,6 +2231,7 @@ void CMirrors::BeforeMainRender()
         Scene.camera->zBuffer = pZBuffer;
 
         TheCamera.SetCameraUpForMirror();
+        TakeFrameViewCamera();
 
         rw::RGBA ClearColor = {0, 0, 0, 255};
 
@@ -2259,6 +2259,7 @@ void CMirrors::BeforeMainRender()
             Scene.camera->zBuffer = OldZRaster;
 
             TheCamera.RestoreCameraAfterMirror();
+            TakeFrameViewCamera();
         }
     }
 }
@@ -2405,7 +2406,7 @@ void CMirrors::RenderMirrorBuffer()
         rw::im2d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, MirrorVertex, 4, MirrorIndex, 6);
     }
 
-    if ((TheCamera.GetPosition() - CVector(216.0f, -42.0f, 1003.0f)).Magnitude() < 50.0f)
+    if ((g_view.GetCamPosition() - CVector(216.0f, -42.0f, 1003.0f)).Magnitude() < 50.0f)
     {
         rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
         rw::SetRenderState(rw::VERTEXALPHA, FALSE);
