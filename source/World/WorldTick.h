@@ -37,6 +37,12 @@ struct STick
     CVector vecTurned = CVector(0.0f, 0.0f, 0.0f);
     bool bColProcessed = false;
     uint32 nBegunFrame = 0;
+    // it goes by its sync alone, without collision and gravity: far away and out of sight for a while. vecOffset is
+    // where it was from its sync's place then, aWheelRatios how its wheels stood
+    bool bLed = false;
+    float fUnseen = 0.0f;
+    CVector vecOffset = CVector(0.0f, 0.0f, 0.0f);
+    float aWheelRatios[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 };
 
 class CWorldTick
@@ -47,6 +53,9 @@ public:
     static void Begin(CEntity* pEntity);
     static void End();
     static bool Waits(CEntity* pEntity);
+    // after its control: puts one that nobody sees where its sync has it, in place of its collision
+    static void Lead(CEntity* pEntity);
+    static bool IsLed(CEntity* pEntity);
     // off the moving list it's nobody's turn
     static void Forget(CPhysical* pPhysical);
     // the time step it's processed with this frame

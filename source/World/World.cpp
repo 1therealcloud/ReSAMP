@@ -1426,6 +1426,7 @@ void CWorld::Process()
                 CWorldTickTime tickTime(pEntity);
                 ProcessEntityControl(pEntity);
             }
+            CWorldTick::Lead(pEntity);
 
             if (pEntity->GetIsStatic())
                 ((CPhysical*)pEntity)->RemoveFromMovingList();
@@ -1453,6 +1454,7 @@ void CWorld::Process()
                     CWorldTickTime tickTime(pEntity);
                     ProcessEntityControl(pEntity);
                 }
+                CWorldTick::Lead(pEntity);
 
                 if (pEntity->GetIsStatic())
                     ((CPhysical*)pEntity)->RemoveFromMovingList();

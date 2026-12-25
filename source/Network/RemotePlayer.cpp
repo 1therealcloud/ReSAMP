@@ -201,6 +201,21 @@ bool CRemotePlayer::WalksBySync()
            iType != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED && iType != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED;
 }
 
+bool CRemotePlayer::GetSyncedPlace(CVector& vecPos, CVector& vecSpeed)
+{
+    const uint32 SYNC_GOES_ON_MS = 500;
+    const bool bDriver = m_byteState == PLAYER_STATE_DRIVER;
+    if (!bDriver && m_byteState != PLAYER_STATE_ONFOOT)
+        return false;
+    vecPos = bDriver ? m_icSync.vecPos : m_ofSync.vecPos;
+    vecSpeed = bDriver ? m_icSync.vecMoveSpeed : m_ofSync.vecMoveSpeed;
+    const uint32 nElapsed = TickCount() - m_dwLastRecvTick;
+    vecPos += vecSpeed * (CMaths::Min(nElapsed, SYNC_GOES_ON_MS) * TIMER_STEPS_PER_SECOND / 1000.0f);
+    if (nElapsed > SYNC_GOES_ON_MS)
+        vecSpeed = CVector(0.0f, 0.0f, 0.0f);
+    return true;
+}
+
 uint16 CRemotePlayer::GetSyncedKeys()
 {
     bool bInVehicle = m_pPlayerPed->IsInVehicle();
@@ -298,7 +313,8 @@ void CRemotePlayer::Process()
             {
                 m_ofSync.lrAnalog = m_ofSync.udAnalog = 0;
                 m_pPlayerPed->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
-                m_pPlayerPed->SetPosition(m_ofSync.vecPos);
+                if (!CWorldTick::IsLed(m_pPlayerPed))
+                    m_pPlayerPed->SetPosition(m_ofSync.vecPos);
             }
         }
     }
@@ -411,7 +427,7 @@ void CRemotePlayer::UpdateOnFootPositionAndSpeed(CVector* vecPos, CVector* vecMo
 
 void CRemotePlayer::UpdateOnFootTargetPosition()
 {
-    if (!m_pPlayerPed || m_pPlayerPed->IsInVehicle())
+    if (!m_pPlayerPed || m_pPlayerPed->IsInVehicle() || CWorldTick::IsLed(m_pPlayerPed))
         return;
     CVector vecPos = m_pPlayerPed->GetPosition();
     CVector vecDelta = m_vecOnFootTargetPos - vecPos;
@@ -498,7 +514,7 @@ void CRemotePlayer::UpdateVehicleRotation()
 // on each update: teleport past 8 (z 0.5, 2 for air/boats), else nudge the speed by 6% of the error
 void CRemotePlayer::UpdateInCarTargetPosition()
 {
-    if (!m_pCurrentVehicle)
+    if (!m_pCurrentVehicle || CWorldTick::IsLed(m_pCurrentVehicle))
         return;
     CVector vecPos = m_pCurrentVehicle->GetPosition();
     CVector vecDelta = m_vecInCarTargetPos - vecPos;

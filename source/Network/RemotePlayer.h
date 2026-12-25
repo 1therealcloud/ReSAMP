@@ -119,6 +119,8 @@ public:
     bool IsPaused();
     // on foot, not riding anything and not getting in or out: its ped goes where the sync says and nothing else moves it
     bool WalksBySync();
+    // where its sync has it or the vehicle it drives now: on from the last packet for a moment, when none come it stays
+    bool GetSyncedPlace(CVector& vecPos, CVector& vecSpeed);
     float GetReportedHealth()
     {
         return m_fReportedHealth;
