@@ -66,6 +66,7 @@
 #include "PedSpecialActions.h"
 #include "Player.h"
 #include "PlayerPed.h"
+#include "PlayerSlots.h"
 #include "Stats.h"
 #include "Tasks/TaskAnims.h"
 #include "Tasks/TaskAttack.h"
@@ -3493,6 +3494,12 @@ bool CPed::IsPlayer() const
     if (GetPedType() == PEDTYPE_PLAYER1)
         return true;
     return false;
+}
+
+// ours, made in CWorld::Players' slots below the remote players'. known from the ped's constructor on
+bool CPed::IsLocalPlayer() const
+{
+    return IsPlayer() && m_pPlayerData < &CWorld::Players[FIRST_REMOTE_PLAYER_SLOT].PlayerPedData;
 }
 
 // sa-mp: a player ped placed by another client's sync

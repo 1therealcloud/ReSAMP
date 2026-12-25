@@ -26,7 +26,6 @@ public:
     static bool bHasDisplayedPlayerQuitEnterCarHelpText;
     CPed* m_pMouseLockOnRecruitPed;
     int m_iMouseLockOnRecruitTimer;
-    CPlayerPed(int32 nPlayerInfoIndex);
     virtual ~CPlayerPed();
     virtual void ProcessControl();
     virtual void SetMoveAnim() {}
@@ -65,4 +64,22 @@ public:
     {
         m_pPlayerData->bCanBeDamaged = DmgeFlag;
     }
+
+protected:
+    // a player is the local one or a remote one
+    CPlayerPed(int32 nPlayerInfoIndex);
+};
+
+// ours, in CWorld::Players' first slot: moved by the pad and seen by the camera
+class CLocalPlayerPed : public CPlayerPed
+{
+public:
+    CLocalPlayerPed(int32 nPlayerInfoIndex);
+};
+
+// another client's, moved by its sync, or one that is only shown (CModelPreview's)
+class CRemotePlayerPed : public CPlayerPed
+{
+public:
+    CRemotePlayerPed(int32 nPlayerInfoIndex);
 };

@@ -5,7 +5,7 @@
 
 class CBuilding;
 class CColModel;
-class CPlayerPed;
+class CRemotePlayerPed;
 class CDummy;
 class CEntryInfoNode;
 class CEvent;
@@ -48,7 +48,7 @@ class CVehicle;
 typedef class CPool<CEntryInfoNode, CEntryInfoNode> CEntryInfoNodePool;
 
 // sa-mp: players and actors (civilians) are the only peds, so the slot is a player's, not a cop's
-typedef class CPool<CPed, CPlayerPed> CPedPool;
+typedef class CPool<CPed, CRemotePlayerPed> CPedPool;
 
 // each pool's second argument is its largest class, which 64-bit pointers change. The vehicle slot is sized by
 // hand: CPlane or CHeli as the argument would need its header in every unit that reads the pool

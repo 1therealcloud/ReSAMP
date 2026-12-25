@@ -492,6 +492,7 @@ public:
     bool CanBeDeletedEvenInVehicle();
     bool CanSeeEntity(CEntity* pEntity, float viewAngle);
     bool IsPlayer() const;
+    bool IsLocalPlayer() const;
     bool IsRemotePlayer() const;
     void SetPedPositionInCar();
     void SetStayInSamePlaceFlag(bool bValue)

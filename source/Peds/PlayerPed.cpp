@@ -37,6 +37,7 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "PedParachute.h"
+#include "PlayerSlots.h"
 #include "Stats.h"
 #include "Tasks/Task.h"
 #include "Tasks/TaskAttack.h"
@@ -117,9 +118,16 @@ CPlayerPed::~CPlayerPed()
     }
 }
 
+CLocalPlayerPed::CLocalPlayerPed(int32 nPlayerInfoIndex) : CPlayerPed(nPlayerInfoIndex) {}
+
+CRemotePlayerPed::CRemotePlayerPed(int32 nPlayerInfoIndex) : CPlayerPed(nPlayerInfoIndex) {}
+
 void CPlayerPed::SetupPlayerPed(int32 nPlayerNum)
 {
-    CWorld::Players[nPlayerNum].pPed = new CPlayerPed(nPlayerNum);
+    if (nPlayerNum >= FIRST_REMOTE_PLAYER_SLOT)
+        CWorld::Players[nPlayerNum].pPed = new CRemotePlayerPed(nPlayerNum);
+    else
+        CWorld::Players[nPlayerNum].pPed = new CLocalPlayerPed(nPlayerNum);
 
     CWorld::Players[nPlayerNum].pPed->SetOrientation(0.0f, 0.0f, 0.0f);
 
