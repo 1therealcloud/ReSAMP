@@ -115,6 +115,8 @@ int32 CustomPipeSceneModel(rw::Atomic* pAtomic);
 int32 CustomPipeSceneModel(rw::Atomic* pAtomic, rw::vk::BatchCache** ppCache);
 // the frame's culled draws of a group in the current pass
 void CustomPipeSceneDraw(int32 group);
+// only their depth, what's see through left out
+void CustomPipeSceneDrawDepth(int32 group);
 // a librw object pipeline with the default instancing and the render callback
 rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rwpipe::InstanceDataHeader*));
 // moves the wind's noise along with the weather's wind, once a frame

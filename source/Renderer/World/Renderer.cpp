@@ -92,7 +92,6 @@ float CRenderer::ms_lowLodDistScale = 1.0f;
 static const float gfLowLodScaleMinHeight = 80.0f;
 static const float gfLowLodScaleMaxHeight = 250.0f;
 static const float gfLowLodScaleMax = 2.2f;
-static const float gfLodZShift = -100.0f;
 static const float TEST_BASE_LIGHTING_VAL = 0.05f;
 // the peds RenderEverythingBarRoads left for RenderDeferredPeds
 static CEntity* s_aDeferredPedPtrs[MAX_VISIBLE_ENTITY_PTRS];
@@ -495,7 +494,7 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
 
     float oldZShift = Scene.camera->zShift;
     Scene.camera->endUpdate();
-    Scene.camera->zShift += gfLodZShift;
+    Scene.camera->zShift += LOD_Z_SHIFT;
     Scene.camera->beginUpdate();
 
     CustomPipeBatchBegin();
@@ -528,7 +527,7 @@ void CRenderer::RenderDeferredAlpha()
     {
         float oldZShift = Scene.camera->zShift;
         Scene.camera->endUpdate();
-        Scene.camera->zShift += gfLodZShift;
+        Scene.camera->zShift += LOD_Z_SHIFT;
         Scene.camera->beginUpdate();
 
         for (int32 i = s_nNoOfLodAlphaDeferred - 1; i >= 0; i--)

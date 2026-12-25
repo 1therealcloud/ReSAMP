@@ -24,6 +24,8 @@
 #include "../shaders/vk/spv/pipe_batch_car_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_car_noAT_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_car_vert.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_depth_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_depth_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_noAT_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_frag.spv.inc"
@@ -64,6 +66,7 @@ static const int32 NUM_PIPE_TESS_SHADERS = sizeof(s_pipeTessShaders) / sizeof(rw
 static bool s_bTessShaders;
 // the batched opaque meshes' (rw::vk::batchBegin), with ray queries
 static rwpipe::Shader* s_pBatchShader;
+static rwpipe::Shader* s_pBatchDepthShader;
 // the vehicles', the second tests the alpha
 static rwpipe::Shader* s_pCarBatchShaders[2];
 
@@ -251,6 +254,7 @@ bool CustomPipeOpen()
 
     if (s_pBatchShader)
     {
+        s_pBatchDepthShader = rwpipe::Shader::create(pipe_batch_depth_vert_spv, sizeof(pipe_batch_depth_vert_spv), pipe_batch_depth_frag_spv, sizeof(pipe_batch_depth_frag_spv));
         s_pCarBatchShaders[0] =
             rwpipe::Shader::create(pipe_batch_car_vert_spv, sizeof(pipe_batch_car_vert_spv), pipe_batch_car_noAT_frag_spv, sizeof(pipe_batch_car_noAT_frag_spv));
         s_pCarBatchShaders[1] = rwpipe::Shader::create(pipe_batch_car_vert_spv, sizeof(pipe_batch_car_vert_spv), pipe_batch_car_frag_spv, sizeof(pipe_batch_car_frag_spv));
@@ -311,6 +315,11 @@ void CustomPipeClose()
     {
         s_pBatchShader->destroy();
         s_pBatchShader = NULL;
+    }
+    if (s_pBatchDepthShader)
+    {
+        s_pBatchDepthShader->destroy();
+        s_pBatchDepthShader = NULL;
     }
     s_bBatching = false;
     // the camera may go with the engine
@@ -685,6 +694,12 @@ void CustomPipeSceneDraw(int32 group)
         return;
     SetCameraNormalMatrix();
     rw::vk::sceneDraw(group, s_pBatchShader);
+}
+
+void CustomPipeSceneDrawDepth(int32 group)
+{
+    if (s_bSceneOn && s_pBatchDepthShader)
+        rw::vk::sceneDraw(group, s_pBatchDepthShader);
 }
 
 void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)

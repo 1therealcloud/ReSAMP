@@ -173,10 +173,11 @@ BehindDepth(Params prm, vec3 centre, vec3 axes[3], bool sphere, float radius)
 		py0 = py1;
 		py1 = t;
 	}
-	int x0 = ClampPixel(px0, rect.z) * OCCLUSION_W / rect.z;
-	int x1 = ClampPixel(px1, rect.z) * OCCLUSION_W / rect.z;
-	int y0 = ClampPixel(py0, rect.w) * OCCLUSION_H / rect.w;
-	int y1 = ClampPixel(py1, rect.w) * OCCLUSION_H / rect.w;
+	// a pixel more on each side: an occluder's edge doesn't cover all of the pixels it's drawn on
+	int x0 = ClampPixel(px0 - 1.0, rect.z) * OCCLUSION_W / rect.z;
+	int x1 = ClampPixel(px1 + 1.0, rect.z) * OCCLUSION_W / rect.z;
+	int y0 = ClampPixel(py0 - 1.0, rect.w) * OCCLUSION_H / rect.w;
+	int y1 = ClampPixel(py1 + 1.0, rect.w) * OCCLUSION_H / rect.w;
 	int level = 0;
 	int start = 0;
 	while(level < DEPTH_CULL_LEVELS - 1 && (x1 - x0 >= DEPTH_CULL_MAX_TEXELS || y1 - y0 >= DEPTH_CULL_MAX_TEXELS)){

@@ -56,6 +56,7 @@
 #include "../Renderer/World/Effects/Skidmarks.h"
 #include "../Renderer/World/Effects/SpecialFX.h"
 #include "../Renderer/World/Effects/WaterCannon.h"
+#include "../Renderer/World/Occlusion.h"
 #include "../Renderer/World/PostEffects.h"
 #include "../Renderer/World/RealTimeShadow.h"
 #include "../Renderer/World/Shadows.h"
@@ -347,6 +348,7 @@ bool CGame::Shutdown()
     g_ikChainMan.Exit();
 
     g_realTimeShadowMan.Exit();
+    COcclusion::Shutdown();
 
     CModelInfo::ShutDown();
     CAnimManager::Shutdown();

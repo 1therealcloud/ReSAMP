@@ -26,6 +26,7 @@
 #include "../Renderer/World/Frame.h"
 #include "../Renderer/World/FrameView.h"
 #include "../Renderer/World/GpuScene.h"
+#include "../Renderer/World/Occlusion.h"
 #include "../Renderer/World/PointLights.h"
 #include "../Renderer/World/RealTimeShadow.h"
 #include "../Renderer/World/Renderer.h"
@@ -154,6 +155,7 @@ void Idle(void* param)
 
         // before the mirror's pass, it draws them too
         CGpuScene::Dispatch();
+        COcclusion::CaptureDepth();
 
         CMirrors::BeforeMainRender();
 

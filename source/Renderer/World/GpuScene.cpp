@@ -807,6 +807,12 @@ void CGpuScene::Draw(eGpuSceneGroup group)
         CustomPipeSceneDraw(group);
 }
 
+void CGpuScene::DrawDepth(eGpuSceneGroup group)
+{
+    if (s_bEnabled && s_nCandidates > 0)
+        CustomPipeSceneDrawDepth(group);
+}
+
 void CGpuScene::Remove(CEntity* pEntity)
 {
     if (pEntity->m_gpuSlot >= 0)

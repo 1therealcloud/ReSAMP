@@ -55,7 +55,6 @@
 #include "Effects/SpecialFX.h"
 #include "Effects/WaterCannon.h"
 #include "FrameView.h"
-#include "Occlusion.h"
 #include "PointLights.h"
 #include "PostEffects.h"
 #include "RealSkybox.h"
@@ -316,8 +315,6 @@ void RenderScene(bool bOnWorker)
     bool bWet = IsRtWetActive();
     // with the sky last the peds' soft edges are blended over it, not drawn over by it
     CRenderer::RenderEverythingBarRoads(bWet || bSkyLast);
-    if (!CMirrors::bRenderingReflection)
-        COcclusion::CaptureDepth();
     if (bSkyLast)
         RenderSkyBehindWorld();
     CRenderer::RenderDeferredAlpha();

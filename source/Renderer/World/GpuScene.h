@@ -33,6 +33,8 @@ public:
     // the candidates culled, before the first pass. what can't be is drawn by the cpu
     static void Dispatch();
     static void Draw(eGpuSceneGroup group);
+    // only their depth, for COcclusion
+    static void DrawDepth(eGpuSceneGroup group);
     // its slot's free again
     static void Remove(CEntity* pEntity);
     // the server's materials on it aren't what they were

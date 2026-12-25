@@ -4,7 +4,7 @@
 #extension GL_EXT_buffer_reference_uvec2 : require
 // pipe.vert's opaque draws without specular light or wind, env mapped as PIPE_ENV_NORMAL at most, batched: the world matrix, material and
 // lights are the draw's record (rw::vk::batchAtomic). CAR: the vehicles', also env mapped as PIPE_ENV_NORMAL_XFORM and
-// PIPE_ENV_UV1_BLEND and with specular light (rw::vk::batchMesh)
+// PIPE_ENV_UV1_BLEND and with specular light (rw::vk::batchMesh). DEPTH: only what pipe_batch_depth.frag needs
 #include "pipe.glsl"
 #include "header.vert"
 
@@ -12,6 +12,10 @@ layout(location = ATTRIB_POS) in vec3 in_pos;
 
 layout(location = 0) out vec4 v_color;
 layout(location = 1) out vec2 v_tex0;
+#ifdef DEPTH
+// the texture's and the sampler's slots
+layout(location = 2) flat out uvec2 v_slots;
+#else
 #ifdef CAR
 layout(location = 2) out vec3 v_tex1;
 layout(location = 3) out vec3 v_spec;
@@ -22,6 +26,7 @@ layout(location = 4) out float v_fog;
 // the texture's, the samplers' (the env map's <<16) and the env map's slots, BATCH_* flags
 layout(location = 7) flat out uvec4 v_texture;
 layout(location = 8) flat out vec4 v_envFactor;
+#endif
 
 // keep in sync with librw's vkstate.cpp
 struct BatchDraw
@@ -49,6 +54,17 @@ layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Ba
 	BatchLights l[];
 };
 
+#ifdef DEPTH
+void
+main(void)
+{
+	BatchDraw d = BatchDraws(u_batchAddr.xy).d[gl_InstanceIndex];
+	v_tex0 = in_tex0;
+	v_color = in_color * d.matColor;
+	v_slots = d.slots.yz;
+	gl_Position = ToVulkanClip(u_proj * u_view * (d.world * vec4(in_pos, 1.0)));
+}
+#else
 // header.vert's DoDynamicLight with all the lights
 vec3
 BatchLight(BatchLightSets sets, uint s, vec3 V, vec3 N)
@@ -141,3 +157,4 @@ main(void)
 	v_fog = DoFog(gl_Position.w);
 	gl_Position = ToVulkanClip(gl_Position);
 }
+#endif

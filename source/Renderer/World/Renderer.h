@@ -90,6 +90,9 @@ public:
     }
     static void ConstructRenderList();
     static void PreRender();
+    // the camera's zShift for the lods
+    static constexpr float LOD_Z_SHIFT = -100.0f;
+
     static void RenderRoads();
     // bDeferPeds leaves the opaque peds for RenderDeferredPeds, after the wet surfaces' pass, they don't get wet
     static void RenderEverythingBarRoads(bool bDeferPeds = false);
