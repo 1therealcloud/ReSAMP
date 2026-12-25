@@ -6,7 +6,6 @@
 class CGamma
 {
 public:
-    int32 m_field0; // whether the device can do it
     float m_field4;
     float m_field8; // the last gamma set
     CGamma();

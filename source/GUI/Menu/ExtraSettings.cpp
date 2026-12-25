@@ -176,10 +176,8 @@ void CExtraSettings::Load()
     if (!ini.Get("graphics", s_aSettings[EXTRA_SETTING_SWAPCHAIN_FORMAT].GetName()))
         if (const std::string* pOld = ini.Get("vulkan", "swapchain-format"))
             s_aSettings[EXTRA_SETTING_SWAPCHAIN_FORMAT].LoadText(pOld->c_str());
-#ifdef RW_VULKAN
     // only at startup, the pipelines are made for it
     rw::vk::preferRgba8Swapchain(s_aSettings[EXTRA_SETTING_SWAPCHAIN_FORMAT].Get() == 1);
-#endif
     ApplyCharset();
 }
 
@@ -199,11 +197,9 @@ void CExtraSettings::Save()
 
 int32 CExtraSettings::GetNumValues(int32 setting)
 {
-#ifdef RW_VULKAN
     // the ray traced reflections only with ray tracing
     if (setting == EXTRA_SETTING_REFLECTIONS && !rw::vk::rtSupported())
         return s_aSettings[setting].GetNumNames() - 1;
-#endif
     return s_aSettings[setting].GetNumNames();
 }
 
@@ -212,62 +208,26 @@ bool CExtraSettings::IsAvailable(int32 setting)
     switch (setting)
     {
         case EXTRA_SETTING_REFLEX:
-#ifdef RW_VULKAN
             return rw::vk::reflexSupported() != 0;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_RAY_TRACING:
         case EXTRA_SETTING_RT_LIGHTS:
         case EXTRA_SETTING_VOLUMETRIC_LIGHTS:
-#ifdef RW_VULKAN
             return rw::vk::rtSupported() != 0;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_AO:
-#ifdef RW_VULKAN
             return rw::vk::ssaoSupported() != 0;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_REFLECTIONS:
-#ifdef RW_VULKAN
             return rw::vk::sceneCopySupported() != 0;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_TESSELLATION:
-#ifdef RW_VULKAN
             return rw::vk::tessellationSupported() != 0;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_OCCLUSION_CULLING:
-#ifdef RW_VULKAN
             return rw::vk::occlusionSupported() != 0;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_BATCH_DRAWS:
-#ifdef RW_VULKAN
             return rw::vk::batchSupported() != 0;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_GPU_CULLING:
-#ifdef RW_VULKAN
             return rw::vk::sceneSupported() != 0;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_RAIN_EFFECTS:
         case EXTRA_SETTING_SWAPCHAIN_FORMAT:
-#ifdef RW_VULKAN
             return true;
-#else
-            return false;
-#endif
         case EXTRA_SETTING_TEXTURE_VARIATION:
             return IsTexDbLoaded();
     }
@@ -284,11 +244,7 @@ bool CExtraSettings::IsValueAvailable(int32 setting, int32 value)
             return IsRealSkyboxAvailable();
         if (value == SKY_VOLUMETRIC_LOW || value == SKY_VOLUMETRIC_HIGH)
         {
-#ifdef RW_VULKAN
             return rw::vk::cloudsSupported() != 0;
-#else
-            return false;
-#endif
         }
     }
     return true;

@@ -39,10 +39,8 @@ float RtShadowsFlicker(uint32 nSeed);
 // pSource (a scraping vehicle's, NULL for the bullets'), so a long scrape doesn't fill the flashes
 void RtShadowsAddSpark(const CVector& vecPos, const CVector& vecOut, const void* pSource);
 
-#ifdef RW_VULKAN
 // the frame's casters and sun, after the peds' bones are set (CRenderer::PreRender) and before the scene is drawn
 void RtShadowsBuild();
-#endif
 // how much more the air scatters in the current weather, the hazier the more, between the old and the new weather's
 float GetRtScatterWeather();
 

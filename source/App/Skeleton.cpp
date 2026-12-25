@@ -101,8 +101,8 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
         return FALSE;
     }
 
-    // the platform's sdl window in place of the win32 handle (displayID), librw's gl3 device makes its
-    // context in it and leaves its size and fullscreen to the platform
+    // the platform's sdl window in place of the win32 handle (displayID), librw's device makes its
+    // surface in it and leaves its size and fullscreen to the platform
     static SDL_Window* window;
     window = gWindow;
     openParams.window = &window;
@@ -111,13 +111,11 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
     openParams.height = RsGlobal.screenHeight;
     openParams.windowtitle = RsGlobal.appName;
 
-#ifdef RW_VULKAN
     const std::string cacheDir = CFileMgr::GetUserPath("cache");
     char utf8CacheDir[GAME_MAX_PATH * UTF8_MAX_CHAR + 1];
     SystemToUtf8(cacheDir.c_str(), utf8CacheDir, sizeof(utf8CacheDir));
     if (MakeDirectory(cacheDir.c_str()))
         rw::vk::setCacheDir(utf8CacheDir);
-#endif
     if (!rw::Engine::open(&openParams))
     {
         CLog::Print("! renderware: engine open failed: %s", rw::getErrorText());

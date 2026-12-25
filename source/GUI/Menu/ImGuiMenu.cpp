@@ -1,7 +1,11 @@
 // The imgui menu: dear imgui's context, its sdl3 input and its renderer on librw's device
 #include "ImGuiMenu.h"
 
+#include "../../App/Input/Keyboard.h"
+#include "../../FrontEnd/Frontend.h"
 #include "../DXUT/FontFace.h"
+#include "../DXUT/FontRender.h"
+#include "../DXUT/GuiBase.h"
 #include "../Windows/CmdWindow.h"
 #include "../Windows/ConsoleWindow.h"
 #include "../Windows/DebugOverlay.h"
@@ -9,16 +13,7 @@
 
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
-#ifdef RW_VULKAN
 #include <imgui_impl_vulkan.h>
-#else
-#include <imgui_impl_opengl3.h>
-#endif
-#include "../../App/Input/Keyboard.h"
-#include "../../FrontEnd/Frontend.h"
-#include "../DXUT/FontRender.h"
-#include "../DXUT/GuiBase.h"
-
 #include <tracy/Tracy.hpp>
 
 // the key that opens and closes the menu: free in the game and in sa-mp (f6-f10 are sa-mp's)
@@ -46,7 +41,6 @@ static bool s_bKeyTaken[SDL_SCANCODE_COUNT];
 static SDL_MouseButtonFlags s_passedButtons;
 // the font's height the style was sized for
 static float s_fScale;
-#ifdef RW_VULKAN
 // the swapchain's format the pipeline was made for
 static VkFormat s_colorFormat;
 
@@ -78,9 +72,7 @@ static uint64 s_nOverlayFrame;
 #include "../../Renderer/shaders/vk/spv/overlay_vert.spv.inc"
 
 static void DestroyCache();
-#endif
 
-#ifdef RW_VULKAN
 static bool InitRenderer()
 {
     rw::vk::OverlayInfo info;
@@ -448,33 +440,6 @@ static void DrawOverlay(VkCommandBuffer cmd)
     if (s_crosshairData.Valid)
         ImGui_ImplVulkan_RenderDrawData(&s_crosshairData, cmd);
 }
-#else
-static bool InitRenderer()
-{
-    // its gl loader is the desktop one
-    if (rw::gl3::gl3Caps.gles)
-        return false;
-    return ImGui_ImplOpenGL3_Init(rw::gl3::gl3Caps.glversion >= 32 ? "#version 150" : "#version 130");
-}
-
-static void ShutdownRenderer()
-{
-    ImGui_ImplOpenGL3_Shutdown();
-}
-
-// librw's overlay: before the swap, into the window's framebuffer
-static void DrawOverlay()
-{
-    if (!s_bFrameReady)
-        return;
-    s_bFrameReady = false;
-
-    ZoneScopedN("ImGuiMenu render");
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-    if (s_crosshairData.Valid)
-        ImGui_ImplOpenGL3_RenderDrawData(&s_crosshairData);
-}
-#endif
 
 // after the frame's ImGui::Render, or for the last one's shown again
 static void BuildCrosshair()
@@ -530,11 +495,7 @@ void CImGuiMenu::Init(SDL_Window* pWindow)
     CConsoleWindow::InitFonts();
     CDebugOverlay::InitFonts();
 
-#ifdef RW_VULKAN
     bool bPlatform = ImGui_ImplSDL3_InitForVulkan(pWindow);
-#else
-    bool bPlatform = ImGui_ImplSDL3_InitForOpenGL(pWindow, SDL_GL_GetCurrentContext());
-#endif
     if (!bPlatform)
     {
         ImGui::DestroyContext();
@@ -550,12 +511,8 @@ void CImGuiMenu::Init(SDL_Window* pWindow)
         return;
     }
 
-#ifdef RW_VULKAN
     rw::vk::setOverlayCallback(DrawOverlay);
     rw::vk::setOverlayPrepareCallback(PrepareOverlay);
-#else
-    rw::gl3::setOverlayCallback(DrawOverlay);
-#endif
     s_fScale = 0.0f;
     s_bInitialised = true;
 }
@@ -565,12 +522,8 @@ void CImGuiMenu::Shutdown()
     if (!s_bInitialised)
         return;
 
-#ifdef RW_VULKAN
     rw::vk::setOverlayCallback(NULL);
     rw::vk::setOverlayPrepareCallback(NULL);
-#else
-    rw::gl3::setOverlayCallback(NULL);
-#endif
     ShutdownRenderer();
     DestroyCrosshair();
     ImGui_ImplSDL3_Shutdown();
@@ -797,7 +750,6 @@ void CImGuiMenu::Frame()
 
     ZoneScopedN("ImGuiMenu frame");
 
-#ifdef RW_VULKAN
     // a new swapchain of another format needs another pipeline
     rw::vk::OverlayInfo info;
     rw::vk::getOverlayInfo(&info);
@@ -820,7 +772,6 @@ void CImGuiMenu::Frame()
             return;
         }
     }
-#endif
     // optimisation: the overlay alone is drawn again when it changes, else what the last frame drew is
     bool bOverlayChanged = CDebugOverlay::Update();
     if (!IsOpen() && !bOverlayChanged && s_bOverlayDrawn)
@@ -830,15 +781,9 @@ void CImGuiMenu::Frame()
         return;
     }
     s_bOverlayDrawn = !IsOpen();
-#ifdef RW_VULKAN
     s_bCacheDirty = s_bOverlayDrawn;
-#endif
 
-#ifdef RW_VULKAN
     ImGui_ImplVulkan_NewFrame();
-#else
-    ImGui_ImplOpenGL3_NewFrame();
-#endif
     // the fps counter alone leaves the cursor to the game
     ImGuiIO& io = ImGui::GetIO();
     if (IsOpen())

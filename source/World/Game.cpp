@@ -479,7 +479,7 @@ bool CGame::InitialiseRenderWare()
     m_pWorkingMatrix1 = rw::Matrix::create();
     m_pWorkingMatrix2 = rw::Matrix::create();
 
-    // gl3 loses no device, so the original's d3d9 restore callback (which reinits the real time shadows,
+    // vulkan loses no device, so the original's d3d9 restore callback (which reinits the real time shadows,
     // the mirrors and sa-mp's device objects) has nothing to chain to
 
     return true;

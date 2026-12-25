@@ -24,7 +24,6 @@
 
 #include <string.h>
 
-#ifdef RW_VULKAN
 extern int32 NumExtraDirLightsInWorld;
 
 #define GPU_SCENE_MAX_CANDIDATES rw::vk::SCENE_CANDIDATES
@@ -147,11 +146,9 @@ static void Fallback(const tGpuCandidate* c)
 {
     CRenderer::AddGpuFallback(c->pEntity, c->group == GPU_SCENE_LODS);
 }
-#endif
 
 void CGpuScene::BeginScan()
 {
-#ifdef RW_VULKAN
     s_nCandidates = 0;
     if (++s_nFrame == 0)
         s_nFrame = 1;
@@ -165,12 +162,10 @@ void CGpuScene::BeginScan()
         s_aPairs = new uint32[GPU_SCENE_MAX_CANDIDATES * 2];
         s_aPairCandidates = new int32[GPU_SCENE_MAX_CANDIDATES];
     }
-#endif
 }
 
 void CGpuScene::EndScan()
 {
-#ifdef RW_VULKAN
     if (!s_bEnabled)
         return;
     tGpuSceneParams& p = s_params;
@@ -217,12 +212,10 @@ void CGpuScene::EndScan()
         memcpy(p.rect, pDepth->rect, sizeof(p.rect));
         p.clip[3] = 1.0f;
     }
-#endif
 }
 
 bool CGpuScene::IsCandidate(CEntity* pEntity)
 {
-#ifdef RW_VULKAN
     if (!s_bEnabled)
         return false;
     rw::Object* pObject = (rw::Object*)pEntity->GetRwObject();
@@ -377,14 +370,10 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     pSlot->lastFrame = s_nFrame;
     pEntity->m_gpuFrame = s_nFrame;
     return true;
-#else
-    return false;
-#endif
 }
 
 bool CGpuScene::Add(CEntity* pEntity)
 {
-#ifdef RW_VULKAN
     if (!s_bEnabled || pEntity->m_gpuFrame != s_nFrame || pEntity->m_gpuSlot < 0 || s_nCandidates >= GPU_SCENE_MAX_CANDIDATES)
         return false;
     // fading, the sorted list's
@@ -400,14 +389,10 @@ bool CGpuScene::Add(CEntity* pEntity)
     c->lights = pSlot->lights;
     c->bSeen = true;
     return true;
-#else
-    return false;
-#endif
 }
 
 void CGpuScene::PreRender()
 {
-#ifdef RW_VULKAN
     ZoneScopedN("CGpuScene::PreRender");
     uint32 done;
     const uint32* pFeedback = rw::vk::sceneFeedback(&done);
@@ -433,12 +418,10 @@ void CGpuScene::PreRender()
         // the streaming keeps what's drawn
         pEntity->RenderedOnGpu();
     }
-#endif
 }
 
 void CGpuScene::Dispatch()
 {
-#ifdef RW_VULKAN
     if (!s_bEnabled || s_nCandidates == 0)
         return;
     ZoneScopedN("CGpuScene::Dispatch");
@@ -546,32 +529,23 @@ void CGpuScene::Dispatch()
     }
     for (int32 i = 0; i < s_nCandidates; i++)
         Fallback(&s_aCandidates[i]);
-#endif
 }
 
 void CGpuScene::Draw(eGpuSceneGroup group)
 {
-#ifdef RW_VULKAN
     if (s_bEnabled && s_nCandidates > 0)
         CustomPipeSceneDraw(group);
-#endif
 }
 
 void CGpuScene::Remove(CEntity* pEntity)
 {
-#ifdef RW_VULKAN
     if (pEntity->m_gpuSlot >= 0)
         rw::vk::sceneFreeInstance(pEntity->m_gpuSlot);
-#endif
     pEntity->m_gpuSlot = -1;
     pEntity->m_gpuFrame = 0;
 }
 
 int32 CGpuScene::GetNumCandidates()
 {
-#ifdef RW_VULKAN
     return s_nCandidates;
-#else
-    return 0;
-#endif
 }

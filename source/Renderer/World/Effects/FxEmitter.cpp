@@ -36,21 +36,14 @@ static const int32 FX_NUM_SOFT_TEXTURES = sizeof(FX_SOFT_TEXTURES) / sizeof(FX_S
 // how deep the particles RenderAddTri adds fade in, in their normals' x: 0 for not at all
 static float s_softDepth;
 
-#ifdef RW_VULKAN
 // built from Renderer/shaders/vk/softparticle.vert and softparticle.frag by Renderer/shaders/gen.py
 #include "../../shaders/vk/spv/softparticle_frag.spv.inc"
 #include "../../shaders/vk/spv/softparticle_vert.spv.inc"
 namespace rwsoft = rw::vk;
-#else
-// built from Renderer/shaders/gl/softparticle.vert and softparticle.frag by Renderer/shaders/gen.py
-#include "../../shaders/gl/inc/softparticle_frag.inc"
-#include "../../shaders/gl/inc/softparticle_vert.inc"
-namespace rwsoft = rw::gl3;
-#endif
 
 static rwsoft::Shader* s_pSoftShader;
 static bool s_bSoftShaderTried;
-// what's behind the particles: rw::vk::sceneDistance's raster (the distance) or rw::gl3::sceneDepth's (the depth)
+// what's behind the particles: rw::vk::sceneDistance's raster
 static rw::Texture* s_pSoftDistance;
 
 // the soft particles' shader and what's behind them for what's drawn until FxSoftEnd, false where they stay hard
@@ -63,13 +56,7 @@ static bool FxSoftBegin(rw::Camera* camPtr)
     if (!s_bSoftShaderTried)
     {
         s_bSoftShaderTried = true;
-#ifdef RW_VULKAN
         s_pSoftShader = rwsoft::Shader::create(softparticle_vert_spv, sizeof(softparticle_vert_spv), softparticle_frag_spv, sizeof(softparticle_frag_spv));
-#else
-        const char* vs[] = {rwsoft::shaderDecl, rwsoft::header_vert_src, softparticle_vert_src, NULL};
-        const char* fs[] = {rwsoft::shaderDecl, rwsoft::header_frag_src, softparticle_frag_src, NULL};
-        s_pSoftShader = rwsoft::Shader::create(vs, fs);
-#endif
     }
     if (!s_pSoftDistance)
     {
@@ -84,11 +71,7 @@ static bool FxSoftBegin(rw::Camera* camPtr)
         return false;
 
     // the frame's first soft prim makes it, after the opaque scene
-#ifdef RW_VULKAN
     rw::Raster* pRaster = rwsoft::sceneDistance();
-#else
-    rw::Raster* pRaster = rwsoft::sceneDepth();
-#endif
     if (!pRaster)
         return false;
     s_pSoftDistance->raster = pRaster;

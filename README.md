@@ -3,7 +3,7 @@
 ![](docs/images/samp.svg)
 
 ReSAMP is a project that builds GTA San Andreas from source with the SA-MP 0.3.7-R5 client built directly into the engine: no hooks, no address patches, no loaders.\
-It ships as a single native executable for Windows (x64, x86), Linux (x64) and macOS (arm64), rendering through librw on Vulkan 1.3 or OpenGL 3.3
+It ships as a single native executable for Windows (x64, x86), Linux (x64) and macOS (arm64), rendering through librw on Vulkan 1.3
 
 The single-player game was cut out, and sa-mp's client was ported into
 the engine in its place.
@@ -23,7 +23,7 @@ their scripts run as they are, with the opcodes and functions that touch the ori
 
 - Single player removed entirely.
 - Windows, Linux and macOS, 32-bit and 64-bit builds.
-- Vulkan 1.3 or OpenGL 3.3, on librw (Vulkan goes through MoltenVK on macOS).
+- Vulkan 1.3 instead of Direct3D 9, on librw (through MoltenVK on macOS).
 - Most high frame rate bugs fixed: the game logic runs at any frame rate as it does at 30 fps.
 - Aspect ratios from 4:3 to 32:9 in the settings (like exdisp.asi), the HUD isn't stretched.
 - Collision reworked and optimised (a triangle BVH for col models, a finer ped grid, SSE sphere tests, cached bounds).
@@ -42,7 +42,7 @@ their scripts run as they are, with the opcodes and functions that touch the ori
 
 Everything is optional and off by default. The settings menu opens on F11.
 
-- Hardware ray tracing (ray queries) on Vulkan: shadows, reflections, lights and ambient occlusion.
+- Hardware ray tracing (ray queries): shadows, reflections, lights and ambient occlusion.
 - Soft ray traced shadows with temporal accumulation.
 - SSAO and GTAO: ambient occlusion without ray tracing.
 - SSR: reflections without ray tracing.
@@ -66,14 +66,13 @@ cmake --preset windows-x64          # or windows-x86, linux, macos
 cmake --build build/cmake/windows-x64 --config Release
 ```
 
-`-DGTA_RENDERER=VULKAN` picks Vulkan (the default is `GL3`). The executable goes to
-`build/binaries/<arch>[-vulkan]/<config>/`. `GTA_GAME_DIR` and `GTA_DEBUG_ARGS` set the debugger's working folder and
+The executable goes to `build/binaries/<arch>-vulkan/<config>/`. `GTA_GAME_DIR` and `GTA_DEBUG_ARGS` set the debugger's working folder and
 command line; `-DGTA_TRACY=ON` builds with the Tracy profiler.
 
-On macOS (12 or newer) Xcode's command line tools, CMake and Ninja are enough. The Vulkan build needs `libMoltenVK.dylib` (from
+On macOS (12 or newer) Xcode's command line tools, CMake and Ninja are enough. The game needs `libMoltenVK.dylib` (from
 [MoltenVK's releases](https://github.com/KhronosGroup/MoltenVK/releases)) next to the executable, or an installed Vulkan SDK.
 
-CI builds Release with both renderers for Windows and Linux (x64) and macOS (arm64), and publishes it as a nightly
+CI builds Release for Windows and Linux (x64) and macOS (arm64), and publishes it as a nightly
 release from `master`. The other configurations are built by hand: Actions, build, Run workflow.
 
 ## Running

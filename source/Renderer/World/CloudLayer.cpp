@@ -36,34 +36,25 @@ static const float CLOUD_MOON_LIGHT = 0.12f;
 static const float CLOUD_TWILIGHT_END = -0.25f;
 static const CVector CLOUD_TO_MOON(0.0f, -0.99f, 0.15f);
 
-#ifdef RW_VULKAN
 static float s_fDriftX;
 static float s_fDriftY;
-#endif
 static float s_fSunVisibility = 1.0f;
 
 bool IsCloudLayerEnabled()
 {
-#ifdef RW_VULKAN
     int32 sky = CExtraSettings::Get(EXTRA_SETTING_CLOUDS);
     return (sky == SKY_VOLUMETRIC_LOW || sky == SKY_VOLUMETRIC_HIGH) && rw::vk::cloudsSupported();
-#else
-    return false;
-#endif
 }
 
-#ifdef RW_VULKAN
 // where the layer's drawn from, the camera's frame: under it before the scene, in or over it after
 static bool IsCameraUnderLayer()
 {
     return Scene.camera->getFrame()->getLTM()->pos.z < CLOUD_BOTTOM;
 }
-#endif
 
 void CloudLayerRender()
 {
     s_fSunVisibility = 1.0f;
-#ifdef RW_VULKAN
     if (!IsCloudLayerEnabled() || !CGame::CanSeeOutSideFromCurrArea())
         return;
     CRenderZone zone("CloudLayerRender");
@@ -118,17 +109,14 @@ void CloudLayerRender()
     const CVector& vecSun = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
     rw::V3d dir = {vecSun.x, vecSun.y, vecSun.z};
     s_fSunVisibility = rw::vk::cloudsTransmittance(dir);
-#endif
 }
 
 void CloudLayerRenderOverScene()
 {
-#ifdef RW_VULKAN
     if (!IsCloudLayerEnabled() || !CGame::CanSeeOutSideFromCurrArea() || IsCameraUnderLayer())
         return;
     CRenderZone zone("CloudLayerRenderOverScene");
     rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH);
-#endif
 }
 
 float CloudLayerSunVisibility()

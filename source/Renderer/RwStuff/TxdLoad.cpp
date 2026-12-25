@@ -37,7 +37,7 @@ rw::Texture* RwTextureGtaStreamRead(rw::Stream* stream)
     {
         return NULL;
     }
-    // the pc txds hold d3d rasters, which librw's gl3 can't draw, so they're converted as they load
+    // the pc txds hold d3d rasters, which vulkan can't draw, so they're converted as they load
     pTexture->raster = rw::Raster::convertTexToCurrentPlatform(pTexture->raster);
 
     uint32 texFilterMode = pTexture->getFilter();

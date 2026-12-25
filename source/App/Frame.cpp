@@ -99,10 +99,8 @@ void Idle(void* param)
 
     uint64 frameStart = SDL_GetTicksNS();
 
-#ifdef RW_VULKAN
     // nvidia reflex: the frame's markers, the device marks its submit and present
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_START);
-#endif
 
     CTimer::Update();
 
@@ -118,10 +116,8 @@ void Idle(void* param)
 
     CPointLights::InitForFrame();
 
-#ifdef RW_VULKAN
     // the pads take the pumped input first thing
     rw::vk::reflexMarker(rw::vk::REFLEX_INPUT_SAMPLE);
-#endif
     CGame::Process();
 
     AudioEngine.Service();
@@ -129,19 +125,15 @@ void Idle(void* param)
     UpdateRenderEnv();
     SetLightsWithTimeOfDayColour(Scene.world);
 
-#ifdef RW_VULKAN
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_END);
-#endif
 
     if (param == NULL)
         return;
 
     uint64 updated = SDL_GetTicksNS();
 
-#ifdef RW_VULKAN
     // from here the frame is built and recorded, the present thread submits it
     rw::vk::reflexMarker(rw::vk::REFLEX_RENDERSUBMIT_START);
-#endif
 
     if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN)
     {
@@ -167,11 +159,9 @@ void Idle(void* param)
         GuiPreRender();
         ObjectMaterialsPreRender();
 
-#ifdef RW_VULKAN
         // optimisation: before the camera's update, whose pass the build would otherwise end and begin again,
         // resolving its multisampled colour for nothing
         RtShadowsBuild();
-#endif
 
         if (CWeather::LightningFlash)
         {

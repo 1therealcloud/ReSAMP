@@ -103,13 +103,7 @@ void LogStartup(int argc, char** argv)
 #else
     const char* system = "Linux";
 #endif
-#ifdef RW_VULKAN
-    const char* renderer = "Vulkan";
-#else
-    const char* renderer = "OpenGL";
-#endif
-    CLog::Print("gta_sa %s build %d, %s %d %d (%s %d-bit, %s)", config, GetBuildNumber(), aMonthNames[BUILD_MONTH - 1], BUILD_DAY, BUILD_YEAR, system, (int)sizeof(void*) * 8,
-                renderer);
+    CLog::Print("gta_sa %s build %d, %s %d %d (%s %d-bit, Vulkan)", config, GetBuildNumber(), aMonthNames[BUILD_MONTH - 1], BUILD_DAY, BUILD_YEAR, system, (int)sizeof(void*) * 8);
     CLog::Print("commit[%s] branch[%s]", BUILD_COMMIT, BUILD_BRANCH);
 
     // the server's password stays out of the log
@@ -144,19 +138,12 @@ void LogRenderDevice()
     CLog::Print("* workers: %d", CJobManager::GetNumThreads() - 1);
     if (*CCpuInfo::GetInstructionSets())
         CLog::Print("* instruction sets: %s", CCpuInfo::GetInstructionSets());
-#ifdef RW_VULKAN
     rw::vk::DeviceInfo info;
     rw::vk::getDeviceInfo(&info);
     CLog::Print("* GPU [vendor:%04X]-[device:%04X]: %s", info.vendorId, info.deviceId, info.name);
     // vulkan.h's VK_API_VERSION_ packing, the header isn't in the game's
     CLog::Print("* driver: %s, vulkan %u.%u.%u", info.driver, (info.apiVersion >> 22) & 0x7F, (info.apiVersion >> 12) & 0x3FF, info.apiVersion & 0xFFF);
     CLog::Print("* video memory: %u mb", (uint32)(info.memory / (1024 * 1024)));
-#else
-    rw::gl3::DeviceInfo info;
-    rw::gl3::getDeviceInfo(&info);
-    CLog::Print("* GPU: %s (%s)", info.name ? info.name : "unknown", info.vendor ? info.vendor : "unknown");
-    CLog::Print("* driver: opengl %s", info.version ? info.version : "unknown");
-#endif
     CLog::Print("* RAM: %d mb", SDL_GetSystemRAM());
     CLog::Print("");
 }

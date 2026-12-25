@@ -600,7 +600,7 @@ void CClothesBuilder::BuildBoneIndexConversionTable(uint8* pTable, rw::HAnimHier
 
 void CClothesBuilder::PlaceTextureOnTopOfTexture(rw::Texture* pDest, rw::Texture* pSrc)
 {
-    // the clothes txd's raster read through a 32-bit copy, the gl3 one may not have 4 bytes a pixel
+    // the clothes txd's raster read through a 32-bit copy, librw's may not have 4 bytes a pixel
     rw::Raster* pSrcRaster = RasterCopyAs8888(pSrc->raster);
     rw::Raster* pDestRaster = pDest->raster;
     int32 i;

@@ -432,17 +432,10 @@ rw::Texture* CShadowCamera::GetRwRenderTexture()
     return m_pShadowTexture;
 }
 
-#ifdef RW_VULKAN
 // built from librw's im2d.vert and shaders/vk/shadowblur.frag by shaders/gen.py
 #include "../shaders/vk/spv/im2d_vert.spv.inc"
 #include "../shaders/vk/spv/shadowblur_frag.spv.inc"
 namespace rwshadow = rw::vk;
-#else
-// built from shaders/gl/im2d.vert and shaders/gl/shadowblur.frag by shaders/gen.py
-#include "../shaders/gl/inc/im2d_vert.inc"
-#include "../shaders/gl/inc/shadowblur_frag.inc"
-namespace rwshadow = rw::gl3;
-#endif
 
 static rwshadow::Shader* GetShadowFilterShader()
 {
@@ -451,13 +444,7 @@ static rwshadow::Shader* GetShadowFilterShader()
     if (!s_bTried)
     {
         s_bTried = true;
-#ifdef RW_VULKAN
         s_pShader = rwshadow::Shader::create(im2d_vert_spv, sizeof(im2d_vert_spv), shadowblur_frag_spv, sizeof(shadowblur_frag_spv));
-#else
-        const char* vs[] = {rwshadow::shaderDecl, rwshadow::header_vert_src, im2d_vert_src, NULL};
-        const char* fs[] = {rwshadow::shaderDecl, rwshadow::header_frag_src, shadowblur_frag_src, NULL};
-        s_pShader = rwshadow::Shader::create(vs, fs);
-#endif
     }
     return s_pShader;
 }

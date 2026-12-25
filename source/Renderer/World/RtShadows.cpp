@@ -1,9 +1,6 @@
 #include "RtShadows.h"
 
 #include "../../Core/Maths/Maths.h"
-#include "../../World/Weather/Weather.h"
-
-#ifdef RW_VULKAN
 #include "../../Core/Templates/PtrList.h"
 #include "../../Core/Timer.h"
 #include "../../GUI/Menu/ExtraSettings.h"
@@ -22,6 +19,7 @@
 #include "../../World/Sector.h"
 #include "../../World/Weather/Clock.h"
 #include "../../World/Weather/TimeCycle.h"
+#include "../../World/Weather/Weather.h"
 #include "../../World/World.h"
 #include "../Draw.h"
 #include "../Pipes/CustomBuildingDNPipeline.h"
@@ -110,7 +108,6 @@ static const float RT_SEARCHLIGHT_OUT = 1.5f;
 static const int32 RT_MAX_SPOT_LIGHTS = 128;
 // the flashes kept until they've faded
 static const int32 RT_MAX_FLASHES = 64;
-#endif
 // how much more the air scatters in each weather, the hazier the more (stalker's sun_shafts_intensity). past the
 // table, sa-mp's own ones, as in the clear ones
 static const float RT_SCATTER_WEATHER[] = {
@@ -141,7 +138,6 @@ static const uint32 RT_EXPLOSION_FLASH_TIME = 250;
 // a flame's flicker: its lowest, and its waves' speeds in radians per second
 static const float RT_FLICKER_LOW = 0.7f;
 static const float RT_FLICKER_SPEED[3] = {11.0f, 17.0f, 29.0f};
-#ifdef RW_VULKAN
 // a spark's flash: how far out from where it's struck, its range, colour and how long it fades over, the shortest
 // time between a source's, and the sources timed at once (the longest unheard of gives way)
 static const float RT_SPARK_OUT = 0.3f;
@@ -202,8 +198,6 @@ static const float RT_SHADOW_CULL_MARGIN = 1.0f;
 // the water has drawn them
 static bool s_bRenderedOnWater;
 
-#endif
-
 static float GetScatterWeather(int16 nWeather)
 {
     return nWeather >= 0 && nWeather < (int16)(sizeof(RT_SCATTER_WEATHER) / sizeof(RT_SCATTER_WEATHER[0])) ? RT_SCATTER_WEATHER[nWeather] : 1.0f;
@@ -216,33 +210,20 @@ float GetRtScatterWeather()
 
 bool AreRtShadowsEnabled()
 {
-#ifdef RW_VULKAN
     // the extra graphics settings' ray tracing, off where the device can't
     return CExtraSettings::Get(EXTRA_SETTING_RAY_TRACING) != 0;
-#else
-    return false;
-#endif
 }
 
 bool AreRtReflectionsEnabled()
 {
-#ifdef RW_VULKAN
     return CustomPipeGetReflectionMode() == 2 && rw::vk::rtSupported();
-#else
-    return false;
-#endif
 }
 
 bool AreRtLightsEnabled()
 {
-#ifdef RW_VULKAN
     return AreRtShadowsEnabled() && CExtraSettings::Get(EXTRA_SETTING_RT_LIGHTS) != 0;
-#else
-    return false;
-#endif
 }
 
-#ifdef RW_VULKAN
 // out of the body round the lamp by fOut, it would shadow its own light
 static void AddSpotLight(const CVector& vecPos, const CVector& vecDir, float fOut, float fRange, float fSpotCos, const float* pColour)
 {
@@ -259,26 +240,20 @@ static void AddSpotLight(const CVector& vecPos, const CVector& vecDir, float fOu
     light.color[2] = pColour[2];
     light.clear = 0.0f;
 }
-#endif
 
 void RtShadowsAddHeadLight(const CVector& vecPos, const CVector& vecDir)
 {
-#ifdef RW_VULKAN
     static const float aColour[3] = {RT_HEADLIGHT_BRIGHTNESS, RT_HEADLIGHT_BRIGHTNESS, RT_HEADLIGHT_BRIGHTNESS};
     AddSpotLight(vecPos, vecDir, RT_HEADLIGHT_OUT, RT_HEADLIGHT_RANGE, RT_HEADLIGHT_SPOT_COS, aColour);
-#endif
 }
 
 void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bBrake)
 {
-#ifdef RW_VULKAN
     AddSpotLight(vecPos, vecDir, RT_TAILLIGHT_OUT, RT_TAILLIGHT_RANGE, RT_TAILLIGHT_SPOT_COS, bBrake ? RT_BRAKELIGHT_COLOUR : RT_TAILLIGHT_COLOUR);
-#endif
 }
 
 void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime, float fClear)
 {
-#ifdef RW_VULKAN
     if (!AreRtLightsEnabled() || nTime == 0)
         return;
     // a full list drops its oldest
@@ -298,12 +273,10 @@ void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fG
     flash.light.clear = fClear;
     flash.nStart = CTimer::GetTimeInMilliseconds();
     flash.nTime = nTime;
-#endif
 }
 
 void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear, const CVector& vecHaze)
 {
-#ifdef RW_VULKAN
     if (!AreRtLightsEnabled() || s_nSpotLights >= RT_MAX_SPOT_LIGHTS)
         return;
     rw::vk::RtLight& light = s_aSpotLights[s_nSpotLights++];
@@ -316,7 +289,6 @@ void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fG
     light.color[1] = fGreen;
     light.color[2] = fBlue;
     light.clear = fClear;
-#endif
 }
 
 void RtShadowsAddMuzzleFlash(const CVector& vecPos)
@@ -349,7 +321,6 @@ float RtShadowsFlicker(uint32 nSeed)
 
 void RtShadowsAddSpark(const CVector& vecPos, const CVector& vecOut, const void* pSource)
 {
-#ifdef RW_VULKAN
     struct SparkSource
     {
         const void* pSource;
@@ -380,12 +351,10 @@ void RtShadowsAddSpark(const CVector& vecPos, const CVector& vecOut, const void*
     }
     pFound->nLastTime = nNow;
     RtShadowsAddFlash(vecPos + vecOut * RT_SPARK_OUT, RT_SPARK_RANGE, RT_SPARK_COLOUR[0], RT_SPARK_COLOUR[1], RT_SPARK_COLOUR[2], RT_SPARK_TIME);
-#endif
 }
 
 void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget, float fTanCone, float fBrightness)
 {
-#ifdef RW_VULKAN
     CVector vecDir = vecTarget - vecSource;
     float fDist = vecDir.Magnitude();
     if (fDist < 0.01f)
@@ -395,10 +364,8 @@ void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget,
     float fColour = RT_SEARCHLIGHT_BRIGHTNESS * fBrightness;
     float aColour[3] = {fColour * 200.0f / 255.0f, fColour * 200.0f / 255.0f, fColour};
     AddSpotLight(vecSource, vecDir, RT_SEARCHLIGHT_OUT, fDist * RT_SEARCHLIGHT_REACH, fSpotCos, aColour);
-#endif
 }
 
-#ifdef RW_VULKAN
 #ifdef TRACY_ENABLE
 // the atomics added this frame, and the ones of them swaying with the wind
 static int32 s_nCasters;
@@ -842,11 +809,9 @@ void RtShadowsBuild()
     rw::vk::rtSetLights(aLights, nLights);
     rw::vk::rtBuild();
 }
-#endif
 
 void RtShadowsRender()
 {
-#ifdef RW_VULKAN
     CRenderZone zone("RtShadowsRender");
     if (s_bRenderedOnWater)
     {
@@ -863,22 +828,16 @@ void RtShadowsRender()
     if (!(s_bSun || s_bAo || s_bLights))
         return;
     rw::vk::rtRenderShadows();
-#endif
 }
 
 bool IsRtWetActive()
 {
-#ifdef RW_VULKAN
     // the reflections are traced for the scene's camera, a mirror's pass keeps the coronas' ones
     return s_bReflections && CWeather::WetRoads > 0.0f && CGame::currArea == AREA_MAIN_MAP && !CMirrors::bRenderingReflection && rw::vk::rtReflectionsReady();
-#else
-    return false;
-#endif
 }
 
 void RtReflectionsRenderWet()
 {
-#ifdef RW_VULKAN
     if (!IsRtWetActive())
         return;
     CRenderZone zone("RtReflectionsRenderWet");
@@ -886,28 +845,21 @@ void RtReflectionsRenderWet()
     // only what's drawn, WetRoads itself drives the handling
     float fWet = CWeather::WetRoads * CExtraSettings::GetMultiplier(EXTRA_MULT_WET_REFLECTIONS);
     rw::vk::rtRenderWet(CMaths::Min(fWet, 1.0f), CMaths::Min(fRipples, 1.0f), (CTimer::GetTimeInMilliseconds() % RT_RIPPLE_TIME_WRAP) / 1000.0f);
-#endif
 }
 
 bool RtShadowsBeginWater()
 {
-#ifdef RW_VULKAN
     // from under it they fall on the bed, drawn after the water. optimisation: none in a mirror's pass, the casters
     // are built after it, nor is its depth saved
     if (!AreRtShadowsEnabled() || !(s_bSun || s_bAo || s_bLights) || CWeather::UnderWaterness > 0.0f || CMirrors::bRenderingReflection)
         return false;
     return rw::vk::saveDepth() != 0;
-#else
-    return false;
-#endif
 }
 
 void RtShadowsEndWater()
 {
-#ifdef RW_VULKAN
     CRenderZone zone("RtShadowsRender");
     rw::vk::rtRenderShadows();
     rw::vk::restoreDepth();
     s_bRenderedOnWater = true;
-#endif
 }

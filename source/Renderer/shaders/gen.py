@@ -1,5 +1,4 @@
-# compiles the vulkan shaders into spir-v C arrays (vk/spv/*.spv.inc) with librw's gen.py and turns the opengl ones into
-# C string literals (gl/inc/*.inc)
+# compiles the vulkan shaders into spir-v C arrays (vk/spv/*.spv.inc) with librw's gen.py
 # usage: python gen.py [path to glslangValidator]
 import os, subprocess, sys
 
@@ -55,23 +54,8 @@ vk = [
 	("overlay_frag", "overlay.frag", []),
 ]
 
-gl = [
-	"im2d.vert", "im3d.vert", "shadowblur.frag", "sky.frag", "skyatmo.vert", "skyatmo.frag", "water.frag",
-	"softparticle.vert", "softparticle.frag", "pipe.vert", "pipe.frag", "../stochastic.glsl",
-]
-
 for name, src, defs in vk:
 	out = os.path.join(here, "vk", "spv", name + ".spv.inc")
 	# an absolute src stays as it is
 	src = os.path.join(here, "vk", src)
 	subprocess.run([sys.executable, os.path.join(rwshaders, "gen.py"), glslang, "-o", out, "-n", name, src] + defs, check=True)
-
-for src in gl:
-	name = os.path.basename(src).replace(".", "_")
-	with open(os.path.join(here, "gl", src)) as f:
-		lines = f.read().splitlines()
-	with open(os.path.join(here, "gl", "inc", name + ".inc"), "w", newline="\n") as f:
-		f.write("static const char* %s_src =\n" % name)
-		for line in lines:
-			f.write('"%s\\n"\n' % line.replace("\\", "\\\\").replace('"', '\\"'))
-		f.write(";\n")

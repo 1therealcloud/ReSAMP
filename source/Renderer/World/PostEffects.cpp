@@ -1142,7 +1142,7 @@ void CPostEffects::Grain(int32 strengthMask)
 {
     static int32 grainSeed;
 
-    // nofetch, every pixel is written; gl3 would read the texture back first, stalling on the gpu
+    // nofetch, every pixel is written; a lock without it would read the texture back first, stalling on the gpu
     uint8* pPixels = m_pGrainRaster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
     uint32 count = 0;
     srand((unsigned int)(time(NULL) + CTimer::GetTimeInMilliseconds()));

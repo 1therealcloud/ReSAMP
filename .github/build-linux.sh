@@ -1,9 +1,9 @@
 #!/bin/bash
-# the linux build of workflows/build.yml, takes RENDERER, CONFIG and OUT, the binaries' folder
+# the linux build of workflows/build.yml, takes CONFIG and OUT, the binaries' folder
 set -e
 
-# gl runs on sse4.2 cpus, vulkan wants avx2
-if [ "$RENDERER" = VULKAN ]; then CPU=x86-64-v3; else CPU=x86-64-v2; fi
+# avx2
+CPU=x86-64-v3
 
 LTO=ON
 case "$CONFIG" in
@@ -33,7 +33,6 @@ cmake --build build/sdl --target install
 LINK="-Wl,-O1 -Wl,--gc-sections -Wl,--as-needed"
 cmake -S . -B build/ci -G Ninja \
     -DCMAKE_BUILD_TYPE="$CONFIG" \
-    -DGTA_RENDERER="$RENDERER" \
     -DCMAKE_C_COMPILER_LAUNCHER=ccache \
     -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
     -DCMAKE_PREFIX_PATH="$PWD/build/sdl-install" \

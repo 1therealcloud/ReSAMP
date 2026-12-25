@@ -23,7 +23,7 @@
       "name": "macos",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/cmake/${presetName}",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "GTA_RENDERER": "VULKAN" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     }
   ],
   "buildPresets": [

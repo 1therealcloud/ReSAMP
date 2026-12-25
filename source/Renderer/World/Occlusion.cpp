@@ -703,7 +703,6 @@ void COcclusion::ProcessBeforeRendering()
     }
 }
 
-#ifdef RW_VULKAN
 // past this the camera's view differs too much from the depth's
 static const float DEPTH_CULL_MAX_CAMERA_MOVE = 5.0f;
 static const float DEPTH_CULL_MARGIN = 0.5f;
@@ -763,21 +762,15 @@ static int32 ClampPixel(float p, int32 size)
     int32 i = (int32)CMaths::Floor(p);
     return i < 0 ? 0 : i >= size ? size - 1 : i;
 }
-#endif
 
 bool COcclusion::IsDepthCullingOn()
 {
-#ifdef RW_VULKAN
     return CExtraSettings::Get(EXTRA_SETTING_OCCLUSION_CULLING) && CExtraSettings::IsAvailable(EXTRA_SETTING_OCCLUSION_CULLING);
-#else
-    return false;
-#endif
 }
 
 void COcclusion::SetupDepthCulling()
 {
     ZoneScopedN("COcclusion::SetupDepthCulling");
-#ifdef RW_VULKAN
     s_pDepth = NULL;
     if (!IsDepthCullingOn() || TheCamera.m_bMirrorActive)
         return;
@@ -796,44 +789,34 @@ void COcclusion::SetupDepthCulling()
     s_pDepth = pDepth;
     s_fDepthMargin = fMove + DEPTH_CULL_MARGIN;
     s_fDepthAge = (CTimer::GetTimeInMilliseconds() - pDepth->tag) / 1000.0f;
-#endif
 }
 
 void COcclusion::CaptureDepth()
 {
     CRenderZone zone("COcclusion::CaptureDepth");
-#ifdef RW_VULKAN
     uint32 now = CTimer::GetTimeInMilliseconds();
     if (!IsDepthCullingOn() || (now - s_nLastCapture < DEPTH_CULL_CAPTURE_INTERVAL && now >= s_nLastCapture))
         return;
     s_nLastCapture = now;
     rw::vk::occlusionCapture(now);
-#endif
 }
 
 int32 COcclusion::GetDepthAge()
 {
-#ifdef RW_VULKAN
     if (!IsDepthCullingOn())
         return -1;
     return s_pDepth ? (int32)(s_fDepthAge * 1000.0f) : -2;
-#else
-    return -1;
-#endif
 }
 
-#ifdef RW_VULKAN
 const rw::vk::OcclusionDepth* COcclusion::GetDepthCulling(const float* const** pppLevels, float* pMargin)
 {
     *pppLevels = s_apLevels;
     *pMargin = s_fDepthMargin;
     return s_pDepth;
 }
-#endif
 
 bool COcclusion::IsBehindDepth(CEntity* pEntity)
 {
-#ifdef RW_VULKAN
     const rw::vk::OcclusionDepth* pDepth = s_pDepth;
     if (pDepth == NULL)
         return false;
@@ -940,7 +923,4 @@ bool COcclusion::IsBehindDepth(CEntity* pEntity)
         }
     }
     return true;
-#else
-    return false;
-#endif
 }

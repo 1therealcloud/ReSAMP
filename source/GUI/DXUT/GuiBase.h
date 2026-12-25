@@ -46,11 +46,11 @@ struct GuiImage
 };
 bool GuiLoadImage(const char* file, GuiImage& image);
 bool GuiLoadImageFromMemory(const uint8* data, int size, GuiImage& image);
-// an 0xAARRGGBB colour as the 32 bits a C8888 raster lock holds: rgba bytes on gl3, bgra on d3d9
+// an 0xAARRGGBB colour as the 32 bits a C8888 raster lock holds: rgba bytes, bgra on d3d9
 uint32 GuiRasterPixel(uint32 argb);
-// the locked row holding image row y: gl3 keeps rows bottom up and samples 1-v, d3d top down
+// the locked row holding image row y: librw keeps rows bottom up and samples 1-v, d3d top down
 int GuiRasterRow(int y, int height);
-// added to whole pixel screen corners so texels land 1:1: d3d9's -0.5 half pixel, none on gl
+// added to whole pixel screen corners so texels land 1:1: d3d9's -0.5 half pixel, none on vulkan
 float GuiPixelOffset();
 // D3DXCreateTextureFromFileEx with default sizes: power of two, box filtered mip chain when mipmaps is set
 rw::Raster* GuiCreateRaster(const GuiImage& image, bool mipmaps);

@@ -1106,18 +1106,10 @@ void CWaterLevel::RenderDetailedSeaBedSegment(int32 BlockX, int32 BlockY, float 
 // texture shifts and water colour
 
 // the water is drawn with skygfx extended's stochastic sampling, so its texture doesn't tile in squares
-#ifdef RW_VULKAN
 // built from librw's im3d.vert and ../Renderer/shaders/vk/water.frag by ../Renderer/shaders/gen.py
 #include "../../Renderer/shaders/vk/spv/im3d_vert.spv.inc"
 #include "../../Renderer/shaders/vk/spv/water_frag.spv.inc"
 namespace rwwater = rw::vk;
-#else
-namespace rwwater = rw::gl3;
-// built from ../Renderer/shaders/gl/im3d.vert, water.frag and ../Renderer/shaders/stochastic.glsl by ../Renderer/shaders/gen.py
-#include "../../Renderer/shaders/gl/inc/im3d_vert.inc"
-#include "../../Renderer/shaders/gl/inc/stochastic_glsl.inc"
-#include "../../Renderer/shaders/gl/inc/water_frag.inc"
-#endif
 
 static rwwater::Shader* GetWaterShader()
 {
@@ -1126,27 +1118,18 @@ static rwwater::Shader* GetWaterShader()
     if (!s_bTried)
     {
         s_bTried = true;
-#ifdef RW_VULKAN
         s_pWaterShader = rwwater::Shader::create(im3d_vert_spv, sizeof(im3d_vert_spv), water_frag_spv, sizeof(water_frag_spv));
-#else
-        const char* vs[] = {rwwater::shaderDecl, rwwater::header_vert_src, im3d_vert_src, NULL};
-        const char* fs[] = {rwwater::shaderDecl, rwwater::header_frag_src, stochastic_glsl_src, water_frag_src, NULL};
-        s_pWaterShader = rwwater::Shader::create(vs, fs);
-#endif
     }
     return s_pWaterShader;
 }
 
-#ifdef RW_VULKAN
 // built from ../Renderer/shaders/vk/water.vert and water.frag with RT by ../Renderer/shaders/gen.py
 #include "../../Renderer/shaders/vk/spv/water_rt_frag.spv.inc"
 #include "../../Renderer/shaders/vk/spv/water_rt_vert.spv.inc"
-#endif
 
 // the water's shader with the ray traced reflections on its second layer, NULL where the device has no ray queries
 static rwwater::Shader* GetWaterRtShader()
 {
-#ifdef RW_VULKAN
     static rwwater::Shader* s_pWaterRtShader;
     static bool s_bTried;
     if (!s_bTried)
@@ -1156,9 +1139,6 @@ static rwwater::Shader* GetWaterRtShader()
             s_pWaterRtShader = rwwater::Shader::create(water_rt_vert_spv, sizeof(water_rt_vert_spv), water_rt_frag_spv, sizeof(water_rt_frag_spv));
     }
     return s_pWaterRtShader;
-#else
-    return NULL;
-#endif
 }
 
 // the surface is drawn with GetWaterRtShader this frame, its layers are marked
@@ -1175,13 +1155,11 @@ static bool CanTraceWaterReflections()
 // the reflections go on as it's drawn over the main one
 static void MarkWaterLayer(int32 nFirst, int32 WaterLayer)
 {
-#ifdef RW_VULKAN
     if (!s_bWaterRtReflections)
         return;
     float fLayer = WaterLayer == WATERLAYER_SECOND ? 1.0f : 0.0f;
     for (int32 i = nFirst; i < TempBufferVerticesStored; i++)
         TempVertexBuffer.m_3d[i].setNormalX(fLayer);
-#endif
 }
 
 // the uvs aren't wrapped per poly, and the stochastic sampling's pattern jumps when the shift wraps, so it wraps by

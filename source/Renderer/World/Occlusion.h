@@ -6,7 +6,6 @@
 
 class CActiveOccluder;
 class CMatrix;
-#ifdef RW_VULKAN
 namespace rw
 {
 namespace vk
@@ -14,7 +13,6 @@ namespace vk
 struct OcclusionDepth;
 }
 } // namespace rw
-#endif
 
 class COccluder
 {
@@ -198,8 +196,6 @@ public:
     static bool IsBehindDepth(CEntity* pEntity);
     // -1 off, -2 without a depth, else its age in ms
     static int32 GetDepthAge();
-#ifdef RW_VULKAN
     // what IsBehindDepth culls with this frame, NULL if it doesn't: the levels (OCCLUSION_DEPTH_LEVELS), the margin
     static const rw::vk::OcclusionDepth* GetDepthCulling(const float* const** pppLevels, float* pMargin);
-#endif
 };

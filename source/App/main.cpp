@@ -144,7 +144,7 @@ rw::bool32 isAlreadyRunning()
 
 void isAnisotropySupported()
 {
-    // gl3 filters anisotropically where the driver has the extension
+    // the vulkan device always filters anisotropically
     anisotropySupported = TRUE;
 }
 
@@ -300,14 +300,10 @@ static float GetFrameLimit()
 // in place of the limiter. false if it didn't sleep, the limiter goes on as without it
 static bool ReflexSleep()
 {
-#ifdef RW_VULKAN
     int32 mode = CExtraSettings::Get(EXTRA_SETTING_REFLEX);
     float fps = GetFrameLimit();
     rw::vk::setReflexMode(mode, fps > 0.0f ? (uint32)(1000000.0f / fps) : 0);
     return mode != rw::vk::REFLEX_OFF && rw::vk::reflexSleep();
-#else
-    return false;
-#endif
 }
 
 // a start that failed, the mod loader's watcher thread mustn't outlive it
@@ -419,14 +415,9 @@ static int GameMain(void* instance)
     {
         // the driver's reason from librw, empty when the failure came after the device started
         const char* reason = rw::getErrorText();
-#ifdef RW_VULKAN
-        const char* api = "Vulkan 1.3";
-#else
-        const char* api = "OpenGL 3.3";
-#endif
-        CLog::Print("! renderer failed to start (%s): %s", api, *reason ? reason : "unknown error");
+        CLog::Print("! renderer failed to start (Vulkan 1.3): %s", *reason ? reason : "unknown error");
         char message[1024];
-        snprintf(message, sizeof(message), "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with %s support, update your graphics driver.\n\n%s", api,
+        snprintf(message, sizeof(message), "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with Vulkan 1.3 support, update your graphics driver.\n\n%s",
                  *reason ? reason : "");
         ExceptionsMinimizeWindow();
         ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
@@ -445,7 +436,7 @@ static int GameMain(void* instance)
         SDL_SetWindowBordered(gWindow, false);
         SDL_SetWindowResizable(gWindow, false);
     }
-    // the exclusive mode RwD3D9's device creation took, which the gl3 device leaves to the window
+    // the exclusive mode RwD3D9's device creation took, which librw's device leaves to the window
     // with -w or under a debugger the game goes windowed right away, the latter so a crash leaves the debugger reachable
     rw::bool32 bStartWindowed = DebuggerAttached() || gbStartWindowed;
 
@@ -672,12 +663,10 @@ int main(int argc, char** argv)
     const char* folder = SDL_GetBasePath();
     if (folder && !PathExists("models/gta3.img") && !PathExists("models/gta3.img.zst"))
         SetWorkingDirectory(folder);
-#ifdef RW_VULKAN
     // vulkan is moltenvk's, next to the game; without it sdl looks for an installed one
     std::string vulkan = std::string(folder ? folder : "./") + "libMoltenVK.dylib";
     if (PathExists(vulkan.c_str()))
         SDL_SetHint(SDL_HINT_VULKAN_LIBRARY, vulkan.c_str());
-#endif
 #endif
     return GameMain(NULL);
 }

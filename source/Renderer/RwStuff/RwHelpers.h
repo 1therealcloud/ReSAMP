@@ -48,7 +48,7 @@ inline uint32 RWRGBALONG(uint8 r, uint8 g, uint8 b, uint8 a)
 }
 
 // a 32-bit (C8888) copy of a raster, for the game's code that edits pixels at 4 bytes each: the pc txds' rasters
-// can come out of the gl3 conversion compressed, palettized or 24-bit
+// can come out of the conversion compressed, palettized or 24-bit
 inline rw::Raster* RasterCopyAs8888(rw::Raster* pSrc)
 {
     rw::Image* pImage = pSrc->toImage();
@@ -84,7 +84,7 @@ inline rw::uint16 GeometryMaterialIndex(rw::Geometry* pGeometry, rw::Material* p
     return (rw::uint16)index;
 }
 
-// rw's locked pixels run top down, librw's gl3 rasters bottom up (it samples 1 - v): the locked row of image row y
+// rw's locked pixels run top down, librw's rasters bottom up (it samples 1 - v): the locked row of image row y
 inline uint8* RasterLockedRow(rw::Raster* pRaster, uint8* pPixels, int32 y)
 {
     return pPixels + (pRaster->height - 1 - y) * pRaster->stride;

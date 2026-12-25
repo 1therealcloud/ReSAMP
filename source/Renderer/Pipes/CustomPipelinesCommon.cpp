@@ -17,7 +17,6 @@
 #include <math.h>
 
 // lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
-#ifdef RW_VULKAN
 // built from shaders/vk/pipe.vert and shaders/vk/pipe.frag by shaders/gen.py
 #include "../shaders/vk/spv/gpuscene_comp.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_noAT_frag.spv.inc"
@@ -40,12 +39,6 @@
 #include "../shaders/vk/spv/pipe_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_wind_fullLight_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_wind_vert.spv.inc"
-#else
-// built from shaders/gl/pipe.vert and shaders/gl/pipe.frag by shaders/gen.py
-#include "../shaders/gl/inc/pipe_frag.inc"
-#include "../shaders/gl/inc/pipe_vert.inc"
-#include "../shaders/gl/inc/stochastic_glsl.inc"
-#endif
 
 // the shaders' reflections: the env maps, the screen space ones, the ray traced ones (with ray queries only)
 enum
@@ -59,7 +52,6 @@ enum
 static rwpipe::Shader* s_pipeShaders[NUM_PIPE_REFLECTS][2][2][2][2];
 static const int32 NUM_PIPE_SHADERS = sizeof(s_pipeShaders) / sizeof(rwpipe::Shader*);
 static bool s_bRtShaders;
-#ifdef RW_VULKAN
 // the cars' curved triangles (the tessellation setting) by reflections, all lights, stochastic sampling and alpha
 // test, with tessellation only
 static rwpipe::Shader* s_pipeTessShaders[NUM_PIPE_REFLECTS][2][2][2];
@@ -80,7 +72,6 @@ static bool s_bSceneOn;
 static bool s_bSceneStochastic;
 static bool s_bSceneWind;
 static bool s_bSceneTrace;
-#endif
 static int32 s_pipeOpenCount;
 
 static int32 u_pipeEnv = -1;
@@ -169,7 +160,6 @@ bool CustomPipeOpen()
 
     CustomPipeRegisterUniforms();
 
-#ifdef RW_VULKAN
     struct Spirv
     {
         const rw::uint32* code;
@@ -229,33 +219,10 @@ bool CustomPipeOpen()
     // the textures' set may come later, rw::vk::batchBegin waits for it
     if (rw::vk::rtSupported())
         s_pBatchShader = rwpipe::Shader::create(pipe_batch_vert_spv, sizeof(pipe_batch_vert_spv), pipe_batch_noAT_frag_spv, sizeof(pipe_batch_noAT_frag_spv));
-#else
-    static const char* vsDefines[2][2] = {
-        {"", "#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
-        {"#define WIND\n", "#define WIND\n#define DIRECTIONALS\n#define POINTLIGHTS\n#define SPOTLIGHTS\n"},
-    };
-    static const char* fsDefines[2][2] = {
-        {"#define NO_ALPHATEST\n", ""},
-        {"#define STOCHASTIC\n#define NO_ALPHATEST\n", "#define STOCHASTIC\n"},
-    };
-    for (int32 wind = 0; wind < 2; wind++)
-        for (int32 light = 0; light < 2; light++)
-            for (int32 stochastic = 0; stochastic < 2; stochastic++)
-                for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
-                {
-                    const char* vs[] = {rwpipe::shaderDecl, vsDefines[wind][light], rwpipe::header_vert_src, pipe_vert_src, NULL};
-                    const char* fs[] = {rwpipe::shaderDecl, fsDefines[stochastic][alphaTest], rwpipe::header_frag_src, stochastic_glsl_src, pipe_frag_src, NULL};
-                    s_pipeShaders[PIPE_REFLECT_ENV][wind][light][stochastic][alphaTest] = rwpipe::Shader::create(vs, fs);
-                }
-#endif
 
     // the env maps' are needed, and on vulkan the screen space reflections'
     rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0][0];
-#ifdef RW_VULKAN
     const int32 numNeeded = NUM_PIPE_SHADERS / NUM_PIPE_REFLECTS * (PIPE_REFLECT_SSR + 1);
-#else
-    const int32 numNeeded = NUM_PIPE_SHADERS / NUM_PIPE_REFLECTS;
-#endif
     for (int32 i = 0; i < numNeeded; i++)
     {
         if (!ppShaders[i])
@@ -294,7 +261,6 @@ void CustomPipeClose()
         }
     }
     s_bRtShaders = false;
-#ifdef RW_VULKAN
     rwpipe::Shader** ppTessShaders = &s_pipeTessShaders[0][0][0][0];
     for (int32 i = 0; i < NUM_PIPE_TESS_SHADERS; i++)
     {
@@ -313,7 +279,6 @@ void CustomPipeClose()
     s_bBatching = false;
     // the camera may go with the engine
     rw::vk::setTessellation(NULL, TESS_MAX_FACTOR, TESS_ERROR_PIXELS, TESS_FADE_START, TESS_FADE_END);
-#endif
 }
 
 void CustomPipeUpdateWind()
@@ -360,12 +325,10 @@ static bool IsAtomicSwaying(rw::Atomic* pAtomic)
 
 void CustomPipeUpdateTessellation()
 {
-#ifdef RW_VULKAN
     ZoneScopedN("CustomPipeUpdateTessellation");
     // the main camera's only, the mirrors' and the shadows' stay flat
     const bool on = g_renderSettings.bTessellation;
     rw::vk::setTessellation(on ? Scene.camera : NULL, TESS_MAX_FACTOR, TESS_ERROR_PIXELS, TESS_FADE_START, TESS_FADE_END);
-#endif
 }
 
 bool CustomPipeGetWindParams(rw::Atomic* pAtomic, const rw::V3d& camPos, float* pParams)
@@ -435,26 +398,21 @@ static bool IsMeshAlpha(const rwpipe::InstanceData* pInst, uint32 flags, bool no
 
 void CustomPipeBatchBegin()
 {
-#ifdef RW_VULKAN
     s_bBatching = s_pBatchShader && g_renderSettings.bBatchDraws && rw::vk::batchBegin(s_pBatchShader);
     s_bBatchStochastic = g_renderSettings.bTextureVariation;
     s_bBatchWind = g_renderSettings.bVegetationWind;
     s_bBatchTrace = CustomPipeCanTraceReflections();
     if (s_bBatching)
         SetCameraNormalMatrix();
-#endif
 }
 
 void CustomPipeBatchEnd()
 {
-#ifdef RW_VULKAN
     if (s_bBatching)
         rw::vk::batchEnd();
     s_bBatching = false;
-#endif
 }
 
-#ifdef RW_VULKAN
 // pipe_batch.frag's record flags
 #define BATCH_STOCHASTIC 1
 
@@ -514,21 +472,17 @@ static bool BatchAtomic(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader
     s_bSkippedAlpha |= bSkippedAlpha != FALSE;
     return true;
 }
-#endif
 
 void CustomPipeSetBatchParams(uint32 pipeId, CustomPipeMeshParamsCB getParams)
 {
-#ifdef RW_VULKAN
     if (pipeId == CUSTOM_BUILDING_PIPE_ID)
         s_buildingParams = getParams;
     else if (pipeId == CUSTOM_BUILDING_DN_PIPE_ID)
         s_buildingDNParams = getParams;
-#endif
 }
 
 bool CustomPipeSceneBegin()
 {
-#ifdef RW_VULKAN
     s_bSceneOn = false;
     if (!s_pBatchShader || !g_renderSettings.bBatchDraws || !g_renderSettings.bGpuCulling)
         return false;
@@ -540,14 +494,10 @@ bool CustomPipeSceneBegin()
     s_bSceneTrace = s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::vk::rtReflectionsReady();
     s_bSceneOn = true;
     return true;
-#else
-    return false;
-#endif
 }
 
 int32 CustomPipeSceneModel(rw::Atomic* pAtomic)
 {
-#ifdef RW_VULKAN
     if (!s_bSceneOn || !pAtomic->pipeline || !pAtomic->geometry)
         return -1;
     const uint32 pipeId = pAtomic->pipeline->pluginID;
@@ -572,19 +522,14 @@ int32 CustomPipeSceneModel(rw::Atomic* pAtomic)
     s_bBatchTrace = bTrace;
     s_batchGetParams = oldParams;
     return model;
-#else
-    return -1;
-#endif
 }
 
 void CustomPipeSceneDraw(int32 group)
 {
-#ifdef RW_VULKAN
     if (!s_bSceneOn || !s_pBatchShader)
         return;
     SetCameraNormalMatrix();
     rw::vk::sceneDraw(group, s_pBatchShader);
-#endif
 }
 
 void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)
@@ -592,11 +537,9 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     ZoneScopedN("CustomPipeRender");
     static const rw::RGBA black = {0, 0, 0, 255};
 
-#ifdef RW_VULKAN
     // only what waits for the blended ones, all that's solid
     if (s_bBatching && s_meshes == PIPE_MESHES_OPAQUE && BatchAtomic(pAtomic, pHeader, getParams))
         return;
-#endif
 
     const uint32 flags = pAtomic->geometry->flags;
     rwpipe::setWorldMatrix(pAtomic->getFrame()->getLTM());
@@ -616,10 +559,8 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     if (wind)
         SetWindParams(pAtomic);
 
-#ifdef RW_VULKAN
     // the cars' curved triangles near the camera
     const bool tess = s_bTessShaders && !wind && pAtomic->pipeline && pAtomic->pipeline->pluginID == CUSTOM_CAR_ENVMAP_PIPE_ID && rw::vk::setupTessellation(pAtomic, pHeader);
-#endif
 
     rwpipe::setupVertexInput(pHeader);
 
@@ -716,14 +657,12 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
         const bool stochastic = bStochasticOn && IsTextureStochastic(pMaterial->texture);
         const int32 alphaTest = rwpipe::getAlphaTest() ? 1 : 0;
         const int32 reflect = params.envMode == PIPE_ENV_RT ? PIPE_REFLECT_RT : params.envMode == PIPE_ENV_SSR ? PIPE_REFLECT_SSR : PIPE_REFLECT_ENV;
-#ifdef RW_VULKAN
         if (tess)
         {
             s_pipeTessShaders[reflect][fullLight][stochastic][alphaTest]->use();
             rw::vk::drawInstTess(pHeader, pInst);
         }
         else
-#endif
         {
             s_pipeShaders[reflect][wind][fullLight][stochastic][alphaTest]->use();
             rwpipe::drawInst(pHeader, pInst);
@@ -759,7 +698,6 @@ rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic
 void CustomPipeTakeSceneCopy()
 {
     s_bSceneCopyValid = false;
-#ifdef RW_VULKAN
     rw::Camera* pCamera = rw::engine->currentCamera;
     if (CustomPipeGetReflectionMode() != 1 || pCamera == NULL || pCamera != Scene.camera)
         return;
@@ -825,7 +763,6 @@ void CustomPipeTakeSceneCopy()
     s_sceneSkyBottom[2] = g_renderEnv.skyBottom[2] / 255.0f;
     s_sceneSkyBottom[3] = 1.0f;
     s_bSceneCopyValid = true;
-#endif
 }
 
 rw::Texture* CustomPipeGetSceneCopy()
@@ -847,14 +784,10 @@ int32 CustomPipeGetReflectionMode()
 
 bool CustomPipeCanTraceReflections()
 {
-#ifdef RW_VULKAN
     if (s_bAtomicCached)
         return s_bAtomicTrace;
     // the other cameras (the mirrors', the model previews') come before the build or aren't the world's
     return s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::engine->currentCamera == Scene.camera && rw::vk::rtReflectionsReady();
-#else
-    return false;
-#endif
 }
 
 void CustomPipeTraceGlass(rw::Atomic* pAtomic, CPipeMeshParams* pParams, float fShininess)

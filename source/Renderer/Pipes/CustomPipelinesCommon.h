@@ -3,12 +3,8 @@
 #include "../../Core/_types.h"
 
 // the librw backend the custom pipelines are built on
-#ifdef RW_VULKAN
 #include <src/vk/rwvkpipe.h>
 namespace rwpipe = rw::vk;
-#else
-namespace rwpipe = rw::gl3;
-#endif
 
 // the pass configuration is kept in the material's specular surface property: the passes CustomPipeMaterialSetup
 // finds the material needs
@@ -77,7 +73,7 @@ struct CPipeMeshParams
 
 // registers the shader's uniforms, before the engine opens (RegisterPlugin)
 void CustomPipeRegisterUniforms();
-// creates and destroys the shared shaders, with the gl context up (CreatePipe and DestroyPipe)
+// creates and destroys the shared shaders, with the device up (CreatePipe and DestroyPipe)
 bool CustomPipeOpen();
 void CustomPipeClose();
 // the world space direction of the car pipeline's specular light

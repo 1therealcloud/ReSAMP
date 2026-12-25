@@ -172,14 +172,10 @@ static void UpdateDebugRates()
     sum.ui += timings.ui / NS_PER_MS;
     sum.net += timings.net / NS_PER_MS;
     sum.present += timings.present / NS_PER_MS;
-#ifdef RW_VULKAN
     rw::vk::FrameStats frameStats;
     rw::vk::getFrameStats(&frameStats);
     sum.wait += frameStats.waitTime;
     sum.gpu += frameStats.gpuTime;
-#else
-    sum.gpu += (std::max)(rw::gl3::getGpuTime(), 0.0f);
-#endif
     s_debugRates.numFrames++;
 
     const CStreaming::DebugStats& stats = CStreaming::GetDebugStats();
@@ -276,33 +272,15 @@ static void DrawDebug(float k)
     const DebugTimes& times = s_debugRates.times;
     // the waits for the gpu aren't the cpu's work
     float cpu = times.update + times.scene + times.ui + times.net + times.present - times.wait;
-#ifdef RW_VULKAN
     snprintf(lines[numLines++], sizeof(lines[0]), "cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
-#else
-    // no timer queries on gles and below gl 3.3
-    if (rw::gl3::getGpuTime() >= 0.0f)
-        snprintf(lines[numLines++], sizeof(lines[0]), "cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
-    else
-        snprintf(lines[numLines++], sizeof(lines[0]), "cpu: %s ms", FormatFloat(a, sizeof(a), cpu));
-#endif
     uint64_t committed, resident;
     int ram = GetProcessMemory(&committed, &resident) ? (int)(resident / MB) : 0;
-#ifdef RW_VULKAN
     rw::uint64 vramUsed, vramBudget;
     rw::vk::getVideoMemory(&vramUsed, &vramBudget);
     snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d/%d mb", ram, SDL_GetSystemRAM(), (int)(vramUsed / MB), (int)(vramBudget / MB));
     rw::vk::FrameStats frameStats;
     rw::vk::getFrameStats(&frameStats);
     snprintf(lines[numLines++], sizeof(lines[0]), "draws: %u, pipeline: %u", frameStats.numDraws, frameStats.numPipelineBinds);
-#else
-    rw::uint64 vramTotal, vramAvailable;
-    if (!rw::gl3::getVideoMemory(&vramTotal, &vramAvailable))
-        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: unknown mb", ram, SDL_GetSystemRAM());
-    else if (vramTotal == 0)
-        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d mb free", ram, SDL_GetSystemRAM(), (int)(vramAvailable / MB));
-    else
-        snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d/%d mb", ram, SDL_GetSystemRAM(), (int)((vramTotal - vramAvailable) / MB), (int)(vramTotal / MB));
-#endif
 
     CMemoryMgr::Stats memory = CMemoryMgr::GetStats();
     snprintf(lines[numLines++], sizeof(lines[0]), "heap: %d mb in %d blocks, %d allocs a frame", (int)(memory.used / MB), (int)memory.blocks, (int)s_debugRates.allocsPerFrame);
@@ -410,7 +388,6 @@ static void DrawDebug(float k)
     }
 }
 
-#ifdef RW_VULKAN
 // the swapchain's only changes on its recreation, it's printed then
 static void PrintSwapchain()
 {
@@ -431,7 +408,6 @@ static void PrintSwapchain()
     s_numImages = frameStats.numImages;
     CLog::Print("* swapchain: %s, %u images, %s", frameStats.presentMode, frameStats.numImages, format);
 }
-#endif
 
 void CDebugOverlay::Init()
 {
@@ -460,9 +436,7 @@ bool CDebugOverlay::Update()
         return false;
     }
     SampleFps();
-#ifdef RW_VULKAN
     PrintSwapchain();
-#endif
 
     bool bChanged = false;
     uint64 now = SDL_GetTicksNS();

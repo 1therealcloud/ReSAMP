@@ -110,11 +110,7 @@ bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 Bo
 // written over the whole screen first. not under the volumetric layer, that's drawn before the world
 static bool IsSkyDrawnLast()
 {
-#ifdef RW_VULKAN
     return !IsCloudLayerEnabled();
-#else
-    return false;
-#endif
 }
 
 bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha)
@@ -166,7 +162,6 @@ static void RenderSky()
     }
 }
 
-#ifdef RW_VULKAN
 // the sky polys and what's over them, behind the solid world drawn before
 static void RenderSkyBehindWorld()
 {
@@ -191,7 +186,6 @@ static void RenderSkyBehindWorld()
     rw::SetRenderState(rw::GSALPHATESTREF, DUAL_PASS_ALPHA_REF);
     rw::SetRenderState(rw::ALPHATESTREF, nAlphaRef);
 }
-#endif
 
 void RenderScene()
 {
@@ -226,10 +220,8 @@ void RenderScene()
     CRenderer::RenderEverythingBarRoads(bWet || bSkyLast);
     if (!CMirrors::bRenderingReflection)
         COcclusion::CaptureDepth();
-#ifdef RW_VULKAN
     if (bSkyLast)
         RenderSkyBehindWorld();
-#endif
     CRenderer::RenderDeferredAlpha();
     if (bWet)
         RtReflectionsRenderWet();

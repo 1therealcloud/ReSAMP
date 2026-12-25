@@ -20,14 +20,7 @@ else()
 	set(GTA_ARCH x86)
 endif()
 
-set(GTA_RENDERER GL3 CACHE STRING "librw's backend: GL3 or VULKAN")
-set_property(CACHE GTA_RENDERER PROPERTY STRINGS GL3 VULKAN)
-
-# the vulkan build goes next to the gl3 one, not over it
-set(GTA_OUT_DIR ${GTA_ARCH})
-if(GTA_RENDERER STREQUAL "VULKAN")
-	set(GTA_OUT_DIR ${GTA_ARCH}-vulkan)
-endif()
+set(GTA_OUT_DIR ${GTA_ARCH}-vulkan)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/build/binaries/${GTA_OUT_DIR}/$<CONFIG>)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/build/libraries/${GTA_OUT_DIR}/$<CONFIG>)
