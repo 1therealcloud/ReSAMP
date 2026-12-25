@@ -16,7 +16,6 @@
 #include "Windows/CmdWindow.h"
 #include "Windows/DeathWindow.h"
 #include "Windows/Dialog.h"
-#include "Windows/DownloadWindow.h"
 #include "Windows/HelpDialog.h"
 #include "Windows/NetStats.h"
 #include "Windows/ScoreBoard.h"
@@ -31,7 +30,6 @@ extern CDXUTDialog* g_pGameUiDialog; // chat input box and chat scroll bar
 extern CDXUTDialog* g_pSpawnDialog;  // class selection buttons
 extern CDXUTDialog* g_pScoreboardDialog;
 extern CDXUTDialog* g_pServerDialog; // ShowPlayerDialog
-extern CDXUTDialog* g_pDownloadDialog;
 
 // engine hooks
 void GuiPreRender(); // before the main camera update, render-to-texture work

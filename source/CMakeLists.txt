@@ -366,7 +366,6 @@ add_executable(gta_sa WIN32
 	GUI/Windows/Dialog.cpp
 	GUI/DXUT/DXUTGui.cpp
 	GUI/DXUT/DXUTIME.cpp
-	GUI/Windows/DownloadWindow.cpp
 	GUI/DXUT/FontFace.cpp
 	GUI/DXUT/FontRender.cpp
 	GUI/Menu/GraphicsMenu.cpp

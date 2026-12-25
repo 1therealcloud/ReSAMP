@@ -1185,7 +1185,6 @@ static const NetRpcEntry s_RPCs[] = {
     {&RPC_ClientCheck, ClientCheck},
     {&RPC_ScrCreateActor, ScrCreateActor},
     {&RPC_ScrDestroyActor, ScrDestroyActor},
-#pragma todo("dl custom model rpcs (179 ModelInfo, 180 CustomModelsReset, 183 ModelFile, 185 FinishedDownloading)")
 };
 
 void RegisterRPCs(RakClientInterface* pRakClient)

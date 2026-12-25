@@ -38,7 +38,6 @@ extern char RPC_ScrCreateObject;
 extern char RPC_ScrSetObjectPosition;
 extern char RPC_ScrSetObjectRotation;
 extern char RPC_ScrDestroyObject;
-extern char RPC_SetCustomModelVirtualWorld;
 extern char RPC_ServerCommand;
 extern char RPC_Spawn;
 extern char RPC_Death;

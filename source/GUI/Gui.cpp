@@ -36,7 +36,6 @@ CDXUTDialog* g_pGameUiDialog;
 CDXUTDialog* g_pSpawnDialog;
 CDXUTDialog* g_pScoreboardDialog;
 CDXUTDialog* g_pServerDialog;
-CDXUTDialog* g_pDownloadDialog;
 
 // samp's dialog callbacks (gui.cpp ClientGui*Event)
 
@@ -91,8 +90,6 @@ static void CALLBACK GuiDialogEvent(UINT event, int id, CDXUTControl* control, v
         pDialog->Close(1);
 }
 
-static void CALLBACK GuiDownloadEvent(UINT event, int id, CDXUTControl* control, void* context) {}
-
 static CDXUTDialog* GuiCreateDialog(PCALLBACKDXUTGUIEVENT callback, int width, int height, D3DCOLOR background, bool keyboard, bool visible)
 {
     CDXUTDialog* dialog = new CDXUTDialog;
@@ -111,12 +108,10 @@ static CDXUTDialog* GuiCreateDialog(PCALLBACKDXUTGUIEVENT callback, int width, i
 // samp's ClientRefreshGuiFonts
 static void GuiRefreshDialogFonts()
 {
-    CDXUTDialog* dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog, g_pDownloadDialog};
+    CDXUTDialog* dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog};
     for (CDXUTDialog* dialog : dialogs)
         if (dialog)
             dialog->InitFont();
-    if (pDownloadWindow)
-        pDownloadWindow->ResetFonts();
 }
 
 bool GuiIsMenuVisible()
@@ -155,7 +150,6 @@ void GuiInitialise()
     pObjectMaterialText = new CObjectMaterialText;
     pNetStats = new CNetStats;
     pSvrNetStats = new CSvrNetStats;
-    pDownloadWindow = new CDownloadWindow;
     pHelpDialog = new CHelpDialog;
     // samp makes it once for the process and never frees it
     if (!g_modelPreview)
@@ -172,8 +166,6 @@ void GuiInitialise()
     pCmdWindow->ResetDialogControls(g_pGameUiDialog);
     g_pServerDialog = GuiCreateDialog(GuiDialogEvent, 600, 300, 0xdc050505, true, false);
     pDialog->ResetDialogControls(g_pServerDialog);
-    g_pDownloadDialog = GuiCreateDialog(GuiDownloadEvent, 500, 160, 0xdc050505, false, false);
-    pDownloadWindow->ResetDialogControls(g_pDownloadDialog);
     SetupCommands();
     // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (App/Events.cpp)
 }
@@ -187,14 +179,12 @@ void GuiShutdown()
     delete g_pGameUiDialog;
     delete g_pSpawnDialog;
     delete g_pServerDialog;
-    delete g_pDownloadDialog;
     delete g_pDialogResources;
-    g_pScoreboardDialog = g_pGameUiDialog = g_pSpawnDialog = g_pServerDialog = g_pDownloadDialog = nullptr;
+    g_pScoreboardDialog = g_pGameUiDialog = g_pSpawnDialog = g_pServerDialog = nullptr;
     g_pDialogResources = nullptr;
     CDXUTIMEEditBox::Uninitialize();
     GuiReleaseCursor();
     delete pHelpDialog;
-    delete pDownloadWindow;
     delete pSvrNetStats;
     delete pNetStats;
     delete pObjectMaterialText;
@@ -212,7 +202,6 @@ void GuiShutdown()
     delete pChatWindow;
     delete pDefaultFont;
     pHelpDialog = nullptr;
-    pDownloadWindow = nullptr;
     pSvrNetStats = nullptr;
     pNetStats = nullptr;
     pObjectMaterialText = nullptr;
@@ -246,7 +235,6 @@ static void GuiUpdateLayout()
         g_pGameUiDialog->SetSize(GuiScreenWidth(), GuiScreenHeight());
     pScoreBoard->Recalc();
     pSpawnScreen->Recalc();
-    pDownloadWindow->Recalc();
     if (pDialog->IsActive())
         pDialog->Recalc();
 }
@@ -435,10 +423,7 @@ static void GuiDrawOverlay()
         pDeathWindow->Draw();
     }
     if (pNetGame)
-    {
         pDialog->Draw();
-        pDownloadWindow->Draw();
-    }
     if (g_pGameUiDialog)
         g_pGameUiDialog->OnRender(10.0f);
     if (g_pSpawnDialog && g_pSpawnDialog->GetVisible())

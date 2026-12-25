@@ -36,7 +36,6 @@ char RPC_ScrCreateObject = 44;
 char RPC_ScrSetObjectPosition = 45;
 char RPC_ScrSetObjectRotation = 46;
 char RPC_ScrDestroyObject = 47;
-char RPC_SetCustomModelVirtualWorld = 48;
 char RPC_ServerCommand = 50;
 char RPC_Spawn = 52;
 char RPC_Death = 53;

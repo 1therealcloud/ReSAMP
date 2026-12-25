@@ -244,7 +244,6 @@ void CTextDraw::LoadTexture()
     StrCopy(texture, colon + 1);
     if (data.format.textureSlot == -1)
         return;
-#pragma todo("custom models: mdl<id> dictionaries resolve to the custom object's txd hash")
     if (!memcmp(dictionary, "hud", 4))
         StrCopy(selected, "hud");
     else if (!memcmp(dictionary, "samaps", 7))
@@ -387,7 +386,6 @@ void CTextDraw::PrepareModelPreview()
     if (data.format.style != 5 || data.format.textureSlot != -1)
         return;
     short* model = &data.format.model;
-#pragma todo("custom models: unknown custom ped models fall back to 0, unloadable custom objects to 18631")
     rw::Texture* created;
     if (IsPedModel(*model))
     {

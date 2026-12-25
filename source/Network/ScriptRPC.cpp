@@ -984,14 +984,6 @@ static void ScrAttachObjectToPlayer(RPCParameters* rpcParams)
     pObject->AttachEntityToEntity(pPed, vecOffset, CVector(DEGTORAD(vecRot.x), DEGTORAD(vecRot.y), DEGTORAD(vecRot.z)));
 }
 
-static void ScrSetCustomModelVirtualWorld(RPCParameters* rpcParams)
-{
-    SCRIPT_BS;
-    uint32 dwWorld;
-    bsData.Read(dwWorld);
-#pragma todo("custom model virtual world (CCustomModels)")
-}
-
 // ---- actors ----
 
 static void ScrSetActorAnimation(RPCParameters* rpcParams)
@@ -1618,7 +1610,6 @@ static const ScriptRPCEntry s_ScriptRPCs[] = {
     {&RPC_ScrSetObjectPosition, ScrSetObjectPosition},
     {&RPC_ScrSetObjectRotation, ScrSetObjectRotation},
     {&RPC_ScrDestroyObject, ScrDestroyObject},
-    {&RPC_SetCustomModelVirtualWorld, ScrSetCustomModelVirtualWorld},
     {&RPC_ScrDeathMessage, ScrDeathMessage},
     {&RPC_ScrSetPlayerMapIcon, ScrSetPlayerMapIcon},
     {&RPC_ScrMoveVehicleComponent, ScrMoveVehicleComponent},
