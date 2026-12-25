@@ -1461,11 +1461,12 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
     float fOriginalHeading = -1001.0f;
     if (m_nPedFlags.bTestForBlockedPositions && GetUsesCollision())
     {
-        if (IsPlayer() && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON && GetPedIntelligence()->GetTaskUseGun() &&
-            GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo() && GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
+        const SPlayerAim aim = GetAim();
+        if (IsPlayer() && aim.nMode == CCam::MODE_AIMWEAPON && GetPedIntelligence()->GetTaskUseGun() && GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo() &&
+            GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
         {
             fOriginalHeading = GetHeading();
-            SetHeading(CMaths::ATan2(-TheCamera.Cams[TheCamera.ActiveCam].Front.x, TheCamera.Cams[TheCamera.ActiveCam].Front.y));
+            SetHeading(CMaths::ATan2(-aim.vecFront.x, aim.vecFront.y));
         }
         pPedCol = &CTempColModels::ms_colModelPed2;
         pColData = pPedCol->GetCollisionData();
@@ -2725,8 +2726,9 @@ int8 CPed::GetWeaponSkill(eWeaponType weaponType)
         {
             int32 nWeaponStatIndex = CWeaponInfo::GetSkillStatIndex(weaponType);
             float fStat;
-            if (!GetPedWeaponSkillStat(this, nWeaponStatIndex, &fStat)) // sa-mp
-                fStat = CStats::GetStatValue(nWeaponStatIndex);
+            // sa-mp: a remote player's are full till the server sends them
+            if (!GetPedWeaponSkillStat(this, nWeaponStatIndex, &fStat))
+                fStat = IsRemotePlayer() ? 999.0f : CStats::GetStatValue(nWeaponStatIndex);
 
             if (fStat >= CWeaponInfo::GetRequiredSkillStat(weaponType, WEAPONSKILL_PRO))
                 return WEAPONSKILL_PRO;
@@ -3505,7 +3507,28 @@ bool CPed::IsLocalPlayer() const
 // sa-mp: a player ped placed by another client's sync
 bool CPed::IsRemotePlayer() const
 {
-    return IsPlayer() && this != FindPlayerPed();
+    return IsPlayer() && !IsLocalPlayer();
+}
+
+SPlayerAim CPed::GetAim() const
+{
+    return IsRemotePlayer() ? ((CRemotePlayerPed*)this)->m_aim : SPlayerAim::FromCamera();
+}
+
+void CPed::SetWeaponCamMode(int16 nMode)
+{
+    if (IsRemotePlayer())
+        ((CRemotePlayerPed*)this)->m_aim.nWeaponMode = nMode;
+    else
+        TheCamera.SetNewPlayerWeaponMode(nMode, 0, 0);
+}
+
+void CPed::ClearWeaponCamMode()
+{
+    if (IsRemotePlayer())
+        ((CRemotePlayerPed*)this)->m_aim.nWeaponMode = CCam::MODE_NONE;
+    else
+        TheCamera.ClearPlayerWeaponMode();
 }
 
 bool IsPedPointerValid(CPed* pPed)
@@ -3729,17 +3752,17 @@ CEntity* CPed::AttachPedToEntity(CEntity* pEnt, CVector vecPos, uint16 nHeading,
 
         if (nWeaponType == WEAPONTYPE_CAMERA)
         {
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_CAMERA, 0, 0);
+            SetWeaponCamMode(CCam::MODE_CAMERA);
         }
         // 338: a model index
         else if (pEnt->GetModelIndex() == MODEL_POOLCUE && !CWeaponInfo::GetWeaponInfo(nWeaponType, WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
         {
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_AIMWEAPON_ATTACHED, 0, 0);
+            SetWeaponCamMode(CCam::MODE_AIMWEAPON_ATTACHED);
             GetPlayerData()->m_bFreeAiming = true;
         }
         else
         {
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_HELICANNON_1STPERSON, 0, 0);
+            SetWeaponCamMode(CCam::MODE_HELICANNON_1STPERSON);
         }
 
         SetPedState(PED_SNIPER_MODE);

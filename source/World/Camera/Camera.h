@@ -8,6 +8,7 @@
 class CEntity;
 class CPed;
 class CVector;
+struct SPlayerAim;
 
 enum CarZoomLevel
 {
@@ -710,6 +711,7 @@ public:
     float CalculateGroundHeight(uint32 nBoundBoxPos);
     void SetNewPlayerWeaponMode(int16 Mode, int16 MinZoom, int16 MaxZoom);
     bool Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, CVector& vecSource, CVector& vecTarget);
+    static bool Find3rdPersonCamTargetVector(const SPlayerAim& aim, float fRange, CVector vecGunMuzzle, CVector& vecSource, CVector& vecTarget);
     void ClearPlayerWeaponMode();
     // Fade's OutOrIn
     enum

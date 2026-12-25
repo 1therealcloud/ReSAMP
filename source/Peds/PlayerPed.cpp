@@ -15,6 +15,7 @@
 #include "../ModelInfo/WeaponModelInfo.h"
 #include "../Network/NetGame.h"
 #include "../Network/RemotePlayer.h"
+#include "../Renderer/Draw.h"
 #include "../Renderer/MBlur.h"
 #include "../Renderer/Sprite.h"
 #include "../Renderer/World/VisibilityPlugins.h"
@@ -120,7 +121,53 @@ CPlayerPed::~CPlayerPed()
 
 CLocalPlayerPed::CLocalPlayerPed(int32 nPlayerInfoIndex) : CPlayerPed(nPlayerInfoIndex) {}
 
+void CLocalPlayerPed::ProcessControl()
+{
+    // sa-mp's ped process hook: cuffed / carry block buttons of our pad
+    if (pNetGame)
+        BlockInput(GetPadFromPlayer()->NewState);
+    CPlayerPed::ProcessControl();
+}
+
 CRemotePlayerPed::CRemotePlayerPed(int32 nPlayerInfoIndex) : CPlayerPed(nPlayerInfoIndex) {}
+
+void CRemotePlayerPed::ProcessControl()
+{
+    if (CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(this))
+        pRemote->UpdatePedControl();
+    CPlayerPed::ProcessControl();
+}
+
+SPlayerAim::SPlayerAim() :
+    vecSource(0.0f, 0.0f, 0.0f), vecFront(0.0f, 1.0f, 0.0f), vecUp(0.0f, 0.0f, 1.0f), nMode(CCam::MODE_FOLLOWPED), nWeaponMode(CCam::MODE_NONE), nLookDirection(LOOKING_FORWARD),
+    fFOV(70.0f), fAspectRatio(4.0f / 3.0f)
+{}
+
+SPlayerAim SPlayerAim::FromCamera()
+{
+    const CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
+    SPlayerAim aim;
+    aim.vecSource = cam.Source;
+    aim.vecFront = cam.Front;
+    aim.vecUp = cam.Up;
+    aim.nMode = cam.Mode;
+    aim.nWeaponMode = TheCamera.PlayerWeaponMode.Mode;
+    aim.nLookDirection = TheCamera.GetLookDirection();
+    aim.fFOV = cam.FOV;
+    aim.fAspectRatio = CDraw::GetAspectRatio();
+    return aim;
+}
+
+bool SPlayerAim::IsMouse3rdPerson() const
+{
+    return CCamera::m_bUseMouse3rdPerson && nMode == CCam::MODE_FOLLOWPED;
+}
+
+bool SPlayerAim::Is1stPersonWeapon() const
+{
+    return nWeaponMode == CCam::MODE_SNIPER || nWeaponMode == CCam::MODE_M16_1STPERSON || nWeaponMode == CCam::MODE_ROCKETLAUNCHER || nWeaponMode == CCam::MODE_ROCKETLAUNCHER_HS ||
+           nWeaponMode == CCam::MODE_HELICANNON_1STPERSON || nWeaponMode == CCam::MODE_CAMERA || nWeaponMode == CCam::MODE_AIMWEAPON_ATTACHED;
+}
 
 void CPlayerPed::SetupPlayerPed(int32 nPlayerNum)
 {
@@ -213,9 +260,9 @@ void CPlayerPed::SetInitialState()
 
 CPad* CPlayerPed::GetPadFromPlayer()
 {
-    if (m_nPedType == PEDTYPE_PLAYER1)
-        return CPad::GetPad(0);
-    return NULL;
+    if (!IsPlayer())
+        return NULL;
+    return IsLocalPlayer() ? CPad::GetPad(0) : &((CRemotePlayerPed*)this)->m_Pad;
 }
 
 bool CPlayerPed::CanPlayerStartMission()
@@ -240,18 +287,7 @@ bool CPlayerPed::CanPlayerStartMission()
 void CPlayerPed::ProcessControl()
 {
     ZoneScopedN("CPlayerPed::ProcessControl");
-    // sa-mp: swap in a remote player's synced pad/aim for this call
-    struct NetControlScope
-    {
-        CPlayerPed* p;
-        bool b;
-        ~NetControlScope()
-        {
-            if (b)
-                CRemotePlayer::EndPedControl(p);
-        }
-    } netScope = {this, CRemotePlayer::BeginPedControl(this)};
-    // native PLAYER_PARACHUTE, ahead of the physics as the script ran; only peds with a pad (remote peds have none)
+    // native PLAYER_PARACHUTE, ahead of the physics as the script ran
     if (GetPadFromPlayer())
         CPedParachute::Update(this, GetPadFromPlayer());
 
@@ -424,10 +460,11 @@ void CPlayerPed::ProcessControl()
 
         ProcessAnimGroups();
 
-        if (pPad && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED && TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND)
+        const SPlayerAim aim = GetAim();
+        if (pPad && aim.nMode == CCam::MODE_FOLLOWPED && aim.nLookDirection == LOOKING_BEHIND)
         {
             m_nLookTimer = 0;
-            float fCamHeading = CMaths::ATan2(-TheCamera.Cams[TheCamera.ActiveCam].Front.x, TheCamera.Cams[TheCamera.ActiveCam].Front.y);
+            float fCamHeading = CMaths::ATan2(-aim.vecFront.x, aim.vecFront.y);
             fCamHeading = CMaths::LimitRadianAngle(fCamHeading);
 
             float fAbsDiff = CMaths::Abs(fCamHeading - m_fCurrentHeading);
@@ -477,7 +514,7 @@ void CPlayerPed::ProcessControl()
 
     if (GetPlayerData()->m_bDontAllowWeaponChange && IsPlayer())
     {
-        if (!CPad::GetPad(0)->GetTarget())
+        if (!pPad || !pPad->GetTarget())
             GetPlayerData()->m_bDontAllowWeaponChange = false;
     }
 
@@ -592,7 +629,7 @@ void CPlayerPed::SetRealMoveAnim()
     }
     else if (GetPlayerData()->m_moveBlendRatio == 0.0f && pSprint == NULL)
     {
-        if (GetPadFromPlayer()->GetForceCameraBehindPlayer() && GetPadFromPlayer()->AimWeaponLeftRight(NULL) && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
+        if (GetPadFromPlayer()->GetForceCameraBehindPlayer() && GetPadFromPlayer()->AimWeaponLeftRight(NULL) && GetAim().nMode == CCam::MODE_FOLLOWPED)
         {
             static const float PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT = 1.0f;
             if (GetPadFromPlayer()->AimWeaponLeftRight(NULL) < 0.0)
@@ -857,7 +894,7 @@ void CPlayerPed::SetRealMoveAnim()
 
     if (pSprint)
     {
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FIXED)
+        if (GetAim().nMode == CCam::MODE_FIXED)
             pSprint->SetSpeed(0.7f);
         else
             pSprint->SetSpeed(CMaths::Max(1.0f, GetButtonSprintResults(SPRINT_ON_FOOT)));
@@ -890,15 +927,14 @@ void CPlayerPed::ProcessWeaponSwitch(CPad* pPad)
 {
     if (m_pAttachToEntity == NULL && !GetPedIntelligence()->GetTaskJetPack())
     {
+        const int16 nWeaponCamMode = GetAim().nWeaponMode;
         if (GetWeaponLockOnTarget() == NULL && !GetPlayerData()->m_bFreeAiming && !GetPlayerData()->m_bDontAllowWeaponChange && !GetPlayerData()->m_bInVehicleDontAllowWeaponChange)
         {
             if (pPad->CycleWeaponRightJustDown())
             {
-                if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT &&
-                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT &&
-                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT &&
-                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_HS && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS &&
-                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_CAMERA)
+                if (nWeaponCamMode != CCam::MODE_M16_1STPERSON && nWeaponCamMode != CCam::MODE_M16_1STPERSON_RUNABOUT && nWeaponCamMode != CCam::MODE_SNIPER &&
+                    nWeaponCamMode != CCam::MODE_SNIPER_RUNABOUT && nWeaponCamMode != CCam::MODE_ROCKETLAUNCHER && nWeaponCamMode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT &&
+                    nWeaponCamMode != CCam::MODE_ROCKETLAUNCHER_HS && nWeaponCamMode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS && nWeaponCamMode != CCam::MODE_CAMERA)
                 {
                     GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon + 1;
                     while (true)
@@ -920,9 +956,8 @@ void CPlayerPed::ProcessWeaponSwitch(CPad* pPad)
             }
             else if (pPad->CycleWeaponLeftJustDown())
             {
-                if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER &&
-                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_HS &&
-                    TheCamera.PlayerWeaponMode.Mode != CCam::MODE_CAMERA)
+                if (nWeaponCamMode != CCam::MODE_M16_1STPERSON && nWeaponCamMode != CCam::MODE_SNIPER && nWeaponCamMode != CCam::MODE_ROCKETLAUNCHER &&
+                    nWeaponCamMode != CCam::MODE_ROCKETLAUNCHER_HS && nWeaponCamMode != CCam::MODE_CAMERA)
                 {
                     GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon - 1;
                     while (true)
@@ -946,8 +981,8 @@ void CPlayerPed::ProcessWeaponSwitch(CPad* pPad)
         if (CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->GetWeaponFireType() != FIRETYPE_MELEE &&
             !(pPad->GetWeapon(this) && GetWeapon()->GetWeaponType() == WEAPONTYPE_MINIGUN) && GetWeapon()->m_nAmmoTotal <= 0)
         {
-            if (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
-                TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER_HS)
+            if (nWeaponCamMode == CCam::MODE_M16_1STPERSON || nWeaponCamMode == CCam::MODE_SNIPER || nWeaponCamMode == CCam::MODE_ROCKETLAUNCHER ||
+                nWeaponCamMode == CCam::MODE_ROCKETLAUNCHER_HS)
                 return;
 
             // out of ammo: pick another weapon, the slots below tried first
@@ -994,7 +1029,7 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
         pCurrWeapon->StopWeaponEffect();
 
     if (GetPedState() == PED_SNIPER_MODE)
-        TheCamera.ClearPlayerWeaponMode();
+        ClearWeaponCamMode();
 
     SetCurrentWeapon(NewWeaponType);
     GetPlayerData()->m_nChosenWeapon = m_nCurrentWeapon;
@@ -1016,7 +1051,7 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
         pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
     }
 
-    TheCamera.ClearPlayerWeaponMode();
+    ClearWeaponCamMode();
 }
 
 void CPlayerPed::ProcessAnimGroups()
@@ -1025,8 +1060,8 @@ void CPlayerPed::ProcessAnimGroups()
     AssocGroupId requiredMotionGroup = m_motionAnimGroup;
     bool bMotionHasFatAnims = true;
 
-    if ((!(GetPlayerData()->m_fFPSMoveHeading > -(50.0f * PI / 180.0f)) || !(GetPlayerData()->m_fFPSMoveHeading < 50.0f * PI / 180.0f)) &&
-        TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() && CanStrafeOrMouseControl())
+    if ((!(GetPlayerData()->m_fFPSMoveHeading > -(50.0f * PI / 180.0f)) || !(GetPlayerData()->m_fFPSMoveHeading < 50.0f * PI / 180.0f)) && GetAim().IsMouse3rdPerson() &&
+        CanStrafeOrMouseControl())
         nGroupChoice = requiredMotionGroup;
     else
     {
@@ -1259,15 +1294,16 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
         CVector vecGunMuzzle = GetPosition();
         CVector vecSource;
         CVector vecTarget;
+        const SPlayerAim aim = GetAim();
 
         if (bUseCrosshair)
         {
-            TheCamera.Find3rdPersonCamTargetVector(fRange, vecGunMuzzle, vecSource, vecTarget);
+            CCamera::Find3rdPersonCamTargetVector(aim, fRange, vecGunMuzzle, vecSource, vecTarget);
         }
         else
         {
-            vecSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
-            vecTarget = TheCamera.Cams[TheCamera.ActiveCam].Front;
+            vecSource = aim.vecSource;
+            vecTarget = aim.vecFront;
 
             CVector vecSourceOffset = vecSource - vecGunMuzzle;
             if (DotProduct(vecSourceOffset, vecTarget) < 0.0f)
@@ -1423,7 +1459,7 @@ CPlayerInfo* CPlayerPed::GetPlayerInfoForThisPlayerPed()
 void CPlayerPed::DoStuffToGoOnFire()
 {
     if (GetPedState() == PED_SNIPER_MODE)
-        TheCamera.ClearPlayerWeaponMode();
+        ClearWeaponCamMode();
 }
 
 void CPlayerPed::AnnoyPlayerPed(bool bUsingVees)
@@ -1488,7 +1524,7 @@ bool CPlayerPed::HandleSprintEnergy(bool bSprint, float fRate)
     float ts = CTimer::GetTimeStep() * fRate;
     if (bSprint)
     {
-        if (CWorld::Players[CWorld::PlayerInFocus].DoesNotGetTired || GetPlayerData()->m_bAdrenaline || fRate == 0.0f)
+        if ((this == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].DoesNotGetTired) || GetPlayerData()->m_bAdrenaline || fRate == 0.0f)
             return true;
 
         if (GetPlayerData()->m_fSprintEnergy > -150.0f)

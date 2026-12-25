@@ -22,7 +22,7 @@ public:
     virtual void ResetSuspension();
     virtual void ProcessControl();
     virtual bool ProcessAI(uint32& nProcContFlags);
-    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void ProcessControlInputs(CPad* pPad);
     virtual void ProcessSuspension();
     virtual void ProcessDrivingAnims(CPed* pPed, bool playRadioAnim);
     virtual CRideAnimData* GetRideAnimData()

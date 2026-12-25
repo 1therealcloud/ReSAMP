@@ -660,7 +660,7 @@ void CPedParachute::ProcessSkydive(CPad* pPad)
     }
 
     // fire (circle) opens the chute
-    if (pPad && pPad->GetButtonCircle() && !CPad::GetPad(0)->JustOutOfFrontEnd && HaveParachuteAnimsLoaded() && m_objectState == CHUTE_ARMED)
+    if (pPad && pPad->GetButtonCircle() && !pPad->JustOutOfFrontEnd && HaveParachuteAnimsLoaded() && m_objectState == CHUTE_ARMED)
     {
         PlayPedAnim(pPed, "PARA_OPEN", PARACHUTE_ANIM_BLOCK, 8.0f, false, false, false, true, -2);
         AudioEngine.ReportMissionAudioEvent(SOUND_FREEFALL_STOP, ParachuteFrontendSoundPos);
@@ -833,7 +833,7 @@ void CPedParachute::ProcessOpen(CPad* pPad, bool bResumed)
         }
 
         // triangle drops the chute
-        if (pPad && pPad->GetButtonTriangle() && !CPad::GetPad(0)->JustOutOfFrontEnd)
+        if (pPad && pPad->GetButtonTriangle() && !pPad->JustOutOfFrontEnd)
         {
             pPed->GetPedIntelligence()->FlushImmediately(true);
             m_state = PARACHUTE_CANCEL;

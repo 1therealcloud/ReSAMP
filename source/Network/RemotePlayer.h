@@ -6,21 +6,13 @@ class CPed;
 class CPlayerPed;
 class CVehicle;
 class CEntity;
-class CPad;
+class CRemotePlayerPed;
 
 class CRemotePlayer
 {
 public:
     // the remote player owning pPed, null when none or not connected
     static CRemotePlayer* FindFromPed(CPed* pPed);
-    // around CPlayerPed::ProcessControl: a remote player's synced pad and aim, or the local pad's cuffed and carry
-    // blocks. true when End must be called
-    static bool BeginPedControl(CPlayerPed* pPed);
-    static void EndPedControl(CPlayerPed* pPed);
-    // around a remote driver's vehicle processing and a remote player's shot: its synced pad without the focus.
-    // true when End must be called
-    static bool BeginControl(CPed* pPed);
-    static void EndControl(CPed* pPed);
 
     CRemotePlayer();
     ~CRemotePlayer();
@@ -141,13 +133,8 @@ public:
         return m_vecPositionInaccuracy;
     }
 
-    // called around CPlayerPed::ProcessControl of this ped to swap in our synced pad/aim state
-    void ApplyControlState(bool bSwapFocus = true);
-    bool IsControlStateApplied() const
-    {
-        return m_bControlStateApplied;
-    }
-    void RestoreControlState();
+    // its synced keys, once a turn, and aim given to its ped: before the ped, the vehicle it drives or its shot
+    void UpdatePedControl();
 
     ONFOOT_SYNC_DATA m_ofSync;
     INCAR_SYNC_DATA m_icSync;
@@ -161,6 +148,8 @@ private:
     void ClearSyncedKeys();
     // no keys while the state doesn't match the ped
     uint16 GetSyncedKeys();
+    void UpdatePedKeys(CRemotePlayerPed* pPed);
+    void UpdatePedAim(CRemotePlayerPed* pPed);
     void UpdateOnFootRotation();
     void UpdateInCarMatrixAndSpeed(CGameQuaternion* quat, CVector* vecPos, CVector* vecMoveSpeed);
     void UpdateInCarTargetPosition();
@@ -201,6 +190,7 @@ private:
     bool m_bRemovedForRC;  // the ped is out of the world while driving an rc vehicle
     uint16 m_wLastKeys;    // applied last
     uint16 m_wPressedKeys; // seen since, a press may be over before its ped's turn (CWorldTick)
+    uint32 m_nKeysFrame;   // the keys were given to the ped in
     bool m_bShotLHand;     // twin weapons' synced shots take turns between the hands, the last from the left
 
     CVector m_vecOnFootTargetPos;
@@ -215,9 +205,4 @@ private:
     short m_sGlobalMarkerPos[3];
     int m_iGlobalMarker;
     int m_iArrowMarker = -1;
-
-    // saved local state while ApplyControlState is in effect
-    uint8 m_SavedPad[0x150];
-    bool m_bControlStateApplied;
-    unsigned char m_SavedPlayerInFocus;
 };

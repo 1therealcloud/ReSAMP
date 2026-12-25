@@ -2525,20 +2525,25 @@ void CCamera::Fade(float FadeOutTime, int16 OutOrIn)
 
 bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, CVector& vecSource, CVector& vecTarget)
 {
+    return Find3rdPersonCamTargetVector(SPlayerAim::FromCamera(), fRange, vecGunMuzzle, vecSource, vecTarget);
+}
+
+bool CCamera::Find3rdPersonCamTargetVector(const SPlayerAim& aim, float fRange, CVector vecGunMuzzle, CVector& vecSource, CVector& vecTarget)
+{
     float fScreenAngle, fScreenPosMult;
 
-    fScreenAngle = DEGTORAD(Cams[ActiveCam].FOV * 0.5f);
+    fScreenAngle = DEGTORAD(aim.fFOV * 0.5f);
     fScreenPosMult = (m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
     float fRightMult = CMaths::Tan(fScreenAngle) * fScreenPosMult;
 
     fScreenPosMult = (0.5f - m_f3rdPersonCHairMultY) * 2.0f;
-    float fUpMult = fScreenPosMult * (1.0f / CDraw::GetAspectRatio()) * CMaths::Tan(fScreenAngle);
+    float fUpMult = fScreenPosMult * (1.0f / aim.fAspectRatio) * CMaths::Tan(fScreenAngle);
 
-    vecSource = Cams[ActiveCam].Source;
-    vecTarget = Cams[ActiveCam].Front;
+    vecSource = aim.vecSource;
+    vecTarget = aim.vecFront;
 
-    vecTarget += Cams[ActiveCam].Up * fUpMult;
-    vecTarget += CrossProduct(Cams[ActiveCam].Front, Cams[ActiveCam].Up) * fRightMult;
+    vecTarget += aim.vecUp * fUpMult;
+    vecTarget += CrossProduct(aim.vecFront, aim.vecUp) * fRightMult;
     vecTarget.Normalise();
 
     float fGunVec = DotProduct(vecGunMuzzle - vecSource, vecTarget);

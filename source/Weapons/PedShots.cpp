@@ -89,8 +89,9 @@ static void GetWeaponAimOffsets(CPed* pPed, bool bLHand, CVector& vecOrigin, CVe
 
 void CPed::FireWeapon(const ShotData* pData, bool bLHand)
 {
-    // remote peds fire with their synced camera, aim and skills
-    bool bRemoteState = this != GetLocalPed() && CRemotePlayer::BeginControl(this);
+    // a remote player fires where its last aim packet looks
+    if (CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(this))
+        pRemote->UpdatePedControl();
     s_pFiringPed = this;
     s_pFiringData = pData;
     CWeapon* pWeapon = GetWeapon();
@@ -104,8 +105,6 @@ void CPed::FireWeapon(const ShotData* pData, bool bLHand)
     }
     s_pFiringPed = nullptr;
     s_pFiringData = nullptr;
-    if (bRemoteState)
-        CRemotePlayer::EndControl(this);
 }
 
 bool ShotWeaponFire(CEntity* pShooter)

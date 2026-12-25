@@ -12,6 +12,7 @@
 
 class CColModel;
 class CColPoint;
+class CPad;
 class CPed;
 class CRideAnimData;
 class CBaseModelInfo;
@@ -368,7 +369,7 @@ public:
     virtual bool SetupLighting();
     virtual void RemoveLighting(bool reset);
     virtual void ProcessControlCollisionCheck(bool bDoMovement) {}
-    virtual void ProcessControlInputs(uint8 CtrlNum) {}
+    virtual void ProcessControlInputs(CPad* pPad) {}
     virtual void GetComponentWorldPosition(int32 component, CVector& posn) {}
     virtual bool IsComponentPresent(int32 component) const
     {
@@ -555,6 +556,8 @@ public:
     bool AddPassenger(CPed* pPed, uint8 nSeat);
     void RemovePassenger(CPed* pPed);
     void SetDriver(CPed* pPed);
+    bool HasRemoteDriver() const;
+    CPad* GetDriverPad();
     void RemoveDriver(bool bDontTurnOffEngine);
     void DoBoatSplashes(float fForceMag);
     void PreRenderDriverAndPassengers();

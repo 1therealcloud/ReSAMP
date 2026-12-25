@@ -25,6 +25,7 @@ struct AnimBlendFrameData;
 class CVehicle;
 class CControllerState;
 struct ShotData;
+struct SPlayerAim;
 
 enum ePedState
 {
@@ -494,6 +495,11 @@ public:
     bool IsPlayer() const;
     bool IsLocalPlayer() const;
     bool IsRemotePlayer() const;
+    // a remote player's own, everybody else's is the camera's
+    SPlayerAim GetAim() const;
+    // the camera the ped's weapon asks for, a remote player's isn't ours
+    void SetWeaponCamMode(int16 nMode);
+    void ClearWeaponCamMode();
     void SetPedPositionInCar();
     void SetStayInSamePlaceFlag(bool bValue)
     {

@@ -51,7 +51,6 @@ public:
     CVector m_vecOldTurnSpeed;                       // 0x61c
     FxSystem_c* m_fxSysProp[2];                      // 0x628
     CVector m_fxBuoyancyForce;                       // 0x630
-    uint8 nPadNum;                                   // 0x63c
     float fPrevVolume;                               // 0x640
     uint16 m_nNumWakeCoords;                         // 0x644
     CVector2D m_vecWakeCoords[NUM_BOAT_WAKE_POINTS]; // 0x648
@@ -68,7 +67,7 @@ public:
     virtual void Teleport(CVector NewCoors, bool bClearOrientation);
     virtual void PreRender();
     virtual void Render();
-    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void ProcessControlInputs(CPad* pPad);
     virtual void GetComponentWorldPosition(int32 component, CVector& posn);
     virtual bool IsComponentPresent(int32 component) const;
     virtual void ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nimGroupId, uint32 nAnimId, float fCurrTime) {}

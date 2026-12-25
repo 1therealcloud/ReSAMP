@@ -119,7 +119,7 @@ void CHeli::ProcessControl()
         }
     }
 
-    CPad* pPad = CPad::GetPad(0);
+    CPad* pPad = GetDriverPad();
 
     if (pPad->HornJustDown())
         m_bSearchLightOn = !m_bSearchLightOn;
@@ -191,24 +191,22 @@ static const float HELI_MOUSE_CONTROL_RETURN_LIMIT = 0.5f;
 static const float HELI_MOUSE_CONTROL_RETURN_RATE = 0.98f;
 
 // flies with the mouse, as CPlane::ProcessControlInputs does, and turns with the look buttons
-void CHeli::ProcessControlInputs(uint8 CtrlNum)
+void CHeli::ProcessControlInputs(CPad* pPad)
 {
-    CPad* pPad = CPad::GetPad(CtrlNum);
-
     m_fThrottleControl = (pPad->GetAccelerate() - pPad->GetBrake()) / 255.0f;
 
-    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseFlying)
+    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseFlying && !HasRemoteDriver())
     {
-        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f || CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
-            ((CMaths::Abs(m_fRollControl) > 0.0f || CMaths::Abs(m_fPitchControl) > 0.0f) && CVehicle::m_nLastControlInput == 2 &&
-             CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 && CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
+        if (pPad->GetAmountMouseMoved().x != 0.0f || pPad->GetAmountMouseMoved().y != 0.0f ||
+            ((CMaths::Abs(m_fRollControl) > 0.0f || CMaths::Abs(m_fPitchControl) > 0.0f) && CVehicle::m_nLastControlInput == 2 && pPad->GetSteeringLeftRight() == 0 &&
+             pPad->GetSteeringUpDown() == 0))
         {
             CVehicle::m_nLastControlInput = 2;
 
-            if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+            if (!pPad->NewState.m_bVehicleMouseLook)
             {
-                m_fRollControl -= CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * HELI_MOUSE_CONTROL_MULT;
-                m_fPitchControl += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * HELI_MOUSE_CONTROL_MULT;
+                m_fRollControl -= pPad->GetAmountMouseMoved().x * HELI_MOUSE_CONTROL_MULT;
+                m_fPitchControl += pPad->GetAmountMouseMoved().y * HELI_MOUSE_CONTROL_MULT;
             }
 
             if (CMaths::Abs(m_fRollControl) < HELI_MOUSE_CONTROL_RETURN_LIMIT)
@@ -226,7 +224,8 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
     }
     else
     {
-        CVehicle::m_nLastControlInput = 0;
+        if (!HasRemoteDriver())
+            CVehicle::m_nLastControlInput = 0;
         m_fPitchControl = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
         m_fRollControl = -pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
     }

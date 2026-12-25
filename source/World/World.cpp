@@ -1237,7 +1237,7 @@ static void ReleasePedals(CControllerState& state)
 }
 
 // sa-mp: no gas or brake with the engine off, a heli isn't flown at all
-static void ApplyEngineState(CVehicle* pVehicle)
+static void ApplyEngineState(CVehicle* pVehicle, CPad* pPad)
 {
     if (pVehicle->m_nVehicleFlags.bEngineOn)
     {
@@ -1247,8 +1247,8 @@ static void ApplyEngineState(CVehicle* pVehicle)
     }
     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI && pVehicle->GetStatus() == STATUS_PLAYER)
         pVehicle->SetStatus(STATUS_ABANDONED);
-    ReleasePedals(CPad::GetPad(0)->NewState);
-    ReleasePedals(CPad::GetPad(0)->OldState);
+    ReleasePedals(pPad->NewState);
+    ReleasePedals(pPad->OldState);
 }
 
 // sa-mp: a remote-driven vehicle processes with its driver's synced pad, its height and lean stay as synced
@@ -1292,20 +1292,20 @@ static void ProcessEntityControl(CEntity* pEntity)
 
     CVehicle* pVehicle = (CVehicle*)pEntity;
     CPed* pDriver = pVehicle->pDriver;
-    if (pDriver && CRemotePlayer::BeginControl(pDriver))
+    CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pDriver);
+    if (pRemote || (pDriver && pDriver == CWorld::Players[0].pPed))
     {
-        ApplyEngineState(pVehicle);
-        ProcessRemoteVehicleControl(pVehicle);
-        CRemotePlayer::EndControl(pDriver);
-    }
-    else if (pDriver && pDriver == CWorld::Players[0].pPed)
-    {
-        CPad* pPad = CPad::GetPad(0);
+        if (pRemote)
+            pRemote->UpdatePedControl();
+        CPad* pPad = ((CPlayerPed*)pDriver)->GetPadFromPlayer();
         CControllerState savedNew = pPad->NewState;
         CControllerState savedOld = pPad->OldState;
         bool bReleased = !pVehicle->m_nVehicleFlags.bEngineOn;
-        ApplyEngineState(pVehicle);
-        pVehicle->ProcessControl();
+        ApplyEngineState(pVehicle, pPad);
+        if (pRemote)
+            ProcessRemoteVehicleControl(pVehicle);
+        else
+            pVehicle->ProcessControl();
         if (bReleased)
         {
             pPad->NewState = savedNew;
@@ -2867,18 +2867,6 @@ int32 CWorld::FindPlayerSlotWithPedPointer(void* pPlayersPed)
             return C;
     }
     return -1;
-}
-
-int32 CWorld::FindPlayerSlotWithVehiclePointer(CEntity* pVehicle)
-{
-    int32 C;
-
-    for (C = 0; C < 2; C++)
-    {
-        if (Players[C].pPed && Players[C].pPed->m_pMyVehicle == pVehicle)
-            return C;
-    }
-    return 0; // the first player, not the other two's -1
 }
 
 #define CLEAR_SPACE_MAX_ENTITIES_FOUND 16

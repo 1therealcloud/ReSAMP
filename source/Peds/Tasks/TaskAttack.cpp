@@ -554,7 +554,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
     }
     else if (CCamera::m_bUseMouse3rdPerson && ((CPlayerPed*)pPed)->GetPadFromPlayer()->GetTarget())
     {
-        CVector vecCamFwd = TheCamera.Cams[0].Front;
+        CVector vecCamFwd = pPed->GetAim().vecFront;
         pPed->m_fDesiredHeading = CMaths::ATan2(-vecCamFwd.x, vecCamFwd.y);
     }
 
@@ -1030,7 +1030,7 @@ uint8 CTaskSimpleFight::FightStrike(CPed* pPed, CVector& vec)
 
     CMatrix matTestPoint;
 
-    if (pPed == FindPlayerPed() && pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_UNARMED)
+    if (pPed->IsPlayer() && pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_UNARMED)
         CGlass::BreakGlassPhysically(vec, currentCombo.aRadius[m_nCurrentMove]);
 
     CEntity** ppClosePeds = pPed->GetPedIntelligence()->GetNearbyPeds();
@@ -1807,8 +1807,9 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* pPed)
                 else
                     vecTempTarget = m_pTargetEntity->GetPosition();
             }
-            else if (TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON)
-                TheCamera.Find3rdPersonCamTargetVector(ATTACK_CAM_TARGET_RANGE, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecTempStart, vecTempTarget);
+            else if (pPed->GetAim().nMode == CCam::MODE_AIMWEAPON)
+                CCamera::Find3rdPersonCamTargetVector(pPed->GetAim(), ATTACK_CAM_TARGET_RANGE, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecTempStart,
+                                                      vecTempTarget);
             else
                 vecTempTarget = m_vecCoords;
 
@@ -2413,11 +2414,12 @@ void CTaskSimpleUseGun::AimGun(CPed* pPed)
     }
     else if (pPed->m_ik.IsFlagSet(PEDIK_USE_ARM))
     {
+        const SPlayerAim aim = pPed->GetAim();
         if (pPed->GetPlayerData() && pPed->GetPlayerData()->m_bFreeAiming && m_vecCoords.x == 0.0f && m_vecCoords.y == 0.0f &&
-            (TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON || TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON_ATTACHED))
+            (aim.nMode == CCam::MODE_AIMWEAPON || aim.nMode == CCam::MODE_AIMWEAPON_ATTACHED))
         {
             CVector vecStart, vecTarget;
-            TheCamera.Find3rdPersonCamTargetVector(ATTACK_CAM_TARGET_RANGE, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecStart, vecTarget);
+            CCamera::Find3rdPersonCamTargetVector(aim, ATTACK_CAM_TARGET_RANGE, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecStart, vecTarget);
             if (m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN)
             {
                 g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (rw::V3d*)&vecTarget, true, LOOK_AT_DEFAULT_SPEED, 250, LOOK_AT_DEFAULT_PRIORITY, false);
@@ -3096,12 +3098,13 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* pPed)
 
 void CTaskSimpleGangDriveBy::PlayerTarget(CPed* pPed)
 {
-    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR)
+    const SPlayerAim aim = pPed->GetAim();
+    if (aim.nMode == CCam::MODE_AIMWEAPON_FROMCAR)
     {
         m_bInRangeToShoot = true;
         m_bInWeaponRange = true;
         int8 nChosenFireDirection = -1;
-        CVector vecFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
+        CVector vecFront = aim.vecFront;
         float fCameraAngle = CMaths::ATan2(-vecFront.x, vecFront.y);
         float fAngle = fCameraAngle - pPed->m_pMyVehicle->GetHeading();
         if (fAngle > PI)
@@ -3217,10 +3220,11 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* pPed)
     CVector vecShot, vecOffset;
     vecOffset = vec - pPed->m_pMyVehicle->GetPosition();
     float fRange = ATTACK_CAM_TARGET_RANGE;
-    if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
+    const SPlayerAim aim = pPed->GetAim();
+    if (aim.nMode != CCam::MODE_AIMWEAPON_FROMCAR)
         return;
     CVector vecStart;
-    TheCamera.Find3rdPersonCamTargetVector(fRange, vec, vecStart, vecShot);
+    CCamera::Find3rdPersonCamTargetVector(aim, fRange, vec, vecStart, vecShot);
     vecShot -= vec;
     pPed->GetPlayerData()->m_fAttackButtonCounter = 0.0f;
     vecShot.Normalise();
@@ -3287,10 +3291,11 @@ void CTaskSimpleGangDriveBy::AimGun(CPed* pPed)
     pPed->m_ik.ClearFlag(PEDIK_USE_ARM);
     CVector vecAimAt(0.0f, 0.0f, 0.0f);
     float fRange = ATTACK_CAM_TARGET_RANGE;
-    if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON_FROMCAR)
+    const SPlayerAim aim = pPed->GetAim();
+    if (aim.nMode != CCam::MODE_AIMWEAPON_FROMCAR)
         return;
     CVector vecStart;
-    TheCamera.Find3rdPersonCamTargetVector(fRange, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecStart, vecAimAt);
+    CCamera::Find3rdPersonCamTargetVector(aim, fRange, pPed->GetPosition() + CVector(0.0f, 0.0f, ATTACK_GUN_HEIGHT), vecStart, vecAimAt);
     CVector vecAimFrom(0.0f, 0.0f, 0.0f);
     pPed->GetBonePosition(vecAimFrom, BONETAG_R_UPPERARM, false);
     vecAimFrom.x = pPed->GetPosition().x;

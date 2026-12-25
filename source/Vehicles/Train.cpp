@@ -747,9 +747,7 @@ void CTrain::ProcessControl()
     {
         if (m_nTrainFlags.bEngine)
         {
-            CPad* pPad = CPad::GetPad(0);
-            if (pDriver && pDriver->IsPlayer())
-                pPad = ((CPlayerPed*)pDriver)->GetPadFromPlayer();
+            CPad* pPad = GetDriverPad();
 
             int32 NumWagons = FindNumCarriagesPulled();
 
@@ -821,7 +819,7 @@ void CTrain::ProcessControl()
                 static const float DerailSpeed = 1.0f;
                 if (ABS(LinearSpeed) > DerailSpeed * 0.95f)
                 {
-                    CPad::GetPad(0)->StartShake(300, 70, 0);
+                    GetDriverPad()->StartShake(300, 70, 0);
                     TheCamera.CamShake(0.1f, GetPosition().x, GetPosition().y, GetPosition().z);
                 }
                 // sa-mp: no derailing, the speed is clamped to the derail speed's sign

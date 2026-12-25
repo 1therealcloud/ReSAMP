@@ -270,7 +270,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
             bUseTimer = true;
             break;
         case WEAPONTYPE_SNIPERRIFLE:
-            if (pThisPed && pThisPed->GetPedType() == PEDTYPE_PLAYER1 && TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER)
+            if (pThisPed && pThisPed->GetPedType() == PEDTYPE_PLAYER1 && pThisPed->GetAim().nWeaponMode == CCam::MODE_SNIPER)
             {
                 if (ShotWeaponFire(pEntity))
                     bWeaponFired = true;
@@ -296,7 +296,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
             if (m_eWeaponType == WEAPONTYPE_MINIGUN && pThisPed && !pThisPed->m_nPedFlags.bInVehicle && !IsAreaEffectShotDue(pEntity))
                 return false;
             if (pThisPed && pThisPed->GetPedType() == PEDTYPE_PLAYER1 &&
-                (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON))
+                (pThisPed->GetAim().nWeaponMode == CCam::MODE_M16_1STPERSON || pThisPed->GetAim().nWeaponMode == CCam::MODE_HELICANNON_1STPERSON))
             {
                 bWeaponFired = FireM16_1stPerson((CPed*)pEntity);
                 bUseTimer = true;
@@ -344,7 +344,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
                     fForce = 1.0f;
                 bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, fForce);
             }
-            else if (pEntity == FindPlayerPed())
+            else if (pThisPed && pThisPed->IsPlayer())
                 bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, NULL, ((CPed*)pEntity)->GetPlayerData()->m_fAttackButtonCounter / 26.666666f);
             else
                 bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, NULL, 0.3f);
@@ -409,7 +409,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
         {
             if (m_nAmmoTotal == 0)
             {
-                if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
+                if (pEntity == FindPlayerPed() && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
                     CPad::GetPad(0)->Clear(false, true);
                 return true;
             }
@@ -567,10 +567,11 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
                 fAccuracy = CGeneral::GetRandomNumberInRange(CMaths::Min(0.2f, fAccuracy * 0.5f), fAccuracy);
 
                 CVector vecRight, vecUp;
-                if (TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON || TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON_FROMCAR)
+                const SPlayerAim aim = pThisPed->GetAim();
+                if (aim.nMode == CCam::MODE_AIMWEAPON || aim.nMode == CCam::MODE_AIMWEAPON_FROMCAR)
                 {
-                    vecUp = TheCamera.Cams[0].Up;
-                    vecRight = CrossProduct(TheCamera.Cams[0].Front, vecUp);
+                    vecUp = aim.vecUp;
+                    vecRight = CrossProduct(aim.vecFront, vecUp);
                     vecRight.Normalise();
                 }
                 else
@@ -610,12 +611,13 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
         }
     }
     else if (pThisPed && pThisPed->IsPlayer() &&
-             (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_ATTACHED))
+             (pThisPed->GetAim().nMode == CCam::MODE_AIMWEAPON || pThisPed->GetAim().nMode == CCam::MODE_AIMWEAPON_FROMCAR ||
+              pThisPed->GetAim().nMode == CCam::MODE_AIMWEAPON_ATTACHED))
     {
+        const SPlayerAim aim = pThisPed->GetAim();
         CVector vecStartPos;
         if (pTargetPosn == NULL)
-            TheCamera.Find3rdPersonCamTargetVector(pWeaponInfo->GetWeaponRange() * 3.0f, vecShotOrigin, vecStartPos, vecShotVector);
+            CCamera::Find3rdPersonCamTargetVector(aim, pWeaponInfo->GetWeaponRange() * 3.0f, vecShotOrigin, vecStartPos, vecShotVector);
         else
             vecShotVector = *pTargetPosn;
 
@@ -628,10 +630,10 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
             fAccuracy *= fPlayerAimScale * pThisPed->GetPlayerData()->m_fAttackButtonCounter;
 
             CVector vecRight, vecUp;
-            if (TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON || TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON_FROMCAR)
+            if (aim.nMode == CCam::MODE_AIMWEAPON || aim.nMode == CCam::MODE_AIMWEAPON_FROMCAR)
             {
-                vecUp = TheCamera.Cams[0].Up;
-                vecRight = CrossProduct(TheCamera.Cams[0].Front, vecUp);
+                vecUp = aim.vecUp;
+                vecRight = CrossProduct(aim.vecFront, vecUp);
                 vecRight.Normalise();
             }
             else
@@ -1224,9 +1226,10 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
     if (pEntity && pEntity->GetIsTypePed())
     {
         CPed* pPed = (CPed*)pEntity;
-        if (pPed->GetPedType() == PEDTYPE_PLAYER1)
+        // others' shots don't shake our pad
+        if (pPed->IsLocalPlayer())
         {
-            CPad::GetPad(pPed->GetPedType())->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+            CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
         }
     }
 }
@@ -1254,14 +1257,13 @@ bool CWeapon::FireProjectile(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
 
         if (pEntity->GetIsTypePed() && ((CPed*)pEntity)->IsPlayer())
         {
-            if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-                  TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS))
+            const SPlayerAim aim = ((CPed*)pEntity)->GetAim();
+            if (!(aim.nMode == CCam::MODE_M16_1STPERSON || aim.nMode == CCam::MODE_SNIPER || aim.nMode == CCam::MODE_ROCKETLAUNCHER || aim.nMode == CCam::MODE_ROCKETLAUNCHER_HS ||
+                  aim.nMode == CCam::MODE_M16_1STPERSON_RUNABOUT || aim.nMode == CCam::MODE_SNIPER_RUNABOUT || aim.nMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+                  aim.nMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS))
                 return false;
 
-            *pPosn += TheCamera.Cams[TheCamera.ActiveCam].Front;
+            *pPosn += aim.vecFront;
         }
         else
             *pPosn += pEntity->GetMatrix().GetForward();
@@ -1418,10 +1420,10 @@ bool CWeapon::FireAreaEffect(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
         vecShotVector = vecShotDestination - vecShotOrigin;
         vecShotVector.Normalise();
     }
-    else if (pEntity == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam())
+    else if (pEntity->GetIsTypePed() && ((CPed*)pEntity)->IsPlayer() && ((CPed*)pEntity)->GetAim().IsMouse3rdPerson())
     {
         CVector vecStartPos;
-        TheCamera.Find3rdPersonCamTargetVector(pWeaponInfo->GetWeaponRange(), vecShotOrigin, vecStartPos, vecShotDestination);
+        CCamera::Find3rdPersonCamTargetVector(((CPed*)pEntity)->GetAim(), pWeaponInfo->GetWeaponRange(), vecShotOrigin, vecStartPos, vecShotDestination);
 
         vecShotVector = vecShotDestination - vecStartPos;
         vecShotVector = vecShotVector / pWeaponInfo->GetWeaponRange();
@@ -1461,25 +1463,24 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
     CWeaponInfo* pWeaponInfo;
     CVector vecShotVelocity, vecShotOrigin;
     bool bFiredByPlayer = false;
+    const SPlayerAim aim = pEntity->GetAim();
 
     if (FindPlayerPed() == pEntity)
     {
         bFiredByPlayer = true;
 
-        if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-              TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS))
+        if (!(aim.nMode == CCam::MODE_M16_1STPERSON || aim.nMode == CCam::MODE_SNIPER || aim.nMode == CCam::MODE_CAMERA || aim.nMode == CCam::MODE_ROCKETLAUNCHER ||
+              aim.nMode == CCam::MODE_ROCKETLAUNCHER_HS || aim.nMode == CCam::MODE_M16_1STPERSON_RUNABOUT || aim.nMode == CCam::MODE_SNIPER_RUNABOUT ||
+              aim.nMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || aim.nMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS))
             return false;
     }
 
     pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
 
-    vecShotOrigin = TheCamera.Cams[TheCamera.ActiveCam].Source;
-    vecShotVelocity = TheCamera.Cams[TheCamera.ActiveCam].Front;
+    vecShotOrigin = aim.vecSource;
+    vecShotVelocity = aim.vecFront;
 
-    if (DotProduct(TheCamera.Cams[TheCamera.ActiveCam].Front, CVector(0.0f, -0.9894f, 0.145f)) > 0.997f)
+    if (DotProduct(aim.vecFront, CVector(0.0f, -0.9894f, 0.145f)) > 0.997f)
     {
         CCoronas::MoonSize = (CCoronas::MoonSize + 1) & 7;
     }
@@ -1496,11 +1497,12 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
         CBulletInfo::AddBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity);
 
     // ray traced lights: the muzzle's flash, a little in front of the scope
-    RtShadowsAddMuzzleFlash(vecShotOrigin + TheCamera.Cams[TheCamera.ActiveCam].Front);
+    RtShadowsAddMuzzleFlash(vecShotOrigin + aim.vecFront);
 
-    if (pEntity->GetPedType() == PEDTYPE_PLAYER1)
+    // others' shots don't shake our pad
+    if (pEntity->IsLocalPlayer())
     {
-        CPad::GetPad(pEntity->GetPedType())->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+        CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 
         if (!pNetGame) // sa-mp: no sniper camera shake
             CamShakeNoPos(&TheCamera, 0.2f);
@@ -1525,7 +1527,8 @@ bool CWeapon::TakePhotograph(CEntity* pEntity, CVector* cameraPos)
         }
     }
 
-    if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_CAMERA)
+    const int16 nCamMode = pEntity->GetIsTypePed() ? ((CPed*)pEntity)->GetAim().nMode : TheCamera.Cams[TheCamera.ActiveCam].Mode;
+    if (nCamMode != CCam::MODE_CAMERA)
         return false;
 
     // sa-mp: a remote player's photo doesn't flash our screen
@@ -1544,20 +1547,19 @@ bool CWeapon::FireM16_1stPerson(CPed* pEntity)
     CEntity* pHitEntity;
     CVector2D vec2DShotVector;
 
-    if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
-          TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-          TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-          TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-          TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON))
+    const SPlayerAim aim = pEntity->GetAim();
+    if (!(aim.nMode == CCam::MODE_M16_1STPERSON || aim.nMode == CCam::MODE_SNIPER || aim.nMode == CCam::MODE_CAMERA || aim.nMode == CCam::MODE_ROCKETLAUNCHER ||
+          aim.nMode == CCam::MODE_ROCKETLAUNCHER_HS || aim.nMode == CCam::MODE_M16_1STPERSON_RUNABOUT || aim.nMode == CCam::MODE_SNIPER_RUNABOUT ||
+          aim.nMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || aim.nMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS || aim.nMode == CCam::MODE_HELICANNON_1STPERSON))
         return false;
 
     pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
 
-    vecShotOrigin = TheCamera.Cams[TheCamera.ActiveCam].Source;
-    vecShotTarget = vecShotOrigin + TheCamera.Cams[TheCamera.ActiveCam].Front * 3.0f * pWeaponInfo->GetWeaponRange();
+    vecShotOrigin = aim.vecSource;
+    vecShotTarget = vecShotOrigin + aim.vecFront * 3.0f * pWeaponInfo->GetWeaponRange();
 
     // ray traced lights: the muzzle's flash, a little in front of the sight
-    RtShadowsAddMuzzleFlash(vecShotOrigin + TheCamera.Cams[TheCamera.ActiveCam].Front);
+    RtShadowsAddMuzzleFlash(vecShotOrigin + aim.vecFront);
 
     CWorld::bIncludeDeadPeds = true;
     CWorld::bIncludeCarTyres = true;
@@ -1582,7 +1584,8 @@ bool CWeapon::FireM16_1stPerson(CPed* pEntity)
 
     DoBulletImpact(pEntity, pHitEntity, &vecShotOrigin, &vecShotTarget, &colPoint, 0);
 
-    if (pEntity->GetPedType() == PEDTYPE_PLAYER1)
+    // others' shots don't shake our camera and pad
+    if (pEntity->IsLocalPlayer())
     {
         float fCameraShakeMult = 0.0f;
         switch (m_eWeaponType)
@@ -1598,7 +1601,7 @@ bool CWeapon::FireM16_1stPerson(CPed* pEntity)
                 break;
         }
 
-        if (FindPlayerPed()->m_nPedFlags.bIsDucking || FindPlayerPed()->m_pAttachToEntity)
+        if (pEntity->m_nPedFlags.bIsDucking || pEntity->m_pAttachToEntity)
             fCameraShakeMult *= 0.3f;
 
         TheCamera.Cams[TheCamera.ActiveCam].Beta += ((CGeneral::GetRandomNumber() & 127) - 64) * fCameraShakeMult;
@@ -1606,7 +1609,7 @@ bool CWeapon::FireM16_1stPerson(CPed* pEntity)
 
         uint8 nFreq = 130 + MIN(1.0, MAX(0.0, (20.0 - pWeaponInfo->GetWeaponFiringRate()) / 80.0)) * 80.0;
         uint16 nLength = CTimer::GetTimeStep() * 20000.0f / nFreq;
-        CPad::GetPad(pEntity->GetPedType())->StartShake(nLength, nFreq, 0);
+        CPad::GetPad(0)->StartShake(nLength, nFreq, 0);
     }
 
     return true;
@@ -1767,7 +1770,7 @@ bool CWeapon::FireInstantHitFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsR
     vecShotVector +=
         CVector((CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f, (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f, (CGeneral::GetRandomNumber() & 255) * 0.01f - 1.28f);
 
-    DoDriveByAutoAiming(FindPlayerPed(), pVehicle, &vecShotOrigin, &vecShotVector, false);
+    DoDriveByAutoAiming(pVehicle->pDriver, pVehicle, &vecShotOrigin, &vecShotVector, false);
 
     // the muzzle's flash and smoke along the shot: DoGunFlash needs the weapon's "gunflash" frame, the drive by guns'
     // models have none, so the driver's shots had no flash
@@ -2046,7 +2049,7 @@ void CWeapon::Update(CPed* pOwnerPed)
                 bool bForceUseAnim = false;
                 CAnimBlendAssociation* pReloadAnim = NULL;
 
-                if (pWeaponInfo->GetReloadAnim() && !(CWorld::Players[CWorld::PlayerInFocus].FastReload && pOwnerPed->IsPlayer()))
+                if (pWeaponInfo->GetReloadAnim() && !(pOwnerPed == FindPlayerPed() && CWorld::Players[CWorld::PlayerInFocus].FastReload))
                 {
                     pReloadAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pOwnerPed->m_pRwObject, pWeaponInfo->GetReloadAnim());
                     if (pReloadAnim == NULL)
@@ -2249,14 +2252,15 @@ void CVehicle::DoDriveByShootings()
 
     CAnimBlendAssociation* pAnim = NULL;
 
-    if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN || TheCamera.m_bObbeCinematicCarCamOn)
+#pragma todo("a remote driver of a car doesn't lean out to shoot, nobody tells which way it looks")
+    if (pPlayerPed->GetAim().nMode == CCam::MODE_TOPDOWN || (pPlayerPed->IsLocalPlayer() && TheCamera.m_bObbeCinematicCarCamOn))
     {
         if (pPad->GetLookLeft())
             bLookLeft = true;
         if (pPad->GetLookRight())
             bLookRight = true;
     }
-    else
+    else if (pPlayerPed->IsLocalPlayer())
     {
         if (TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
             bLookLeft = true;
@@ -2320,10 +2324,11 @@ void CVehicle::DoDriveByShootings()
 
 void CVehicle::DoFixedMachineGuns()
 {
-    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking != LOOKING_FORWARD)
+    // where we look doesn't stop another player's guns
+    if (!HasRemoteDriver() && TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking != LOOKING_FORWARD)
         return;
 
-    CPad* pPad = CPad::GetPad(0);
+    CPad* pPad = GetDriverPad();
 
     if (pPad->GetCarGunFired() && !m_nVehicleFlags.bGunSwitchedOff)
     {
@@ -2683,7 +2688,7 @@ float CWeapon::TargetWeaponRangeMultiplier(CEntity* pTarget, CEntity* pOwner)
 
         if (pOwner->GetIsTypePed() && ((CPed*)pOwner)->IsPlayer())
         {
-            if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON)
+            if (((CPed*)pOwner)->GetAim().nMode == CCam::MODE_HELICANNON_1STPERSON)
                 return 3.0f;
         }
     }

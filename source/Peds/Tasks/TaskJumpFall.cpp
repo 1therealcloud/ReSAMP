@@ -2632,8 +2632,9 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed* pPlayerPed)
     {
         vec2DStickVector = vec2DStickVector / PAD_STICK_RANGE;
 
-        CVector vecCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
-        if (TheCamera.GetLookDirection() != LOOKING_FORWARD)
+        const SPlayerAim aim = pPlayerPed->GetAim();
+        CVector vecCamFront = aim.vecFront;
+        if (aim.nLookDirection != LOOKING_FORWARD)
             vecCamFront *= -1.0f;
 
         pPlayerPed->m_fDesiredHeading = CMaths::ATan2(-vecCamFront.x, vecCamFront.y);

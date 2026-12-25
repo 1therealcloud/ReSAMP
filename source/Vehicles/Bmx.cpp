@@ -161,7 +161,7 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
 
             if (pDriver && pDriver->IsPlayer())
             {
-                ProcessControlInputs(pDriver->GetPedType());
+                ProcessControlInputs(GetDriverPad());
 
                 CPad* pPad = ((CPlayerPed*)pDriver)->GetPadFromPlayer();
                 CPlayerPed* pPlayerPed = (CPlayerPed*)pDriver;
@@ -668,7 +668,7 @@ void CBmx::ProcessBunnyHop()
         if (pAnimHop && pAnimHop->GetBlendAmount() > 0.5f)
         {
             SetGasPedal(0.0f);
-            FindPlayerPed()->GetPlayerData()->m_fSprintControlCounter = 0.0f;
+            pDriver->GetPlayerData()->m_fSprintControlCounter = 0.0f;
 
             if (!GetIsHandbrakeOn() && (m_aWheelRatios[0] < 1.0f || m_aWheelRatios[1] < 1.0f || m_aWheelRatios[2] < 1.0f || m_aWheelRatios[3] < 1.0f))
                 m_bIsFreewheeling = true;

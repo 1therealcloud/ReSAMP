@@ -1506,11 +1506,7 @@ int32* CPad::EditCodesForControls(int32* pRwKeyCode, int32 MaxCodeLength)
 
 void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
 {
-    NewState.Clear();
-    OldState.Clear();
-    PCTempKeyState.Clear();
-    PCTempJoyState.Clear();
-    PCTempMouseState.Clear();
+    ClearPad(bOkToClearTheDisableFlag, bReinit);
 
     NewKeyState.Clear();
     OldKeyState.Clear();
@@ -1519,6 +1515,15 @@ void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
     NewMouseControllerState.Clear();
     OldMouseControllerState.Clear();
     PCTempMouseControllerState.Clear();
+}
+
+void CPad::ClearPad(bool bOkToClearTheDisableFlag, bool bReinit)
+{
+    NewState.Clear();
+    OldState.Clear();
+    PCTempKeyState.Clear();
+    PCTempJoyState.Clear();
+    PCTempMouseState.Clear();
 
     if (bReinit)
         Phase = PAD_PHASE_START;
@@ -1594,7 +1599,9 @@ void CPad::Update(int16 PadNum)
 
 CPad::CPad()
 {
-    Clear(true, true);
+    // remote players' pads come and go while we play
+    ClearPad(true, true);
+    Mode = 0;
 }
 
 void CPad::Initialise()

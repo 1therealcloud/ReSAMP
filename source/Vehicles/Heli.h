@@ -75,7 +75,7 @@ public:
     virtual void ProcessControl();
     virtual void PreRender();
     virtual void Render();
-    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void ProcessControlInputs(CPad* pPad);
     virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene);
     virtual bool SetUpWheelColModel(CColModel* pColModel)
     {

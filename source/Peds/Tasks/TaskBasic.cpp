@@ -338,7 +338,7 @@ bool CTaskSimpleDrownInCar::ProcessPed(CPed* pPed)
 {
     pPed->SetPedState(PED_DIE);
     pPed->m_nPedFlags.bIsInTheAir = false;
-    if (pPed == FindPlayerPed())
+    if (pPed->IsPlayer())
         pPed->m_pMyVehicle->SetStatus(STATUS_PLAYER_DISABLED);
     CEventDeath event(true);
     pPed->GetPedIntelligence()->AddEvent(event, false);
@@ -1299,7 +1299,7 @@ CTask* CTaskComplexUseMobilePhone::CreateFirstSubTask(CPed* pPed)
     if (pPed->GetPlayerData())
         pPed->GetPlayerData()->m_bDontAllowWeaponChange = true;
     if (pPed->IsPlayer())
-        TheCamera.ClearPlayerWeaponMode();
+        pPed->ClearWeaponCamMode();
     CTaskSimpleStandStill taskStandStill(0, false, false, 8.0f);
     taskStandStill.ProcessPed(pPed);
     return new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_PHONE_IN, 4.0f, CTaskTypes::TASK_SIMPLE_PHONE_IN, "PhoneIn", false);

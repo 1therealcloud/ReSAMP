@@ -1579,7 +1579,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
             uint8 nFreq = MIN(250.0f, fImpulse / m_fMass * 800.0f + 100.0f);
             uint16 nLength = 40000 / nFreq;
 
-            CPad::GetPad(0)->StartShake(nLength, nFreq, 2000);
+            GetDriverPad()->StartShake(nLength, nFreq, 2000);
         }
 
         if (pDamageEntity)
@@ -1598,7 +1598,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
             LightDamage[iLight] = Damage.GetLightStatus((eLights)iLight);
         }
 
-        if (GetStatus() == STATUS_PLAYER)
+        if (GetStatus() == STATUS_PLAYER && !HasRemoteDriver())
         {
             CWorld::Players[CWorld::PlayerInFocus].vehicle_time_counter = CTimer::GetTimeInMilliseconds();
         }
@@ -2947,13 +2947,13 @@ void CAutomobile::ProcessControl()
         {
             uint8 nFreq = MIN(250.0f, 100.0f + fBumpShakePad * 200.0f * fTempMoveSpeed * 2000.0f / m_fMass);
             uint16 nLength = 20000.0f * CTimer::GetTimeStep() / nFreq;
-            CPad::GetPad(0)->StartShake(nLength, nFreq, 0);
+            GetDriverPad()->StartShake(nLength, nFreq, 0);
         }
         else
         {
             uint8 nFreq = MIN(150.0f, 40.0f + fSurfaceShakePad * 200.0f * fTempMoveSpeed * 2000.0f / m_fMass);
             uint16 nLength = 5000.0f * CTimer::GetTimeStep() / nFreq;
-            CPad::GetPad(0)->StartShake(nLength, nFreq, 0);
+            GetDriverPad()->StartShake(nLength, nFreq, 0);
         }
     }
 
@@ -3152,7 +3152,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
 
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
             {
-                ProcessControlInputs(pDriver->GetPedType());
+                ProcessControlInputs(GetDriverPad());
             }
 
             if (GetStatus() == STATUS_PLAYER && GetVehicleType() != VEHICLE_TYPE_HELI && (GetModelIndex() == MODEL_VORTEX || GetVehicleType() != VEHICLE_TYPE_PLANE) &&
@@ -3161,9 +3161,11 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
                 DoDriveByShootings();
             }
 
-            if (CWorld::Players[CWorld::PlayerInFocus].nCarLess3WheelCounter > 500 && GetVehicleType() != VEHICLE_TYPE_HELI && GetVehicleType() != VEHICLE_TYPE_PLANE)
+            // sa-mp: only our own are counted
+            const uint32 nLess3WheelCounter = HasRemoteDriver() ? 0 : CWorld::Players[CWorld::PlayerInFocus].nCarLess3WheelCounter;
+            if (nLess3WheelCounter > 500 && GetVehicleType() != VEHICLE_TYPE_HELI && GetVehicleType() != VEHICLE_TYPE_PLANE)
             {
-                float fCountScale = MIN(CWorld::Players[CWorld::PlayerInFocus].nCarLess3WheelCounter - 500, 1000) / 500.0f;
+                float fCountScale = MIN(nLess3WheelCounter - 500, 1000) / 500.0f;
                 if (GetMatrix().GetUp().z > -0.4f && pPad)
                 {
                     if (!(GetMatrix().GetRight().z > 0.0f))
@@ -3197,7 +3199,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
                 float fStickY = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
 
                 // the mouse, silentpatch: only with steer with mouse on, the camera mouse spun it
-                if (CVehicle::m_bEnableMouseSteering && CMaths::Abs(fStickX) < 0.05f && CMaths::Abs(fStickY) < 0.05f)
+                if (CVehicle::m_bEnableMouseSteering && !HasRemoteDriver() && CMaths::Abs(fStickX) < 0.05f && CMaths::Abs(fStickY) < 0.05f)
                 {
                     fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * CAR_INAIR_MOUSE_MULT));
                     fStickY = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().y * CAR_INAIR_MOUSE_MULT));
@@ -4698,7 +4700,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoint
 }
 
 // steers with the mouse when it's on for cars, squaring the steering (keeping its sign) before scaling it by the lock
-void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
+void CAutomobile::ProcessControlInputs(CPad* pPad)
 {
     // the steering's square, kept with its sign
     static float fSteerSquared;
@@ -4709,50 +4711,50 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
     if (pDriver && !pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_JUMP_OUT) &&
         (pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
          pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) ||
-         pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN) || CPad::GetPad(CtrlNum)->GetExitVehicle()))
+         pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN) || pPad->GetExitVehicle()))
     {
         SetIsHandbrakeOn(true);
         bForceBrake = true;
     }
     else
     {
-        SetIsHandbrakeOn(CPad::GetPad(CtrlNum)->GetHandBrake() != 0);
+        SetIsHandbrakeOn(pPad->GetHandBrake() != 0);
     }
 
-    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
+    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering && !HasRemoteDriver())
     {
-        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
-            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 && CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0))
+        if (pPad->GetAmountMouseMoved().x != 0.0f || (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 && pPad->GetSteeringLeftRight() == 0))
         {
-            if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
-                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * CAR_MOUSE_STEER_MULT;
+            if (!pPad->NewState.m_bVehicleMouseLook)
+                fSteer += pPad->GetAmountMouseMoved().x * CAR_MOUSE_STEER_MULT;
 
             CVehicle::m_nLastControlInput = 2;
 
             // the steering comes back to the middle when the mouse is still, or looks around
-            if (CMaths::Abs(fSteer) < CAR_MOUSE_STEER_RETURN_LIMIT || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+            if (CMaths::Abs(fSteer) < CAR_MOUSE_STEER_RETURN_LIMIT || pPad->NewState.m_bVehicleMouseLook)
                 fSteer *= CMaths::Pow(CAR_MOUSE_STEER_RETURN_RATE, CTimer::GetTimeStep());
         }
-        else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
+        else if (pPad->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
         {
-            fSteer += (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer)) * CAR_STEER_SMOOTH_RATE;
+            fSteer += (CTimer::GetTimeStep() * (-pPad->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer)) * CAR_STEER_SMOOTH_RATE;
             CVehicle::m_nLastControlInput = 0;
         }
     }
     else
     {
-        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer) * CAR_STEER_SMOOTH_RATE * CTimer::GetTimeStep();
-        CVehicle::m_nLastControlInput = 0;
+        fSteer += (-pPad->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer) * CAR_STEER_SMOOTH_RATE * CTimer::GetTimeStep();
+        if (!HasRemoteDriver())
+            CVehicle::m_nLastControlInput = 0;
     }
 
     fSteer = CMaths::Max(-1.0f, CMaths::Min(1.0f, fSteer));
 
-    Forwardness = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
+    Forwardness = (pPad->GetAccelerate() - pPad->GetBrake()) / 255.0f;
 
     if (Forwardness == 0.0f && pDriver && pDriver->GetPedIntelligence()->GetTaskActiveSimplest() &&
-        pDriver->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY && TheCamera.Cams[0].Mode == CCam::MODE_AIMWEAPON_FROMCAR)
+        pDriver->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY && pDriver->GetAim().nMode == CCam::MODE_AIMWEAPON_FROMCAR)
     {
-        Forwardness = (CPad::GetPad(CtrlNum)->GetRightShoulder2() - CPad::GetPad(CtrlNum)->GetLeftShoulder2()) / 255.0f;
+        Forwardness = (pPad->GetRightShoulder2() - pPad->GetLeftShoulder2()) / 255.0f;
     }
 
     if (m_nModelIndex == -2 && Forwardness < 0.0f)
@@ -4772,10 +4774,10 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
     }
     else if (ABS(fSpeed) < 0.01f)
     {
-        if (CPad::GetPad(CtrlNum)->GetAccelerate() > 150.0f && CPad::GetPad(CtrlNum)->GetBrake() > 150.0f)
+        if (pPad->GetAccelerate() > 150.0f && pPad->GetBrake() > 150.0f)
         {
-            SetGasPedal(CPad::GetPad(CtrlNum)->GetAccelerate() / 255.0f);
-            SetBrakePedal(CPad::GetPad(CtrlNum)->GetBrake() / 255.0f);
+            SetGasPedal(pPad->GetAccelerate() / 255.0f);
+            SetBrakePedal(pPad->GetBrake() / 255.0f);
             nBrakesOn = 1;
         }
         else
@@ -4875,7 +4877,7 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         ComedyControlsState = 0;
     }
 
-    if (CPad::GetPad(0)->DisablePlayerControls || CPad::GetPad(0)->bApplyBrakes)
+    if (pPad->DisablePlayerControls || pPad->bApplyBrakes)
     {
         SetBrakePedal(1.0f);
         SetIsHandbrakeOn(true);
@@ -5639,9 +5641,10 @@ void CAutomobile::TankControl()
             if (pPad == NULL)
                 return;
 
-            if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
+            const SPlayerAim aim = pDriver->GetAim();
+            if (aim.nMode == CCam::MODE_CAM_ON_A_STRING)
             {
-                CVector vecForward = TheCamera.Cams[TheCamera.ActiveCam].Front;
+                CVector vecForward = aim.vecFront;
                 vecForward = Multiply3x3(vecForward, GetMatrix());
 
                 float fDesGunOrientation = CMaths::ATan2(-vecForward.x, vecForward.y);
@@ -5692,9 +5695,10 @@ void CAutomobile::TankControl()
 
             if (pPad->CarGunJustDown())
             {
-                if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].LastTimeBigGunFired + 800)
+                CPlayerInfo* pInfo = ((CPlayerPed*)pDriver)->GetPlayerInfoForThisPlayerPed();
+                if (pInfo && CTimer::GetTimeInMilliseconds() > pInfo->LastTimeBigGunFired + 800)
                 {
-                    CWorld::Players[CWorld::PlayerInFocus].LastTimeBigGunFired = CTimer::GetTimeInMilliseconds();
+                    pInfo->LastTimeBigGunFired = CTimer::GetTimeInMilliseconds();
 
                     CVector ShotVector(CMaths::Sin(-GunOrientation), CMaths::Cos(GunOrientation), CMaths::Sin(GunElevation));
                     ShotVector = Multiply3x3(GetMatrix(), ShotVector);
@@ -5737,11 +5741,11 @@ void CAutomobile::TankControl()
                     {
                         ShotTarget = colPoint.GetPosition();
                         ShotTarget -= (ShotTarget - ShotOrigin) * 0.04f;
-                        CExplosion::AddExplosion(NULL, FindPlayerPed(), EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true, -1.0f, false);
+                        CExplosion::AddExplosion(NULL, pDriver, EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true, -1.0f, false);
                     }
                     else
                     {
-                        CExplosion::AddExplosion(NULL, FindPlayerPed(), EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true, -1.0f, false);
+                        CExplosion::AddExplosion(NULL, pDriver, EXP_TYPE_TANK_GRENADE, ShotTarget, 0, true, -1.0f, false);
                     }
 
                     CVector fireDir = ShotTarget - ShotOrigin;

@@ -937,7 +937,7 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim(const CPed* pPed)
     m_pTargetVehicle->m_nNoOfStaticFrames = 0;
     m_pTargetVehicle->m_vecMoveSpeed += CVector(CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE);
     m_pTargetVehicle->m_vecTurnSpeed += CVector(CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE);
-    CPad* pPad = pPed->GetPedType() == PEDTYPE_PLAYER1 ? CPad::GetPad(0) : NULL;
+    CPad* pPad = pPed->IsPlayer() ? ((CPlayerPed*)pPed)->GetPadFromPlayer() : NULL;
     bEngineOnFire = false;
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {

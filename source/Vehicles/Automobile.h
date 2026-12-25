@@ -123,7 +123,7 @@ public:
     virtual void Render();
     virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
     virtual void ProcessControlCollisionCheck(bool bDoMovement);
-    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void ProcessControlInputs(CPad* pPad);
     virtual void GetComponentWorldPosition(int32 component, CVector& posn);
     virtual bool IsComponentPresent(int32 component) const;
     virtual int GetNumContactWheels()

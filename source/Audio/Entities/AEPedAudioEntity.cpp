@@ -245,7 +245,7 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
     // The player's steps come from the surface's own bank in the player footstep slot (or the swimming bank, started
     // halfway in); while that bank loads, cancelling whatever the slot still plays, the generic concrete steps stand
     // in. Other peds always use the generic ones, 3 dB quieter.
-    if (FindPlayerPed() == (CPlayerPed*)m_pParentPed)
+    if (m_pParentPed->IsPlayer())
     {
         if (g_surfaceInfos.IsAudioWater(ForcedSurfaceType) || g_surfaceInfos.IsAudioWater(m_pParentPed->m_LastMaterialToHaveBeenStandingOn))
         {

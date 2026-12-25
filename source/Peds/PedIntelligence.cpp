@@ -252,7 +252,7 @@ void CEntityScanner::ScanForEntitiesInRange(const int iScanType, const CPed& ped
 
     Clear();
 
-    bool bIsPlayer = FindPlayerPed() == &ped;
+    bool bIsPlayer = ped.IsPlayer();
 
     const float fRadius = ped.GetPedIntelligence()->GetSenseRange();
     const CVector& vCentre = ped.GetPosition();

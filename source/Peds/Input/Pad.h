@@ -444,6 +444,8 @@ public:
     CControllerState ReconcileTwoControllersInput(const CControllerState& From1rstController, const CControllerState& From2ndController);
     void Update(int16 PadNum);
     void Clear(bool bOkToClearTheDisableFlag, bool bReinit);
+    // without the keyboard and the mouse, they are all pads'
+    void ClearPad(bool bOkToClearTheDisableFlag, bool bReinit);
     uint32 InputHowLongAgo();
     // the stick a ped walks with in first person, or 0 if he's attached to something
     // (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon); for SniperModeLookLeftRight

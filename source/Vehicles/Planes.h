@@ -46,7 +46,7 @@ public:
     CPlane(int, uint8);
     virtual ~CPlane();
     virtual void ProcessControl();
-    virtual void ProcessControlInputs(uint8 CtrlNum);
+    virtual void ProcessControlInputs(CPad* pPad);
     virtual void ProcessFlyingCarStuff();
     virtual void PreRender();
     virtual void Render();

@@ -15,11 +15,9 @@
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
-#include "../Peds/Stats.h"
 #include "../Peds/Tasks/TaskCar.h"
 #include "../Peds/Tasks/TaskCarAccessories.h"
 #include "../Peds/Tasks/TaskCarUtils.h"
-#include "../Renderer/Draw.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Planes.h"
@@ -42,31 +40,8 @@
 #include <math.h>
 #include <string.h>
 
-#define FIRST_WEAPON_SKILL_STAT 69
-#define NUM_WEAPON_SKILL_STATS 11
 // how long after getting into a car an on foot sync that's still entering it is let be
 #define ENTER_VEHICLE_SYNC_GRACE 10000
-
-// saved local state while a remote ped's control state is swapped in
-struct NetSavedControl
-{
-    CControllerState pad0New, pad0Old, pad1New, pad1Old;
-    CVector front, source, sourceBeforeLookBehind, up, aimingTarget;
-    CQueuedMode weaponMode;
-    int16 mode;
-    float fov;
-    float aspect;
-    float skills[NUM_WEAPON_SKILL_STATS];
-    uint16 pad0Disable, pad1Disable;
-    bool bMouseSteering, bMouseFlying;
-};
-static_assert(sizeof(NetSavedControl) <= 0x150, "NetSavedControl");
-
-// previous pressed state per game slot, sa-mp keeps it in its CPlayerPed wrapper
-static CControllerState s_LastKeys[MAX_PLAYER_SLOTS];
-// keys are applied for the ped and its vehicle in one frame, only advance once a frame
-static CControllerState s_PrevKeys[MAX_PLAYER_SLOTS];
-static uint32 s_KeysFrame[MAX_PLAYER_SLOTS];
 
 CRemotePlayer::CRemotePlayer()
 {
@@ -95,12 +70,10 @@ CRemotePlayer::CRemotePlayer()
     m_bRemovedForRC = false;
     m_bShotLHand = false;
     m_wLastKeys = m_wPressedKeys = 0;
+    m_nKeysFrame = ~0u;
     m_bShowGlobalMarker = false;
     m_sGlobalMarkerPos[0] = m_sGlobalMarkerPos[1] = m_sGlobalMarkerPos[2] = 0;
     m_iGlobalMarker = -1;
-    m_bControlStateApplied = false;
-    m_SavedPlayerInFocus = 0;
-    memset(m_SavedPad, 0, sizeof(m_SavedPad));
     ResetAllSyncAttributes();
 }
 
@@ -994,9 +967,7 @@ bool CRemotePlayer::Spawn(uint8 byteTeam, int iSkin, CVector* vecPos, float fRot
     m_byteTeam = byteTeam;
     if (dwColor)
         SetPlayerColor(dwColor);
-    memset(&s_LastKeys[iSlot], 0, sizeof(CControllerState));
-    memset(&s_PrevKeys[iSlot], 0, sizeof(CControllerState));
-    s_KeysFrame[iSlot] = ~0u;
+    m_nKeysFrame = ~0u;
     if (byteFightingStyle != 4)
         pPed->SetFightingStyle(byteFightingStyle);
     ResetAllSyncAttributes();
@@ -1105,7 +1076,7 @@ float CRemotePlayer::GetDistanceFromLocalPlayer()
 }
 
 // sa-mp CPed::SetKeys: synced key word to an engine controller state
-static void BuildControllerState(CControllerState& out, const CControllerState& last, uint16 lr, uint16 ud, uint16 keys, bool bInVehicle, bool bJetpack)
+static void BuildControllerState(CControllerState& out, uint16 lr, uint16 ud, uint16 keys, bool bInVehicle, bool bJetpack)
 {
     memset(&out, 0, sizeof(out));
     out.LeftStickX = (int16)lr;
@@ -1136,32 +1107,29 @@ static void BuildControllerState(CControllerState& out, const CControllerState& 
     out.RightStickY = ry == 2 ? 128 : ry == 1 ? -128 : 0;
     int rx = (keys >> 13) & 3;
     out.RightStickX = rx == 2 ? 128 : rx == 1 ? -128 : 0;
-    (void)last;
 }
 
-void CRemotePlayer::ApplyControlState(bool bSwapFocus)
+void CRemotePlayer::UpdatePedControl()
 {
-    if (m_bControlStateApplied || !m_pPlayerPed || m_iGameSlot < 0)
+    if (!m_pPlayerPed)
         return;
-    NetSavedControl* s = (NetSavedControl*)m_SavedPad;
-    CPad* pad0 = CPad::GetPad(0);
-    CPad* pad1 = CPad::GetPad(1);
-    s->pad0New = pad0->NewState;
-    s->pad0Old = pad0->OldState;
-    s->pad1New = pad1->NewState;
-    s->pad1Old = pad1->OldState;
-    // sa-mp swaps the whole pad, the remote one has no disabled controls (local togglecontrollable)
-    s->pad0Disable = pad0->DisablePlayerControls;
-    s->pad1Disable = pad1->DisablePlayerControls;
-    pad0->DisablePlayerControls = pad1->DisablePlayerControls = 0;
-    // the local mouse doesn't steer a remote player's vehicle
-    s->bMouseSteering = CVehicle::m_bEnableMouseSteering;
-    s->bMouseFlying = CVehicle::m_bEnableMouseFlying;
-    CVehicle::m_bEnableMouseSteering = CVehicle::m_bEnableMouseFlying = false;
+    CRemotePlayerPed* pPed = (CRemotePlayerPed*)m_pPlayerPed;
+    // a task may have disabled its controls, a remote player's never are
+    pPed->m_Pad.DisablePlayerControls = 0;
+    UpdatePedKeys(pPed);
+    UpdatePedAim(pPed);
+}
+
+void CRemotePlayer::UpdatePedKeys(CRemotePlayerPed* pPed)
+{
+    // the ped and its vehicle have the same keys in one frame. a shot between the ped's turns doesn't take a press from
+    // the next one
+    if (m_nKeysFrame == CTimer::m_FrameCounter || pPed->m_tick.bWaits)
+        return;
 
     // sa-mp: no keys while the state doesn't match the ped (spawned, wasted, on foot still in a vehicle)
     uint16 lr = 0, ud = 0, keys = 0;
-    bool bInVehicle = m_pPlayerPed->IsInVehicle();
+    bool bInVehicle = pPed->IsInVehicle();
     if (m_byteState == PLAYER_STATE_DRIVER && bInVehicle)
         lr = m_icSync.lrAnalog, ud = m_icSync.udAnalog, keys = m_icSync.wKeys;
     else if (m_byteState == PLAYER_STATE_PASSENGER && bInVehicle)
@@ -1169,119 +1137,29 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     else if (m_byteState == PLAYER_STATE_ONFOOT && !bInVehicle)
         lr = m_ofSync.lrAnalog, ud = m_ofSync.udAnalog, keys = m_ofSync.wKeys;
 
-    CControllerState& last = s_LastKeys[m_iGameSlot];
-    CControllerState& prev = s_PrevKeys[m_iGameSlot];
-    // a shot between the ped's turns doesn't take a press from the next one
-    if (s_KeysFrame[m_iGameSlot] != CTimer::m_FrameCounter && !m_pPlayerPed->m_tick.bWaits)
-    {
-        // pressed and released since the last turn, the right stick's bits aren't keys
-        if (m_pPlayerPed->m_tick.nFramesWaited)
-            keys |= m_wPressedKeys & ~m_wLastKeys & 0x7ff;
-        m_wLastKeys = keys;
-        m_wPressedKeys = 0;
-        CControllerState now;
-        BuildControllerState(now, last, lr, ud, keys, bInVehicle, m_bJetpack);
-        prev = last;
-        last = now;
-        s_KeysFrame[m_iGameSlot] = CTimer::m_FrameCounter;
-    }
-    // remote peds read pad 1, engine code also reads pad 0 for the focused player
-    pad0->NewState = pad1->NewState = last;
-    pad0->OldState = pad1->OldState = prev;
+    // pressed and released since the last turn, the right stick's bits aren't keys
+    if (pPed->m_tick.nFramesWaited)
+        keys |= m_wPressedKeys & ~m_wLastKeys & 0x7ff;
+    m_wLastKeys = keys;
+    m_wPressedKeys = 0;
+    pPed->m_Pad.OldState = pPed->m_Pad.NewState;
+    BuildControllerState(pPed->m_Pad.NewState, lr, ud, keys, bInVehicle, m_bJetpack);
+    m_nKeysFrame = CTimer::m_FrameCounter;
+}
 
-    m_SavedPlayerInFocus = CWorld::PlayerInFocus;
-    if (bSwapFocus)
-        CWorld::PlayerInFocus = (uint8)m_iGameSlot;
-
-    // aim: sa-mp swaps TheCamera.Cams[0]
-    CCam& cam = TheCamera.Cams[0];
-    s->front = cam.Front;
-    s->source = cam.Source;
-    s->sourceBeforeLookBehind = cam.SourceBeforeLookBehind;
-    s->up = cam.Up;
-    s->mode = cam.Mode;
-    s->weaponMode = TheCamera.PlayerWeaponMode;
-    s->aimingTarget = TheCamera.m_cvecAimingTargetCoors;
-    s->fov = cam.FOV;
-    s->aspect = CDraw::GetAspectRatio();
-    for (int i = 0; i < NUM_WEAPON_SKILL_STATS; i++)
-    {
-        s->skills[i] = CStats::StatTypesFloat[FIRST_WEAPON_SKILL_STAT + i];
-        CStats::StatTypesFloat[FIRST_WEAPON_SKILL_STAT + i] = 999.0f;
-    }
-
-    cam.Front = m_aimSync.vecAimf1;
-    cam.Source = m_aimSync.vecAimPos;
-    cam.SourceBeforeLookBehind = m_aimSync.vecAimPos;
-    CVector vecRight = CrossProduct(cam.Front, CVector(0.0f, 0.0f, 1.0f));
+// sa-mp put it in TheCamera.Cams[0]
+void CRemotePlayer::UpdatePedAim(CRemotePlayerPed* pPed)
+{
+    SPlayerAim& aim = pPed->m_aim;
+    aim.vecSource = m_aimSync.vecAimPos;
+    aim.vecFront = m_aimSync.vecAimf1;
+    CVector vecRight = CrossProduct(aim.vecFront, CVector(0.0f, 0.0f, 1.0f));
     vecRight.Normalise();
-    cam.Up = CrossProduct(vecRight, cam.Front);
-    cam.Mode = m_aimSync.byteCamMode;
-    // the ped's tasks set and clear the weapon camera, that must not reach the local player's
-    TheCamera.PlayerWeaponMode.Mode = m_aimSync.byteCamMode == CCam::MODE_FOLLOWPED ? CCam::MODE_NONE : m_aimSync.byteCamMode;
-    cam.FOV = m_aimSync.GetCamExtZoom() * (1.0f / 63.0f) * 35.0f + 35.0f;
-    CDraw::SetAspectRatio(m_aimSync.aspect_ratio * (1.0f / 255.0f) + 1.0f);
-
-    m_bControlStateApplied = true;
-}
-
-void CRemotePlayer::RestoreControlState()
-{
-    if (!m_bControlStateApplied)
-        return;
-    NetSavedControl* s = (NetSavedControl*)m_SavedPad;
-    CPad* pad0 = CPad::GetPad(0);
-    CPad* pad1 = CPad::GetPad(1);
-    pad0->NewState = s->pad0New;
-    pad0->OldState = s->pad0Old;
-    pad1->NewState = s->pad1New;
-    pad1->OldState = s->pad1Old;
-    pad0->DisablePlayerControls = s->pad0Disable;
-    pad1->DisablePlayerControls = s->pad1Disable;
-    CVehicle::m_bEnableMouseSteering = s->bMouseSteering;
-    CVehicle::m_bEnableMouseFlying = s->bMouseFlying;
-    CWorld::PlayerInFocus = m_SavedPlayerInFocus;
-
-    CCam& cam = TheCamera.Cams[0];
-    cam.Front = s->front;
-    cam.Source = s->source;
-    cam.SourceBeforeLookBehind = s->sourceBeforeLookBehind;
-    cam.Up = s->up;
-    cam.Mode = s->mode;
-    TheCamera.PlayerWeaponMode = s->weaponMode;
-    TheCamera.m_cvecAimingTargetCoors = s->aimingTarget;
-    cam.FOV = s->fov;
-    CDraw::SetAspectRatio(s->aspect);
-    for (int i = 0; i < NUM_WEAPON_SKILL_STATS; i++)
-        CStats::StatTypesFloat[FIRST_WEAPON_SKILL_STAT + i] = s->skills[i];
-
-    m_bControlStateApplied = false;
-}
-
-bool CRemotePlayer::BeginPedControl(CPlayerPed* pPed)
-{
-    if (!pNetGame || !pPed)
-        return false;
-    if (pPed == CWorld::Players[0].pPed)
-    {
-        // cuffed / carry block buttons of the local pad (sa-mp's ped process hook)
-        pPed->BlockInput(CPad::GetPad(0)->NewState);
-        return false;
-    }
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
-    if (!pRemote)
-        return false;
-    pRemote->ApplyControlState();
-    return true;
-}
-
-void CRemotePlayer::EndPedControl(CPlayerPed* pPed)
-{
-    if (!pNetGame || !pPed)
-        return;
-    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
-    if (pRemote)
-        pRemote->RestoreControlState();
+    aim.vecUp = CrossProduct(vecRight, aim.vecFront);
+    aim.nMode = m_aimSync.byteCamMode;
+    aim.nWeaponMode = m_aimSync.byteCamMode == CCam::MODE_FOLLOWPED ? CCam::MODE_NONE : m_aimSync.byteCamMode;
+    aim.fFOV = m_aimSync.GetCamExtZoom() * (1.0f / 63.0f) * 35.0f + 35.0f;
+    aim.fAspectRatio = m_aimSync.aspect_ratio * (1.0f / 255.0f) + 1.0f;
 }
 
 CRemotePlayer* CRemotePlayer::FindFromPed(CPed* pPed)
@@ -1289,20 +1167,4 @@ CRemotePlayer* CRemotePlayer::FindFromPed(CPed* pPed)
     if (!pNetGame || !pNetGame->GetPlayerPool() || !pPed)
         return nullptr;
     return pNetGame->GetPlayerPool()->FindRemotePlayerFromPed(pPed);
-}
-
-// sa-mp's remote vehicle and shot hooks: the remote player's synced pad, without the focus, around a call
-bool CRemotePlayer::BeginControl(CPed* pPed)
-{
-    CRemotePlayer* pRemote = FindFromPed(pPed);
-    if (!pRemote || pRemote->IsControlStateApplied())
-        return false;
-    pRemote->ApplyControlState(false);
-    return true;
-}
-
-void CRemotePlayer::EndControl(CPed* pPed)
-{
-    if (CRemotePlayer* pRemote = FindFromPed(pPed))
-        pRemote->RestoreControlState();
 }

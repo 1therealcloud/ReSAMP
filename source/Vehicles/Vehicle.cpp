@@ -1644,6 +1644,18 @@ bool CVehicle::IsPassenger(int iModelIndex) const
     return false;
 }
 
+bool CVehicle::HasRemoteDriver() const
+{
+    return pDriver && pDriver->IsRemotePlayer();
+}
+
+// the pad its driver steers with: ours, a remote player's own one, or pad 0 with nobody or not a player in the seat
+CPad* CVehicle::GetDriverPad()
+{
+    CPad* pPad = pDriver && pDriver->IsPlayer() ? ((CPlayerPed*)pDriver)->GetPadFromPlayer() : NULL;
+    return pPad ? pPad : CPad::GetPad(0);
+}
+
 bool CVehicle::IsDriver(const CPed* pPed) const
 {
     if (pPed == NULL)
@@ -4000,7 +4012,8 @@ void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
     if (pAnimDrive->GetBlendAmount() < 1.0f)
         return;
 
-    if (pAnimRev && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
+    const SPlayerAim aim = pPed->GetAim();
+    if (pAnimRev && aim.nMode == CCam::MODE_1STPERSON && aim.nLookDirection == LOOKING_LEFT)
         pAnimRev->SetBlendDelta(-1000.0f);
 
     pAnimDriveBy = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CAR_DRIVEBY_LEFT);
@@ -4013,7 +4026,7 @@ void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
 
     if (!m_nVehicleFlags.bLowVehicle && m_fGasPedal < 0.0f && !pAnimDriveBy && GetVehicleAppearance() != APR_HELI && GetVehicleAppearance() != APR_PLANE)
     {
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
+        if (aim.nMode == CCam::MODE_1STPERSON && aim.nLookDirection == LOOKING_LEFT)
             return;
 
         if (pAnimRev == NULL || (pAnimRev->GetBlendAmount() < 1.0f && pAnimRev->GetBlendDelta() <= 0.0f))
@@ -5173,8 +5186,7 @@ void CVehicle::SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance)
 // 2, and the remote detonation goes by the mouse camera
 CEntity* CVehicle::GetPlaneWeaponFiringStatus(bool& bFireGun, eOrdnanceType& iFireOrdnance)
 {
-    int32 playerindex = CWorld::FindPlayerSlotWithVehiclePointer(this);
-    CPad* pad = CPad::GetPad(playerindex);
+    CPad* pad = GetDriverPad();
 
     switch (GetModelIndex())
     {
@@ -5415,7 +5427,7 @@ void CVehicle::FirePlaneGuns()
         if (pDriver && pDriver->IsPlayer())
         {
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
-                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+                GetDriverPad()->StartShake(240, iShakeFreq, 0);
         }
 
         if (iWeaponType == WEAPONTYPE_MINIGUN)
@@ -5467,7 +5479,7 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
         if (pDriver && pDriver->IsPlayer())
         {
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
-                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+                GetDriverPad()->StartShake(240, iShakeFreq, 0);
         }
 
         if (iType == ORDNANCE_TYPE_PRIMARY)
@@ -5543,7 +5555,7 @@ void CVehicle::FireHeatSeakingMissile(CEntity* pTarget, eOrdnanceType iType, boo
         if (pDriver && pDriver->IsPlayer())
         {
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
-                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+                GetDriverPad()->StartShake(240, iShakeFreq, 0);
         }
         if (iType == ORDNANCE_TYPE_PRIMARY)
             m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();
@@ -5568,7 +5580,7 @@ void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseF
         if (pDriver && pDriver->IsPlayer())
         {
             if (pDriver->GetPedType() == PEDTYPE_PLAYER1)
-                CPad::GetPad(0)->StartShake(240, iShakeFreq, 0);
+                GetDriverPad()->StartShake(240, iShakeFreq, 0);
         }
         if (iType == ORDNANCE_TYPE_PRIMARY)
             m_LastTimePrimaryFired = CTimer::GetTimeInMilliseconds();

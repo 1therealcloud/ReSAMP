@@ -1,12 +1,13 @@
 #pragma once
 
+#include "Input/Pad.h"
 #include "Ped.h"
 #include "Player.h"
+#include "PlayerAim.h"
 #include "Wanted.h"
 
 class CColPoint;
 class CEventDamage;
-class CPad;
 
 enum eSprintType
 {
@@ -75,11 +76,17 @@ class CLocalPlayerPed : public CPlayerPed
 {
 public:
     CLocalPlayerPed(int32 nPlayerInfoIndex);
+    virtual void ProcessControl();
 };
 
 // another client's, moved by its sync, or one that is only shown (CModelPreview's)
 class CRemotePlayerPed : public CPlayerPed
 {
 public:
+    // its synced keys and aim (CRemotePlayer::UpdatePedControl)
+    CPad m_Pad;
+    SPlayerAim m_aim;
+
     CRemotePlayerPed(int32 nPlayerInfoIndex);
+    virtual void ProcessControl();
 };

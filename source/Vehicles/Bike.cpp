@@ -1626,13 +1626,13 @@ void CBike::ProcessControl()
             {
                 uint8 nFreq = MIN(250.0f, fTempMoveSpeed / m_fMass * fBumpShakePad * 400000.0f + 100.0f);
                 uint16 nLength = 20000.0f * CTimer::GetTimeStep() / nFreq;
-                CPad::GetPad(0)->StartShake(nLength, nFreq, 0);
+                GetDriverPad()->StartShake(nLength, nFreq, 0);
             }
             else
             {
                 uint8 nFreq = MIN(150.0f, fTempMoveSpeed / m_fMass * fSurfaceShakePad * 400000.0f + 40.0f);
                 uint16 nLength = 5000.0f * CTimer::GetTimeStep() / nFreq;
-                CPad::GetPad(0)->StartShake(nLength, nFreq, 0);
+                GetDriverPad()->StartShake(nLength, nFreq, 0);
             }
         }
     }
@@ -1727,11 +1727,11 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
             nProcContFlags += 2;
             m_nBikeFlags.bGettingPickedUp = false;
 
-            // sa-mp: the driver's state, not the local player's; a remote driver's pad is swapped in as pad 0
+            // sa-mp: the driver's state, not the local player's
             if (pDriver == NULL || (pDriver->GetPedState() != PED_EXIT_CAR && pDriver->GetPedState() != PED_DRAGGED_FROM_CAR))
             {
                 if (pDriver)
-                    ProcessControlInputs(0);
+                    ProcessControlInputs(GetDriverPad());
 
                 float fLeanForce = 0.0f;
                 if (RideAnimData.m_fLeanFwd < 0.0f)
@@ -2294,60 +2294,59 @@ int32 CBike::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
     }
 }
 
-void CBike::ProcessControlInputs(uint8 CtrlNum)
+void CBike::ProcessControlInputs(CPad* pPad)
 {
     float Forwardness;
     float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
 
-    if (CPad::GetPad(CtrlNum)->GetExitVehicle())
+    if (pPad->GetExitVehicle())
         SetIsHandbrakeOn(true);
     else
-        SetIsHandbrakeOn(CPad::GetPad(CtrlNum)->GetHandBrake());
+        SetIsHandbrakeOn(pPad->GetHandBrake());
 
-    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
+    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering && !HasRemoteDriver())
     {
-        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f || CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
-            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 && CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 &&
-             CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
+        if (pPad->GetAmountMouseMoved().x != 0.0f || pPad->GetAmountMouseMoved().y != 0.0f ||
+            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 && pPad->GetSteeringLeftRight() == 0 && pPad->GetSteeringUpDown() == 0))
         {
             CVehicle::m_nLastControlInput = 2;
 
-            if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+            if (!pPad->NewState.m_bVehicleMouseLook)
             {
-                fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * BIKE_MOUSE_STEER_MULT;
-                RideAnimData.m_fLeanFwd += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y * BIKE_MOUSE_STEER_MULT;
+                fSteer += pPad->GetAmountMouseMoved().x * BIKE_MOUSE_STEER_MULT;
+                RideAnimData.m_fLeanFwd += pPad->GetAmountMouseMoved().y * BIKE_MOUSE_STEER_MULT;
             }
 
-            if (CMaths::Abs(fSteer) < BIKE_MOUSE_STEER_RETURN_LIMIT || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+            if (CMaths::Abs(fSteer) < BIKE_MOUSE_STEER_RETURN_LIMIT || pPad->NewState.m_bVehicleMouseLook)
                 fSteer *= CMaths::Pow(BIKE_MOUSE_STEER_RETURN_RATE, CTimer::GetTimeStep());
 
-            if (CMaths::Abs(RideAnimData.m_fLeanFwd) < BIKE_MOUSE_STEER_RETURN_LIMIT || CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
+            if (CMaths::Abs(RideAnimData.m_fLeanFwd) < BIKE_MOUSE_STEER_RETURN_LIMIT || pPad->NewState.m_bVehicleMouseLook)
                 RideAnimData.m_fLeanFwd *= CMaths::Pow(BIKE_MOUSE_STEER_RETURN_RATE, CTimer::GetTimeStep());
         }
-        else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CPad::GetPad(CtrlNum)->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)
+        else if (pPad->GetSteeringLeftRight() != 0 || pPad->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)
         {
             CVehicle::m_nLastControlInput = 0;
-            fSteer += (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer)) * BIKE_STEER_SMOOTH_RATE;
-            RideAnimData.m_fLeanFwd += CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() / PAD_STICK_RANGE - RideAnimData.m_fLeanFwd) * 0.2f;
+            fSteer += (CTimer::GetTimeStep() * (-pPad->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer)) * BIKE_STEER_SMOOTH_RATE;
+            RideAnimData.m_fLeanFwd += CTimer::GetTimeStep() * (-pPad->GetSteeringUpDown() / PAD_STICK_RANGE - RideAnimData.m_fLeanFwd) * 0.2f;
         }
     }
     else
     {
-        fSteer += (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer)) * BIKE_STEER_SMOOTH_RATE;
-        RideAnimData.m_fLeanFwd += CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() / PAD_STICK_RANGE - RideAnimData.m_fLeanFwd) * 0.2f;
+        fSteer += (CTimer::GetTimeStep() * (-pPad->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer)) * BIKE_STEER_SMOOTH_RATE;
+        RideAnimData.m_fLeanFwd += CTimer::GetTimeStep() * (-pPad->GetSteeringUpDown() / PAD_STICK_RANGE - RideAnimData.m_fLeanFwd) * 0.2f;
     }
 
     fSteer = CMaths::Min(CMaths::Max(fSteer, -1.0f), 1.0f);
     RideAnimData.m_fLeanFwd = CMaths::Min(CMaths::Max(RideAnimData.m_fLeanFwd, -1.0f), 1.0f);
 
-    Forwardness = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
+    Forwardness = (pPad->GetAccelerate() - pPad->GetBrake()) / 255.0f;
 
     if (ABS(fSpeed) < 0.01f)
     {
-        if (CPad::GetPad(CtrlNum)->GetAccelerate() > 150.0f && CPad::GetPad(CtrlNum)->GetBrake() > 150.0f && GetVehicleType() != VEHICLE_TYPE_BMX)
+        if (pPad->GetAccelerate() > 150.0f && pPad->GetBrake() > 150.0f && GetVehicleType() != VEHICLE_TYPE_BMX)
         {
-            SetGasPedal(CPad::GetPad(CtrlNum)->GetAccelerate() / 255.0f);
-            SetBrakePedal(CPad::GetPad(CtrlNum)->GetBrake() / 255.0f);
+            SetGasPedal(pPad->GetAccelerate() / 255.0f);
+            SetBrakePedal(pPad->GetBrake() / 255.0f);
             nBrakesOn = 1;
         }
         else
@@ -2404,7 +2403,7 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
             m_fSteerAngle -= 0.03f;
     }
 
-    if (CPad::GetPad(0)->DisablePlayerControls)
+    if (pPad->DisablePlayerControls)
     {
         SetBrakePedal(1.0f);
         SetIsHandbrakeOn(true);

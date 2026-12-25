@@ -188,16 +188,15 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
             }
             else if (pEntProjOwner->GetIsTypePed() && ((CPed*)pEntProjOwner)->IsPlayer())
             {
-                int TempActiveCam;
                 CVector Right;
-                TempActiveCam = TheCamera.ActiveCam;
-                mat.xy = TheCamera.Cams[TempActiveCam].Front.x;
-                mat.xz = TheCamera.Cams[TempActiveCam].Up.x;
-                mat.yy = TheCamera.Cams[TempActiveCam].Front.y;
-                mat.yz = TheCamera.Cams[TempActiveCam].Up.y;
-                mat.zy = TheCamera.Cams[TempActiveCam].Front.z;
-                mat.zz = TheCamera.Cams[TempActiveCam].Up.z;
-                Right = CrossProduct(TheCamera.Cams[TempActiveCam].Up, TheCamera.Cams[TempActiveCam].Front);
+                const SPlayerAim aim = ((CPed*)pEntProjOwner)->GetAim();
+                mat.xy = aim.vecFront.x;
+                mat.xz = aim.vecUp.x;
+                mat.yy = aim.vecFront.y;
+                mat.yz = aim.vecUp.y;
+                mat.zy = aim.vecFront.z;
+                mat.zz = aim.vecUp.z;
+                Right = CrossProduct(aim.vecUp, aim.vecFront);
                 mat.xx = Right.x;
                 mat.yx = Right.y;
                 mat.zx = Right.z;

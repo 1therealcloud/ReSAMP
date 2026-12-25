@@ -84,10 +84,9 @@ bool CTaskSimpleGoTo::HasCircledTarget(CPed* pPed)
 
 void CTaskSimpleGoTo::SetUpIK(CPed* pPed)
 {
-    CPad* pPad = CPad::GetPad(0);
     if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) || pPed->GetPedIntelligence()->GetTaskSecondaryIK())
         return;
-    if (pPed == FindPlayerPed() && !pPad->DisablePlayerControls)
+    if (pPed->IsPlayer() && !((CPlayerPed*)pPed)->GetPadFromPlayer()->DisablePlayerControls)
         return;
     if (m_pParent && (m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_OTHER_PED_WHILE_WANDERING || m_pParent->GetTaskType() == CTaskTypes::TASK_COMPLEX_AVOID_ENTITY))
         return;
@@ -181,7 +180,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* pPed)
             pPed->SetMoveState((eMoveState)m_iMoveState);
             if (pPed->IsPlayer())
             {
-                if (CPad::GetPad(0)->DisablePlayerControls)
+                if (((CPlayerPed*)pPed)->GetPadFromPlayer()->DisablePlayerControls)
                 {
                     ((CPlayerPed*)pPed)->SetPlayerMoveBlendRatio(NULL);
                     ((CPlayerPed*)pPed)->SetRealMoveAnim();
@@ -497,8 +496,7 @@ bool CTaskSimpleAchieveHeading::MakeAbortable(CPed* pPed, const int iPriority, c
 
 void CTaskSimpleAchieveHeading::SetUpIK(CPed* pPed)
 {
-    CPad* pPad = CPad::GetPad(0);
-    if (pPed == FindPlayerPed() && !pPad->DisablePlayerControls)
+    if (pPed->IsPlayer() && !((CPlayerPed*)pPed)->GetPadFromPlayer()->DisablePlayerControls)
         return;
     if (!pPed->GetIsOnScreen() || m_bDoingIK || g_ikChainMan.GetLookAtEntity(pPed) || pPed->GetPedIntelligence()->GetTaskSecondaryIK())
         return;
@@ -1188,8 +1186,9 @@ CTask* CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed* pPed)
 {
     if (pPed->IsPlayer())
     {
-        CPad::GetPad(0)->DisableControlsPedCode();
-        m_bPlayerControlDisabled = true;
+        ((CPlayerPed*)pPed)->GetPadFromPlayer()->DisableControlsPedCode();
+        // a remote player's are back by themselves (CRemotePlayer::UpdatePedControl)
+        m_bPlayerControlDisabled = pPed->IsLocalPlayer();
     }
 
     m_timer.Set(CTimer::GetTimeInMilliseconds(), GOTO_DOOR_TIMEOUT);
@@ -1246,7 +1245,7 @@ CTask* CTaskComplexGotoDoorAndOpen::CreateNextSubTask(CPed* pPed)
         if (m_bOpenedDoor)
         {
             if (pPed->IsPlayer())
-                CPad::GetPad(0)->DisableControlsPedCode();
+                ((CPlayerPed*)pPed)->GetPadFromPlayer()->DisableControlsPedCode();
             return NULL;
         }
         else
@@ -1267,7 +1266,7 @@ CTask* CTaskComplexGotoDoorAndOpen::ControlSubTask(CPed* pPed)
         if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
         {
             if (pPed->IsPlayer())
-                CPad::GetPad(0)->DisableControlsPedCode();
+                ((CPlayerPed*)pPed)->GetPadFromPlayer()->DisableControlsPedCode();
             return NULL;
         }
     }

@@ -336,8 +336,8 @@ CTask* CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed* pPed)
             else
                 pSubTask = new CTaskComplexFallAndGetUp(ANIM_STD_HIGHIMPACT_LEFT, ANIM_STD_PED, ENTER_CAR_KNOCKED_DOWN_TIME);
 
-            if (FindPlayerPed() == pPed)
-                CWorld::Players[CWorld::PlayerInFocus].SetLastTargetVehicle(m_pTargetVehicle);
+            if (pPed && pPed->IsPlayer())
+                ((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed()->SetLastTargetVehicle(m_pTargetVehicle);
 
             if (pPed && !pPed->m_nPedFlags.bInVehicle)
                 pPed->SetUsesCollision(true);
@@ -668,8 +668,8 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                 pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER, pPed);
                 break;
             case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
-                if (FindPlayerPed() == pPed)
-                    CWorld::Players[CWorld::PlayerInFocus].SetLastTargetVehicle(NULL);
+                if (pPed->IsPlayer())
+                    ((CPlayerPed*)pPed)->GetPlayerInfoForThisPlayerPed()->SetLastTargetVehicle(NULL);
                 if (m_bCarryOnAfterFallingOff)
                 {
                     CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
