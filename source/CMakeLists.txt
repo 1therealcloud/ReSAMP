@@ -89,6 +89,7 @@ add_executable(gta_sa WIN32
 	Collision/ColLine.cpp
 	Collision/ColLoader.cpp
 	Collision/Collision.cpp
+	Collision/CollisionCrowd.cpp
 	Collision/CollisionGrid.cpp
 	Collision/CollisionPlugin.cpp
 	Collision/ColModel.cpp

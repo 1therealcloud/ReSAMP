@@ -7,6 +7,7 @@
 #include "../Collision/ColSphere.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
+#include "../Collision/CollisionCrowd.h"
 #include "../Collision/CollisionGrid.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Matrix.h"
@@ -1415,6 +1416,7 @@ void CWorld::Process()
     // one that marks those as stuck
     bNoMoreCollisionTorque = false;
     CCollisionGrid::Begin();
+    CCollisionCrowd::Begin();
 
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
@@ -1532,6 +1534,7 @@ void CWorld::Process()
         }
     }
 
+    CCollisionCrowd::End();
     CCollisionGrid::End();
 
     g_ikChainMan.Update(CTimer::GetTimeStepInSeconds());

@@ -188,6 +188,14 @@ bool CRemotePlayer::IsPaused()
     return m_byteStatus == 2;
 }
 
+// a ped held in place still falls to the height it stands at, without its speed it hung in the air
+static CVector GetStandingSpeed(CPlayerPed* pPed, float fHeight)
+{
+    const float FALL_HEIGHT = 0.05f;
+    bool bFalls = !pPed->GetIsStanding() && pPed->GetPosition().z > fHeight + FALL_HEIGHT;
+    return CVector(0.0f, 0.0f, bFalls ? CMaths::Min(pPed->GetMoveSpeed().z, 0.0f) : 0.0f);
+}
+
 void CRemotePlayer::Process()
 {
     ZoneScopedN("CRemotePlayer::Process");
@@ -254,7 +262,7 @@ void CRemotePlayer::Process()
             const CVector& vecSpeed = m_ofSync.vecMoveSpeed;
             if (vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f)
             {
-                m_pPlayerPed->SetMoveSpeed(vecSpeed);
+                m_pPlayerPed->SetMoveSpeed(pSurf ? vecSpeed : GetStandingSpeed(m_pPlayerPed, m_ofSync.vecPos.z));
                 if (iElapsed >= 3000)
                     m_byteStatus = 2;
             }
@@ -331,7 +339,9 @@ void CRemotePlayer::Process()
     bool bVehicleState = m_byteState == PLAYER_STATE_DRIVER || m_byteState == PLAYER_STATE_PASSENGER;
     if (bVehicleState != bInVehicle || (!bVehicleState && m_byteState != PLAYER_STATE_ONFOOT))
     {
-        m_pPlayerPed->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
+        // just spawned it's a little above the ground, and its first sync can be a second away
+        bool bFalls = m_byteState == PLAYER_STATE_SPAWNED && !bInVehicle;
+        m_pPlayerPed->SetMoveSpeed(bFalls ? GetStandingSpeed(m_pPlayerPed, m_vecOnFootTargetPos.z) : CVector(0.0f, 0.0f, 0.0f));
         m_bPassengerDriveByMode = false;
     }
     if (m_byteStatus == 2 && iElapsed < 1500)

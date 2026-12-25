@@ -6,6 +6,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../World/EntryInfoNode.h"
 #include "../World/Pools.h"
+#include "CollisionCrowd.h"
 
 #include <tracy/Tracy.hpp>
 #include <unordered_map>
@@ -232,11 +233,15 @@ int32 CCollisionGrid::FindInList(CPhysical* pThis, const CVector& centre, float 
         gnFoundStamp = 1;
     }
 
+    // the crowd has solved its own contacts
+    bool bCrowd = !bVehicles && CCollisionCrowd::IsIn(pThis);
     for (size_t i = 0; i < grid.aSpheres.size(); i++)
     {
         const CGridSphere& sphere = grid.aSpheres[i];
         float reach = sphere.radius + radius + NEAR_SLACK;
         if ((sphere.centre - centre).MagnitudeSqr() > reach * reach)
+            continue;
+        if (bCrowd && CCollisionCrowd::IsIn(grid.GetSlot(grid.aIndices[i])))
             continue;
 
         AddFound(grid, pThis, grid.GetSlot(grid.aIndices[i]), grid.aIndices[i], pList, apFound, nFound, nMaxFound);
