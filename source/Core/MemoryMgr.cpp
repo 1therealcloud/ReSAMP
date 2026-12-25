@@ -88,6 +88,10 @@ void* CMemoryMgr::Calloc(size_t numObj, size_t sizeObj, uint32)
 
 void* CMemoryMgr::MallocAlign(size_t size, size_t align, uint32)
 {
+    // the block's own address is kept in front of what's given out, a smaller alignment has no room for it
+    if (align < sizeof(void*))
+        align = sizeof(void*);
+
     void* memAddr = Malloc(size + align, 0);
     if (memAddr == NULL)
         return NULL;
