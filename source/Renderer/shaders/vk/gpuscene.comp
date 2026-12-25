@@ -3,7 +3,8 @@
 #extension GL_EXT_buffer_reference_uvec2 : require
 // the gpu culled buildings and objects (GpuScene.cpp): each candidate's bound sphere against the main camera's and the
 // mirror's frustum as CCamera::IsSphereVisible, its box against the hi-z as COcclusion::IsBehindDepth, then its
-// model's meshes as pipe_batch.vert's records and indirect draws in their bucket's room (rw::vk::sceneDispatch)
+// model's meshes as pipe_batch.vert's records and indirect draws in their bucket's room (rw::vk::sceneDispatch). the
+// peds' and vehicles' spheres are only tested against the hi-z, the cpu reads the feedback
 
 layout(local_size_x = 64) in;
 
@@ -39,7 +40,13 @@ layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer Cm
 layout(buffer_reference, std430, buffer_reference_align = 4) buffer Counts { uint n[]; };
 layout(buffer_reference, std430, buffer_reference_align = 8) readonly buffer Pairs { uvec2 p[]; };
 layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer Floats { float f[]; };
-layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer Feedback { uint f[]; };	// the dispatch an instance was last seen in
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer Feedback { uint f[]; };	// the dispatch an instance was last seen in, then the tests'
+struct Test
+{
+	vec4 sphere;
+	uvec4 slot;	// x
+};
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Tests { Test t[]; };
 
 // keep in sync with GpuScene.cpp's tGpuSceneParams
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Params
@@ -66,7 +73,12 @@ layout(push_constant) uniform Push
 	uvec2 feedback;
 	uint numCandidates;
 	uint frame;
+	uvec2 tests;
+	uint numTests;
+	uint pad;
 } pc;
+
+const uint SCENE_INSTANCES = 32768u;
 
 const int OCCLUSION_W = 256;
 const int OCCLUSION_H = 144;
@@ -187,11 +199,20 @@ void
 main(void)
 {
 	uint id = gl_GlobalInvocationID.x;
-	if(id >= pc.numCandidates)
+	Params prm = Params(pc.params);
+	if(id >= pc.numCandidates){
+		id -= pc.numCandidates;
+		if(id >= pc.numTests)
+			return;
+		// the cpu found it's on screen
+		Test test = Tests(pc.tests).t[id];
+		vec3 none[3] = vec3[3](vec3(0.0), vec3(0.0), vec3(0.0));
+		if(prm.clip.w == 0.0 || !BehindDepth(prm, test.sphere.xyz, none, true, test.sphere.w + prm.depthCam.w))
+			Feedback(pc.feedback).f[SCENE_INSTANCES + test.slot.x] = pc.frame;
 		return;
+	}
 	uvec2 cand = Pairs(pc.candidates).p[id];
 	Instance inst = Instances(pc.instances).i[cand.x];
-	Params prm = Params(pc.params);
 
 	// the scale's in the rows
 	vec3 colX = vec3(inst.rows[0].x, inst.rows[1].x, inst.rows[2].x);

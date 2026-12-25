@@ -2,15 +2,19 @@
 
 #include "../../Collision/ColModel.h"
 #include "../../Core/Maths/Maths.h"
+#include "../../Core/Timer.h"
 #include "../../GUI/Windows/CmdProcs.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
+#include "../../Peds/PlayerPed.h"
+#include "../../Vehicles/Vehicle.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/Entity/Physical.h"
 #include "../../World/Objects/Object.h"
 #include "../../World/Objects/ObjectMaterial.h"
+#include "../../World/Pools.h"
 #include "../Draw.h"
 #include "../Pipes/CustomPipelinesCommon.h"
 #include "../RwStuff/Lights.h"
@@ -38,6 +42,20 @@ static const float GPU_SCENE_BASE_LIGHTING = 0.05f;
 #define GPU_SCENE_MODEL_CHECK_FRAMES 8
 // an object's frame is checked every few frames too, in case it changed without its matrix
 #define GPU_SCENE_OBJECT_CHECK_FRAMES 64
+
+// the peds' and vehicles' tests, their slots are the pools'
+#define GPU_TEST_SLOTS (NUM_PEDS + NUM_VEHICLES)
+static_assert(GPU_TEST_SLOTS <= rw::vk::SCENE_TESTS, "too few test slots");
+// this many of the last dispatches have to find it hidden
+#define GPU_TEST_HIDDEN_DISPATCHES 3
+// the last dispatches' spheres kept, more than the frames an answer takes
+#define GPU_TEST_HISTORY 8
+// ms, an older answer isn't used
+#define GPU_TEST_MAX_AGE 300
+// on the sphere besides what the move in the answer's delay takes
+static const float GPU_TEST_MARGIN = 0.25f;
+// the camera's move shifts what's far behind an occluder this near by more than the move
+static const float GPU_TEST_NEAR_OCCLUDER = 5.0f;
 
 // keep in sync with shaders/vk/gpuscene.comp's Params
 struct tGpuSceneParams
@@ -102,6 +120,35 @@ struct tGpuModel
     bool bRoad;
 };
 
+// what a dispatch tested a ped or a vehicle with
+struct tGpuTestSphere
+{
+    CVector vecCentre;
+    float fRadius;
+};
+
+struct tGpuTestSlot
+{
+    // the pool's handle, another entity in the slot has another one
+    int32 ref;
+    // the frame it was last tested in, the dispatches it was in one after the other since the first
+    uint32 frame;
+    uint32 firstDispatch;
+    uint32 lastDispatch;
+    // the answer's, once a frame
+    uint32 hiddenFrame;
+    bool bHidden;
+    tGpuTestSphere aSpheres[GPU_TEST_HISTORY];
+};
+
+struct tGpuTestDispatch
+{
+    uint32 number;
+    uint32 time;
+    // the depth's it was made with
+    CVector vecCamera;
+};
+
 static bool s_bEnabled;
 static uint32 s_nFrame = 1;
 static tGpuSlot* s_aSlots;
@@ -111,6 +158,21 @@ static uint32* s_aPairs;
 static int32* s_aPairCandidates;
 static int32 s_nCandidates;
 static tGpuSceneParams s_params;
+
+static tGpuTestSlot* s_aTestSlots;
+static rw::vk::SceneTest s_aTests[GPU_TEST_SLOTS];
+static int32 s_nTests;
+static tGpuTestDispatch s_aTestDispatches[GPU_TEST_HISTORY];
+static uint32 s_nLastTestDispatch;
+// the frame's answer, the last dispatch the gpu finished. NULL if there's none to go by
+static const uint32* s_pTestFeedback;
+static uint32 s_nTestDone;
+// how far the camera's gone since the answer's depth
+static float s_fTestCameraMove;
+// seconds
+static float s_fTestDelay;
+// metres a second
+static float s_fCameraSpeed;
 
 // the x, y and z rows, as rw::V3d::transformPoints applies it
 static void SetRows(float* pRows, const rw::Matrix* m)
@@ -145,6 +207,124 @@ static void Fallback(const tGpuCandidate* c)
     CRenderer::AddGpuFallback(c->pEntity, c->group == GPU_SCENE_LODS);
 }
 
+// how much more than the camera's move what's behind something gets into view by
+static float GetCameraReach(const CVector& vecCentre)
+{
+    float fDist = (vecCentre - TheCamera.GetPosition()).Magnitude();
+    return MAX(fDist / GPU_TEST_NEAR_OCCLUDER - 1.0f, 1.0f);
+}
+
+static tGpuTestSlot* GetTestSlot(CEntity* pEntity, int32* pRef)
+{
+    if (pEntity->GetIsTypePed())
+    {
+        *pRef = CPools::GetPedPool().GetIndex((CPed*)pEntity);
+        return &s_aTestSlots[CPools::GetPedPool().GetJustIndex((CPed*)pEntity)];
+    }
+    *pRef = CPools::GetVehiclePool().GetIndex((CVehicle*)pEntity);
+    return &s_aTestSlots[NUM_PEDS + CPools::GetVehiclePool().GetJustIndex((CVehicle*)pEntity)];
+}
+
+static void BeginTests()
+{
+    static CVector vecLastCamera;
+    static uint32 nLastTime;
+    const CVector& vecCamera = TheCamera.GetPosition();
+    uint32 now = CTimer::GetTimeInMilliseconds();
+    if (now != nLastTime)
+    {
+        // it slows down gradually, the frames' times are whole ms
+        s_fCameraSpeed = MAX((vecCamera - vecLastCamera).Magnitude() * 1000.0f / (float)(now - nLastTime), s_fCameraSpeed * 0.9f);
+        vecLastCamera = vecCamera;
+        nLastTime = now;
+    }
+
+    s_nTests = 0;
+    s_pTestFeedback = NULL;
+    if (!s_bEnabled || TheCamera.m_bMirrorActive || !COcclusion::IsDepthCullingOn())
+        return;
+    const uint32* pFeedback = rw::vk::sceneFeedback(&s_nTestDone);
+    const tGpuTestDispatch* pDispatch = &s_aTestDispatches[s_nTestDone % GPU_TEST_HISTORY];
+    if (!pFeedback || s_nTestDone == 0 || pDispatch->number != s_nTestDone || now - pDispatch->time > GPU_TEST_MAX_AGE)
+        return;
+    s_pTestFeedback = pFeedback;
+    s_fTestDelay = MAX((now - pDispatch->time) / 1000.0f, s_fTestDelay * 0.98f);
+    s_fTestCameraMove = (vecCamera - pDispatch->vecCamera).Magnitude();
+}
+
+static void EndTests(uint32 dispatch)
+{
+    if (dispatch == 0)
+        return;
+    tGpuTestDispatch* pDispatch = &s_aTestDispatches[dispatch % GPU_TEST_HISTORY];
+    pDispatch->number = dispatch;
+    pDispatch->time = CTimer::GetTimeInMilliseconds();
+    pDispatch->vecCamera = s_params.clip[3] != 0.0f ? CVector(s_params.depthCam[0], s_params.depthCam[1], s_params.depthCam[2]) : TheCamera.GetPosition();
+    for (int32 i = 0; i < s_nTests; i++)
+    {
+        const rw::vk::SceneTest* pTest = &s_aTests[i];
+        tGpuTestSlot* pSlot = &s_aTestSlots[pTest->slot];
+        if (pSlot->frame + 1 != s_nFrame || pSlot->lastDispatch + 1 != dispatch)
+            pSlot->firstDispatch = dispatch;
+        pSlot->frame = s_nFrame;
+        pSlot->lastDispatch = dispatch;
+        tGpuTestSphere* pSphere = &pSlot->aSpheres[dispatch % GPU_TEST_HISTORY];
+        pSphere->vecCentre = CVector(pTest->sphere[0], pTest->sphere[1], pTest->sphere[2]);
+        pSphere->fRadius = pTest->sphere[3];
+    }
+    s_nLastTestDispatch = dispatch;
+}
+
+void CGpuScene::AddTest(CEntity* pEntity)
+{
+    if (!s_bEnabled || !COcclusion::IsDepthCullingOn() || s_nTests >= GPU_TEST_SLOTS)
+        return;
+    int32 ref;
+    tGpuTestSlot* pSlot = GetTestSlot(pEntity, &ref);
+    if (pSlot->ref != ref)
+    {
+        *pSlot = tGpuTestSlot();
+        pSlot->ref = ref;
+    }
+    CVector vecCentre;
+    float fRadius;
+    pEntity->GetBoundSphere(vecCentre, fRadius);
+    // move speed is per 50 fps frame. a bit more for the frame that's shown and for what speeds up
+    float fSpeed = ((CPhysical*)pEntity)->GetMoveSpeed().Magnitude() * 50.0f + s_fCameraSpeed * GetCameraReach(vecCentre);
+    rw::vk::SceneTest* pTest = &s_aTests[s_nTests++];
+    pTest->sphere[0] = vecCentre.x;
+    pTest->sphere[1] = vecCentre.y;
+    pTest->sphere[2] = vecCentre.z;
+    pTest->sphere[3] = fRadius + GPU_TEST_MARGIN + fSpeed * s_fTestDelay * 1.5f;
+    pTest->slot = (uint32)(pSlot - s_aTestSlots);
+}
+
+bool CGpuScene::IsTestHidden(CEntity* pEntity)
+{
+    if (!s_pTestFeedback)
+        return false;
+    int32 ref;
+    tGpuTestSlot* pSlot = GetTestSlot(pEntity, &ref);
+    if (pSlot->ref != ref)
+        return false;
+    if (pSlot->hiddenFrame == s_nFrame)
+        return pSlot->bHidden;
+    pSlot->hiddenFrame = s_nFrame;
+    pSlot->bHidden = false;
+    // it was in the last dispatch and in enough of those that are done
+    if (pSlot->lastDispatch != s_nLastTestDispatch || pSlot->firstDispatch + GPU_TEST_HIDDEN_DISPATCHES > s_nTestDone + 1)
+        return false;
+    if (s_pTestFeedback[rw::vk::SCENE_INSTANCES + (pSlot - s_aTestSlots)] + GPU_TEST_HIDDEN_DISPATCHES > s_nTestDone)
+        return false;
+    // what moved out of the sphere that was tested isn't known to be hidden
+    const tGpuTestSphere* pSphere = &pSlot->aSpheres[s_nTestDone % GPU_TEST_HISTORY];
+    CVector vecCentre;
+    float fRadius;
+    pEntity->GetBoundSphere(vecCentre, fRadius);
+    pSlot->bHidden = (vecCentre - pSphere->vecCentre).Magnitude() + fRadius + s_fTestCameraMove * GetCameraReach(vecCentre) <= pSphere->fRadius;
+    return pSlot->bHidden;
+}
+
 void CGpuScene::BeginScan()
 {
     s_nCandidates = 0;
@@ -159,7 +339,9 @@ void CGpuScene::BeginScan()
         s_aCandidates = new tGpuCandidate[GPU_SCENE_MAX_CANDIDATES];
         s_aPairs = new uint32[GPU_SCENE_MAX_CANDIDATES * 2];
         s_aPairCandidates = new int32[GPU_SCENE_MAX_CANDIDATES];
+        s_aTestSlots = new tGpuTestSlot[GPU_TEST_SLOTS]();
     }
+    BeginTests();
 }
 
 void CGpuScene::EndScan()
@@ -410,7 +592,7 @@ void CGpuScene::PreRender()
 
 void CGpuScene::Dispatch()
 {
-    if (!s_bEnabled || s_nCandidates == 0)
+    if (!s_bEnabled || (s_nCandidates == 0 && s_nTests == 0))
         return;
     ZoneScopedN("CGpuScene::Dispatch");
     int32 n = 0;
@@ -506,8 +688,12 @@ void CGpuScene::Dispatch()
             SetAmbientColours();
         }
         s_params.sets[0] = (uint32)unlitSet;
-        if (n > 0)
-            bOk = rw::vk::sceneDispatch(s_aPairs, n, &s_params, sizeof(s_params)) != 0;
+        if (n > 0 || s_nTests > 0)
+        {
+            uint32 dispatch;
+            bOk = rw::vk::sceneDispatch(s_aPairs, n, &s_params, sizeof(s_params), s_aTests, s_nTests, &dispatch) != 0;
+            EndTests(dispatch);
+        }
         if (!bOk)
         {
             for (int32 i = 0; i < n; i++)
@@ -531,6 +717,11 @@ void CGpuScene::Remove(CEntity* pEntity)
         rw::vk::sceneFreeInstance(pEntity->m_gpuSlot);
     pEntity->m_gpuSlot = -1;
     pEntity->m_gpuFrame = 0;
+}
+
+bool CGpuScene::IsEnabled()
+{
+    return s_bEnabled;
 }
 
 int32 CGpuScene::GetNumCandidates()

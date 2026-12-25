@@ -1,6 +1,7 @@
 #include "PedModelInfo.h"
 
 #include "../Animation/AnimManagerData.h"
+#include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColLine.h"
 #include "../Collision/Collision.h"
 #include "../Collision/SurfaceTable.h"
@@ -122,8 +123,16 @@ void CPedModelInfo::CreateHitColModelSkinned(rw::Clump* pClump)
     m_pHitColModel = pColModel;
 }
 
+// a ped the camera doesn't see isn't posed, its bones are where it was last seen. a shot can still hit it
+static void PoseUnseen(rw::Clump* pClump)
+{
+    if (RpAnimBlendClumpUpdateAnimations(pClump))
+        GetAnimHierarchyFromSkinClump(pClump)->updateMatrices();
+}
+
 CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump)
 {
+    PoseUnseen(pClump);
     if (m_pHitColModel == NULL)
     {
         CreateHitColModelSkinned(pClump);
@@ -176,6 +185,7 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump)
 // crowd placed those of every ped in the sectors it crossed
 CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump, const CMatrix& mat, const CColLine& line, float fGrowth)
 {
+    PoseUnseen(pClump);
     if (m_pHitColModel)
     {
         const rw::Matrix& frameMatrix = pClump->getFrame()->matrix;
@@ -217,6 +227,7 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump, const CMa
 
 CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(rw::Clump* pClump)
 {
+    PoseUnseen(pClump);
     if (m_pHitColModel == NULL)
     {
         CreateHitColModelSkinned(pClump);

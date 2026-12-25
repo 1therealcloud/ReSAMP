@@ -1,7 +1,8 @@
 // the gpu culled buildings and objects (vulkan, the GPU Culling setting): the scan does the lods, distances, frustum
 // and streaming as before, the plain ones on screen it would draw batched are candidates instead. the gpu culls them
 // against the hi-z and writes their batched draws (rw::vk::sceneDispatch), CRenderer draws those in its passes. what
-// the gpu saw lately is prerendered and lit as the visible ones are
+// the gpu saw lately is prerendered and lit as the visible ones are. peds and vehicles are the cpu's, the gpu only tells
+// which of them are behind something a few frames later
 #pragma once
 
 #include "../../Core/_types.h"
@@ -34,5 +35,12 @@ public:
     static void Draw(eGpuSceneGroup group);
     // its slot's free again
     static void Remove(CEntity* pEntity);
+    // whether it's on this frame, from the scan on
+    static bool IsEnabled();
+    // a ped or a vehicle that's on screen, tested in the frame's dispatch
+    static void AddTest(CEntity* pEntity);
+    // the gpu found it hidden in the last dispatches it's done, and neither it nor the camera got out of what those
+    // tested. false if that isn't known
+    static bool IsTestHidden(CEntity* pEntity);
     static int32 GetNumCandidates();
 };

@@ -37,6 +37,8 @@ CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(rw::Clump* pClump, CAn
 CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(rw::Clump* pClump);
 // defined in AnimBlendUpdate.cpp
 void RpAnimBlendClumpUpdateAnimations(rw::Clump* pClump, float timeStep, bool bOnScreen);
+// the pose the off-screen updates left out, at the animations' current time. false if it's up to date
+bool RpAnimBlendClumpUpdateAnimations(rw::Clump* pClump);
 rw::Animation* RpAnimBlendCreateAnimationForHierarchy(rw::HAnimHierarchy* pHierarchy);
 
 // defined in RpAnimBlend.cpp

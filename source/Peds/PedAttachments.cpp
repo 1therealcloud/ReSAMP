@@ -27,6 +27,8 @@ struct NetPedAttachment
 
 static NetPedAttachment* s_pAttachments[MAX_PLAYERS][MAX_PLAYER_ATTACHED_OBJECTS];
 static int s_iHighestPlayer = -1;
+// the carriers' refs by the object's place in the pool, 0 none
+static int32 s_aCarriers[NUM_OBJECTS];
 
 static CPed* GetPlayerPed(uint16 wPlayerID)
 {
@@ -44,6 +46,7 @@ static void DestroyAttachment(NetPedAttachment* pAttach)
         ObjectMaterialRelease(pNet, &pNet->Materials[i]);
     if (CObject* pObject = pNet->pObject)
     {
+        s_aCarriers[CPools::GetObjectPool().GetJustIndex(pObject)] = 0;
         CWorld::Remove(pObject);
         CWorld::RemoveReferencesToDeletedObject(pObject);
         delete pObject;
@@ -114,6 +117,7 @@ void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT*
     pAttach->info = *pInfo;
     pAttach->info.iModel = iModel;
     pAttach->iPedRef = CPools::GetPedRef(pPed);
+    s_aCarriers[CPools::GetObjectPool().GetJustIndex(pObject)] = pAttach->iPedRef + 1;
     pAttach->pNet = new NetObject;
     memset(pAttach->pNet, 0, sizeof(NetObject));
     pAttach->pNet->pObject = pObject;
@@ -266,6 +270,12 @@ void ProcessAttachedObjects()
             PlaceOnBone(pPed, pHierarchy, pAttach);
         }
     }
+}
+
+CPed* GetAttachedObjectPed(CObject* pObject)
+{
+    int32 ref = s_aCarriers[CPools::GetObjectPool().GetJustIndex(pObject)];
+    return ref ? CPools::GetPed(ref - 1) : nullptr;
 }
 
 NET_ATTACHED_OBJECT* GetLocalAttachedObject(int iIndex, CObject** ppObject, CMatrix* pBoneMatrix)

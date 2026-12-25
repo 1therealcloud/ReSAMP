@@ -9,6 +9,7 @@
 #include "../../ModelInfo/TimeModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Peds/Ped.h"
+#include "../../Peds/PedAttachments.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Vehicles/Bike.h"
@@ -35,6 +36,7 @@
 #include "Occlusion.h"
 #include "PointLights.h"
 #include "PostEffects.h"
+#include "RtShadows.h"
 #include "Shadows.h"
 #include "VisibilityPlugins.h"
 #include "WorldScan.h"
@@ -866,6 +868,34 @@ void CRenderer::AddGpuFallback(CEntity* pEntity, bool bLod)
     }
 }
 
+// who the player plays with or looks at isn't left to an answer that's a few frames old
+static bool IsAlwaysSeen(CEntity* pEntity)
+{
+    CPlayerPed* pPlayer = FindPlayerPed();
+    if (pPlayer && (pEntity == pPlayer || pEntity == FindPlayerVehicle() || pEntity == pPlayer->GetWeaponLockOnTarget() || pEntity == pPlayer->m_pMouseLockOnRecruitPed))
+        return true;
+    return pEntity == TheCamera.pTargetEntity || pEntity == TheCamera.pAttachedEntity || pEntity == TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity;
+}
+
+// whether it's behind something in the depth of the frames before
+static bool IsHidden(CEntity* pEntity)
+{
+    // what a ped carries on its bones is hidden with it
+    CPed* pCarrier = pEntity->GetIsTypeObject() ? GetAttachedObjectPed((CObject*)pEntity) : NULL;
+    if (pCarrier)
+        pEntity = pCarrier;
+    if (!pEntity->GetIsTypePed() && !pEntity->GetIsTypeVehicle())
+        return COcclusion::IsBehindDepth(pEntity);
+    // a hidden one would lose its ray traced shadow
+    if (AreRtShadowsEnabled() || IsAlwaysSeen(pEntity))
+        return false;
+    if (!CGpuScene::IsEnabled())
+        return COcclusion::IsBehindDepth(pEntity);
+    if (!pCarrier)
+        CGpuScene::AddTest(pEntity);
+    return CGpuScene::IsTestHidden(pEntity);
+}
+
 bool CRenderer::IsEntityCulled(CEntity* pEntity, bool bGpu)
 {
     ms_cullStats.numTested++;
@@ -882,7 +912,7 @@ bool CRenderer::IsEntityCulled(CEntity* pEntity, bool bGpu)
         ms_cullStats.numOccluded++;
         return true;
     }
-    if (COcclusion::IsBehindDepth(pEntity))
+    if (IsHidden(pEntity))
     {
         ms_cullStats.numBehindDepth++;
         return true;
