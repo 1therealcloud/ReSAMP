@@ -217,7 +217,7 @@ bool CustomPipeOpen()
                     }
     }
     // the textures' set may come later, rw::vk::batchBegin waits for it
-    if (rw::vk::rtSupported())
+    if (rw::vk::batchSupported())
         s_pBatchShader = rwpipe::Shader::create(pipe_batch_vert_spv, sizeof(pipe_batch_vert_spv), pipe_batch_noAT_frag_spv, sizeof(pipe_batch_noAT_frag_spv));
 
     // the env maps' are needed, and on vulkan the screen space reflections'
