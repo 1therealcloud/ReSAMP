@@ -9,6 +9,7 @@
 #include "../../Core/Charset.h"
 #include "../../Core/Console.h"
 #include "../../Core/Log.h"
+#include "../../Core/MemoryMgr.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Text.h"
 #include "../../ModelInfo/ModelInfo.h"
@@ -153,6 +154,8 @@ struct DebugRates
     CStreaming::DebugStats last;
     uint32 rwObjectsAdded;
     uint64 bytesLoaded;
+    uint64 lastAllocated;
+    float allocsPerFrame;
     DebugTimes sum;
     int numFrames;
     DebugTimes times;
@@ -186,6 +189,10 @@ static void UpdateDebugRates()
     const float n = (float)s_debugRates.numFrames;
     s_debugRates.times = {sum.update / n, sum.scene / n, sum.ui / n, sum.net / n, sum.present / n, sum.wait / n, sum.gpu / n};
     sum = {};
+    uint64 allocated = CMemoryMgr::GetStats().allocated;
+    // the first second after the mode's switched on has nothing to compare with
+    s_debugRates.allocsPerFrame = now - s_debugRates.time < 2 * SDL_NS_PER_SECOND ? (allocated - s_debugRates.lastAllocated) / n : 0.0f;
+    s_debugRates.lastAllocated = allocated;
     s_debugRates.numFrames = 0;
     s_debugRates.rwObjectsAdded = stats.numRwObjectsAdded - s_debugRates.last.numRwObjectsAdded;
     s_debugRates.bytesLoaded = stats.numBytesLoaded - s_debugRates.last.numBytesLoaded;
@@ -297,6 +304,8 @@ static void DrawDebug(float k)
         snprintf(lines[numLines++], sizeof(lines[0]), "ram: %d/%d mb, vram: %d/%d mb", ram, SDL_GetSystemRAM(), (int)((vramTotal - vramAvailable) / MB), (int)(vramTotal / MB));
 #endif
 
+    CMemoryMgr::Stats memory = CMemoryMgr::GetStats();
+    snprintf(lines[numLines++], sizeof(lines[0]), "heap: %d mb in %d blocks, %d allocs a frame", (int)(memory.used / MB), (int)memory.blocks, (int)s_debugRates.allocsPerFrame);
     snprintf(lines[numLines++], sizeof(lines[0]), "streaming: %d/%d mb, %s mb/s", CStreaming::GetMemoryUsed() / MB, (int)(CStreaming::ms_memoryAvailable / MB),
              FormatFloat(a, sizeof(a), (float)s_debugRates.bytesLoaded / MB));
     snprintf(lines[numLines++], sizeof(lines[0]), "rw objects: %d/%d, %u/s", CStreaming::GetDebugStats().numRwObjects, MAX_RW_OBJECT_INSTANCES, s_debugRates.rwObjectsAdded);

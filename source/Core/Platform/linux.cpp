@@ -3,6 +3,7 @@
 
 #include <dirent.h>
 #include <link.h>
+#include <malloc.h>
 #include <poll.h>
 #include <pthread.h>
 #include <sched.h>
@@ -254,6 +255,11 @@ void SetCurrentThreadName(const char* name)
     char text[16];
     snprintf(text, sizeof(text), "%s", name);
     pthread_setname_np(pthread_self(), text);
+}
+
+size_t GetMemoryBlockSize(void* memory)
+{
+    return malloc_usable_size(memory);
 }
 
 bool GetProcessMemory(uint64_t* committed, uint64_t* resident)

@@ -148,6 +148,8 @@ void SetCurrentThreadName(const char* name);
 
 // the process's memory in bytes: its committed private memory and its resident set (what is in ram); false if unknown
 bool GetProcessMemory(uint64_t* committed, uint64_t* resident);
+// how much malloc gave for a block of its
+size_t GetMemoryBlockSize(void* memory);
 // address space at exactly address that nothing else gets, never backed. False if any of it is taken
 bool ReserveAddressSpace(uintptr_t address, size_t size);
 // whether size bytes at memory can be read without a fault

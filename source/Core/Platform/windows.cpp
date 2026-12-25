@@ -9,6 +9,7 @@
 // psapi.h and shellapi.h need windows.h first
 #include <fcntl.h>
 #include <io.h>
+#include <malloc.h>
 #include <shellapi.h>
 
 #include <psapi.h>
@@ -449,6 +450,11 @@ bool GetProcessMemory(uint64_t* committed, uint64_t* resident)
     *committed = counters.PagefileUsage;
     *resident = counters.WorkingSetSize;
     return true;
+}
+
+size_t GetMemoryBlockSize(void* memory)
+{
+    return _msize(memory);
 }
 
 bool IsMemoryReadable(const void* memory, size_t size)

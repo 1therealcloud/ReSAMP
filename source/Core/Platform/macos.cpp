@@ -5,6 +5,7 @@
 #include <condition_variable>
 #include <mach-o/dyld.h>
 #include <mach/mach.h>
+#include <malloc/malloc.h>
 #include <mutex>
 #include <pthread.h>
 #include <strings.h>
@@ -227,6 +228,11 @@ int32_t GetNumPhysicalCores()
 void SetCurrentThreadName(const char* name)
 {
     pthread_setname_np(name);
+}
+
+size_t GetMemoryBlockSize(void* memory)
+{
+    return malloc_size(memory);
 }
 
 bool GetProcessMemory(uint64_t* committed, uint64_t* resident)
