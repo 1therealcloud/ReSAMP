@@ -26,12 +26,15 @@ class CAudioEngine
     CAECollisionAudioEntity m_CollisionAudioEntity;
     CAEGlobalWeaponAudioEntity* m_pGlobalWeaponAudioEntity;
     CAEDoorAudioEntity m_GlobalDoorAudioEntity;
+    bool m_bServiceStarted;
 
 public:
-    CAudioEngine() {}
+    CAudioEngine() : m_bServiceStarted(false) {}
     ~CAudioEngine() {}
     bool Initialise();
-    void Service();
+    // on a worker a part of it goes on beside the main thread till FinishService
+    void Service(bool bOnWorker = false);
+    void FinishService();
     bool IsLoadingTuneActive();
     void InitialisePostLoading();
     void Reset();

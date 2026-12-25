@@ -120,7 +120,7 @@ void Idle(void* param)
     rw::vk::reflexMarker(rw::vk::REFLEX_INPUT_SAMPLE);
     CGame::Process();
 
-    AudioEngine.Service();
+    AudioEngine.Service(true);
 
     UpdateRenderEnv();
     SetLightsWithTimeOfDayColour(Scene.world);
@@ -128,7 +128,10 @@ void Idle(void* param)
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_END);
 
     if (param == NULL)
+    {
+        AudioEngine.FinishService();
         return;
+    }
 
     uint64 updated = SDL_GetTicksNS();
 
@@ -145,6 +148,10 @@ void Idle(void* param)
         CRenderer::ConstructRenderList();
 
         CRenderer::PreRender();
+
+        // the peds' shots come next: up to here nothing starts a sound, loads a bank, moves the camera or deletes an entity
+        AudioEngine.FinishService();
+
         CWorld::ProcessPedsAfterPreRender();
         NetGameProcessPedsAfterPreRender();
 
@@ -201,6 +208,7 @@ void Idle(void* param)
     }
     else
     {
+        AudioEngine.FinishService();
         CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
         CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
         CVisibilityPlugins::SetRenderWareCamera(Scene.camera);

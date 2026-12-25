@@ -81,6 +81,11 @@ public:
     ~CAEAudioHardware() {}
     bool Initialise(const tStreamThreadCallbacks& callbacks);
     void Service();
+    // its parts, for the sound manager's: the mixer's and the banks' by the main thread, the channels', with bits for the
+    // ones that start what they were given and are looked at, by a job
+    void ServiceMixer();
+    void ServiceChannels(uint64 nChannels);
+    void ServiceBanks();
     void Terminate();
     uint16 GetNumAvailableChannels();
     int16 AllocateChannels(uint16 NumChannels);
@@ -135,7 +140,6 @@ public:
     void SetChannelFlags(int16 ClientHandle, uint16 Channel, int16 flags);
     void DisableBassEq();
 
-private:
     void RescaleChannelVolumes();
 };
 
