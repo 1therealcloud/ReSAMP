@@ -2,6 +2,7 @@
 
 #include "../App/Skeleton.h"
 #include "../Core/FileMgr.h"
+#include "../Core/MemoryMgr.h"
 #include "../Core/Platform/platform.h"
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/Player.h"
@@ -36,7 +37,7 @@ CConfig::~CConfig()
 {
     for (int i = 0; i < MAX_ENTRIES; i++)
         if (m_occupied[i])
-            free(m_entries[i].stringValue);
+            CMemoryMgr::Free(m_entries[i].stringValue);
 }
 
 void CConfig::FindFirstFree()
@@ -166,10 +167,14 @@ bool CConfig::Write(const char* name, const char* value, bool readOnly)
     int i = PrepareWrite(name, readOnly);
     if (i < 0)
         return FALSE;
-    char* copy = strdup(value ? value : "");
+    if (!value)
+        value = "";
+    size_t size = strlen(value) + 1;
+    char* copy = (char*)CMemoryMgr::Malloc(size, 0);
     if (!copy)
         return FALSE;
-    free(m_entries[i].stringValue);
+    memcpy(copy, value, size);
+    CMemoryMgr::Free(m_entries[i].stringValue);
     m_entries[i].stringValue = copy;
     m_entries[i].type = VALUE_TYPE_STRING;
     Save();

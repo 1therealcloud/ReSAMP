@@ -1,6 +1,7 @@
 #include "Dialog.h"
 
 #include "../../Core/Charset.h"
+#include "../../Core/MemoryMgr.h"
 #include "../ClientConfig.h"
 #include "../DXUT/DXUTGui.h"
 #include "../DXUT/FontRender.h"
@@ -8,7 +9,6 @@
 #include "CmdWindow.h"
 #include "ScoreBoard.h"
 
-#include <stdlib.h>
 #include <string.h>
 
 CDialog* pDialog;
@@ -45,7 +45,7 @@ CDialog::CDialog()
 
 CDialog::~CDialog()
 {
-    free(m_szText);
+    CMemoryMgr::Free(m_szText);
 }
 
 void CDialog::ResetDialogControls(CDXUTDialog* dialog)
@@ -474,9 +474,9 @@ void CDialog::Show(int id, int type, const char* title, const char* text, const 
     m_bServerSide = serverSide;
     memset(m_szTitle, 0, sizeof(m_szTitle));
     Utf8Copy(m_szTitle, sizeof(m_szTitle), title, 64);
-    free(m_szText);
+    CMemoryMgr::Free(m_szText);
     size_t length = strlen(text);
-    m_szText = (char*)calloc(1, length + 64);
+    m_szText = (char*)CMemoryMgr::Calloc(1, length + 64, 0);
     if (!m_szText)
         return;
     memcpy(m_szText, text, length + 1);

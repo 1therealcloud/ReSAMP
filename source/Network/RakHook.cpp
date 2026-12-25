@@ -66,6 +66,7 @@ static const std::array<RpcHandler, NUM_RPC_IDS> s_aThunks = MakeThunks(std::mak
 
 static Packet* NewPacket(const unsigned char* pData, unsigned int numberOfBits, PlayerID sender)
 {
+    // raknet frees it with free
     Packet* pPacket = (Packet*)malloc(sizeof(Packet));
     memset(pPacket, 0, sizeof(Packet));
     pPacket->playerId = sender;

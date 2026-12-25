@@ -1,6 +1,7 @@
 #include "FontRender.h"
 
 #include "../../Core/Charset.h"
+#include "../../Core/MemoryMgr.h"
 #include "../ClientConfig.h"
 #include "GuiBase.h"
 
@@ -66,7 +67,7 @@ void CGuiFont::Release()
     {
         if (m_pages[i].raster)
             m_pages[i].raster->destroy();
-        free(m_pages[i].alpha);
+        CMemoryMgr::Free(m_pages[i].alpha);
     }
     memset(m_pages, 0, sizeof(m_pages));
     m_nPages = 0;
@@ -127,7 +128,7 @@ bool CGuiFont::AllocGlyph(int w, int h, Glyph& glyph)
         // the raster comes with the first flush, text laid out into memory never needs one
         page = &m_pages[m_nPages++];
         page->raster = nullptr;
-        page->alpha = (uint8*)calloc(PAGE_SIZE, PAGE_SIZE);
+        page->alpha = (uint8*)CMemoryMgr::Calloc(PAGE_SIZE, PAGE_SIZE, 0);
         page->cursorX = page->cursorY = 1;
         page->rowHeight = 0;
         page->dirty = true;
