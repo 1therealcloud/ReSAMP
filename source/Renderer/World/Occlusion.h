@@ -139,8 +139,6 @@ public:
 };
 
 #define NUM_OCCLUDERS 1000
-// the hi-z's levels: the gpu's, then down to 1x1 from its last
-#define OCCLUSION_DEPTH_LEVELS 9
 #define NUM_INTERIOR_OCCLUDERS 40
 #define NUM_ACTIVE_OCCLUDERS 28
 
@@ -196,6 +194,7 @@ public:
     static bool IsBehindDepth(CEntity* pEntity);
     // -1 off, -2 without a depth, else its age in ms
     static int32 GetDepthAge();
-    // what IsBehindDepth culls with this frame, NULL if it doesn't: the levels (OCCLUSION_DEPTH_LEVELS), the margin
-    static const rw::vk::OcclusionDepth* GetDepthCulling(const float* const** pppLevels, float* pMargin);
+    // the gpu's own, the last captured, newer than IsBehindDepth's: its levels' address and the margin. NULL if the frame
+    // can't be culled with it
+    static const rw::vk::OcclusionDepth* GetDepthCulling(uint64* pAddress, float* pMargin);
 };

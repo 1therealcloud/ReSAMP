@@ -51,7 +51,7 @@ struct tGpuSceneParams
     float depthCam[4];
     float pixelToNdc[4];
     int32 rect[4];
-    uint32 levels[12];
+    uint32 depth[4];
     uint32 sets[4];
 };
 
@@ -111,8 +111,6 @@ static uint32* s_aPairs;
 static int32* s_aPairCandidates;
 static int32 s_nCandidates;
 static tGpuSceneParams s_params;
-static const rw::vk::OcclusionDepth* s_pLastDepth;
-static uint32 s_nLastDepthTag;
 
 // the x, y and z rows, as rw::V3d::transformPoints applies it
 static void SetRows(float* pRows, const rw::Matrix* m)
@@ -185,24 +183,14 @@ void CGpuScene::EndScan()
     p.clip[1] = CDraw::GetFarClipZ();
     p.clip[2] = TheCamera.m_bMirrorActive ? 1.0f : 0.0f;
 
-    // as COcclusion::IsBehindDepth's, its levels go up when the gpu has a new depth
-    const float* const* apLevels;
+    // as COcclusion::IsBehindDepth's, with the depth the gpu has made by the time it gets to the dispatch
+    uint64 address;
     float margin;
-    const rw::vk::OcclusionDepth* pDepth = COcclusion::GetDepthCulling(&apLevels, &margin);
+    const rw::vk::OcclusionDepth* pDepth = COcclusion::GetDepthCulling(&address, &margin);
     if (pDepth)
     {
-        const bool bUpload = pDepth != s_pLastDepth || pDepth->tag != s_nLastDepthTag;
-        uint32 offset = 0;
-        for (int32 l = 0; l < OCCLUSION_DEPTH_LEVELS; l++)
-        {
-            const uint32 size = (((rw::vk::OCCLUSION_W - 1) >> l) + 1) * (((rw::vk::OCCLUSION_H - 1) >> l) + 1);
-            p.levels[l] = offset;
-            if (bUpload)
-                rw::vk::sceneAppData(offset * sizeof(float), apLevels[l], size * sizeof(float));
-            offset += size;
-        }
-        s_pLastDepth = pDepth;
-        s_nLastDepthTag = pDepth->tag;
+        p.depth[0] = (uint32)address;
+        p.depth[1] = (uint32)(address >> 32);
         memcpy(p.viewProj, pDepth->viewProj, sizeof(p.viewProj));
         p.depthCam[0] = pDepth->camPos.x;
         p.depthCam[1] = pDepth->camPos.y;

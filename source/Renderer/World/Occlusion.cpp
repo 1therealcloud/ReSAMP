@@ -711,50 +711,15 @@ static const float DEPTH_CULL_MIN_DEPTH = 1.0f;
 static const int32 DEPTH_CULL_MAX_TEXELS = 4;
 // optimisation: the gpu's capture costs more than the culling saves every frame at high fps
 static const uint32 DEPTH_CULL_CAPTURE_INTERVAL = 8;
-// the gpu's levels, then down to 1x1 from its last
-static const int32 DEPTH_CULL_LEVELS = OCCLUSION_DEPTH_LEVELS;
 
 static const rw::vk::OcclusionDepth* s_pDepth;
 static float s_fDepthMargin;
 static float s_fDepthAge;
 static uint32 s_nLastCapture;
-static uint32 s_nLevelsTag;
-static const rw::vk::OcclusionDepth* s_pLevelsDepth;
-static const float* s_apLevels[DEPTH_CULL_LEVELS];
-static float s_aCoarse[8 * 5 + 4 * 3 + 2 * 2 + 1];
 
 static int32 LevelWidth(int32 level)
 {
     return ((rw::vk::OCCLUSION_W - 1) >> level) + 1;
-}
-
-static int32 LevelHeight(int32 level)
-{
-    return ((rw::vk::OCCLUSION_H - 1) >> level) + 1;
-}
-
-static void BuildCoarseLevels(const rw::vk::OcclusionDepth* pDepth)
-{
-    for (int32 l = 0; l < rw::vk::OCCLUSION_LEVELS; l++)
-        s_apLevels[l] = pDepth->levels[l];
-    float* pOut = s_aCoarse;
-    for (int32 l = rw::vk::OCCLUSION_LEVELS; l < DEPTH_CULL_LEVELS; l++)
-    {
-        const float* pIn = s_apLevels[l - 1];
-        int32 inW = LevelWidth(l - 1), inH = LevelHeight(l - 1);
-        int32 w = LevelWidth(l), h = LevelHeight(l);
-        for (int32 y = 0; y < h; y++)
-        {
-            for (int32 x = 0; x < w; x++)
-            {
-                int32 x1 = x * 2 + 1 < inW ? x * 2 + 1 : inW - 1, y1 = y * 2 + 1 < inH ? y * 2 + 1 : inH - 1;
-                float d = CMaths::Max(CMaths::Max(pIn[y * 2 * inW + x * 2], pIn[y * 2 * inW + x1]), CMaths::Max(pIn[y1 * inW + x * 2], pIn[y1 * inW + x1]));
-                pOut[y * w + x] = d;
-            }
-        }
-        s_apLevels[l] = pOut;
-        pOut += w * h;
-    }
 }
 
 static int32 ClampPixel(float p, int32 size)
@@ -768,27 +733,23 @@ bool COcclusion::IsDepthCullingOn()
     return CExtraSettings::Get(EXTRA_SETTING_OCCLUSION_CULLING) && CExtraSettings::IsAvailable(EXTRA_SETTING_OCCLUSION_CULLING);
 }
 
+// whether the frame's camera can be culled with it, the margin for its move since
+static bool IsDepthUsable(const rw::vk::OcclusionDepth* pDepth, float* pMargin)
+{
+    if (pDepth == NULL || !COcclusion::IsDepthCullingOn() || TheCamera.m_bMirrorActive)
+        return false;
+    float fMove = (TheCamera.GetPosition() - CVector(pDepth->camPos.x, pDepth->camPos.y, pDepth->camPos.z)).Magnitude();
+    *pMargin = fMove + DEPTH_CULL_MARGIN;
+    return fMove <= DEPTH_CULL_MAX_CAMERA_MOVE;
+}
+
 void COcclusion::SetupDepthCulling()
 {
     ZoneScopedN("COcclusion::SetupDepthCulling");
-    s_pDepth = NULL;
-    if (!IsDepthCullingOn() || TheCamera.m_bMirrorActive)
-        return;
     const rw::vk::OcclusionDepth* pDepth = rw::vk::occlusionDepth();
-    if (pDepth == NULL)
-        return;
-    float fMove = (TheCamera.GetPosition() - CVector(pDepth->camPos.x, pDepth->camPos.y, pDepth->camPos.z)).Magnitude();
-    if (fMove > DEPTH_CULL_MAX_CAMERA_MOVE)
-        return;
-    if (pDepth != s_pLevelsDepth || pDepth->tag != s_nLevelsTag)
-    {
-        BuildCoarseLevels(pDepth);
-        s_pLevelsDepth = pDepth;
-        s_nLevelsTag = pDepth->tag;
-    }
-    s_pDepth = pDepth;
-    s_fDepthMargin = fMove + DEPTH_CULL_MARGIN;
-    s_fDepthAge = (CTimer::GetTimeInMilliseconds() - pDepth->tag) / 1000.0f;
+    s_pDepth = IsDepthUsable(pDepth, &s_fDepthMargin) ? pDepth : NULL;
+    if (s_pDepth)
+        s_fDepthAge = (CTimer::GetTimeInMilliseconds() - pDepth->tag) / 1000.0f;
 }
 
 void COcclusion::CaptureDepth()
@@ -808,11 +769,12 @@ int32 COcclusion::GetDepthAge()
     return s_pDepth ? (int32)(s_fDepthAge * 1000.0f) : -2;
 }
 
-const rw::vk::OcclusionDepth* COcclusion::GetDepthCulling(const float* const** pppLevels, float* pMargin)
+const rw::vk::OcclusionDepth* COcclusion::GetDepthCulling(uint64* pAddress, float* pMargin)
 {
-    *pppLevels = s_apLevels;
-    *pMargin = s_fDepthMargin;
-    return s_pDepth;
+    rw::uint64 address;
+    const rw::vk::OcclusionDepth* pDepth = rw::vk::occlusionDepth(&address);
+    *pAddress = address;
+    return IsDepthUsable(pDepth, pMargin) ? pDepth : NULL;
 }
 
 bool COcclusion::IsBehindDepth(CEntity* pEntity)
@@ -904,7 +866,7 @@ bool COcclusion::IsBehindDepth(CEntity* pEntity)
     int32 y1 = ClampPixel(py1, rect[3]) * rw::vk::OCCLUSION_H / rect[3];
 
     int32 level = 0;
-    while (level < DEPTH_CULL_LEVELS - 1 && (x1 - x0 >= DEPTH_CULL_MAX_TEXELS || y1 - y0 >= DEPTH_CULL_MAX_TEXELS))
+    while (level < rw::vk::OCCLUSION_LEVELS - 1 && (x1 - x0 >= DEPTH_CULL_MAX_TEXELS || y1 - y0 >= DEPTH_CULL_MAX_TEXELS))
     {
         x0 >>= 1;
         x1 >>= 1;
@@ -912,7 +874,7 @@ bool COcclusion::IsBehindDepth(CEntity* pEntity)
         y1 >>= 1;
         level++;
     }
-    const float* pLevel = s_apLevels[level];
+    const float* pLevel = pDepth->levels[level];
     int32 width = LevelWidth(level);
     for (int32 y = y0; y <= y1; y++)
     {
