@@ -556,15 +556,8 @@ void CVehicle::PreRender()
     pModelInfo->SetEnvMapCoeff(envMapCoeff);
 }
 
-void CVehicle::SetupRender()
+void CVehicle::UpdateRemapTexture()
 {
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-
-    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-
-    // silentpatch: bikes have plates too
-    CustomCarPlate_BeforeRenderingStart(pModelInfo);
-
     if (m_newRemapTxdIndex >= 0)
     {
         if (CStreaming::HasModelLoaded(m_newRemapTxdIndex + RESOURCE_ID_TXD))
@@ -588,6 +581,20 @@ void CVehicle::SetupRender()
     {
         m_nVehicleFlags.bDontSetColourWhenRemapping = false;
     }
+}
+
+void CVehicle::SetupRender()
+{
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+
+    // silentpatch: bikes have plates too
+    CustomCarPlate_BeforeRenderingStart(pModelInfo);
+
+    // a worker's was updated before (CRenderer::PrepareParts)
+    if (!rw::vk::inPart())
+        UpdateRemapTexture();
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
     CVehicleModelInfo::SetupLightFlags(this);

@@ -117,7 +117,7 @@ public:
     static int32 ms_envMapPluginOffset;
     static CustomEnvMapPipeMaterialDataPool* m_gEnvMapPipeMatDataPool;
     static CustomEnvMapPipeMaterialData fakeEnvMapPipeMatData;
-    static float m_EnvMapLightingMult;
+    static thread_local float m_EnvMapLightingMult;
     static int32 ms_envMapAtmPluginOffset;
     static CustomEnvMapPipeAtomicDataPool* m_gEnvMapPipeAtmDataPool;
     static int32 ms_specularMapPluginOffset;

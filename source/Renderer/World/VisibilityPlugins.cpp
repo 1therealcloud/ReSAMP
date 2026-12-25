@@ -7,6 +7,7 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Peds/Ped.h"
+#include "../../Vehicles/Vehicle.h"
 #include "../../Weapons/WeaponInfo.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
@@ -15,11 +16,14 @@
 #include "../Pipes/CustomPipelinesCommon.h"
 #include "../RenderZone.h"
 #include "../RwStuff/Lights.h"
+#include "Frame.h"
+#include "PostEffects.h"
 #include "Renderer.h"
 
 #include <tracy/Tracy.hpp>
 
 #include <new>
+#include <vector>
 
 // the file's own square macro
 #define SQR(x) ((x) * (x))
@@ -298,27 +302,9 @@ void CVisibilityPlugins::RenderWheelAtomicCB(rw::Atomic* pAtomic)
 // lowers the materials' alpha around the render
 void CVisibilityPlugins::RenderAtomicWithAlpha(rw::Atomic* pAtomic, int32 alpha)
 {
-    uint8 materialAlphas[152];
-    rw::Geometry* pGeometry = pAtomic->geometry;
-    uint32 oldFlags = pGeometry->flags;
-    int32 i;
-
-    pGeometry->flags = oldFlags | rw::Geometry::MODULATE;
-
-    for (i = 0; i < pGeometry->matList.numMaterials; i++)
-    {
-        rw::RGBA* pColor = (rw::RGBA*)(&pGeometry->matList.materials[i]->color);
-        materialAlphas[i] = pColor->alpha;
-        if (pColor->alpha > alpha)
-            pColor->alpha = alpha;
-    }
-
+    rw::vk::drawSwaps.maxAlpha = alpha;
     rw::Atomic::defaultRenderCB(pAtomic);
-
-    while (i--)
-        ((rw::RGBA*)(&pGeometry->matList.materials[i]->color))->alpha = materialAlphas[i];
-
-    pGeometry->flags = oldFlags;
+    rw::vk::drawSwaps.maxAlpha = -1;
 }
 
 int32 CVisibilityPlugins::CalculateFadingAtomicAlpha(CBaseModelInfo* pModelInfo, CEntity* pEntity, float dist)
@@ -1123,8 +1109,51 @@ void CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes()
     CustomPipeSetMeshes(PIPE_MESHES_ALL);
 }
 
+// the vehicles BatchVehicles took, in the list's order, with their blended meshes
+struct SBatchedVehicle
+{
+    CVisibilityPlugins::AlphaObjectInfo* pInfo;
+    int32 firstBlended, lastBlended;
+};
+static std::vector<SBatchedVehicle> s_batchedVehicles;
+static size_t s_nBatchedVehicle;
+
+static void RenderBatchedVehicle(void* pObj, float dist)
+{
+    const SBatchedVehicle& vehicle = s_batchedVehicles[s_nBatchedVehicle++];
+    CustomPipeRenderCarBlended(vehicle.firstBlended, vehicle.lastBlended);
+    vehicle.pInfo->RenderFn = CVisibilityPlugins::RenderEntity;
+}
+
+// optimisation: all the vehicles' opaque meshes at once before the list, only the blended ones back to front with the
+// rest of it
+static void BatchVehicles(CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list)
+{
+    s_batchedVehicles.clear();
+    s_nBatchedVehicle = 0;
+    if (CPostEffects::IsVisionFXActive() || !CustomPipeCarBatchBegin())
+        return;
+    for (CLink<CVisibilityPlugins::AlphaObjectInfo>* pLink = list.GetLast()->GetPrevious(); pLink != list.GetFirst(); pLink = pLink->GetPrevious())
+    {
+        CVisibilityPlugins::AlphaObjectInfo& info = pLink->item;
+        CEntity* pEntity = (CEntity*)info.pObj;
+        if (info.RenderFn != CVisibilityPlugins::RenderEntity || !pEntity->GetIsTypeVehicle() || pEntity->m_nFlags.bDistanceFade || CustomPipeIsTessellated(info.dist))
+            continue;
+        // the lights' beams and a boat's own list are drawn along with them
+        CVehicle* pVehicle = (CVehicle*)pEntity;
+        if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT || pVehicle->m_bLightOnFR || pVehicle->m_bLightOnFL)
+            continue;
+        const int32 firstBlended = CustomPipeGetNumCarBlended();
+        info.RenderFn(info.pObj, info.dist);
+        s_batchedVehicles.push_back({&info, firstBlended, CustomPipeGetNumCarBlended()});
+        info.RenderFn = RenderBatchedVehicle;
+    }
+    CustomPipeCarBatchEnd();
+}
+
 void CVisibilityPlugins::RenderFadingEntities()
 {
+    BatchVehicles(m_alphaEntityList);
     RenderOrderedList(m_alphaEntityList);
 
     RenderBoatAlphaAtomics();
@@ -1138,6 +1167,8 @@ void CVisibilityPlugins::RenderFadingUnderwaterEntities()
 void CVisibilityPlugins::RenderReallyDrawLastObjects()
 {
     CRenderZone zone("CVisibilityPlugins::RenderReallyDrawLastObjects");
+    if (m_alphaReallyDrawLastList.GetFirst()->GetNext() != m_alphaReallyDrawLastList.GetLast())
+        WaitForSceneParts();
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);

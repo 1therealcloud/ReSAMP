@@ -2,9 +2,10 @@
 
 #include "../../Core/_types.h"
 
-extern rw::Light* pAmbient;
-extern rw::Light* pDirect;
-extern rw::Light* pExtraDirectionals[6];
+// the thread's: a part of the frame's draws on a worker has lights of its own (LightsBeginPart)
+extern thread_local rw::Light* pAmbient;
+extern thread_local rw::Light* pDirect;
+extern thread_local rw::Light* pExtraDirectionals[6];
 extern rw::RGBAf AmbientLightColourForFrame;
 extern rw::RGBAf AmbientLightColourForFrame_PedsCarsAndObjects;
 extern rw::RGBAf DirectionalLightColourForFrame;
@@ -12,6 +13,10 @@ extern rw::RGBAf DirectionalLightColourForFrame;
 void SetLightsWithTimeOfDayColour(rw::World* world);
 rw::World* LightsCreate(rw::World* world);
 rw::World* LightsDestroy(rw::World* world);
+// the world with a worker's lights, for rw::vk::setPartWorld, and around the draws on the worker
+rw::World* LightsGetPartWorld();
+void LightsBeginPart();
+void LightsEndPart();
 void WorldReplaceNormalLightsWithScorched(rw::World* world, float Darkness);
 void AddAnExtraDirectionalLight(rw::World* world, float DirX, float DirY, float DirZ, float R, float G, float B);
 void RemoveExtraDirectionalLights(rw::World* world);

@@ -10,10 +10,12 @@
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Peds/Ped.h"
 #include "../../Peds/PedAttachments.h"
+#include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Vehicles/Bike.h"
 #include "../../Vehicles/Vehicle.h"
+#include "../../World/2dEffect.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/Entity/Physical.h"
@@ -32,6 +34,7 @@
 #include "../RwStuff/Lights.h"
 #include "../RwStuff/Setup.h"
 #include "Effects/SpecialFX.h"
+#include "Frame.h"
 #include "GpuScene.h"
 #include "PointLights.h"
 #include "PostEffects.h"
@@ -396,10 +399,68 @@ static void RenderOneNonRoadOpaque(CEntity* pEntity, CEntity** apDeferred, int32
     CustomPipeSetMeshes(PIPE_MESHES_ALL);
 }
 
+static bool s_bSorted[MAX_VISIBLE_ENTITY_PTRS];
+static bool s_bSortedOn;
+
+// whether RenderEverythingBarRoads leaves the entity for later, put in its list
+bool CRenderer::SortMovingEntity(CEntity* pEntity, bool bDeferPeds)
+{
+    if (pEntity->GetIsTypeVehicle() || (pEntity->GetIsTypePed() && CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pEntity->GetRwObject()) != 255))
+    {
+        bool bUnderwater = false;
+        if (pEntity->GetIsTypeVehicle())
+        {
+            if (((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+            {
+                // not from the wheel camera, from first person looking to the side, or while the boat is faded
+                if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_WHEELCAM ||
+                      (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && TheCamera.GetLookDirection() != LOOKING_FORWARD &&
+                       TheCamera.GetLookDirection() != LOOKING_BEHIND) ||
+                      CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pEntity->GetRwObject()) != 255))
+                    bUnderwater = true;
+            }
+            else if (((CPhysical*)pEntity)->m_nPhysicalFlags.bForceFullWaterCheck)
+                bUnderwater = true;
+        }
+
+        const float dist = (ms_vecCameraPosition - pEntity->GetPosition()).Magnitude();
+        if (bUnderwater ? CVisibilityPlugins::InsertEntityIntoUnderwaterList(pEntity, dist) : CVisibilityPlugins::InsertEntityIntoSortedList(pEntity, dist))
+            return true;
+    }
+
+    if (bDeferPeds && pEntity->GetIsTypePed())
+    {
+        s_aDeferredPedPtrs[s_nNoOfDeferredPeds++] = pEntity;
+        return true;
+    }
+    return false;
+}
+
+void CRenderer::SortMovingEntities()
+{
+    s_bSortedOn = true;
+    s_nNoOfDeferredPeds = 0;
+    for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
+        s_bSorted[i] = SortMovingEntity(ms_aVisibleEntityPtrs[i], true);
+
+    // as RenderEverythingBarRoads has it
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+    const int32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
+    if (CGame::currArea == AREA_MAIN_MAP)
+        rw::SetRenderState(rw::ALPHATESTREF, 140);
+    DeActivateDirectional();
+    SetAmbientColours();
+    CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes();
+    rw::SetRenderState(rw::ALPHATESTREF, alphaRef);
+}
+
 void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
 {
     CRenderZone zone("CRenderer::RenderEverythingBarRoads");
-    s_nNoOfDeferredPeds = 0;
+    if (!s_bSortedOn)
+        s_nNoOfDeferredPeds = 0;
     s_nNoOfAlphaDeferred = 0;
     s_nNoOfLodAlphaDeferred = 0;
 
@@ -419,41 +480,8 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
         if (pEntity->GetIsTypeBuilding() && ((CAtomicModelInfo*)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetWetRoadReflection())
             continue;
 
-        if (pEntity->GetIsTypeVehicle() || (pEntity->GetIsTypePed() && CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pEntity->GetRwObject()) != 255))
-        {
-            bool bUnderwater = false;
-            if (pEntity->GetIsTypeVehicle())
-            {
-                if (((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-                {
-                    // not from the wheel camera, from first person looking to the side, or while the boat is faded
-                    if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_WHEELCAM ||
-                          (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && TheCamera.GetLookDirection() != LOOKING_FORWARD &&
-                           TheCamera.GetLookDirection() != LOOKING_BEHIND) ||
-                          CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pEntity->GetRwObject()) != 255))
-                        bUnderwater = true;
-                }
-                else if (((CPhysical*)pEntity)->m_nPhysicalFlags.bForceFullWaterCheck)
-                    bUnderwater = true;
-            }
-
-            if (bUnderwater)
-            {
-                if (CVisibilityPlugins::InsertEntityIntoUnderwaterList(pEntity, (ms_vecCameraPosition - pEntity->GetPosition()).Magnitude()))
-                    continue;
-            }
-            else
-            {
-                if (CVisibilityPlugins::InsertEntityIntoSortedList(pEntity, (ms_vecCameraPosition - pEntity->GetPosition()).Magnitude()))
-                    continue;
-            }
-        }
-
-        if (bDeferPeds && pEntity->GetIsTypePed())
-        {
-            s_aDeferredPedPtrs[s_nNoOfDeferredPeds++] = pEntity;
+        if (s_bSortedOn ? s_bSorted[i] : SortMovingEntity(pEntity, bDeferPeds))
             continue;
-        }
 
         // optimisation: a building's or an object's blended meshes after all that's solid, the shader and blend don't
         // change back and forth with each. they're blended over what's behind them that way too. an atomic's, its
@@ -461,7 +489,9 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
         RenderOneNonRoadOpaque(pEntity, s_aAlphaDeferredPtrs, s_nNoOfAlphaDeferred);
     }
     CustomPipeBatchEnd();
-    CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes();
+    if (!s_bSortedOn)
+        CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes();
+    s_bSortedOn = false;
 
     float oldZShift = Scene.camera->zShift;
     Scene.camera->endUpdate();
@@ -515,6 +545,79 @@ void CRenderer::RenderDeferredAlpha()
     s_nNoOfLodAlphaDeferred = 0;
 }
 
+static void PrepareAtomic(rw::Atomic* pAtomic)
+{
+    if (pAtomic && pAtomic->geometry && !(pAtomic->geometry->flags & rw::Geometry::NATIVE) && !rw::vk::isInstanced(pAtomic->geometry))
+        // not Atomic::instance, it makes the geometry native and the gpu scene doesn't take those
+        pAtomic->getPipeline()->instance(pAtomic);
+}
+
+static void PrepareRwObject(rw::Object* pObject)
+{
+    if (!pObject)
+        return;
+    if (pObject->type == rw::Atomic::ID)
+        PrepareAtomic((rw::Atomic*)pObject);
+    else
+        FORLIST(lnk, ((rw::Clump*)pObject)->atomics) PrepareAtomic(rw::Atomic::fromClump(lnk));
+}
+
+static bool PreparePed(CPed* pPed)
+{
+    // its render moves the flames' effects
+    if (pPed->GetPedIntelligence()->GetTaskJetPack())
+        return false;
+    PrepareRwObject(pPed->GetRwObject());
+    PrepareRwObject((rw::Object*)pPed->m_pWeaponClump);
+    PrepareRwObject((rw::Object*)pPed->m_pGogglesClump);
+    return true;
+}
+
+bool CRenderer::PrepareParts()
+{
+    // their lights are changed around each
+    if (CPostEffects::IsVisionFXActive())
+        return false;
+
+    for (int32 i = 0; i < s_nNoOfDeferredPeds; i++)
+        if (!PreparePed((CPed*)s_aDeferredPedPtrs[i]))
+            return false;
+
+    CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list = CVisibilityPlugins::GetAlphaList();
+    for (CLink<CVisibilityPlugins::AlphaObjectInfo>* pLink = list.GetFirst()->GetNext(); pLink != list.GetLast(); pLink = pLink->GetNext())
+    {
+        CEntity* pEntity = (CEntity*)pLink->item.pObj;
+        PrepareRwObject(pEntity->GetRwObject());
+        if (pEntity->GetIsTypePed())
+        {
+            if (!PreparePed((CPed*)pEntity))
+                return false;
+        }
+        else if (pEntity->GetIsTypeVehicle())
+        {
+            CVehicle* pVehicle = (CVehicle*)pEntity;
+            // the lights' beams and what keeps the water out of a boat are im3d, the main thread's
+            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT || pVehicle->m_bLightOnFR || pVehicle->m_bLightOnFL)
+                return false;
+            pVehicle->UpdateRemapTexture();
+            if (pVehicle->pDriver && !PreparePed(pVehicle->pDriver))
+                return false;
+            for (int32 i = 0; i < MAX_PASSENGERS; i++)
+                if (pVehicle->pPassengers[i] && !PreparePed(pVehicle->pPassengers[i]))
+                    return false;
+        }
+        else if (pEntity->m_nFlags.bHasRoadsignText)
+        {
+            CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+            for (int32 i = 0; i < pModelInfo->GetNum2dEffects(); i++)
+                if (pModelInfo->Get2dEffect(i)->m_type == ET_ROADSIGN)
+                    PrepareAtomic(pModelInfo->Get2dEffect(i)->attr.rs.m_rsAtomic);
+        }
+    }
+    CustomPipePreparePart();
+    return true;
+}
+
 void CRenderer::RenderDeferredPeds()
 {
     CRenderZone zone("RenderDeferredPeds");
@@ -536,6 +639,7 @@ void CRenderer::RenderFirstPersonVehicle()
     CRenderZone zone("CRenderer::RenderFirstPersonVehicle");
     if (m_pFirstPersonVehicle)
     {
+        WaitForSceneParts();
         bool bDontDrawWindows = false;
         CPlayerPed* pPlayer = CWorld::Players[0].pPed;
         if (pPlayer->GetWeapon()->GetWeaponType() == WEAPONTYPE_MICRO_UZI)

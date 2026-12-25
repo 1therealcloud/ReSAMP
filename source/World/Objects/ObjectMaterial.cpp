@@ -19,21 +19,10 @@
 // objects holding any material, looked up from their render
 static std::unordered_map<CObject*, NetObject*> s_objects;
 
-// state the render swap saves, restored after
-struct SavedMaterial
-{
-    rw::Material* pMaterial;
-    rw::Texture* pTexture;
-    rw::RGBA color;
-};
-struct SavedGeometry
-{
-    rw::Geometry* pGeometry;
-    uint32 flags;
-};
-static std::vector<SavedMaterial> s_savedMaterials;
-static std::vector<SavedGeometry> s_savedGeometries;
-static NetObject* s_pRendering;
+// what the thread's object is drawn with, the model's own stay as they are
+static thread_local std::vector<rw::vk::MaterialSwap> s_swaps;
+static thread_local std::vector<rw::Geometry*> s_modulated;
+static thread_local NetObject* s_pRendering;
 
 static bool HasMaterials(NetObject* pNet)
 {
@@ -201,7 +190,7 @@ void ObjectMaterialsPreRender()
     }
 }
 
-// swaps one atomic's materials for the object's overrides
+// the object's overrides for one atomic's materials
 static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
 {
     NetObject* pNet = (NetObject*)data;
@@ -216,30 +205,19 @@ static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
         if (!pMat->byteType)
             continue;
         rw::Material* pMaterial = pGeometry->matList.materials[i];
-        SavedMaterial saved = {pMaterial, pMaterial->texture, *(&pMaterial->color)};
-        // as the car plate swap, the extra ref keeps the original alive while it is out of the material
-        if (saved.pTexture)
-            saved.pTexture->addRef();
-        s_savedMaterials.push_back(saved);
-        if (pMat->pTexture)
-            pMaterial->setTexture(pMat->pTexture);
+        rw::vk::MaterialSwap swap = {pMaterial, pMat->pTexture ? pMat->pTexture : pMaterial->texture, pMaterial->color};
         // an alpha-0 colour (servers send 00ffffff and the like) leaves the material as it is, sa-mp shows these
         if (pMat->byteType == 1 && (pMat->dwColor >> 24))
         {
             CRGBA col = AbgrToRGBA(pMat->dwColor);
-            rw::RGBA rgba = {col.red, col.green, col.blue, col.alpha};
-            pMaterial->color = rgba;
+            swap.color = {col.red, col.green, col.blue, col.alpha};
             bColour = true;
         }
+        s_swaps.push_back(swap);
     }
+    // prelit stays, the colour multiplies it
     if (bColour)
-    {
-        SavedGeometry saved = {pGeometry, pGeometry->flags};
-        s_savedGeometries.push_back(saved);
-        // prelit stays, librw picks the vertex layout when it first instances the shared geometry, so
-        // a cleared flag there drops prelight for every user of the model and leaves it unlit, the colour multiplies it
-        pGeometry->flags = saved.flags | rw::Geometry::MODULATE;
-    }
+        s_modulated.push_back(pGeometry);
     return pAtomic;
 }
 
@@ -259,6 +237,10 @@ bool ObjectMaterialRenderBegin(CObject* pObject)
     }
     else
         SwapAtomicMaterials((rw::Atomic*)pObject->m_pRwObject, s_pRendering);
+    rw::vk::drawSwaps.materials = s_swaps.data();
+    rw::vk::drawSwaps.numMaterials = (int32)s_swaps.size();
+    rw::vk::drawSwaps.modulated = s_modulated.data();
+    rw::vk::drawSwaps.numModulated = (int32)s_modulated.size();
     return true;
 }
 
@@ -274,17 +256,9 @@ bool ObjectMaterialIsSwapped()
 
 void ObjectMaterialRenderEnd(CObject* pObject)
 {
-    for (size_t i = s_savedMaterials.size(); i-- > 0;)
-    {
-        SavedMaterial& saved = s_savedMaterials[i];
-        saved.pMaterial->setTexture(saved.pTexture);
-        if (saved.pTexture)
-            saved.pTexture->destroy();
-        saved.pMaterial->color = saved.color;
-    }
-    for (size_t i = s_savedGeometries.size(); i-- > 0;)
-        s_savedGeometries[i].pGeometry->flags = s_savedGeometries[i].flags;
-    s_savedMaterials.clear();
-    s_savedGeometries.clear();
+    rw::vk::drawSwaps.numMaterials = 0;
+    rw::vk::drawSwaps.numModulated = 0;
+    s_swaps.clear();
+    s_modulated.clear();
     s_pRendering = nullptr;
 }

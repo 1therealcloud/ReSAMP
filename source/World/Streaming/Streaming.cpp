@@ -1910,8 +1910,22 @@ void CStreaming::StartRenderEntities()
     pCurrentRenderLink = ms_rwObjectInstances.GetFirst();
 }
 
+static std::vector<CLink<CEntity*>*> s_apPartLinks;
+
+void CStreaming::RenderEntitiesOfParts()
+{
+    for (CLink<CEntity*>* pLink : s_apPartLinks)
+        RenderEntity(pLink);
+    s_apPartLinks.clear();
+}
+
 void CStreaming::RenderEntity(CLink<CEntity*>* pLink)
 {
+    if (rw::vk::inPart())
+    {
+        s_apPartLinks.push_back(pLink);
+        return;
+    }
     if (pLink && pLink != pCurrentRenderLink)
     {
         pLink->Remove();

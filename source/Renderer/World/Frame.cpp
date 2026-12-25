@@ -4,6 +4,7 @@
 #include "../../Audio/AudioEngine.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Rect.h"
+#include "../../Core/Threading/JobManager.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../FrontEnd/Hud.h"
@@ -27,6 +28,7 @@
 #include "../../World/Pickups.h"
 #include "../../World/Plants/PC_PlantsMgr.h"
 #include "../../World/Ropes.h"
+#include "../../World/Streaming/Streaming.h"
 #include "../../World/Water/WaterLevel.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/Weather/Weather.h"
@@ -37,6 +39,7 @@
 #include "../Pipes/CustomPipelinesCommon.h"
 #include "../RenderZone.h"
 #include "../RwStuff/Handy.h"
+#include "../RwStuff/Lights.h"
 #include "../RwStuff/RenderEnv.h"
 #include "../RwStuff/RwCam.h"
 #include "../RwStuff/Setup.h"
@@ -58,6 +61,8 @@
 #include "Shadows.h"
 #include "StencilShadows.h"
 #include "VisibilityPlugins.h"
+
+#include <tracy/Tracy.hpp>
 
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
 // the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom
@@ -187,7 +192,94 @@ static void RenderSkyBehindWorld()
     rw::SetRenderState(rw::ALPHATESTREF, nAlphaRef);
 }
 
-void RenderScene()
+// the peds, the vehicles with all that's sorted, and the weapons: parts of the frame's draws a worker builds while the
+// main thread draws the rest around them. one worker, a model's materials are changed for each vehicle
+enum
+{
+    SCENE_PART_PEDS,
+    SCENE_PART_SORTED,
+    SCENE_PART_WEAPONS,
+    NUM_SCENE_PARTS
+};
+static rw::vk::DrawPart* s_apParts[NUM_SCENE_PARTS];
+static bool s_bPartsStarted;
+static CJobGroup s_partGroup;
+
+static void RenderPart(int32 part)
+{
+    switch (part)
+    {
+        case SCENE_PART_PEDS:
+            CRenderer::RenderDeferredPeds();
+            break;
+        case SCENE_PART_SORTED:
+            CRenderer::RenderFadingInEntities();
+            break;
+        case SCENE_PART_WEAPONS:
+            CVisibilityPlugins::RenderWeaponPedsForPC();
+            CVisibilityPlugins::ResetWeaponPedsForPC();
+            break;
+    }
+}
+
+static void RenderParts()
+{
+    ZoneScopedN("RenderParts");
+    rw::Frame::syncAtOnce(TRUE);
+    LightsBeginPart();
+    for (int32 i = 0; i < NUM_SCENE_PARTS; i++)
+    {
+        if (!s_apParts[i])
+            continue;
+        rw::vk::beginPart(s_apParts[i]);
+        RenderPart(i);
+        rw::vk::endPart(s_apParts[i]);
+    }
+    LightsEndPart();
+    rw::Frame::syncAtOnce(FALSE);
+}
+
+static void RenderOrPutPart(int32 part)
+{
+    if (s_apParts[part])
+        rw::vk::putPart(s_apParts[part]);
+    else
+        RenderPart(part);
+}
+
+void WaitForSceneParts()
+{
+    if (!s_bPartsStarted)
+        return;
+    s_partGroup.Wait();
+    s_bPartsStarted = false;
+    memset(s_apParts, 0, sizeof(s_apParts));
+    CStreaming::RenderEntitiesOfParts();
+}
+
+void RenderWeaponPeds()
+{
+    RenderOrPutPart(SCENE_PART_WEAPONS);
+}
+
+static void StartParts()
+{
+    CRenderer::SortMovingEntities();
+    if (!CRenderer::PrepareParts())
+        return;
+    for (int32 i = 0; i < NUM_SCENE_PARTS; i++)
+    {
+        s_apParts[i] = rw::vk::openPart();
+        // nothing is queued, it's so for all of them
+        if (!s_apParts[i])
+            return;
+        rw::vk::setPartWorld(s_apParts[i], LightsGetPartWorld());
+    }
+    s_bPartsStarted = true;
+    CJobManager::RunJobLater(s_partGroup, [] { RenderParts(); });
+}
+
+void RenderScene(bool bOnWorker)
 {
     CRenderZone zone("RenderScene");
     bool bUnderWater = CWeather::UnderWaterness > 0.0f;
@@ -209,6 +301,10 @@ void RenderScene()
 
     CCustomCarEnvMapPipeline::UpdateSpecularLight();
 
+    // the main thread can't wait for a part no other one builds
+    if (bOnWorker && bSkyLast && CJobManager::GetNumThreads() > 1)
+        StartParts();
+
     CRenderer::RenderRoads();
 
     CCoronas::RenderReflections();
@@ -226,7 +322,7 @@ void RenderScene()
     if (bWet)
         RtReflectionsRenderWet();
     if (bWet || bSkyLast)
-        CRenderer::RenderDeferredPeds();
+        RenderOrPutPart(SCENE_PART_PEDS);
 
     g_breakMan.Render(false);
 
@@ -241,7 +337,17 @@ void RenderScene()
         RtShadowsRender();
     }
 
-    CRenderer::RenderFadingInEntities();
+    RenderOrPutPart(SCENE_PART_SORTED);
+    if (s_apParts[SCENE_PART_SORTED])
+    {
+        // as they leave it
+        DeActivateDirectional();
+        SetAmbientColours();
+        rw::SetRenderState(rw::FOGENABLE, TRUE);
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+        rw::SetRenderState(rw::ALPHATESTREF, CGame::currArea == AREA_MAIN_MAP ? 100 : 0);
+    }
 
     if (!CMirrors::bRenderingReflection)
     {

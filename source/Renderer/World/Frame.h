@@ -11,7 +11,11 @@ void UpdateRenderEnv();
 bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha);
 // with the sky
 bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha);
-void RenderScene();
+// bOnWorker: its peds and vehicles are left for a worker, which draws them from RenderWeaponPeds on
+void RenderScene(bool bOnWorker = false);
+void RenderWeaponPeds();
+// before what the worker's draws read is changed, or drawn with their state
+void WaitForSceneParts();
 void RenderEffects();
 void Render2dStuff();
 void drawMenu();

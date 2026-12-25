@@ -30,7 +30,7 @@
 
 #include <string.h>
 
-extern int32 NumExtraDirLightsInWorld;
+extern thread_local int32 NumExtraDirLightsInWorld;
 
 #define GPU_SCENE_MAX_CANDIDATES rw::vk::SCENE_CANDIDATES
 // the lit objects' light sets without point lights, by their light multiplier

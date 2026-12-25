@@ -96,6 +96,11 @@ public:
     // the buildings' and objects' blended meshes RenderEverythingBarRoads left, after the sky
     static void RenderDeferredAlpha();
     static void RenderDeferredPeds();
+    // after RenderEverythingBarRoads: whether a worker may draw RenderDeferredPeds' and RenderFadingInEntities', with what
+    // only the main thread can do for them done
+    static bool PrepareParts();
+    // the vehicles and peds RenderEverythingBarRoads would sort or leave for later, before it. it skips them then
+    static void SortMovingEntities();
     static void RenderFadingInEntities();
     static void RenderFadingInUnderwaterEntities();
     static void RenderFirstPersonVehicle();
@@ -123,6 +128,7 @@ public:
     static bool ShouldModelBeStreamed(CEntity* pEntity, const CVector& posn, float farPlane);
 
 protected:
+    static bool SortMovingEntity(CEntity* pEntity, bool bDeferPeds);
     static void AddEntityToRenderList(CEntity* pEntity, float dist);
     static void ScanWorld();
     static void ConstructPtrList(int32 BlockX, int32 BlockY);

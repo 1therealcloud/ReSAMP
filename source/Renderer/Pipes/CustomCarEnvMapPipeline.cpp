@@ -31,7 +31,7 @@ static const float RT_WET_GLOSS = 0.6f;
 static const float RT_WET_F0 = 0.02f;
 
 // the body dirt of the vehicle being drawn, 0 for the rest the pipeline draws
-static uint32 s_nDirtLevel;
+static thread_local uint32 s_nDirtLevel;
 static bool (*s_pHasNoExtraPasses)(rw::Atomic*);
 
 // a material's slot in the specular map plugin
@@ -42,7 +42,7 @@ static bool (*s_pHasNoExtraPasses)(rw::Atomic*);
 int32 CCustomCarEnvMapPipeline::ms_envMapPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_envMapAtmPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_specularMapPluginOffset = -1;
-float CCustomCarEnvMapPipeline::m_EnvMapLightingMult = 1.0f;
+thread_local float CCustomCarEnvMapPipeline::m_EnvMapLightingMult = 1.0f;
 CustomSpecMapPipeMaterialDataPool* CCustomCarEnvMapPipeline::m_gSpecMapPipeMatDataPool;
 CustomEnvMapPipeAtomicDataPool* CCustomCarEnvMapPipeline::m_gEnvMapPipeAtmDataPool;
 CustomEnvMapPipeMaterialDataPool* CCustomCarEnvMapPipeline::m_gEnvMapPipeMatDataPool;

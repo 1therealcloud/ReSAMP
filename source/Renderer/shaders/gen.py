@@ -47,6 +47,10 @@ vk = [
 	# the opaque buildings batched, with multi draw indirect
 	("pipe_batch_vert", "pipe_batch.vert", []),
 	("pipe_batch_noAT_frag", "pipe_batch.frag", ["-DNO_ALPHATEST"]),
+	# the vehicles batched, the blended ones test the alpha
+	("pipe_batch_car_vert", "pipe_batch.vert", ["-DCAR"]),
+	("pipe_batch_car_frag", "pipe_batch.frag", ["-DCAR"]),
+	("pipe_batch_car_noAT_frag", "pipe_batch.frag", ["-DCAR", "-DNO_ALPHATEST"]),
 	# the gpu culled buildings and objects, with draw indirect count
 	("gpuscene_comp", "gpuscene.comp", []),
 	# the imgui overlay

@@ -308,6 +308,8 @@ public:
     static CLink<CEntity*>* AddEntity(CEntity* pEntity);
     static void RenderEntity(CLink<CEntity*>* pLink);
     static void StartRenderEntities();
+    // what a worker drew is marked here, the list is the main thread's
+    static void RenderEntitiesOfParts();
     static void RemoveEntity(CLink<CEntity*>* pLink);
     static bool DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreFlags);
     // since the start, for the debug overlay's rates

@@ -471,6 +471,8 @@ public:
     }
     virtual float FindWheelWidth(bool bRear);
     void SetupRender();
+    // its paint job's texture, once it's loaded
+    void UpdateRemapTexture();
     void ResetAfterRender();
     bool CanBeDeleted() const;
     void SetRemapTexDictionary(int32 index);

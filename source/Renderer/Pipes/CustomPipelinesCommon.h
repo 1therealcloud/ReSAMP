@@ -97,6 +97,14 @@ bool CustomPipeSkippedAlpha();
 // with the render state then, the cull mode each one's
 void CustomPipeBatchBegin();
 void CustomPipeBatchEnd();
+// the vehicles' meshes from here on are batched, false if they can't be now. the opaque ones are drawn at the end, the
+// blended ones, numbered from 0, by CustomPipeRenderCarBlended after it, in their order among the rest
+bool CustomPipeCarBatchBegin();
+void CustomPipeCarBatchEnd();
+int32 CustomPipeGetNumCarBlended();
+void CustomPipeRenderCarBlended(int32 first, int32 last);
+// whether what's this far from the camera may have curved triangles, those aren't batched
+bool CustomPipeIsTessellated(float dist);
 // the getParams a pipeline's atomics are batched with, the buildings' register theirs
 void CustomPipeSetBatchParams(uint32 pipeId, CustomPipeMeshParamsCB getParams);
 // the gpu culled draws (CGpuScene): whether they're on this frame, once before the scan
@@ -122,6 +130,8 @@ rw::Texture* GetFXMatEnvTexture(rw::Material* pMaterial);
 void CustomPipeTakeSceneCopy();
 // the scene's copy the current camera can reflect, NULL with reflections off or without one
 rw::Texture* CustomPipeGetSceneCopy();
+// before a part of the frame's draws goes to a worker, it reflects what the main thread has now
+void CustomPipePreparePart();
 // the reflections in use: 0 off, 1 screen space, 2 ray traced (the setting's, ray traced only with ray tracing)
 int32 CustomPipeGetReflectionMode();
 // the current camera's meshes can trace their reflections this frame (PIPE_ENV_RT)

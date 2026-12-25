@@ -7,6 +7,7 @@
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/PlayerSlots.h"
 #include "../../Renderer/RwStuff/Setup.h"
+#include "../../Renderer/World/Frame.h"
 #include "../../Renderer/World/Renderer.h"
 #include "../../Renderer/World/VisibilityPlugins.h"
 #include "../../Vehicles/Train.h"
@@ -268,6 +269,7 @@ bool CModelPreview::Reset()
 
 rw::Texture* CModelPreview::RenderPed(int model, uint32 background, const CVector* rotation, float zoom)
 {
+    WaitForSceneParts();
     rw::Raster* raster = rw::Raster::create(PREVIEW_SIZE, PREVIEW_SIZE, 0, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
     rw::Texture* result = rw::Texture::create(raster);
     // a remote player using the slot would be clobbered
@@ -304,6 +306,7 @@ rw::Texture* CModelPreview::RenderPed(int model, uint32 background, const CVecto
 
 rw::Texture* CModelPreview::RenderVehicle(int model, uint32 background, const CVector* rotation, float zoom, int primary, int secondary)
 {
+    WaitForSceneParts();
     rw::Raster* raster = rw::Raster::create(PREVIEW_SIZE, PREVIEW_SIZE, 0, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
     rw::Texture* result = rw::Texture::create(raster);
     if (model == 570)
@@ -345,6 +348,7 @@ rw::Texture* CModelPreview::RenderVehicle(int model, uint32 background, const CV
 
 rw::Texture* CModelPreview::RenderObject(int model, uint32 background, const CVector* rotation, float zoom)
 {
+    WaitForSceneParts();
     rw::Raster* raster = rw::Raster::create(PREVIEW_SIZE, PREVIEW_SIZE, 0, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
     rw::Texture* result = rw::Texture::create(raster);
     if (!raster || !result)

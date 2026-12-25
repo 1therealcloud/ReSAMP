@@ -186,10 +186,8 @@ void Idle(void* param)
 
         CMirrors::RenderMirrorBuffer();
 
-        RenderScene();
-
-        CVisibilityPlugins::RenderWeaponPedsForPC();
-        CVisibilityPlugins::ResetWeaponPedsForPC();
+        RenderScene(true);
+        RenderWeaponPeds();
 
         RenderEffects();
 
@@ -218,6 +216,9 @@ void Idle(void* param)
     DoFade();
 
     Render2dStuffAfterFade();
+
+    // the gui and the net change the world
+    WaitForSceneParts();
 
     // samp: the gui overlay of its d3d9 present hook, over the fade
     GuiRender();

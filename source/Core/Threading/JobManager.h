@@ -57,7 +57,7 @@ public:
 
     // function() is run some time before the group's Wait returns. It's copied, so it holds references or little else
     template <class F>
-    static void AddJob(CJobGroup& group, const F& function)
+    static void RunJobLater(CJobGroup& group, const F& function)
     {
         static_assert(std::is_trivially_copyable<F>::value, "a job is copied as bytes, let it hold a reference");
         static_assert(sizeof(F) <= JOB_DATA_SIZE && alignof(F) <= alignof(void*), "too much for a job, let it hold a reference");

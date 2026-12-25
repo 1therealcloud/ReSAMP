@@ -16,10 +16,14 @@
 #include <tracy/Tracy.hpp>
 
 #include <math.h>
+#include <vector>
 
 // lighting goes through librw's lights (u_ambLight and the dynamic lights), not d3d9's fixed function
 // built from shaders/vk/pipe.vert and shaders/vk/pipe.frag by shaders/gen.py
 #include "../shaders/vk/spv/gpuscene_comp.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_car_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_car_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_car_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_noAT_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_frag.spv.inc"
@@ -60,6 +64,19 @@ static const int32 NUM_PIPE_TESS_SHADERS = sizeof(s_pipeTessShaders) / sizeof(rw
 static bool s_bTessShaders;
 // the batched opaque meshes' (rw::vk::batchBegin), with ray queries
 static rwpipe::Shader* s_pBatchShader;
+// the vehicles', the second tests the alpha
+static rwpipe::Shader* s_pCarBatchShaders[2];
+
+// a blended mesh of a vehicle, its record's drawn in its order
+struct SCarBlended
+{
+    rw::vk::BatchRecord record;
+    int32 alphaRef;
+    int32 zWrite;
+    int32 cullMode;
+};
+static thread_local std::vector<SCarBlended> s_carBlended;
+static thread_local bool s_bCarBatching;
 static bool s_bBatching;
 static bool s_bBatchStochastic;
 static bool s_bBatchWind;
@@ -123,17 +140,28 @@ static float s_specularDir[4];
 // sky's colours
 static rw::Texture* s_pSceneCopy;
 static rw::Texture* s_pSceneLevels;
-static bool s_bSceneCopyValid;
 // a car asked for it since the last copy
 static bool s_bSceneCopyWanted;
 // optimisation: the settings an atomic's meshes read, once for CustomPipeRender's atomic
-static bool s_bAtomicCached;
-static int32 s_nAtomicReflectMode;
-static bool s_bAtomicTrace;
-static float s_sceneViewProj[16];
-static float s_sceneCamPos[4];
-static float s_sceneSkyTop[4];
-static float s_sceneSkyBottom[4];
+static thread_local bool s_bAtomicCached;
+static thread_local int32 s_nAtomicReflectMode;
+static thread_local bool s_bAtomicTrace;
+
+struct SSceneSeen
+{
+    bool bValid;
+    float viewProj[16];
+    float camPos[4];
+    float skyTop[4];
+    float skyBottom[4];
+};
+// the main thread's, and as it was for the part a worker draws
+static SSceneSeen s_sceneSeen, s_partSceneSeen;
+
+static const SSceneSeen& GetSceneSeen()
+{
+    return rw::vk::inPart() ? s_partSceneSeen : s_sceneSeen;
+}
 
 void CustomPipeRegisterUniforms()
 {
@@ -221,6 +249,13 @@ bool CustomPipeOpen()
     if (rw::vk::batchSupported())
         s_pBatchShader = rwpipe::Shader::create(pipe_batch_vert_spv, sizeof(pipe_batch_vert_spv), pipe_batch_noAT_frag_spv, sizeof(pipe_batch_noAT_frag_spv));
 
+    if (s_pBatchShader)
+    {
+        s_pCarBatchShaders[0] =
+            rwpipe::Shader::create(pipe_batch_car_vert_spv, sizeof(pipe_batch_car_vert_spv), pipe_batch_car_noAT_frag_spv, sizeof(pipe_batch_car_noAT_frag_spv));
+        s_pCarBatchShaders[1] = rwpipe::Shader::create(pipe_batch_car_vert_spv, sizeof(pipe_batch_car_vert_spv), pipe_batch_car_frag_spv, sizeof(pipe_batch_car_frag_spv));
+    }
+
     // the env maps' are needed, and on vulkan the screen space reflections'
     rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0][0];
     const int32 numNeeded = NUM_PIPE_SHADERS / NUM_PIPE_REFLECTS * (PIPE_REFLECT_SSR + 1);
@@ -250,7 +285,7 @@ void CustomPipeClose()
         s_pSceneLevels->destroy();
         s_pSceneLevels = NULL;
     }
-    s_bSceneCopyValid = false;
+    s_sceneSeen.bValid = false;
 
     rwpipe::Shader** ppShaders = &s_pipeShaders[0][0][0][0][0];
     for (int32 i = 0; i < NUM_PIPE_SHADERS; i++)
@@ -313,7 +348,7 @@ static void GetWindParams(rw::Atomic* pAtomic, const rw::V3d* pCamPos, float* pP
 
 static void SetWindParams(rw::Atomic* pAtomic)
 {
-    rw::Camera* pCamera = rw::engine->currentCamera;
+    rw::Camera* pCamera = rw::vk::currentCamera();
     float params[4];
     GetWindParams(pAtomic, pCamera ? &pCamera->getFrame()->getLTM()->pos : NULL, params);
     rwpipe::setUniform(u_pipeWind, params);
@@ -330,6 +365,12 @@ void CustomPipeUpdateTessellation()
     // the main camera's only, the mirrors' and the shadows' stay flat
     const bool on = g_renderSettings.bTessellation;
     rw::vk::setTessellation(on ? Scene.camera : NULL, TESS_MAX_FACTOR, TESS_ERROR_PIXELS, TESS_FADE_START, TESS_FADE_END);
+}
+
+bool CustomPipeIsTessellated(float dist)
+{
+    // a vehicle's further end
+    return g_renderSettings.bTessellation && dist < TESS_FADE_END + 10.0f;
 }
 
 bool CustomPipeGetWindParams(rw::Atomic* pAtomic, const rw::V3d& camPos, float* pParams)
@@ -355,7 +396,7 @@ void CustomPipeSetSpecularLight(const rw::V3d& dir)
 static void SetCameraNormalMatrix()
 {
     float m[16] = {0.0f};
-    rw::Camera* pCamera = rw::engine->currentCamera;
+    rw::Camera* pCamera = rw::vk::currentCamera();
     if (pCamera)
     {
         const rw::Matrix* pLtm = pCamera->getFrame()->getLTM();
@@ -373,8 +414,8 @@ static void SetCameraNormalMatrix()
     rwpipe::setUniform(u_pipeCamNormal, m);
 }
 
-static ePipeMeshes s_meshes = PIPE_MESHES_ALL;
-static bool s_bSkippedAlpha;
+static thread_local ePipeMeshes s_meshes = PIPE_MESHES_ALL;
+static thread_local bool s_bSkippedAlpha;
 
 void CustomPipeSetMeshes(ePipeMeshes meshes)
 {
@@ -390,10 +431,10 @@ bool CustomPipeSkippedAlpha()
 // blended, as the mesh loop below sets it up
 static bool IsMeshAlpha(const rwpipe::InstanceData* pInst, uint32 flags, bool noLighting, bool wind)
 {
-    const rw::Material* pMaterial = pInst->material;
-    if ((pInst->vertexAlpha && !wind) || pMaterial->color.alpha != 0xFF)
+    rw::Material* pMaterial = pInst->material;
+    if ((pInst->vertexAlpha && !wind) || rw::vk::drawColor(pMaterial).alpha != 0xFF)
         return true;
-    rw::Texture* pTexture = pMaterial->texture;
+    rw::Texture* pTexture = rw::vk::drawTexture(pMaterial);
     return !noLighting && (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) && pTexture && pTexture->raster && rwpipe::rasterHasAlpha(pTexture->raster);
 }
 
@@ -416,6 +457,8 @@ void CustomPipeBatchEnd()
 
 // pipe_batch.frag's record flags
 #define BATCH_STOCHASTIC 1
+// a vehicle's env map mode from this bit
+#define BATCH_ENV_SHIFT 1
 
 // how a building's mesh is batched: the blended ones wait, what has specular light or another env map than
 // PIPE_ENV_NORMAL isn't batched. nor are env maps when glass near the camera is traced, it's by distance
@@ -423,7 +466,7 @@ static int32 BatchMeshCB(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeade
 {
     static const rw::RGBA white = {255, 255, 255, 255};
 
-    const uint32 flags = pAtomic->geometry->flags;
+    const uint32 flags = rw::vk::drawFlags(pAtomic->geometry);
     if (IsMeshAlpha(pInst, flags, false, false))
         return rwpipe::BATCH_MESH_SKIP;
     rw::Material* pMaterial = pInst->material;
@@ -446,8 +489,8 @@ static int32 BatchMeshCB(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeade
 
     if (!(flags & rw::Geometry::MODULATE))
         pMesh->color = white;
-    pMesh->texture = (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pMaterial->texture : NULL;
-    if (s_bBatchStochastic && IsTextureStochastic(pMaterial->texture))
+    pMesh->texture = (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? rw::vk::drawTexture(pMaterial) : NULL;
+    if (s_bBatchStochastic && IsTextureStochastic(rw::vk::drawTexture(pMaterial)))
         pMesh->flags = BATCH_STOCHASTIC;
     return rwpipe::BATCH_MESH_DRAW;
 }
@@ -463,7 +506,7 @@ static bool BatchAtomic(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader
     if (s_bSceneOn && ObjectMaterialIsSwapped())
         return false;
     // unlit ones are black
-    const uint32 flags = pAtomic->geometry->flags;
+    const uint32 flags = rw::vk::drawFlags(pAtomic->geometry);
     if (!(flags & (rw::Geometry::LIGHT | rw::Geometry::PRELIT)) || (s_bBatchWind && IsAtomicWindShaded(pAtomic)))
         return false;
     rwpipe::lightingCB(pAtomic);
@@ -474,6 +517,109 @@ static bool BatchAtomic(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader
     if (!rw::vk::batchAtomic(pAtomic, pHeader, BatchMeshCB, gen, &bSkippedAlpha))
         return false;
     s_bSkippedAlpha |= bSkippedAlpha != FALSE;
+    return true;
+}
+
+bool CustomPipeCarBatchBegin()
+{
+    s_carBlended.clear();
+    // the reflections that need more than a record's
+    if (!s_pCarBatchShaders[0] || !s_pCarBatchShaders[1] || !g_renderSettings.bBatchDraws || CustomPipeGetReflectionMode() != 0 || !rw::vk::batchBegin(s_pCarBatchShaders[0]))
+        return false;
+    SetCameraNormalMatrix();
+    rwpipe::setUniform(u_pipeSpecDir, s_specularDir);
+    s_bCarBatching = true;
+    return true;
+}
+
+void CustomPipeCarBatchEnd()
+{
+    s_bCarBatching = false;
+    rw::vk::batchEnd();
+}
+
+int32 CustomPipeGetNumCarBlended()
+{
+    return (int32)s_carBlended.size();
+}
+
+void CustomPipeRenderCarBlended(int32 first, int32 last)
+{
+    if (first >= last)
+        return;
+    const int32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
+    const int32 zWrite = rw::GetRenderState(rw::ZWRITEENABLE);
+    const int32 cullMode = rw::GetRenderState(rw::CULLMODE);
+    for (int32 i = first; i < last; i++)
+    {
+        const SCarBlended& mesh = s_carBlended[i];
+        rw::SetRenderState(rw::ALPHATESTREF, mesh.alphaRef);
+        rw::SetRenderState(rw::ZWRITEENABLE, mesh.zWrite);
+        rw::SetRenderState(rw::CULLMODE, mesh.cullMode);
+        rw::vk::batchDrawRecord(s_pCarBatchShaders[1], &mesh.record);
+    }
+    rw::SetRenderState(rw::ALPHATESTREF, alphaRef);
+    rw::SetRenderState(rw::ZWRITEENABLE, zWrite);
+    rw::SetRenderState(rw::CULLMODE, cullMode);
+}
+
+// optimisation: a vehicle's meshes as records, the opaque ones of all of them are a few indirect draws then. as
+// CustomPipeRender draws them, false if one can't be. the ones before it are drawn twice then, the same
+static bool BatchCar(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams)
+{
+    static const rw::RGBA black = {0, 0, 0, 255}, white = {255, 255, 255, 255};
+
+    const uint32 flags = rw::vk::drawFlags(pAtomic->geometry);
+    const bool lighting = (flags & rw::Geometry::LIGHT) != 0;
+    const bool noLighting = !lighting && !(flags & rw::Geometry::PRELIT);
+    rwpipe::lightingCB(pAtomic);
+
+    const size_t firstBlended = s_carBlended.size();
+    for (int32 i = 0; i < (int32)pHeader->numMeshes; i++)
+    {
+        rwpipe::InstanceData* pInst = &pHeader->inst[i];
+        rw::Material* pMaterial = pInst->material;
+        CPipeMeshParams params;
+        memset(&params, 0, sizeof(params));
+        rw::RGBA colour = rw::vk::drawColor(pMaterial);
+        getParams(pAtomic, pInst, &params, &colour);
+
+        rwpipe::BatchMesh mesh = {};
+        mesh.color = (flags & rw::Geometry::MODULATE) ? colour : white;
+        if (lighting)
+        {
+            mesh.specular = params.fSpecular;
+            mesh.specularPower = params.fSpecPower;
+        }
+        if (noLighting)
+            mesh.color = black;
+        else
+        {
+            if (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2))
+                mesh.texture = rw::vk::drawTexture(pMaterial);
+            mesh.envTexture = params.envMode != PIPE_ENV_NONE ? params.pEnvTexture : NULL;
+            memcpy(mesh.envFactor, params.envFactor, sizeof(mesh.envFactor));
+            memcpy(mesh.envXform, params.envXform, sizeof(mesh.envXform));
+            mesh.flags = params.envMode << BATCH_ENV_SHIFT;
+            if (g_renderSettings.bTextureVariation && IsTextureStochastic(mesh.texture))
+                mesh.flags |= BATCH_STOCHASTIC;
+        }
+
+        SCarBlended blended;
+        const bool bBlended = IsMeshAlpha(pInst, flags, noLighting, false);
+        if (!rw::vk::batchMesh(pAtomic, pHeader, pInst, &mesh, bBlended ? &blended.record : NULL))
+        {
+            s_carBlended.resize(firstBlended);
+            return false;
+        }
+        if (bBlended)
+        {
+            blended.alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
+            blended.zWrite = rw::GetRenderState(rw::ZWRITEENABLE);
+            blended.cullMode = rw::GetRenderState(rw::CULLMODE);
+            s_carBlended.push_back(blended);
+        }
+    }
     return true;
 }
 
@@ -514,7 +660,7 @@ int32 CustomPipeSceneModel(rw::Atomic* pAtomic, rw::vk::BatchCache** ppCache)
     if (!getParams)
         return -1;
     // as BatchAtomic's
-    const uint32 flags = pAtomic->geometry->flags;
+    const uint32 flags = rw::vk::drawFlags(pAtomic->geometry);
     if (!(flags & (rw::Geometry::LIGHT | rw::Geometry::PRELIT)) || (flags & rw::Geometry::NATIVE) || (s_bSceneWind && IsAtomicWindShaded(pAtomic)))
         return -1;
     rwpipe::InstanceDataHeader* pHeader = (rwpipe::InstanceDataHeader*)pAtomic->geometry->instData;
@@ -547,10 +693,13 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
     static const rw::RGBA black = {0, 0, 0, 255};
 
     // only what waits for the blended ones, all that's solid
-    if (s_bBatching && s_meshes == PIPE_MESHES_OPAQUE && BatchAtomic(pAtomic, pHeader, getParams))
+    if (s_bCarBatching && pAtomic->pipeline && pAtomic->pipeline->pluginID == CUSTOM_CAR_ENVMAP_PIPE_ID && BatchCar(pAtomic, pHeader, getParams))
+        return;
+    // a part's go where it is, the batch is the main thread's
+    if (!rw::vk::inPart() && s_bBatching && s_meshes == PIPE_MESHES_OPAQUE && BatchAtomic(pAtomic, pHeader, getParams))
         return;
 
-    const uint32 flags = pAtomic->geometry->flags;
+    const uint32 flags = rw::vk::drawFlags(pAtomic->geometry);
     rwpipe::setWorldMatrix(pAtomic->getFrame()->getLTM());
     const int32 vsBits = rwpipe::lightingCB(pAtomic);
     const bool bStochasticOn = g_renderSettings.bTextureVariation;
@@ -611,7 +760,9 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
 
         CPipeMeshParams params;
         memset(&params, 0, sizeof(params));
-        rw::RGBA colour = pMaterial->color;
+        rw::Texture* pTexture = rw::vk::drawTexture(pMaterial);
+        rw::RGBA colour = rw::vk::drawColor(pMaterial);
+        const bool bMaterialAlpha = colour.alpha != 0xFF;
         getParams(pAtomic, pInst, &params, &colour);
 
         if (!lighting)
@@ -630,7 +781,7 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
         else
         {
             rwpipe::setMaterial(flags, colour, pMaterial->surfaceProps);
-            rwpipe::setTexture(0, (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pMaterial->texture : NULL);
+            rwpipe::setTexture(0, (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pTexture : NULL);
         }
 
         float env[4] = {(float)params.envMode, params.envFactorDiffuse ? 1.0f : 0.0f, params.rtStrength, params.rtF0};
@@ -641,10 +792,11 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
         rwpipe::setUniform(u_pipeSpec, spec);
         if (params.envMode == PIPE_ENV_SSR)
         {
-            rwpipe::setUniform(u_pipeSsrViewProj, s_sceneViewProj);
-            rwpipe::setUniform(u_pipeSsrCamPos, s_sceneCamPos);
-            rwpipe::setUniform(u_pipeSkyTop, s_sceneSkyTop);
-            rwpipe::setUniform(u_pipeSkyBottom, s_sceneSkyBottom);
+            const SSceneSeen& seen = GetSceneSeen();
+            rwpipe::setUniform(u_pipeSsrViewProj, seen.viewProj);
+            rwpipe::setUniform(u_pipeSsrCamPos, seen.camPos);
+            rwpipe::setUniform(u_pipeSkyTop, seen.skyTop);
+            rwpipe::setUniform(u_pipeSkyBottom, seen.skyBottom);
             rwpipe::setTexture(2, s_pSceneLevels);
         }
         if (params.envMode == PIPE_ENV_RT)
@@ -659,11 +811,11 @@ void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, 
         }
 
         // a wind atomic's vertex alpha is its sway mask
-        rw::SetRenderState(rw::VERTEXALPHA, (pInst->vertexAlpha && !wind) || pMaterial->color.alpha != 0xFF);
+        rw::SetRenderState(rw::VERTEXALPHA, (pInst->vertexAlpha && !wind) || bMaterialAlpha);
 
         // the specular light is a directional, so it needs the shader with all lights
         const bool fullLight = (vsBits & rwpipe::VSLIGHT_MASK) != 0 || params.fSpecular > 0.0f;
-        const bool stochastic = bStochasticOn && IsTextureStochastic(pMaterial->texture);
+        const bool stochastic = bStochasticOn && IsTextureStochastic(pTexture);
         const int32 alphaTest = rwpipe::getAlphaTest() ? 1 : 0;
         const int32 reflect = params.envMode == PIPE_ENV_RT ? PIPE_REFLECT_RT : params.envMode == PIPE_ENV_SSR ? PIPE_REFLECT_SSR : PIPE_REFLECT_ENV;
         if (tess)
@@ -706,8 +858,8 @@ rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic
 
 void CustomPipeTakeSceneCopy()
 {
-    s_bSceneCopyValid = false;
-    rw::Camera* pCamera = rw::engine->currentCamera;
+    s_sceneSeen.bValid = false;
+    rw::Camera* pCamera = rw::vk::currentCamera();
     if (CustomPipeGetReflectionMode() != 1 || pCamera == NULL || pCamera != Scene.camera)
         return;
     // optimisation: none when no car was drawn to reflect it this frame, one coming into view has its env map a frame
@@ -755,33 +907,48 @@ void CustomPipeTakeSceneCopy()
             float sum = 0.0f;
             for (int32 k = 0; k < 4; k++)
                 sum += proj[k * 4 + r] * view[c * 4 + k];
-            s_sceneViewProj[c * 4 + r] = sum;
+            s_sceneSeen.viewProj[c * 4 + r] = sum;
         }
     }
     const rw::V3d& pos = pCamera->getFrame()->getLTM()->pos;
-    s_sceneCamPos[0] = pos.x;
-    s_sceneCamPos[1] = pos.y;
-    s_sceneCamPos[2] = pos.z;
-    s_sceneCamPos[3] = 1.0f;
-    s_sceneSkyTop[0] = g_renderEnv.skyTop[0] / 255.0f;
-    s_sceneSkyTop[1] = g_renderEnv.skyTop[1] / 255.0f;
-    s_sceneSkyTop[2] = g_renderEnv.skyTop[2] / 255.0f;
-    s_sceneSkyTop[3] = 1.0f;
-    s_sceneSkyBottom[0] = g_renderEnv.skyBottom[0] / 255.0f;
-    s_sceneSkyBottom[1] = g_renderEnv.skyBottom[1] / 255.0f;
-    s_sceneSkyBottom[2] = g_renderEnv.skyBottom[2] / 255.0f;
-    s_sceneSkyBottom[3] = 1.0f;
-    s_bSceneCopyValid = true;
+    s_sceneSeen.camPos[0] = pos.x;
+    s_sceneSeen.camPos[1] = pos.y;
+    s_sceneSeen.camPos[2] = pos.z;
+    s_sceneSeen.camPos[3] = 1.0f;
+    s_sceneSeen.skyTop[0] = g_renderEnv.skyTop[0] / 255.0f;
+    s_sceneSeen.skyTop[1] = g_renderEnv.skyTop[1] / 255.0f;
+    s_sceneSeen.skyTop[2] = g_renderEnv.skyTop[2] / 255.0f;
+    s_sceneSeen.skyTop[3] = 1.0f;
+    s_sceneSeen.skyBottom[0] = g_renderEnv.skyBottom[0] / 255.0f;
+    s_sceneSeen.skyBottom[1] = g_renderEnv.skyBottom[1] / 255.0f;
+    s_sceneSeen.skyBottom[2] = g_renderEnv.skyBottom[2] / 255.0f;
+    s_sceneSeen.skyBottom[3] = 1.0f;
+    s_sceneSeen.bValid = true;
+}
+
+void CustomPipePreparePart()
+{
+    s_partSceneSeen = s_sceneSeen;
+    if (CustomPipeGetReflectionMode() != 1)
+        return;
+    s_bSceneCopyWanted = true;
+    if (s_sceneSeen.bValid)
+    {
+        rw::vk::preparePartRaster(s_pSceneCopy->raster);
+        rw::vk::preparePartRaster(s_pSceneLevels->raster);
+    }
 }
 
 rw::Texture* CustomPipeGetSceneCopy()
 {
     // other cameras (the mirrors', the model previews') don't see what the copy saw
     const int32 mode = s_bAtomicCached ? s_nAtomicReflectMode : CustomPipeGetReflectionMode();
-    if (rw::engine->currentCamera != Scene.camera || mode != 1)
+    if (rw::vk::currentCamera() != Scene.camera || mode != 1)
         return NULL;
-    s_bSceneCopyWanted = true;
-    if (!s_bSceneCopyValid)
+    // CustomPipePreparePart asks for it for a part
+    if (!rw::vk::inPart())
+        s_bSceneCopyWanted = true;
+    if (!GetSceneSeen().bValid)
         return NULL;
     return s_pSceneCopy;
 }
@@ -796,7 +963,7 @@ bool CustomPipeCanTraceReflections()
     if (s_bAtomicCached)
         return s_bAtomicTrace;
     // the other cameras (the mirrors', the model previews') come before the build or aren't the world's
-    return s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::engine->currentCamera == Scene.camera && rw::vk::rtReflectionsReady();
+    return s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::vk::currentCamera() == Scene.camera && rw::vk::rtReflectionsReady();
 }
 
 void CustomPipeTraceGlass(rw::Atomic* pAtomic, CPipeMeshParams* pParams, float fShininess)
@@ -805,7 +972,7 @@ void CustomPipeTraceGlass(rw::Atomic* pAtomic, CPipeMeshParams* pParams, float f
         return;
     // optimisation: what's all further keeps the env map's shader
     const rw::Sphere* pSphere = pAtomic->getWorldBoundingSphere();
-    const rw::V3d& cam = rw::engine->currentCamera->getFrame()->getLTM()->pos;
+    const rw::V3d& cam = rw::vk::currentCamera()->getFrame()->getLTM()->pos;
     rw::V3d dist = {pSphere->center.x - cam.x, pSphere->center.y - cam.y, pSphere->center.z - cam.z};
     if (sqrtf(dist.x * dist.x + dist.y * dist.y + dist.z * dist.z) - pSphere->radius >= RT_GLASS_RANGE)
         return;
