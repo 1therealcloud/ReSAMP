@@ -3,6 +3,7 @@
 #include "../../Core/KeyGen.h"
 #include "../../Core/Log.h"
 
+#include <map>
 #include <stdio.h>
 
 #define rwID_TXDPARENTPLUGIN 0x0253F2F5
@@ -11,7 +12,8 @@
 #include "TxdLoad.h"
 
 static int32 ms_txdPluginOffset;
-int32 CTxdStore::ms_lastSlotFound;
+// the slots by their names' keys, of the same names the first added is found
+static std::multimap<uint32, int32> s_slots;
 rw::TexDictionary* CTxdStore::ms_pStoredTxd;
 CPool<TxdDef, TxdDef>* CTxdStore::ms_pTxdPool;
 static int16 gSpecialSlots[4];
@@ -82,7 +84,9 @@ int32 CTxdStore::AddTxdSlot(const char* pName)
     pTxdDef->m_hashKey = CKeyGen::GetUppercaseKey(pName);
     StrCopy(pTxdDef->name, pName);
 
-    return ms_pTxdPool->GetJustIndex(pTxdDef);
+    int32 index = ms_pTxdPool->GetJustIndex(pTxdDef);
+    s_slots.emplace(pTxdDef->m_hashKey, index);
+    return index;
 }
 
 void CTxdStore::RemoveTxdSlot(int32 index)
@@ -92,37 +96,24 @@ void CTxdStore::RemoveTxdSlot(int32 index)
     if (pTxdDef->pTxd)
         pTxdDef->pTxd->destroy();
 
-    ms_pTxdPool->Delete(ms_pTxdPool->GetSlot(index));
+    auto range = s_slots.equal_range(pTxdDef->m_hashKey);
+    for (auto it = range.first; it != range.second; ++it)
+    {
+        if (it->second == index)
+        {
+            s_slots.erase(it);
+            break;
+        }
+    }
+
+    ms_pTxdPool->Delete(pTxdDef);
 }
 
 int32 CTxdStore::FindTxdSlot(const char* pName)
 {
-    TxdDef* pTxdDef;
-    uint32 key = CKeyGen::GetUppercaseKey(pName);
-
-    for (int32 i = ms_lastSlotFound; i >= 0; i--)
-    {
-        pTxdDef = ms_pTxdPool->GetSlot(i);
-
-        if (pTxdDef && pTxdDef->m_hashKey == key)
-        {
-            ms_lastSlotFound = i;
-            return i;
-        }
-    }
-
-    for (int32 i = ms_lastSlotFound + 1; i < ms_pTxdPool->GetSize(); i++)
-    {
-        pTxdDef = ms_pTxdPool->GetSlot(i);
-
-        if (pTxdDef && pTxdDef->m_hashKey == key)
-        {
-            ms_lastSlotFound = i;
-            return i;
-        }
-    }
-
-    return -1;
+    const uint32 key = CKeyGen::GetUppercaseKey(pName);
+    auto it = s_slots.lower_bound(key);
+    return it != s_slots.end() && it->first == key ? it->second : -1;
 }
 
 bool CTxdStore::LoadTxd(int32 index, const char* pFilename)

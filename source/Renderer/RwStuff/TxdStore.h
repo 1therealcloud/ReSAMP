@@ -23,10 +23,6 @@ private:
 public:
     static rw::TexDictionary* ms_pStoredTxd;
 
-private:
-    static int32 ms_lastSlotFound;
-
-public:
     // pUnusedCB: a txd's last reference is gone
     static void Initialise(void (*pUnusedCB)(int32 index));
     static void Shutdown();

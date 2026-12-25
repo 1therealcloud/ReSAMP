@@ -10,6 +10,7 @@
 #include "NodeNamePlugin.h"
 #include "PipelinePlugin.h"
 #include "TexDb.h"
+#include "TxdLoad.h"
 #include "TxdStore.h"
 #include "WindPlugin.h"
 
@@ -31,6 +32,9 @@ rw::bool32 PluginAttach()
         return FALSE;
 
     if (!RpAnimBlendPluginAttach())
+        return FALSE;
+
+    if (!SharedRasterPluginAttach())
         return FALSE;
 
     if (!CTxdStore::PluginAttach())
