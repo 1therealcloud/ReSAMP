@@ -33,7 +33,6 @@
 #include "../RwStuff/Setup.h"
 #include "Effects/SpecialFX.h"
 #include "GpuScene.h"
-#include "Occlusion.h"
 #include "PointLights.h"
 #include "PostEffects.h"
 #include "RtShadows.h"
@@ -158,9 +157,6 @@ void CRenderer::ConstructRenderList()
     ms_lowLodDistScale = CTimeCycle::GetLODMultiplier() * ms_lowLodDistScale;
 
     CMirrors::BeforeConstructRenderList();
-
-    COcclusion::ProcessBeforeRendering();
-    COcclusion::SetupDepthCulling();
 
     ms_nNoOfVisibleEntities = 0;
     ms_nNoOfVisibleLods = 0;
@@ -884,13 +880,9 @@ static bool IsHidden(CEntity* pEntity)
     CPed* pCarrier = pEntity->GetIsTypeObject() ? GetAttachedObjectPed((CObject*)pEntity) : NULL;
     if (pCarrier)
         pEntity = pCarrier;
-    if (!pEntity->GetIsTypePed() && !pEntity->GetIsTypeVehicle())
-        return COcclusion::IsBehindDepth(pEntity);
-    // a hidden one would lose its ray traced shadow
-    if (AreRtShadowsEnabled() || IsAlwaysSeen(pEntity))
+    // a hidden ped or vehicle would lose its ray traced shadow
+    if (((pEntity->GetIsTypePed() || pEntity->GetIsTypeVehicle()) && AreRtShadowsEnabled()) || IsAlwaysSeen(pEntity))
         return false;
-    if (!CGpuScene::IsEnabled())
-        return COcclusion::IsBehindDepth(pEntity);
     if (!pCarrier)
         CGpuScene::AddTest(pEntity);
     return CGpuScene::IsTestHidden(pEntity);
@@ -904,14 +896,9 @@ bool CRenderer::IsEntityCulled(CEntity* pEntity, bool bGpu)
         ms_cullStats.numFrustum++;
         return true;
     }
-    // optimisation: the gpu only gets what's on screen, it culls the occluded ones
+    // optimisation: the gpu only gets what's on screen, it culls the hidden ones
     if (bGpu && CGpuScene::IsCandidate(pEntity))
         return false;
-    if (pEntity->IsEntityOccluded())
-    {
-        ms_cullStats.numOccluded++;
-        return true;
-    }
     if (IsHidden(pEntity))
     {
         ms_cullStats.numBehindDepth++;
@@ -1306,17 +1293,9 @@ void CRenderer::ScanSectorList(int32 BlockX, int32 BlockY)
                     case ENTITY_STREAM_MODEL:
                         if (!CStreaming::IsStreamingDisabled() && pEntity->GetIsOnScreen() && !ms_bInTheSky)
                         {
-                            bool bPriorityEntity = false;
-                            if (CStreaming::HasModelLoaded(pEntity->GetModelIndex()))
-                                bPriorityEntity = bPrioritySector;
-                            else
-                            {
-                                if (pEntity->IsEntityOccluded() == false)
-                                    bPriorityEntity = bPrioritySector;
-                                if (bPriorityEntity)
-                                    m_loadingPriority = true;
-                            }
-                            if (bPriorityEntity || !m_loadingPriority || CStreaming::GetNumberModelsRequested() < 1)
+                            if (bPrioritySector && !CStreaming::HasModelLoaded(pEntity->GetModelIndex()))
+                                m_loadingPriority = true;
+                            if (bPrioritySector || !m_loadingPriority || CStreaming::GetNumberModelsRequested() < 1)
                                 CStreaming::RequestModel(pEntity->GetModelIndex(), 0);
                         }
                         break;

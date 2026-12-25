@@ -2,9 +2,9 @@
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference_uvec2 : require
 // the gpu culled buildings and objects (GpuScene.cpp): each candidate's bound sphere against the main camera's and the
-// mirror's frustum as CCamera::IsSphereVisible, its box against the hi-z as COcclusion::IsBehindDepth, then its
+// mirror's frustum as CCamera::IsSphereVisible, its box against the hi-z (occldepth.comp), then its
 // model's meshes as pipe_batch.vert's records and indirect draws in their bucket's room (rw::vk::sceneDispatch). the
-// peds' and vehicles' spheres are only tested against the hi-z, the cpu reads the feedback
+// tests' spheres and boxes are only tested against the hi-z, the cpu reads the feedback
 
 layout(local_size_x = 64) in;
 
@@ -44,7 +44,8 @@ layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer Fe
 struct Test
 {
 	vec4 sphere;
-	uvec4 slot;	// x
+	vec4 axes[3];
+	uvec4 slot;	// y a box
 };
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Tests { Test t[]; };
 
@@ -124,7 +125,7 @@ LevelHeight(int level)
 	return ((OCCLUSION_H - 1) >> level) + 1;
 }
 
-// COcclusion::IsBehindDepth's, the box's world centre and axes with the margin in
+// behind the farthest depth under it: the box's world centre and axes with the margin in
 bool
 BehindDepth(Params prm, vec3 centre, vec3 axes[3], bool sphere, float radius)
 {
@@ -206,8 +207,11 @@ main(void)
 			return;
 		// the cpu found it's on screen
 		Test test = Tests(pc.tests).t[id];
-		vec3 none[3] = vec3[3](vec3(0.0), vec3(0.0), vec3(0.0));
-		if(prm.clip.w == 0.0 || !BehindDepth(prm, test.sphere.xyz, none, true, test.sphere.w + prm.depthCam.w))
+		float margin = test.sphere.w + prm.depthCam.w;
+		vec3 axes[3];
+		for(int i = 0; i < 3; i++)
+			axes[i] = test.axes[i].xyz*(test.axes[i].w + margin);
+		if(prm.clip.w == 0.0 || !BehindDepth(prm, test.sphere.xyz, axes, test.slot.y == 0u, margin))
 			Feedback(pc.feedback).f[SCENE_INSTANCES + test.slot.x] = pc.frame;
 		return;
 	}

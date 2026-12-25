@@ -27,9 +27,7 @@ enum eExtraSetting
     EXTRA_SETTING_OCCLUSION,         // sounds behind walls and under water muffled: off, on
     EXTRA_SETTING_HRTF,              // openal's hrtf: off, on
     EXTRA_SETTING_SWAPCHAIN_FORMAT,  // the vulkan swapchain's, at startup: bgra8, rgba8, the other one if it can't
-    EXTRA_SETTING_OCCLUSION_CULLING, // what's hidden behind the depth the gpu drew a frame or few ago isn't drawn: off, on
     EXTRA_SETTING_BATCH_DRAWS,       // the plain opaque meshes drawn as records and indirect draws: off, on
-    EXTRA_SETTING_GPU_CULLING,       // the batched buildings and objects culled on the gpu, with the batched draws: off, on
     EXTRA_SETTING_CHARSET,           // the servers' strings: CExtraSettings::GetCharsetName's, kept by name in the file
     NUM_EXTRA_SETTINGS,
 };

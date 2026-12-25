@@ -351,7 +351,6 @@ public:
     bool GetIsTouching(CEntity* pEntity) const;
     bool GetIsTouching(const CVector& centre, float radius) const;
     bool GetIsOnScreen();
-    bool IsEntityOccluded();
     CEntity* GetLod()
     {
         return m_pLod;

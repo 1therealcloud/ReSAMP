@@ -93,7 +93,6 @@ private:
     static void Load2dEffect(const char* pLine);
     static void LoadTXDParent(const char* pLine);
     static void LoadCullZone(const char* pLine);
-    static void LoadOcclusionVolume(const char* pLine, const char* pFilename);
     static void LoadAudioZone(const char* pLine);
 
 public:

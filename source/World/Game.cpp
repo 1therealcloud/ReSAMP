@@ -56,7 +56,6 @@
 #include "../Renderer/World/Effects/Skidmarks.h"
 #include "../Renderer/World/Effects/SpecialFX.h"
 #include "../Renderer/World/Effects/WaterCannon.h"
-#include "../Renderer/World/Occlusion.h"
 #include "../Renderer/World/PostEffects.h"
 #include "../Renderer/World/RealTimeShadow.h"
 #include "../Renderer/World/Shadows.h"
@@ -553,7 +552,6 @@ bool CGame::Init1()
 
     CWeather::Init();
     CCullZones::Init();
-    COcclusion::Init();
     CCollision::Init();
     CBirds::Init();
     CEntryExitManager::Init();

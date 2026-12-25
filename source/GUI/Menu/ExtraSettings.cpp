@@ -67,9 +67,7 @@ static CConVarList s_aSettings[] = {
     {"occlusion", 0, aOffOn, "Sounds behind walls and under water are muffled", 0, OnSettingChanged},
     {"hrtf", 0, aOffOn, "3D sound for headphones", 0, OnSettingChanged},
     {"swapchainformat", 0, aSwapchainFormats, "The format of the images the game shows", CVAR_RESTART, OnSettingChanged},
-    {"occlusionculling", 0, aOffOn, "What's hidden behind walls and hills isn't drawn", 0, OnSettingChanged},
     {"batchdraws", 1, aOffOn, "Buildings are drawn with less work for the CPU", 0, OnSettingChanged},
-    {"gpuculling", 1, aOffOn, "The GPU finds what's in view, with batchdraws", 0, OnSettingChanged},
     {"charset", 0, aCharsets, "What the servers' text is in", 0, OnSettingChanged},
 };
 static_assert(SDL_arraysize(s_aSettings) == NUM_EXTRA_SETTINGS, "settings");
@@ -219,12 +217,8 @@ bool CExtraSettings::IsAvailable(int32 setting)
             return rw::vk::sceneCopySupported() != 0;
         case EXTRA_SETTING_TESSELLATION:
             return rw::vk::tessellationSupported() != 0;
-        case EXTRA_SETTING_OCCLUSION_CULLING:
-            return rw::vk::occlusionSupported() != 0;
         case EXTRA_SETTING_BATCH_DRAWS:
             return rw::vk::batchSupported() != 0;
-        case EXTRA_SETTING_GPU_CULLING:
-            return rw::vk::sceneSupported() != 0;
         case EXTRA_SETTING_RAIN_EFFECTS:
         case EXTRA_SETTING_SWAPCHAIN_FORMAT:
             return true;

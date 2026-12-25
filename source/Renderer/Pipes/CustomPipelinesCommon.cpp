@@ -3,6 +3,7 @@
 #include "CustomPipelinesCommon.h"
 
 #include "../../Core/Timer.h"
+#include "../../World/Objects/ObjectMaterial.h"
 #include "../RenderZone.h"
 #include "../RwStuff/RenderEnv.h"
 #include "../RwStuff/Setup.h"
@@ -458,6 +459,9 @@ static bool BatchAtomic(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader
     const uint32 pipeId = pAtomic->pipeline->pluginID;
     if (pipeId != CUSTOM_BUILDING_PIPE_ID && pipeId != CUSTOM_BUILDING_DN_PIPE_ID)
         return false;
+    // the geometry's cache is its scene model's too, an object's own materials aren't for it
+    if (s_bSceneOn && ObjectMaterialIsSwapped())
+        return false;
     // unlit ones are black
     const uint32 flags = pAtomic->geometry->flags;
     if (!(flags & (rw::Geometry::LIGHT | rw::Geometry::PRELIT)) || (s_bBatchWind && IsAtomicWindShaded(pAtomic)))
@@ -484,7 +488,7 @@ void CustomPipeSetBatchParams(uint32 pipeId, CustomPipeMeshParamsCB getParams)
 bool CustomPipeSceneBegin()
 {
     s_bSceneOn = false;
-    if (!s_pBatchShader || !g_renderSettings.bBatchDraws || !g_renderSettings.bGpuCulling)
+    if (!s_pBatchShader || !g_renderSettings.bBatchDraws)
         return false;
     if (!rw::vk::sceneInit(gpuscene_comp_spv, sizeof(gpuscene_comp_spv)))
         return false;
@@ -497,6 +501,11 @@ bool CustomPipeSceneBegin()
 }
 
 int32 CustomPipeSceneModel(rw::Atomic* pAtomic)
+{
+    return CustomPipeSceneModel(pAtomic, NULL);
+}
+
+int32 CustomPipeSceneModel(rw::Atomic* pAtomic, rw::vk::BatchCache** ppCache)
 {
     if (!s_bSceneOn || !pAtomic->pipeline || !pAtomic->geometry)
         return -1;
@@ -517,7 +526,7 @@ int32 CustomPipeSceneModel(rw::Atomic* pAtomic)
     s_bBatchTrace = s_bSceneTrace;
     s_batchGetParams = getParams;
     const uint32 gen = (s_bSceneStochastic ? 1 : 0) | (s_bSceneTrace ? 2 : 0);
-    const int32 model = rw::vk::sceneModel(pAtomic, pHeader, BatchMeshCB, gen);
+    const int32 model = ppCache ? rw::vk::sceneModel(pAtomic, pHeader, BatchMeshCB, gen, ppCache) : rw::vk::sceneModel(pAtomic, pHeader, BatchMeshCB, gen);
     s_bBatchStochastic = bStochastic;
     s_bBatchTrace = bTrace;
     s_batchGetParams = oldParams;

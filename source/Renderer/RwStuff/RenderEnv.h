@@ -33,7 +33,6 @@ struct SRenderSettings
 
     // the rest once a frame, before anything's drawn (UpdateRenderSettings)
     bool bBatchDraws;
-    bool bGpuCulling;
     bool bTessellation;
     bool bTextureVariation;
     bool bVegetationWind;

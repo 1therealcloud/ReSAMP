@@ -103,6 +103,8 @@ void CustomPipeSetBatchParams(uint32 pipeId, CustomPipeMeshParamsCB getParams);
 bool CustomPipeSceneBegin();
 // an atomic's model as BatchAtomic batches it whole, -1 if it can't be
 int32 CustomPipeSceneModel(rw::Atomic* pAtomic);
+// one of its own, with the materials it has now (rw::vk::sceneModel's cache)
+int32 CustomPipeSceneModel(rw::Atomic* pAtomic, rw::vk::BatchCache** ppCache);
 // the frame's culled draws of a group in the current pass
 void CustomPipeSceneDraw(int32 group);
 // a librw object pipeline with the default instancing and the render callback

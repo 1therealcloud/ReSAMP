@@ -6,6 +6,7 @@
 #include "../../Renderer/RwStuff/Setup.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/Sprite2d.h"
+#include "../../Renderer/World/GpuScene.h"
 #include "../Streaming/Streaming.h"
 #include "Object.h"
 #include "ObjectMaterialText.h"
@@ -46,6 +47,7 @@ static void UpdateRegistration(NetObject* pNet)
 {
     if (!pNet->pObject)
         return;
+    CGpuScene::MaterialsChanged(pNet->pObject);
     if (HasMaterials(pNet))
         s_objects[pNet->pObject] = pNet;
     else
@@ -191,6 +193,7 @@ void ObjectMaterialsPreRender()
             if (pMat->byteType != 2 || pMat->bTextDrawn)
                 continue;
             CreateTextTexture(pMat);
+            CGpuScene::MaterialsChanged(pNet->pObject);
             // the attempt counts even when it made nothing
             pMat->bTextDrawn = true;
         }
@@ -261,6 +264,11 @@ bool ObjectMaterialRenderBegin(CObject* pObject)
 bool ObjectHasMaterials(CObject* pObject)
 {
     return !s_objects.empty() && s_objects.find(pObject) != s_objects.end();
+}
+
+bool ObjectMaterialIsSwapped()
+{
+    return s_pRendering != nullptr;
 }
 
 void ObjectMaterialRenderEnd(CObject* pObject)

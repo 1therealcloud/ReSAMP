@@ -2,8 +2,8 @@
 
 #include "../Core/_types.h"
 
-// the field of view the screen scales of CSprite::CalcScreenCoors and the occlusion's are for (they're scaled by
-// DEFAULT_FOV / CDraw::GetFOV())
+// the field of view the screen scales of CSprite::CalcScreenCoors are for (they're scaled by DEFAULT_FOV /
+// CDraw::GetFOV())
 #define DEFAULT_FOV 70.0f
 // CGame::Initialise's and Init_overlay's starting field of view and LOD distance, before the camera sets its own
 #define INITIAL_FOV 120.0f

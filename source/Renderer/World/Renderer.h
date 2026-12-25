@@ -28,13 +28,12 @@ protected:
     static float ms_lodDistScale;
 
 public:
-    // the last render list's culling: the entities tested against the frustum and the occluders, and what each culled
+    // the last render list's culling: the entities tested against the frustum and the depth, and what each culled
     struct CullStats
     {
         int32 numScanned;
         int32 numTested;
         int32 numFrustum;
-        int32 numOccluded;
         int32 numBehindDepth;
         // the render list by type, the lods apart, and what went to the sorted list to fade
         int32 numBuildings;

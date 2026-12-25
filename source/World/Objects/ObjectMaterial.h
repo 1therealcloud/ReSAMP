@@ -18,5 +18,7 @@ void ObjectMaterialsShutdown();
 // around CObject::Render: SetObjectMaterial overrides swapped in, true when End must be called
 bool ObjectMaterialRenderBegin(CObject* pObject);
 void ObjectMaterialRenderEnd(CObject* pObject);
+// whether it's between the two
+bool ObjectMaterialIsSwapped();
 // whether the server gave it materials
 bool ObjectHasMaterials(CObject* pObject);

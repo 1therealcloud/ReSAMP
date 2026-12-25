@@ -24,7 +24,6 @@
 #include "../../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../../Renderer/RwStuff/TxdLoad.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
-#include "../../Renderer/World/Occlusion.h"
 #include "../../Renderer/World/VisibilityPlugins.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../Vehicles/Train.h"
@@ -798,26 +797,6 @@ void CFileLoader::LoadCullZone(const char* pLine)
     }
 }
 
-void CFileLoader::LoadOcclusionVolume(const char* pLine, const char* pFilename)
-{
-    CVector posn;
-    float width, length, height;
-    float zRot, yRot = 0.0f, xRot = 0.0f;
-    int32 flags = 0;
-
-    sscanf(pLine, "%f %f %f %f %f %f %f %f %f %d ", &posn.x, &posn.y, &posn.z, &width, &length, &height, &zRot, &yRot, &xRot, &flags);
-
-    posn.z += height * 0.5f;
-
-    bool bInterior = false;
-
-    int32 StrLength = (int32)strlen(pFilename);
-    if (pFilename[StrLength - 7] == 'i' && pFilename[StrLength - 6] == 'n' && pFilename[StrLength - 5] == 't')
-        bInterior = true;
-
-    COcclusion::AddOne(posn.x, posn.y, posn.z, width, length, height, zRot, yRot, xRot, flags, bInterior);
-}
-
 void CFileLoader::LoadAudioZone(const char* pLine)
 {
     char Name[16];
@@ -1427,8 +1406,8 @@ void CFileLoader::LoadScene(const char* pFilename)
                     case LOADING_CULLZONES:
                         LoadCullZone(pLine);
                         break;
+                    // the gpu's depth hides what the occluders did
                     case LOADING_OCCLUSION:
-                        LoadOcclusionVolume(pLine, pFilename);
                         break;
                     case LOADING_AUDIOZONES:
                         LoadAudioZone(pLine);

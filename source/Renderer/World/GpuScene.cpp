@@ -9,9 +9,11 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Vehicles/Vehicle.h"
+#include "../../World/Buildings/Building.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/Entity/Physical.h"
+#include "../../World/Objects/Dummy.h"
 #include "../../World/Objects/Object.h"
 #include "../../World/Objects/ObjectMaterial.h"
 #include "../../World/Pools.h"
@@ -43,8 +45,10 @@ static const float GPU_SCENE_BASE_LIGHTING = 0.05f;
 // an object's frame is checked every few frames too, in case it changed without its matrix
 #define GPU_SCENE_OBJECT_CHECK_FRAMES 64
 
-// the peds' and vehicles' tests, their slots are the pools'
-#define GPU_TEST_SLOTS (NUM_PEDS + NUM_VEHICLES)
+// the tests' slots: the peds', vehicles' and objects' are the pools', the buildings and dummies share the rest, two in
+// one slot aren't culled
+#define GPU_TEST_SHARED_SLOTS 1024
+#define GPU_TEST_SLOTS (NUM_PEDS + NUM_VEHICLES + NUM_OBJECTS + GPU_TEST_SHARED_SLOTS)
 static_assert(GPU_TEST_SLOTS <= rw::vk::SCENE_TESTS, "too few test slots");
 // this many of the last dispatches have to find it hidden
 #define GPU_TEST_HIDDEN_DISPATCHES 3
@@ -52,7 +56,7 @@ static_assert(GPU_TEST_SLOTS <= rw::vk::SCENE_TESTS, "too few test slots");
 #define GPU_TEST_HISTORY 8
 // ms, an older answer isn't used
 #define GPU_TEST_MAX_AGE 300
-// on the sphere besides what the move in the answer's delay takes
+// on what moves, besides what the move in the answer's delay takes
 static const float GPU_TEST_MARGIN = 0.25f;
 // the camera's move shifts what's far behind an occluder this near by more than the move
 static const float GPU_TEST_NEAR_OCCLUDER = 5.0f;
@@ -94,6 +98,10 @@ struct tGpuSlot
     uint32 lastFrame;
     // its lights' multiplier when it was last seen, below 0 if never
     float fLightMult;
+    // the model with the server's materials, the frame it was checked in
+    rw::vk::BatchCache* pOwnCache;
+    int32 ownModel;
+    uint32 ownFrame;
     uint8 group;
     uint8 lights;
 };
@@ -116,11 +124,13 @@ struct tGpuModel
     uint32 checkFrame;
     int32 model;
     // what the model index is, checked with its atomic
+    // it's drawn by the time or its own way
+    bool bSpecial;
     bool bGlass;
     bool bRoad;
 };
 
-// what a dispatch tested a ped or a vehicle with
+// what a dispatch tested an entity with
 struct tGpuTestSphere
 {
     CVector vecCentre;
@@ -138,6 +148,8 @@ struct tGpuTestSlot
     // the answer's, once a frame
     uint32 hiddenFrame;
     bool bHidden;
+    // the frame's, then the last dispatches'
+    tGpuTestSphere sphere;
     tGpuTestSphere aSpheres[GPU_TEST_HISTORY];
 };
 
@@ -214,15 +226,53 @@ static float GetCameraReach(const CVector& vecCentre)
     return MAX(fDist / GPU_TEST_NEAR_OCCLUDER - 1.0f, 1.0f);
 }
 
+// NULL if it isn't in the pools
 static tGpuTestSlot* GetTestSlot(CEntity* pEntity, int32* pRef)
 {
-    if (pEntity->GetIsTypePed())
+    int32 slot;
+    switch (pEntity->GetType())
     {
-        *pRef = CPools::GetPedPool().GetIndex((CPed*)pEntity);
-        return &s_aTestSlots[CPools::GetPedPool().GetJustIndex((CPed*)pEntity)];
+        case ENTITY_TYPE_PED:
+            *pRef = CPools::GetPedPool().GetIndex((CPed*)pEntity);
+            slot = CPools::GetPedPool().GetJustIndex((CPed*)pEntity);
+            break;
+        case ENTITY_TYPE_VEHICLE:
+            *pRef = CPools::GetVehiclePool().GetIndex((CVehicle*)pEntity);
+            slot = NUM_PEDS + CPools::GetVehiclePool().GetJustIndex((CVehicle*)pEntity);
+            break;
+        case ENTITY_TYPE_OBJECT:
+            *pRef = CPools::GetObjectPool().GetIndex((CObject*)pEntity);
+            slot = NUM_PEDS + NUM_VEHICLES + CPools::GetObjectPool().GetJustIndex((CObject*)pEntity);
+            break;
+        case ENTITY_TYPE_BUILDING:
+            *pRef = CPools::GetBuildingPool().GetIndex((CBuilding*)pEntity);
+            slot = NUM_PEDS + NUM_VEHICLES + NUM_OBJECTS + CPools::GetBuildingPool().GetJustIndex((CBuilding*)pEntity) % GPU_TEST_SHARED_SLOTS;
+            break;
+        case ENTITY_TYPE_DUMMY:
+            // not a building's
+            *pRef = ~CPools::GetDummyPool().GetIndex((CDummy*)pEntity);
+            slot = NUM_PEDS + NUM_VEHICLES + NUM_OBJECTS + CPools::GetDummyPool().GetJustIndex((CDummy*)pEntity) % GPU_TEST_SHARED_SLOTS;
+            break;
+        default:
+            return NULL;
     }
-    *pRef = CPools::GetVehiclePool().GetIndex((CVehicle*)pEntity);
-    return &s_aTestSlots[NUM_PEDS + CPools::GetVehiclePool().GetJustIndex((CVehicle*)pEntity)];
+    return &s_aTestSlots[slot];
+}
+
+// whether the model's box is around all of it: a sphere that's much bigger is around more than the collision
+static bool IsBoxWhole(const CBoundingBox& bounds)
+{
+    const CVector vecCentre = (bounds.GetBoundBoxMin() + bounds.GetBoundBoxMax()) * 0.5f;
+    const float fSphereReach = (bounds.GetBoundOffset() - vecCentre).Magnitude() + bounds.GetBoundRadius();
+    return fSphereReach <= (bounds.GetBoundBoxMax() - vecCentre).Magnitude() * 1.1f + 0.5f;
+}
+
+static void SetTestAxis(float* pAxis, const CVector& vecAxis, float fHalf)
+{
+    pAxis[0] = vecAxis.x;
+    pAxis[1] = vecAxis.y;
+    pAxis[2] = vecAxis.z;
+    pAxis[3] = fHalf;
 }
 
 static void BeginTests()
@@ -241,7 +291,7 @@ static void BeginTests()
 
     s_nTests = 0;
     s_pTestFeedback = NULL;
-    if (!s_bEnabled || TheCamera.m_bMirrorActive || !COcclusion::IsDepthCullingOn())
+    if (!s_bEnabled || TheCamera.m_bMirrorActive)
         return;
     const uint32* pFeedback = rw::vk::sceneFeedback(&s_nTestDone);
     const tGpuTestDispatch* pDispatch = &s_aTestDispatches[s_nTestDone % GPU_TEST_HISTORY];
@@ -262,25 +312,24 @@ static void EndTests(uint32 dispatch)
     pDispatch->vecCamera = s_params.clip[3] != 0.0f ? CVector(s_params.depthCam[0], s_params.depthCam[1], s_params.depthCam[2]) : TheCamera.GetPosition();
     for (int32 i = 0; i < s_nTests; i++)
     {
-        const rw::vk::SceneTest* pTest = &s_aTests[i];
-        tGpuTestSlot* pSlot = &s_aTestSlots[pTest->slot];
+        tGpuTestSlot* pSlot = &s_aTestSlots[s_aTests[i].slot];
         if (pSlot->frame + 1 != s_nFrame || pSlot->lastDispatch + 1 != dispatch)
             pSlot->firstDispatch = dispatch;
         pSlot->frame = s_nFrame;
         pSlot->lastDispatch = dispatch;
-        tGpuTestSphere* pSphere = &pSlot->aSpheres[dispatch % GPU_TEST_HISTORY];
-        pSphere->vecCentre = CVector(pTest->sphere[0], pTest->sphere[1], pTest->sphere[2]);
-        pSphere->fRadius = pTest->sphere[3];
+        pSlot->aSpheres[dispatch % GPU_TEST_HISTORY] = pSlot->sphere;
     }
     s_nLastTestDispatch = dispatch;
 }
 
 void CGpuScene::AddTest(CEntity* pEntity)
 {
-    if (!s_bEnabled || !COcclusion::IsDepthCullingOn() || s_nTests >= GPU_TEST_SLOTS)
+    if (!s_bEnabled || s_nTests >= GPU_TEST_SLOTS)
         return;
     int32 ref;
     tGpuTestSlot* pSlot = GetTestSlot(pEntity, &ref);
+    if (!pSlot)
+        return;
     if (pSlot->ref != ref)
     {
         *pSlot = tGpuTestSlot();
@@ -289,14 +338,36 @@ void CGpuScene::AddTest(CEntity* pEntity)
     CVector vecCentre;
     float fRadius;
     pEntity->GetBoundSphere(vecCentre, fRadius);
-    // move speed is per 50 fps frame. a bit more for the frame that's shown and for what speeds up
-    float fSpeed = ((CPhysical*)pEntity)->GetMoveSpeed().Magnitude() * 50.0f + s_fCameraSpeed * GetCameraReach(vecCentre);
+    pSlot->sphere.vecCentre = vecCentre;
+    // a bit more for the frame that's shown and for what speeds up
+    const float fDelay = s_fTestDelay * 1.5f;
+    float fMargin = s_fCameraSpeed * GetCameraReach(vecCentre) * fDelay;
+    if (pEntity->GetIsPhysical())
+    {
+        // what's attached moves with what it's on. move speed is per 50 fps frame
+        CPhysical* pMoving = (CPhysical*)pEntity;
+        if (pMoving->m_pAttachToEntity && pMoving->m_pAttachToEntity->GetIsPhysical())
+            pMoving = (CPhysical*)pMoving->m_pAttachToEntity;
+        fMargin += GPU_TEST_MARGIN + pMoving->GetMoveSpeed().Magnitude() * 50.0f * fDelay;
+    }
+    pSlot->sphere.fRadius = fRadius + fMargin;
     rw::vk::SceneTest* pTest = &s_aTests[s_nTests++];
+    pTest->slot = (uint32)(pSlot - s_aTestSlots);
+    // the walls and roofs are big and flat, a sphere sticks out of what they're behind. they don't turn
+    const CBoundingBox& bounds = CModelInfo::GetBoundingBox(pEntity->GetModelIndex());
+    pTest->box = pEntity->GetIsTypeBuilding() && IsBoxWhole(bounds);
+    pTest->sphere[3] = pTest->box ? fMargin : fRadius + fMargin;
+    if (pTest->box)
+    {
+        const CVector vecHalf = (bounds.GetBoundBoxMax() - bounds.GetBoundBoxMin()) * 0.5f;
+        vecCentre = pEntity->TransformIntoWorldSpace((bounds.GetBoundBoxMin() + bounds.GetBoundBoxMax()) * 0.5f);
+        SetTestAxis(pTest->axes[0], pEntity->GetRight(), vecHalf.x);
+        SetTestAxis(pTest->axes[1], pEntity->GetForward(), vecHalf.y);
+        SetTestAxis(pTest->axes[2], pEntity->GetUp(), vecHalf.z);
+    }
     pTest->sphere[0] = vecCentre.x;
     pTest->sphere[1] = vecCentre.y;
     pTest->sphere[2] = vecCentre.z;
-    pTest->sphere[3] = fRadius + GPU_TEST_MARGIN + fSpeed * s_fTestDelay * 1.5f;
-    pTest->slot = (uint32)(pSlot - s_aTestSlots);
 }
 
 bool CGpuScene::IsTestHidden(CEntity* pEntity)
@@ -305,7 +376,7 @@ bool CGpuScene::IsTestHidden(CEntity* pEntity)
         return false;
     int32 ref;
     tGpuTestSlot* pSlot = GetTestSlot(pEntity, &ref);
-    if (pSlot->ref != ref)
+    if (!pSlot || pSlot->ref != ref)
         return false;
     if (pSlot->hiddenFrame == s_nFrame)
         return pSlot->bHidden;
@@ -365,10 +436,10 @@ void CGpuScene::EndScan()
     p.clip[1] = CDraw::GetFarClipZ();
     p.clip[2] = TheCamera.m_bMirrorActive ? 1.0f : 0.0f;
 
-    // as COcclusion::IsBehindDepth's, with the depth the gpu has made by the time it gets to the dispatch
+    // the depth the gpu has made by the time it gets to the dispatch
     uint64 address;
     float margin;
-    const rw::vk::OcclusionDepth* pDepth = COcclusion::GetDepthCulling(&address, &margin);
+    const rw::vk::OcclusionDepth* pDepth = COcclusion::GetDepth(&address, &margin);
     if (pDepth)
     {
         p.depth[0] = (uint32)address;
@@ -384,6 +455,25 @@ void CGpuScene::EndScan()
     }
 }
 
+// the object's model with the server's materials
+static int32 GetOwnModel(tGpuSlot* pSlot, CObject* pObject)
+{
+    // optimisation: checked every few frames as the others
+    if (s_nFrame - pSlot->ownFrame < GPU_SCENE_MODEL_CHECK_FRAMES)
+    {
+        if (pSlot->ownModel < 0 || rw::vk::sceneKeepModel(pSlot->ownModel) >= 0)
+            return pSlot->ownModel;
+    }
+    pSlot->ownFrame = s_nFrame;
+    pSlot->ownModel = -1;
+    if (ObjectMaterialRenderBegin(pObject))
+    {
+        pSlot->ownModel = CustomPipeSceneModel((rw::Atomic*)pObject->GetRwObject(), &pSlot->pOwnCache);
+        ObjectMaterialRenderEnd(pObject);
+    }
+    return pSlot->ownModel;
+}
+
 bool CGpuScene::IsCandidate(CEntity* pEntity)
 {
     if (!s_bEnabled)
@@ -396,6 +486,7 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
 
     // what RenderOneNonRoad draws with the world's lights or CObject::SetupLighting's, as it is
     uint8 lights = GPU_LIGHTS_WORLD;
+    bool bMaterials = false;
     if (pEntity->GetIsTypeBuilding())
     {
         if (pEntity->m_nFlags.bLightObject)
@@ -404,9 +495,9 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     else if (pEntity->GetIsTypeObject())
     {
         CObject* pObj = (CObject*)pEntity;
-        if (pObj->m_pAttachToEntity || pObj->m_nPhysicalFlags.bRenderScorched || pObj->m_nObjectFlags.bDoPreRenderButDontRender || pObj->ObjectCreatedBy == TEMP_OBJECT ||
-            ObjectHasMaterials(pObj))
+        if (pObj->m_pAttachToEntity || pObj->m_nPhysicalFlags.bRenderScorched || pObj->m_nObjectFlags.bDoPreRenderButDontRender || pObj->ObjectCreatedBy == TEMP_OBJECT)
             return false;
+        bMaterials = ObjectHasMaterials(pObj);
         if (pEntity->m_nFlags.bLightObject && ObjectLightingEnabled(pObj))
             lights = GPU_LIGHTS_OBJECT;
     }
@@ -441,7 +532,8 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
             const bool bTime = pModelInfo->GetModelType() == MI_TYPE_TIME;
             pModel->bGlass = pAtomicInfo && (pAtomicInfo->GetIsCodeGlass() || pAtomicInfo->GetIsArtistGlass());
             pModel->bRoad = pAtomicInfo && pAtomicInfo->GetWetRoadReflection();
-            model = bTime || mi == MODEL_JELLYFISH || mi == MODEL_JELLYFISH01 ? -1 : CustomPipeSceneModel(pAtomic);
+            pModel->bSpecial = bTime || mi == MODEL_JELLYFISH || mi == MODEL_JELLYFISH01;
+            model = pModel->bSpecial ? -1 : CustomPipeSceneModel(pAtomic);
             pModel->pGeometry = pAtomic->geometry;
             pModel->pPipeline = pAtomic->pipeline;
             pModel->checkFrame = s_nFrame;
@@ -449,8 +541,7 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
         pModel->model = model;
         pModel->frame = s_nFrame;
     }
-    const int32 model = pModel->model;
-    if (model < 0)
+    if (bMaterials ? pModel->bSpecial : pModel->model < 0)
         return false;
     // as CGlass::IsObjectGlass
     if (pModel->bGlass && pEntity->GetIsTypeObject())
@@ -465,8 +556,7 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     const uint32 flags = (pEntity->m_nFlags.bBackfaceCulled ? 0 : rw::vk::SCENE_CULL_NONE) | (uint32)group << rw::vk::SCENE_GROUP_SHIFT;
 
     int32 slot = pEntity->m_gpuSlot;
-    const bool bNew = slot < 0;
-    if (bNew)
+    if (slot < 0)
     {
         slot = rw::vk::sceneNewInstance();
         if (slot < 0)
@@ -475,8 +565,14 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
         s_aSlots[slot].model = -1;
         s_aSlots[slot].lastFrame = 0;
         s_aSlots[slot].fLightMult = -1.0f;
+        s_aSlots[slot].pOwnCache = NULL;
+        s_aSlots[slot].ownFrame = s_nFrame - GPU_SCENE_MODEL_CHECK_FRAMES;
     }
     tGpuSlot* pSlot = &s_aSlots[slot];
+    const bool bNew = pSlot->model < 0;
+    const int32 model = bMaterials ? GetOwnModel(pSlot, (CObject*)pEntity) : pModel->model;
+    if (model < 0)
+        return false;
 
     // optimisation: a building doesn't turn, its position tells if it moved. an unscaled object's frame is its matrix,
     // the matrix it was set to tells
@@ -507,7 +603,7 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
             pLtm = pAtomic->getFrame()->getLTM();
             SetRows(rows, pLtm);
         }
-        // the bounds IsSphereVisible and IsBehindDepth test, in model space
+        // the bounds the gpu tests, in model space
         const CBoundingBox& bounds = CModelInfo::GetBoundingBox(mi);
         const CVector& vecOffset = bounds.GetBoundOffset();
         const CVector& vecMin = bounds.GetBoundBoxMin();
@@ -518,9 +614,8 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
         float appData[16] = {
             vecOffset.x, vecOffset.y, vecOffset.z, radius, vecCentre.x, vecCentre.y, vecCentre.z, 0.0f, vecHalf.x, vecHalf.y, vecHalf.z, 0.0f,
         };
-        // IsBehindDepth's sphere for a box that's much smaller than it
-        const float fSphereReach = (vecOffset - vecCentre).Magnitude() + radius;
-        const uint32 app = fSphereReach > vecHalf.Magnitude() * 1.1f + 0.5f ? 1 : 0;
+        // tested with the sphere
+        const uint32 app = IsBoxWhole(bounds) ? 0 : 1;
         rw::vk::sceneSetInstance(slot, model, pLtm, flags, 0, app, appData);
         memcpy(pSlot->rows, rows, sizeof(rows));
         pSlot->pos[0] = vecPos.x;
@@ -714,9 +809,18 @@ void CGpuScene::Draw(eGpuSceneGroup group)
 void CGpuScene::Remove(CEntity* pEntity)
 {
     if (pEntity->m_gpuSlot >= 0)
+    {
+        rw::vk::sceneFreeCache(&s_aSlots[pEntity->m_gpuSlot].pOwnCache);
         rw::vk::sceneFreeInstance(pEntity->m_gpuSlot);
+    }
     pEntity->m_gpuSlot = -1;
     pEntity->m_gpuFrame = 0;
+}
+
+void CGpuScene::MaterialsChanged(CEntity* pEntity)
+{
+    if (pEntity->m_gpuSlot >= 0)
+        s_aSlots[pEntity->m_gpuSlot].ownFrame = s_nFrame - GPU_SCENE_MODEL_CHECK_FRAMES;
 }
 
 bool CGpuScene::IsEnabled()
