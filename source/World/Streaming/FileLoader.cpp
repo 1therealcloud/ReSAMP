@@ -894,8 +894,10 @@ int32 CFileLoader::LoadVehicleObject(const char* pLine)
     char animFileName[16];
     char gameName[32];
     CVehicleModelInfo* pModel;
-    int32 wheelId;
-    float wheelScale, wheelScaleRear;
+    // fix: the skimmer's line has none of these. the original took what the line before had left on the stack, any garbage there
+    // made its suspension so long that it was thrown away
+    int32 wheelId = -1;
+    float wheelScale = 0.7f, wheelScaleRear = 0.7f;
     int32 wheelClass = -1;
     char* pChar;
     int32 flags;
