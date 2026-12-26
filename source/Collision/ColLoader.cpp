@@ -11,8 +11,11 @@
 #include "ColStore.h"
 #include "ColTriangle.h"
 
+#include <optional>
+
 #include <stddef.h>
 #include <string.h>
+#include <vector>
 
 // a model COLFILE's reader takes, the biggest
 #define COLFILE_MAX_MODEL_SIZE 32768
@@ -345,14 +348,59 @@ static CColModel& GetOrAddColModel(CBaseModelInfo* pModel)
     return pModel->GetColModel();
 }
 
+// optimisation: a slot's models by their names' keys. sa-mp's collision file has no ids of its own, and its models' go from
+// 3781 to 19999: looking through them for each of the 1457 records took 10 ms
+class CModelsByName
+{
+public:
+    CModelsByName(int32 first, int32 last) : m_nFirst(first), m_aHeads(NUM_CHAINS, -1), m_aNext(MAX(last - first + 1, 0), -1)
+    {
+        // from the last one, so of those with the same name the first is found
+        for (int32 i = last; i >= first; i--)
+        {
+            CBaseModelInfo* pModel = CModelInfo::GetModelInfo(i);
+            if (!pModel)
+                continue;
+
+            int32& head = m_aHeads[pModel->GetHashKey() % NUM_CHAINS];
+            m_aNext[i - first] = head;
+            head = i;
+        }
+    }
+
+    CBaseModelInfo* Find(const char* pName) const
+    {
+        uint32 hashKey = CKeyGen::GetUppercaseKey(pName);
+        for (int32 i = m_aHeads[hashKey % NUM_CHAINS]; i != -1; i = m_aNext[i - m_nFirst])
+        {
+            CBaseModelInfo* pModel = CModelInfo::GetModelInfo(i);
+            if (pModel->GetHashKey() == hashKey)
+                return pModel;
+        }
+        return NULL;
+    }
+
+private:
+    static constexpr int32 NUM_CHAINS = 4096;
+
+    int32 m_nFirst;
+    std::vector<int32> m_aHeads;
+    std::vector<int32> m_aNext;
+};
+
 void CColLoader::LoadFile(uint8* pBuffer, uint32 size, int32 slot)
 {
+    std::optional<CModelsByName> models;
     tColRecord record;
     while (ReadRecord(pBuffer, size, record))
     {
         CBaseModelInfo* pModel = GetModelById(record);
         if (!pModel)
-            pModel = CModelInfo::GetModelInfo(record.name, CColStore::GetFirstModel(slot), CColStore::GetLastModel(slot));
+        {
+            if (!models)
+                models.emplace(CColStore::GetFirstModel(slot), CColStore::GetLastModel(slot));
+            pModel = models->Find(record.name);
+        }
 
         if (!pModel || !pModel->DoesItOwnTheColModel())
             continue;
