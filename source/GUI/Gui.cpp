@@ -11,6 +11,7 @@
 #include "../Network/Pools/LabelPool.h"
 #include "../Network/Pools/PlayerPool.h"
 #include "../Network/Pools/TextDrawPool.h"
+#include "../Network/SyncRecord.h"
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Font.h"
@@ -167,6 +168,7 @@ void GuiInitialise()
     g_pServerDialog = GuiCreateDialog(GuiDialogEvent, 600, 300, 0xdc050505, true, false);
     pDialog->ResetDialogControls(g_pServerDialog);
     SetupCommands();
+    CSyncRecord::Init();
     // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (App/Events.cpp)
 }
 

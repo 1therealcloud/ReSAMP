@@ -29,6 +29,7 @@ add_executable(gta_sa WIN32
 	Network/RakHook.cpp
 	Network/RPCIDs.cpp
 	Network/ScriptRPC.cpp
+	Network/SyncRecord.cpp
 	Network/Pools/TextDrawPool.cpp
 	Network/Pools/VehiclePool.cpp
 	Animation/AnimBlendAssocGroup.cpp

@@ -48,6 +48,7 @@
 #include "Pools/PlayerPool.h"
 #include "Pools/VehiclePool.h"
 #include "RemotePlayer.h"
+#include "SyncRecord.h"
 
 #include <math.h>
 #include <string.h>
@@ -504,6 +505,7 @@ void CLocalPlayer::SendOnFootFullSyncData()
         bs.Write((uint8)ID_NET_PLAYER_SYNC);
         bs.Write((char*)&ofSync, sizeof(ofSync));
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        CSyncRecord::Add(INVALID_PLAYER_ID, ofSync);
     }
 }
 
@@ -566,6 +568,7 @@ void CLocalPlayer::SendInCarFullSyncData()
         bs.Write((uint8)ID_NET_VEHICLE_SYNC);
         bs.Write((char*)&icSync, sizeof(icSync));
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        CSyncRecord::Add(INVALID_PLAYER_ID, icSync);
     }
 
     if (wTrailerID != INVALID_VEHICLE_ID)

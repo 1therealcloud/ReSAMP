@@ -52,6 +52,7 @@
 #include "RakHook.h"
 #include "RemotePlayer.h"
 #include "ScriptRPC.h"
+#include "SyncRecord.h"
 
 #include <DatagramEncryption.h>
 #include <GetTime.h>
@@ -256,6 +257,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
 
 CNetGame::~CNetGame()
 {
+    CSyncRecord::Stop();
     CCarMod::ms_EventHandler = nullptr;
     AudioStreamStop();
     m_pRakClient->Disconnect(0, 0);
@@ -623,8 +625,10 @@ void CNetGame::Packet_PlayerSync(Packet* p)
     if (!IsFinite(ofSync.vecPos, ofSync.vecMoveSpeed, ofSync.vecSurfOffsets))
         return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
-    if (pRemote)
-        pRemote->StoreOnFootFullSyncData(&ofSync, dwTime);
+    if (!pRemote)
+        return;
+    CSyncRecord::Add(wPlayerID, ofSync);
+    pRemote->StoreOnFootFullSyncData(&ofSync, dwTime);
 }
 
 void CNetGame::Packet_VehicleSync(Packet* p)
@@ -676,8 +680,10 @@ void CNetGame::Packet_VehicleSync(Packet* p)
     if (!IsFinite(icSync.vecPos, icSync.vecMoveSpeed))
         return;
     CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
-    if (pRemote)
-        pRemote->StoreInCarFullSyncData(&icSync, dwTime);
+    if (!pRemote)
+        return;
+    CSyncRecord::Add(wPlayerID, icSync);
+    pRemote->StoreInCarFullSyncData(&icSync, dwTime);
 }
 
 void CNetGame::Packet_PassengerSync(Packet* p)
