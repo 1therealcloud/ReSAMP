@@ -106,6 +106,7 @@ namespace sol {
 
 #include <tuple>
 #include <cstddef>
+#include <cstdint>
 
 namespace sol {
 	namespace detail {
