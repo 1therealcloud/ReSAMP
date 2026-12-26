@@ -825,13 +825,17 @@ void RtShadowsRender()
     // screen space occlusion, before the traced shadows, none in a mirror's pass
     int32 nAo = CExtraSettings::Get(EXTRA_SETTING_AO);
     if ((nAo == AO_MODE_SSAO || nAo == AO_MODE_GTAO) && !CMirrors::bRenderingReflection)
-        rw::vk::ssaoRender(nAo == AO_MODE_GTAO ? rw::vk::SSAO_GTAO : rw::vk::SSAO_SIMPLE, SSAO_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_STRENGTH),
-                           SSAO_RADIUS * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_RADIUS), SSAO_RANGE);
+    {
+        const rw::vk::SsaoMode mode = nAo == AO_MODE_GTAO ? rw::vk::SSAO_GTAO : rw::vk::SSAO_SIMPLE;
+        const float fStrength = SSAO_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_STRENGTH);
+        const float fRadius = SSAO_RADIUS * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_RADIUS);
+        rw::vk::later([mode, fStrength, fRadius] { rw::vk::ssaoRender(mode, fStrength, fRadius, SSAO_RANGE); });
+    }
     if (!AreRtShadowsEnabled())
         return;
     if (!(s_bSun || s_bAo || s_bLights))
         return;
-    rw::vk::rtRenderShadows();
+    rw::vk::later([] { rw::vk::rtRenderShadows(); });
 }
 
 bool IsRtWetActive()
@@ -848,8 +852,11 @@ void RtReflectionsRenderWet()
     float fRipples = CExtraSettings::Get(EXTRA_SETTING_RAIN_EFFECTS) != 0 ? g_view.weather.Rain * CExtraSettings::GetMultiplier(EXTRA_MULT_RAIN_RIPPLES) : 0.0f;
     // only what's drawn, WetRoads itself drives the handling
     float fWet = g_view.weather.WetRoads * CExtraSettings::GetMultiplier(EXTRA_MULT_WET_REFLECTIONS);
-    rw::vk::rtRenderWet(CMaths::Min(fWet, 1.0f), CMaths::Min(fRipples, 1.0f), (g_view.time % RT_RIPPLE_TIME_WRAP) / 1000.0f);
+    const float fTime = (g_view.time % RT_RIPPLE_TIME_WRAP) / 1000.0f;
+    rw::vk::later([fWet, fRipples, fTime] { rw::vk::rtRenderWet(CMaths::Min(fWet, 1.0f), CMaths::Min(fRipples, 1.0f), fTime); });
 }
+
+static bool s_bDepthSaved;
 
 bool RtShadowsBeginWater()
 {
@@ -857,13 +864,17 @@ bool RtShadowsBeginWater()
     // are built after it, nor is its depth saved
     if (!AreRtShadowsEnabled() || !(s_bSun || s_bAo || s_bLights) || g_view.weather.UnderWaterness > 0.0f || CMirrors::bRenderingReflection)
         return false;
-    return rw::vk::saveDepth() != 0;
+    rw::vk::later([] { s_bDepthSaved = rw::vk::saveDepth() != 0; });
+    return true;
 }
 
 void RtShadowsEndWater()
 {
     CRenderZone zone("RtShadowsRender");
-    rw::vk::rtRenderShadows();
-    rw::vk::restoreDepth();
+    rw::vk::later([] {
+        rw::vk::rtRenderShadows();
+        if (s_bDepthSaved)
+            rw::vk::restoreDepth();
+    });
     s_bRenderedOnWater = true;
 }

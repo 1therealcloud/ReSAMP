@@ -648,7 +648,7 @@ void CPostEffects::Render()
         {
             CVisibilityPlugins::RenderWeaponPedsForPC();
             CVisibilityPlugins::ResetWeaponPedsForPC();
-            SavePhotoToGallery();
+            rw::vk::later([] { SavePhotoToGallery(); });
         }
         CTimer::Resume();
     }

@@ -21,7 +21,6 @@
 #include "../Peds/Wanted.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/Font.h"
-#include "../Renderer/Im2dCache.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/RwStuff/TxdStore.h"
@@ -1260,16 +1259,6 @@ void CHud::SetStatesAfterRadar()
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
 }
 
-void CHud::RenderRadar()
-{
-    // optimisation: the radar's tiles, areas and blips go out batched
-    static CIm2dCache s_radarBatch;
-    s_radarBatch.BeginRecord(false);
-    DrawRadar();
-    s_radarBatch.EndRecord();
-    s_radarBatch.Replay();
-}
-
 void CHud::Draw()
 {
     CRenderZone zone("CHud::Draw");
@@ -1292,8 +1281,8 @@ void CHud::Draw()
     }
 
     // The multiplayer HUD does not expose the single-player vital-stats overlay on the stats key.
-    if (IsRadarDrawn() && !PutRadarPart())
-        RenderRadar();
+    if (IsRadarDrawn() && !DrawRadarList())
+        DrawRadar();
 
     if (s_drawn.bUserPause)
         return;

@@ -74,9 +74,7 @@ public:
     static void ClearDrawn();
     virtual void Render(rw::Camera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze);
     void RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness);
-    virtual bool HasSoftParticles();
-    // what the soft ones need for a part, false where it isn't there yet
-    static bool PreparePartSoft();
+    bool HasSoftParticles();
     static void WarmUpSoft(rw::Camera* camPtr);
     virtual bool FreePrtFromPrim(FxSystem_c* pFxSys);
     bool UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr);

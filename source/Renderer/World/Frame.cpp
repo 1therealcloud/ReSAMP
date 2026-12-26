@@ -211,13 +211,11 @@ enum
     NUM_SCENE_PARTS
 };
 static rw::vk::DrawPart* s_apParts[NUM_SCENE_PARTS];
-// a job puts its entities in its list first (the collect group), then its parts are recorded from it by another
+// a job puts its entities in its list while the scene is built, then its parts are recorded from it as it's drawn
 static CJobGroup s_collectGroup;
 static CJobGroup s_partGroup;
 static thread_local int32 s_nPartJob;
 static std::atomic<int32> s_nPartJobsLeft;
-// a job's parts are recorded when its list is filled and they're open, by whichever is later
-static std::atomic<int32> s_anPartJobReady[NUM_SCENE_PART_JOBS];
 static bool s_bCollectStarted;
 
 int32 GetScenePartJob()
@@ -268,18 +266,18 @@ static void EndPartJob()
     s_nPartJob = 0;
 }
 
-static void RecordParts(int32 job)
+static void RecordParts(int32 job, int32 set)
 {
     ZoneScopedN("RecordParts");
-    // the draws have their own, but the passes set the thread's around them
-    BeginPartJob(job);
+    const int32 oldSet = CVisibilityPlugins::GetSceneSet();
+    CVisibilityPlugins::SetSceneSet(set);
     if (job == 0)
         RecordPart(SCENE_PART_PEDS);
     RecordPart(SCENE_PART_FAR_SOLID + job);
     RecordPart(SCENE_PART_FAR + job);
     if (s_nPartJobsLeft.fetch_sub(1) == 1)
         RecordPart(SCENE_PART_WEAPONS);
-    EndPartJob();
+    CVisibilityPlugins::SetSceneSet(oldSet);
 }
 
 // the entities of a job's parts, in its list
@@ -293,28 +291,20 @@ static void CollectParts(int32 job)
     CVisibilityPlugins::EndSceneList();
 }
 
-static void PartJobReady(int32 job)
-{
-    if (s_anPartJobReady[job].fetch_add(1) == 1)
-        CJobManager::RunJobLater(s_partGroup, [job] { RecordParts(job); });
-}
-
 static void StartCollectParts()
 {
     CRenderer::SplitParts();
     for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
-    {
-        s_anPartJobReady[i].store(0);
         CVisibilityPlugins::OpenSceneList(i, LightsGetPartWorld(i));
-    }
     for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
-        CJobManager::RunJobLater(s_collectGroup, [i] {
+        CJobManager::RunJobLater(s_collectGroup, [i, set = CVisibilityPlugins::GetSceneSet()] {
             ZoneScopedN("CollectParts");
+            const int32 oldSet = CVisibilityPlugins::GetSceneSet();
+            CVisibilityPlugins::SetSceneSet(set);
             BeginPartJob(i);
             CollectParts(i);
             EndPartJob();
-            // before this one is done, so who has waited for all of the first group can wait for the second
-            PartJobReady(i);
+            CVisibilityPlugins::SetSceneSet(oldSet);
         });
     s_bCollectStarted = true;
 }
@@ -333,7 +323,7 @@ void StartSceneCollect()
 {
     ZoneScopedN("StartSceneCollect");
     s_bCollectStarted = false;
-    // the mirror's scene comes before and has the same lists
+    // the mirror's scene is collected before
     if (CMirrors::TypeOfMirror != CMirrors::MIRTYPE_NONE || !IsSkyDrawnLast() || CJobManager::GetNumThreads() <= 1)
         return;
 
@@ -352,89 +342,100 @@ void StartSceneCollect()
 
 static void RenderOrPutPart(int32 part)
 {
-    if (s_apParts[part])
-        rw::vk::putPart(s_apParts[part]);
-    else
-        RenderPart(part);
+    const int32 set = CVisibilityPlugins::GetSceneSet();
+    rw::vk::later([part, set] {
+        const int32 oldSet = CVisibilityPlugins::GetSceneSet();
+        CVisibilityPlugins::SetSceneSet(set);
+        if (s_apParts[part])
+            rw::vk::putPart(s_apParts[part]);
+        else
+            RenderPart(part);
+        CVisibilityPlugins::SetSceneSet(oldSet);
+    });
 }
 
-// the particles, a part a worker builds from the scene's start on
-static rw::vk::DrawPart* s_pFxPart;
-static CJobGroup s_fxGroup;
-
-static void StartFxPart()
+// what a worker puts in a list of its own while the scene is built, drawn whole where it's its turn
+struct SWorkerList
 {
-    if (!g_fxMan.PreparePart())
-        return;
-    s_pFxPart = rw::vk::openPart();
-    if (!s_pFxPart)
-        return;
-    CJobManager::RunJobLater(s_fxGroup, [pPart = s_pFxPart] {
-        rw::vk::beginPart(pPart);
+    rw::vk::DrawList* pDraws;
+    CJobGroup group;
+    bool bStarted;
+};
+
+template <class F>
+static void StartWorkerList(SWorkerList& list, const F& function)
+{
+    if (!list.pDraws)
+        list.pDraws = rw::vk::createDrawList();
+    rw::vk::openList(list.pDraws);
+    list.bStarted = true;
+    CJobManager::RunJobLater(list.group, [pDraws = list.pDraws, function] {
+        rw::vk::beginList(pDraws);
+        function();
+        rw::vk::endList(pDraws);
+    });
+}
+
+// false when none was started
+static bool DrawWorkerList(SWorkerList& list)
+{
+    if (!list.bStarted)
+        return false;
+    list.bStarted = false;
+    rw::vk::later([pDraws = list.pDraws] { rw::vk::drawList(pDraws, 0, rw::vk::listLength(pDraws)); });
+    return true;
+}
+
+static SWorkerList s_fxList;
+static SWorkerList s_radarList;
+
+static void StartFxList()
+{
+    StartWorkerList(s_fxList, [] {
         // as they are after the scene
         rw::SetRenderState(rw::GSALPHATEST, FALSE);
         rw::SetRenderState(rw::FOGENABLE, FALSE);
         rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
         rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
         g_fx.Render(TheCamera.m_pRwCamera, false);
-        rw::vk::endPart(pPart);
     });
 }
 
-static void RenderOrPutFx()
+static void RenderFx()
 {
-    static bool s_bWarmedUp;
-    if (!s_bWarmedUp)
-    {
-        s_bWarmedUp = true;
-        FxEmitterBP_c::WarmUpSoft(TheCamera.m_pRwCamera);
-    }
+    FxEmitterBP_c::WarmUpSoft(TheCamera.m_pRwCamera);
 
-    if (!s_pFxPart)
+    if (!DrawWorkerList(s_fxList))
     {
         g_fx.Render(TheCamera.m_pRwCamera, false);
         return;
     }
-    g_fxMan.PutPart();
-    rw::vk::putPart(s_pFxPart);
-    s_pFxPart = NULL;
-    // as it leaves them
+    // as they leave them
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
     rw::SetRenderState(rw::ALPHATESTREF, 0);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
 }
 
-// the radar, the same way
-static rw::vk::DrawPart* s_pRadarPart;
-static CJobGroup s_radarGroup;
-
-static void StartRadarPart()
+static void StartRadarList()
 {
     if (!CHud::IsRadarDrawn() || FrontEndMenuManager.m_field5c)
         return;
-    s_pRadarPart = rw::vk::openPart();
-    if (!s_pRadarPart)
-        return;
-    CJobManager::RunJobLater(s_radarGroup, [pPart = s_pRadarPart] {
-        rw::vk::beginPart(pPart);
+    StartWorkerList(s_radarList, [] {
         // as Render2dStuff has them
         rw::SetRenderState(rw::ZTESTENABLE, FALSE);
         rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
         rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
         rw::SetRenderState(rw::GSALPHATEST, FALSE);
         CHud::SetStatesBefore();
-        CHud::RenderRadar();
-        rw::vk::endPart(pPart);
+        CHud::DrawRadar();
     });
 }
 
-bool PutRadarPart()
+bool DrawRadarList()
 {
-    if (!s_pRadarPart)
+    if (!DrawWorkerList(s_radarList))
         return false;
-    rw::vk::putPart(s_pRadarPart);
-    s_pRadarPart = NULL;
     CHud::SetStatesAfterRadar();
     return true;
 }
@@ -445,26 +446,37 @@ void WaitForSceneCollect()
     CStreaming::RenderEntitiesOfParts();
 }
 
-void WaitForSceneParts()
+void WaitForSceneBuild()
 {
     WaitForSceneCollect();
-    s_fxGroup.Wait();
-    s_radarGroup.Wait();
+    s_fxList.group.Wait();
+    s_radarList.group.Wait();
+    s_fxList.bStarted = s_radarList.bStarted = false;
+}
+
+void EndSceneParts()
+{
     s_partGroup.Wait();
-    s_pFxPart = s_pRadarPart = NULL;
     memset(s_apParts, 0, sizeof(s_apParts));
 }
 
 void RenderWeaponPeds()
 {
-    if (s_apParts[SCENE_PART_WEAPONS])
-    {
-        rw::vk::putPart(s_apParts[SCENE_PART_WEAPONS]);
-        // of what's drawn without a part
-        CVisibilityPlugins::RenderSceneListWeapons(SCENE_LIST_MAIN);
-    }
-    else
-        CVisibilityPlugins::RenderWeaponPedsForPC();
+    const int32 set = CVisibilityPlugins::GetSceneSet();
+    rw::vk::later([set] {
+        const int32 oldSet = CVisibilityPlugins::GetSceneSet();
+        CVisibilityPlugins::SetSceneSet(set);
+        if (s_apParts[SCENE_PART_WEAPONS])
+        {
+            rw::vk::putPart(s_apParts[SCENE_PART_WEAPONS]);
+            // of what's drawn without a part
+            CVisibilityPlugins::RenderSceneListWeapons(SCENE_LIST_MAIN);
+        }
+        else
+            for (int32 i = 0; i < NUM_SCENE_LISTS; i++)
+                CVisibilityPlugins::RenderSceneListWeapons(i);
+        CVisibilityPlugins::SetSceneSet(oldSet);
+    });
     CVisibilityPlugins::ResetWeaponPedsForPC();
 }
 
@@ -478,6 +490,21 @@ static bool OpenParts()
             return false;
     }
     return true;
+}
+
+// the workers record the parts from the lists while the rest is drawn around them
+static void StartParts(int32 set)
+{
+    CRenderer::PrepareRastersOfParts();
+    if (!OpenParts())
+    {
+        // they're drawn from the lists here
+        memset(s_apParts, 0, sizeof(s_apParts));
+        return;
+    }
+    s_nPartJobsLeft.store(NUM_SCENE_PART_JOBS);
+    for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
+        CJobManager::RunJobLater(s_partGroup, [i, set] { RecordParts(i, set); });
 }
 
 // all that the scene draws of the game's entities is put in lists here, but for what the parts' jobs still do of theirs
@@ -495,7 +522,6 @@ static void CollectScene(bool bOnWorker, bool bDeferPeds)
     CRenderer::CollectSortedOpaqueMeshes();
     CVisibilityPlugins::EndSceneList();
 
-    s_nPartJobsLeft.store(NUM_SCENE_PART_JOBS);
     if (bOnWorker)
     {
         if (!bStarted)
@@ -504,16 +530,9 @@ static void CollectScene(bool bOnWorker, bool bDeferPeds)
             StartCollectParts();
             s_bCollectStarted = false;
         }
-        CRenderer::PrepareRastersOfParts();
-        if (OpenParts())
-            for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
-                PartJobReady(i);
-        else
-        {
-            // the main thread draws from their lists
-            memset(s_apParts, 0, sizeof(s_apParts));
-            WaitForSceneCollect();
-        }
+        rw::vk::later([set = CVisibilityPlugins::GetSceneSet()] { StartParts(set); });
+        StartFxList();
+        StartRadarList();
     }
     else
     {
@@ -522,12 +541,6 @@ static void CollectScene(bool bOnWorker, bool bDeferPeds)
         for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
             CollectParts(i);
     }
-    if (bOnWorker)
-    {
-        StartFxPart();
-        StartRadarPart();
-    }
-
     CVisibilityPlugins::BeginSceneList(SCENE_LIST_MAIN);
     CRenderer::CollectRoads();
     CRenderer::CollectEverythingBarRoads();
@@ -605,7 +618,7 @@ void RenderScene(bool bOnWorker)
     rw::SetRenderState(rw::ALPHATESTREF, g_view.area == AREA_MAIN_MAP ? 100 : 0);
 
     // the workers' boats
-    if (s_apParts[SCENE_PART_NEAR] && CRenderer::HasSortedBoats())
+    if (CRenderer::HasSortedBoats())
         WaitForSceneCollect();
     CVisibilityPlugins::RenderBoatAlphaAtomics();
 
@@ -672,7 +685,7 @@ void RenderEffects()
 
     CCoronas::Render();
 
-    RenderOrPutFx();
+    RenderFx();
 
     CWaterCannons::Render();
 
@@ -695,10 +708,10 @@ void RenderEffects()
     CRenderer::RenderFirstPersonVehicle();
 
     // the scene the cars reflect next frame, not graded or blurred twice
-    CustomPipeTakeSceneCopy();
+    rw::vk::later([] { CustomPipeTakeSceneCopy(); });
 
     // the heat haze is known then, and may draw them again
-    s_fxGroup.Wait();
+    s_fxList.group.Wait();
     CPostEffects::Render();
 }
 

@@ -15,7 +15,6 @@
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Font.h"
-#include "../Renderer/Im2dCache.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/ScreenScale.h"
 #include "ClientConfig.h"
@@ -329,8 +328,8 @@ bool GuiHudHidden()
     return pPed && pPed->IsDancing();
 }
 
-// optimisation: the textdraws are laid out and drawn once, then their triangles are replayed until one of them changes
-static CIm2dCache s_textDrawCache;
+// optimisation: the textdraws are laid out once, then they're drawn from the list until one of them changes
+static rw::vk::DrawList* s_pTextDrawList;
 static uint64 s_textDrawKey;
 
 static uint64 HashBytes(uint64 h, const void* data, size_t size)
@@ -394,20 +393,25 @@ void GuiRender2d()
         // what earlier text left in the font buffer isn't theirs
         CFont::RenderFontBuffer();
         uint64 key = TextDrawKey(textDraws);
-        if (key && key == s_textDrawKey && s_textDrawCache.IsValid())
+        if (!key)
         {
-            s_textDrawCache.Replay();
+            s_textDrawKey = 0;
+            textDraws->Draw();
+            CFont::RenderFontBuffer();
             return;
         }
-        s_textDrawKey = key;
-        if (key)
-            s_textDrawCache.BeginRecord();
-        textDraws->Draw();
-        CFont::RenderFontBuffer();
-        if (key)
-            s_textDrawCache.EndRecord();
-        else
-            s_textDrawCache.Invalidate();
+        if (key != s_textDrawKey)
+        {
+            s_textDrawKey = key;
+            if (!s_pTextDrawList)
+                s_pTextDrawList = rw::vk::createDrawList();
+            rw::vk::openList(s_pTextDrawList);
+            rw::vk::beginList(s_pTextDrawList);
+            textDraws->Draw();
+            CFont::RenderFontBuffer();
+            rw::vk::endList(s_pTextDrawList);
+        }
+        rw::vk::drawList(s_pTextDrawList, 0, rw::vk::listLength(s_pTextDrawList));
     }
 }
 

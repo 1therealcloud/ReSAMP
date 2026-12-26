@@ -107,7 +107,6 @@ private:
     int32 Update(float deltaTime);
     void BeforeRender();
     void Render(rw::Camera* camPtr, float brightness, bool doHeatHaze);
-    bool HasSoftParticles();
     bool FreePrtFromSystem(FxSystem_c* pFxSys);
 
 public:

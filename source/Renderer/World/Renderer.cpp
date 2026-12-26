@@ -110,7 +110,7 @@ static SDrawRange s_barRoadsDraws;
 static SDrawRange s_lodDraws;
 static SDrawRange s_lodAlphaDraws;
 static SDrawRange s_alphaDraws;
-static SDrawRange s_deferredPedDraws;
+static SDrawRange s_aDeferredPedDraws[NUM_SCENE_SETS];
 static SDrawRange s_underwaterDraws;
 static SDrawRange s_firstPersonDraws;
 // the visible entities' and lods' distances from the camera, as they were added
@@ -262,12 +262,16 @@ static int32 GetSortedAlphaRef()
     return g_view.area == AREA_MAIN_MAP ? 100 : 0;
 }
 
-static void SetEntityStates()
+static void SetEntityDrawStates()
 {
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+}
 
+static void SetEntityStates()
+{
+    SetEntityDrawStates();
     DeActivateDirectional();
     SetAmbientColours();
 }
@@ -295,7 +299,7 @@ void CRenderer::RenderRoads()
 {
     CRenderZone zone("CRenderer::RenderRoads");
     SetEntityStates();
-    CGpuScene::Draw(GPU_SCENE_ROADS);
+    rw::vk::later([] { CGpuScene::Draw(GPU_SCENE_ROADS); });
     CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_roadDraws);
 }
 
@@ -310,7 +314,7 @@ void CRenderer::CollectFadingInEntities(int32 half)
 void CRenderer::RenderFadingInVehiclesSolid(int32 half)
 {
     CRenderZone zone("CRenderer::RenderFadingInVehiclesSolid");
-    SetEntityStates();
+    SetEntityDrawStates();
     rw::SetRenderState(rw::ALPHATESTREF, GetSortedAlphaRef());
     CVisibilityPlugins::RenderFadingVehiclesSolid(half);
 }
@@ -318,7 +322,7 @@ void CRenderer::RenderFadingInVehiclesSolid(int32 half)
 void CRenderer::RenderFadingInEntities(int32 half)
 {
     CRenderZone zone("CRenderer::RenderFadingInEntities");
-    SetEntityStates();
+    SetEntityDrawStates();
     rw::SetRenderState(rw::ALPHATESTREF, GetSortedAlphaRef());
     CVisibilityPlugins::RenderFadingEntities(half);
 }
@@ -572,12 +576,12 @@ static void DrawWithLodZShift(const SDrawRange& range, bool bOpaque)
 
     if (bOpaque)
     {
-        CustomPipeBatchBegin();
-        CGpuScene::Draw(GPU_SCENE_LODS);
+        rw::vk::later([] { CustomPipeBatchBegin(); });
+        rw::vk::later([] { CGpuScene::Draw(GPU_SCENE_LODS); });
     }
     CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, range);
     if (bOpaque)
-        CustomPipeBatchEnd();
+        rw::vk::later([] { CustomPipeBatchEnd(); });
 
     Scene.camera->endUpdate();
     Scene.camera->zShift = oldZShift;
@@ -599,11 +603,11 @@ void CRenderer::RenderEverythingBarRoads()
     CRenderZone zone("CRenderer::RenderEverythingBarRoads");
     SetSolidPassStates();
 
-    CustomPipeBatchBegin();
-    CGpuScene::Draw(GPU_SCENE_MAIN);
+    rw::vk::later([] { CustomPipeBatchBegin(); });
+    rw::vk::later([] { CGpuScene::Draw(GPU_SCENE_MAIN); });
     CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_barRoadsDraws);
     CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_sortedOpaqueDraws);
-    CustomPipeBatchEnd();
+    rw::vk::later([] { CustomPipeBatchEnd(); });
 
     DrawWithLodZShift(s_lodDraws, true);
 }
@@ -724,19 +728,19 @@ void CRenderer::SplitParts()
 void CRenderer::CollectDeferredPeds()
 {
     ZoneScopedN("CRenderer::CollectDeferredPeds");
-    s_deferredPedDraws.first = CVisibilityPlugins::GetSceneListLength();
+    s_aDeferredPedDraws[CVisibilityPlugins::GetSceneSet()].first = CVisibilityPlugins::GetSceneListLength();
     SetEntityStates();
     rw::SetRenderState(rw::ALPHATESTREF, GetSolidAlphaRef());
     for (int32 i = 0; i < s_nNoOfDeferredPeds; i++)
         RenderOneNonRoad(s_aDeferredPedPtrs[i]);
-    s_deferredPedDraws.last = CVisibilityPlugins::GetSceneListLength();
+    s_aDeferredPedDraws[CVisibilityPlugins::GetSceneSet()].last = CVisibilityPlugins::GetSceneListLength();
 }
 
 void CRenderer::RenderDeferredPeds()
 {
     CRenderZone zone("RenderDeferredPeds");
     SetSolidPassStates();
-    CVisibilityPlugins::DrawSceneList(0, s_deferredPedDraws);
+    CVisibilityPlugins::DrawSceneList(0, s_aDeferredPedDraws[CVisibilityPlugins::GetSceneSet()]);
 }
 
 void CRenderer::CollectFirstPersonVehicle()

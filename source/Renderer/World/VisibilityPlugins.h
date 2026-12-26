@@ -13,6 +13,13 @@ class CPed;
 // each of the parts' jobs has one (GetScenePartJob), and the main thread
 #define SCENE_LIST_MAIN NUM_SCENE_PART_JOBS
 #define NUM_SCENE_LISTS (NUM_SCENE_PART_JOBS + 1)
+// the scene is built whole before it's drawn, so the mirror's pass has lists of its own
+enum
+{
+    SCENE_SET_MAIN,
+    SCENE_SET_MIRROR,
+    NUM_SCENE_SETS
+};
 
 // the draws of a scene list from first up to last
 struct SDrawRange
@@ -42,6 +49,9 @@ public:
     static void RenderAtomic(void* pObj, float dist);
     static void RenderBlurredAtomic(void* pObj, float dist);
     static void RenderAlphaAtomics();
+    // whose lists the thread fills or draws
+    static void SetSceneSet(int32 set);
+    static int32 GetSceneSet();
     // empties a scene list, on the main thread. its draws start with the render states here, and are lit by pWorld's
     // lights, the current one's without it
     static void OpenSceneList(int32 list, rw::World* pWorld = NULL);

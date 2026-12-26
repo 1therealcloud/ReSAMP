@@ -134,10 +134,9 @@ public:
     static void DrawCrossHairs();
     static void DrawAreaName();
     static void DrawMissionTimers();
+    // after CRadar::BeforeRender, with the states Draw begins with. leaves those of SetStatesAfterRadar
     static void DrawRadar();
     static bool IsRadarDrawn();
-    // after CRadar::BeforeRender, with the states Draw begins with. leaves those of SetStatesAfterRadar
-    static void RenderRadar();
     static void SetStatesBefore();
     static void SetStatesAfterRadar();
     static void DrawHelpText();

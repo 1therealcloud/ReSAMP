@@ -271,7 +271,6 @@ add_executable(gta_sa WIN32
 	World/Glass.cpp
 	Renderer/World/Frame.cpp
 	Renderer/World/GpuScene.cpp
-	Renderer/Im2dCache.cpp
 	Renderer/Gamma.cpp
 	Renderer/MBlur.cpp
 	Renderer/World/Occlusion.cpp

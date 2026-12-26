@@ -63,6 +63,7 @@ const FrameTimings& GetFrameTimings()
 
 void DoRWStuffEndOfFrame()
 {
+    ASSERT(!rw::vk::inList(), "nothing can be presented while a frame is built");
     ZoneScopedN("DoRWStuffEndOfFrame");
     Scene.camera->endUpdate();
     RsCameraShowRaster(Scene.camera);
@@ -202,38 +203,18 @@ static void BuildMenu()
     GuiBeforeRender();
 }
 
-// false if the camera can't draw
-static bool DrawScene()
+static void RenderScenePasses()
 {
     CMirrors::BeforeMainRender();
-
-    // samp: textdraw model previews render to texture before the main camera update
-    GuiPreRender();
-
-    // optimisation: before the camera's update, whose pass the build would otherwise end and begin again,
-    // resolving its multisampled colour for nothing
-    if (AreRtShadowsEnabled() || AreRtReflectionsEnabled())
-        WaitForSceneCollect();
-    RtShadowsBuild();
 
     if (g_view.weather.LightningFlash)
     {
         g_view.colours.m_nSkyBottomRed = g_view.colours.m_nSkyBottomGreen = g_view.colours.m_nSkyBottomBlue = 255;
-        if (!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
-        {
-            WaitForSceneParts();
-            return false;
-        }
+        DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255);
     }
     else
-    {
-        if (!DoRWStuffStartOfFrame_Horizon(g_view.colours.m_nSkyTopRed, g_view.colours.m_nSkyTopGreen, g_view.colours.m_nSkyTopBlue, g_view.colours.m_nSkyBottomRed,
-                                           g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSkyBottomBlue, 255))
-        {
-            WaitForSceneParts();
-            return false;
-        }
-    }
+        DoRWStuffStartOfFrame_Horizon(g_view.colours.m_nSkyTopRed, g_view.colours.m_nSkyTopGreen, g_view.colours.m_nSkyTopBlue, g_view.colours.m_nSkyBottomRed,
+                                      g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSkyBottomBlue, 255);
 
     DefinedState();
 
@@ -253,20 +234,19 @@ static bool DrawScene()
     TheCamera.RenderMotionBlur();
 
     Render2dStuff();
-    return true;
 }
 
-static bool DrawMenuBackground()
+static void RenderMenuBackground()
 {
     CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
     CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
     Scene.camera->clear((rw::RGBA*)&gColourTop, rw::Camera::CLEARZ);
-    return RsCameraBeginUpdate(Scene.camera) != FALSE;
+    RsCameraBeginUpdate(Scene.camera);
 }
 
 // the menu, the fade and the gui, over the scene
-static void DrawOverlays()
+static void RenderOverlays()
 {
     drawMenu();
 
@@ -275,11 +255,49 @@ static void DrawOverlays()
 
     Render2dStuffAfterFade();
 
-    // the gui and the net change the world
-    WaitForSceneParts();
+    // the gui changes the world
+    WaitForSceneBuild();
 
     // samp: the gui overlay of its d3d9 present hook, over the fade
     GuiRender();
+}
+
+// all that a frame draws, in its order. it's put in here while the world stands still, and drawn from here alone
+static rw::vk::DrawList* s_pFrameList;
+
+static void BuildFrame()
+{
+    ZoneScopedN("BuildFrame");
+    const bool bScene = IsSceneSeen();
+    if (bScene)
+    {
+        BuildScene();
+        // samp: textdraw model previews render to texture before the main camera update
+        GuiPreRender();
+        if (AreRtShadowsEnabled() || AreRtReflectionsEnabled())
+            WaitForSceneCollect();
+        RtShadowsBuild();
+    }
+    else
+        BuildMenu();
+
+    if (!s_pFrameList)
+        s_pFrameList = rw::vk::createDrawList();
+    rw::vk::openList(s_pFrameList);
+    rw::vk::beginList(s_pFrameList);
+    if (bScene)
+        RenderScenePasses();
+    else
+        RenderMenuBackground();
+    RenderOverlays();
+    rw::vk::endList(s_pFrameList);
+}
+
+static void DrawFrame()
+{
+    ZoneScopedN("DrawFrame");
+    rw::vk::drawList(s_pFrameList, 0, rw::vk::listLength(s_pFrameList));
+    EndSceneParts();
 }
 
 // a frame: the game, what is drawn of it, the drawing and the present, one after another
@@ -301,23 +319,16 @@ void Idle(void* param)
     // from here the frame is built and recorded, the present thread submits it
     rw::vk::reflexMarker(rw::vk::REFLEX_RENDERSUBMIT_START);
 
-    const bool bScene = IsSceneSeen();
-    if (bScene)
-        BuildScene();
-    else
-        BuildMenu();
-
-    if (!(bScene ? DrawScene() : DrawMenuBackground()))
-        return;
-    const uint64 rendered = SDL_GetTicksNS();
-    DrawOverlays();
+    BuildFrame();
+    const uint64 built = SDL_GetTicksNS();
+    DrawFrame();
     const uint64 drawn = SDL_GetTicksNS();
     DoRWStuffEndOfFrame();
     const uint64 frameEnd = SDL_GetTicksNS();
 
     s_frameTimings.update = updated - frameStart - s_netTime;
-    s_frameTimings.scene = rendered - updated;
-    s_frameTimings.ui = drawn - rendered;
+    s_frameTimings.build = built - updated;
+    s_frameTimings.draw = drawn - built;
     s_frameTimings.net = s_netTime;
     s_frameTimings.present = frameEnd - drawn;
 }

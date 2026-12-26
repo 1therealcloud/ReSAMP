@@ -7,6 +7,7 @@
 #include "../RwStuff/Setup.h"
 #include "FrameView.h"
 
+#include <atomic>
 #include <tracy/Tracy.hpp>
 
 #include <math.h>
@@ -37,6 +38,7 @@ static const CVector CLOUD_TO_MOON(0.0f, -0.99f, 0.15f);
 static float s_fDriftX;
 static float s_fDriftY;
 static float s_fSunVisibility = 1.0f;
+static std::atomic<float> s_fDrawnSunVisibility = 1.0f;
 
 bool IsCloudLayerEnabled()
 {
@@ -100,13 +102,17 @@ void CloudLayerRender()
     params.ambient[0] = (g_view.colours.m_nSkyTopRed * 0.4f + g_view.colours.m_nSkyBottomRed * 0.6f) / 255.0f;
     params.ambient[1] = (g_view.colours.m_nSkyTopGreen * 0.4f + g_view.colours.m_nSkyBottomGreen * 0.6f) / 255.0f;
     params.ambient[2] = (g_view.colours.m_nSkyTopBlue * 0.4f + g_view.colours.m_nSkyBottomBlue * 0.6f) / 255.0f;
-    rw::vk::cloudsSetLayer(&params);
-    if (IsCameraUnderLayer())
-        rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH);
-
-    const CVector& vecSun = g_view.vecToSun;
-    rw::V3d dir = {vecSun.x, vecSun.y, vecSun.z};
-    s_fSunVisibility = rw::vk::cloudsTransmittance(dir);
+    const bool bRender = IsCameraUnderLayer();
+    const bool bHigh = CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH;
+    const rw::V3d dir = {g_view.vecToSun.x, g_view.vecToSun.y, g_view.vecToSun.z};
+    rw::vk::later([params, bRender, bHigh, dir] {
+        rw::vk::cloudsSetLayer(&params);
+        if (bRender)
+            rw::vk::cloudsRender(bHigh);
+        s_fDrawnSunVisibility = rw::vk::cloudsTransmittance(dir);
+    });
+    // the last frame's
+    s_fSunVisibility = s_fDrawnSunVisibility;
 }
 
 void CloudLayerRenderOverScene()
@@ -114,7 +120,8 @@ void CloudLayerRenderOverScene()
     if (!IsCloudLayerEnabled() || g_view.area != AREA_MAIN_MAP || IsCameraUnderLayer())
         return;
     CRenderZone zone("CloudLayerRenderOverScene");
-    rw::vk::cloudsRender(CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH);
+    const bool bHigh = CExtraSettings::Get(EXTRA_SETTING_CLOUDS) == SKY_VOLUMETRIC_HIGH;
+    rw::vk::later([bHigh] { rw::vk::cloudsRender(bHigh); });
 }
 
 float CloudLayerSunVisibility()

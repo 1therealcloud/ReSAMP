@@ -2271,10 +2271,12 @@ void CMirrors::BeforeMainRender()
             bRenderingReflection = true;
             DefinedState();
 
+            CVisibilityPlugins::SetSceneSet(SCENE_SET_MIRROR);
             RenderScene();
 
             CVisibilityPlugins::RenderWeaponPedsForPC();
             CVisibilityPlugins::ResetWeaponPedsForPC();
+            CVisibilityPlugins::SetSceneSet(SCENE_SET_MAIN);
 
             bRenderingReflection = false;
 

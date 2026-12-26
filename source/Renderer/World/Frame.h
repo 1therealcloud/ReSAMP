@@ -1,4 +1,4 @@
-// what a frame draws, in the order App/Frame.cpp calls it
+// what a frame draws, in the order App/Frame.cpp calls it: with a list begun, it's all put in the list and drawn from it later
 #pragma once
 
 #include "../../Core/_types.h"
@@ -18,14 +18,16 @@ void RenderWeaponPeds();
 // the jobs that draw the scene's parts, and which one this thread is in, 0 also for the main one
 #define NUM_SCENE_PART_JOBS 2
 int32 GetScenePartJob();
-// the radar where a worker has built it, false where it hasn't
-bool PutRadarPart();
+// the radar where a worker has it in a list, false where none does
+bool DrawRadarList();
 // until the workers have what they draw in their lists, and read nothing of the game's any more
 void WaitForSceneCollect();
 // the workers begin with their entities while the main thread gets the rest of the frame ready
 void StartSceneCollect();
-// until they've drawn it too: before models, textures or the settings are changed
-void WaitForSceneParts();
+// until all that's put in lists by workers is
+void WaitForSceneBuild();
+// when all is drawn: until the workers have recorded the parts of it
+void EndSceneParts();
 void RenderEffects();
 void Render2dStuff();
 void drawMenu();

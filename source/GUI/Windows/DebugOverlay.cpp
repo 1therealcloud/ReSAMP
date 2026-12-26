@@ -144,7 +144,7 @@ static int Percent(int32 part, int32 total)
 // the frame's times, in ms
 struct DebugTimes
 {
-    float update, scene, ui, net, present, wait, gpu;
+    float update, build, draw, net, present, wait, gpu;
 };
 
 // the streaming counters and the frame's times over the last second
@@ -168,8 +168,8 @@ static void UpdateDebugRates()
     const FrameTimings& timings = GetFrameTimings();
     DebugTimes& sum = s_debugRates.sum;
     sum.update += timings.update / NS_PER_MS;
-    sum.scene += timings.scene / NS_PER_MS;
-    sum.ui += timings.ui / NS_PER_MS;
+    sum.build += timings.build / NS_PER_MS;
+    sum.draw += timings.draw / NS_PER_MS;
     sum.net += timings.net / NS_PER_MS;
     sum.present += timings.present / NS_PER_MS;
     rw::vk::FrameStats frameStats;
@@ -183,7 +183,7 @@ static void UpdateDebugRates()
     if (now - s_debugRates.time < SDL_NS_PER_SECOND)
         return;
     const float n = (float)s_debugRates.numFrames;
-    s_debugRates.times = {sum.update / n, sum.scene / n, sum.ui / n, sum.net / n, sum.present / n, sum.wait / n, sum.gpu / n};
+    s_debugRates.times = {sum.update / n, sum.build / n, sum.draw / n, sum.net / n, sum.present / n, sum.wait / n, sum.gpu / n};
     sum = {};
     uint64 allocated = CMemoryMgr::GetStats().allocated;
     // the first second after the mode's switched on has nothing to compare with
@@ -271,7 +271,7 @@ static void DrawDebug(float k)
     snprintf(lines[numLines++], sizeof(lines[0]), "fps: %d, %s ms", GetFps(), FormatFloat(a, sizeof(a), GetFrameTime()));
     const DebugTimes& times = s_debugRates.times;
     // the waits for the gpu aren't the cpu's work
-    float cpu = times.update + times.scene + times.ui + times.net + times.present - times.wait;
+    float cpu = times.update + times.build + times.draw + times.net + times.present - times.wait;
     snprintf(lines[numLines++], sizeof(lines[0]), "cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
     uint64_t committed, resident;
     int ram = GetProcessMemory(&committed, &resident) ? (int)(resident / MB) : 0;

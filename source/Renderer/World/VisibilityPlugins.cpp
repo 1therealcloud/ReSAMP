@@ -96,7 +96,8 @@ struct SSceneList
     // drawn already, their weapons aren't
     std::vector<CPed*> armedPeds;
 };
-static SSceneList s_sceneLists[NUM_SCENE_LISTS];
+static SSceneList s_aSceneLists[NUM_SCENE_SETS][NUM_SCENE_LISTS];
+static thread_local int32 s_nSceneSet;
 // the one the thread has begun
 static thread_local SSceneList* s_pSceneList;
 // the main thread's, whether RenderWeaponPedsForPC draws the scene's
@@ -105,7 +106,7 @@ static bool s_bWeaponsLeft;
 // what's drawn without one (a model preview) is the main thread's
 static SSceneList& GetSceneList()
 {
-    return s_pSceneList ? *s_pSceneList : s_sceneLists[SCENE_LIST_MAIN];
+    return s_pSceneList ? *s_pSceneList : s_aSceneLists[s_nSceneSet][SCENE_LIST_MAIN];
 }
 
 // the near half's first of the sorted entities, NULL when all are the far one's
@@ -193,18 +194,19 @@ rw::bool32 CVisibilityPlugins::PluginAttach()
 
 void CVisibilityPlugins::Initialise()
 {
-    for (SSceneList& scene : s_sceneLists)
-    {
-        scene.pDraws = rw::vk::createDrawList();
-        scene.pWeapons = rw::vk::createDrawList();
-        scene.weapons = {0, 0};
-        for (CLinkList<AlphaObjectInfo>* pList : {&scene.alphaAtomics, &scene.boatAtomics})
+    for (auto& aLists : s_aSceneLists)
+        for (SSceneList& scene : aLists)
         {
-            pList->Init(20);
-            pList->GetFirst()->item.dist = 0.0f;
-            pList->GetLast()->item.dist = 100000000.0f;
+            scene.pDraws = rw::vk::createDrawList();
+            scene.pWeapons = rw::vk::createDrawList();
+            scene.weapons = {0, 0};
+            for (CLinkList<AlphaObjectInfo>* pList : {&scene.alphaAtomics, &scene.boatAtomics})
+            {
+                pList->Init(20);
+                pList->GetFirst()->item.dist = 0.0f;
+                pList->GetLast()->item.dist = 100000000.0f;
+            }
         }
-    }
 
     m_alphaEntityList.Init(200);
     m_alphaEntityList.GetFirst()->item.dist = 0.0f;
@@ -221,22 +223,33 @@ void CVisibilityPlugins::Initialise()
 
 void CVisibilityPlugins::Shutdown()
 {
-    for (SSceneList& scene : s_sceneLists)
-    {
-        rw::vk::destroyDrawList(scene.pDraws);
-        rw::vk::destroyDrawList(scene.pWeapons);
-        scene.pDraws = scene.pWeapons = NULL;
-        scene.alphaAtomics.Shutdown();
-        scene.boatAtomics.Shutdown();
-    }
+    for (auto& aLists : s_aSceneLists)
+        for (SSceneList& scene : aLists)
+        {
+            rw::vk::destroyDrawList(scene.pDraws);
+            rw::vk::destroyDrawList(scene.pWeapons);
+            scene.pDraws = scene.pWeapons = NULL;
+            scene.alphaAtomics.Shutdown();
+            scene.boatAtomics.Shutdown();
+        }
     m_alphaEntityList.Shutdown();
     m_alphaUnderwaterEntityList.Shutdown();
     m_alphaReallyDrawLastList.Shutdown();
 }
 
+void CVisibilityPlugins::SetSceneSet(int32 set)
+{
+    s_nSceneSet = set;
+}
+
+int32 CVisibilityPlugins::GetSceneSet()
+{
+    return s_nSceneSet;
+}
+
 void CVisibilityPlugins::OpenSceneList(int32 list, rw::World* pWorld)
 {
-    SSceneList& scene = s_sceneLists[list];
+    SSceneList& scene = s_aSceneLists[s_nSceneSet][list];
     // the parts' are opened before the camera's update
     rw::vk::openList(scene.pDraws, pWorld, Scene.camera);
     scene.boatAtomics.Clear();
@@ -263,7 +276,7 @@ void CVisibilityPlugins::OpenSceneList(int32 list, rw::World* pWorld)
 void CVisibilityPlugins::BeginSceneList(int32 list)
 {
     ASSERT(!s_pSceneList);
-    s_pSceneList = &s_sceneLists[list];
+    s_pSceneList = &s_aSceneLists[s_nSceneSet][list];
     rw::vk::beginList(s_pSceneList->pDraws);
 }
 
@@ -280,7 +293,7 @@ int32 CVisibilityPlugins::GetSceneListLength()
 
 void CVisibilityPlugins::DrawSceneList(int32 list, const SDrawRange& range)
 {
-    rw::vk::drawList(s_sceneLists[list].pDraws, range.first, range.last);
+    rw::vk::drawList(s_aSceneLists[s_nSceneSet][list].pDraws, range.first, range.last);
 }
 
 void CVisibilityPlugins::AddWeaponPedForPC(CPed* pPed)
@@ -335,7 +348,8 @@ void CVisibilityPlugins::DrawWeaponsOfPeds()
 
 void CVisibilityPlugins::RenderSceneListWeapons(int32 list)
 {
-    rw::vk::drawList(s_sceneLists[list].pWeapons, s_sceneLists[list].weapons.first, s_sceneLists[list].weapons.last);
+    const SSceneList& scene = s_aSceneLists[s_nSceneSet][list];
+    rw::vk::drawList(scene.pWeapons, scene.weapons.first, scene.weapons.last);
 }
 
 void CVisibilityPlugins::RenderWeaponPedsForPC()
@@ -1080,7 +1094,7 @@ void CVisibilityPlugins::CollectBoatAlphaAtomics()
     {
         const int32 first = GetSceneListLength();
         pLink->item.RenderFn(pLink->item.pObj, pLink->item.dist);
-        scene.boatGlass.push_back({pLink->item.dist, (int32)(&scene - s_sceneLists), {first, GetSceneListLength()}});
+        scene.boatGlass.push_back({pLink->item.dist, (int32)(&scene - s_aSceneLists[s_nSceneSet]), {first, GetSceneListLength()}});
     }
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     atomics.Clear();
@@ -1090,7 +1104,7 @@ void CVisibilityPlugins::RenderBoatAlphaAtomics()
 {
     static std::vector<SBoatGlass> s_glass;
     s_glass.clear();
-    for (const SSceneList& scene : s_sceneLists)
+    for (const SSceneList& scene : s_aSceneLists[s_nSceneSet])
         s_glass.insert(s_glass.end(), scene.boatGlass.begin(), scene.boatGlass.end());
     std::stable_sort(s_glass.begin(), s_glass.end(), [](const SBoatGlass& a, const SBoatGlass& b) { return a.dist > b.dist; });
     for (const SBoatGlass& glass : s_glass)
@@ -1274,9 +1288,9 @@ struct SFadingRun
     // the batched ones' blended meshes
     int32 firstBlended, lastBlended;
 };
-static std::vector<SFadingRun> s_fadingRuns[NUM_SCENE_PART_JOBS];
+static std::vector<SFadingRun> s_aFadingRuns[NUM_SCENE_SETS][NUM_SCENE_PART_JOBS];
 // the half's vehicles' solid meshes are drawn, by the batch
-static bool s_bFadingBatched[NUM_SCENE_PART_JOBS];
+static bool s_bFadingBatched[NUM_SCENE_SETS][NUM_SCENE_PART_JOBS];
 
 // optimisation: whether a vehicle's opaque meshes are drawn at once with the half's others before the list, only the
 // blended ones back to front with the rest of it
@@ -1316,7 +1330,7 @@ void CVisibilityPlugins::SplitFadingEntities(int32 nWithFar)
 
 void CVisibilityPlugins::CollectFadingEntities(int32 half)
 {
-    std::vector<SFadingRun>& runs = s_fadingRuns[half];
+    std::vector<SFadingRun>& runs = s_aFadingRuns[s_nSceneSet][half];
     runs.clear();
 
     CLink<AlphaObjectInfo>* pNear = s_pNearFadingEntities ? s_pNearFadingEntities : m_alphaEntityList.GetFirst();
@@ -1351,9 +1365,9 @@ void CVisibilityPlugins::CollectFadingEntities(int32 half)
 
 void CVisibilityPlugins::RenderFadingVehiclesSolid(int32 half)
 {
-    std::vector<SFadingRun>& runs = s_fadingRuns[half];
-    s_bFadingBatched[half] = std::any_of(runs.begin(), runs.end(), [](const SFadingRun& run) { return run.bBatched; }) && CustomPipeCarBatchBegin();
-    if (!s_bFadingBatched[half])
+    std::vector<SFadingRun>& runs = s_aFadingRuns[s_nSceneSet][half];
+    s_bFadingBatched[s_nSceneSet][half] = std::any_of(runs.begin(), runs.end(), [](const SFadingRun& run) { return run.bBatched; }) && CustomPipeCarBatchBegin();
+    if (!s_bFadingBatched[s_nSceneSet][half])
         return;
     for (SFadingRun& run : runs)
     {
@@ -1368,10 +1382,10 @@ void CVisibilityPlugins::RenderFadingVehiclesSolid(int32 half)
 
 void CVisibilityPlugins::RenderFadingEntities(int32 half)
 {
-    const std::vector<SFadingRun>& runs = s_fadingRuns[half];
+    const std::vector<SFadingRun>& runs = s_aFadingRuns[s_nSceneSet][half];
     if (runs.empty())
         return;
-    if (!s_bFadingBatched[half])
+    if (!s_bFadingBatched[s_nSceneSet][half])
     {
         DrawSceneList(half, {runs.front().range.first, runs.back().range.last});
         return;

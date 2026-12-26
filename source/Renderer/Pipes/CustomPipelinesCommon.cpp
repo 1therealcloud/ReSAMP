@@ -889,7 +889,7 @@ void CustomPipeTakeSceneCopy()
 {
     s_sceneSeen.bValid = false;
     rw::Camera* pCamera = rw::vk::currentCamera();
-    if (CustomPipeGetReflectionMode() != 1 || pCamera == NULL || pCamera != Scene.camera)
+    if (CustomPipeGetReflectionMode() != 1 || pCamera == NULL || !rw::vk::isCurrentCamera(Scene.camera))
         return;
     // optimisation: none when no car was drawn to reflect it this frame, one coming into view has its env map a frame
     const bool bWanted = s_bSceneCopyWanted;
@@ -972,7 +972,7 @@ rw::Texture* CustomPipeGetSceneCopy()
 {
     // other cameras (the mirrors', the model previews') don't see what the copy saw
     const int32 mode = s_bAtomicCached ? s_nAtomicReflectMode : CustomPipeGetReflectionMode();
-    if (rw::vk::currentCamera() != Scene.camera || mode != 1)
+    if (!rw::vk::isCurrentCamera(Scene.camera) || mode != 1)
         return NULL;
     // CustomPipePreparePart asks for it for a part
     if (!rw::vk::inPart())
@@ -992,7 +992,7 @@ bool CustomPipeCanTraceReflections()
     if (s_bAtomicCached)
         return s_bAtomicTrace;
     // the other cameras (the mirrors', the model previews') come before the build or aren't the world's
-    return s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::vk::currentCamera() == Scene.camera && rw::vk::rtReflectionsReady();
+    return s_bRtShaders && CustomPipeGetReflectionMode() == 2 && rw::vk::isCurrentCamera(Scene.camera) && rw::vk::rtReflectionsReady();
 }
 
 void CustomPipeTraceGlass(const rwpipe::DrawItem* pItem, CPipeMeshParams* pParams, float fShininess)

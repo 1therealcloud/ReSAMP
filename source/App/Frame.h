@@ -11,8 +11,8 @@ void InitialiseGame();
 struct FrameTimings
 {
     uint64 update;  // the world and the audio, without net
-    uint64 scene;   // the render lists and the 3d
-    uint64 ui;      // the menu, the fade and the gui
+    uint64 build;   // all that the frame draws put in its list
+    uint64 draw;    // the list drawn
     uint64 net;     // sa-mp's frame
     uint64 present; // the frame's end
 };

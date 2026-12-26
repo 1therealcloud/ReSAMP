@@ -3,6 +3,7 @@
 #include "../../../Core/General.h"
 #include "../../../Core/Maths/Maths.h"
 #include "../../../Core/Maths/Vector.h"
+#include "../../../Core/Threading/JobManager.h"
 #include "../../../Core/Timer.h"
 #include "../../../World/Water/WaterLevel.h"
 #include "../../../World/Weather/Weather.h"
@@ -14,6 +15,7 @@
 #include "FxSystem.h"
 #include "FxUtils.h"
 
+#include <atomic>
 #include <tracy/Tracy.hpp>
 #include <unordered_map>
 
@@ -47,13 +49,15 @@ static rwsoft::Shader* s_pSoftShader;
 static bool s_bSoftShaderTried;
 // what's behind the particles: rw::vk::sceneDistance's raster
 static rw::Texture* s_pSoftDistance;
-// it for a part, made before the part's drawn (FxManager_c::PreparePart)
-static rw::Raster* s_pPartDistance;
+// it could be made, where they were drawn last. a list needs to know before it's drawn
+static std::atomic<bool> s_bSoftDistanceMade;
 
 // the soft particles' shader and what's behind them for what's drawn until FxSoftEnd, false where they stay hard
 static bool FxSoftBegin(rw::Camera* camPtr)
 {
-    if (camPtr != Scene.camera || rw::vk::currentCamera() != camPtr)
+    if (camPtr != Scene.camera || !rw::vk::isCurrentCamera(camPtr))
+        return false;
+    if (rwsoft::inList() && !s_bSoftDistanceMade)
         return false;
     ZoneScopedN("FxSoftBegin");
 
@@ -75,10 +79,16 @@ static bool FxSoftBegin(rw::Camera* camPtr)
         return false;
 
     // the frame's first soft prim makes it, after the opaque scene
-    rw::Raster* pRaster = rwsoft::inPart() ? s_pPartDistance : rwsoft::sceneDistance();
-    if (!pRaster)
-        return false;
-    s_pSoftDistance->raster = pRaster;
+    if (rwsoft::inList())
+        rwsoft::later([] { s_pSoftDistance->raster = rwsoft::sceneDistance(); });
+    else
+    {
+        rw::Raster* pRaster = rwsoft::sceneDistance();
+        s_bSoftDistanceMade = pRaster != NULL;
+        if (!pRaster)
+            return false;
+        s_pSoftDistance->raster = pRaster;
+    }
 
     rwsoft::im3dOverrideShader = s_pSoftShader;
     rwsoft::setTexture(1, s_pSoftDistance);
@@ -93,33 +103,28 @@ bool FxEmitterBP_c::HasSoftParticles()
     return m_numDrawn != 0 && m_isSoft && m_alphaOn && g_blendFunctions[m_srcBlendId] == rw::BLENDSRCALPHA;
 }
 
-bool FxEmitterBP_c::PreparePartSoft()
-{
-    // the first ones make what's needed
-    if (!s_pSoftShader || !s_pSoftDistance)
-        return false;
-    s_pPartDistance = rwsoft::preparePartDistance();
-    return s_pPartDistance != NULL;
-}
-
 static void FxSoftEnd()
 {
     rwsoft::setCoarseShading(FALSE);
     rwsoft::im3dOverrideShader = NULL;
     rwsoft::setTexture(1, NULL);
     // the raster is librw's, lent for the draws: librw's shutdown destroys the textures left, it mustn't take it
-    s_pSoftDistance->raster = NULL;
+    rwsoft::later([] { s_pSoftDistance->raster = NULL; });
 }
 
 // optimisation: the driver compiles the pipelines and the images are made at the first soft particles, that's 10 to 30 ms in
 // the middle of the game. the first frame drawn makes them instead
 void FxEmitterBP_c::WarmUpSoft(rw::Camera* camPtr)
 {
-    if (FxSoftBegin(camPtr))
-        FxSoftEnd();
+    if (s_bSoftDistanceMade)
+        return;
+    rwsoft::later([camPtr] {
+        if (FxSoftBegin(camPtr))
+            FxSoftEnd();
+    });
 }
 
-// the triangles held back to be drawn at once. the main thread's and a part's: the particles are drawn by a worker while the
+// the triangles held back to be drawn at once. the main thread's and a worker's: the particles are drawn by a worker while the
 // main thread draws the broken objects
 struct FxTriangles_t
 {
@@ -138,7 +143,7 @@ static FxTriangles_t s_aTriangles[2];
 
 static FxTriangles_t& GetTriangles()
 {
-    return s_aTriangles[rwsoft::inPart() ? 1 : 0];
+    return s_aTriangles[CJobManager::GetThreadIndex() > 0 ? 1 : 0];
 }
 
 void RenderBegin(rw::Raster* pRaster, rw::Matrix* pMatrix, uint32 rwFlags)
