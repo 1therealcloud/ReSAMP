@@ -124,7 +124,7 @@ enum VehiclePartPosn
 #define BIKE_MISC_A_POSN 11
 #define BIKE_MISC_B_POSN 12
 
-#define NUM_VEHICLE_STRUCTURES 127 // CVehicleStructure's pool size (50 in the original, 127 for multiplayer)
+#define NUM_VEHICLE_STRUCTURES 212 // CVehicleStructure's pool size, one for each vehicle model (50 in the original, 127 in sa-mp, more at once crashed it)
 
 // CVehicleModelInfo::m_compRules: two rules, one per 16 bits, each with up to three extras' numbers in its low nibbles (15: none) and its kind in the top nibble (0: no rule)
 #define COMPRULE_ONE_OF 1         // one of the listed extras
