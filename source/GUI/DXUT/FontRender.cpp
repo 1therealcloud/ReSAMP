@@ -75,7 +75,7 @@ void CGuiFont::Release()
     m_face.Release();
 }
 
-bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face)
+bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face, bool bCommonGlyphs)
 {
     Release();
     static uint32 s_lastId;
@@ -100,6 +100,8 @@ bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 qu
     // deviation: cleartype qualities get gdi's grayscale glyphs, as before
     if (!m_face.Create(height, width, weight, charset == FONT_CHARSET_SYMBOL, m_bAntialiased, face))
         return false;
+    if (!bCommonGlyphs)
+        return true;
     // optimisation: ascii and cyrillic are rendered up front, a new glyph mid game rerenders it and uploads its page
     for (uint32 ch = 0x20; ch < 0x7f; ch++)
         GetGlyph(ch);

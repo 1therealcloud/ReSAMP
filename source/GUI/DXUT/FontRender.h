@@ -45,8 +45,9 @@ public:
     CGuiFont();
     ~CGuiFont();
 
-    // D3DXCreateFontA arguments, mip levels / italic / precision / pitch are fixed like samp passes them
-    bool Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face);
+    // D3DXCreateFontA arguments, mip levels / italic / precision / pitch are fixed like samp passes them. bCommonGlyphs renders
+    // ascii and cyrillic up front, for a font that's drawn on the screen
+    bool Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face, bool bCommonGlyphs = true);
     void Release();
 
     // samp's CFontWrapper: DrawTextA through a sprite applies {RRGGBB} colour tags
@@ -78,6 +79,10 @@ public:
     int GetHeight() const
     {
         return m_nHeight;
+    }
+    int GetNumPages() const
+    {
+        return m_nPages;
     }
 
     struct GlyphQuad
