@@ -32,8 +32,6 @@ static uint8 BowGreen[NUM_RAINBOW_BANDS] = {0, 15, 30, 30, 0, 0};
 static uint8 BowBlue[NUM_RAINBOW_BANDS] = {0, 0, 0, 10, 30, 30};
 
 float CClouds::m_fVolumetricCloudDensity = 1.0f;
-bool CClouds::m_bVolumetricCloudHeightSwitch = true;
-float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
 rw::Texture* gpCloudTex[2];
 rw::Texture* gpMoonMask;

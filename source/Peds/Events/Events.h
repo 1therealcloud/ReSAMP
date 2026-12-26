@@ -272,7 +272,7 @@ public:
 class CPedDamageResponseCalculator
 {
 public:
-    static float ms_fStealthKillDamage;
+    static constexpr float ms_fStealthKillDamage = 5555.55f;
 
 private:
     const CEntity* m_pInflictor;

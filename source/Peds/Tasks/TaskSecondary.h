@@ -242,8 +242,8 @@ class CTaskComplexGoPickUpEntity : public CTaskComplex
     CVector m_vecAttachOffset;
     CVector m_vecGoTargetOffset;
     uint32 m_nStartTime;
-    static uint32 MAX_GOTO_TIME;
-    static uint32 MAX_PICKUP_TIME;
+    static constexpr uint32 MAX_GOTO_TIME = 5000;
+    static constexpr uint32 MAX_PICKUP_TIME = 8000;
     AssocGroupId m_nAnimGroup;
     bool m_bAnimsReferenced;
 

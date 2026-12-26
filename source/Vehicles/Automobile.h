@@ -331,4 +331,4 @@ public:
 };
 
 // Automobile.cpp's
-extern uint16 TOWTRUCK_HOIST_DOWN_LIMIT;
+static const uint16 TOWTRUCK_HOIST_DOWN_LIMIT = 20000;

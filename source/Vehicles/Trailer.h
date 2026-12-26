@@ -29,8 +29,8 @@ public:
     float m_fSupportStartZ;                              // 0x9e8
     float m_fSupportExtension;                           // 0x9ec
     float m_fSupportMinRatio;                            // 0x9f0
-    static float m_fTrailerSuspensionForce;
-    static float m_fTrailerDampingForce;
+    static constexpr float m_fTrailerSuspensionForce = 1.5f;
+    static constexpr float m_fTrailerDampingForce = 0.1f;
     CTrailer(int, uint8);
     virtual ~CTrailer();
     virtual void SetupSuspensionLines();

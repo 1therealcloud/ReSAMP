@@ -15,7 +15,7 @@ class FxSystem_c;
 class CPlane : public CAutomobile
 {
 public:
-    static float ANDROM_COL_ANGLE_MULT;
+    static constexpr float ANDROM_COL_ANGLE_MULT = 0.00015f;
     float m_fYawControl;                // 0x988
     float m_fPitchControl;              // 0x98c
     float m_fRollControl;               // 0x990
@@ -36,12 +36,12 @@ public:
     int32 m_fireTime;                               // 0x9d4
     bool m_fxActive;                                // 0x9d8
 
-    static int16 HARRIER_NOZZLE_ROTATE_LIMIT;
-    static int16 HARRIER_NOZZLE_SWITCH_LIMIT;
-    static float PLANE_MIN_PROP_SPEED;
-    static float PLANE_STD_PROP_SPEED;
-    static float PLANE_MAX_PROP_SPEED;
-    static float PLANE_ROC_PROP_SPEED;
+    static constexpr int16 HARRIER_NOZZLE_ROTATE_LIMIT = 5000;
+    static constexpr int16 HARRIER_NOZZLE_SWITCH_LIMIT = 3000;
+    static constexpr float PLANE_MIN_PROP_SPEED = 0.05f;
+    static constexpr float PLANE_STD_PROP_SPEED = 0.18f;
+    static constexpr float PLANE_MAX_PROP_SPEED = 0.34f;
+    static constexpr float PLANE_ROC_PROP_SPEED = 0.01f;
 
     CPlane(int, uint8);
     virtual ~CPlane();

@@ -99,9 +99,9 @@ static const float BIKE_MOUSE_STEER_RETURN_RATE = 0.98f;
 // the steering's square, kept with its sign
 static float fBikeSteerSquared;
 
-float fBikeBurstForceMult = 0.02f;
-float fBikeBurstFallSpeed = 0.3f;
-float fBikeBurstFallSpeedPlayer = 0.55f;
+static const float fBikeBurstForceMult = 0.02f;
+static const float fBikeBurstFallSpeed = 0.3f;
+static const float fBikeBurstFallSpeedPlayer = 0.55f;
 
 static const float BIKE_RATIO_BURST_MULT = 0.2f;
 static const float BIKE_RATIO_SINK_IN_SAND = 0.25f;

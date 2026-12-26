@@ -82,7 +82,7 @@ public:
     static CVector ms_vecPedDeskAnimOffset;
     static CVector ms_vecPedChairAnimOffset;
     static const float ms_fMaxSpeed_PlayerCanDragPedOut;
-    static float ms_fPlayerMinQuitTime;
+    static constexpr float ms_fPlayerMinQuitTime = 500.0f;
     static bool GetNearestCarPassengerDoor(const CPed& ped, const CVehicle& vehicle, CVector& vDoorPos, int& iDoor, const bool bRequireSeatNotBeingUsed,
                                            const bool bRequireDoorNotBeingUsed, const bool bRequireDoorNotBlocked);
     static bool GetNearestCarDoor(const CPed& ped, const CVehicle& vehicle, CVector& vDoorPos, int& iDoor);

@@ -103,11 +103,11 @@ CVector gTargetCoordsForLookingBehind;
 bool gAllowScriptedFixedCameraCollision = false;
 static bool bDidWeProcessAnyCinemaCam = false;
 bool CCamera::m_bUseMouse3rdPerson = false;
-float fRangePlayerRadius = 0.5f;
-float fCloseNearClipLimit = 0.15f;
-float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
-float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
-float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
+static const float fRangePlayerRadius = 0.5f;
+static const float fCloseNearClipLimit = 0.15f;
+static const float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
+static const float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
+static const float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
 static const int HELI_CAM_DIST_AWAY_ONE = 34;
 static const int HELI_CAM_DIST_AWAY_TWO = 30;
 static const int HELI_CAM_DIST_AWAY_THREE = 25;
@@ -135,14 +135,10 @@ float ZOOM_THREE_DISTANCE[5] = {6.0f, 6.0f, 15.9f, 15.9f, 15.0f};
 float ZmOneAlphaOffset[5] = {0.08f, 0.08f, 0.15f, 0.08f, 0.08f};
 float ZmTwoAlphaOffset[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f};
 float ZmThreeAlphaOffset[5] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f};
-float MAX_ANGLE_BEFORE_AIMWEAPON_JUMPCUT = 30.0f;
+static const float MAX_ANGLE_BEFORE_AIMWEAPON_JUMPCUT = 30.0f;
 static float DrunkRotation = 0.0f;
 CCamera TheCamera;
 int8 gCinematicModeSwitchDir = 1;
-int32 CCam::CAM_BUMPED_SWING_PERIOD = 800;
-int32 CCam::CAM_BUMPED_END_TIME = 600;
-float CCam::CAM_BUMPED_DAMP_RATE = 0.95f;
-float CCam::CAM_BUMPED_MOVE_MULT = 0.1f;
 float CCamera::m_fMouseAccelHorzntl;
 float CCamera::m_fMouseAccelVertical;
 float CCamera::m_f3rdPersonCHairMultX;
@@ -153,18 +149,18 @@ static bool JustGoneIntoObbeCamera = false;
 static float AvoidTheWallsFraction = 0.0f;
 static float AvoidTheWallsFractionSpeed = 0.0f;
 
-float BOAT_1STPERSON_LR_OFFSETZ = 0.2f;
-float BOAT_1STPERSON_L_OFFSETX = 0.7f;
-float BOAT_1STPERSON_R_OFFSETX = 0.3f;
+static const float BOAT_1STPERSON_LR_OFFSETZ = 0.2f;
+static const float BOAT_1STPERSON_L_OFFSETX = 0.7f;
+static const float BOAT_1STPERSON_R_OFFSETX = 0.3f;
 
-float AIMWEAPON_STICK_SENS = 0.007f;
+static const float AIMWEAPON_STICK_SENS = 0.007f;
 // the lock-on turn rate
-float AIMWEAPON_TARGET_SENS = 0.1f;
-float AIMWEAPON_FREETARGET_SENS = 0.1f;
-float AIMWEAPON_DRIVE_SENS_MULT = 0.25f;
-float AIMWEAPON_DRIVE_CLOSE_ENOUGH = 0.17453294f;
-float AIMWEAPON_RIFLE1_ZOOM = 50.0f;
-float AIMWEAPON_RIFLE2_ZOOM = 35.0f;
+static const float AIMWEAPON_TARGET_SENS = 0.1f;
+static const float AIMWEAPON_FREETARGET_SENS = 0.1f;
+static const float AIMWEAPON_DRIVE_SENS_MULT = 0.25f;
+static const float AIMWEAPON_DRIVE_CLOSE_ENOUGH = 0.17453294f;
+static const float AIMWEAPON_RIFLE1_ZOOM = 50.0f;
+static const float AIMWEAPON_RIFLE2_ZOOM = 35.0f;
 
 float AIMWEAPON_SETTINGS[4][7] = {
     {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
@@ -177,8 +173,8 @@ static bool ACQUIRED_FREEAIM_DIRECTION = false;
 static int32 ACQUIRED_FREEAIM_INCAR_IDLE_COUNTER = 0;
 static float ACQUIRED_FREEAIM_PEDHEADING = -1001.0f;
 static uint32 FREEAIM_INCAR_TARGET_TAP_TIME = 0;
-int32 ACQUIRED_FREEAIM_STATIC_LIM_A = 5000;
-int32 ACQUIRED_FREEAIM_STATIC_LIM_B = 2000;
+static const int32 ACQUIRED_FREEAIM_STATIC_LIM_A = 5000;
+static const int32 ACQUIRED_FREEAIM_STATIC_LIM_B = 2000;
 
 static TweakFloat fTweakFOV = 1.1f;
 static TweakFloat fMouseAvoidGeomReturnRate = 0.92f;
@@ -246,9 +242,9 @@ extern float DWCineyCamLastNearClip;
 
 #define UNK_MACRO_51CC30(t) (1.0f - 2.0f * (t))
 
-float fTestShiftHeliCamTarget = 0.6f;
-float CAR_FOV_START_SPEED = 0.4f;
-float CAR_FOV_FADE_MULT = 0.98f;
+static const float fTestShiftHeliCamTarget = 0.6f;
+static const float CAR_FOV_START_SPEED = 0.4f;
+static const float CAR_FOV_FADE_MULT = 0.98f;
 
 // PEDCAM_SET's rows
 enum
@@ -275,30 +271,30 @@ CamFollowPedData CARCAM_SET[7] = {
     {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.34906587f, 1.2217305f},
 };
 
-int BOAT_UNDERWATER_CAM_BLUR = 20;
-float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT = 10.0f;
-float fBike1stPersonOffsetZ = 0.15f;
-float fDuckingRightOffset = 0.18f;
-float fDuckingBackOffset = 0.5f;
+static const int BOAT_UNDERWATER_CAM_BLUR = 20;
+static const float BOAT_UNDERWATER_CAM_COLORMAG_LIMIT = 10.0f;
+static const float fBike1stPersonOffsetZ = 0.15f;
+static const float fDuckingRightOffset = 0.18f;
+static const float fDuckingBackOffset = 0.5f;
 
-float fBaseDist = 1.7f;
-float fAngleDist = 2.0f;
-float fFalloff = 3.0f;
-float fStickSens = 0.01f;
-float fTranslateCamUp = 0.8f;
-float fDefaultAlphaOrient = -0.22f;
+static const float fBaseDist = 1.7f;
+static const float fAngleDist = 2.0f;
+static const float fFalloff = 3.0f;
+static const float fStickSens = 0.01f;
+static const float fTranslateCamUp = 0.8f;
+static const float fDefaultAlphaOrient = -0.22f;
 
-float fWheelCamCarXOffset = 0.33f;
-float fWheelCamBikeXOffset = 0.2f;
+static const float fWheelCamCarXOffset = 0.33f;
+static const float fWheelCamBikeXOffset = 0.2f;
 
-float DEADCAM_HEIGHT_START = 2.0f;
-float DEADCAM_HEIGHT_RATE = 0.04f;
-float DEADCAM_WAFT_AMPLITUDE = 2.0f;
-float DEADCAM_WAFT_RATE = 600.0f;
-float DEADCAM_WAFT_TILT_AMP = -0.35f;
+static const float DEADCAM_HEIGHT_START = 2.0f;
+static const float DEADCAM_HEIGHT_RATE = 0.04f;
+static const float DEADCAM_WAFT_AMPLITUDE = 2.0f;
+static const float DEADCAM_WAFT_RATE = 600.0f;
+static const float DEADCAM_WAFT_TILT_AMP = -0.35f;
 
-float fAvoidProbTimerDamp = 0.9f;
-float fAvoidTweakFOV = 1.15f;
+static const float fAvoidProbTimerDamp = 0.9f;
+static const float fAvoidTweakFOV = 1.15f;
 
 static int nCarCamStartMode = -1; // a mode to start a car's camera in (-1 when none)
 
@@ -320,8 +316,8 @@ static const int NUM_CAMS_BOAT = 3;
 
 int32 SequenceOfBoatCams[4] = {MOVIECAM20, MOVIECAM3, MOVIECAM18, MOVIECAM0};
 
-float fHeliMinHeightAboveWater = 1.0f;
-float fSeaplaneMinHeightAboveWater = -2.0f;
+static const float fHeliMinHeightAboveWater = 1.0f;
+static const float fSeaplaneMinHeightAboveWater = -2.0f;
 
 SCamColVars gCamColVars[CAM_COL_VARS_MAX] = {
     {1.0f, 3.0f, 0.1f, 0.75f, 0.04f, 0.2f},  {0.65f, 3.0f, 0.1f, 0.3f, 0.05f, 0.2f},   {0.65f, 3.0f, 0.1f, 0.3f, 0.05f, 0.2f},   {0.65f, 3.0f, 0.1f, 0.3f, 0.05f, 0.2f},
@@ -335,9 +331,8 @@ SCamColVars gCamColVars[CAM_COL_VARS_MAX] = {
 
 uint8 gCurCamColVars = CAM_COL_VARS_PLAYER_OUTSIDE_MED_RANGE;
 float gCurDistForCam = 1.0f;
-float gPedCylinderWidth = 1.0f;
 
-float gRadiusScalarForLengthToVehicle = 0.2939f;
+static const float gRadiusScalarForLengthToVehicle = 0.2939f;
 
 extern SCamColVars* gpCamColVars;
 extern float gPedClipDist;
@@ -2263,7 +2258,7 @@ CCamera::~CCamera()
     m_pMat = NULL;
 }
 
-bool bAvoidTest1 = false;
+static const bool bAvoidTest1 = false;
 
 void CCamera::AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTargetPos, CVector& ResultantCameraPos, float fFOV)
 {

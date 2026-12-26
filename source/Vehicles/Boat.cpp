@@ -33,9 +33,6 @@
 // Beyond this distance from the player an abandoned or wrecked boat stops dead
 static const float SECOND_LOD_DISTANCE = 150.0f;
 
-float CBoat::MIN_WAKE_INTERVAL = 2.0f;
-float CBoat::WAKE_LIFETIME = 150.0f;
-
 CBoat* CBoat::apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
 static uint16 KeepWaterOutIndices[6];
 static rw::RWDEVICE::Im3DVertex KeepWaterOutVertices[4];

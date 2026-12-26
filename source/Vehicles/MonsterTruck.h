@@ -13,7 +13,7 @@ class CMonsterTruck : public CAutomobile
 public:
     float m_aBigTyreCompression[MAX_WHEELS]; // 0x988
     float m_fWheelRadius;                    // 0x998
-    static float DUMPER_COL_ANGLEMULT;
+    static constexpr float DUMPER_COL_ANGLEMULT = 0.0002f;
     CMonsterTruck(int, uint8);
     virtual ~CMonsterTruck();
     virtual void SetupSuspensionLines();

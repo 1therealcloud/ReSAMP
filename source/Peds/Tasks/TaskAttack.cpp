@@ -74,19 +74,17 @@ CColSphere CTaskSimpleFight::m_sStrikeSpheres[1];
 
 static uint32 AE_DOUBLE_HIT_DELAYS_MS[3] = {300, 400, 500};
 
-int CHAIN_COUNT_LIMIT = 2;
+static const int CHAIN_COUNT_LIMIT = 2;
 
-float FIGHT_CONTROL_TIME_TO_IDLE = 60000.0f;
-float FIGHT_CONTROL_BLOCK_CHANCE = 2.0f;
-int FIGHT_CONTROL_BLOCK_MINTIME = 500;
-int FIGHT_CONTROL_BLOCK_MAXTIME = 2000;
+static const float FIGHT_CONTROL_TIME_TO_IDLE = 60000.0f;
+static const float FIGHT_CONTROL_BLOCK_CHANCE = 2.0f;
+static const int FIGHT_CONTROL_BLOCK_MINTIME = 500;
+static const int FIGHT_CONTROL_BLOCK_MAXTIME = 2000;
 
 float FIGHTING_MAX_HEADING_DIFF = PI / 12.0f;
 
-float CTaskSimpleUseGun::WEAPON_RE_AIM_RATE = 0.96f;
-
-float USE_GUN_REQ_PISTOL_WHIP_RANGE = 1.0f;
-float USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN = 0.5773f;
+static const float USE_GUN_REQ_PISTOL_WHIP_RANGE = 1.0f;
+static const float USE_GUN_REQ_PISTOL_WHIP_ANGLE_TAN = 0.5773f;
 
 static const float PISTOL_AIM_LEFT_LIMIT = DEGTORAD(115.0f);
 static const float PISTOL_AIM_RIGHT_LIMIT = -DEGTORAD(130.0f);
@@ -94,12 +92,8 @@ static const float PISTOL_AIM_DEAD_TARGET = DEGTORAD(40.0f);
 
 static const float FIRE_GUN_TWEAK_SHOTPOS_Z = 0.15f;
 
-float ARM_IK_AIM_RATE = 0.5f;
-int32 ARM_IK_AIM_BLEND_TIME = 250;
-
-float CTaskSimpleGangDriveBy::ANIM_LOOP_START = 0.2667f;
-float CTaskSimpleGangDriveBy::ANIM_LOOP_END = 0.4333f;
-float CTaskSimpleGangDriveBy::ANIM_LOOP_FIRE = 0.3f;
+static const float ARM_IK_AIM_RATE = 0.5f;
+static const int32 ARM_IK_AIM_BLEND_TIME = 250;
 
 static const uint32 GANG_DRIVEBY_LOS_CHECK_TIME = 2000;
 
@@ -3458,8 +3452,6 @@ void CTaskSimpleStealthKill::FinishAnimStealthKillCB(CAnimBlendAssociation* pAni
         pTask->m_bIsFinished = true;
     pTask->m_pAnim = NULL;
 }
-
-uint32 CTaskSimpleGunControl::DEFAULT_GUN_ATTACK_PERIOD = 2000;
 
 CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity* pTargetEntity, const CVector* pTargetPos, const CVector* pMoveTarget, int8 nFiringTask, int16 nBurstLength,
                                              int32 nMaxDuration) : CTaskSimple(), m_pTargetEntity(NULL), m_vecTargetPos(0.0f, 0.0f, 0.0f), m_vecMoveTarget(0.0f, 0.0f, 0.0f)

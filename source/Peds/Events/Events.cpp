@@ -48,8 +48,6 @@
 
 const float CEventVehicleCollision::ms_fDamageThresholdSpeed = 0.05f;
 
-float CPedDamageResponseCalculator::ms_fStealthKillDamage = 5555.55f;
-
 static TweakFloat PEDHEALTH_KNOCKDOWN = 15.0f;
 static TweakFloat PLAYERPED_KNOCKDOWN_BASIC = 10.0f;
 static TweakFloat PLAYERPED_KNOCKDOWN_EXTRA = 10.0f;

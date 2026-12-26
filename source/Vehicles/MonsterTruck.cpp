@@ -14,8 +14,7 @@
 #include "../World/Camera/Camera.h"
 #include "HandlingMgr.h"
 
-float CMonsterTruck::DUMPER_COL_ANGLEMULT = 0.0002f;
-float fWheelExtensionRate = 0.1f;
+static const float fWheelExtensionRate = 0.1f;
 
 CMonsterTruck::CMonsterTruck(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
 {

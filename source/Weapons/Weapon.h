@@ -82,7 +82,7 @@ public:
     }
     static bool ms_bTakePhoto;
     static CColModel ms_PelletTestCol;
-    static float ms_fExtinguisherAimAngle;
+    static constexpr float ms_fExtinguisherAimAngle = -0.34906587f;
     void Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed* pOwnerPed);
     void Shutdown();
     void Reload(CPed* pOwnerPed);

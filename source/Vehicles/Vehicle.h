@@ -180,19 +180,19 @@ typedef struct
 class CVehicle : public CPhysical
 {
 public:
-    static float ms_fRailTrackResistanceDefault;
+    static constexpr float ms_fRailTrackResistanceDefault = 0.003f;
     CVehicle* GetVehicleTowedByThisOne()
     {
         return m_pVehicleBeingTowed;
     }
     static bool ms_forceVehicleLightsOff;
     static float ms_fRailTrackResistance;
-    static float m_fAirResistanceMult;
+    static constexpr float m_fAirResistanceMult = 2.5f;
     static bool m_bEnableMouseSteering;
-    static float WHEELSPIN_TARGET_RATE;
-    static float WHEELSPIN_INAIR_TARGET_RATE;
-    static float WHEELSPIN_RISE_RATE;
-    static float WHEELSPIN_FALL_RATE;
+    static constexpr float WHEELSPIN_TARGET_RATE = 1.0f;
+    static constexpr float WHEELSPIN_INAIR_TARGET_RATE = 10.0f;
+    static constexpr float WHEELSPIN_RISE_RATE = 0.95f;
+    static constexpr float WHEELSPIN_FALL_RATE = 0.7f;
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[NUM_SPECIAL_COL_MODELS];

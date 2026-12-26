@@ -63,14 +63,13 @@
 
 bool CWeapon::ms_bTakePhoto;
 CColModel CWeapon::ms_PelletTestCol;
-float CWeapon::ms_fExtinguisherAimAngle = -0.34906587f;
-float fPlayerAimScale = 0.75f;
-float fPlayerAimScaleDist = 5.0f;
-float fPlayerAimRotRate = 0.0062831854f;
-float SHOTGUN_SPREAD_RATE = 0.05f;
-int SHOTGUN_NUM_PELLETS = 15;
-int SPAS_NUM_PELLETS = 8;
-float PELLET_COL_SCALE_RATIO_MULT = 1.3f;
+static const float fPlayerAimScale = 0.75f;
+static const float fPlayerAimScaleDist = 5.0f;
+static const float fPlayerAimRotRate = 0.0062831854f;
+static const float SHOTGUN_SPREAD_RATE = 0.05f;
+static const int SHOTGUN_NUM_PELLETS = 15;
+static const int SPAS_NUM_PELLETS = 8;
+static const float PELLET_COL_SCALE_RATIO_MULT = 1.3f;
 
 CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
 {

@@ -228,5 +228,5 @@ extern rw::Texture* gpBloodPoolTex;
 extern rw::Texture* gpHandManTex;
 extern rw::Texture* gpCrackedGlassTex;
 extern rw::Texture* gpPostShadowTex;
-extern float MAX_DISTANCE_PED_SHADOWS;
+static const float MAX_DISTANCE_PED_SHADOWS = 15.0f;
 extern float MAX_DISTANCE_PED_SHADOWS_SQR;

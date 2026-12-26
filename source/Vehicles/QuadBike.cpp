@@ -50,7 +50,7 @@ void CQuadBike::ResetSuspension()
 
 CVector vecQuadResistance(0.995f, 0.995f, 1.0f);
 
-bool bDoQuadDamping = true;
+static const bool bDoQuadDamping = true;
 
 static const float QUAD_RESISTANCE_INAIR_X = 0.995f;
 static const float QUAD_SPEED_DAMP_X = 0.5f;
@@ -276,7 +276,7 @@ bool CQuadBike::ProcessAI(uint32& nProcContFlags)
     return false;
 }
 
-float QUAD_HBSTEER_ANIM_MULT = -0.4f;
+static const float QUAD_HBSTEER_ANIM_MULT = -0.4f;
 
 void CQuadBike::PreRender()
 {

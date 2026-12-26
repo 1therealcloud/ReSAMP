@@ -36,7 +36,6 @@
 #include "../PedPlacement.h"
 
 const float CCarEnterExit::ms_fMaxSpeed_PlayerCanDragPedOut = 0.2f;
-float CCarEnterExit::ms_fPlayerMinQuitTime = 500.0f;
 CVector CCarEnterExit::ms_vecPedGetUpAnimOffset;
 CVector CCarEnterExit::ms_vecPedQuickDraggedOutCarAnimOffset;
 bool CCarEnterExit::ms_bPedOffsetsCalculated;

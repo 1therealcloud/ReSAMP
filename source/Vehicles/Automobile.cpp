@@ -135,17 +135,16 @@ static const float RT_NITRO_LIGHT_BACK = 0.6f;
 static const float RT_NITRO_LIGHT_RANGE = 5.0f;
 static const float RT_NITRO_LIGHT_COLOUR[3] = {1.2f, 0.9f, 1.4f};
 
-float CAR_BALANCE_MULT = 0.08f;
-uint16 TOWTRUCK_HOIST_DOWN_LIMIT = 20000;
-uint32 TOWTRUCK_HOIST_UP_LIMIT = 10000;
-float TOWTRUCK_ROT_ANGLE = 0.4f;
-float TOWTRUCK_WIRE_LENGTH = 1.0f;
-int16 DEFAULT_COLLISION_EXTENDLIMIT = 2500;
-float FRONT_DAMAGE_MAG_MIN_BONNET = 0.3f;
-float FRONT_DAMAGE_MAG_MIN_WSCREEN = 0.2f;
-float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
-float fBurstForceMult = 0.03f;
-float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
+static const float CAR_BALANCE_MULT = 0.08f;
+static const uint32 TOWTRUCK_HOIST_UP_LIMIT = 10000;
+static const float TOWTRUCK_ROT_ANGLE = 0.4f;
+static const float TOWTRUCK_WIRE_LENGTH = 1.0f;
+static const int16 DEFAULT_COLLISION_EXTENDLIMIT = 2500;
+static const float FRONT_DAMAGE_MAG_MIN_BONNET = 0.3f;
+static const float FRONT_DAMAGE_MAG_MIN_WSCREEN = 0.2f;
+static const float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
+static const float fBurstForceMult = 0.03f;
+static const float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
 bool CAutomobile::m_sAllTaxiLights;
 

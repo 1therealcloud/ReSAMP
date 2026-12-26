@@ -334,7 +334,7 @@ enum eFiringTasks
 class CTaskSimpleUseGun : public CTaskSimple
 {
 public:
-    static float WEAPON_RE_AIM_RATE;
+    static constexpr float WEAPON_RE_AIM_RATE = 0.96f;
 
 private:
     bool m_bIsFinished;
@@ -568,9 +568,9 @@ class CTaskSimpleGangDriveBy : public CTaskSimple
     AssocGroupId m_nRequiredAnimGroup;
     CAnimBlendAssociation* m_pAnim;
     CWeaponInfo* m_pWeaponInfo;
-    static float ANIM_LOOP_START;
-    static float ANIM_LOOP_END;
-    static float ANIM_LOOP_FIRE;
+    static constexpr float ANIM_LOOP_START = 0.2667f;
+    static constexpr float ANIM_LOOP_END = 0.4333f;
+    static constexpr float ANIM_LOOP_FIRE = 0.3f;
 
 public:
     CTaskSimpleGangDriveBy(float, int8, int8, bool);
@@ -651,7 +651,7 @@ class CTaskSimpleGunControl : public CTaskSimple
     bool m_bFirstTime;
     bool m_bBlockedLOS;
     bool m_bAimImmediate;
-    static uint32 DEFAULT_GUN_ATTACK_PERIOD;
+    static constexpr uint32 DEFAULT_GUN_ATTACK_PERIOD = 2000;
 
 public:
     CTaskSimpleGunControl(CEntity*, const CVector*, const CVector*, int8, int16, int32);

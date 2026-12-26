@@ -238,10 +238,10 @@ public:
     float m_fCamBumpedHorz;                  // 0x0b4
     float m_fCamBumpedVert;                  // 0x0b8
     int32 m_nCamBumpedTime;                  // 0x0bc
-    static int32 CAM_BUMPED_SWING_PERIOD;
-    static int32 CAM_BUMPED_END_TIME;
-    static float CAM_BUMPED_DAMP_RATE;
-    static float CAM_BUMPED_MOVE_MULT;
+    static constexpr int32 CAM_BUMPED_SWING_PERIOD = 800;
+    static constexpr int32 CAM_BUMPED_END_TIME = 600;
+    static constexpr float CAM_BUMPED_DAMP_RATE = 0.95f;
+    static constexpr float CAM_BUMPED_MOVE_MULT = 0.1f;
     CVector m_cvecSourceSpeedOverOneFrame;  // 0x0c0
     CVector m_cvecTargetSpeedOverOneFrame;  // 0x0cc
     CVector m_cvecUpOverOneFrame;           // 0x0d8
@@ -883,7 +883,7 @@ extern CCamera TheCamera;
 
 void CamShakeNoPos(CCamera* pCam, float Power);
 
-extern "C" float gPedCylinderWidth;
+static const float gPedCylinderWidth = 1.0f;
 
 float GetNearestDistanceOfPedSphereToCameraNearClip(CPed* pPed);
 

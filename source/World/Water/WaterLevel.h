@@ -178,14 +178,14 @@ public:
     static float m_CurrentDesiredFlowY;
     static int32 m_nWaterConfiguration;
     static uint32 m_nWaterTimeOffset;
-    static bool m_bWaterFog;
+    static constexpr bool m_bWaterFog = true;
     static bool m_bWaterFogScript;
-    static int32 m_WaterFogDensity;
-    static float m_fWaterFogHeight;
+    static constexpr int32 m_WaterFogDensity = 26;
+    static constexpr float m_fWaterFogHeight = 12.0f;
     // rw::RGBA rather than CRGBA, so the colours are static data with no constructor call
     static rw::RGBA m_WaterFogCol;
     static rw::RGBA m_WaterFogInsideCol;
-    static float m_fWaterFogInsideFadeSpeed;
+    static constexpr float m_fWaterFogInsideFadeSpeed = 0.04f;
     struct waterFog
     {
         int16 minX[MAX_WATER_FOG];

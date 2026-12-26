@@ -80,7 +80,7 @@ public:
     float m_fAngle;
     float m_fPrevAngle;
     float m_fAngVel;
-    static float DOOR_SPEED_MAX_CAPPED;
+    static constexpr float DOOR_SPEED_MAX_CAPPED = 0.5f;
     void Init(float fOpen, float fClosed, uint8 nDirn, uint8 nAxis, uint16 nExtraFlags)
     {
         m_fOpenAngle = fOpen;
@@ -139,11 +139,11 @@ public:
     float m_fBounceApplyMult;
     CVector m_vecBounceAngle;
     CVector m_vecBounceTurnSpeed;
-    static float BOUNCE_SPRING_DAMP_MULT;
-    static float BOUNCE_SPRING_RETURN_MULT;
-    static float BOUNCE_VEL_CHANGE_LIMIT;
-    static float BOUNCE_HANGING_DAMP_MULT;
-    static float BOUNCE_HANGING_RETURN_MULT;
+    static constexpr float BOUNCE_SPRING_DAMP_MULT = 0.95f;
+    static constexpr float BOUNCE_SPRING_RETURN_MULT = 0.1f;
+    static constexpr float BOUNCE_VEL_CHANGE_LIMIT = 0.1f;
+    static constexpr float BOUNCE_HANGING_DAMP_MULT = 0.98f;
+    static constexpr float BOUNCE_HANGING_RETURN_MULT = 0.02f;
     void SetPanel(int16 nIndex, int16 nAxis, float fMult);
     int16 GetCompIndex() const
     {

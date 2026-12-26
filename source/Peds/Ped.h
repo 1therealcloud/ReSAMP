@@ -299,7 +299,7 @@ public:
     int16 m_nGunFlashBlendOutRate;
     int16 m_nGunFlashBlendAmount2;
     int16 m_nGunFlashBlendOutRate2;
-    static uint16 m_sGunFlashBlendStart;
+    static constexpr uint16 m_sGunFlashBlendStart = 10000;
     CPedIK m_ik;
 
 private:

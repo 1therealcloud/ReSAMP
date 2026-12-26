@@ -80,8 +80,6 @@
 
 #include <tracy/Tracy.hpp>
 
-uint16 CPed::m_sGunFlashBlendStart = 10000;
-
 // tweak values, in the order the bones are scaled: the neck, the body (clavicles and spine), the upper arms
 static const float fBikeNeckWobble = 0.2f;
 static const float fBikeBodyWobble = 0.1f;

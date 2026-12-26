@@ -51,7 +51,7 @@
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
 
-float PLAYER_SPRINT_THRESHOLD = 5.0f;
+static const float PLAYER_SPRINT_THRESHOLD = 5.0f;
 
 struct SprintControlData
 {

@@ -38,9 +38,6 @@
 #include "TaskJumpFall.h"
 #include "TaskSecondary.h"
 
-float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f;
-float CTaskSimpleSwim::SWIM_DIVE_UNDER_ANGLE = -35.0f;
-
 const float FIGHTER_LOCKON_BREAKFIGHT_DISTSQR = 16.0f;
 const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 

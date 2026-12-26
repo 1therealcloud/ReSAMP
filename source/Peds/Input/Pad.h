@@ -486,8 +486,8 @@ public:
     bool SniperZoomOut();
     int16 SniperModeLookLeftRight(CPed* pPed);
     int16 SniperModeLookUpDown(CPed* pPed);
-    static bool bSniperAllowMovement;
-    static bool bSniperAimWithRightStick;
+    static constexpr bool bSniperAllowMovement = false;
+    static constexpr bool bSniperAimWithRightStick = true;
     bool GetAnaloguePadUp();
     bool GetAnaloguePadDown();
     bool GetAnaloguePadLeft();

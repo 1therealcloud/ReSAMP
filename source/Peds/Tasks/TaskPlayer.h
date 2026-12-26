@@ -160,8 +160,8 @@ public:
     float m_fEdgeHeading;
     uint8 m_nEdgeSurfaceType;
     float fDistanceOffset;
-    static float SWIM_STOP_TIME;
-    static float SWIM_DIVE_UNDER_ANGLE;
+    static constexpr float SWIM_STOP_TIME = 15.0f;
+    static constexpr float SWIM_DIVE_UNDER_ANGLE = -35.0f;
 
 private:
     float m_fStopTimer;

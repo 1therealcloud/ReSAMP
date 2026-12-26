@@ -229,8 +229,8 @@ class CTaskSimpleInAir : public CTaskSimple
     friend class CTaskComplexInAirAndLand;
 
 public:
-    static int ms_iNumStuckFallingFramesBeforeQuitting;
-    static float ms_fMaxStuckVelocity;
+    static constexpr int ms_iNumStuckFallingFramesBeforeQuitting = 10;
+    static constexpr float ms_fMaxStuckVelocity = -0.05f;
     CVector m_vecEdge;
     float m_fEdgeHeading;
     uint8 m_nEdgeSurfaceType;
@@ -304,13 +304,13 @@ public:
 class CTaskComplexFallToDeath : public CTaskComplex
 {
 public:
-    static float ms_NearEdgeDist;
-    static float ms_FallVerticalDistance;
-    static float ms_PedChestHeightOffset;
-    static float ms_PedShinHeightOffset;
-    static float ms_NoRailingVerticalForce;
-    static float ms_OverRailingVerticalForce;
-    static float ms_LateralForceMagnitude;
+    static constexpr float ms_NearEdgeDist = 1.5f;
+    static constexpr float ms_FallVerticalDistance = 4.0f;
+    static constexpr float ms_PedChestHeightOffset = 0.375f;
+    static constexpr float ms_PedShinHeightOffset = 0.5f;
+    static constexpr float ms_NoRailingVerticalForce = 4.5f;
+    static constexpr float ms_OverRailingVerticalForce = 9.0f;
+    static constexpr float ms_LateralForceMagnitude = 6.0f;
 
 private:
     CVector m_NudgeVec;
@@ -505,7 +505,7 @@ enum eClimbHeights
 class CTaskSimpleClimb : public CTaskSimple
 {
 public:
-    static float ms_fMinForStretchGrab;
+    static constexpr float ms_fMinForStretchGrab = 1.4f;
 
 private:
     bool m_bIsFinished;
@@ -522,14 +522,14 @@ private:
     CEntity* m_pClimbEnt;
     int16 m_nGetToPosCounter;
     CAnimBlendAssociation* m_pAnim;
-    static float ms_fHangingOffsetHorz;
-    static float ms_fHangingOffsetVert;
-    static float ms_fAtEdgeOffsetHorz;
-    static float ms_fAtEdgeOffsetVert;
-    static float ms_fStandUpOffsetHorz;
-    static float ms_fStandUpOffsetVert;
-    static float ms_fVaultOffsetHorz;
-    static float ms_fVaultOffsetVert;
+    static constexpr float ms_fHangingOffsetHorz = -0.4f;
+    static constexpr float ms_fHangingOffsetVert = -1.1f;
+    static constexpr float ms_fAtEdgeOffsetHorz = -0.4f;
+    static constexpr float ms_fAtEdgeOffsetVert = 0.0f;
+    static constexpr float ms_fStandUpOffsetHorz = 0.15f;
+    static constexpr float ms_fStandUpOffsetVert = 1.0f;
+    static constexpr float ms_fVaultOffsetHorz = 0.5f;
+    static constexpr float ms_fVaultOffsetVert = 0.0f;
     static CColModel ms_ClimbColModel;
     static CColModel ms_StandupColModel;
     static CColModel ms_VaultColModel;
@@ -628,18 +628,18 @@ class CTaskSimpleJetPack : public CTaskSimple
     FxSystem_c* m_pFxSysL;
     FxSystem_c* m_pFxSysR;
     float m_fxKeyTime;
-    static float THRUST_NOMINAL;
-    static float THRUST_FULL;
-    static float THRUST_STRAFE;
-    static float THRUST_STOP;
+    static constexpr float THRUST_NOMINAL = 0.8f;
+    static constexpr float THRUST_FULL = 0.6f;
+    static constexpr float THRUST_STRAFE = 0.3f;
+    static constexpr float THRUST_STOP = 0.5f;
     static float THRUST_MAX_ANGLE;
-    static float THRUST_MOVE_DAMPING;
-    static float JETPACK_TURN_RATE;
-    static float JETPACK_ANGLE_RATE;
+    static constexpr float THRUST_MOVE_DAMPING = 0.02f;
+    static constexpr float JETPACK_TURN_RATE = -0.05f;
+    static constexpr float JETPACK_ANGLE_RATE = 0.9f;
     static float LEG_SWING_MAX_ANGLE;
-    static float LEG_SWING_DELTA_V_MULT;
-    static float LEG_SWING_GRAVITY_MULT;
-    static float LEG_SWING_DAMP_FRAC;
+    static constexpr float LEG_SWING_DELTA_V_MULT = -0.2f;
+    static constexpr float LEG_SWING_GRAVITY_MULT = 0.01f;
+    static constexpr float LEG_SWING_DAMP_FRAC = 0.98f;
 
 public:
     CTaskSimpleJetPack(const CVector*, float, int32, CEntity*);

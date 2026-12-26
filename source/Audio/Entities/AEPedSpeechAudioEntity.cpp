@@ -42,12 +42,12 @@ bool CAEPedSpeechAudioEntity::s_bAPlayerSpeaking;
 bool CAEPedSpeechAudioEntity::s_bForceAudible;
 
 // the event volume added for a front end or forced-audible say (3)
-float AE_PLAYER_SPEECH_VOLUME = 3.0f;
+static const float AE_PLAYER_SPEECH_VOLUME = 3.0f;
 // the speech volumes and roll-offs: the front end and forced-audible volume (3), and the roll-off with and without
 // the player in a vehicle (3, 2)
-float AE_FORCE_AUDIBLE_SPEECH_VOLUME = 3.0f;
-float AE_SPEECH_ROLL_OFF_IN_VEHICLE = 3.0f;
-float AE_SPEECH_ROLL_OFF_ON_FOOT = 2.0f;
+static const float AE_FORCE_AUDIBLE_SPEECH_VOLUME = 3.0f;
+static const float AE_SPEECH_ROLL_OFF_IN_VEHICLE = 3.0f;
+static const float AE_SPEECH_ROLL_OFF_ON_FOOT = 2.0f;
 
 const char* aAudioPedTypeNames[PED_TYPE_END] = {"PED_TYPE_GEN", "PED_TYPE_EMG", "PED_TYPE_PLAYER", "PED_TYPE_GANG", "PED_TYPE_GFD", "PED_TYPE_SPC"};
 

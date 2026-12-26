@@ -40,21 +40,17 @@
 
 extern "C"
 {
-    int32 DETAILEDWATERDIST = 48;
+    static const int32 DETAILEDWATERDIST = 48;
 }
 
 CWaterVertex CWaterLevel::m_aVertices[NUM_WATER_VERTICES];
-bool CWaterLevel::m_bWaterFog = true;
 bool CWaterLevel::m_bWaterFogScript = true;
-int32 CWaterLevel::m_WaterFogDensity = 26;
-float CWaterLevel::m_fWaterFogHeight = 12.0f;
 rw::RGBA CWaterLevel::m_WaterFogCol = {255, 255, 255, 5};
 rw::RGBA CWaterLevel::m_WaterFogInsideCol = {255, 255, 255, 40};
-float CWaterLevel::m_fWaterFogInsideFadeSpeed = 0.04f;
 
 extern "C"
 {
-    bool bSplitBigPolys = true;
+    static const bool bSplitBigPolys = true;
 }
 
 static int32 AlphaMain = 160;
@@ -63,13 +59,13 @@ static int32 AlphaMain = 160;
 extern "C"
 {
     int32 AlphaSecond = 90;
-    int32 HighLightAlpha = 255;
+    static const int32 HighLightAlpha = 255;
     float CurrentTextureShiftU = 0.5f;
     float CurrentTextureShiftV = 0.5f;
     float CurrentTextureShiftSecondU = 0.5f;
     float CurrentTextureShiftSecondV = 0.5f;
     // the highlight layer's texture scale
-    float TEXTURE_SCALE_HIGHLIGHT = 0.1f;
+    static const float TEXTURE_SCALE_HIGHLIGHT = 0.1f;
     float aUnusedWaterValues[32] = {0.3f,  0.12f, 0.87f, 0.39f, 0.84f, 0.23f, 0.03f, 0.94f, 0.34f, 0.76f, 0.55f, 0.92f, 0.27f, 0.45f, 0.92f, 0.5f,
                                     0.76f, 0.49f, 0.12f, 0.65f, 0.44f, 0.87f, 0.77f, 0.43f, 0.12f, 0.06f, 0.87f, 0.43f, 0.55f, 0.66f, 0.34f, 0.0f};
 }
@@ -86,10 +82,10 @@ extern "C"
 // distance
 extern "C"
 {
-    float fHighLightRandomRange = 0.01f;
-    float fTextureScrollSpeed = 0.04f;
-    int32 nWaterTextureAddress = 1;
-    float fDetailedSeaBedDist = 600.0f;
+    static const float fHighLightRandomRange = 0.01f;
+    static const float fTextureScrollSpeed = 0.04f;
+    static const int32 nWaterTextureAddress = 1;
+    static const float fDetailedSeaBedDist = 600.0f;
 }
 
 bool IsOnScreen(const CVector& In, float Radius, bool ClipFarPlane);

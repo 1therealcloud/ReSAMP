@@ -57,8 +57,8 @@ public:
     float m_fWakePtCounters[NUM_BOAT_WAKE_POINTS];   // 0x748
     uint8 m_fWakeBoatSpeed[NUM_BOAT_WAKE_POINTS];    // 0x7c8
     static CBoat* apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
-    static float MIN_WAKE_INTERVAL;
-    static float WAKE_LIFETIME;
+    static constexpr float MIN_WAKE_INTERVAL = 2.0f;
+    static constexpr float WAKE_LIFETIME = 150.0f;
     CBoat(int, uint8);
     // the virtuals are in the original's vtable order
     virtual ~CBoat();

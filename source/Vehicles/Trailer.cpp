@@ -21,9 +21,6 @@ const float TRAILER_SUPPORT_EXTENSION_RATE = 0.002f;
 const float TRAILER_SUPPORT_WAIT_EXTENSION_RATE = 0.0005f;
 const float TRAILER_TOWBAR_OFFSET_Y = -0.05f;
 
-float CTrailer::m_fTrailerSuspensionForce = 1.5f;
-float CTrailer::m_fTrailerDampingForce = 0.1f;
-
 CTrailer::CTrailer(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
 {
     m_vehicleType = VEHICLE_TYPE_TRAILER;
@@ -45,10 +42,10 @@ CTrailer::CTrailer(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, 
 
 CTrailer::~CTrailer() {}
 
-float TRAILER_TOWED_MINRATIO = 0.9f;
+static const float TRAILER_TOWED_MINRATIO = 0.9f;
 
-float RELINK_TRAILER_DIFF_LIMIT_XY = 0.4f;
-float RELINK_TRAILER_DIFF_LIMIT_Z = 1.0f;
+static const float RELINK_TRAILER_DIFF_LIMIT_XY = 0.4f;
+static const float RELINK_TRAILER_DIFF_LIMIT_Z = 1.0f;
 
 void CTrailer::SetupSuspensionLines()
 {

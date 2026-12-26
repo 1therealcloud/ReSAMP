@@ -80,10 +80,10 @@ CBmx::~CBmx()
 }
 
 float BMX_SPRINT_LEANSTART = PI / 2.0f;
-float BMX_SPRINT_LEANMULT = 0.3f;
-float BMX_PEDAL_LEANMULT = 0.07f;
-float MTB_SPRINT_LEANMULT = 0.087f;
-float MTB_PEDAL_LEANMULT = 0.02f;
+static const float BMX_SPRINT_LEANMULT = 0.3f;
+static const float BMX_PEDAL_LEANMULT = 0.07f;
+static const float MTB_SPRINT_LEANMULT = 0.087f;
+static const float MTB_PEDAL_LEANMULT = 0.02f;
 float BMX_PEDAL_LEANSTART;
 
 static const float BMX_LEAN_TO_PITCH_SCALE = -0.05f;

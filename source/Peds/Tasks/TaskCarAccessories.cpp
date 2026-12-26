@@ -1020,8 +1020,8 @@ bool CTaskSimpleCarGetIn::MakeAbortable(CPed* pPed, const int iPriority, const C
     return false;
 }
 
-float BMX_PUSHOFF_FORCE_MULT = 0.01f;
-float BMX_PUSHOFF_START_FRAME = 10.0f;
+static const float BMX_PUSHOFF_FORCE_MULT = 0.01f;
+static const float BMX_PUSHOFF_START_FRAME = 10.0f;
 
 bool CTaskSimpleCarGetIn::ProcessPed(CPed* pPed)
 {

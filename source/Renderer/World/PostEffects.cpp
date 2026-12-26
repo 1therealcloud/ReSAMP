@@ -62,7 +62,6 @@ static const float m_waterSpeed = 0.0015f;
 static const float m_waterFreq = 0.04f;
 static const rw::RGBA m_waterCol = {64, 64, 64, 64};
 static const float m_fWaterFullDarknessDepth = 90.0f;
-float CPostEffects::m_fWaterFXStartUnderWaterness = 0.535f;
 float CPostEffects::SCREEN_EXTRA_MULT_CHANGE_RATE = 0.0005f;
 float CPostEffects::SCREEN_EXTRA_MULT_BASE_CAP = 0.35f;
 float CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = 1.0f;

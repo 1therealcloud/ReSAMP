@@ -65,20 +65,9 @@ const float CTaskSimpleFall::ms_fFallingLoopEnd = 0.667f;
 // the player's shortened pause (ms)
 static const uint32 MAX_PLAYER_DOWNTIME = 500;
 
-int CTaskSimpleInAir::ms_iNumStuckFallingFramesBeforeQuitting = 10;
-float CTaskSimpleInAir::ms_fMaxStuckVelocity = -0.05f;
-
 static TweakFloat IN_AIR_PUSH_FRAC = 0.5f;
 static TweakFloat IN_AIR_FALLTODEATH_ANIMSTART_VEL = 0.0f;
 static TweakFloat IN_AIR_PRETEND_GRAB_UP_FORCE = 0.35f;
-
-float CTaskComplexFallToDeath::ms_NearEdgeDist = 1.5f;
-float CTaskComplexFallToDeath::ms_FallVerticalDistance = 4.0f;
-float CTaskComplexFallToDeath::ms_PedChestHeightOffset = 0.375f;
-float CTaskComplexFallToDeath::ms_PedShinHeightOffset = 0.5f;
-float CTaskComplexFallToDeath::ms_NoRailingVerticalForce = 4.5f;
-float CTaskComplexFallToDeath::ms_OverRailingVerticalForce = 9.0f;
-float CTaskComplexFallToDeath::ms_LateralForceMagnitude = 6.0f;
 
 const float CTaskSimpleJump::ms_fMinJumpSpeed = 0.1f;
 const float CTaskSimpleJump::ms_fRunJumpSpeed = 0.17f;
@@ -90,16 +79,6 @@ CColModel CTaskSimpleClimb::ms_ClimbColModel;
 CColModel CTaskSimpleClimb::ms_StandupColModel;
 CColModel CTaskSimpleClimb::ms_VaultColModel;
 CColModel CTaskSimpleClimb::ms_FindEdgeColModel;
-
-float CTaskSimpleClimb::ms_fHangingOffsetHorz = -0.4f;
-float CTaskSimpleClimb::ms_fHangingOffsetVert = -1.1f;
-float CTaskSimpleClimb::ms_fAtEdgeOffsetHorz = -0.4f;
-float CTaskSimpleClimb::ms_fAtEdgeOffsetVert = 0.0f;
-float CTaskSimpleClimb::ms_fStandUpOffsetHorz = 0.15f;
-float CTaskSimpleClimb::ms_fStandUpOffsetVert = 1.0f;
-float CTaskSimpleClimb::ms_fVaultOffsetHorz = 0.5f;
-float CTaskSimpleClimb::ms_fVaultOffsetVert = 0.0f;
-float CTaskSimpleClimb::ms_fMinForStretchGrab = 1.4f;
 
 // ray traced lights: the jetpack's flames' light, how far down the flames from the nozzles, past the feet when they
 // point down: between the legs they'd throw huge shadows to the sides. its range idling and thrusting, its colour at
@@ -125,18 +104,8 @@ static TweakFloat CLIMB_VAULT_DROP_STICK_X_RATE = -0.05f;
 static TweakFloat CLIMB_VAULT_DROP_STICK_X_CAP = -0.05f;
 static TweakFloat CLIMB_HOLD_IDLE_BETA_RATE = 0.02f;
 
-float CTaskSimpleJetPack::THRUST_NOMINAL = 0.8f;
-float CTaskSimpleJetPack::THRUST_FULL = 0.6f;
-float CTaskSimpleJetPack::THRUST_STRAFE = 0.3f;
-float CTaskSimpleJetPack::THRUST_STOP = 0.5f;
 float CTaskSimpleJetPack::THRUST_MAX_ANGLE = DEGTORAD(75.0f);
-float CTaskSimpleJetPack::THRUST_MOVE_DAMPING = 0.02f;
-float CTaskSimpleJetPack::JETPACK_TURN_RATE = -0.05f;
-float CTaskSimpleJetPack::JETPACK_ANGLE_RATE = 0.9f;
 float CTaskSimpleJetPack::LEG_SWING_MAX_ANGLE = DEGTORAD(45.0f);
-float CTaskSimpleJetPack::LEG_SWING_DELTA_V_MULT = -0.2f;
-float CTaskSimpleJetPack::LEG_SWING_GRAVITY_MULT = 0.01f;
-float CTaskSimpleJetPack::LEG_SWING_DAMP_FRAC = 0.98f;
 rw::V3d JETPACK_POS_OFFSET = {0.1f, 0.08f, 0.0f};
 rw::V3d JETPACK_ROT_AXIS = {0.0f, 1.0f, 0.0f};
 

@@ -133,33 +133,27 @@ bool CVehicle::m_bEnableMouseSteering;
 tHydraulicData CVehicle::m_aSpecialHydraulicData[NUM_SPECIAL_COL_MODELS];
 static rw::Clump* gpClumpToAddTo;
 
-float CVehicle::WHEELSPIN_TARGET_RATE = 1.0f;
-float CVehicle::WHEELSPIN_INAIR_TARGET_RATE = 10.0f;
-float CVehicle::WHEELSPIN_RISE_RATE = 0.95f;
-float CVehicle::WHEELSPIN_FALL_RATE = 0.7f;
-float CVehicle::m_fAirResistanceMult = 2.5f;
 float CVehicle::ms_fRailTrackResistance = 0.003f;
-float CVehicle::ms_fRailTrackResistanceDefault = 0.003f;
 
-float fBurstTyreMod = 0.13f;
-float fBurstSpeedMax = 0.3f;
-float WS_TRAC_FRAC_LIMIT = 0.3f;
-float WS_ALREADY_SPINNING_LOSS = 0.2f;
+static const float fBurstTyreMod = 0.13f;
+static const float fBurstSpeedMax = 0.3f;
+static const float WS_TRAC_FRAC_LIMIT = 0.3f;
+static const float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
-float fBurstBikeTyreMod = 0.05f;
-float fBurstBikeSpeedMax = 0.12f;
-float fTweakBikeWheelTurnForce = 2.0f;
+static const float fBurstBikeTyreMod = 0.05f;
+static const float fBurstBikeSpeedMax = 0.12f;
+static const float fTweakBikeWheelTurnForce = 2.0f;
 
-float AUTOGYRO_ROTORSPIN_MULT = 0.006f;
-float AUTOGYRO_ROTORSPIN_MULTLIMIT = 0.25f;
-float AUTOGYRO_ROTORSPIN_DAMP = 0.997f;
-float AUTOGYRO_ROTORLIFT_MULT = 4.5f;
-float AUTOGYRO_ROTORLIFT_FALLOFF = 0.75f;
-float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
+static const float AUTOGYRO_ROTORSPIN_MULT = 0.006f;
+static const float AUTOGYRO_ROTORSPIN_MULTLIMIT = 0.25f;
+static const float AUTOGYRO_ROTORSPIN_DAMP = 0.997f;
+static const float AUTOGYRO_ROTORLIFT_MULT = 4.5f;
+static const float AUTOGYRO_ROTORLIFT_FALLOFF = 0.75f;
+static const float AUTOGYRO_ROTORTILT_ANGLE = 0.25f;
 
-float ROTOR_SEMI_THICKNESS = 0.05f;
-int32 ROTOR_AUDIO_IMPACT_TIME_MIN = 150;
-int32 ROTOR_AUDIO_IMPACT_TIME_MAX = 250;
+static const float ROTOR_SEMI_THICKNESS = 0.05f;
+static const int32 ROTOR_AUDIO_IMPACT_TIME_MIN = 150;
+static const int32 ROTOR_AUDIO_IMPACT_TIME_MAX = 250;
 
 AnimationId aDriveAnimIdsLow[4] = {ANIM_STD_CAR_SIT_LO, ANIM_STD_CAR_DRIVE_LEFT_LO, ANIM_STD_CAR_DRIVE_RIGHT_LO, ANIM_STD_CAR_LOOKBEHIND};
 AnimationId aDriveAnimIdsBoat[4] = {ANIM_STD_BOAT_DRIVE, ANIM_STD_BOAT_DRIVE_LEFT, ANIM_STD_BOAT_DRIVE_RIGHT, ANIM_STD_BOAT_LOOKBEHIND};

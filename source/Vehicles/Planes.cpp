@@ -40,14 +40,6 @@
 
 #include <new>
 
-float CPlane::ANDROM_COL_ANGLE_MULT = 0.00015f;
-int16 CPlane::HARRIER_NOZZLE_ROTATE_LIMIT = 5000;
-int16 CPlane::HARRIER_NOZZLE_SWITCH_LIMIT = 3000;
-float CPlane::PLANE_MIN_PROP_SPEED = 0.05f;
-float CPlane::PLANE_STD_PROP_SPEED = 0.18f;
-float CPlane::PLANE_MAX_PROP_SPEED = 0.34f;
-float CPlane::PLANE_ROC_PROP_SPEED = 0.01f;
-
 static const float PLANE_RETRACT_GEAR_RATE = 0.02f; // m_fLGearAngle's change per time step
 static const float PLANE_MOUSE_CONTROL_MULT = 0.0015f;
 static const float PLANE_MOUSE_CONTROL_RETURN_LIMIT = 0.15f;
@@ -243,7 +235,7 @@ void CPlane::ProcessControl()
     }
 }
 
-float HARRIER_NOZZLE_ROTATERATE = 25.0f;
+static const float HARRIER_NOZZLE_ROTATERATE = 25.0f;
 // nothing reads it
 CVector vecRCBaronGunPos(0.0f, 0.45f, 0.0f);
 
@@ -388,7 +380,7 @@ void CPlane::ProcessControlInputs(CPad* pPad)
     }
 }
 
-float PLANE_DAMAGE_WAVE_COUNTER_VAR = 0.75f;
+static const float PLANE_DAMAGE_WAVE_COUNTER_VAR = 0.75f;
 
 void CPlane::ProcessFlyingCarStuff()
 {
@@ -633,9 +625,9 @@ void CPlane::ProcessFlyingCarStuff()
     }
 }
 
-float PLANE_DAMAGE_THRESHHOLD = 500.0f;
-float PLANE_DAMAGE_SCALE_MASS = 10000.0f;
-float PLANE_DAMAGE_DESTROY_THRESHHOLD = 5000.0f;
+static const float PLANE_DAMAGE_THRESHHOLD = 500.0f;
+static const float PLANE_DAMAGE_SCALE_MASS = 10000.0f;
+static const float PLANE_DAMAGE_DESTROY_THRESHHOLD = 5000.0f;
 
 void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector* pVecDamagePos, CVector* pVecDamageNormal, eWeaponType weaponType)
 {

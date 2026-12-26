@@ -50,7 +50,7 @@ uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 
 const int CEntityScanner::ms_iScanPeriod = 16;
 
-float STEALTH_KILL_RANGE = 2.5f;
+static const float STEALTH_KILL_RANGE = 2.5f;
 
 CPedStuckChecker::CPedStuckChecker()
 {

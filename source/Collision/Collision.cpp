@@ -80,7 +80,7 @@ static const float TRIANGLE_REACH_SLACK = 0.25f;
 // one component of a collision vertex, which is 1/128 of a unit here
 #define DECOMPRESS_COL_COORD(i) ((i) / COMPRESSED_TRANSLATION_SCALE)
 
-float gLimitPrecisionOfBinarySearch = 0.001f;
+static const float gLimitPrecisionOfBinarySearch = 0.001f;
 bool CCollision::bCamCollideWithVehicles = true;
 bool CCollision::bCamCollideWithObjects = true;
 bool CCollision::bCamCollideWithBuildings = true;

@@ -68,9 +68,9 @@ public:
     static void RenderBottomFromHeight();
     static float m_fVolumetricCloudDensity;
     static int32 m_VolumetricCloudsUsedNum;
-    static bool m_bVolumetricCloudHeightSwitch;
+    static constexpr bool m_bVolumetricCloudHeightSwitch = true;
     static float m_fVolumetricCloudMaxDistance;
-    static float m_fVolumetricCloudWindMoveFactor;
+    static constexpr float m_fVolumetricCloudWindMoveFactor = 0.1f;
     struct volumeClouds
     {
         bool bUsed[NUM_VOLUMETRIC_CLOUDS];

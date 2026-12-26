@@ -14,7 +14,7 @@ class CPed;
 class CPostEffects
 {
 private:
-    static float m_fWaterFXStartUnderWaterness;
+    static constexpr float m_fWaterFXStartUnderWaterness = 0.535f;
 
 public:
     static void ImmediateModeRenderStatesStore();

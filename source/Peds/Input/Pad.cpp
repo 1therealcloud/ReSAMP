@@ -28,9 +28,6 @@ CKeyboardState CPad::OldKeyState;
 CKeyboardState CPad::TempKeyState;
 bool CPad::m_bMapPadOneToPadTwo = false;
 bool CPad::bInvertLook4Pad = false;
-bool CPad::bSniperAllowMovement = false;
-
-bool CPad::bSniperAimWithRightStick = true;
 
 CMouseControllerState CPad::PCTempMouseControllerState;
 CMouseControllerState CPad::NewMouseControllerState;

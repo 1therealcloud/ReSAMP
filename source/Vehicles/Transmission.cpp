@@ -7,12 +7,12 @@
 #include <stdio.h>
 #include <string.h>
 
-float TRANSMISSION_FREE_ACCELERATION = 0.1f;
-float TRANSMISSION_SMOOTHER_FRAC = 0.85f;
-float TRANSMISSION_AI_CHEAT_MULT = 1.2f;
-float TRANSMISSION_NITROS_MULT = 2.0f;
-float TRANSMISSION_AI_CHEAT_INERTIA_MULT = 0.75f;
-float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f;
+static const float TRANSMISSION_FREE_ACCELERATION = 0.1f;
+static const float TRANSMISSION_SMOOTHER_FRAC = 0.85f;
+static const float TRANSMISSION_AI_CHEAT_MULT = 1.2f;
+static const float TRANSMISSION_NITROS_MULT = 2.0f;
+static const float TRANSMISSION_AI_CHEAT_INERTIA_MULT = 0.75f;
+static const float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f;
 
 // where between two gears' top speeds the box changes down and up
 const float CHANGE_DOWN_RATIO = 0.42f;
