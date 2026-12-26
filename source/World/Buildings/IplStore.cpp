@@ -3,7 +3,6 @@
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector2D.h"
 #include "../../Core/Templates/QuadTree.h"
-#include "../../Core/Timer.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Peds/Ped.h"
 #include "../../Peds/Player.h"
@@ -11,7 +10,6 @@
 #include "../../Scripts/Script.h"
 #include "../../Vehicles/Heli.h"
 #include "../../Vehicles/Vehicle.h"
-#include "../Camera/Camera.h"
 #include "../Entity/Entity.h"
 #include "../Game.h"
 #include "../Objects/Dummy.h"
@@ -26,7 +24,6 @@
 
 #include <new>
 // the original defined dinput.h's GUIDs here; the input is sdl's, so they're gone
-#include "../../FrontEnd/Frontend.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -645,6 +642,8 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
         CVehicle* pVehicle = FindPlayerVehicle();
         if (pVehicle)
         {
+            // so what's here isn't taken away when that's far, it isn't limited to the west and south
+            SetIplsRequired(posn, -1);
             CVector vel = pVehicle->GetMoveSpeed();
             posn.x += CMaths::Min(40.0f, vel.x * 80.0f);
             posn.y += CMaths::Min(40.0f, vel.y * 80.0f);
@@ -711,47 +710,6 @@ void CIplStore::LoadIpls(CVector posn, bool bLoadScene)
 
     if (!bLoadScene)
         gCheckIplPosn = false;
-}
-
-void CIplStore::EnsureIplsAreInMemory(const CVector& posn)
-{
-    ZoneScopedN("CIplStore::EnsureIplsAreInMemory");
-    if (CStreaming::IsStreamingDisabled())
-        return;
-
-    int32 areaCode;
-    CEntity* pPlayer = FindPlayerPed();
-    if (pPlayer)
-        areaCode = FindPlayerPed()->GetAreaCode();
-    else
-        areaCode = CGame::currArea;
-
-    if (areaCode != CGame::currArea)
-        return;
-
-    SetIplsRequired(posn, -1);
-
-    for (int32 i = 1; i < MAX_IPLDEFS; i++)
-    {
-        IplDef* pIplDef = ms_pPool->GetSlot(i);
-
-        if (pIplDef == NULL || pIplDef->ignore)
-            continue;
-
-        if (pIplDef->required)
-        {
-            if (pIplDef->bb.DoesIntersect(CVector2D(posn), -190.0f) && !CStreaming::HasModelLoaded(i + RESOURCE_ID_IPL))
-            {
-                CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
-                if (TheCamera.GetScreenFadeStatus() == CLEAR_SCREEN)
-                    FrontEndMenuManager.MessageScreen("LOADCOL", false, false);
-                CTimer::Suspend();
-                CStreaming::LoadAllRequestedModels(true);
-                CTimer::Resume();
-            }
-            pIplDef->required = false;
-        }
-    }
 }
 
 bool CIplStore::HaveIplsLoaded(const CVector& posn, int32 areaCode)

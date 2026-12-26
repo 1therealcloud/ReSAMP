@@ -77,7 +77,6 @@ public:
     static CRect& GetBoundingBox(int32 index);
     static void SetCollisionRequired(const CVector& posn, int32 areaCode);
     static void LoadCollision(CVector posn, bool bLoadScene);
-    static void EnsureCollisionIsInMemory(const CVector& posn);
     static void AddCollisionNeededAtPosn(const CVector& posn);
     static void RequestCollision(const CVector& posn, int32 areaCode);
     static bool HasCollisionLoaded(const CVector& posn, int32 areaCode);

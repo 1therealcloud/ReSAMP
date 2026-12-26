@@ -1,13 +1,14 @@
 #include "Respawn.h"
 
+#include "../Collision/ColStore.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
 #include "../Renderer/World/PostEffects.h"
-#include "../Renderer/World/Renderer.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponEffects.h"
+#include "../World/Buildings/IplStore.h"
 #include "../World/Camera/Camera.h"
 #include "../World/EntryExits.h"
 #include "../World/Fire.h"
@@ -122,18 +123,13 @@ static void ResetGame()
     CPad::GetPad(0)->DisablePlayerControls = 0;
 }
 
-static void LoadPoint(CPlayerPed* pPed)
+// optimisation: all that's around the point is asked for from the death on. sa-mp read it when the ped was there already
+// and stood still meanwhile
+static void PreloadPoint()
 {
-    const CVector& pos = pPed->GetPosition();
-
-    CTimer::Stop();
-    ((rw::Camera*)TheCamera)->setFarPlane(CTimeCycle::FindFarClipForCoors(pos));
-    CStreaming::FlushRequestList();
-    // sa-mp: no DeleteRwObjectsAfterDeath, it would drop the server's objects
-    CStreaming::LoadSceneCollision(pos);
-    CRenderer::RequestObjectsInDirection(pos, pPed->GetHeading(), STRFLAG_LOADSCENE);
-    CStreaming::LoadScene(pos);
-    CTimer::Update();
+    CColStore::AddCollisionNeededAtPosn(s_point);
+    CIplStore::AddIplsNeededAtPosn(s_point);
+    CStreaming::AddModelsToRequestList(s_point, 0);
 }
 
 void CRespawn::Update()
@@ -157,10 +153,12 @@ void CRespawn::Update()
 
     CWeaponEffects::ClearCrossHairs();
     if (CTimer::GetTimeInMilliseconds() - s_timeOfDeath <= RESPAWN_WAIT)
+    {
+        PreloadPoint();
         return;
+    }
 
     pPlayer->PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
     RevivePed(pPlayer);
     ResetGame();
-    LoadPoint(pPed);
 }

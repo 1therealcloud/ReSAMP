@@ -177,6 +177,9 @@ public:
 
     uint32 GetTime();
 
+    // what the players send, as it comes or once what it's for is there (CRpcQueue)
+    void ProcessSync(Packet* p);
+
     // shared settings toggled by rpcs
     bool m_bDisableVehicleCollisions;
     // sa-mp's CGame::SetMaxStats: the skill stats stay as set at startup, also offline

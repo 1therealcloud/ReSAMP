@@ -60,6 +60,7 @@
 #include "Pickups.h"
 #include "Pools.h"
 #include "References.h"
+#include "Streaming/Streaming.h"
 #include "WorldTick.h"
 
 #include <tracy/Tracy.hpp>
@@ -1323,6 +1324,24 @@ static void ProcessRemoteVehicleControl(CVehicle* pVehicle)
     }
 }
 
+// what's under our player is still being read and so is what's under this one: it stays where it is, it would fall
+// through. other vehicles wait in ProcessEntityControl whenever there's nothing under them
+static bool WaitsForGround(CEntity* pEntity)
+{
+    if (!CStreaming::IsPlayerWaiting() || !pEntity->GetIsPhysical())
+        return false;
+    if (pEntity->GetIsTypeVehicle())
+    {
+        const CPed* pPlayer = CWorld::Players[0].pPed;
+        const CVehicle* pOurs = pPlayer && pPlayer->m_nPedFlags.bInVehicle ? pPlayer->m_pMyVehicle : nullptr;
+        if (!pOurs || (pEntity != pOurs && ((CVehicle*)pEntity)->m_pTowingVehicle != pOurs))
+            return false;
+    }
+    else if (pEntity->GetIsTypePed() && ((CPed*)pEntity)->m_nPedFlags.bInVehicle)
+        return false;
+    return !CColStore::HasCollisionLoaded(pEntity->GetPosition(), pEntity->GetAreaCode()) || !CIplStore::HaveIplsLoaded(pEntity->GetPosition(), pEntity->GetAreaCode());
+}
+
 static void ProcessEntityControl(CEntity* pEntity)
 {
     if (!pNetGame || !pEntity->GetIsTypeVehicle())
@@ -1493,6 +1512,12 @@ void CWorld::Process()
         }
         else if (!CWorldTick::Waits(pEntity))
         {
+            if (WaitsForGround(pEntity))
+            {
+                // nothing to do in the collision passes either
+                pEntity->SetIsInSafePosition(true);
+                continue;
+            }
             {
                 CWorldTickTime tickTime(pEntity);
                 ProcessEntityControl(pEntity);

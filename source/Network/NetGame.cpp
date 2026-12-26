@@ -424,33 +424,44 @@ void CNetGame::UpdateNetwork()
                     pChatWindow->AddDebugMessage("Wrong server password.");
                 m_pRakClient->Disconnect(0, 0);
                 break;
-            case ID_NET_VEHICLE_SYNC:
-                Packet_VehicleSync(p);
-                break;
-            case ID_NET_AIM_SYNC:
-                Packet_AimSync(p);
-                break;
-            case ID_NET_BULLET_SYNC:
-                Packet_BulletSync(p);
-                break;
-            case ID_NET_PLAYER_SYNC:
-                Packet_PlayerSync(p);
-                break;
-            case ID_NET_MARKERS_SYNC:
-                Packet_MarkersSync(p);
-                break;
-            case ID_NET_UNOCCUPIED_SYNC:
-                Packet_UnoccupiedSync(p);
-                break;
-            case ID_NET_TRAILER_SYNC:
-                Packet_TrailerSync(p);
-                break;
-            case ID_NET_PASSENGER_SYNC:
-                Packet_PassengerSync(p);
+            default:
+                if (!CRpcQueue::KeepSync(p))
+                    ProcessSync(p);
                 break;
         }
         m_pRakClient->DeallocatePacket(p);
         if (!m_pRakClient)
+            break;
+    }
+}
+
+void CNetGame::ProcessSync(Packet* p)
+{
+    switch (p->data[0] == ID_NET_TIMESTAMP && p->length > 5 ? p->data[5] : p->data[0])
+    {
+        case ID_NET_VEHICLE_SYNC:
+            Packet_VehicleSync(p);
+            break;
+        case ID_NET_AIM_SYNC:
+            Packet_AimSync(p);
+            break;
+        case ID_NET_BULLET_SYNC:
+            Packet_BulletSync(p);
+            break;
+        case ID_NET_PLAYER_SYNC:
+            Packet_PlayerSync(p);
+            break;
+        case ID_NET_MARKERS_SYNC:
+            Packet_MarkersSync(p);
+            break;
+        case ID_NET_UNOCCUPIED_SYNC:
+            Packet_UnoccupiedSync(p);
+            break;
+        case ID_NET_TRAILER_SYNC:
+            Packet_TrailerSync(p);
+            break;
+        case ID_NET_PASSENGER_SYNC:
+            Packet_PassengerSync(p);
             break;
     }
 }
@@ -537,6 +548,8 @@ void CNetGame::Reconnect(const char* szHostOrIp, int iPort)
     StrCopy(m_szHostOrIp, szHostOrIp);
     m_iPort = iPort;
     m_pRakClient->Disconnect(500, 0);
+    // the old server's
+    CRpcQueue::Clear();
     ShutdownForGameModeRestart();
     for (int i = 0; i < MAX_PLAYERS; i++)
         if (m_pPlayerPool->GetSlotState((uint16)i))

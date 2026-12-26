@@ -3,8 +3,6 @@
 #include "../Core/General.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Templates/QuadTree.h"
-#include "../Core/Timer.h"
-#include "../FrontEnd/Frontend.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/Player.h"
@@ -12,7 +10,6 @@
 #include "../Scripts/Script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../World/Camera/Camera.h"
 #include "../World/Entity/Entity.h"
 #include "../World/Game.h"
 #include "../World/Pools.h"
@@ -250,6 +247,8 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
         CVehicle* pVehicle = FindPlayerVehicle();
         if (pVehicle)
         {
+            // so what's here isn't taken away when that's far
+            SetCollisionRequired(posn, -1);
             CVector vel = pVehicle->GetMoveSpeed();
             posn.x += vel.x * COLSTORE_VEHICLE_LOOKAHEAD;
             posn.y += vel.y * COLSTORE_VEHICLE_LOOKAHEAD;
@@ -310,43 +309,6 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
 
     if (!bLoadScene)
         gCheckCollisionPosn = false;
-}
-
-void CColStore::EnsureCollisionIsInMemory(const CVector& posn)
-{
-    ZoneScopedN("CColStore::EnsureCollisionIsInMemory");
-    if (CStreaming::IsStreamingDisabled())
-        return;
-
-    int32 entityAreaCode;
-    CEntity* pPlayer = FindPlayerPed();
-    if (pPlayer)
-        entityAreaCode = FindPlayerPed()->GetAreaCode();
-    else
-        entityAreaCode = CGame::currArea;
-    if (entityAreaCode != CGame::currArea)
-        return;
-
-    SetCollisionRequired(posn, -1);
-
-    for (int32 i = 1; i < ms_nNumSlots; i++)
-    {
-        ColDef* pColDef = ms_pColPool->GetSlot(i);
-
-        if (pColDef && pColDef->required)
-        {
-            if (pColDef->bb.DoesIntersect(CVector2D(posn), COLDEF_LOAD_INSET) && !CStreaming::HasModelLoaded(i + RESOURCE_ID_COL))
-            {
-                CStreaming::RequestCollisionModels(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
-                if (TheCamera.GetScreenFadeStatus() == 0)
-                    FrontEndMenuManager.MessageScreen((char*)"LOADCOL", false, false);
-                CTimer::Suspend();
-                CStreaming::LoadAllRequestedModels(true);
-                CTimer::Resume();
-            }
-            pColDef->required = false;
-        }
-    }
 }
 
 void CColStore::RequestCollision(const CVector& posn, int32 areaCode)

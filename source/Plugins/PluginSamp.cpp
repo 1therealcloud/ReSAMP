@@ -12,6 +12,7 @@
 #include "../Network/Pools/VehiclePool.h"
 #include "../Network/RakHook.h"
 #include "../Network/RemotePlayer.h"
+#include "../Network/RpcQueue.h"
 #include "../Network/Synchronization.h"
 #include "../Peds/PlayerPed.h"
 #include "../Scripts/ScriptMemory.h"
@@ -432,7 +433,11 @@ public:
         if (!pNetGame)
             return;
         if (resetGame)
+        {
+            // those that wait would go into the new game
+            CRpcQueue::Clear();
             pNetGame->ShutdownForGameModeRestart();
+        }
         if (RakClientInterface* pRak = pNetGame->GetRakClient())
             pRak->Disconnect(time, 0);
     }

@@ -69,7 +69,6 @@ public:
     static void RemoveRelatedIpls(int32 index);
     static CRect& GetBoundingBox(int32 index);
     static void LoadIpls(CVector posn, bool bLoadScene);
-    static void EnsureIplsAreInMemory(const CVector& posn);
     static void AddIplsNeededAtPosn(const CVector& posn);
     static bool HaveIplsLoaded(const CVector& posn, int32 areaCode);
     static void RemoveAllIpls();

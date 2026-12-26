@@ -168,8 +168,17 @@ public:
         int32 bufferOffset[NUM_STREAMING_CHANNEL_MODELS];
         CStreaming::Status status;
         int32 loadTime;
-        int32 loadStart;
-        int32 loadSize;
+        // the pieces its files are read in, straight on from each other in an image: a cd stream channel for each
+        struct
+        {
+            uint32 posn;
+            uint32 size;
+            uint32 bufferOffset;
+        } reads[NUM_STREAMING_CHANNEL_MODELS];
+        int32 numReads;
+        uint64 readSinceNs;
+        // they took longer than a frame should
+        bool bSlow;
         int32 attempts;
         int32 error;
     };
@@ -202,10 +211,12 @@ public:
     {
         return ms_aInfoForModel[index].GetStatus() == STRINFO_LOADED;
     }
-    // asked for and not in yet
-    static bool IsModelComing(int32 index)
+    // asked for and not in yet. one whose file or txd couldn't be read is asked for again and again, it isn't coming
+    static bool IsModelComing(int32 index);
+    // goes up with each read a channel had done
+    static uint32 GetNumReads()
     {
-        return ms_aInfoForModel[index].GetStatus() > STRINFO_LOADED;
+        return ms_numReads;
     }
     static uint32 GetModelFlags(int32 index)
     {
@@ -222,6 +233,10 @@ public:
     }
     static void ClearFlagForAll(uint32 flag);
     static bool IsVeryBusy();
+    static bool IsReading()
+    {
+        return ms_channel[0].status != STATUS_IDLE || ms_channel[1].status != STATUS_IDLE;
+    }
     static void DeleteAllRwObjects();
     static void AddModelsToRequestList(const CVector& posn, uint32 reqFlag);
     static void AddLodsToRequestList(const CVector& posn, uint32 reqFlag);
@@ -230,8 +245,18 @@ public:
     static void RemoveModel(int32 index);
     static void RemoveAllUnusedModels();
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
-    // one channel's turn, true if it had something read
-    static bool LoadRequestedModels();
+    // a frame's time for what's been read and for the server's calls that wait for it, the rest is the next frame's
+    static const uint64 FRAME_LOAD_NS = 2000000;
+    static bool HasFrameTime(uint64 nMoreNs = 0);
+    static void AddFrameTime(uint64 nNs);
+    // one channel's turn until the frame's time is up, one file at least. true if it had something read
+    static bool LoadRequestedModels(uint64 nMostNs = FRAME_LOAD_NS);
+    // the collision or the buildings where our player is haven't come yet: what would fall there has to be held.
+    // sa-mp stood still till they had
+    static bool IsPlayerWaiting()
+    {
+        return ms_bPlayerWaits;
+    }
     static void FlushChannels();
     static void FlushRequestList();
     static void LoadScene(const CVector& posn);
@@ -346,8 +371,16 @@ public:
     // removes loaded txds from the least used until memory is free
     static bool RemoveLeastUsedTxds(int32 memory);
     static int32 GetNextFileOnCd(int32 cdPosn, bool bUsePriority);
+    // as GetNextFileOnCd, drops the requested txds and anims no requested model needs now
+    static int32 GetNextNeededFile(int32 cdPosn);
     static bool HandleMissingFile(int32 index);
-    static bool ProcessLoadingChannel(int32 ch);
+    static void ReadChannel(int32 ch);
+    static void SyncChannel(int32 ch);
+    // for its reads to end, until the frame's time is up
+    static void WaitForChannel(int32 ch, uint64 nMostNs);
+    static int32 GetChannelStatus(int32 ch);
+    // past nUntilNs it leaves the files that are left for the next call, the channel stays STATUS_LOADING
+    static bool ProcessLoadingChannel(int32 ch, uint64 nUntilNs = ~0ULL);
     static bool ConvertBufferToObject(char* pBuffer, int32 index, int32 ch);
     static bool FinishLoadingLargeFile(char* pBuffer, int32 index);
     static void RetryLoadFile(int32 ch);
@@ -356,6 +389,7 @@ public:
 
 private:
     static bool ms_disableStreaming;
+    static bool ms_bPlayerWaits;
 
 public:
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
@@ -366,6 +400,9 @@ private:
     static CStreamingInfo* ms_pStartRequestedList;
     static CStreamingInfo* ms_pEndRequestedList;
     static int32 ms_numModelsRequested;
+    static uint32 ms_numReads;
+    // the model or txd its last read gave couldn't be made of it
+    static bool ms_abUnreadable[NUM_RESOURCE_IDS];
     static int32 ms_memoryUsed;
     static bool ms_bEnableRequestListPurge;
     static int32 desiredNumVehiclesLoaded;
