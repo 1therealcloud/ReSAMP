@@ -33,7 +33,6 @@ struct CustomEnvMapPipeMaterialData
     CompressedFloat8 cfEnvTransSclY;
     uint8 cfShininess;
     uint8 __pad0;
-    uint16 nCurrentRenderFrame;
     rw::Texture* pEnvTexture;
     float GetfEnvScaleX()
     {
@@ -84,6 +83,7 @@ struct CustomEnvMapPipeAtomicData
     float fOffsetU;
     float fPrevMapPosX;
     float fPrevMapPosY;
+    uint16 nCurrentRenderFrame;
 };
 
 struct CustomSpecMapPipeMaterialDiskData
@@ -100,12 +100,9 @@ struct CustomSpecMapPipeMaterialData
 
 // the pools' sizes
 #define NUM_ENVMAP_PIPE_MATERIAL_DATA 4096
-#define NUM_ENVMAP_PIPE_ATOMIC_DATA 1024
 #define NUM_SPECMAP_PIPE_MATERIAL_DATA 4096
 
 typedef class CPool<CustomEnvMapPipeMaterialData, CustomEnvMapPipeMaterialData> CustomEnvMapPipeMaterialDataPool;
-
-typedef class CPool<CustomEnvMapPipeAtomicData, CustomEnvMapPipeAtomicData> CustomEnvMapPipeAtomicDataPool;
 
 typedef class CPool<CustomSpecMapPipeMaterialData, CustomSpecMapPipeMaterialData> CustomSpecMapPipeMaterialDataPool;
 
@@ -119,7 +116,6 @@ public:
     static CustomEnvMapPipeMaterialData fakeEnvMapPipeMatData;
     static thread_local float m_EnvMapLightingMult;
     static int32 ms_envMapAtmPluginOffset;
-    static CustomEnvMapPipeAtomicDataPool* m_gEnvMapPipeAtmDataPool;
     static int32 ms_specularMapPluginOffset;
     static CustomSpecMapPipeMaterialDataPool* m_gSpecMapPipeMatDataPool;
 
@@ -158,8 +154,7 @@ public:
     static rw::bool32 CreatePipe(bool (*pHasNoExtraPasses)(rw::Atomic*));
     static void DestroyPipe();
     static rw::bool32 RegisterPlugin();
-    static CustomEnvMapPipeAtomicData* AllocEnvMapPipeAtomicData(rw::Atomic* pAtomic);
-    static void SetCustomEnvMapPipeAtomicDataDefaults(CustomEnvMapPipeAtomicData* pData);
+    static CustomEnvMapPipeAtomicData* GetEnvMapPipeAtomicData(rw::Atomic* pAtomic);
     static void SetFxEnvTexture(rw::Material* pMaterial, rw::Texture* fxTexture);
     static rw::Texture* GetFxEnvTexture(rw::Material* pMaterial);
     static float GetFxEnvShininess(rw::Material* pMaterial);
