@@ -32,6 +32,8 @@ extern CDXUTDialog* g_pScoreboardDialog;
 extern CDXUTDialog* g_pServerDialog; // ShowPlayerDialog
 
 // engine hooks
+// once a frame, before it's built: the mouse, the keys and the cursor, with bSceneSeen the fonts and the layout too
+void GuiProcess(bool bSceneSeen);
 // once a frame, before anything is drawn: finds the players' tags, the bubbles and the 3d labels GuiRender draws
 void GuiBeforeRender();
 void GuiPreRender(); // before the main camera update, render-to-texture work

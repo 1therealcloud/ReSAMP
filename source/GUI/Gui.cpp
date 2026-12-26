@@ -255,6 +255,37 @@ void GuiRecreateFonts()
     GuiUpdateLayout();
 }
 
+void GuiProcess(bool bSceneSeen)
+{
+    ZoneScopedN("GuiProcess");
+    if (bSceneSeen)
+    {
+        GuiInitialise();
+        if (GuiScreenWidth() != s_fontScreenWidth)
+            GuiRecreateFonts();
+        else if (GuiScreenWidth() != s_layoutWidth || GuiScreenHeight() != s_layoutHeight)
+            GuiUpdateLayout();
+        GuiProcessInputEnabling();
+    }
+    if (!s_initialised)
+        return;
+
+    GuiUpdateMouse();
+    if (GuiIsMenuVisible())
+        return;
+    if (pNetGame)
+    {
+        const bool bScoreBoard = pScoreBoard->m_bToggle;
+        pNetStats->m_bVisible = !bScoreBoard && AsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
+        pSvrNetStats->SetVisible(!bScoreBoard && !pNetStats->m_bVisible && AsyncKeyState(VK_F10));
+        if (bScoreBoard || pNetStats->m_bVisible || pSvrNetStats->m_bVisible)
+            return;
+        if (AsyncKeyState(VK_F1))
+            pHelpDialog->Show();
+    }
+    pCmdWindow->EnableCursor();
+}
+
 void GuiBeforeRender()
 {
     ZoneScopedN("GuiBeforeRender");
@@ -353,15 +384,6 @@ static uint64 TextDrawKey(CTextDrawPool* textDraws)
 void GuiRender2d()
 {
     CRenderZone zone("GuiRender2d");
-    GuiInitialise();
-    if (GuiScreenWidth() != s_fontScreenWidth)
-        GuiRecreateFonts();
-    else if (GuiScreenWidth() != s_layoutWidth || GuiScreenHeight() != s_layoutHeight)
-        GuiUpdateLayout();
-
-    // samp calls it where the game called Render2dStuff, ahead of the present
-    GuiProcessInputEnabling();
-
     if (GuiIsMenuVisible() || !pNetGame)
         return;
     // samp draws the textdraws after Render2dStuff, under the fade and the menu
@@ -402,10 +424,7 @@ static void GuiDrawOverlay()
         }
 
         // the scoreboard, or the stats while F5 or F10 is held, is all that gets drawn
-        const bool bScoreBoard = pScoreBoard->m_bToggle;
-        pNetStats->m_bVisible = !bScoreBoard && AsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
-        pSvrNetStats->SetVisible(!bScoreBoard && !pNetStats->m_bVisible && AsyncKeyState(VK_F10));
-        if (bScoreBoard)
+        if (pScoreBoard->m_bToggle)
         {
             pScoreBoard->Draw();
             return;
@@ -420,9 +439,6 @@ static void GuiDrawOverlay()
             pSvrNetStats->Draw();
             return;
         }
-        if (AsyncKeyState(VK_F1))
-            pHelpDialog->Show();
-
         ZoneScopedN("gui bubbles and labels");
         pLabel->DrawStored();
     }
@@ -430,7 +446,6 @@ static void GuiDrawOverlay()
     {
         ZoneScopedN("gui chat and death window");
         pChatWindow->Draw();
-        pCmdWindow->EnableCursor();
         pDeathWindow->Draw();
     }
     if (pNetGame)
@@ -459,7 +474,6 @@ void GuiRender()
     if (!s_initialised)
         return;
 
-    GuiUpdateMouse();
     if (GuiIsMenuVisible())
     {
         if (s_scriptRender)

@@ -65,14 +65,6 @@ void DoRWStuffEndOfFrame()
 {
     ZoneScopedN("DoRWStuffEndOfFrame");
     Scene.camera->endUpdate();
-
-    // sa-mp's Present hook, so the menu's frames run it too
-    uint64 netStart = SDL_GetTicksNS();
-    NetGameProcessFrame();
-    ScriptAudioStreamsProcess();
-    s_netTime = SDL_GetTicksNS() - netStart;
-    CPluginManager::Present();
-
     RsCameraShowRaster(Scene.camera);
     FrameMark;
 }
@@ -101,13 +93,24 @@ void InitialiseGame()
     AudioEngine.Restart();
 }
 
-void Idle(void* param)
+// what sa-mp and the plugins did in the d3d device's Present, the menu's frames run it too
+static void ProcessPresentHook()
 {
-    ZoneScopedN("Idle");
-    // no minimum frame time (sa-mp's 2 ms, the original's 14), the frame limiter in the menu caps instead
+    uint64 netStart = SDL_GetTicksNS();
+    NetGameProcessFrame();
+    ScriptAudioStreamsProcess();
+    s_netTime = SDL_GetTicksNS() - netStart;
+    CPluginManager::Present();
+}
 
-    uint64 frameStart = SDL_GetTicksNS();
+static bool IsSceneSeen()
+{
+    return !FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN;
+}
 
+// the input, the world, the network, the plugins and the sound
+static void ProcessGame(bool bDrawn)
+{
     // nvidia reflex: the frame's markers, the device marks its submit and present
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_START);
 
@@ -129,133 +132,142 @@ void Idle(void* param)
     rw::vk::reflexMarker(rw::vk::REFLEX_INPUT_SAMPLE);
     CGame::Process();
 
+    if (bDrawn)
+    {
+        ProcessPresentHook();
+        const bool bScene = IsSceneSeen();
+        if (bScene)
+        {
+            rw::V2d pos = {RsGlobal.screenWidth * 0.5f, RsGlobal.screenHeight * 0.5f};
+            RsMouseSetPos(&pos);
+        }
+        GuiProcess(bScene);
+    }
+
+    // the sounds' job reads the entities, the camera and the player from here on
     AudioEngine.Service(true);
 
     UpdateRenderEnv();
     SetLightsWithTimeOfDayColour(Scene.world);
 
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_END);
+}
 
-    if (param == NULL)
+// what the frame draws is found and copied, nothing is drawn yet
+static void BuildScene()
+{
+    CRenderer::ConstructRenderList();
+
+    CRenderer::PreRender();
+
+    // the peds' shots come next: up to here nothing starts a sound, loads a bank, moves the camera or deletes an entity
+    AudioEngine.FinishService();
+
+    CWorld::ProcessPedsAfterPreRender();
+    NetGameProcessPedsAfterPreRender();
+
+    g_realTimeShadowMan.Update();
+
+    // from here on the scene's drawing reads this, not the game's
+    TakeFrameView();
+
+    // before the mirror's pass, it draws them too
+    CPointLights::BeforeRender();
+    CGpuScene::Dispatch();
+    COcclusion::CaptureDepth();
+
+    // the objects are collected with what it changes
+    ObjectMaterialsPreRender();
+    StartSceneCollect();
+
+    // what asks the world where to draw, splashes or makes a sound
+    CCoronas::BeforeRender();
+    CWaterCannons::BeforeRender();
+    CShadows::BeforeRender();
+    StencilShadowsBeforeRender();
+    // after the coronas and the shadows, it gives them the next frame's
+    CHeli::BeforeRender();
+    CSpecialFX::BeforeRender();
+    g_fx.BeforeRender();
+    CPostEffects::BeforeRender();
+    CHud::BeforeRender();
+    CRadar::BeforeRender();
+    GuiBeforeRender();
+}
+
+static void BuildMenu()
+{
+    AudioEngine.FinishService();
+    CHud::BeforeRender();
+    GuiBeforeRender();
+}
+
+// false if the camera can't draw
+static bool DrawScene()
+{
+    CMirrors::BeforeMainRender();
+
+    // samp: textdraw model previews render to texture before the main camera update
+    GuiPreRender();
+
+    // optimisation: before the camera's update, whose pass the build would otherwise end and begin again,
+    // resolving its multisampled colour for nothing
+    if (AreRtShadowsEnabled() || AreRtReflectionsEnabled())
+        WaitForSceneCollect();
+    RtShadowsBuild();
+
+    if (g_view.weather.LightningFlash)
     {
-        AudioEngine.FinishService();
-        return;
-    }
-
-    uint64 updated = SDL_GetTicksNS();
-
-    // from here the frame is built and recorded, the present thread submits it
-    rw::vk::reflexMarker(rw::vk::REFLEX_RENDERSUBMIT_START);
-
-    if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN)
-    {
-        rw::V2d pos;
-        pos.x = RsGlobal.screenWidth * 0.5f;
-        pos.y = RsGlobal.screenHeight * 0.5f;
-        RsMouseSetPos(&pos);
-
-        CRenderer::ConstructRenderList();
-
-        CRenderer::PreRender();
-
-        // the peds' shots come next: up to here nothing starts a sound, loads a bank, moves the camera or deletes an entity
-        AudioEngine.FinishService();
-
-        CWorld::ProcessPedsAfterPreRender();
-        NetGameProcessPedsAfterPreRender();
-
-        g_realTimeShadowMan.Update();
-
-        // from here on the scene's drawing reads this, not the game's
-        TakeFrameView();
-
-        // before the mirror's pass, it draws them too
-        CPointLights::BeforeRender();
-        CGpuScene::Dispatch();
-        COcclusion::CaptureDepth();
-
-        // the objects are collected with what it changes
-        ObjectMaterialsPreRender();
-        StartSceneCollect();
-
-        // what asks the world where to draw, splashes or makes a sound
-        CCoronas::BeforeRender();
-        CWaterCannons::BeforeRender();
-        CShadows::BeforeRender();
-        StencilShadowsBeforeRender();
-        // after the coronas and the shadows, it gives them the next frame's
-        CHeli::BeforeRender();
-        CSpecialFX::BeforeRender();
-        g_fx.BeforeRender();
-        CPostEffects::BeforeRender();
-        CHud::BeforeRender();
-        CRadar::BeforeRender();
-        GuiBeforeRender();
-
-        CMirrors::BeforeMainRender();
-
-        // samp: textdraw model previews render to texture before the main camera update
-        GuiPreRender();
-
-        // optimisation: before the camera's update, whose pass the build would otherwise end and begin again,
-        // resolving its multisampled colour for nothing
-        if (AreRtShadowsEnabled() || AreRtReflectionsEnabled())
-            WaitForSceneCollect();
-        RtShadowsBuild();
-
-        if (g_view.weather.LightningFlash)
+        g_view.colours.m_nSkyBottomRed = g_view.colours.m_nSkyBottomGreen = g_view.colours.m_nSkyBottomBlue = 255;
+        if (!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
         {
-            g_view.colours.m_nSkyBottomRed = g_view.colours.m_nSkyBottomGreen = g_view.colours.m_nSkyBottomBlue = 255;
-            if (!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
-            {
-                WaitForSceneParts();
-                return;
-            }
+            WaitForSceneParts();
+            return false;
         }
-        else
-        {
-            if (!DoRWStuffStartOfFrame_Horizon(g_view.colours.m_nSkyTopRed, g_view.colours.m_nSkyTopGreen, g_view.colours.m_nSkyTopBlue, g_view.colours.m_nSkyBottomRed,
-                                               g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSkyBottomBlue, 255))
-            {
-                WaitForSceneParts();
-                return;
-            }
-        }
-
-        DefinedState();
-
-        Scene.camera->setFarPlane(g_view.colours.m_fFarClip);
-        Scene.camera->fogPlane = g_view.colours.m_fFogStart;
-
-        CMirrors::RenderMirrorBuffer();
-
-        RenderScene(true);
-        RenderWeaponPeds();
-
-        RenderEffects();
-
-        if ((TheCamera.GetBlurType() == 0 || TheCamera.GetBlurType() == 2) && TheCamera.m_ScreenReductionPercentage > 0.0f)
-            TheCamera.SetMotionBlurAlpha(150);
-
-        TheCamera.RenderMotionBlur();
-
-        Render2dStuff();
     }
     else
     {
-        AudioEngine.FinishService();
-        CHud::BeforeRender();
-        GuiBeforeRender();
-        CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
-        CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
-        CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-        Scene.camera->clear((rw::RGBA*)&gColourTop, rw::Camera::CLEARZ);
-        if (!RsCameraBeginUpdate(Scene.camera))
-            return;
+        if (!DoRWStuffStartOfFrame_Horizon(g_view.colours.m_nSkyTopRed, g_view.colours.m_nSkyTopGreen, g_view.colours.m_nSkyTopBlue, g_view.colours.m_nSkyBottomRed,
+                                           g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSkyBottomBlue, 255))
+        {
+            WaitForSceneParts();
+            return false;
+        }
     }
 
-    uint64 rendered = SDL_GetTicksNS();
+    DefinedState();
 
+    Scene.camera->setFarPlane(g_view.colours.m_fFarClip);
+    Scene.camera->fogPlane = g_view.colours.m_fFogStart;
+
+    CMirrors::RenderMirrorBuffer();
+
+    RenderScene(true);
+    RenderWeaponPeds();
+
+    RenderEffects();
+
+    if ((TheCamera.GetBlurType() == 0 || TheCamera.GetBlurType() == 2) && TheCamera.m_ScreenReductionPercentage > 0.0f)
+        TheCamera.SetMotionBlurAlpha(150);
+
+    TheCamera.RenderMotionBlur();
+
+    Render2dStuff();
+    return true;
+}
+
+static bool DrawMenuBackground()
+{
+    CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
+    CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
+    CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
+    Scene.camera->clear((rw::RGBA*)&gColourTop, rw::Camera::CLEARZ);
+    return RsCameraBeginUpdate(Scene.camera) != FALSE;
+}
+
+// the menu, the fade and the gui, over the scene
+static void DrawOverlays()
+{
     drawMenu();
 
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
@@ -268,16 +280,46 @@ void Idle(void* param)
 
     // samp: the gui overlay of its d3d9 present hook, over the fade
     GuiRender();
+}
 
-    uint64 drawn = SDL_GetTicksNS();
+// a frame: the game, what is drawn of it, the drawing and the present, one after another
+void Idle(void* param)
+{
+    ZoneScopedN("Idle");
+    // no minimum frame time (sa-mp's 2 ms, the original's 14), the frame limiter in the menu caps instead
+
+    const bool bDrawn = param != NULL;
+    const uint64 frameStart = SDL_GetTicksNS();
+    ProcessGame(bDrawn);
+    if (!bDrawn)
+    {
+        AudioEngine.FinishService();
+        return;
+    }
+    const uint64 updated = SDL_GetTicksNS();
+
+    // from here the frame is built and recorded, the present thread submits it
+    rw::vk::reflexMarker(rw::vk::REFLEX_RENDERSUBMIT_START);
+
+    const bool bScene = IsSceneSeen();
+    if (bScene)
+        BuildScene();
+    else
+        BuildMenu();
+
+    if (!(bScene ? DrawScene() : DrawMenuBackground()))
+        return;
+    const uint64 rendered = SDL_GetTicksNS();
+    DrawOverlays();
+    const uint64 drawn = SDL_GetTicksNS();
     DoRWStuffEndOfFrame();
-    uint64 frameEnd = SDL_GetTicksNS();
+    const uint64 frameEnd = SDL_GetTicksNS();
 
-    s_frameTimings.update = updated - frameStart;
+    s_frameTimings.update = updated - frameStart - s_netTime;
     s_frameTimings.scene = rendered - updated;
     s_frameTimings.ui = drawn - rendered;
     s_frameTimings.net = s_netTime;
-    s_frameTimings.present = frameEnd - drawn - s_netTime;
+    s_frameTimings.present = frameEnd - drawn;
 }
 
 RsEventStatus AppEventHandler(RsEvent event, void* param)
