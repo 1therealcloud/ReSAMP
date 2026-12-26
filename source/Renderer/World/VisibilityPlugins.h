@@ -30,6 +30,7 @@ public:
     static void RenderAtomic(void* pObj, float dist);
     static void RenderBlurredAtomic(void* pObj, float dist);
     static void RenderAlphaAtomics();
+    // the boats' glass, after all that's sorted. the main thread's, that draws the boats
     static void RenderBoatAlphaAtomics();
     // a boat drawn on its own (a model preview), whose atomics can't wait in the boat list for the fading entities
     static void RenderClumpBoatAlphaAtomics(rw::Clump* pClump);

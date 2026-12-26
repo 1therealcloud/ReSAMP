@@ -459,6 +459,7 @@ void RenderScene(bool bOnWorker)
         rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
         rw::SetRenderState(rw::ALPHATESTREF, g_view.area == AREA_MAIN_MAP ? 100 : 0);
     }
+    CVisibilityPlugins::RenderBoatAlphaAtomics();
 
     if (!CMirrors::bRenderingReflection)
     {

@@ -596,6 +596,11 @@ static bool HasArmedOccupant(CVehicle* pVehicle)
     return false;
 }
 
+static bool IsAircraft(CVehicle* pVehicle)
+{
+    return pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE;
+}
+
 bool CRenderer::PrepareParts()
 {
     // their lights are changed around each
@@ -606,12 +611,17 @@ bool CRenderer::PrepareParts()
         if (!PreparePed((CPed*)s_aDeferredPedPtrs[i]))
             return false;
 
+    // the main thread draws these. an aircraft writes its rotors' alpha to its model's materials
+    bool bAircraftUnderwater = false;
     CLinkList<CVisibilityPlugins::AlphaObjectInfo>& underwater = CVisibilityPlugins::GetAlphaUnderwaterList();
     for (CLink<CVisibilityPlugins::AlphaObjectInfo>* pLink = underwater.GetFirst()->GetNext(); pLink != underwater.GetLast(); pLink = pLink->GetNext())
     {
         CEntity* pEntity = (CEntity*)pLink->item.pObj;
-        if (pEntity->GetIsTypeVehicle() && HasArmedOccupant((CVehicle*)pEntity))
+        if (!pEntity->GetIsTypeVehicle())
+            continue;
+        if (HasArmedOccupant((CVehicle*)pEntity))
             return false;
+        bAircraftUnderwater |= IsAircraft((CVehicle*)pEntity);
     }
 
     CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list = CVisibilityPlugins::GetAlphaList();
@@ -627,8 +637,10 @@ bool CRenderer::PrepareParts()
         else if (pEntity->GetIsTypeVehicle())
         {
             CVehicle* pVehicle = (CVehicle*)pEntity;
-            // what keeps the water out of a boat is drawn from the main thread's buffer
+            // what keeps the water out of a boat is drawn from the main thread's buffer, its glass from its list
             if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT)
+                return false;
+            if (bAircraftUnderwater && IsAircraft(pVehicle))
                 return false;
             pVehicle->UpdateRemapTexture();
             if (pVehicle->pDriver && !PreparePed(pVehicle->pDriver))

@@ -78,10 +78,10 @@ float CVisibilityPlugins::ms_cullCompsDist;
 float CVisibilityPlugins::ms_cullBigCompsDist;
 static CLinkList<CPed*> s_weaponPedsForPC[NUM_SCENE_PART_JOBS];
 
-// the thread's vehicle's
 // the near half's first of the sorted entities, NULL when all are the far one's
 static CLink<CVisibilityPlugins::AlphaObjectInfo>* s_pNearFadingEntities;
 
+// the thread's vehicle's
 static thread_local float gVehicleDistanceFromCamera;
 static thread_local float gAngleWithHorizontal;
 
@@ -1254,8 +1254,6 @@ void CVisibilityPlugins::RenderFadingEntities(int32 half)
     CLink<AlphaObjectInfo>*pFrom, *pEnd;
     GetFadingHalf(half, pFrom, pEnd);
     RenderOrderedLinks(pFrom, pEnd);
-    if (half == 1)
-        RenderBoatAlphaAtomics();
 }
 
 void CVisibilityPlugins::RenderFadingUnderwaterEntities()
