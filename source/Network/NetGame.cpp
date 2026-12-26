@@ -51,6 +51,7 @@
 #include "Pools/VehiclePool.h"
 #include "RakHook.h"
 #include "RemotePlayer.h"
+#include "RpcQueue.h"
 #include "ScriptRPC.h"
 #include "SyncRecord.h"
 
@@ -377,6 +378,7 @@ void CNetGame::UpdateNetwork()
     ZoneScopedN("CNetGame::UpdateNetwork");
     if (!m_pRakClient)
         return;
+    CRpcQueue::Process();
     Packet* p;
     while ((p = m_pRakClient->Receive()) != nullptr)
     {
@@ -399,9 +401,11 @@ void CNetGame::UpdateNetwork()
                 m_iGameState = GAMESTATE_WAIT_CONNECT;
                 break;
             case ID_DISCONNECTION_NOTIFICATION:
+                CRpcQueue::Flush();
                 Packet_DisconnectionNotification(p);
                 break;
             case ID_CONNECTION_LOST:
+                CRpcQueue::Flush();
                 Packet_ConnectionLost(p);
                 break;
             case ID_CONNECTION_REQUEST_ACCEPTED:

@@ -27,6 +27,7 @@ add_executable(gta_sa WIN32
 	Network/Pools/PlayerPool.cpp
 	Network/RemotePlayer.cpp
 	Network/RakHook.cpp
+	Network/RpcQueue.cpp
 	Network/RPCIDs.cpp
 	Network/ScriptRPC.cpp
 	Network/SyncRecord.cpp

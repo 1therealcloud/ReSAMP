@@ -202,6 +202,11 @@ public:
     {
         return ms_aInfoForModel[index].GetStatus() == STRINFO_LOADED;
     }
+    // asked for and not in yet
+    static bool IsModelComing(int32 index)
+    {
+        return ms_aInfoForModel[index].GetStatus() > STRINFO_LOADED;
+    }
     static uint32 GetModelFlags(int32 index)
     {
         return ms_aInfoForModel[index].GetFlags();
@@ -225,7 +230,8 @@ public:
     static void RemoveModel(int32 index);
     static void RemoveAllUnusedModels();
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
-    static void LoadRequestedModels();
+    // one channel's turn, true if it had something read
+    static bool LoadRequestedModels();
     static void FlushChannels();
     static void FlushRequestList();
     static void LoadScene(const CVector& posn);

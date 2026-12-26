@@ -1605,16 +1605,17 @@ void CStreaming::RequestModelStream(int32 ch)
         gbForceLayerRead = false;
 }
 
-void CStreaming::LoadRequestedModels()
+bool CStreaming::LoadRequestedModels()
 {
     ZoneScopedN("CStreaming::LoadRequestedModels");
     static int32 currentChannel;
+    bool bRead = false;
 
     if (ms_bLoadingBigModel)
         currentChannel = 0;
 
     if (ms_channel[currentChannel].status != STATUS_IDLE)
-        ProcessLoadingChannel(currentChannel);
+        bRead = ProcessLoadingChannel(currentChannel);
 
     if (!ms_bLoadingBigModel)
     {
@@ -1626,6 +1627,7 @@ void CStreaming::LoadRequestedModels()
 
     if (ms_channel[currentChannel].status != STATUS_LOADING_LARGEFILE)
         currentChannel = 1 - currentChannel;
+    return bRead;
 }
 
 void CStreaming::LoadAllRequestedModels(bool bPriorityRequestsOnly)

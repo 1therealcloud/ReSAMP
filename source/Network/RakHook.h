@@ -36,6 +36,8 @@ RakClientInterface* RakHookCreate(RakClientInterface* pClient);
 // the real one back
 RakClientInterface* RakHookDestroy(RakClientInterface* pHooked);
 void RakHookSetHandler(RakHookHandler handler);
+// one from the server, when its turn comes (CRpcQueue): past the hook to its handler
+void RakHookRunIncomingRpc(int id, RPCParameters* pParams);
 // as if the server sent it: the rpc to its handler there and then, the packet out of the next Receive
 bool RakHookEmulateIncomingRpc(int id, RakNet::BitStream* pBitStream);
 bool RakHookEmulateIncomingPacket(RakNet::BitStream* pBitStream);

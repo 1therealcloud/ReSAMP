@@ -1,5 +1,7 @@
 #include "RakHook.h"
 
+#include "RpcQueue.h"
+
 #include <array>
 #include <deque>
 
@@ -28,7 +30,7 @@ static bool CallHandler(int type, tRakHookData* pData)
     return bResult;
 }
 
-static void HandleIncomingRpc(int id, RPCParameters* pParams)
+void RakHookRunIncomingRpc(int id, RPCParameters* pParams)
 {
     if (!s_pHandler || s_abInHook[RAKHOOK_INCOMING_RPC])
     {
@@ -53,7 +55,7 @@ static void HandleIncomingRpc(int id, RPCParameters* pParams)
 template <int ID>
 static void RpcThunk(RPCParameters* pParams)
 {
-    HandleIncomingRpc(ID, pParams);
+    CRpcQueue::Add(ID, pParams);
 }
 
 template <size_t... I>
@@ -385,6 +387,7 @@ RakClientInterface* RakHookDestroy(RakClientInterface* pHooked)
     for (Packet* pPacket : s_EmulatedPackets)
         pReal->DeallocatePacket(pPacket);
     s_EmulatedPackets.clear();
+    CRpcQueue::Clear();
     memset(s_aRpcHandlers, 0, sizeof(s_aRpcHandlers));
     if (s_pHooked == pClient)
         s_pHooked = nullptr;
