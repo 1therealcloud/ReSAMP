@@ -1,5 +1,6 @@
 #include "WorldTick.h"
 
+#include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
@@ -9,6 +10,7 @@
 #include "../Core/Timer.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Network/NetGame.h"
+#include "../Network/Pools/ActorPool.h"
 #include "../Network/RemotePlayer.h"
 #include "../Peds/IK/PedIK.h"
 #include "../Peds/Ped.h"
@@ -34,6 +36,9 @@
 // what's this near our player or the camera, or can get to our player in this many seconds, is processed every frame
 static const float TICK_FULL_RANGE = 15.0f;
 static const float TICK_FULL_SECONDS = 1.0f;
+// what's out of sight and further from our player than this, and can't get to it in this many seconds, isn't
+static const float TICK_TOUCH_RANGE = 3.0f;
+static const float TICK_TOUCH_SECONDS = 0.5f;
 // 60 times a second up to here, 30 further away
 static const float TICK_NEAR_RANGE = 40.0f;
 static const float TICK_NEAR_PERIOD = TIMER_STEPS_PER_SECOND / 60.0f;
@@ -52,7 +57,16 @@ static const float TICK_SPEED_CHANGE = 0.003f;
 // much and a part of the distance
 static const float TICK_UNSEEN_TIME = 0.3f * TIMER_STEPS_PER_SECOND;
 static const float TICK_UNSEEN_MARGIN = 2.0f;
+// one that rests and moves has a turn after so long without packets, it has to stop when none come
+static const float TICK_REST_TIME = 0.5f * TIMER_STEPS_PER_SECOND;
+static const uint32 TICK_REST_MS = 500;
 static const float TICK_UNSEEN_MARGIN_SHARE = 0.2f;
+// and how far it gets in this many seconds, so one that runs to a corner is there before it's seen
+static const float TICK_UNSEEN_AHEAD = 0.25f;
+// an actor this near its heading has turned
+static const float TICK_ACTOR_TURNED = 0.01f;
+// a vehicle with less health burns
+static const float TICK_BURNING_HEALTH = 250.0f;
 // further from its sync's place than this something holds it, that's its collision's to solve
 static const float TICK_MAX_OFFSET = 1.5f;
 static const float TICK_MAX_OFFSET_Z = 0.7f;
@@ -142,10 +156,17 @@ static void RestorePose(CPed* pPed)
 }
 
 // a car or a bike a remote player drives. not what flies, floats or tows, there the frames' forces are finely balanced
-static bool CanVehicleWait(CVehicle* pVehicle)
+static bool IsCraft(CVehicle* pVehicle)
 {
     const int32 type = pVehicle->GetVehicleType();
-    if (type != VEHICLE_TYPE_CAR && type != VEHICLE_TYPE_QUADBIKE && type != VEHICLE_TYPE_BIKE && type != VEHICLE_TYPE_BMX)
+    return type == VEHICLE_TYPE_HELI || type == VEHICLE_TYPE_PLANE || type == VEHICLE_TYPE_BOAT;
+}
+
+// what flies or floats does when it's out of sight, long steps are too rough for it
+static bool CanVehicleWait(CVehicle* pVehicle, bool bUnseen)
+{
+    const int32 type = pVehicle->GetVehicleType();
+    if (type != VEHICLE_TYPE_CAR && type != VEHICLE_TYPE_QUADBIKE && type != VEHICLE_TYPE_BIKE && type != VEHICLE_TYPE_BMX && !(bUnseen && IsCraft(pVehicle)))
         return false;
     CPed* pPlayer = FindPlayerPed();
     if (pVehicle->m_nVehicleFlags.bIsRCVehicle || pVehicle->GetStatus() == STATUS_WRECKED || !pVehicle->GetUsesCollision() || pVehicle->m_pAttachToEntity ||
@@ -172,12 +193,30 @@ static CVehicle* GetRidden(CPhysical* pPhysical)
 static bool CanWait(CPhysical* pPhysical)
 {
     if (pPhysical->GetIsTypeVehicle())
-        return CanVehicleWait((CVehicle*)pPhysical);
+        return CanVehicleWait((CVehicle*)pPhysical, pPhysical->m_tick.fUnseen > TICK_UNSEEN_TIME);
     CPed* pPed = (CPed*)pPhysical;
     if (pPed->m_nPedFlags.bInVehicle || pPed->m_pAttachToEntity || !pPed->GetUsesCollision() || !pPed->IsAlive())
         return false;
     CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pPed);
     return pRemote && pRemote->WalksBySync();
+}
+
+// off the screen and out of the mirror, or behind something as the culling had it some frames ago
+static bool IsUnseen(CPhysical* pPhysical)
+{
+    CVector vecCentre;
+    float fRadius;
+    pPhysical->GetBoundSphere(vecCentre, fRadius);
+    fRadius += TICK_UNSEEN_MARGIN + (vecCentre - TheCamera.GetPosition()).Magnitude() * TICK_UNSEEN_MARGIN_SHARE;
+    fRadius += pPhysical->m_vecMoveSpeed.Magnitude() * TIMER_STEPS_PER_SECOND * TICK_UNSEEN_AHEAD;
+    if (TheCamera.m_bMirrorActive && TheCamera.IsSphereVisible(vecCentre, fRadius, &TheCamera.GetMirrorInverseMatrix()))
+        return false;
+    return !TheCamera.IsSphereVisible(vecCentre, fRadius, &TheCamera.GetInverseMatrix()) || CGpuScene::IsTestHidden(pPhysical);
+}
+
+static bool IsActor(CPhysical* pPhysical)
+{
+    return pPhysical->GetIsTypePed() && pNetGame && pNetGame->GetActorPool()->FindIDFromGtaPtr((CPed*)pPhysical) != INVALID_ACTOR_ID;
 }
 
 // bFar is whether it's one that may wait, however long the frames are
@@ -194,24 +233,20 @@ static float GetPeriod(CPhysical* pPhysical, bool& bFar)
     const float fDistance = CMaths::Min((pos - pOurs->GetPosition()).Magnitude(), (pos - TheCamera.GetPosition()).Magnitude() * fZoom);
     const float fSpeed = (pPhysical->m_vecMoveSpeed - pOurs->m_vecMoveSpeed).Magnitude() * TIMER_STEPS_PER_SECOND;
     const float fFullRange = TICK_FULL_RANGE + fSpeed * TICK_FULL_SECONDS;
-    if (fDistance < fFullRange || !CanWait(pPhysical))
+    const float fTouchRange = TICK_TOUCH_RANGE + fSpeed * TICK_TOUCH_SECONDS;
+    STick& tick = pPhysical->m_tick;
+    const bool bTouches = (pos - pOurs->GetPosition()).Magnitude() < fTouchRange;
+    const bool bCanRest = pPhysical->GetIsTypeVehicle() ? CanVehicleWait((CVehicle*)pPhysical, true) : CanWait(pPhysical) || IsActor(pPhysical);
+    if (bTouches || !bCanRest || !IsUnseen(pPhysical))
+        tick.fUnseen = 0.0f;
+    else
+        tick.fUnseen += s_fFrameStep;
+    if (!CanWait(pPhysical) || (tick.fUnseen <= TICK_UNSEEN_TIME && fDistance < fFullRange))
         return 0.0f;
     bFar = true;
     const float fPeriod = fDistance < CMaths::Max(TICK_NEAR_RANGE, fFullRange) ? TICK_NEAR_PERIOD : TICK_FAR_PERIOD;
     // the frames are about as long, its turn would only jump between one and two of them
     return s_fFrameStep * 1.5f > fPeriod ? 0.0f : fPeriod;
-}
-
-// off the screen and out of the mirror, or behind something as the culling had it some frames ago
-static bool IsUnseen(CPhysical* pPhysical)
-{
-    CVector vecCentre;
-    float fRadius;
-    pPhysical->GetBoundSphere(vecCentre, fRadius);
-    fRadius += TICK_UNSEEN_MARGIN + (vecCentre - TheCamera.GetPosition()).Magnitude() * TICK_UNSEEN_MARGIN_SHARE;
-    if (TheCamera.m_bMirrorActive && TheCamera.IsSphereVisible(vecCentre, fRadius, &TheCamera.GetMirrorInverseMatrix()))
-        return false;
-    return !TheCamera.IsSphereVisible(vecCentre, fRadius, &TheCamera.GetInverseMatrix()) || CGpuScene::IsTestHidden(pPhysical);
 }
 
 static float* GetWheelRatios(CVehicle* pVehicle)
@@ -227,6 +262,9 @@ static bool CanBeLed(CVehicle* pVehicle)
     CRemotePlayer::SDrivenPlace place;
     if (!pRemote || !pRemote->GetDrivenPlace(place))
         return false;
+    // its sync has all of it, there's no ground
+    if (IsCraft(pVehicle))
+        return true;
     tick.vecOffset = pVehicle->GetPosition() - place.vecPos;
     if (tick.vecOffset.Magnitude2D() > TICK_MAX_OFFSET || fabsf(tick.vecOffset.z) > TICK_MAX_OFFSET_Z)
         return false;
@@ -249,14 +287,9 @@ static void ChooseLed(CPhysical* pPhysical, bool bFar)
         tick.bLed = bFar && tick.fCollides == 0.0f;
         return;
     }
-    if (!bFar || !IsUnseen(pPhysical))
-    {
-        tick.fUnseen = 0.0f;
+    if (!bFar || tick.fUnseen <= TICK_UNSEEN_TIME)
         tick.bLed = false;
-        return;
-    }
-    tick.fUnseen += tick.fStep;
-    if (!tick.bLed && tick.fUnseen > TICK_UNSEEN_TIME)
+    else if (!tick.bLed)
         tick.bLed = CanBeLed((CVehicle*)pPhysical);
 }
 
@@ -303,7 +336,7 @@ static bool TakeChanges(CPhysical* pPhysical)
         return bJump;
     }
 
-    if ((pPhysical->m_vecMoveSpeed - tick.vecMoveSpeed).MagnitudeSqr() > TICK_SPEED_CHANGE * TICK_SPEED_CHANGE)
+    if (!tick.bRests && (pPhysical->m_vecMoveSpeed - tick.vecMoveSpeed).MagnitudeSqr() > TICK_SPEED_CHANGE * TICK_SPEED_CHANGE)
     {
         // as if it had gone at the old speed till now. up and down it goes with the ground, so there only the change
         // counts, and that not either for a ped that stands on it
@@ -353,6 +386,98 @@ static void TurnVehicle(CVehicle* pVehicle)
     }
 }
 
+static bool StandsStill(CEntity* pEntity)
+{
+    return !pEntity->GetIsPhysical() || (pEntity->GetIsTypeObject() && pEntity->GetIsStatic());
+}
+
+// it walks, runs or stands on something that doesn't move. what jumps, falls, swims, climbs or is knocked down is its
+// collision's
+static bool IsOnItsFeet(CPed* pPed)
+{
+    const CTask* pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
+    const int32 type = pTask ? pTask->GetTaskType() : CTaskTypes::TASK_NONE;
+    if (type != CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT && type != CTaskTypes::TASK_SIMPLE_NAMED_ANIM)
+        return false;
+    if (!pPed->GetIsStanding() || pPed->m_nPhysicalFlags.bIsInWater || pPed->m_nPedFlags.bIsInTheAir || pPed->m_nPedFlags.bKnockedOffBike ||
+        pPed->m_nPedFlags.bHeadStuckInCollision)
+        return false;
+    return !pPed->m_pGroundPhysical || StandsStill(pPed->m_pGroundPhysical);
+}
+
+// its animations go round or have ended, and none of them comes or goes: nobody can tell when it's seen again whether they
+// went on
+static bool HasSettledAnims(CPed* pPed)
+{
+    for (CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pPed->GetRwObject()); pAnim; pAnim = RpAnimBlendGetNextAssociation(pAnim))
+    {
+        if (pAnim->GetBlendDelta() != 0.0f || (pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && !pAnim->IsFlagSet(ABA_FLAG_ISLOOPED)))
+            return false;
+    }
+    return true;
+}
+
+static bool IsStill(CPhysical* pPhysical)
+{
+    return pPhysical->m_vecMoveSpeed.x == 0.0f && pPhysical->m_vecMoveSpeed.y == 0.0f && pPhysical->m_vecMoveSpeed.z == 0.0f;
+}
+
+static bool HoldsFire(CPed* pPed)
+{
+    CRemotePlayer* pRemote = pPed ? CRemotePlayer::FindFromPed(pPed) : nullptr;
+    return pRemote && pRemote->HoldsFire();
+}
+
+// a vehicle that goes by its sync alone, with nobody shooting from it
+static bool CanVehicleRest(CVehicle* pVehicle)
+{
+    if (!pVehicle->m_tick.bLed || pVehicle->m_nHealth < TICK_BURNING_HEALTH || HoldsFire(pVehicle->pDriver))
+        return false;
+    for (CPed* pPassenger : pVehicle->pPassengers)
+    {
+        if (HoldsFire(pPassenger))
+            return false;
+    }
+    return CanWait(pVehicle);
+}
+
+// nobody sees it and nothing has happened to it: what a player does is all in its packets then, on foot when it only
+// walks, runs or stands, maybe in an animation that goes round. an actor stands
+static bool CanRest(CPhysical* pPhysical)
+{
+    if (pPhysical->m_tick.fUnseen <= TICK_UNSEEN_TIME || pPhysical->m_tick.fCollides > 0.0f)
+        return false;
+    if (pPhysical->GetIsTypeVehicle())
+        return CanVehicleRest((CVehicle*)pPhysical);
+    CPed* pPed = (CPed*)pPhysical;
+    CPedIntelligence* pIntelligence = pPed->GetPedIntelligence();
+    if (pPed->m_pFire || pIntelligence->GetNumEventsInQueue() || pIntelligence->GetTaskSecondaryAttack())
+        return false;
+    CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pPed);
+    if (!pRemote)
+    {
+        // it turns to where the server wants it
+        const bool bTurned = fabsf(CMaths::LimitRadianAngle(pPed->m_fDesiredHeading - pPed->m_fCurrentHeading)) < TICK_ACTOR_TURNED;
+        return bTurned && IsActor(pPed) && pPed->GetIsStanding() && IsStill(pPed) && HasSettledAnims(pPed);
+    }
+    if (!pRemote->OnlyWalks() || !IsOnItsFeet(pPed))
+        return false;
+    return pIntelligence->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT || (IsStill(pPed) && HasSettledAnims(pPed));
+}
+
+// a packet with something new came, or none for so long that it has to stop
+static bool IsRestOver(CPhysical* pPhysical)
+{
+    STick& tick = pPhysical->m_tick;
+    CPed* pPed = pPhysical->GetIsTypePed() ? (CPed*)pPhysical : nullptr;
+    CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pPed ? pPed : ((CVehicle*)pPhysical)->pDriver);
+    if (!pRemote)
+        return false;
+    const bool bPacket = pRemote->GetPacketTime() != tick.nPacketTime;
+    tick.nPacketTime = pRemote->GetPacketTime();
+    return (bPacket || tick.fStep > TICK_REST_TIME) && (pRemote->HasNewPlace() || (pPed && !HasSettledAnims(pPed)));
+}
+
 static float GetErrorLeft()
 {
     return CMaths::Pow(TICK_ERROR_LEFT, s_fFrameStep);
@@ -378,8 +503,11 @@ void CWorldTick::Begin(CEntity* pEntity)
         Begin(pRidden);
     bool bFar = false;
     tick.fPeriod = pRidden ? pRidden->m_tick.fPeriod : GetPeriod(pPhysical, bFar);
+    // it has its turns with a vehicle that rests, however long the frames are
+    if (pRidden && pRidden->m_tick.bRests && tick.fPeriod == 0.0f)
+        tick.fPeriod = TICK_NEAR_PERIOD;
     // every frame, with nothing left of its turns
-    if (tick.fPeriod == 0.0f && !tick.bShown && !tick.bWaits && !tick.bHadTurn && !bFar && !tick.bLed)
+    if (tick.fPeriod == 0.0f && !tick.bShown && !tick.bWaits && !tick.bHadTurn && !bFar && !tick.bLed && !tick.bRests && tick.fUnseen <= TICK_UNSEEN_TIME)
         return;
 
     tick.fStep += s_fFrameStep;
@@ -390,6 +518,15 @@ void CWorldTick::Begin(CEntity* pEntity)
     bool bTurn = tick.fPeriod == 0.0f || (pRidden ? !tick.bHadTurn || !pRidden->m_tick.bWaits : !tick.bShown || IsItsTurn(pPhysical));
     if (pRidden)
         tick.bShown = false;
+    // it starts to rest after a turn, and has one at once when it's over: that brings it to where it is by now
+    const bool bRested = tick.bRests;
+    const bool bRests = !pRidden && CanRest(pPhysical);
+    if (bRests && bRested)
+        bTurn = IsRestOver(pPhysical);
+    else if (bRested || (bRests && !tick.bShown))
+        bTurn = true;
+    tick.bWakes = bRested && !bRests;
+    tick.bRests = bRests || tick.bWakes;
     if (tick.bShown && TakeChanges(pPhysical))
     {
         tick.fStep = s_fFrameStep;
@@ -403,7 +540,14 @@ void CWorldTick::Begin(CEntity* pEntity)
         bTurn = true;
 
     if (bTurn && !pRidden)
-        ChooseLed(pPhysical, bFar);
+        ChooseLed(pPhysical, bFar || (tick.bRests && CanWait(pPhysical)));
+    if (tick.bRests || (pRidden && pRidden->m_tick.bRests))
+    {
+        // it may have been minutes
+        tick.fStep = CMaths::Min(tick.fStep, TICK_REST_TIME * 2.0f);
+        tick.nMs = MIN(tick.nMs, TICK_REST_MS);
+        tick.nTicks30 = MIN(tick.nTicks30, TICK_REST_MS * 30 / 1000);
+    }
 
     tick.bWaits = !bTurn;
     if (!pPed)
@@ -417,7 +561,8 @@ void CWorldTick::Begin(CEntity* pEntity)
         {
             tick.vecError *= GetErrorLeft();
             tick.vecShown = tick.vecPos + tick.vecSpeed * tick.fStep + tick.vecError;
-            Move(pPhysical, tick.vecShown);
+            if (tick.vecShown != pPhysical->GetPosition())
+                Move(pPhysical, tick.vecShown);
         }
         // the others' collisions don't wait for it
         pPhysical->SetIsInSafePosition(true);
@@ -457,16 +602,18 @@ static void EndTurn(CPhysical* pPhysical)
     tick.vecPos = pos;
     tick.fStep = 0.0f;
     tick.nMs = tick.nTicks30 = tick.nFramesWaited = 0;
+    if (tick.bWakes)
+        tick.bRests = tick.bWakes = false;
 
     const bool bError = tick.vecError.MagnitudeSqr() > TICK_MIN_ERROR * TICK_MIN_ERROR;
-    tick.bShown = bError || (tick.fPeriod > 0.0f && !bRides);
+    tick.bShown = bError || ((tick.fPeriod > 0.0f || tick.bRests) && !bRides);
     tick.bHadTurn = tick.fPeriod > 0.0f;
     if (!bError)
         tick.vecError = CVector(0.0f, 0.0f, 0.0f);
     tick.vecShown = pos + tick.vecError;
     if (bError)
         Move(pPhysical, tick.vecShown);
-    if (tick.fPeriod > 0.0f && pPed)
+    if ((tick.fPeriod > 0.0f || tick.bRests) && pPed)
         SavePose(pPed);
     if (!pPed)
         tick.bColProcessed = ((CVehicle*)pPhysical)->m_nVehicleFlags.bVehicleColProcessed;
@@ -516,19 +663,31 @@ static bool LeadVehicle(CVehicle* pVehicle)
     const CVector vecBefore = pVehicle->GetPosition();
     const float fStep = CWorldTick::GetStep(pVehicle);
     const CVector vecTurn(0.0f, 0.0f, place.fTurnSpeed);
-    Turn(pVehicle, vecTurn * fStep);
     pVehicle->SetTurnSpeed(vecTurn.x, vecTurn.y, vecTurn.z);
     pVehicle->SetMoveSpeed(place.vecSpeed);
+    pVehicle->SetIsStuck(false);
+    pVehicle->SetIsInSafePosition(true);
+    if (IsCraft(pVehicle))
+    {
+        CMatrix& mat = pVehicle->GetMatrix();
+        mat.GetRight() = place.mat.GetRight();
+        mat.GetForward() = place.mat.GetForward();
+        mat.GetUp() = place.mat.GetUp();
+        Move(pVehicle, place.vecPos);
+        pVehicle->m_fTrueDistanceTravelled = (pVehicle->GetPosition() - vecBefore).Magnitude();
+        return true;
+    }
+    Turn(pVehicle, vecTurn * fStep);
 
     CVector vecOffset = pVehicle->GetPosition() + place.vecSpeed * fStep - place.vecPos;
     vecOffset *= vecOffset.Magnitude2D() > TICK_VEHICLE_JUMP ? 0.0f : CMaths::Pow(TICK_VEHICLE_ERROR_LEFT, fStep);
+    if (tick.bRests)
+        vecOffset = CVector(0.0f, 0.0f, 0.0f);
     // not in height: that was the ground's
     vecOffset.z = tick.vecOffset.z;
     tick.vecOffset = vecOffset;
     Move(pVehicle, place.vecPos + vecOffset);
     pVehicle->m_fTrueDistanceTravelled = (pVehicle->GetPosition() - vecBefore).Magnitude();
-    pVehicle->SetIsStuck(false);
-    pVehicle->SetIsInSafePosition(true);
     LeadWheels(pVehicle);
     return true;
 }
@@ -536,25 +695,6 @@ static bool LeadVehicle(CVehicle* pVehicle)
 bool CWorldTick::IsLed(CEntity* pEntity)
 {
     return pEntity->GetIsPhysical() && ((CPhysical*)pEntity)->m_tick.bLed;
-}
-
-static bool StandsStill(CEntity* pEntity)
-{
-    return !pEntity->GetIsPhysical() || (pEntity->GetIsTypeObject() && pEntity->GetIsStatic());
-}
-
-// it walks, runs or stands on something that doesn't move. what jumps, falls, swims, climbs or is knocked down is its
-// collision's
-static bool IsOnItsFeet(CPed* pPed)
-{
-    const CTask* pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
-    const int32 type = pTask ? pTask->GetTaskType() : CTaskTypes::TASK_NONE;
-    if (type != CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT && type != CTaskTypes::TASK_SIMPLE_NAMED_ANIM)
-        return false;
-    if (!pPed->GetIsStanding() || pPed->m_nPhysicalFlags.bIsInWater || pPed->m_nPedFlags.bIsInTheAir || pPed->m_nPedFlags.bKnockedOffBike ||
-        pPed->m_nPedFlags.bHeadStuckInCollision)
-        return false;
-    return !pPed->m_pGroundPhysical || StandsStill(pPed->m_pGroundPhysical);
 }
 
 // what its leg line does in CPed::ProcessEntityCollision. false when there's nothing to stand on or it's too high to step on
@@ -599,9 +739,10 @@ static bool Walk(SWalk& walk, uint32 nNow)
     const float fStep = CWorldTick::GetStep(pPed);
     const CVector vecBefore = pPed->GetPosition();
     CVector vecOffset = vecBefore + vecSpeed * fStep - vecSynced;
-    if (vecOffset.Magnitude2D() > TICK_MAX_OFFSET || fabsf(vecOffset.z) > TICK_MAX_OFFSET_Z)
+    if ((vecOffset.Magnitude2D() > TICK_MAX_OFFSET && !pPed->m_tick.bRests) || fabsf(vecOffset.z) > TICK_MAX_OFFSET_Z)
         return false;
-    vecOffset *= CMaths::Pow(TICK_WALK_ERROR_LEFT, fStep);
+    // nobody sees one that rests get there
+    vecOffset *= pPed->m_tick.bRests ? 0.0f : CMaths::Pow(TICK_WALK_ERROR_LEFT, fStep);
     CVector& pos = walk.pos;
     pos = CVector(vecSynced.x + vecOffset.x, vecSynced.y + vecOffset.y, vecBefore.z);
 

@@ -114,6 +114,16 @@ public:
     // where its sync has one on foot now: on from the last packet for a moment, when none come it stays, then it's back
     // where the last one had it. false when it isn't on foot
     bool GetWalkedPlace(uint32 nNow, CVector& vecPos, CVector& vecSpeed);
+    // it holds nothing but what it walks or runs with
+    bool OnlyWalks();
+    // it holds fire or aims, on foot or in a vehicle
+    bool HoldsFire();
+    // when its last packet came, and whether it has something new for a ped or a vehicle that did what the one before had
+    uint32 GetPacketTime() const
+    {
+        return m_dwLastRecvTick;
+    }
+    bool HasNewPlace();
     // the same of the vehicle it drives, false when it drives none
     struct SDrivenPlace
     {

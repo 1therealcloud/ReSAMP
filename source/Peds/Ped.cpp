@@ -2826,6 +2826,9 @@ void CPed::PreRender()
 void CPed::PreRenderAfterTest()
 {
     ZoneScopedN("CPed::PreRenderAfterTest");
+    // it came on the screen since its pose was made, with a part of the bones
+    if (!m_nFlags.bOffscreen && m_pRwObject && IsClumpSkinned((rw::Clump*)m_pRwObject))
+        RpAnimBlendClumpUpdateAnimations((rw::Clump*)m_pRwObject);
     if (GetPedIntelligence()->GetTaskSwim())
     {
         GetPedIntelligence()->GetTaskSwim()->ApplyRollAndPitch(this);

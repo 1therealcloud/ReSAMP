@@ -42,6 +42,12 @@ struct STick
     // from its sync's place then, aWheelRatios how its wheels stood
     bool bLed = false;
     float fUnseen = 0.0f;
+    // it's out of sight and can't get to us soon: it has a turn only for a packet with something new, the last one came at
+    // nPacketTime, and only goes on at its speed till then. an actor has none
+    bool bRests = false;
+    // this turn is the last of its rest
+    bool bWakes = false;
+    uint32 nPacketTime = 0;
     // how long a ped still has its collision after there was something for it
     float fCollides = 0.0f;
     CVector vecOffset = CVector(0.0f, 0.0f, 0.0f);

@@ -202,6 +202,30 @@ bool CRemotePlayer::GetWalkedPlace(uint32 nNow, CVector& vecPos, CVector& vecSpe
     return true;
 }
 
+bool CRemotePlayer::OnlyWalks()
+{
+    const uint16 KEY_SPRINT_HELD = 0x8, KEY_WALK_HELD = 0x400;
+    return m_byteState == PLAYER_STATE_ONFOOT && m_ofSync.byteSpecialAction == SPECIAL_ACTION_NONE && !(m_ofSync.wKeys & ~(KEY_SPRINT_HELD | KEY_WALK_HELD));
+}
+
+bool CRemotePlayer::HasNewPlace()
+{
+    const float LEAST_WAY = 0.05f;
+    const bool bDrives = m_byteState == PLAYER_STATE_DRIVER && m_pCurrentVehicle;
+    const CVector& vecSpeed = bDrives ? m_icSync.vecMoveSpeed : m_ofSync.vecMoveSpeed;
+    if (GetSyncedKeys() != m_wLastKeys || vecSpeed.x != 0.0f || vecSpeed.y != 0.0f || vecSpeed.z != 0.0f)
+        return true;
+    if (bDrives)
+        return (m_icSync.vecPos - m_pCurrentVehicle->GetPosition()).Magnitude2D() > LEAST_WAY;
+    return (m_ofSync.vecPos - m_pPlayerPed->GetPosition()).Magnitude2D() > LEAST_WAY || m_pPlayerPed->GetMoveState() > PEDMOVE_STILL;
+}
+
+bool CRemotePlayer::HoldsFire()
+{
+    const uint16 KEY_FIRE_HELD = 0x4, KEY_AIM_HELD = 0x80;
+    return m_pPlayerPed && (GetSyncedKeys() & (KEY_FIRE_HELD | KEY_AIM_HELD));
+}
+
 static CVector RotatedZ(const CVector& vec, float fAngle)
 {
     const float fSin = sinf(fAngle), fCos = cosf(fAngle);

@@ -206,6 +206,8 @@ bool CPed::GiveAndArmWeapon(int iWeapon, int iAmmo)
 // COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE (opcode 0x812)
 bool CPed::ApplyScriptAnimation(const char* szLib, const char* szName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
 {
+    // one that rests out of sight gets to it at once
+    m_tick.fUnseen = 0.0f;
     if (!szLib || !szName)
         return false;
     // only anims in sa-mp's table, never the SEX library

@@ -88,6 +88,8 @@ void CPed::SetActorRotation(float fAngle)
 
 void CPed::ClearTasksImmediately()
 {
+    // one that rests out of sight gets to it at once
+    m_tick.fUnseen = 0.0f;
     // COMMAND_CLEAR_CHAR_TASKS_IMMEDIATELY
     GetPedIntelligence()->FlushImmediately(true);
 }
