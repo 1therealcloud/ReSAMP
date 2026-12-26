@@ -35,11 +35,16 @@
 // usage: VERIFY(pFile); or with a printf text: VERIFY(pFile, "can't open %s", path);
 #define VERIFY(expression, ...) ((expression) ? (void)0 : CheckFailed(#expression, __FILE__, __LINE__, "" __VA_ARGS__))
 
-// the same in a debug build only, elsewhere the expression isn't evaluated
-#ifdef _DEBUG
-#define ASSERT(expression, ...) VERIFY(expression, __VA_ARGS__)
-#else
+// the build's configuration, cmake gives one of them. _DEBUG and NDEBUG are the compiler's and the libraries', not for our code
+#if defined(RELEASE_BUILD) + defined(MIXED_BUILD) + defined(DEBUG_BUILD) != 1
+#error "one of RELEASE_BUILD, MIXED_BUILD and DEBUG_BUILD has to be defined"
+#endif
+
+// the same, but not in what the players get: the expression isn't evaluated there
+#ifdef RELEASE_BUILD
 #define ASSERT(expression, ...) ((void)sizeof(!(expression)))
+#else
+#define ASSERT(expression, ...) VERIFY(expression, __VA_ARGS__)
 #endif
 
 // a struct's layout checked when it's compiled: what goes over the network or lies in the files byte for byte. The

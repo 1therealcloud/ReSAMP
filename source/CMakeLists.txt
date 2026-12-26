@@ -429,7 +429,7 @@ target_include_directories(gta_sa PRIVATE
 	${CMAKE_SOURCE_DIR}/include
 	${THIRDPARTY_DIR}
 	${THIRDPARTY_DIR}/dr_libs)
-target_compile_definitions(gta_sa PRIVATE $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
+target_compile_definitions(gta_sa PRIVATE $<UPPER_CASE:$<CONFIG>>_BUILD)
 target_link_libraries(gta_sa PRIVATE librw RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui zstd)
 
 if(WIN32)
@@ -437,6 +437,8 @@ if(WIN32)
 	target_link_libraries(gta_sa PRIVATE iconv winmm ws2_32 crypt32 secur32 bcrypt iphlpapi imm32 setupapi version cfgmgr32 psapi comctl32 dbghelp)
 	if(MSVC)
 		target_compile_options(gta_sa PRIVATE /W3)
+		# the symbols' name alone goes into the binary, not the path it was built at
+		target_link_options(gta_sa PRIVATE /PDBALTPATH:$<TARGET_PDB_FILE_NAME:gta_sa>)
 		# silentpatch's: the device dialog with the system's visual styles, common controls 6
 		target_link_options(gta_sa PRIVATE "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'")
 	endif()

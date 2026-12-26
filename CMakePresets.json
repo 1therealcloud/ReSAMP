@@ -22,6 +22,8 @@
   ],
   "buildPresets": [
     { "name": "windows-x64", "configurePreset": "windows-x64", "configuration": "Debug" },
+    { "name": "windows-x64-mixed", "configurePreset": "windows-x64", "configuration": "Mixed" },
+    { "name": "windows-x64-release", "configurePreset": "windows-x64", "configuration": "Release" },
     { "name": "linux", "configurePreset": "linux" },
     { "name": "macos", "configurePreset": "macos" }
   ]

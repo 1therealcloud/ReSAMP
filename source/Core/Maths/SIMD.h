@@ -18,7 +18,7 @@
 
 // inlined and optimised in a debug build too, where the calls would make it slower than plain floats. On msvc the files
 // that use this need /Ob1 there (source/CMakeLists.txt), and their functions go between SIMD_BEGIN and SIMD_END
-#if defined(COMPILER_MSVC) && defined(_DEBUG)
+#if defined(COMPILER_MSVC) && defined(DEBUG_BUILD)
 #define SIMD_BEGIN __pragma(runtime_checks("", off)) __pragma(optimize("gt", on))
 #define SIMD_END __pragma(optimize("", on)) __pragma(runtime_checks("", restore))
 #else

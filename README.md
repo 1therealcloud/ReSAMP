@@ -66,14 +66,17 @@ cmake --preset windows-x64          # or linux, macos
 cmake --build build/cmake/windows-x64 --config Release
 ```
 
+There are three configurations: `Release` is what the players get, `Mixed` is as optimised but keeps the checks, for playing and
+measuring, `Debug` is for the debugger. x64 builds need a CPU with AVX2.
+
 The executable goes to `build/binaries/<arch>-vulkan/<config>/`. `GTA_GAME_DIR` and `GTA_DEBUG_ARGS` set the debugger's working folder and
 command line; `-DGTA_TRACY=ON` builds with the Tracy profiler.
 
 On macOS (12 or newer) Xcode's command line tools, CMake and Ninja are enough. The game needs `libMoltenVK.dylib` (from
 [MoltenVK's releases](https://github.com/KhronosGroup/MoltenVK/releases)) next to the executable, or an installed Vulkan SDK.
 
-CI builds Release for Windows and Linux (x64) and macOS (arm64), and publishes it as a nightly
-release from `master`. The other configurations are built by hand: Actions, build, Run workflow.
+CI builds all three for Windows and Linux (x64) and publishes them as a nightly release from `master`. Release's symbols are an
+artifact of its run. macOS is only built by hand.
 
 ## Running
 

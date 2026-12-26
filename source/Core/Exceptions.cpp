@@ -127,7 +127,7 @@ static void OnInvalidParameter(const wchar_t*, const wchar_t*, const wchar_t*, u
     FatalError("invalid argument to a c runtime function");
 }
 
-#if defined(_DEBUG)
+#if defined(DEBUG_BUILD)
 // the debug crt's own window (abort, retry, ignore) comes up ahead of the handlers above
 static int OnCrtReport(int type, char*, int*)
 {
@@ -141,6 +141,12 @@ extern "C" void __cdecl _wassert(const wchar_t* message, const wchar_t* file, un
 {
     if (_CrtDbgReportW(_CRT_ASSERT, file, (int)line, NULL, L"%ls", message) == 1)
         __debugbreak();
+}
+#elif defined(MIXED_BUILD)
+// librw's assert, a report as ASSERT's in place of the crt's window
+extern "C" void __cdecl _wassert(const wchar_t* message, const wchar_t* file, unsigned line)
+{
+    FatalError("assert failed: %ls, %ls:%u", message, file, line);
 }
 #endif
 #endif
@@ -162,7 +168,7 @@ void ExceptionsInstall(const char* path, const char* title)
     signal(SIGABRT, OnAbort);
     _set_purecall_handler(OnPureCall);
     _set_invalid_parameter_handler(OnInvalidParameter);
-#if defined(_DEBUG)
+#if defined(DEBUG_BUILD)
     _CrtSetReportHook2(_CRT_RPTHOOK_INSTALL, OnCrtReport);
 #endif
 #endif

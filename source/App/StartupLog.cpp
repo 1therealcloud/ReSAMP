@@ -89,8 +89,10 @@ static int32 GetBuildNumber()
 
 void LogStartup(int argc, char** argv)
 {
-#ifdef NDEBUG
+#if defined(RELEASE_BUILD)
     const char* config = "Release";
+#elif defined(MIXED_BUILD)
+    const char* config = "Mixed";
 #else
     const char* config = "Debug";
 #endif

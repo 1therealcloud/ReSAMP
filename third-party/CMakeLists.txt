@@ -7,6 +7,11 @@ foreach(lang C CXX)
 		string(APPEND CMAKE_${lang}_FLAGS_DEBUG " -O2")
 	endif()
 endforeach()
+# of the libraries only librw checks itself in a mixed build
+set(checked_flags ${CMAKE_CXX_FLAGS_MIXED})
+foreach(lang C CXX OBJC)
+	set(CMAKE_${lang}_FLAGS_MIXED ${CMAKE_${lang}_FLAGS_RELEASE})
+endforeach()
 
 set(CMAKE_FOLDER third-party)
 set(CMAKE_FIND_PACKAGE_TARGETS_GLOBAL ON)
@@ -88,7 +93,9 @@ if(WIN32 OR APPLE)
 	# satisfies librw's find_package(SDL3) with the sdl target above
 	file(WRITE ${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/sdl3-config.cmake "")
 endif()
+set(CMAKE_CXX_FLAGS_MIXED ${checked_flags})
 add_subdirectory(librw EXCLUDE_FROM_ALL)
+set(CMAKE_CXX_FLAGS_MIXED ${CMAKE_CXX_FLAGS_RELEASE})
 
 set(RAKNET_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory(RakNet EXCLUDE_FROM_ALL)

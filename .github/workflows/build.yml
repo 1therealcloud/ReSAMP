@@ -9,16 +9,16 @@ on:
       config:
         description: configuration
         type: choice
-        options: [Release, Debug, RelWithDebInfo, MinSizeRel, all]
-        default: Release
+        options: [all, Release, Mixed, Debug]
+        default: all
 
 concurrency:
   group: build-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
-# release on every system, the other configurations only by hand (run workflow).
-# the ones with symbols have windows' pdb, linux's split .debug and macos' .dSYM next to the binary.
-# for avx2 cpus (macos as clang picks)
+# the three configurations on windows and linux, a pull request's release only. what they're built with is in CMakeLists.txt.
+# mixed and debug have their symbols next to the binaries (windows' pdb, linux's split .debug), release's are an artifact
+# of their own that isn't in the nightly
 jobs:
   windows:
     name: Windows ${{ matrix.arch }} ${{ matrix.config }}
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: ${{ fromJSON(inputs.config == 'all' && '["Debug","Release","RelWithDebInfo","MinSizeRel"]' || format('["{0}"]', inputs.config || 'Release')) }}
+        config: ${{ fromJSON(github.event_name == 'pull_request' && '["Release"]' || inputs.config && inputs.config != 'all' && format('["{0}"]', inputs.config) || '["Release","Mixed","Debug"]') }}
         arch: [x64]
     env:
       SCCACHE_GHA_ENABLED: "true"
@@ -46,37 +46,18 @@ jobs:
 
       - uses: mozilla-actions/sccache-action@v0.0.9
 
-      # ninja for the compiler launcher, which the vs generator has no use for. /Z7, sccache can't cache /Zi's
-      # shared pdb; the link still writes gta_sa.pdb
+      # ninja for the compiler launcher, which the vs generator has no use for. sccache can't cache a shared pdb, the symbols
+      # stay in the objects (/Z7) and the link still writes gta_sa.pdb
       - name: configure
         shell: bash
         run: |
-          simd=/arch:AVX2
-          speed="/O2 /Ob3 /Oi /Ot /Gy /Gw /GS- /GL $simd /DNDEBUG"
-          link="/LTCG /OPT:REF /OPT:ICF /INCREMENTAL:NO"
-          format=
-          case ${{ matrix.config }} in
-            Debug) flags="/Od /Ob0 /RTC1"; link="/DEBUG:FULL /INCREMENTAL:NO"; lib=; format=Embedded ;;
-            Release) flags=$speed; lib=/LTCG ;;
-            RelWithDebInfo) flags=$speed; link="$link /DEBUG:FULL"; lib=/LTCG; format=Embedded ;;
-            MinSizeRel) flags="/O1 /Ob1 /Gy /Gw /GS- /GL $simd /DNDEBUG"; lib=/LTCG ;;
-          esac
-          name=$(echo ${{ matrix.config }} | tr a-z A-Z)
-          # msys turns the flags' slashes into paths otherwise
-          export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
           cmake -S . -B build/ci -G Ninja \
             -DCMAKE_BUILD_TYPE=${{ matrix.config }} \
             -DCMAKE_C_COMPILER=cl \
             -DCMAKE_CXX_COMPILER=cl \
             -DCMAKE_C_COMPILER_LAUNCHER=sccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=sccache \
-            -DCMAKE_POLICY_DEFAULT_CMP0141=NEW \
-            "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$format" \
-            "-DCMAKE_C_FLAGS_$name=$flags" \
-            "-DCMAKE_CXX_FLAGS_$name=$flags" \
-            "-DCMAKE_EXE_LINKER_FLAGS_$name=$link" \
-            "-DCMAKE_MODULE_LINKER_FLAGS_$name=$link" \
-            "-DCMAKE_STATIC_LINKER_FLAGS_$name=$lib"
+            -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded
 
       - name: build
         shell: bash
@@ -105,6 +86,16 @@ jobs:
           path: |
             ${{ env.OUT }}/**
             !${{ env.OUT }}/luajit_*
+            !${{ env.OUT }}/**/*.ilk
+            ${{ matrix.config == 'Release' && format('!{0}/**/*.pdb', env.OUT) || '' }}
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.config == 'Release'
+        with:
+          name: symbols-Windows-Vulkan-${{ matrix.arch }}
+          path: |
+            ${{ env.OUT }}/**/*.pdb
+            !${{ env.OUT }}/luajit_*
 
   linux:
     name: Linux ${{ matrix.arch }} ${{ matrix.config }}
@@ -112,7 +103,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: ${{ fromJSON(inputs.config == 'all' && '["Debug","Release","RelWithDebInfo","MinSizeRel"]' || format('["{0}"]', inputs.config || 'Release')) }}
+        config: ${{ fromJSON(github.event_name == 'pull_request' && '["Release"]' || inputs.config && inputs.config != 'all' && format('["{0}"]', inputs.config) || '["Release","Mixed","Debug"]') }}
         arch: [x64]
     env:
       CONFIG: ${{ matrix.config }}
@@ -129,7 +120,7 @@ jobs:
       - uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: linux-vulkan-${{ matrix.arch }}-${{ matrix.config }}
-          max-size: 150M
+          max-size: 300M
 
       - name: build
         run: bash .github/build-linux.sh
@@ -144,90 +135,18 @@ jobs:
           path: |
             ${{ env.OUT }}/**
             !${{ env.OUT }}/luajit_*
-
-  # apple silicon only. no moonloader (its luajit is x64 windows and linux only) and no
-  # launcher there
-  macos:
-    name: macOS ${{ matrix.arch }} ${{ matrix.config }}
-    runs-on: macos-15
-    strategy:
-      fail-fast: false
-      matrix:
-        config: ${{ fromJSON(inputs.config == 'all' && '["Debug","Release","RelWithDebInfo","MinSizeRel"]' || format('["{0}"]', inputs.config || 'Release')) }}
-        arch: [arm64]
-    env:
-      OUT: build/binaries/${{ matrix.arch }}-vulkan/${{ matrix.config }}
-      MOLTENVK: v1.4.2
-    steps:
-      - uses: actions/checkout@v4
-
-      # by hand: of the nested ones only librw's are needed, its vulkan backend's (headers, volk, vma, vk-bootstrap)
-      - name: submodules
-        run: |
-          git submodule update --init --depth 1
-          git -C third-party/librw submodule update --init --depth 1
-
-      - name: packages
-        run: brew list ninja || brew install ninja
-
-      - uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          key: macos-vulkan-${{ matrix.arch }}-${{ matrix.config }}
-          max-size: 150M
-
-      # homebrew's libraries are for the machine's architecture and wouldn't be there for the players
-      - name: configure
-        run: |
-          case ${{ matrix.config }} in
-            Debug) flags="-O0 -g"; link= ;;
-            Release) flags="-O3 -DNDEBUG"; link=-Wl,-dead_strip ;;
-            RelWithDebInfo) flags="-O3 -g -DNDEBUG"; link=-Wl,-dead_strip ;;
-            MinSizeRel) flags="-Os -DNDEBUG"; link=-Wl,-dead_strip ;;
-          esac
-          name=$(echo ${{ matrix.config }} | tr a-z A-Z)
-          cmake -S . -B build/ci -G Ninja \
-            -DCMAKE_BUILD_TYPE=${{ matrix.config }} \
-            -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_MAKE_PROGRAM=$(which ninja) \
-            "-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local" \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
-            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            "-DCMAKE_C_FLAGS_$name=$flags" \
-            "-DCMAKE_CXX_FLAGS_$name=$flags" \
-            "-DCMAKE_EXE_LINKER_FLAGS_$name=$link" \
-            "-DCMAKE_MODULE_LINKER_FLAGS_$name=$link"
-
-      - name: build
-        run: cmake --build build/ci --target gta_sa cleo sampfuncs imgzst
-
-      # vulkan on metal, the game takes it from its own folder
-      - name: moltenvk
-        run: |
-          curl -fsSL -o build/moltenvk.tar https://github.com/KhronosGroup/MoltenVK/releases/download/$MOLTENVK/MoltenVK-macos.tar
-          tar -xf build/moltenvk.tar -C build
-          cp build/MoltenVK/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib $OUT/
-
-      # the symbols go to a .dSYM, which lldb finds by the binary's uuid. signed again as strip breaks the
-      # signature, arm64 runs nothing without one
-      - name: symbols
-        if: matrix.config == 'Debug' || matrix.config == 'RelWithDebInfo'
-        run: |
-          cd $OUT
-          for f in gta_sa plugins/cleo.so2 plugins/sampfuncs.so2; do
-            dsymutil $f -o ${f%.so2}.dSYM
-            strip -S $f
-            codesign --force --sign - $f
-          done
+            ${{ matrix.config == 'Release' && format('!{0}/**/*.debug', env.OUT) || '' }}
 
       - uses: actions/upload-artifact@v4
+        if: matrix.config == 'Release'
         with:
-          name: ${{ matrix.config }}-macOS-Vulkan-${{ matrix.arch }}
-          path: ${{ env.OUT }}/**
+          name: symbols-Linux-Vulkan-${{ matrix.arch }}
+          path: ${{ env.OUT }}/**/*.debug
 
   # every master build that passes replaces the nightly release
   nightly:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [windows, linux, macos]
+    needs: [windows, linux]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -236,13 +155,16 @@ jobs:
         with:
           path: artifacts
 
+      - name: without the release's symbols
+        run: rm -rf artifacts/symbols-*
+
       # upload-artifact drops the exec bit, zip gets it back
       - name: package
         run: |
           sudo apt-get update
           sudo apt-get install -y upx-ucl
           cd artifacts
-          chmod +x *-Linux-*/{gta_sa,samp,imgzst} *-macOS-*/{gta_sa,imgzst}
+          chmod +x *-Linux-*/{gta_sa,samp,imgzst}
           upx --best *-Linux-*/samp *-Windows-*/samp.exe
           # each is deleted once packed, all of them unpacked and packed don't fit the disk
           for d in *-*-*-*; do

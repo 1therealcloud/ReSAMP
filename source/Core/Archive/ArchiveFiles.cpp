@@ -78,7 +78,7 @@ const uint8* ArchiveGetFile(const char* path, uint32* pdwSize)
     const char* name = ArchiveFileNameOnly(path, buffer, sizeof(buffer));
     const uint8* pbData = ArchiveGetFile(CArchiveFS::HashFileName(name), pdwSize);
 
-#ifdef _DEBUG
+#ifdef DEBUG_BUILD
     if (pbData)
     {
         char szDebugMsg[1024];

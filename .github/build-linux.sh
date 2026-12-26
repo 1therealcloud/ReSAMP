@@ -2,19 +2,6 @@
 # the linux build of workflows/build.yml, takes CONFIG and OUT, the binaries' folder
 set -e
 
-# avx2
-CPU=x86-64-v3
-
-LTO=ON
-case "$CONFIG" in
-    Debug) FLAGS="-O0 -g"; LTO=OFF ;;
-    Release) FLAGS="-O3 -fno-semantic-interposition -DNDEBUG" ;;
-    RelWithDebInfo) FLAGS="-O3 -fno-semantic-interposition -g -DNDEBUG" ;;
-    MinSizeRel) FLAGS="-Os -fno-semantic-interposition -DNDEBUG" ;;
-esac
-FLAGS="$FLAGS -march=$CPU"
-NAME=${CONFIG^^}
-
 sudo apt-get update
 sudo apt-get install -y ninja-build ccache \
     libcurl4-openssl-dev libfreetype-dev libfontconfig-dev libvorbis-dev \
@@ -25,22 +12,16 @@ sudo apt-get install -y ninja-build ccache \
 
 # ubuntu has no sdl3 package: the submodule's, static, so the binary needs no libSDL3
 cmake -S third-party/SDL -B build/sdl -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_C_FLAGS_RELEASE="-O3 -march=$CPU -DNDEBUG" \
+    -DCMAKE_C_FLAGS_RELEASE="-O3 -march=x86-64-v3 -DNDEBUG" \
     -DCMAKE_C_COMPILER_LAUNCHER=ccache -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF \
     -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX="$PWD/build/sdl-install"
 cmake --build build/sdl --target install
 
-LINK="-Wl,-O1 -Wl,--gc-sections -Wl,--as-needed"
 cmake -S . -B build/ci -G Ninja \
     -DCMAKE_BUILD_TYPE="$CONFIG" \
     -DCMAKE_C_COMPILER_LAUNCHER=ccache \
     -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-    -DCMAKE_PREFIX_PATH="$PWD/build/sdl-install" \
-    -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=$LTO \
-    "-DCMAKE_C_FLAGS_$NAME=$FLAGS" \
-    "-DCMAKE_CXX_FLAGS_$NAME=$FLAGS" \
-    "-DCMAKE_EXE_LINKER_FLAGS_$NAME=$LINK" \
-    "-DCMAKE_MODULE_LINKER_FLAGS_$NAME=$LINK"
+    -DCMAKE_PREFIX_PATH="$PWD/build/sdl-install"
 
 cmake --build build/ci --target gta_sa cleo sampfuncs moonloader imgzst
 
@@ -56,10 +37,6 @@ split_symbols()
     objcopy --strip-debug --add-gnu-debuglink="$2" "$1"
 }
 cd "$OUT"
-case "$CONFIG" in
-    Debug | RelWithDebInfo)
-        split_symbols gta_sa gta_sa.debug
-        for p in cleo sampfuncs moonloader; do (cd plugins && split_symbols $p.so2 $p.debug); done
-        ;;
-esac
+split_symbols gta_sa gta_sa.debug
+for p in cleo sampfuncs moonloader; do (cd plugins && split_symbols $p.so2 $p.debug); done
 chmod +x gta_sa
