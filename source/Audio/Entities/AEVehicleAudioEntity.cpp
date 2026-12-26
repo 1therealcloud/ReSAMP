@@ -1,3 +1,4 @@
+#include "../../Core/Threading/JobManager.h"
 #include "../AESoundManager.h"
 // for MIN_HORIZONTAL_ACCEL
 #include "../../Collision/SurfaceTable.h"
@@ -691,6 +692,7 @@ CAEVehicleAudioEntity::CAEVehicleAudioEntity()
 
 void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
 {
+    ASSERT_NOT_IN_JOB();
     CAESound LocalSound;
     int16 SoundID;
     float fEventVolume;
@@ -1104,6 +1106,7 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
 
 void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CEntity* pEntity)
 {
+    ASSERT_NOT_IN_JOB();
     float fEventVolume;
     float fBonnetVolume;
 

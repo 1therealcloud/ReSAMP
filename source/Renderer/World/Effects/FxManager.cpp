@@ -10,6 +10,7 @@
 // for MIN_HORIZONTAL_ACCEL
 #include "../../../Core/KeyGen.h"
 #include "../../../Core/Maths/Maths.h"
+#include "../../../Core/Threading/JobManager.h"
 #include "../../Pipes/CustomBuildingRenderer.h"
 #include "../../RwStuff/TxdStore.h"
 
@@ -206,6 +207,7 @@ bool FxManager_c::ShouldCreate(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, 
 
 FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation)
 {
+    ASSERT_NOT_IN_JOB();
     if (fxSysBPPtr == NULL)
         return NULL;
 
@@ -229,6 +231,7 @@ FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::Matrix* of
 
 FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation)
 {
+    ASSERT_NOT_IN_JOB();
     if (fxSysBPPtr == NULL)
         return NULL;
 
@@ -265,6 +268,7 @@ FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::V3d* offse
 
 void FxManager_c::DestroyFxSystem(FxSystem_c* fxSysPtr)
 {
+    ASSERT_NOT_IN_JOB();
     for (int32 i = 0; i < fxSysPtr->m_bpPtr->m_numFxPrimBPs; i++)
     {
         FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)fxSysPtr->m_bpPtr->m_fxPrimBPPtrs[i]->m_particleList.GetHead();

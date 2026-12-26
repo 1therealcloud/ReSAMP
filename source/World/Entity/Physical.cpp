@@ -12,6 +12,7 @@
 #include "../../Core/Maths/Matrix.h"
 #include "../../Core/Maths/Rect.h"
 #include "../../Core/Templates/PtrList.h"
+#include "../../Core/Threading/JobManager.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/HierarchyIds.h"
 #include "../../ModelInfo/ModelIds.h"
@@ -305,6 +306,7 @@ bool CPhysical::IsInSectorsOf(const CRect& rect)
 
 void CPhysical::AddToMovingList()
 {
+    ASSERT_NOT_IN_JOB();
     if (!m_pMovingListNode && !m_nFlags.bIsStaticWaitingForCollision)
     {
         m_pMovingListNode = new CPtrNodeDoubleLink(this);
@@ -314,6 +316,7 @@ void CPhysical::AddToMovingList()
 
 void CPhysical::RemoveFromMovingList()
 {
+    ASSERT_NOT_IN_JOB();
     if (m_pMovingListNode)
     {
         m_pMovingListNode->Remove(CWorld::ms_listMovingEntityPtrs);

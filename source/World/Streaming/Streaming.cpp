@@ -14,6 +14,7 @@
 #include "../../Core/MemoryMgr.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Core/Templates/PtrList.h"
+#include "../../Core/Threading/JobManager.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../FrontEnd/Radar.h"
@@ -879,6 +880,7 @@ bool CStreaming::IsObjectInCdImage(int32 index)
 
 void CStreaming::RequestModel(int32 index, int32 flags)
 {
+    ASSERT_NOT_IN_JOB();
     if (0)
         RequestIpl(index, flags);
     if (ms_aInfoForModel[index].GetStatus() == STRINFO_LOADREQUESTED)
@@ -938,6 +940,7 @@ void CStreaming::RequestModel(int32 index, int32 flags)
 
 void CStreaming::RemoveModel(int32 index)
 {
+    ASSERT_NOT_IN_JOB();
     if (ms_aInfoForModel[index].GetStatus() == STRINFO_NOTLOADED)
         return;
 
@@ -1627,6 +1630,7 @@ void CStreaming::LoadRequestedModels()
 
 void CStreaming::LoadAllRequestedModels(bool bPriorityRequestsOnly)
 {
+    ASSERT_NOT_IN_JOB();
     static bool bInsideLoadAll;
     int32 ch = 0;
     int32 numRequests;

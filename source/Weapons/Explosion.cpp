@@ -5,6 +5,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
+#include "../Core/Threading/JobManager.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
@@ -257,6 +258,7 @@ void CExplosion::Update()
 bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionOwner, eExplosionType ExplosionType, CVector vecExplosionPosition, uint32 ActivationDelay,
                               bool bMakeSound, float fCamShake, bool noDamage)
 {
+    ASSERT_NOT_IN_JOB();
     bool bExplosionFumbled = false;
     bool bFoundGround;
     float WaterZ;

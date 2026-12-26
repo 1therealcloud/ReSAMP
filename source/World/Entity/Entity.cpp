@@ -1,3 +1,4 @@
+#include "../../Core/Threading/JobManager.h"
 #include "../../Renderer/Pipes/CustomBuildingDNPipeline.h"
 
 #include <tracy/Tracy.hpp>
@@ -301,6 +302,7 @@ void CEntity::DestroyEffects()
 
 void CEntity::CreateRwObject()
 {
+    ASSERT_NOT_IN_JOB();
     if (!m_nFlags.bIsVisible)
         return;
 
@@ -433,6 +435,7 @@ void CEntity::DetachFromRwObject()
 
 void CEntity::DeleteRwObject()
 {
+    ASSERT_NOT_IN_JOB();
     if (m_pRwObject)
     {
         if (m_pRwObject->type == rw::Atomic::ID)

@@ -3,6 +3,7 @@
 #include "../../Collision/ColPoint.h"
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
+#include "../../Core/Threading/JobManager.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
@@ -705,6 +706,7 @@ void CCoronas::RegisterCorona(uintptr_t ID, CEntity* pAttachedToEntity, uint8 R,
                               rw::Texture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade,
                               float ArgPullTowardsCam, bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore)
 {
+    ASSERT_NOT_IN_JOB();
     uint16 Index;
     CVector coronaPos;
 

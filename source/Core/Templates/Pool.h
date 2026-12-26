@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Threading/JobManager.h"
 #include "../_types.h"
 
 #include <stddef.h>
@@ -127,6 +128,7 @@ inline void CPool<T, S>::Flush()
 template <typename T, typename S>
 inline T* CPool<T, S>::New()
 {
+    ASSERT_NOT_IN_JOB();
     bool wrap = false;
     do
     {
@@ -147,6 +149,7 @@ inline T* CPool<T, S>::New()
 template <typename T, typename S>
 inline T* CPool<T, S>::New(int32 index)
 {
+    ASSERT_NOT_IN_JOB();
     StorageType* pT = &m_aStorage[index >> POOL_INDEX_SHIFT];
     SetNotFreeAt(index);
     return (T*)pT;
@@ -155,6 +158,7 @@ inline T* CPool<T, S>::New(int32 index)
 template <typename T, typename S>
 inline void CPool<T, S>::Delete(T* pT)
 {
+    ASSERT_NOT_IN_JOB();
     ASSERT(IsValidPtr(pT), "not the pool's item, or a deleted one");
     int32 index = (int32)((StorageType*)pT - m_aStorage);
     SetIsFree(index, true);

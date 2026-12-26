@@ -3,6 +3,7 @@
 #include "../../Animation/AnimBlendAssociation.h"
 #include "../../Animation/RpAnimBlend.h"
 #include "../../Collision/SurfaceTable.h"
+#include "../../Core/Threading/JobManager.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Peds/Ped.h"
@@ -1161,6 +1162,7 @@ void CAEPedAudioEntity::PlayShirtFlap(float fVolume, float fFrequency)
 void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, CPhysical* pTargetPhysical, uint8 TargetSurfaceType,
                                       tAudioEvent SecondaryAudioEvent, uint32 PlayDelayMs)
 {
+    ASSERT_NOT_IN_JOB();
     float fEventVolume;
     CAESound LocalSound;
     int16 SoundID;

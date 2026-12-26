@@ -8,6 +8,7 @@
 #include "../../Core/Maths/Rect.h"
 #include "../../Core/Maths/Vector2D.h"
 #include "../../Core/Templates/PtrList.h"
+#include "../../Core/Threading/JobManager.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
@@ -124,6 +125,7 @@ void CShadows::Shutdown()
 void CShadows::AddPermanentShadow(uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
                                   uint8 Green, uint8 Blue, float ShadowDepth, uint32 Duration, float TextureScale)
 {
+    ASSERT_NOT_IN_JOB();
     int32 C;
     for (C = 0; C < MAX_PERMANENT_SHADOWS; C++)
     {
@@ -169,6 +171,7 @@ void CShadows::AddPermanentShadow(uint8 Type, rw::Texture* pTexture, CVector* pC
 bool CShadows::StoreStaticShadow(uintptr_t ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness,
                                  uint8 Red, uint8 Green, uint8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree, float Margin)
 {
+    ASSERT_NOT_IN_JOB();
     int16 ShadowNum;
     float DistSqr, Dist, ShadowStrength;
 
@@ -256,6 +259,7 @@ bool CShadows::StoreStaticShadow(uintptr_t ID, uint8 Type, rw::Texture* pTexture
 
 void CShadows::StoreShadowToBeRendered(uint8 Type, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red, uint8 Green, uint8 Blue)
 {
+    ASSERT_NOT_IN_JOB();
     switch (Type)
     {
         case 0:
@@ -290,6 +294,7 @@ void CShadows::StoreShadowToBeRendered(uint8 Type, CVector* pCoors, float Forwar
 void CShadows::StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red,
                                        uint8 Green, uint8 Blue, float ShadowDepth, bool OnWater, float TextureScale, CRealTimeShadow* pRealTimeShadow, bool bIsPlayer)
 {
+    ASSERT_NOT_IN_JOB();
     if (ShadowsStoredToBeRendered < MAX_STORED_SHADOWS)
     {
         CStoredShadow* pStoredShadow = &asShadowsStored[ShadowsStoredToBeRendered];
@@ -619,6 +624,7 @@ void CShadows::StoreShadowForPedObject(CEntity* pPed, float ShadowDisplacementX,
 void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX, float ShadowFrontY, float ShadowSideX,
                                    float ShadowSideY)
 {
+    ASSERT_NOT_IN_JOB();
     CRealTimeShadow* pRealTimeShadow = pPhysical->m_pRealTimeShadow;
     if (!pRealTimeShadow)
         return;

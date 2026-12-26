@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Threading/JobManager.h"
 #include "_types.h"
 
 #include <stdlib.h>
@@ -24,6 +25,8 @@ public:
     static constexpr int32 RANDOM_MAX = 0x7fff;
     static int32 GetRandomNumber()
     {
+        // each thread has its own row, a job's would depend on which one ran it
+        ASSERT_NOT_IN_JOB();
         return rand() & RANDOM_MAX;
     }
     static bool GetRandomTrueFalse()

@@ -7,7 +7,6 @@
 #include "../RwStuff/RenderEnv.h"
 #include "CustomPipelinesCommon.h"
 
-#include <mutex>
 #include <tracy/Tracy.hpp>
 
 #include <math.h>
@@ -45,7 +44,6 @@ int32 CCustomCarEnvMapPipeline::ms_envMapAtmPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_specularMapPluginOffset = -1;
 thread_local float CCustomCarEnvMapPipeline::m_EnvMapLightingMult = 1.0f;
 CustomSpecMapPipeMaterialDataPool* CCustomCarEnvMapPipeline::m_gSpecMapPipeMatDataPool;
-CustomEnvMapPipeAtomicDataPool* CCustomCarEnvMapPipeline::m_gEnvMapPipeAtmDataPool;
 CustomEnvMapPipeMaterialDataPool* CCustomCarEnvMapPipeline::m_gEnvMapPipeMatDataPool;
 rwpipe::ObjPipeline* CCustomCarEnvMapPipeline::ObjPipeline;
 CustomEnvMapPipeMaterialData CCustomCarEnvMapPipeline::fakeEnvMapPipeMatData;
@@ -146,9 +144,10 @@ static bool CalculateEnvMapTransScale(rw::Atomic* pAtomic, CustomEnvMapPipeMater
     // the game's frame counter stands in for rw's render frame
     uint16 nFrame = (uint16)CTimer::m_FrameCounter;
 
-    if (pEnvMatData->nCurrentRenderFrame != nFrame)
+    // the frame is the atomic's own: the material is shared by the model's vehicles, which several threads draw
+    if (pAtomicData->nCurrentRenderFrame != nFrame)
     {
-        pEnvMatData->nCurrentRenderFrame = nFrame;
+        pAtomicData->nCurrentRenderFrame = nFrame;
 
         int32 nSectorY = (1.0f / DEPTH_OF_SECTOR) * MapPos.y;
         int32 nSectorX = (1.0f / WIDTH_OF_SECTOR) * MapPos.x;
@@ -280,9 +279,7 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
         transScale.x = 0.0f;
         transScale.y = 0.0f;
 
-        CustomEnvMapPipeAtomicData* pAtomicData = CCustomCarEnvMapPipeline::AllocEnvMapPipeAtomicData(atomic);
-        if (pAtomicData)
-            CalculateEnvMapTransScale(atomic, pEnvMatData, pAtomicData, &transScale);
+        CalculateEnvMapTransScale(atomic, pEnvMatData, CCustomCarEnvMapPipeline::GetEnvMapPipeAtomicData(atomic), &transScale);
 
         int32 shininess = fLightingMult * 24.0f;
         if (shininess > 255)
@@ -383,7 +380,6 @@ rw::bool32 CCustomCarEnvMapPipeline::CreatePipe(bool (*pHasNoExtraPasses)(rw::At
         return FALSE;
 
     m_gEnvMapPipeMatDataPool = new CustomEnvMapPipeMaterialDataPool(NUM_ENVMAP_PIPE_MATERIAL_DATA, "CustomEnvMapPipeMatDataPool");
-    m_gEnvMapPipeAtmDataPool = new CustomEnvMapPipeAtomicDataPool(NUM_ENVMAP_PIPE_ATOMIC_DATA, "CustomEnvMapPipeAtmDataPool");
     m_gSpecMapPipeMatDataPool = new CustomSpecMapPipeMaterialDataPool(NUM_SPECMAP_PIPE_MATERIAL_DATA, "CustomSpecMapPipeMaterialDataPool");
 
     return TRUE;
@@ -393,9 +389,6 @@ void CCustomCarEnvMapPipeline::DestroyPipe()
 {
     delete m_gEnvMapPipeMatDataPool;
     m_gEnvMapPipeMatDataPool = NULL;
-
-    delete m_gEnvMapPipeAtmDataPool;
-    m_gEnvMapPipeAtmDataPool = NULL;
 
     delete m_gSpecMapPipeMatDataPool;
     m_gSpecMapPipeMatDataPool = NULL;
@@ -521,7 +514,7 @@ rw::bool32 CCustomCarEnvMapPipeline::RegisterPlugin()
 
     SetCustomEnvMapPipeMaterialDataDefaults(&fakeEnvMapPipeMatData);
 
-    ms_envMapAtmPluginOffset = rw::Atomic::registerPlugin(sizeof(CustomEnvMapPipeAtomicData*), rwID_CUSTOMENVMAPATMPLUGIN, pluginEnvAtmConstructorCB, pluginEnvAtmDestructorCB,
+    ms_envMapAtmPluginOffset = rw::Atomic::registerPlugin(sizeof(CustomEnvMapPipeAtomicData), rwID_CUSTOMENVMAPATMPLUGIN, pluginEnvAtmConstructorCB, pluginEnvAtmDestructorCB,
                                                           pluginEnvAtmCopyConstructorCB);
     if (ms_envMapAtmPluginOffset < 0)
         return FALSE;
@@ -548,7 +541,6 @@ void CCustomCarEnvMapPipeline::SetCustomEnvMapPipeMaterialDataDefaults(CustomEnv
     pData->SetfEnvTransSclY(1.0f);
     pData->SetfShininess(1.0f);
     pData->pEnvTexture = NULL;
-    pData->nCurrentRenderFrame = 0;
 }
 
 void* CCustomCarEnvMapPipeline::pluginEnvMatConstructorCB(void* object, int32 offsetInObject, int32 sizeInObject)
@@ -603,7 +595,6 @@ void CopyCustomEnvMapPipeMaterialDataDiskToMem(CustomEnvMapPipeMaterialDiskData*
     pMemData->SetfEnvTransSclY(pDiskData->fEnvTransSclY);
     pMemData->SetfShininess(pDiskData->fShininess);
     pMemData->pEnvTexture = (rw::Texture*)(uintptr_t)pDiskData->pEnvTexture;
-    pMemData->nCurrentRenderFrame = 0;
 }
 
 void CopyCustomEnvMapPipeMaterialDataMemToDisk(CustomEnvMapPipeMaterialData* pMemData, CustomEnvMapPipeMaterialDiskData* pDiskData)
@@ -672,75 +663,25 @@ int32 CCustomCarEnvMapPipeline::pluginEnvMatStreamGetSizeCB(void* object, int32 
     return sizeof(CustomEnvMapPipeMaterialDiskData);
 }
 
-void CCustomCarEnvMapPipeline::SetCustomEnvMapPipeAtomicDataDefaults(CustomEnvMapPipeAtomicData* pData)
+CustomEnvMapPipeAtomicData* CCustomCarEnvMapPipeline::GetEnvMapPipeAtomicData(rw::Atomic* pAtomic)
 {
-    pData->fOffsetU = 0.0f;
-    pData->fPrevMapPosY = 0.0f;
-    pData->fPrevMapPosX = 0.0f;
-}
-
-CustomEnvMapPipeAtomicData* CCustomCarEnvMapPipeline::AllocEnvMapPipeAtomicData(rw::Atomic* pAtomic)
-{
-    CustomEnvMapPipeAtomicData** ppData = (CustomEnvMapPipeAtomicData**)((uint8*)pAtomic + ms_envMapAtmPluginOffset);
-    CustomEnvMapPipeAtomicData* pData = *ppData;
-
-    if (pData == NULL)
-    {
-        // the main thread and the parts' worker both draw cars
-        static std::mutex poolLock;
-        std::lock_guard<std::mutex> lock(poolLock);
-        *ppData = m_gEnvMapPipeAtmDataPool->New();
-        if (*ppData == NULL)
-            return NULL;
-        pData = *ppData;
-        SetCustomEnvMapPipeAtomicDataDefaults(pData);
-    }
-
-    return pData;
+    return (CustomEnvMapPipeAtomicData*)((uint8*)pAtomic + ms_envMapAtmPluginOffset);
 }
 
 void* CCustomCarEnvMapPipeline::pluginEnvAtmConstructorCB(void* object, int32 offsetInObject, int32 sizeInObject)
 {
-    CustomEnvMapPipeAtomicData** ppData = (CustomEnvMapPipeAtomicData**)((uint8*)object + offsetInObject);
-    *ppData = NULL;
+    memset((uint8*)object + offsetInObject, 0, sizeof(CustomEnvMapPipeAtomicData));
     return object;
 }
 
 void* CCustomCarEnvMapPipeline::pluginEnvAtmDestructorCB(void* object, int32 offsetInObject, int32 sizeInObject)
 {
-    CustomEnvMapPipeAtomicData** ppData = (CustomEnvMapPipeAtomicData**)((uint8*)object + offsetInObject);
-    CustomEnvMapPipeAtomicData* pData = *ppData;
-
-    if (pData)
-    {
-        m_gEnvMapPipeAtmDataPool->Delete(pData);
-        *ppData = NULL;
-    }
-
     return object;
 }
 
 void* CCustomCarEnvMapPipeline::pluginEnvAtmCopyConstructorCB(void* dstObject, void* srcObject, int32 offsetInObject, int32 sizeInObject)
 {
-    CustomEnvMapPipeAtomicData** ppSrcData = (CustomEnvMapPipeAtomicData**)((uint8*)srcObject + offsetInObject);
-    CustomEnvMapPipeAtomicData** ppDstData = (CustomEnvMapPipeAtomicData**)((uint8*)dstObject + offsetInObject);
-
-    CustomEnvMapPipeAtomicData* pSrcData = *ppSrcData;
-    CustomEnvMapPipeAtomicData* pDstData = *ppDstData;
-
-    if (!pSrcData)
-        return dstObject;
-
-    if (!pDstData)
-    {
-        CustomEnvMapPipeAtomicData* pNew = m_gEnvMapPipeAtmDataPool->New();
-        *ppDstData = pNew;
-        if (!pNew)
-            return dstObject;
-        pDstData = pNew;
-    }
-
-    *pDstData = *pSrcData;
+    memcpy((uint8*)dstObject + offsetInObject, (uint8*)srcObject + offsetInObject, sizeof(CustomEnvMapPipeAtomicData));
     return dstObject;
 }
 
