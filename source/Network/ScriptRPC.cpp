@@ -109,10 +109,13 @@ static void ReadObjectMaterial(RakNet::BitStream& bs, uint16 wObjectID, bool bCr
         bs.Read(dwBgColor);
         bs.Read(byteAlign);
         StringCompressor::Instance()->DecodeString(szText, 2048, &bs);
-        // the text stays in the server's bytes, cfont draws it (ObjectMaterial.cpp)
         // sa-mp drops an empty text
         if (strlen(szFont) < 32 && strlen(szText))
-            pNetGame->GetObjectPool()->SetMaterialText(wObjectID, byteIndex, byteSize, szFont, byteFontSize, byteBold, dwFontColor, dwBgColor, byteAlign, szText);
+        {
+            char szTextUtf8[2048 * UTF8_MAX_CHAR + 1];
+            ServerToUtf8(szText, szTextUtf8, sizeof(szTextUtf8));
+            pNetGame->GetObjectPool()->SetMaterialText(wObjectID, byteIndex, byteSize, szFont, byteFontSize, byteBold, dwFontColor, dwBgColor, byteAlign, szTextUtf8);
+        }
     }
 }
 
