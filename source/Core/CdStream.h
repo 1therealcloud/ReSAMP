@@ -6,6 +6,7 @@
 struct SDL_IOStream;
 
 #define MAX_CDIMAGES 32           // image files open at once
+#define CDSTREAM_AUDIO_CHANNEL 32 // the sound banks', those before are CStreaming's: NUM_STREAMING_CHANNEL_MODELS for each of its own
 #define CDSTREAM_SECTOR_SIZE 2048 // the unit of a stream position and size
 // a stream position holds the image in its top 8 bits and the sector in the rest
 #define CDSTREAM_IMAGE_SHIFT 24
@@ -32,5 +33,7 @@ int Read(int cid, void* pBuffer, unsigned int posn, unsigned int size);
 int GetStatus(int cid);
 int GetLastPosn();
 int Sync(int cid);
+// the same, but gives up at that time of SDL_GetTicksNS: false then
+bool SyncFor(int cid, uint64 nUntilNs);
 void RemoveImages();
 } // namespace CdStream

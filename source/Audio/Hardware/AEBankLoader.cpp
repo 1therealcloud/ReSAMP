@@ -21,7 +21,7 @@ static constexpr int32 MOD_BANK_FLUSH_TIMEOUT = 5000;
 CAEBankLoader::CAEBankLoader()
 {
     m_bInitialised = false;
-    field_66a = 4;
+    field_66a = CDSTREAM_AUDIO_CHANNEL;
 }
 
 CAEBankLoader::~CAEBankLoader()

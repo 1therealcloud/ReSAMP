@@ -1,5 +1,5 @@
 // packs .img archives into .img.zst, which the game reads when the .img isn't there, and back.
-// the format is zstd's seekable one, a frame for each of the image's files, so "zstd -d" unpacks it as well
+// the format is zstd's seekable one, with frames of its own for each of the image's files, so "zstd -d" unpacks it as well
 #include <atomic>
 #include <filesystem>
 #include <fstream>
@@ -22,6 +22,8 @@ static const uint32_t SEEK_TABLE_FRAME_MAGIC = 0x184D2A5E;
 static const uint32_t SEEK_TABLE_MAGIC = 0x8F92EAB1;
 // what the files on their way take at once
 static const uint64_t BATCH_SIZE = 64 << 20;
+// a larger file is cut into frames of that size, the game unpacks them on several cores at once
+static const uint64_t MAX_FRAME_SIZE = 128 << 10;
 
 struct DirEntry
 {
@@ -88,14 +90,12 @@ static bool GetFrames(std::ifstream& file, uint64_t fileSize, std::vector<Frame>
         cuts.push_back(std::min(entry.posn * SECTOR_SIZE, fileSize));
         cuts.push_back(std::min((entry.posn + (uint64_t)entry.size) * SECTOR_SIZE, fileSize));
     }
-    // a gap of any size, in pieces the game takes
-    const uint64_t maxFrame = 0xFFFF * SECTOR_SIZE;
     std::sort(cuts.begin(), cuts.end());
     for (size_t i = 1; i < cuts.size(); i++)
     {
         for (uint64_t posn = cuts[i - 1]; posn < cuts[i];)
         {
-            uint32_t size = (uint32_t)std::min(cuts[i] - posn, maxFrame);
+            uint32_t size = (uint32_t)std::min(cuts[i] - posn, MAX_FRAME_SIZE);
             frames.push_back({posn, 0, size, 0});
             posn += size;
         }
@@ -162,7 +162,7 @@ static bool Pack(std::ifstream& in, uint64_t fileSize, const fs::path& outPath, 
             out.write(packed[i].data(), (std::streamsize)packed[i].size());
         }
         first = end;
-        printf("\r  packed %zu of %zu files", first, frames.size());
+        printf("\r  packed %zu of %zu frames", first, frames.size());
         fflush(stdout);
     }
 
