@@ -106,7 +106,7 @@ CPhysical::CPhysical()
     m_nNoOfStaticFrames = 0;
     m_nNoOfCollisionRecords = 0;
     m_bHitOtherThanCrowd = false;
-    m_bWedgedInCrowd = false;
+    m_bWedged = false;
     // zeroed, the original leaves garbage the player's sprint check reads before any ground hit
     m_LastMaterialToHaveBeenStandingOn = 0;
 
@@ -3821,6 +3821,12 @@ bool CPhysical::CheckCollision()
     return false;
 }
 
+void CPhysical::DampShiftSpeed()
+{
+    m_vecMoveSpeed *= CMaths::Pow(PHYSICAL_SHIFT_SPEED_DAMP, CTimer::GetTimeStep());
+    m_vecTurnSpeed *= CMaths::Pow(PHYSICAL_SHIFT_SPEED_DAMP, CTimer::GetTimeStep());
+}
+
 void CPhysical::ProcessShift()
 {
     ZoneScopedN("CPhysical::ProcessShift");
@@ -3844,8 +3850,7 @@ void CPhysical::ProcessShift()
                                  !((CPed*)this)->m_pGroundPhysical->m_nPhysicalFlags.bInfiniteMassFixed)) ||
             CWorld::bSecondShift)
         {
-            m_vecMoveSpeed *= CMaths::Pow(PHYSICAL_SHIFT_SPEED_DAMP, CTimer::GetTimeStep());
-            m_vecTurnSpeed *= CMaths::Pow(PHYSICAL_SHIFT_SPEED_DAMP, CTimer::GetTimeStep());
+            DampShiftSpeed();
         }
     }
 

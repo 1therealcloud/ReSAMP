@@ -46,6 +46,7 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
 #include "Buildings/IplStore.h"
+#include "Camera/Camera.h"
 #include "Entity/Entity.h"
 #include "Entity/Physical.h"
 #include "Fire.h"
@@ -1368,6 +1369,21 @@ static bool IsPressedByCrowd(CEntity* pEntity)
     return pEntity->GetIsTypePed() && ((CPed*)pEntity)->IsRemotePlayer() && !pEntity->GetHasHitWall() && !((CPhysical*)pEntity)->m_bHitOtherThanCrowd;
 }
 
+// nobody's in it or tows it, and neither our player nor the camera is near
+static bool IsParkedAway(CEntity* pEntity)
+{
+    const float NEAR_PLAYER = 20.0f;
+    if (!pEntity->GetIsTypeVehicle() || (pEntity->GetStatus() != STATUS_ABANDONED && pEntity->GetStatus() != STATUS_WRECKED))
+        return false;
+    CVehicle* pVehicle = (CVehicle*)pEntity;
+    CPed* pPlayer = FindPlayerPed();
+    if (pVehicle->pDriver || pVehicle->m_pTowingVehicle || pVehicle->m_pAttachToEntity || !pPlayer)
+        return false;
+    const float fNear = NEAR_PLAYER + pVehicle->GetBoundRadius();
+    const CVector& pos = pVehicle->GetPosition();
+    return (pos - FindPlayerCoors()).MagnitudeSqr() > fNear * fNear && (pos - TheCamera.GetPosition()).MagnitudeSqr() > fNear * fNear;
+}
+
 // by its sync, its player stands and the ped isn't left behind. the ped's own speed doesn't tell, those it runs into take
 // it away. the height doesn't count, the ground holds the ped and an npc's is often off
 static bool IsStandingBySync(CPed* pPed)
@@ -1385,14 +1401,29 @@ static bool IsStandingBySync(CPed* pPed)
 // optimisation: in a tight crowd the passes after the first free next to nobody, and they were most of the frame. a ped
 // they didn't free last frame only does the first one, which lets it go as soon as there's room, and all of them every
 // few frames. not one that's on its way somewhere, the passes do free those, and not next to a vehicle, a moving
-// object, a wall or our own ped
+// object, a wall or our own ped.
+// a parked vehicle a server's object was made around, or one that stands in a wall or another vehicle, is the same: each
+// pass ends in the same hit and it's put back where it was, and it never sleeps
 static bool SkipsCollisionPasses(CEntity* pEntity)
 {
     const uint32 ALL_PASSES_PERIOD = 8;
-    if (!IsPressedByCrowd(pEntity) || !((CPhysical*)pEntity)->m_bWedgedInCrowd || !IsStandingBySync((CPed*)pEntity))
+    if (!pEntity->GetIsPhysical() || !((CPhysical*)pEntity)->m_bWedged)
         return false;
+    int32 index;
+    if (pEntity->GetIsTypeVehicle())
+    {
+        if (!IsParkedAway(pEntity))
+            return false;
+        index = CPools::GetVehiclePool().GetJustIndex((CVehicle*)pEntity);
+    }
+    else
+    {
+        if (!IsPressedByCrowd(pEntity) || !IsStandingBySync((CPed*)pEntity))
+            return false;
+        index = CPools::GetPedPool().GetJustIndex((CPed*)pEntity);
+    }
     // by turns, not all of them in one frame
-    return (((CPhysical*)pEntity)->GetTickFrame() + CPools::GetPedPool().GetJustIndex((CPed*)pEntity)) % ALL_PASSES_PERIOD != 0;
+    return (((CPhysical*)pEntity)->GetTickFrame() + index) % ALL_PASSES_PERIOD != 0;
 }
 
 // it's in its sectors and its frame has its matrix
@@ -1616,7 +1647,7 @@ void CWorld::Process()
         {
             // one that waits is only marked so
             if (pEntity->GetIsPhysical() && !CWorldTick::Waits(pEntity))
-                ((CPhysical*)pEntity)->m_bWedgedInCrowd = false;
+                ((CPhysical*)pEntity)->m_bWedged = false;
         }
         else
         {
@@ -1628,7 +1659,9 @@ void CWorld::Process()
                 pEntity->UpdateRwFrame();
                 CCollisionGrid::Update(pEntity);
             }
-            ((CPhysical*)pEntity)->m_bWedgedInCrowd = !pEntity->GetIsInSafePosition() && IsPressedByCrowd(pEntity);
+            else if (pEntity->GetIsTypeVehicle() && pEntity->GetHasHitWall())
+                ((CPhysical*)pEntity)->DampShiftSpeed();
+            ((CPhysical*)pEntity)->m_bWedged = !pEntity->GetIsInSafePosition() && (IsPressedByCrowd(pEntity) || IsParkedAway(pEntity));
 
             if (!pEntity->GetIsInSafePosition())
             {

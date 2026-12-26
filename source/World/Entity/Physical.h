@@ -94,10 +94,11 @@ public:
     uint8 m_nNoOfCollisionRecords;
     uint8 m_LastMaterialToHaveBeenStandingOn;
     CEntity* m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS];
-    // optimisation: for CWorld::Process, which leaves out the collision passes that can't free a ped in a crowd. it
-    // touched something that moves and isn't a remote player this frame, and last frame's passes didn't free it
+    // optimisation: for CWorld::Process, which leaves out the collision passes that can't free a ped in a crowd or a
+    // parked vehicle. it touched something that moves and isn't a remote player this frame, and last frame's passes didn't
+    // free it
     bool m_bHitOtherThanCrowd;
-    bool m_bWedgedInCrowd;
+    bool m_bWedged;
     STick m_tick;
     // CTimer::m_FrameCounter without the frames it waited, for what's done once in some frames
     uint32 GetTickFrame() const;
@@ -131,6 +132,8 @@ public:
     virtual void ProcessControl();
     virtual void ProcessCollision();
     virtual void ProcessShift();
+    // what's in a wall loses its speed there, its shift does that
+    void DampShiftSpeed();
     virtual bool TestCollision(bool bApplySpeed);
     virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
     // the same, by what's kept of the buildings near
