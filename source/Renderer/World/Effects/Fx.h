@@ -68,6 +68,8 @@ public:
     bool Init();
     void Exit();
     void Update(rw::Camera* camPtr, float deltaTime);
+    // once a frame, before anything is drawn: the drawing has a copy of the particles
+    void BeforeRender();
     void Render(rw::Camera* camPtr, bool doHeatHaze);
     void Reset();
     void AddBlood(CVector& pos, CVector& dir, int32 num, float lightMult);

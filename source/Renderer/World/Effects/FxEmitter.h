@@ -57,6 +57,9 @@ class FxEmitterBP_c : public FxPrimBP_c
     bool m_hasHeatHazeFxInfo;
     // smoke, dust, fire, steam or splashes facing the camera: soft particles (LoadTextures)
     bool m_isSoft;
+    // its particles in the ones drawn (BeforeRender)
+    int32 m_firstDrawn;
+    int32 m_numDrawn;
 
 public:
     FxEmitterBP_c();
@@ -66,6 +69,9 @@ public:
     virtual bool LoadTextures(FxName32_t* textureInfo, int32 version);
     virtual FxPrim_c* CreateInstance();
     virtual int32 Update(float deltaTime);
+    // copies its particles for the drawing and lets them smoke
+    virtual void BeforeRender();
+    static void ClearDrawn();
     virtual void Render(rw::Camera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze);
     void RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness);
     virtual bool HasSoftParticles();

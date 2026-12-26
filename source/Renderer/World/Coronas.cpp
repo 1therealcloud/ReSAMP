@@ -34,6 +34,8 @@
 
 #include <tracy/Tracy.hpp>
 
+#include <vector>
+
 // ray traced lights: how far round it a light with only a pool on the ground lights, by the pool's size
 static const float RT_POOL_LIGHT_RANGE = 1.5f;
 // a light with only a corona: how far round it it lights by the corona's size, how bright, and how near the camera,
@@ -60,6 +62,8 @@ uint32 CCoronas::MoonSize = 3;
 
 rw::Texture* gpCoronaTexture[NUM_CORONA_TEXTURES];
 CRegisteredCorona CCoronas::aCoronas[MAX_NUM_CORONAS];
+// this frame's, copied by BeforeRender for the drawing
+static std::vector<CRegisteredCorona> s_aDrawnCoronas;
 
 CFlareDefinition SunFlareDef[MAX_NUM_FLARE_DEFINITIONS] = {
     {4.0f, 8.0f, 36, 30, 24, 200, 4},    {3.0f, 11.2f, 24, 18, 15, 200, 4},  {2.0f, 8.0f, 24, 12, 12, 200, 4},        {1.5f, 9.6f, 54, 54, 48, 200, 4},
@@ -218,10 +222,54 @@ void CCoronas::Update()
     }
 }
 
+void CCoronas::BeforeRender()
+{
+    ZoneScopedN("CCoronas::BeforeRender");
+    CColPoint colPoint;
+    CEntity* pHitEntity;
+    const CVector vecCam = g_view.GetCamPosition();
+    const bool bReflections = g_view.weather.WetRoads > 0.0f && !IsRtWetActive();
+    s_aDrawnCoronas.clear();
+
+    for (int32 Index = 0; Index < MAX_NUM_CORONAS; Index++)
+    {
+        CRegisteredCorona& corona = aCoronas[Index];
+        if (!bReflections)
+            corona.bHasValidHeightAboveGround = false;
+        if (!corona.Identifier || (corona.FadedIntensity <= 0 && corona.Intensity <= 0))
+            continue;
+
+        CEntity* pEntity = corona.pEntityAttachedTo;
+        corona.DrawnAt = corona.ReflectedAt = pEntity ? pEntity->GetMatrix() * corona.Coordinates : corona.Coordinates;
+        if (pEntity && pEntity->GetIsTypeVehicle() && ((CVehicle*)pEntity)->GetVehicleType() == VEHICLE_TYPE_BIKE)
+            corona.DrawnAt = ((CBike*)pEntity)->m_LeanMatrix * corona.Coordinates;
+        corona.OffScreen = !g_view.IsSphereVisible2d(corona.DrawnAt, 0.0f);
+
+        // the line of sight is the same for every sprite of a flare, and only asked for when it may be on the screen
+        corona.FlareVisible = false;
+        if (corona.FlareType && corona.FadedIntensity > 0)
+        {
+            const float depth = DotProduct(corona.DrawnAt - vecCam, g_view.camMatrix.GetForward());
+            if (depth > 0.0f && depth < corona.Range + 1.0f)
+                corona.FlareVisible = !CWorld::ProcessLineOfSight(corona.DrawnAt, vecCam, colPoint, pHitEntity, false, true, true, false, false, false, false, true);
+        }
+
+        if (bReflections && corona.ReflectionType && (!corona.bHasValidHeightAboveGround || ((g_view.frameCounter + Index) & 15) == 0) &&
+            CWorld::ProcessVerticalLine(corona.ReflectedAt, CORONA_GROUND_TEST_DEPTH, colPoint, pHitEntity, true, false, false, false, true, false, NULL))
+        {
+            corona.HeightAboveGround = corona.ReflectedAt.z - colPoint.GetPosition().z;
+            corona.bHasValidHeightAboveGround = true;
+        }
+
+        s_aDrawnCoronas.push_back(corona);
+        s_aDrawnCoronas.back().pEntityAttachedTo = NULL;
+    }
+}
+
 void CCoronas::Render()
 {
     CRenderZone zone("CCoronas::Render");
-    int16 Index, Intensity16;
+    int16 Intensity16;
     rw::V3d ShinyDudeScreen;
     float ScaleX, ScaleY;
     float RecipZ;
@@ -244,179 +292,144 @@ void CCoronas::Render()
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     bCurrentZTest = true;
 
-    for (Index = 0; Index < MAX_NUM_CORONAS; Index++)
+    for (const CRegisteredCorona& corona : s_aDrawnCoronas)
     {
-        if (aCoronas[Index].Identifier && (aCoronas[Index].FadedIntensity > 0 || aCoronas[Index].Intensity > 0))
+        const CVector coronaCoords = corona.DrawnAt;
+
+        if (CSprite::CalcScreenCoors(coronaCoords, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
         {
-            CVector coronaCoords;
-            if (aCoronas[Index].pEntityAttachedTo)
+            if (corona.FadedIntensity > 0)
             {
-                if (aCoronas[Index].pEntityAttachedTo->GetIsTypeVehicle() && ((CVehicle*)aCoronas[Index].pEntityAttachedTo)->GetVehicleType() == VEHICLE_TYPE_BIKE)
+                if (ShinyDudeScreen.z < corona.Range)
                 {
-                    coronaCoords = ((CBike*)aCoronas[Index].pEntityAttachedTo)->m_LeanMatrix * aCoronas[Index].Coordinates;
-                }
-                else
-                {
-                    coronaCoords = aCoronas[Index].pEntityAttachedTo->GetMatrix() * aCoronas[Index].Coordinates;
-                }
-            }
-            else
-            {
-                coronaCoords = aCoronas[Index].Coordinates;
-            }
+                    RecipZ = 1.0f / ShinyDudeScreen.z;
 
-            if (CSprite::CalcScreenCoors(coronaCoords, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
-            {
-                aCoronas[Index].OffScreen = false;
-
-                if (ShinyDudeScreen.x < 0.0f || ShinyDudeScreen.y < 0.0f || ShinyDudeScreen.x > ScreenWidth || ShinyDudeScreen.y > ScreenHeight)
-                {
-                    aCoronas[Index].OffScreen = true;
-                }
-
-                if (aCoronas[Index].FadedIntensity > 0)
-                {
-                    if (ShinyDudeScreen.z < aCoronas[Index].Range)
+                    if (ShinyDudeScreen.z < corona.Range * 0.5f)
                     {
-                        RecipZ = 1.0f / ShinyDudeScreen.z;
+                        Intensity = 1.0f;
+                    }
+                    else
+                    {
+                        Intensity = 1.0f - (ShinyDudeScreen.z - corona.Range * 0.5f) / (corona.Range * 0.5f);
+                    }
 
-                        if (ShinyDudeScreen.z < aCoronas[Index].Range * 0.5f)
-                        {
-                            Intensity = 1.0f;
-                        }
-                        else
-                        {
-                            Intensity = 1.0f - (ShinyDudeScreen.z - aCoronas[Index].Range * 0.5f) / (aCoronas[Index].Range * 0.5f);
-                        }
+                    Intensity16 = Intensity * corona.FadedIntensity;
 
-                        Intensity16 = Intensity * aCoronas[Index].FadedIntensity;
-
-                        switch (aCoronas[Index].LOSCheck)
-                        {
-                            case LOSCHECK_OFF:
-                                if (!bCurrentZTest)
-                                {
-                                    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-                                    bCurrentZTest = true;
-                                }
-                                break;
-                            case LOSCHECK_ON:
-                                if (bCurrentZTest)
-                                {
-                                    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
-                                    bCurrentZTest = false;
-                                }
-                                break;
-                        }
-
-                        if (aCoronas[Index].pTex)
-                        {
-                            float FogEffect = g_view.weather.Foggyness * MIN(ShinyDudeScreen.z, 40.0f) / 40.0f + 1.0f;
-
-                            if (aCoronas[Index].Identifier == SPECIALCORONA_SUNCORE)
-                                ShinyDudeScreen.z = Scene.camera->farPlane * 0.95f;
-
-                            // the los check state above is kept, so the sun's corona glows over the geometry in front of it as on ps2
-                            rw::SetRenderStatePtr(rw::TEXTURERASTER, aCoronas[Index].pTex->raster);
-
-                            CVector Coordinates = coronaCoords;
-                            CVector PullBack = Coordinates - g_view.GetCamPosition();
-                            PullBack.Normalise();
-                            Coordinates -= PullBack * aCoronas[Index].PullTowardsCam;
-
-                            if (CSprite::CalcScreenCoors(Coordinates, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
+                    switch (corona.LOSCheck)
+                    {
+                        case LOSCHECK_OFF:
+                            if (!bCurrentZTest)
                             {
-                                float SizeY = aCoronas[Index].Size * ScaleY * FogEffect;
-                                CSprite::RenderOneXLUSprite_Rotate_Aspect(ShinyDudeScreen.x, ShinyDudeScreen.y, ShinyDudeScreen.z, aCoronas[Index].Size * ScaleX, SizeY,
-                                                                          aCoronas[Index].Red / FogEffect, aCoronas[Index].Green / FogEffect, aCoronas[Index].Blue / FogEffect,
-                                                                          Intensity16, RecipZ, 20.0f * RecipZ, 255); // silentpatch: rotation as on ps2
+                                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                                bCurrentZTest = true;
                             }
+                            break;
+                        case LOSCHECK_ON:
+                            if (bCurrentZTest)
+                            {
+                                rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+                                bCurrentZTest = false;
+                            }
+                            break;
+                    }
+
+                    if (corona.pTex)
+                    {
+                        float FogEffect = g_view.weather.Foggyness * MIN(ShinyDudeScreen.z, 40.0f) / 40.0f + 1.0f;
+
+                        if (corona.Identifier == SPECIALCORONA_SUNCORE)
+                            ShinyDudeScreen.z = Scene.camera->farPlane * 0.95f;
+
+                        // the los check state above is kept, so the sun's corona glows over the geometry in front of it as on ps2
+                        rw::SetRenderStatePtr(rw::TEXTURERASTER, corona.pTex->raster);
+
+                        CVector Coordinates = coronaCoords;
+                        CVector PullBack = Coordinates - g_view.GetCamPosition();
+                        PullBack.Normalise();
+                        Coordinates -= PullBack * corona.PullTowardsCam;
+
+                        if (CSprite::CalcScreenCoors(Coordinates, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
+                        {
+                            float SizeY = corona.Size * ScaleY * FogEffect;
+                            CSprite::RenderOneXLUSprite_Rotate_Aspect(ShinyDudeScreen.x, ShinyDudeScreen.y, ShinyDudeScreen.z, corona.Size * ScaleX, SizeY, corona.Red / FogEffect,
+                                                                      corona.Green / FogEffect, corona.Blue / FogEffect, Intensity16, RecipZ, 20.0f * RecipZ,
+                                                                      255); // silentpatch: rotation as on ps2
+                        }
+                    }
+
+                    if (corona.FlareType)
+                    {
+                        CFlareDefinition* pFlareDef;
+
+                        switch (corona.FlareType)
+                        {
+                            case FLARETYPE_SUN:
+                                pFlareDef = SunFlareDef;
+                                break;
+                            case FLARETYPE_HEADLIGHTS:
+                                pFlareDef = HeadLightsFlareDef;
+                                break;
                         }
 
-                        if (aCoronas[Index].FlareType)
-                        {
-                            CFlareDefinition* pFlareDef;
+                        rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+                        float Mult = corona.FadedIntensity * CGeneral::GetRandomNumberInRange(0.7f, 1.0f) / 65536.0f;
+                        rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CORONATYPE_SHINYSTAR]->raster);
 
-                            switch (aCoronas[Index].FlareType)
+                        while (pFlareDef->Sprite)
+                        {
+                            rw::RGBA TempCol;
+                            TempCol.red = corona.Red * pFlareDef->RedMult * Mult;
+                            TempCol.green = corona.Green * pFlareDef->GreenMult * Mult;
+                            TempCol.blue = corona.Blue * pFlareDef->BlueMult * Mult;
+                            TempCol.alpha = 255;
+
+                            if (corona.FlareVisible)
                             {
-                                case FLARETYPE_SUN:
-                                    pFlareDef = SunFlareDef;
-                                    break;
-                                case FLARETYPE_HEADLIGHTS:
-                                    pFlareDef = HeadLightsFlareDef;
-                                    break;
+                                CSprite::RenderBufferedOneXLUSprite2D(pFlareDef->Position * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
+                                                                      pFlareDef->Position * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
+                                                                      SCREEN_SCALE_X(pFlareDef->Size * 4.0f), SCREEN_SCALE_Y(pFlareDef->Size * 4.0f), TempCol, 255, 255);
                             }
 
-                            rw::SetRenderState(rw::ZTESTENABLE, FALSE);
-                            float Mult = aCoronas[Index].FadedIntensity * CGeneral::GetRandomNumberInRange(0.7f, 1.0f) / 65536.0f;
-                            rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CORONATYPE_SHINYSTAR]->raster);
+                            pFlareDef++;
+                        }
 
-                            // optimisation: the line of sight is the same for every sprite of the flare, test it once
-                            CColPoint colPoint;
-                            CEntity* pHitEntity;
-                            bool bFlareVisible =
-                                !CWorld::ProcessLineOfSight(coronaCoords, g_view.GetCamPosition(), colPoint, pHitEntity, false, true, true, false, false, false, false, true);
+                        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+                        bCurrentZTest = true;
 
+                        if (corona.FlareType == FLARETYPE_HEADLIGHTS && g_view.weather.HeadLightsSpectrum != 0.0f && g_view.area == AREA_MAIN_MAP)
+                        {
+                            pFlareDef = HeadLightsFlareDef;
                             while (pFlareDef->Sprite)
                             {
                                 rw::RGBA TempCol;
-                                TempCol.red = aCoronas[Index].Red * pFlareDef->RedMult * Mult;
-                                TempCol.green = aCoronas[Index].Green * pFlareDef->GreenMult * Mult;
-                                TempCol.blue = aCoronas[Index].Blue * pFlareDef->BlueMult * Mult;
+                                TempCol.red = g_view.weather.HeadLightsSpectrum * (corona.Red * pFlareDef->RedMult) / 256.0f;
+                                TempCol.green = 0;
+                                TempCol.blue = 0;
                                 TempCol.alpha = 255;
 
-                                if (bFlareVisible)
-                                {
-                                    CSprite::RenderBufferedOneXLUSprite2D(pFlareDef->Position * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
-                                                                          pFlareDef->Position * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
-                                                                          SCREEN_SCALE_X(pFlareDef->Size * 4.0f), SCREEN_SCALE_Y(pFlareDef->Size * 4.0f), TempCol, 255, 255);
-                                }
+                                CSprite::RenderBufferedOneXLUSprite2D((pFlareDef->Position + 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
+                                                                      (pFlareDef->Position + 0.05f) * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
+                                                                      SCREEN_SCALE_X(pFlareDef->Size), SCREEN_SCALE_Y(pFlareDef->Size), TempCol,
+                                                                      (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
+
+                                TempCol.red = 0;
+                                TempCol.green = 0;
+                                TempCol.blue = g_view.weather.HeadLightsSpectrum * (corona.Blue * pFlareDef->BlueMult) / 256.0f;
+                                TempCol.alpha = 255;
+
+                                CSprite::RenderBufferedOneXLUSprite2D((pFlareDef->Position - 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
+                                                                      (pFlareDef->Position - 0.05f) * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
+                                                                      SCREEN_SCALE_X(pFlareDef->Size), SCREEN_SCALE_Y(pFlareDef->Size), TempCol,
+                                                                      (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
 
                                 pFlareDef++;
                             }
-
-                            rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-                            bCurrentZTest = true;
-
-                            if (aCoronas[Index].FlareType == FLARETYPE_HEADLIGHTS && g_view.weather.HeadLightsSpectrum != 0.0f && g_view.area == AREA_MAIN_MAP)
-                            {
-                                pFlareDef = HeadLightsFlareDef;
-                                while (pFlareDef->Sprite)
-                                {
-                                    rw::RGBA TempCol;
-                                    TempCol.red = g_view.weather.HeadLightsSpectrum * (aCoronas[Index].Red * pFlareDef->RedMult) / 256.0f;
-                                    TempCol.green = 0;
-                                    TempCol.blue = 0;
-                                    TempCol.alpha = 255;
-
-                                    CSprite::RenderBufferedOneXLUSprite2D((pFlareDef->Position + 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
-                                                                          (pFlareDef->Position + 0.05f) * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
-                                                                          SCREEN_SCALE_X(pFlareDef->Size), SCREEN_SCALE_Y(pFlareDef->Size), TempCol,
-                                                                          (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
-
-                                    TempCol.red = 0;
-                                    TempCol.green = 0;
-                                    TempCol.blue = g_view.weather.HeadLightsSpectrum * (aCoronas[Index].Blue * pFlareDef->BlueMult) / 256.0f;
-                                    TempCol.alpha = 255;
-
-                                    CSprite::RenderBufferedOneXLUSprite2D((pFlareDef->Position - 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
-                                                                          (pFlareDef->Position - 0.05f) * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
-                                                                          SCREEN_SCALE_X(pFlareDef->Size), SCREEN_SCALE_Y(pFlareDef->Size), TempCol,
-                                                                          (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
-
-                                    pFlareDef++;
-                                }
-                            }
-
-                            // silentpatch: flush with the flare raster, the next corona changes it
-                            CSprite::FlushSpriteBuffer();
                         }
+
+                        // silentpatch: flush with the flare raster, the next corona changes it
+                        CSprite::FlushSpriteBuffer();
                     }
                 }
-            }
-            else
-            {
-                aCoronas[Index].OffScreen = true;
             }
         }
     }
@@ -431,19 +444,11 @@ void CCoronas::RenderReflections()
     rw::V3d ShinyDudeScreenR;
     float ScaleRX, ScaleRY;
     float HeightAboveRoad, Intensity;
-    CColPoint TestColPoint;
-    CEntity* TestEntity;
     float RangeDist;
 
     // the ray traced reflections are drawn instead
     if (g_view.weather.WetRoads <= 0.0f || IsRtWetActive())
-    {
-        for (int32 Index = 0; Index < MAX_NUM_CORONAS; Index++)
-        {
-            aCoronas[Index].bHasValidHeightAboveGround = false;
-        }
         return;
-    }
 
     CSprite::InitSpriteBuffer();
 
@@ -455,79 +460,48 @@ void CCoronas::RenderReflections()
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
     rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CORONATYPE_REFLECTION]->raster);
 
-    for (int32 Index = 0; Index < MAX_NUM_CORONAS; Index++)
+    for (const CRegisteredCorona& corona : s_aDrawnCoronas)
     {
-        if (aCoronas[Index].Identifier && (aCoronas[Index].FadedIntensity > 0 || aCoronas[Index].Intensity > 0))
+        if (corona.ReflectionType)
         {
-            if (aCoronas[Index].ReflectionType)
+            const CVector Coordinates = corona.ReflectedAt;
+
+            if (corona.bHasValidHeightAboveGround)
             {
-                CVector Coordinates;
-                if (aCoronas[Index].pEntityAttachedTo)
-                {
-                    Coordinates = aCoronas[Index].pEntityAttachedTo->GetMatrix() * aCoronas[Index].Coordinates;
-                }
-                else
-                {
-                    Coordinates = aCoronas[Index].Coordinates;
-                }
+                HeightAboveRoad = corona.HeightAboveGround;
 
-                if (aCoronas[Index].bHasValidHeightAboveGround)
+                if (HeightAboveRoad < CORONA_REFLECTION_MAX_HEIGHT)
                 {
-                    if (((g_view.frameCounter + Index) & 15) == 0)
+                    if (g_view.GetCamPosition().z >= Coordinates.z - HeightAboveRoad)
                     {
-                        if (CWorld::ProcessVerticalLine(Coordinates, CORONA_GROUND_TEST_DEPTH, TestColPoint, TestEntity, true, false, false, false, true, false, NULL))
+                        CVector TempVec = Coordinates;
+                        TempVec.z -= 2.0f * HeightAboveRoad;
+
+                        if (CSprite::CalcScreenCoors(TempVec, &ShinyDudeScreenR, &ScaleRX, &ScaleRY, true, true))
                         {
-                            aCoronas[Index].HeightAboveGround = Coordinates.z - TestColPoint.GetPosition().z;
-                        }
-                    }
-                }
-                else
-                {
-                    if (CWorld::ProcessVerticalLine(Coordinates, CORONA_GROUND_TEST_DEPTH, TestColPoint, TestEntity, true, false, false, false, true, false, NULL))
-                    {
-                        aCoronas[Index].HeightAboveGround = Coordinates.z - TestColPoint.GetPosition().z;
-                        aCoronas[Index].bHasValidHeightAboveGround = true;
-                    }
-                }
-
-                if (aCoronas[Index].bHasValidHeightAboveGround)
-                {
-                    HeightAboveRoad = aCoronas[Index].HeightAboveGround;
-
-                    if (HeightAboveRoad < CORONA_REFLECTION_MAX_HEIGHT)
-                    {
-                        if (g_view.GetCamPosition().z >= Coordinates.z - HeightAboveRoad)
-                        {
-                            CVector TempVec = Coordinates;
-                            TempVec.z -= 2.0f * HeightAboveRoad;
-
-                            if (CSprite::CalcScreenCoors(TempVec, &ShinyDudeScreenR, &ScaleRX, &ScaleRY, true, true))
+                            RangeDist = MIN(CORONA_REFLECTION_MAX_RANGE, corona.Range * 0.75f);
+                            if (ShinyDudeScreenR.z < RangeDist)
                             {
-                                RangeDist = MIN(CORONA_REFLECTION_MAX_RANGE, aCoronas[Index].Range * 0.75f);
-                                if (ShinyDudeScreenR.z < RangeDist)
+                                if (ShinyDudeScreenR.z < RangeDist * 0.5f)
                                 {
-                                    if (ShinyDudeScreenR.z < RangeDist * 0.5f)
-                                    {
-                                        Intensity = 1.0f;
-                                    }
-                                    else
-                                    {
-                                        Intensity = 1.0f - (ShinyDudeScreenR.z - RangeDist * 0.5f) / (RangeDist * 0.5f);
-                                        Intensity = MIN(1.0f, Intensity);
-                                        Intensity = MAX(0.0f, Intensity);
-                                    }
-
-                                    Intensity *= g_view.weather.WetRoads;
-
-                                    ReflBrightness = (Intensity * (CORONA_REFLECTION_MAX_HEIGHT - HeightAboveRoad) * CORONA_REFLECTION_BRIGHTNESS) / CORONA_REFLECTION_MAX_HEIGHT;
-
-                                    // at the reflection's distance: the near z is 0 on d3d and vulkan, the sprite's depth divides by it and
-                                    // it wasn't drawn
-                                    CSprite::RenderBufferedOneXLUSprite(ShinyDudeScreenR.x, ShinyDudeScreenR.y, ShinyDudeScreenR.z, aCoronas[Index].Size * ScaleRX * 0.75f,
-                                                                        aCoronas[Index].Size * 2.0f * ScaleRY, (aCoronas[Index].Red * ReflBrightness) >> 8,
-                                                                        (aCoronas[Index].Green * ReflBrightness) >> 8, (aCoronas[Index].Blue * ReflBrightness) >> 8, 128,
-                                                                        1.0f / Scene.camera->nearPlane, 255);
+                                    Intensity = 1.0f;
                                 }
+                                else
+                                {
+                                    Intensity = 1.0f - (ShinyDudeScreenR.z - RangeDist * 0.5f) / (RangeDist * 0.5f);
+                                    Intensity = MIN(1.0f, Intensity);
+                                    Intensity = MAX(0.0f, Intensity);
+                                }
+
+                                Intensity *= g_view.weather.WetRoads;
+
+                                ReflBrightness = (Intensity * (CORONA_REFLECTION_MAX_HEIGHT - HeightAboveRoad) * CORONA_REFLECTION_BRIGHTNESS) / CORONA_REFLECTION_MAX_HEIGHT;
+
+                                // at the reflection's distance: the near z is 0 on d3d and vulkan, the sprite's depth divides by it and
+                                // it wasn't drawn
+                                CSprite::RenderBufferedOneXLUSprite(ShinyDudeScreenR.x, ShinyDudeScreenR.y, ShinyDudeScreenR.z, corona.Size * ScaleRX * 0.75f,
+                                                                    corona.Size * 2.0f * ScaleRY, (corona.Red * ReflBrightness) >> 8, (corona.Green * ReflBrightness) >> 8,
+                                                                    (corona.Blue * ReflBrightness) >> 8, 128, 1.0f / Scene.camera->nearPlane, 255);
                             }
                         }
                     }

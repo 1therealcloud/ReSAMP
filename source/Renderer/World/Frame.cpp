@@ -211,10 +211,14 @@ enum
     NUM_SCENE_PARTS
 };
 static rw::vk::DrawPart* s_apParts[NUM_SCENE_PARTS];
-static bool s_bPartsStarted;
+// a job puts its entities in its list first (the collect group), then its parts are recorded from it by another
+static CJobGroup s_collectGroup;
 static CJobGroup s_partGroup;
 static thread_local int32 s_nPartJob;
 static std::atomic<int32> s_nPartJobsLeft;
+// a job's parts are recorded when its list is filled and they're open, by whichever is later
+static std::atomic<int32> s_anPartJobReady[NUM_SCENE_PART_JOBS];
+static bool s_bCollectStarted;
 
 int32 GetScenePartJob()
 {
@@ -237,35 +241,113 @@ static void RenderPart(int32 part)
             CRenderer::RenderFadingInEntities(part - SCENE_PART_FAR);
             break;
         case SCENE_PART_WEAPONS:
-            CVisibilityPlugins::RenderWeaponPedsForPC();
-            CVisibilityPlugins::ResetWeaponPedsForPC();
+            for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
+                CVisibilityPlugins::RenderSceneListWeapons(i);
             break;
     }
 }
 
 static void RecordPart(int32 part)
 {
-    rw::vk::setPartWorld(s_apParts[part], LightsGetPartWorld(s_nPartJob));
     rw::vk::beginPart(s_apParts[part]);
     RenderPart(part);
     rw::vk::endPart(s_apParts[part]);
 }
 
-static void RenderParts(int32 job)
+static void BeginPartJob(int32 job)
 {
-    ZoneScopedN("RenderParts");
     s_nPartJob = job;
     rw::Frame::syncAtOnce(TRUE);
     LightsBeginPart(job);
+}
+
+static void EndPartJob()
+{
+    LightsEndPart();
+    rw::Frame::syncAtOnce(FALSE);
+    s_nPartJob = 0;
+}
+
+static void RecordParts(int32 job)
+{
+    ZoneScopedN("RecordParts");
+    // the draws have their own, but the passes set the thread's around them
+    BeginPartJob(job);
     if (job == 0)
         RecordPart(SCENE_PART_PEDS);
     RecordPart(SCENE_PART_FAR_SOLID + job);
     RecordPart(SCENE_PART_FAR + job);
     if (s_nPartJobsLeft.fetch_sub(1) == 1)
         RecordPart(SCENE_PART_WEAPONS);
-    LightsEndPart();
-    rw::Frame::syncAtOnce(FALSE);
-    s_nPartJob = 0;
+    EndPartJob();
+}
+
+// the entities of a job's parts, in its list
+static void CollectParts(int32 job)
+{
+    CVisibilityPlugins::BeginSceneList(job);
+    if (job == 0)
+        CRenderer::CollectDeferredPeds();
+    CRenderer::CollectFadingInEntities(job);
+    CVisibilityPlugins::CollectBoatAlphaAtomics();
+    CVisibilityPlugins::EndSceneList();
+}
+
+static void PartJobReady(int32 job)
+{
+    if (s_anPartJobReady[job].fetch_add(1) == 1)
+        CJobManager::RunJobLater(s_partGroup, [job] { RecordParts(job); });
+}
+
+static void StartCollectParts()
+{
+    CRenderer::SplitParts();
+    for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
+    {
+        s_anPartJobReady[i].store(0);
+        CVisibilityPlugins::OpenSceneList(i, LightsGetPartWorld(i));
+    }
+    for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
+        CJobManager::RunJobLater(s_collectGroup, [i] {
+            ZoneScopedN("CollectParts");
+            BeginPartJob(i);
+            CollectParts(i);
+            EndPartJob();
+            // before this one is done, so who has waited for all of the first group can wait for the second
+            PartJobReady(i);
+        });
+    s_bCollectStarted = true;
+}
+
+static void SetSceneStates()
+{
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+
+    // dual pass alpha: the solid part with the depth written, then the soft edges blended over it without
+    rw::SetRenderState(rw::GSALPHATEST, TRUE);
+    rw::SetRenderState(rw::GSALPHATESTREF, DUAL_PASS_ALPHA_REF);
+}
+
+void StartSceneCollect()
+{
+    ZoneScopedN("StartSceneCollect");
+    s_bCollectStarted = false;
+    // the mirror's scene comes before and has the same lists
+    if (CMirrors::TypeOfMirror != CMirrors::MIRTYPE_NONE || !IsSkyDrawnLast() || CJobManager::GetNumThreads() <= 1)
+        return;
+
+    // the camera and the states as the scene will have them, the lists begin with these
+    CameraSize(Scene.camera, NULL, CMaths::Tan(g_view.fov * (PI / 360.0f)), g_view.aspectRatio);
+    Scene.camera->setFarPlane(g_view.colours.m_fFarClip);
+    CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
+    DefinedState();
+    SetSceneStates();
+    CCustomCarEnvMapPipeline::UpdateSpecularLight();
+
+    CRenderer::SortMovingEntities(true);
+    CRenderer::PrepareParts();
+    StartCollectParts();
 }
 
 static void RenderOrPutPart(int32 part)
@@ -334,7 +416,6 @@ static void StartRadarPart()
     s_pRadarPart = rw::vk::openPart();
     if (!s_pRadarPart)
         return;
-    CRadar::UpdateMap();
     CJobManager::RunJobLater(s_radarGroup, [pPart = s_pRadarPart] {
         rw::vk::beginPart(pPart);
         // as Render2dStuff has them
@@ -358,41 +439,108 @@ bool PutRadarPart()
     return true;
 }
 
+void WaitForSceneCollect()
+{
+    s_collectGroup.Wait();
+    CStreaming::RenderEntitiesOfParts();
+}
+
 void WaitForSceneParts()
 {
+    WaitForSceneCollect();
     s_fxGroup.Wait();
     s_radarGroup.Wait();
-    s_pFxPart = s_pRadarPart = NULL;
-    if (!s_bPartsStarted)
-        return;
     s_partGroup.Wait();
-    s_bPartsStarted = false;
+    s_pFxPart = s_pRadarPart = NULL;
     memset(s_apParts, 0, sizeof(s_apParts));
-    CStreaming::RenderEntitiesOfParts();
 }
 
 void RenderWeaponPeds()
 {
-    RenderOrPutPart(SCENE_PART_WEAPONS);
+    if (s_apParts[SCENE_PART_WEAPONS])
+    {
+        rw::vk::putPart(s_apParts[SCENE_PART_WEAPONS]);
+        // of what's drawn without a part
+        CVisibilityPlugins::RenderSceneListWeapons(SCENE_LIST_MAIN);
+    }
+    else
+        CVisibilityPlugins::RenderWeaponPedsForPC();
+    CVisibilityPlugins::ResetWeaponPedsForPC();
 }
 
-static void StartParts()
+static bool OpenParts()
 {
-    CRenderer::SortMovingEntities();
-    if (!CRenderer::PrepareParts())
-        return;
     for (int32 i = 0; i < NUM_SCENE_PARTS; i++)
     {
         s_apParts[i] = rw::vk::openPart();
         // nothing is queued, it's so for all of them
         if (!s_apParts[i])
-            return;
+            return false;
     }
-    CRenderer::SplitParts();
-    s_bPartsStarted = true;
+    return true;
+}
+
+// all that the scene draws of the game's entities is put in lists here, but for what the parts' jobs still do of theirs
+static void CollectScene(bool bOnWorker, bool bDeferPeds)
+{
+    ZoneScopedN("CollectScene");
+    const bool bStarted = s_bCollectStarted;
+    s_bCollectStarted = false;
+    if (!bStarted)
+        CRenderer::SortMovingEntities(bDeferPeds);
+
+    CVisibilityPlugins::OpenSceneList(SCENE_LIST_MAIN);
+    CVisibilityPlugins::BeginSceneList(SCENE_LIST_MAIN);
+    // the halves have only the blended ones left
+    CRenderer::CollectSortedOpaqueMeshes();
+    CVisibilityPlugins::EndSceneList();
+
     s_nPartJobsLeft.store(NUM_SCENE_PART_JOBS);
-    for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
-        CJobManager::RunJobLater(s_partGroup, [i] { RenderParts(i); });
+    if (bOnWorker)
+    {
+        if (!bStarted)
+        {
+            CRenderer::PrepareParts();
+            StartCollectParts();
+            s_bCollectStarted = false;
+        }
+        CRenderer::PrepareRastersOfParts();
+        if (OpenParts())
+            for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
+                PartJobReady(i);
+        else
+        {
+            // the main thread draws from their lists
+            memset(s_apParts, 0, sizeof(s_apParts));
+            WaitForSceneCollect();
+        }
+    }
+    else
+    {
+        for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
+            CVisibilityPlugins::OpenSceneList(i);
+        for (int32 i = 0; i < NUM_SCENE_PART_JOBS; i++)
+            CollectParts(i);
+    }
+    if (bOnWorker)
+    {
+        StartFxPart();
+        StartRadarPart();
+    }
+
+    CVisibilityPlugins::BeginSceneList(SCENE_LIST_MAIN);
+    CRenderer::CollectRoads();
+    CRenderer::CollectEverythingBarRoads();
+    CRenderer::CollectDeferredAlpha();
+    CRenderer::CollectFadingInUnderwaterEntities();
+    CVisibilityPlugins::CollectBoatAlphaAtomics();
+    // a mirror has no RenderEffects
+    if (!CMirrors::bRenderingReflection)
+    {
+        CVisibilityPlugins::CollectReallyDrawLastObjects();
+        CRenderer::CollectFirstPersonVehicle();
+    }
+    CVisibilityPlugins::EndSceneList();
 }
 
 void RenderScene(bool bOnWorker)
@@ -408,38 +556,29 @@ void RenderScene(bool bOnWorker)
     if (!bSkyLast)
         RenderSky();
 
-    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
-
-    // dual pass alpha: the solid part with the depth written, then the soft edges blended over it without
-    rw::SetRenderState(rw::GSALPHATEST, TRUE);
-    rw::SetRenderState(rw::GSALPHATESTREF, DUAL_PASS_ALPHA_REF);
+    SetSceneStates();
 
     CCustomCarEnvMapPipeline::UpdateSpecularLight();
 
+    // the ray traced wet surfaces go over the opaque world, the peds are drawn after them and stay dry, as does
+    // what's sorted: the vehicles (their paint is glossier instead), what's fading and what's see through
+    const bool bWet = IsRtWetActive();
+    // with the sky last the peds' soft edges are blended over it, not drawn over by it
+    const bool bDeferPeds = bWet || bSkyLast;
     // the main thread can't wait for a part no other one builds
-    if (bOnWorker && bSkyLast && CJobManager::GetNumThreads() > 1)
-    {
-        StartParts();
-        StartFxPart();
-        StartRadarPart();
-    }
+    CollectScene(bOnWorker && bSkyLast && CJobManager::GetNumThreads() > 1, bDeferPeds);
 
     CRenderer::RenderRoads();
 
     CCoronas::RenderReflections();
 
-    // the ray traced wet surfaces go over the opaque world, the peds are drawn after them and stay dry, as does
-    // what's sorted: the vehicles (their paint is glossier instead), what's fading and what's see through
-    bool bWet = IsRtWetActive();
-    // with the sky last the peds' soft edges are blended over it, not drawn over by it
-    CRenderer::RenderEverythingBarRoads(bWet || bSkyLast);
+    CRenderer::RenderEverythingBarRoads();
     if (bSkyLast)
         RenderSkyBehindWorld();
     CRenderer::RenderDeferredAlpha();
     if (bWet)
         RtReflectionsRenderWet();
-    if (bWet || bSkyLast)
+    if (bDeferPeds)
         RenderOrPutPart(SCENE_PART_PEDS);
 
     g_breakMan.Render(false);
@@ -457,16 +596,17 @@ void RenderScene(bool bOnWorker)
 
     for (int32 i = SCENE_PART_FAR_SOLID; i <= SCENE_PART_NEAR; i++)
         RenderOrPutPart(i);
-    if (s_apParts[SCENE_PART_NEAR])
-    {
-        // as they leave it
-        DeActivateDirectional();
-        SetAmbientColours();
-        rw::SetRenderState(rw::FOGENABLE, TRUE);
-        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-        rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
-        rw::SetRenderState(rw::ALPHATESTREF, g_view.area == AREA_MAIN_MAP ? 100 : 0);
-    }
+    // as they leave it
+    DeActivateDirectional();
+    SetAmbientColours();
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+    rw::SetRenderState(rw::ALPHATESTREF, g_view.area == AREA_MAIN_MAP ? 100 : 0);
+
+    // the workers' boats
+    if (s_apParts[SCENE_PART_NEAR] && CRenderer::HasSortedBoats())
+        WaitForSceneCollect();
     CVisibilityPlugins::RenderBoatAlphaAtomics();
 
     if (!CMirrors::bRenderingReflection)
@@ -481,7 +621,6 @@ void RenderScene(bool bOnWorker)
         Scene.camera->setNearPlane(clipNearOld + n);
         Scene.camera->beginUpdate();
 
-        CShadows::UpdateStaticShadows();
         CShadows::RenderStaticShadows();
         CShadows::RenderStoredShadows();
 
@@ -535,9 +674,6 @@ void RenderEffects()
 
     RenderOrPutFx();
 
-    // they make new ones
-    if (CWaterCannons::HasAny())
-        s_fxGroup.Wait();
     CWaterCannons::Render();
 
     CWaterLevel::RenderWaterFog();
@@ -545,13 +681,7 @@ void RenderEffects()
     CClouds::MovingFogRender();
     CClouds::VolumetricCloudsRender();
 
-    if (CHeli::GetNumberOfHeliSearchLights() || CTheScripts::GetNumberOfSearchLights())
-    {
-        CHeli::Pre_SearchLightCone();
-        CHeli::RenderAllHeliSearchLights();
-        CTheScripts::RenderAllSearchLights();
-        CHeli::Post_SearchLightCone();
-    }
+    CHeli::RenderSearchLightCones();
 
     CWeaponEffects::Render();
 

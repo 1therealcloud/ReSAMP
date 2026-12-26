@@ -23,7 +23,7 @@ class CEntity;
 #define MARKER3D_NO_ROOF_HEIGHT 65535.0f
 // the usual pulse fraction of a new 3d marker or checkpoint
 #define MARKER3D_DEFAULT_PULSE_FRACTION 0.25f
-// C3dMarkers::Render: a marker's greatest camera range to be drawn (a torus's always is). PlaceMarker: an arrow or cone
+// C3dMarkers::BeforeRender: a marker's greatest camera range to be drawn (a torus's always is). PlaceMarker: an arrow or cone
 // shrinks from the far to the near camera range, and a marker fades within this of its size
 #define MARKER3D_RENDER_RANGE 150.0f
 #define MARKER3D_SHRINK_FAR_RANGE 25.0f
@@ -68,7 +68,7 @@ public:
     CVector SecondPoints[MOTIONBLUR_STREAK_POINTS];
     bool bThisOneUsed[MOTIONBLUR_STREAK_POINTS];
     void Update();
-    void Render();
+    void Render() const;
 };
 
 class CMotionBlurStreaks
@@ -196,8 +196,6 @@ class C3dMarker
 {
 public:
     CMatrix m_mat;
-    rw::Object* m_pRwObject;
-    rw::Material* m_pMaterial;
     uint16 m_nType;
     bool m_bIsUsed;
     bool m_bIsActive;
@@ -217,9 +215,9 @@ public:
     float m_roofHeight;
     CVector m_lastPosition;
     uint32 m_OnScreenTestTime;
-    bool AddMarker(uintptr_t nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
-    void DeleteMarkerObject();
-    void Render();
+    void AddMarker(uintptr_t nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
+    void Delete();
+    void BeforeRender();
     void UpdateZCoordinate(CVector vecTempPlayerPos, float fSize);
     void SetZCoordinateIfNotUpToDate(float NewZ);
     bool IsZCoordinateUpToDate();
@@ -269,6 +267,7 @@ public:
     static void Init();
     static void Shutdown();
     static void Update();
+    static void BeforeRender();
     static void Render();
     static rw::Clump* LoadMarker(const char* name);
     static void ForceRender(bool value);
@@ -313,7 +312,7 @@ public:
     float m_fSize;
     float m_fCameraRange;
     float m_multiSize;
-    void Render();
+    void BeforeRender();
 };
 
 class CCheckpoints
@@ -325,6 +324,7 @@ public:
     static void Update();
     static void UpdatePos(uint32 nIdentifier, CVector& newPos);
     static void SetHeading(uint32 nIdentifier, float fHeading);
+    static void BeforeRender();
     static void Render();
     static CCheckpoint* PlaceMarker(uint32 nIdentifier, uint16 nType, CVector& vecPosition, CVector& pointDir, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,
                                     float fPulseFrac, int16 nRotRate);
@@ -337,6 +337,9 @@ public:
     static void Init();
     static void Shutdown();
     static void Update();
+    // once a frame, before anything is drawn: copies what's drawn, frees the markers not used any more and puts the
+    // checkpoints'
+    static void BeforeRender();
     static void Render();
 };
 

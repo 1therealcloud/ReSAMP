@@ -11,7 +11,8 @@ void UpdateRenderEnv();
 bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha);
 // with the sky
 bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha);
-// bOnWorker: its peds and vehicles are left for a worker, which draws them from RenderWeaponPeds on
+// all its entities are put in lists of draws at its start, and drawn from them up to RenderFirstPersonVehicle. bOnWorker:
+// the peds and vehicles by workers, meanwhile
 void RenderScene(bool bOnWorker = false);
 void RenderWeaponPeds();
 // the jobs that draw the scene's parts, and which one this thread is in, 0 also for the main one
@@ -19,7 +20,11 @@ void RenderWeaponPeds();
 int32 GetScenePartJob();
 // the radar where a worker has built it, false where it hasn't
 bool PutRadarPart();
-// before what the worker's draws read is changed, or drawn with their state
+// until the workers have what they draw in their lists, and read nothing of the game's any more
+void WaitForSceneCollect();
+// the workers begin with their entities while the main thread gets the rest of the frame ready
+void StartSceneCollect();
+// until they've drawn it too: before models, textures or the settings are changed
 void WaitForSceneParts();
 void RenderEffects();
 void Render2dStuff();

@@ -255,6 +255,18 @@ void GuiRecreateFonts()
     GuiUpdateLayout();
 }
 
+void GuiBeforeRender()
+{
+    ZoneScopedN("GuiBeforeRender");
+    if (!s_initialised || !pNetGame)
+        return;
+    PlayerTagsBeforeRender();
+    pLabel->ClearStored();
+    pChatBubble->BeforeRender();
+    if (CLabelPool* labels = pNetGame->GetLabelPool())
+        labels->BeforeRender();
+}
+
 void GuiPreRender()
 {
     CRenderZone zone("GuiPreRender");
@@ -412,10 +424,7 @@ static void GuiDrawOverlay()
             pHelpDialog->Show();
 
         ZoneScopedN("gui bubbles and labels");
-        pChatBubble->Draw();
-        CLabelPool* labels = pNetGame->GetLabelPool();
-        if (labels)
-            labels->Draw();
+        pLabel->DrawStored();
     }
 
     {

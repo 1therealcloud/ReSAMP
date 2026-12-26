@@ -42,6 +42,7 @@ public:
     bool Init();
     void Exit();
     void Update(rw::Camera* camPtr, float deltaTime);
+    void BeforeRender();
     void Render(rw::Camera* camPtr, bool doHeatHaze);
     // optimisation: before a part Render is to be recorded into by a worker is opened, false where it has to be the main
     // thread's. and before that part's put

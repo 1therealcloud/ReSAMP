@@ -36,11 +36,11 @@
 
 #include <tracy/Tracy.hpp>
 
+#include <vector>
+
 // nothing reads it
 uint32 Colours[8] = {0xffffffff, 0xff0000ff, 0x00ff00ff, 0x0000ffff, 0xffff00ff, 0xff00ffff, 0x00ffffff, 0x000000ff};
 
-int32 RenderBuffer::VerticesToBeStored;
-int32 RenderBuffer::IndicesToBeStored;
 rw::Texture* gpPostShadowTex;
 rw::Texture* gpCrackedGlassTex;
 rw::Texture* gpHandManTex;
@@ -62,6 +62,33 @@ CStaticShadow CShadows::aStaticShadows[MAX_STATIC_SHADOWS];
 CPermanentShadow CShadows::aPermanentShadows[MAX_PERMANENT_SHADOWS];
 
 static uint16 ShadowIndexList[SHADOW_INDEX_LIST_SIZE];
+
+// the shadows' polygons as they're drawn, by BeforeRender: a batch for each type and texture in a row, cut where the
+// temporary buffers would be full
+struct SShadowPolys
+{
+    struct SBatch
+    {
+        uint8 Type;
+        rw::Texture* pTex;
+        int32 FirstVertex;
+        int32 NumVertices;
+        int32 FirstIndex;
+        int32 NumIndices;
+    };
+    std::vector<SBatch> Batches;
+    std::vector<rw::RWDEVICE::Im3DVertex> Vertices;
+    std::vector<uint16> Indices;
+
+    void Clear();
+    void StartBatch(uint8 Type, rw::Texture* pTex);
+    // room for a polygon, its indices are given from 0
+    void StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, uint16** ppIndex, rw::RWDEVICE::Im3DVertex** ppVertex);
+    void StopStoring(int32 IndicesStored, int32 VerticesStored);
+    void Render();
+};
+static SShadowPolys s_StaticShadowPolys;
+static SShadowPolys s_StoredShadowPolys;
 
 void CShadows::Init()
 {
@@ -748,26 +775,17 @@ void CShadows::SetRenderModeForShadowType(uint8 ShadowType)
         (pVertex[N].setX((float)(VX)), pVertex[N].setY((float)(VY)), pVertex[N].setZ(Z + 0.06f));                                                                                  \
     }
 
-// every shadow is drawn and the list is always emptied. A second pass draws each shadow stored OnWater onto the water's
+// every shadow is cast and the list is always emptied. A second pass puts each shadow stored OnWater onto the water's
 // waves, in 2 by 2 quads
-void CShadows::RenderStoredShadows()
+void CShadows::CastStoredShadows()
 {
-    CRenderZone zone("CShadows::RenderStoredShadows");
+    ZoneScopedN("CShadows::CastStoredShadows");
     CVector ShadowPos;
     CColPoint TestColPoint;
     uint8 lightingMult;
     float MaxDeltaX, MaxDeltaY;
 
-    RenderBuffer::ClearRenderBuffer();
-
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::FOGENABLE, FALSE);
-    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-    rw::SetRenderState(rw::ALPHATESTREF, 0);
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    s_StoredShadowPolys.Clear();
 
     for (int32 ShadowNum = 0; ShadowNum < ShadowsStoredToBeRendered; ShadowNum++)
         asShadowsStored[ShadowNum].bRendered = false;
@@ -776,9 +794,7 @@ void CShadows::RenderStoredShadows()
     {
         if (asShadowsStored[ShadowNum].bRendered == false)
         {
-            SetRenderModeForShadowType(asShadowsStored[ShadowNum].Type);
-
-            rw::SetRenderStatePtr(rw::TEXTURERASTER, asShadowsStored[ShadowNum].pTex->raster);
+            s_StoredShadowPolys.StartBatch(asShadowsStored[ShadowNum].Type, asShadowsStored[ShadowNum].pTex);
 
             for (int32 RenderShadowNum = ShadowNum; RenderShadowNum < ShadowsStoredToBeRendered; RenderShadowNum++)
             {
@@ -831,7 +847,6 @@ void CShadows::RenderStoredShadows()
                     asShadowsStored[RenderShadowNum].bRendered = true;
                 }
             }
-            RenderBuffer::RenderStuffInBuffer();
         }
 
         if (asShadowsStored[ShadowNum].OnWater)
@@ -851,7 +866,9 @@ void CShadows::RenderStoredShadows()
                     asShadowsStored[ShadowNum].ForwardX * asShadowsStored[ShadowNum].ForwardX + asShadowsStored[ShadowNum].ForwardY * asShadowsStored[ShadowNum].ForwardY;
                 float SideSqr = asShadowsStored[ShadowNum].SideX * asShadowsStored[ShadowNum].SideX + asShadowsStored[ShadowNum].SideY * asShadowsStored[ShadowNum].SideY;
 
-                RenderBuffer::ClearRenderBuffer();
+                // it's drawn as the group before it
+                const SShadowPolys::SBatch& batch = s_StoredShadowPolys.Batches.back();
+                s_StoredShadowPolys.StartBatch(batch.Type, batch.pTex);
 
                 for (int32 X = MinX; X <= MaxX; X += 2)
                 {
@@ -859,7 +876,7 @@ void CShadows::RenderStoredShadows()
                     {
                         uint16* pIndex;
                         rw::RWDEVICE::Im3DVertex* pVertex;
-                        RenderBuffer::StartStoring(6, 4, &pIndex, &pVertex);
+                        s_StoredShadowPolys.StartStoring(6, 4, &pIndex, &pVertex);
 
                         float Z;
                         Z = WaterZ;
@@ -882,36 +899,43 @@ void CShadows::RenderStoredShadows()
                         pIndex[4] = 3;
                         pIndex[5] = 2;
 
-                        RenderBuffer::StopStoring();
+                        s_StoredShadowPolys.StopStoring(6, 4);
                     }
                 }
-                RenderBuffer::RenderStuffInBuffer();
             }
         }
     }
-
-    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
-    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
-    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
     ShadowsStoredToBeRendered = 0;
 }
 
 #undef WATER_SHADOW_VERTEX
 
-void CShadows::RenderStaticShadows()
+void CShadows::RenderStoredShadows()
 {
-    CRenderZone zone("CShadows::RenderStaticShadows");
-    RenderBuffer::ClearRenderBuffer();
-
+    CRenderZone zone("CShadows::RenderStoredShadows");
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
     rw::SetRenderState(rw::ALPHATESTREF, 0);
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+
+    s_StoredShadowPolys.Render();
+
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+}
+
+void CShadows::PutStaticShadows()
+{
+    ZoneScopedN("CShadows::PutStaticShadows");
+    s_StaticShadowPolys.Clear();
 
     for (int32 ShadowNum = 0; ShadowNum < MAX_STATIC_SHADOWS; ShadowNum++)
         aStaticShadows[ShadowNum].bRendered = false;
@@ -921,8 +945,7 @@ void CShadows::RenderStaticShadows()
         if (!aStaticShadows[ShadowNum].pFirstBunch || aStaticShadows[ShadowNum].bRendered)
             continue;
 
-        SetRenderModeForShadowType(aStaticShadows[ShadowNum].Type);
-        rw::SetRenderStatePtr(rw::TEXTURERASTER, aStaticShadows[ShadowNum].pTex->raster);
+        s_StaticShadowPolys.StartBatch(aStaticShadows[ShadowNum].Type, aStaticShadows[ShadowNum].pTex);
 
         for (int32 RenderShadowNum = ShadowNum; RenderShadowNum < MAX_STATIC_SHADOWS; RenderShadowNum++)
         {
@@ -938,7 +961,7 @@ void CShadows::RenderStaticShadows()
 
                 rw::RWDEVICE::Im3DVertex* pVertices;
                 uint16* pIndices;
-                RenderBuffer::StartStoring((pCurrentBunch->NumPoints - 2) * 3, pCurrentBunch->NumPoints, &pIndices, &pVertices);
+                s_StaticShadowPolys.StartStoring((pCurrentBunch->NumPoints - 2) * 3, pCurrentBunch->NumPoints, &pIndices, &pVertices);
                 int32 QuickAlpha = aStaticShadows[RenderShadowNum].Brightness * (1.0f - g_view.weather.Foggyness * 0.5f);
 
                 for (int32 C = 0; C < pCurrentBunch->NumPoints; C++)
@@ -953,15 +976,35 @@ void CShadows::RenderStaticShadows()
                 for (int32 C = 0; C < (pCurrentBunch->NumPoints - 2) * 3; C++)
                     pIndices[C] = ShadowIndexList[C];
 
-                RenderBuffer::StopStoring();
+                s_StaticShadowPolys.StopStoring((pCurrentBunch->NumPoints - 2) * 3, pCurrentBunch->NumPoints);
             }
             aStaticShadows[RenderShadowNum].bRendered = true;
         }
-        RenderBuffer::RenderStuffInBuffer();
     }
+}
+
+void CShadows::RenderStaticShadows()
+{
+    CRenderZone zone("CShadows::RenderStaticShadows");
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+
+    s_StaticShadowPolys.Render();
 
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+}
+
+void CShadows::BeforeRender()
+{
+    ZoneScopedN("CShadows::BeforeRender");
+    UpdateStaticShadows();
+    PutStaticShadows();
+    CastStoredShadows();
 }
 
 void CShadows::GeneratePolysForStaticShadow(int16 ShadowNum)
@@ -1457,7 +1500,7 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
                                                 {
                                                     rw::RWDEVICE::Im3DVertex* pVertices;
                                                     uint16* pIndices;
-                                                    RenderBuffer::StartStoring((PointsOnToList - 2) * 3, PointsOnToList, &pIndices, &pVertices);
+                                                    s_StoredShadowPolys.StartStoring((PointsOnToList - 2) * 3, PointsOnToList, &pIndices, &pVertices);
                                                     uint8 colR, colG, colB;
                                                     AffectColourWithLighting(ShadowType, *lightingMult, Red, Green, Blue, &colR, &colG, &colB);
                                                     for (int32 C = 0; C < PointsOnToList; C++)
@@ -1471,7 +1514,7 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
                                                     }
                                                     for (int32 C = 0; C < (PointsOnToList - 2) * 3; C++)
                                                         pIndices[C] = ShadowIndexList[C];
-                                                    RenderBuffer::StopStoring();
+                                                    s_StoredShadowPolys.StopStoring((PointsOnToList - 2) * 3, PointsOnToList);
                                                 }
                                             }
                                         }
@@ -1520,7 +1563,7 @@ static CVector* IntersectEntityRenderTriangleCB(CVector* collTriangle, CVector* 
         rw::RWDEVICE::Im3DVertex* pVertices;
         uint16* pIndices;
 
-        RenderBuffer::StartStoring(3, 3, &pIndices, &pVertices);
+        s_StoredShadowPolys.StartStoring(3, 3, &pIndices, &pVertices);
         rw::RWDEVICE::Im3DVertex* imv = pVertices;
 
         imv[0].setX(collVerts[0].x);
@@ -1567,7 +1610,7 @@ static CVector* IntersectEntityRenderTriangleCB(CVector* collTriangle, CVector* 
         pIndices[1] = 1;
         pIndices[2] = 2;
 
-        RenderBuffer::StopStoring();
+        s_StoredShadowPolys.StopStoring(3, 3);
     }
 
     return collTriangle;
@@ -1677,7 +1720,6 @@ void CShadows::CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float 
 
 void CShadows::UpdateStaticShadows()
 {
-    CRenderZone zone("CShadows::UpdateStaticShadows");
     for (int32 C = 0; C < MAX_STATIC_SHADOWS; C++)
     {
         if (aStaticShadows[C].pFirstBunch && !aStaticShadows[C].UpdatedThisFrame &&
@@ -1943,43 +1985,52 @@ void CShadows::TidyUpShadows()
         aPermanentShadows[C].Type = SHAD_TYPE_NONE;
 }
 
-void RenderBuffer::ClearRenderBuffer()
+void SShadowPolys::Clear()
 {
-    TempBufferIndicesStored = 0;
-    TempBufferVerticesStored = 0;
+    Batches.clear();
+    Vertices.clear();
+    Indices.clear();
 }
 
-void RenderBuffer::StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, uint16** ppIndex, rw::RWDEVICE::Im3DVertex** ppVertex)
+void SShadowPolys::StartBatch(uint8 Type, rw::Texture* pTex)
 {
-    if (IndicesWeNeed + TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE)
-        RenderStuffInBuffer();
-    if (VerticesWeNeed + TempBufferVerticesStored >= TEMPBUFFERVERTSIZE)
-        RenderStuffInBuffer();
-    *ppIndex = &TempBufferRenderIndexList[TempBufferIndicesStored];
-    *ppVertex = &TempVertexBuffer.m_3d[TempBufferVerticesStored];
-    IndicesToBeStored = IndicesWeNeed;
-    VerticesToBeStored = VerticesWeNeed;
+    Batches.push_back({Type, pTex, (int32)Vertices.size(), 0, (int32)Indices.size(), 0});
 }
 
-void RenderBuffer::StopStoring()
+void SShadowPolys::StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, uint16** ppIndex, rw::RWDEVICE::Im3DVertex** ppVertex)
 {
-    for (int32 C = TempBufferIndicesStored; C < TempBufferIndicesStored + IndicesToBeStored; C++)
-        TempBufferRenderIndexList[C] += TempBufferVerticesStored;
-    TempBufferIndicesStored += IndicesToBeStored;
-    TempBufferVerticesStored += VerticesToBeStored;
+    const SBatch batch = Batches.back();
+    if (IndicesWeNeed + batch.NumIndices >= TEMPBUFFERINDEXSIZE || VerticesWeNeed + batch.NumVertices >= TEMPBUFFERVERTSIZE)
+        StartBatch(batch.Type, batch.pTex);
+    const size_t nIndices = Indices.size();
+    const size_t nVertices = Vertices.size();
+    Indices.resize(nIndices + IndicesWeNeed);
+    Vertices.resize(nVertices + VerticesWeNeed);
+    *ppIndex = &Indices[nIndices];
+    *ppVertex = &Vertices[nVertices];
 }
 
-void RenderBuffer::RenderStuffInBuffer()
+void SShadowPolys::StopStoring(int32 IndicesStored, int32 VerticesStored)
 {
-    if (TempBufferVerticesStored)
+    SBatch& batch = Batches.back();
+    for (size_t C = Indices.size() - IndicesStored; C < Indices.size(); C++)
+        Indices[C] += batch.NumVertices;
+    batch.NumIndices += IndicesStored;
+    batch.NumVertices += VerticesStored;
+}
+
+void SShadowPolys::Render()
+{
+    for (const SBatch& batch : Batches)
     {
-        rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXUV);
-        {
-            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            rw::im3d::End();
-        }
+        CShadows::SetRenderModeForShadowType(batch.Type);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, batch.pTex->raster);
+        if (batch.NumVertices == 0)
+            continue;
+        rw::im3d::Transform(&Vertices[batch.FirstVertex], batch.NumVertices, NULL, rw::im3d::VERTEXUV);
+        rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, &Indices[batch.FirstIndex], batch.NumIndices);
+        rw::im3d::End();
     }
-    ClearRenderBuffer();
 }
 
 void CShadows::RenderIndicatorShadow(uintptr_t ID, uint8 Type, rw::Texture* pTexture, CVector* pCoors, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness)

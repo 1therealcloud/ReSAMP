@@ -13,7 +13,9 @@ public:
     void DrawLabel(const CVector* position, const PlayerTagCache& label, float distance, uint8 drawStatus, int status);
 };
 
-// walk the player pool and draw tags, called once per frame by the gui
+// walks the player pool for the tags that are seen, once a frame before anything is drawn (GuiBeforeRender)
+void PlayerTagsBeforeRender();
+// draws them, called once per frame by the gui
 void ClientDrawPlayerTags();
 
 extern CPlayerTags* pPlayerTags;

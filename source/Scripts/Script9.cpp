@@ -476,41 +476,25 @@ void CTheScripts::ProcessAllSearchLights()
     }
 }
 
-void CTheScripts::RenderAllSearchLights()
+// their cones, for CHeli::BeforeRender
+void CTheScripts::StoreAllSearchLights()
 {
-    uint8 loop;
-    CEntity* pLightSource;
-    CVector vecSearchLightSource;
-
-    for (loop = 0; loop < NUM_SCRIPT_SEARCHLIGHTS; loop++)
+    for (int32 loop = 0; loop < NUM_SCRIPT_SEARCHLIGHTS; loop++)
     {
-        if (ScriptSearchLightArray[loop].bUsed)
-        {
-            pLightSource = ScriptSearchLightArray[loop].pSearchLightSourceEntity;
-            if (pLightSource == NULL)
-            {
-                pLightSource = ScriptSearchLightArray[loop].pSearchLightBulb;
-            }
+        script_searchlight_struct& light = ScriptSearchLightArray[loop];
+        if (!light.bUsed)
+            continue;
 
-            if (pLightSource == NULL)
-            {
-                CHeli::SearchLightCone(SCRIPT_SEARCHLIGHT_ID_OFFSET + loop, ScriptSearchLightArray[loop].SearchLightSource, ScriptSearchLightArray[loop].SearchLightPointAt,
-                                       ScriptSearchLightArray[loop].Radius, 1.0f, ScriptSearchLightArray[loop].bClipIfColliding, ScriptSearchLightArray[loop].bRenderGroundLight,
-                                       &ScriptSearchLightArray[loop].vecEllipseCentre, &ScriptSearchLightArray[loop].vecEllipseForward,
-                                       &ScriptSearchLightArray[loop].vecEllipseSide, true, ScriptSearchLightArray[loop].SourceRadius, 0.0f, 0.0f, 1.0f);
-            }
-            else
-            {
-                vecSearchLightSource = ScriptSearchLightArray[loop].SearchLightSource;
-                vecSearchLightSource = Multiply3x3(pLightSource->GetMatrix(), vecSearchLightSource);
-                vecSearchLightSource += pLightSource->GetPosition();
+        CEntity* pLightSource = light.pSearchLightSourceEntity;
+        if (pLightSource == NULL)
+            pLightSource = light.pSearchLightBulb;
 
-                CHeli::SearchLightCone(SCRIPT_SEARCHLIGHT_ID_OFFSET + loop, vecSearchLightSource, ScriptSearchLightArray[loop].SearchLightPointAt,
-                                       ScriptSearchLightArray[loop].Radius, 1.0f, ScriptSearchLightArray[loop].bClipIfColliding, ScriptSearchLightArray[loop].bRenderGroundLight,
-                                       &ScriptSearchLightArray[loop].vecEllipseCentre, &ScriptSearchLightArray[loop].vecEllipseForward,
-                                       &ScriptSearchLightArray[loop].vecEllipseSide, true, ScriptSearchLightArray[loop].SourceRadius, 0.0f, 0.0f, 1.0f);
-            }
-        }
+        CVector vecSearchLightSource = light.SearchLightSource;
+        if (pLightSource)
+            vecSearchLightSource = Multiply3x3(pLightSource->GetMatrix(), vecSearchLightSource) + pLightSource->GetPosition();
+
+        CHeli::StoreSearchLightCone(SCRIPT_SEARCHLIGHT_ID_OFFSET + loop, vecSearchLightSource, light.SearchLightPointAt, light.Radius, 1.0f, light.bRenderGroundLight,
+                                    &light.vecEllipseCentre, &light.vecEllipseForward, &light.vecEllipseSide, light.SourceRadius);
     }
 }
 

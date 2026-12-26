@@ -20,6 +20,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 
 // a LOD distance stored as fixed point
 #define FX_DIV64(x) ((x) / FX_LOD_SCALE)
@@ -89,7 +90,7 @@ static bool FxSoftBegin(rw::Camera* camPtr)
 
 bool FxEmitterBP_c::HasSoftParticles()
 {
-    return m_particleList.GetNumItems() != 0 && m_isSoft && m_alphaOn && g_blendFunctions[m_srcBlendId] == rw::BLENDSRCALPHA;
+    return m_numDrawn != 0 && m_isSoft && m_alphaOn && g_blendFunctions[m_srcBlendId] == rw::BLENDSRCALPHA;
 }
 
 bool FxEmitterBP_c::PreparePartSoft()
@@ -438,6 +439,8 @@ FxEmitterBP_c::FxEmitterBP_c()
 {
     m_type = FX_PRIM_EMITTER;
     m_isSoft = false;
+    m_firstDrawn = 0;
+    m_numDrawn = 0;
 }
 
 FxEmitterBP_c::~FxEmitterBP_c() {}
@@ -494,10 +497,93 @@ int32 FxEmitterBP_c::Update(float deltaTime)
     return numParticles;
 }
 
+// the particles as they're drawn, copied by BeforeRender: each prim's in a row
+struct FxDrawnPrt_t
+{
+    FxEmitterPrt_c prt;
+    rw::V3d pos; // in the world
+    float systemTime;
+    float systemLength;
+};
+static std::vector<FxDrawnPrt_t> s_aDrawnParticles;
+
+void FxEmitterBP_c::ClearDrawn()
+{
+    s_aDrawnParticles.clear();
+}
+
+void FxEmitterBP_c::BeforeRender()
+{
+    m_firstDrawn = (int32)s_aDrawnParticles.size();
+    const bool hasSmoke = !m_hasHeatHazeFxInfo && IsFxInfoPresent(FX_INFO_SMOKE_DATA);
+
+    for (FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)m_particleList.GetHead(); prtPtr; prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr))
+    {
+        const FxSystem_c* fxSysPtr = prtPtr->m_fxSysPtr;
+        if (hasSmoke)
+        {
+            RenderInfo_t renderInfo;
+            m_fxInfoMan.ProcessRenderInfo(fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f, fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
+
+            // a chance by the frame's step, every drawn frame made the smoke as thick as the frame rate (and kept it coming
+            // while paused)
+            if (renderInfo.smokeType > -1 && (rand() % 10000) * 0.0001f < (g_view.timeStep / TIMER_STEP_AT_30FPS))
+            {
+                float bright = CGeneral::GetRandomNumberInRange(-renderInfo.smokeBright, renderInfo.smokeBright) / 255.0f;
+
+                FxPrtMult_c fxMults;
+                fxMults.m_red = MIN(1.0f, renderInfo.smokeRed / 255.0f + bright);
+                fxMults.m_red = MAX(0.0f, fxMults.m_red);
+                fxMults.m_green = MIN(1.0f, renderInfo.smokeGreen / 255.0f + bright);
+                fxMults.m_green = MAX(0.0f, fxMults.m_green);
+                fxMults.m_blue = MIN(1.0f, renderInfo.smokeBlue / 255.0f + bright);
+                fxMults.m_blue = MAX(0.0f, fxMults.m_blue);
+                fxMults.m_alpha = renderInfo.smokeAlpha / 255.0f;
+                fxMults.m_size = renderInfo.smokeSize;
+                fxMults.m_rot = 1.0f;
+                fxMults.m_life = renderInfo.smokeTime;
+
+                CVector pos = prtPtr->m_pos;
+                CVector vel(0.0f, 0.0f, 0.0f);
+                g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+            }
+        }
+
+        if (prtPtr->m_zRot != FX_PRT_NO_ZROT)
+        {
+            prtPtr->m_currRot = prtPtr->m_zRot * 2.0f;
+        }
+
+        // fmod, stepping by 360 never ended for a huge or infinite angle
+        prtPtr->m_currRot = fmodf(prtPtr->m_currRot, 360.0f);
+        if (prtPtr->m_currRot < 0.0f)
+            prtPtr->m_currRot += 360.0f;
+        if (!(prtPtr->m_currRot < 360.0f))
+            prtPtr->m_currRot = 0.0f;
+
+        FxDrawnPrt_t& drawn = s_aDrawnParticles.emplace_back();
+        drawn.prt = *prtPtr;
+        drawn.prt.m_fxSysPtr = NULL;
+        drawn.systemTime = fxSysPtr->m_currTime;
+        drawn.systemLength = fxSysPtr->m_bpPtr->m_length;
+        if (prtPtr->m_localToSystem)
+        {
+            rw::Matrix sysMat;
+            prtPtr->m_fxSysPtr->GetCompositeMatrix(&sysMat);
+            rw::V3d::transformPoints(&drawn.pos, &prtPtr->m_pos, 1, &sysMat);
+        }
+        else
+        {
+            drawn.pos = prtPtr->m_pos;
+        }
+    }
+    m_numDrawn = (int32)s_aDrawnParticles.size() - m_firstDrawn;
+}
+
 void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze)
 {
     // optimisation: most prims have no particles, and the load already looked for heat haze
-    if (m_particleList.GetNumItems() == 0)
+    if (m_numDrawn == 0)
     {
         return;
     }
@@ -516,16 +602,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
     if (hasHeatHazeInfo)
     {
-        if (m_particleList.GetNumItems() > 0)
-        {
-            g_fxMan.m_foundHeatHazeInfo = true;
-        }
-
-        return;
-    }
-
-    if (m_particleList.GetNumItems() == 0)
-    {
+        g_fxMan.m_foundHeatHazeInfo = true;
         return;
     }
 
@@ -533,11 +610,6 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
     rw::V3d prtUp, prtRight, prtAt;
     rw::Raster* pRaster = m_texturePtr->raster;
     rw::Raster* pNewRaster;
-
-    if (m_particleList.GetNumItems() == 0)
-    {
-        return;
-    }
 
     rw::SetRenderState(rw::VERTEXALPHA, m_alphaOn);
     if (m_alphaOn)
@@ -568,54 +640,16 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
     rw::Matrix* camMat = (&camPtr->getFrame()->matrix);
 
-    FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)m_particleList.GetHead();
-    while (prtPtr)
+    for (int32 i = m_firstDrawn; i < m_firstDrawn + m_numDrawn; i++)
     {
-        rw::V3d prtPos;
-
-        if (prtPtr->m_localToSystem)
-        {
-            rw::Matrix* pSysMat = g_fxMan.FxRwMatrixCreate();
-
-            prtPtr->m_fxSysPtr->GetCompositeMatrix(pSysMat);
-
-            rw::V3d::transformPoints(&prtPos, &prtPtr->m_pos, 1, pSysMat);
-
-            g_fxMan.FxRwMatrixDestroy(pSysMat);
-        }
-        else
-        {
-            prtPos = prtPtr->m_pos;
-        }
+        const FxEmitterPrt_c* prtPtr = &s_aDrawnParticles[i].prt;
+        const rw::V3d prtPos = s_aDrawnParticles[i].pos;
 
         RenderInfo_t renderInfo;
-        m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f, prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
+        m_fxInfoMan.ProcessRenderInfo(s_aDrawnParticles[i].systemTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f, s_aDrawnParticles[i].systemLength, false, &renderInfo);
 
-        // a chance by the frame's step, every drawn frame made the smoke as thick as the frame rate (and kept it coming
-        // while paused)
-        if (renderInfo.smokeType > -1 && (rand() % 10000) * 0.0001f < (g_view.timeStep / TIMER_STEP_AT_30FPS))
-        {
-            float bright = CGeneral::GetRandomNumberInRange(-renderInfo.smokeBright, renderInfo.smokeBright) / 255.0f;
-
-            FxPrtMult_c fxMults;
-            fxMults.m_red = MIN(1.0f, renderInfo.smokeRed / 255.0f + bright);
-            fxMults.m_red = MAX(0.0f, fxMults.m_red);
-            fxMults.m_green = MIN(1.0f, renderInfo.smokeGreen / 255.0f + bright);
-            fxMults.m_green = MAX(0.0f, fxMults.m_green);
-            fxMults.m_blue = MIN(1.0f, renderInfo.smokeBlue / 255.0f + bright);
-            fxMults.m_blue = MAX(0.0f, fxMults.m_blue);
-            fxMults.m_alpha = renderInfo.smokeAlpha / 255.0f;
-            fxMults.m_size = renderInfo.smokeSize;
-            fxMults.m_rot = 1.0f;
-            fxMults.m_life = renderInfo.smokeTime;
-
-            CVector pos = prtPtr->m_pos;
-            CVector vel(0.0f, 0.0f, 0.0f);
-            g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
-        }
-
-        rw::Matrix* pPrtMat = g_fxMan.FxRwMatrixCreate();
-        pPrtMat->setIdentity();
+        rw::Matrix prtMat;
+        prtMat.setIdentity();
 
         rw::V3d prevToCurrVec;
 
@@ -657,9 +691,9 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             prtRight = rw::cross(prtUp, camToPrt);
             prtAt = rw::cross(prtUp, prtRight);
 
-            pPrtMat->right = prtRight;
-            pPrtMat->up = prtUp;
-            pPrtMat->at = prtAt;
+            prtMat.right = prtRight;
+            prtMat.up = prtUp;
+            prtMat.at = prtAt;
         }
         else if (renderInfo.hasDir)
         {
@@ -687,45 +721,31 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             prtRight = rw::cross(prtUp, camToPrt);
             prtAt = rw::cross(prtUp, prtRight);
 
-            pPrtMat->right = prtRight;
-            pPrtMat->up = prtUp;
-            pPrtMat->at = prtAt;
+            prtMat.right = prtRight;
+            prtMat.up = prtUp;
+            prtMat.at = prtAt;
         }
         else if (renderInfo.isFlat)
         {
-            *pPrtMat = renderInfo.flatMat;
+            prtMat = renderInfo.flatMat;
             prtAt = renderInfo.flatMat.at;
         }
         else
         {
-            *pPrtMat = *camMat;
+            prtMat = *camMat;
             prtAt = camMat->at;
         }
 
-        if (prtPtr->m_zRot != FX_PRT_NO_ZROT)
-        {
-            prtPtr->m_currRot = prtPtr->m_zRot * 2.0f;
-        }
-
-        // fmod, stepping by 360 never ended for a huge or infinite angle
-        prtPtr->m_currRot = fmodf(prtPtr->m_currRot, 360.0f);
-        if (prtPtr->m_currRot < 0.0f)
-            prtPtr->m_currRot += 360.0f;
-        if (!(prtPtr->m_currRot < 360.0f))
-            prtPtr->m_currRot = 0.0f;
-
         if (prtPtr->m_currRot > 0.0f)
         {
-            RotateVecAboutVec(&prtRight, &pPrtMat->right, &prtAt, prtPtr->m_currRot * (3.14159f / 180.0f));
+            RotateVecAboutVec(&prtRight, &prtMat.right, &prtAt, prtPtr->m_currRot * (3.14159f / 180.0f));
             prtUp = rw::cross(prtAt, prtRight);
         }
         else
         {
-            prtRight = pPrtMat->right;
-            prtUp = pPrtMat->up;
+            prtRight = prtMat.right;
+            prtUp = prtMat.up;
         }
-
-        g_fxMan.FxRwMatrixDestroy(pPrtMat);
 
         renderInfo.size.x = renderInfo.size.x + (prtPtr->m_randR / FX_PRT_MULT_SCALE - 0.5f) * renderInfo.sizeBias.x;
         renderInfo.size.y = renderInfo.size.y + (prtPtr->m_randG / FX_PRT_MULT_SCALE - 0.5f) * renderInfo.sizeBias.y;
@@ -831,10 +851,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
         renderInfo.colour.alpha = alpha;
 
         if (skipClearQuads && renderInfo.colour.alpha == 0)
-        {
-            prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
             continue;
-        }
 
         if (renderInfo.hasAnimTextures)
         {
@@ -912,13 +929,10 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             quad->softDepth = GetTriangles().m_fSoftDepth;
             quad->isSmall = isSmall;
 
-            prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
             continue;
         }
 
         RenderAddQuad(topLeft, topRight, bottomRight, bottomLeft, renderInfo.colour, isSmall ? NULL : pOutline);
-
-        prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
     }
 
     RenderEnd();
@@ -934,7 +948,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness)
 {
     ZoneScopedN("FxEmitterBP_c::RenderHeatHaze");
-    if (m_particleList.GetNumItems() == 0)
+    if (m_numDrawn == 0)
     {
         return;
     }
@@ -944,11 +958,6 @@ void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float 
     rw::Raster* pRaster = m_texturePtr->raster;
     rw::Raster* pNewRaster;
 
-    if (m_particleList.GetNumItems() == 0)
-    {
-        return;
-    }
-
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
@@ -957,31 +966,16 @@ void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float 
 
     rw::Matrix* camMat = (&camPtr->getFrame()->matrix);
 
-    FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)m_particleList.GetHead();
-    while (prtPtr)
+    for (int32 i = m_firstDrawn; i < m_firstDrawn + m_numDrawn; i++)
     {
-        rw::V3d prtPos;
-
-        if (prtPtr->m_localToSystem)
-        {
-            rw::Matrix* pSysMat = g_fxMan.FxRwMatrixCreate();
-
-            prtPtr->m_fxSysPtr->GetCompositeMatrix(pSysMat);
-
-            rw::V3d::transformPoints(&prtPos, &prtPtr->m_pos, 1, pSysMat);
-
-            g_fxMan.FxRwMatrixDestroy(pSysMat);
-        }
-        else
-        {
-            prtPos = prtPtr->m_pos;
-        }
+        const FxEmitterPrt_c* prtPtr = &s_aDrawnParticles[i].prt;
+        const rw::V3d prtPos = s_aDrawnParticles[i].pos;
 
         RenderInfo_t renderInfo;
-        m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f, prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
+        m_fxInfoMan.ProcessRenderInfo(s_aDrawnParticles[i].systemTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f, s_aDrawnParticles[i].systemLength, false, &renderInfo);
 
-        rw::Matrix* pPrtMat = g_fxMan.FxRwMatrixCreate();
-        pPrtMat->setIdentity();
+        rw::Matrix prtMat;
+        prtMat.setIdentity();
 
         if (renderInfo.hasDir)
         {
@@ -1009,45 +1003,31 @@ void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float 
             prtRight = rw::cross(prtUp, camToPrt);
             prtAt = rw::cross(prtUp, prtRight);
 
-            pPrtMat->right = prtRight;
-            pPrtMat->up = prtUp;
-            pPrtMat->at = prtAt;
+            prtMat.right = prtRight;
+            prtMat.up = prtUp;
+            prtMat.at = prtAt;
         }
         else if (renderInfo.isFlat)
         {
-            *pPrtMat = renderInfo.flatMat;
+            prtMat = renderInfo.flatMat;
             prtAt = renderInfo.flatMat.at;
         }
         else
         {
-            *pPrtMat = *camMat;
+            prtMat = *camMat;
             prtAt = camMat->at;
         }
 
-        if (prtPtr->m_zRot != FX_PRT_NO_ZROT)
-        {
-            prtPtr->m_currRot = prtPtr->m_zRot * 2.0f;
-        }
-
-        // fmod, stepping by 360 never ended for a huge or infinite angle
-        prtPtr->m_currRot = fmodf(prtPtr->m_currRot, 360.0f);
-        if (prtPtr->m_currRot < 0.0f)
-            prtPtr->m_currRot += 360.0f;
-        if (!(prtPtr->m_currRot < 360.0f))
-            prtPtr->m_currRot = 0.0f;
-
         if (prtPtr->m_currRot > 0.0f)
         {
-            RotateVecAboutVec(&prtRight, &pPrtMat->right, &prtAt, prtPtr->m_currRot * (3.14159f / 180.0f));
+            RotateVecAboutVec(&prtRight, &prtMat.right, &prtAt, prtPtr->m_currRot * (3.14159f / 180.0f));
             prtUp = rw::cross(prtAt, prtRight);
         }
         else
         {
-            prtRight = pPrtMat->right;
-            prtUp = pPrtMat->up;
+            prtRight = prtMat.right;
+            prtUp = prtMat.up;
         }
-
-        g_fxMan.FxRwMatrixDestroy(pPrtMat);
 
         renderInfo.size.x = renderInfo.size.x + (((prtPtr->m_randR / FX_PRT_MULT_SCALE) - 0.5f) * renderInfo.sizeBias.x);
         renderInfo.size.y = renderInfo.size.y + (((prtPtr->m_randG / FX_PRT_MULT_SCALE) - 0.5f) * renderInfo.sizeBias.y);
@@ -1117,8 +1097,6 @@ void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float 
                      prtPos.z + top.z + left.z, prtPos.x + bottom.x + left.x, prtPos.y + bottom.y + left.y, prtPos.z + bottom.z + left.z, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
                      renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
                      renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha);
-
-        prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
     }
 
     RenderEnd();

@@ -2839,15 +2839,17 @@ void CTaskSimpleJetPack::ApplyRollAndPitch(CPed* pPed)
 void CTaskSimpleJetPack::RenderJetPack(CPed* pPed)
 {
     if (PlaceJetPack(pPed))
-    {
         m_pJetPackClump->render();
 
+    m_fOldHeading = pPed->m_fCurrentHeading;
+}
+
+void CTaskSimpleJetPack::UpdateJetPackEffect(CPed* pPed)
+{
+    if (PlaceJetPack(pPed))
         DoJetPackEffect(pPed);
-    }
     else
         StopJetPackEffect();
-
-    m_fOldHeading = pPed->m_fCurrentHeading;
 }
 
 // the jetpack on the ped's back with its nozzles turned, null when it has none

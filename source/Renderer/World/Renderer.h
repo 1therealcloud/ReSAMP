@@ -93,25 +93,42 @@ public:
     // the camera's zShift for the lods
     static constexpr float LOD_Z_SHIFT = -100.0f;
 
+    // the scene's start, on the main thread: the visible vehicles and faded peds in the sorted lists, the peds left for
+    // CollectDeferredPeds with bDeferPeds (after the wet surfaces' pass, they don't get wet), and what of them only the
+    // main thread can do once a frame
+    static void SortMovingEntities(bool bDeferPeds);
+    // after it, before the parts are opened: what their jobs put in their lists made ready
+    static void PrepareParts();
+    static void PrepareRastersOfParts();
+    // shares it between the two of them
+    static void SplitParts();
+    // whether there's a boat among what they sort, with glass to wait for
+    static bool HasSortedBoats();
+
+    // each pass' entities put in the list the thread has begun. the sorted ones' opaque meshes come before the halves
+    static void CollectSortedOpaqueMeshes();
+    static void CollectRoads();
+    static void CollectEverythingBarRoads();
+    // the buildings' and objects' blended meshes CollectEverythingBarRoads left
+    static void CollectDeferredAlpha();
+    static void CollectDeferredPeds();
+    // what's sorted, its far half (0) and its near one (1), as SplitFadingEntities has them
+    static void CollectFadingInEntities(int32 half);
+    static void CollectFadingInUnderwaterEntities();
+    static void CollectFirstPersonVehicle();
+
+    // and drawn from there
     static void RenderRoads();
-    // bDeferPeds leaves the opaque peds for RenderDeferredPeds, after the wet surfaces' pass, they don't get wet
-    static void RenderEverythingBarRoads(bool bDeferPeds = false);
-    // the buildings' and objects' blended meshes RenderEverythingBarRoads left, after the sky
+    static void RenderEverythingBarRoads();
+    // after the sky
     static void RenderDeferredAlpha();
     static void RenderDeferredPeds();
-    // after RenderEverythingBarRoads: whether a worker may draw RenderDeferredPeds' and RenderFadingInEntities', with what
-    // only the main thread can do for them done
-    static bool PrepareParts();
-    // shares them between the two workers
-    static void SplitParts();
-    // the vehicles and peds RenderEverythingBarRoads would sort or leave for later, before it. it skips them then
-    static void SortMovingEntities();
-    // what's sorted, its far half (0) and its near one (1), as SplitFadingEntities has them: the vehicles' solid meshes and
-    // then the rest
+    // the vehicles' solid meshes and then the rest
     static void RenderFadingInVehiclesSolid(int32 half);
     static void RenderFadingInEntities(int32 half);
     static void RenderFadingInUnderwaterEntities();
     static void RenderFirstPersonVehicle();
+    // an entity drawn at once, or put in the list the thread has begun
     static void RenderOneRoad(CEntity* pEntity);
     static void RenderOneNonRoad(CEntity* pEntity);
     // fetches the render data of the entities after the i'th ahead, NULL ones are skipped
@@ -136,7 +153,7 @@ public:
     static bool ShouldModelBeStreamed(CEntity* pEntity, const CVector& posn, float farPlane);
 
 protected:
-    static bool SortMovingEntity(CEntity* pEntity, bool bDeferPeds);
+    static bool PutInSortedList(CEntity* pEntity);
     static void AddEntityToRenderList(CEntity* pEntity, float dist);
     static void ScanWorld();
     static void ConstructPtrList(int32 BlockX, int32 BlockY);

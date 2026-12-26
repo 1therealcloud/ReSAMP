@@ -31,8 +31,3 @@ inline float cbrGetDayNightBalanceParam()
 {
     return CCustomBuildingRenderer::GetDayNightBalanceParam();
 }
-
-inline void cbrSetDayNightBalanceParam(float b)
-{
-    CCustomBuildingRenderer::SetDayNightBalanceParam(b);
-}

@@ -73,6 +73,8 @@ public:
                          CEntity* pArgCastingEntity);
     static float GenerateLightsAffectingObject(const CVector* pCoors, float* pPointLightsTotal, CEntity* pEntity);
     static void RemoveLightsAffectingObject();
+    // once a frame, before anything is drawn: where the fog around the lights meets the ground
+    static void BeforeRender();
     static void RenderFogEffect();
     static bool ProcessVerticalLineUsingCache(CVector Coors, float* pResult);
 };

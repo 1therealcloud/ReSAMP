@@ -37,7 +37,7 @@ void CCustomBuildingDNPipeline::DestroyPipe()
 }
 
 // the env map pass: the camera space normal map, times the lit vertex colour, added
-static void DNPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
+static void DNPipeMeshParams(const rwpipe::DrawItem* pItem, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
 {
     rw::Material* material = pInst->material;
     if (!(CBMATFX_GET_PASS_CFG(material) & CBMATFX_ENVMAP_PASS_BIT))
@@ -55,13 +55,13 @@ static void DNPipeMeshParams(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, C
     pParams->envFactor[3] = 1.0f;
     pParams->envFactorDiffuse = true;
     // the glass reflects what's really around it near the camera
-    CustomPipeTraceGlass(pAtomic, pParams, (uint8)shininess / 255.0f);
+    CustomPipeTraceGlass(pItem, pParams, (uint8)shininess / 255.0f);
 }
 
 // the day and night colours are blended on the cpu (UpdateAtomicPrelitColours)
-void CCustomBuildingDNPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header)
+void CCustomBuildingDNPipeline::CustomPipeRenderCB(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHeader* header)
 {
-    CustomPipeRender(atomic, header, DNPipeMeshParams);
+    CustomPipeRender(pItem, header, DNPipeMeshParams);
 }
 
 rwpipe::ObjPipeline* CCustomBuildingDNPipeline::CreateCustomObjPipe()

@@ -57,6 +57,7 @@ protected:
     virtual bool LoadTextures(FxName32_t*, int32) = 0;
     virtual FxPrim_c* CreateInstance() = 0;
     virtual int32 Update(float) = 0;
+    virtual void BeforeRender() = 0;
     virtual void Render(rw::Camera*, uint32, float, bool) = 0;
     // whether it has soft particles to draw
     virtual bool HasSoftParticles()

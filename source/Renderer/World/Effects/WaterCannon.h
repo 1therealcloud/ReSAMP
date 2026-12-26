@@ -16,7 +16,7 @@
 #define WATERCANNON_EXTINGUISH_RADIUS 2.0f
 #define WATERCANNON_EXTINGUISH_STRENGTH 0.5f
 #define WATERCANNON_PUSH_FRAME_MASK 3
-// Render joins two drops only when they're closer than this (squared)
+// RenderJet joins two drops only when they're closer than this (squared)
 #define WATERCANNON_MAX_SEGMENT_LENGTH_SQR 25.0f
 // PushPeds hits a ped this near a drop (squared)
 #define WATERCANNON_PUSH_DIST_SQR 5.0f
@@ -34,7 +34,7 @@ public:
     void Init();
     void Update_OncePerFrame(int16 StreamNumber);
     void Update_NewInput(CVector* pCoors, CVector* pSpeed);
-    void Render();
+    void BeforeRender();
     void PushPeds();
 };
 
@@ -45,6 +45,7 @@ public:
     static void Init();
     static void UpdateOne(uint32 ID, CVector* pCoors, CVector* pSpeed);
     static void Update();
+    // once a frame, before anything is drawn: the lines of sight, the splashes and their sound
+    static void BeforeRender();
     static void Render();
-    static bool HasAny();
 };

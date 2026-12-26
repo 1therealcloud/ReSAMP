@@ -62,28 +62,6 @@ void CCustomRoadsignMgr::Shutdown()
     }
 }
 
-static rw::Material* SetMaterialAlphaCB(rw::Material* pMaterial, void* data)
-{
-    uint32 alpha = (uint32)(uintptr_t)data;
-    rw::RGBA* matCol = (&pMaterial->color);
-    rw::RGBA color = *matCol;
-    color.alpha = alpha;
-    pMaterial->color = color;
-
-    return pMaterial;
-}
-
-rw::Atomic* CCustomRoadsignMgr::SetAtomicAlpha(rw::Atomic* pAtomic, uint8 alpha)
-{
-    rw::Geometry* pGeometry = pAtomic->geometry;
-
-    for (rw::int32 i_ = 0; i_ < pGeometry->matList.numMaterials; i_++)
-        if (!SetMaterialAlphaCB(pGeometry->matList.materials[i_], (void*)(uintptr_t)alpha))
-            break;
-
-    return pAtomic;
-}
-
 #define DESTROY_ROADSIGN_PARTS()                                                                                                                                                   \
     do                                                                                                                                                                             \
     {                                                                                                                                                                              \
@@ -395,13 +373,14 @@ rw::Atomic* CCustomRoadsignMgr::RenderRoadsignAtomic(rw::Atomic* pAtomic, const 
     {
         const float ratio = (ROADSIGN_DRAW_DIST_SQR - distSqr) / ROADSIGN_FADE_DIST_SQR;
         const uint8 alpha = ratio * ROADSIGN_FADE_MAX_ALPHA;
-        SetAtomicAlpha(pAtomic, alpha);
+        // the material is shared by the model's signs
+        rw::vk::drawSwaps.maxAlpha = alpha;
         pAtomic->render();
+        rw::vk::drawSwaps.maxAlpha = -1;
     }
     else
     {
         rw::SetRenderState(rw::ALPHATESTREF, ROADSIGN_ALPHA_REF);
-        SetAtomicAlpha(pAtomic, 255);
         pAtomic->render();
     }
 

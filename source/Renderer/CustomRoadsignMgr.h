@@ -39,5 +39,4 @@ private:
     static rw::Texture* CreateRoadsignTexture(char* PlateText, int32 numLettersInLine);
     static rw::Atomic* CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines, char* RoadsignText1, char* RoadsignText2, char* RoadsignText3, char* RoadsignText4,
                                              int32 nNumLettersInLine, uint8 nPalID);
-    static rw::Atomic* SetAtomicAlpha(rw::Atomic* pAtomic, uint8 alpha);
 };

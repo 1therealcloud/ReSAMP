@@ -58,6 +58,11 @@ void Fx_c::Update(rw::Camera* camPtr, float deltaTime)
     g_fxMan.Update(camPtr, deltaTime);
 }
 
+void Fx_c::BeforeRender()
+{
+    g_fxMan.BeforeRender();
+}
+
 void Fx_c::Render(rw::Camera* camPtr, bool doHeatHaze)
 {
     g_fxMan.Render(camPtr, doHeatHaze);

@@ -129,6 +129,14 @@ void FxManager_c::Update(rw::Camera* camPtr, float deltaTime)
     }
 }
 
+void FxManager_c::BeforeRender()
+{
+    ZoneScopedN("FxManager_c::BeforeRender");
+    FxEmitterBP_c::ClearDrawn();
+    for (FxSystemBP_c* fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetHead(); fxSysBPPtr; fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetNext(fxSysBPPtr))
+        fxSysBPPtr->BeforeRender();
+}
+
 void FxManager_c::Render(rw::Camera* camPtr, bool doHeatHaze)
 {
     ZoneScopedN("FxManager_c::Render");

@@ -19,9 +19,11 @@ public:
     void StopFlash(uint16 wZone);
     void Delete(uint16 wZone);
 
-    // called from the radar draw, under the blips
-    void Draw(bool bFullMap = false);
+    void BeforeRender();
 };
+
+// copies the zones for the radar's drawing (CRadar::BeforeRender)
+void NetGangZonesBeforeRender();
 
 // draws the net game's gang zones, on the radar or the full map (Frontend.cpp)
 void NetDrawGangZones(bool bFullMap);

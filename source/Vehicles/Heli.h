@@ -92,14 +92,10 @@ public:
     static void UpdateHelis();
     static void AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, uint32 UniqueID, bool clipIfColliding,
                                    bool bRenderGroundLight);
-    static void SearchLightCone(int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool clipIfColliding, bool doGroundLight,
-                                CVector* pVecEllipseCentre, CVector* pVecEllipseForward, CVector* pVecEllipseSide, bool bFromScript, float topRadius, float normalX, float normalY,
-                                float normalZ);
-    static void Pre_SearchLightCone();
-    static void Post_SearchLightCone();
-    static void RenderAllHeliSearchLights();
-    static uint32 GetNumberOfHeliSearchLights()
-    {
-        return NumberOfSearchLights;
-    }
+    // once a frame, before anything is drawn: the search lights' cones, theirs and the scripts', with their lines of
+    // sight, coronas and lights on the ground
+    static void BeforeRender();
+    static void StoreSearchLightCone(int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool doGroundLight, CVector* pVecEllipseCentre,
+                                     CVector* pVecEllipseForward, CVector* pVecEllipseSide, float topRadius);
+    static void RenderSearchLightCones();
 };

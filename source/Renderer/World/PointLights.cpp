@@ -13,6 +13,10 @@
 #include "FrameView.h"
 #include "RtShadows.h"
 
+#include <tracy/Tracy.hpp>
+
+#include <vector>
+
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS_RT];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];
 int32 CPointLights::NextCachedValue;
@@ -163,10 +167,23 @@ void CPointLights::RemoveLightsAffectingObject()
     RemoveExtraDirectionalLights(Scene.world);
 }
 
-void CPointLights::RenderFogEffect()
+// the fog's sprites around the lights, by BeforeRender
+struct SFogSprite
 {
-    CRenderZone zone("CPointLights::RenderFogEffect");
-    CVector EndPoint, ScreenCoors;
+    CVector Coors;
+    float Size;
+    float Height;
+    float Rotation;
+    uint8 Red, Green, Blue;
+    int16 Intensity;
+};
+static std::vector<SFogSprite> s_aFogSprites;
+
+void CPointLights::BeforeRender()
+{
+    ZoneScopedN("CPointLights::BeforeRender");
+    s_aFogSprites.clear();
+    CVector EndPoint;
     float MinX, MaxX, MinY, MaxY;
     float RelX, RelY, RelZ, Dot, I, Dist;
     float LengthRelSqr, LengthSideSqr, LengthRel;
@@ -175,16 +192,6 @@ void CPointLights::RenderFogEffect()
     CColPoint TestColPoint;
     CEntity* TestEntity;
     float EFFECTSIZERADIUS;
-
-    rw::SetRenderState(rw::FOGENABLE, FALSE);
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCloudTex[0]->raster);
-
-    CSprite::InitSpriteBuffer();
 
     for (int32 Light = 0; Light < NumLights; Light++)
     {
@@ -271,15 +278,9 @@ void CPointLights::RenderFogEffect()
                                                 I *= 1.0f - (Dot / POINTLIGHT_DIRECTIONAL_FOG_LENGTH) * (Dot / POINTLIGHT_DIRECTIONAL_FOG_LENGTH);
                                                 I *= 1.0f - (CMaths::Sqrt(LengthSideSqr) / 5.0f) * (CMaths::Sqrt(LengthSideSqr) / 5.0f);
 
-                                                float ScaleX, ScaleY;
-                                                if (CSprite::CalcScreenCoors(CVector(LoopX, LoopY, WorldCoors.z), &ScreenCoors, &ScaleX, &ScaleY, true, true))
-                                                {
-                                                    const float RecipZ = 1.0f / ScreenCoors.z;
-                                                    CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, FogSizes[RandomKey] * ScaleX,
-                                                                                                      FogSizes[RandomKey] * ScaleY, I * aLights[Light].Red,
-                                                                                                      I * aLights[Light].Green, I * aLights[Light].Blue, I, RecipZ,
-                                                                                                      (g_view.time & 8191) * (6.28 / 8192.0), 255);
-                                                }
+                                                s_aFogSprites.push_back({CVector(LoopX, LoopY, WorldCoors.z), FogSizes[RandomKey], 1.0f,
+                                                                         (float)((g_view.time & 8191) * (6.28 / 8192.0)), (uint8)(I * aLights[Light].Red),
+                                                                         (uint8)(I * aLights[Light].Green), (uint8)(I * aLights[Light].Blue), (int16)I});
                                             }
                                         }
                                     }
@@ -322,15 +323,9 @@ void CPointLights::RenderFogEffect()
 
                                             I *= OurFoggyness * 37.0f * (1.0f - (Dist / EFFECTSIZERADIUS) * (Dist / EFFECTSIZERADIUS));
 
-                                            float ScaleX, ScaleY;
-                                            if (CSprite::CalcScreenCoors(CVector(LoopX, LoopY, ZVal + 1.6f), &ScreenCoors, &ScaleX, &ScaleY, true, true))
-                                            {
-                                                const float RecipZ = 1.0f / ScreenCoors.z;
-                                                CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, FogSizes[RandomKey] * ScaleX,
-                                                                                                  FogSizes[RandomKey] * ScaleY * 0.7f, I * aLights[Light].Red,
-                                                                                                  I * aLights[Light].Green, I * aLights[Light].Blue, I, RecipZ,
-                                                                                                  ((g_view.time + RandomKey * 2300) & 32767) * (6.28 / 32768.0), 255);
-                                            }
+                                            s_aFogSprites.push_back({CVector(LoopX, LoopY, ZVal + 1.6f), FogSizes[RandomKey], 0.7f,
+                                                                     (float)(((g_view.time + RandomKey * 2300) & 32767) * (6.28 / 32768.0)), (uint8)(I * aLights[Light].Red),
+                                                                     (uint8)(I * aLights[Light].Green), (uint8)(I * aLights[Light].Blue), (int16)I});
                                         }
                                     }
                                 }
@@ -340,6 +335,29 @@ void CPointLights::RenderFogEffect()
                 }
             }
         }
+    }
+}
+
+void CPointLights::RenderFogEffect()
+{
+    CRenderZone zone("CPointLights::RenderFogEffect");
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCloudTex[0]->raster);
+
+    CSprite::InitSpriteBuffer();
+
+    for (const SFogSprite& sprite : s_aFogSprites)
+    {
+        CVector ScreenCoors;
+        float ScaleX, ScaleY;
+        if (CSprite::CalcScreenCoors(sprite.Coors, &ScreenCoors, &ScaleX, &ScaleY, true, true))
+            CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, sprite.Size * ScaleX, sprite.Size * ScaleY * sprite.Height, sprite.Red,
+                                                              sprite.Green, sprite.Blue, sprite.Intensity, 1.0f / ScreenCoors.z, sprite.Rotation, 255);
     }
 
     CSprite::FlushSpriteBuffer();

@@ -234,6 +234,17 @@ public:
 
 private:
     static void ClearActualBlip(int32 ActualIndex);
+    // where the radar is and its tiles
+    static void UpdateMap();
+    // copies the blips and the players for the drawing
+    static void TakeDrawn();
+    static void Draw3dMarkers();
+    static bool DisplayThisBlip(int32 nIndex, int8 force);
+    static void DrawYouAreHereSprite(float fXPos, float fYPos);
+    // BlipIndex is the taken blip's
+    static void AddBlipToLegendList(bool ArrowBlip, int32 BlipIndex);
+    static void DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip);
+    static void DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip);
 
 public:
     static void Initialise();
@@ -243,7 +254,6 @@ public:
     static void Shutdown();
     static int32 GetNewUniqueBlipIndex(int32 ArrayIndex);
     static int32 GetActualBlipArrayIndex(int32 Index);
-    static bool DisplayThisBlip(int32 nIndex, int8 force);
     static float LimitRadarPoint(CVector2D& radarPt);
     static void LimitToMap(float* pXPos, float* pYPos);
     static uint8 CalculateBlipAlpha(float AlphaMultiplier);
@@ -269,20 +279,15 @@ public:
     static void StreamRadarSections(int32 x, int32 y);
     static void StreamRadarSections(const CVector& posn);
     static void RemoveRadarSections();
-    static void Draw3dMarkers();
     static void InitFrontEndMap();
     static void CalculateCachedSinCos();
     static void DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPos, float angle, uint32 Width, uint32 Height, CRGBA colour);
-    static void DrawYouAreHereSprite(float fXPos, float fYPos);
-    static void AddBlipToLegendList(bool ArrowBlip, int32 BlipIndex);
     static void SetRadarMarkerState(int32 ActualIndex, bool NewState);
     static void DrawRadarMask();
     static void SetMapCentreToPlayerCoords();
-    static void DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip);
-    static void DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip);
     static void ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uint8 R, uint8 G, uint8 B, uint8 A, uint8 h);
-    // where the radar is and its tiles, before it's drawn. the main thread's, it asks for models
-    static void UpdateMap();
+    // once a frame, after CHud's and before anything is drawn. the main thread's, it asks for models
+    static void BeforeRender();
     static void DrawMap();
     static void DrawBlips();
     static void DrawRadarSection(int32 x, int32 y);

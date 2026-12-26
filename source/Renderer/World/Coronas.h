@@ -44,7 +44,11 @@ public:
     uint8 bHasValidHeightAboveGround : 1;
     uint8 WhiteCore : 1;
     uint8 bIsAttachedToEntity : 1;
+    uint8 FlareVisible : 1;
     CEntity* pEntityAttachedTo;
+    // in the world, by BeforeRender. a bike's leans with it, but its reflection doesn't
+    CVector DrawnAt;
+    CVector ReflectedAt;
     void Update();
 };
 
@@ -162,6 +166,8 @@ public:
     static int32 NumCoronas;
     static CRegisteredCorona aCoronas[MAX_NUM_CORONAS];
     static void Update();
+    // once a frame, before anything is drawn: where they are and their lines of sight, the drawing has a copy
+    static void BeforeRender();
     static void Render();
     static void RenderReflections();
     static void RenderSunReflection();

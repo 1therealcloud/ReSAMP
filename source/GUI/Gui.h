@@ -32,6 +32,8 @@ extern CDXUTDialog* g_pScoreboardDialog;
 extern CDXUTDialog* g_pServerDialog; // ShowPlayerDialog
 
 // engine hooks
+// once a frame, before anything is drawn: finds the players' tags, the bubbles and the 3d labels GuiRender draws
+void GuiBeforeRender();
 void GuiPreRender(); // before the main camera update, render-to-texture work
 void GuiRender2d();  // end of Render2dStuff: input enabling and the textdraws
 void GuiRender();    // samp's present hook: the frame's last draws, before the camera's end update

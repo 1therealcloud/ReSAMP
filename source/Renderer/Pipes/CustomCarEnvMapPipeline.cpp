@@ -97,29 +97,15 @@ rw::Atomic* CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(rw::Atomic* pAtomic)
 }
 
 // as rw's _rpMatFXSyncEnvMap1Data
-static rw::bool32 D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData* pEnvMatData, rw::Atomic* pAtomic, rw::V2d* outVec)
+static void D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData* pEnvMatData, float x, float y, rw::V2d* outVec)
 {
-    float fTransSclX = pEnvMatData->GetfEnvTransSclX();
-    float fTransSclY = pEnvMatData->GetfEnvTransSclY();
-    const float WIDTH_OF_SECTOR = fTransSclX * 50.0f;
-    const float DEPTH_OF_SECTOR = fTransSclY * 50.0f;
-
-    rw::Clump* currentClump = pAtomic->clump;
-    const rw::Matrix* atomicLtm;
-
-    if (currentClump)
-        atomicLtm = currentClump->getFrame()->getLTM();
-    else
-        atomicLtm = pAtomic->getFrame()->getLTM();
-
-    rw::V3d MapPos = atomicLtm->pos;
+    const float WIDTH_OF_SECTOR = pEnvMatData->GetfEnvTransSclX() * 50.0f;
+    const float DEPTH_OF_SECTOR = pEnvMatData->GetfEnvTransSclY() * 50.0f;
 
     float fInvWidth = 1.0f / WIDTH_OF_SECTOR;
-    outVec->x = -((MapPos.x - WIDTH_OF_SECTOR * (int)(MapPos.x * fInvWidth)) * fInvWidth);
+    outVec->x = -((x - WIDTH_OF_SECTOR * (int)(x * fInvWidth)) * fInvWidth);
     float fInvDepth = 1.0f / DEPTH_OF_SECTOR;
-    outVec->y = -((MapPos.y - DEPTH_OF_SECTOR * (int)(MapPos.y * fInvDepth)) * fInvDepth);
-
-    return TRUE;
+    outVec->y = -((y - DEPTH_OF_SECTOR * (int)(y * fInvDepth)) * fInvDepth);
 }
 
 // slides the second environment map pass's map along as the vehicle moves
@@ -216,16 +202,56 @@ static bool CalculateEnvMapTransScale(rw::Atomic* pAtomic, CustomEnvMapPipeMater
     return true;
 }
 
-// the passes of a mesh: an env map on the camera space normal (1) or on the second uv set (2), and the specular light
-static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
+// what a vehicle's item keeps in its app data
+enum
 {
-    float fLightingMult = CCustomCarEnvMapPipeline::GetEnvMapLightingMult() * 1.85f;
-    const uint32 geometryFlags = atomic->geometry->flags;
-    const bool bNoExtraPasses = s_pHasNoExtraPasses(atomic);
+    CAR_ITEM_LIGHTING_MULT,
+    CAR_ITEM_DIRT_LEVEL,
+    CAR_ITEM_POS_X, // the clump's
+    CAR_ITEM_POS_Y,
+    CAR_ITEM_ENVMAP2_OFFSET_X,
+    CAR_ITEM_ENVMAP2_OFFSET_Y,
+};
+
+static void CarPipeTake(rw::Atomic* pAtomic, rwpipe::DrawItem* pItem)
+{
+    CustomPipeTake(pAtomic, pItem);
+    const rw::V3d& pos = (pAtomic->clump ? pAtomic->clump->getFrame() : pAtomic->getFrame())->getLTM()->pos;
+    pItem->appData[CAR_ITEM_LIGHTING_MULT] = CCustomCarEnvMapPipeline::GetEnvMapLightingMult();
+    pItem->appData[CAR_ITEM_DIRT_LEVEL] = s_nDirtLevel;
+    pItem->appData[CAR_ITEM_POS_X] = pos.x;
+    pItem->appData[CAR_ITEM_POS_Y] = pos.y;
+    if (s_pHasNoExtraPasses(pAtomic))
+    {
+        pItem->appFlags |= PIPE_ITEM_NO_EXTRA_PASSES;
+        return;
+    }
+    if (!(pItem->geometry->flags & rw::Geometry::TEXTURED2))
+        return;
+    // the atomic's, by its first material that has the second env map
+    const rwpipe::InstanceDataHeader* pHeader = (const rwpipe::InstanceDataHeader*)pItem->geometry->instData;
+    for (uint32 i = 0; i < pHeader->numMeshes; i++)
+    {
+        if (!(*(uint32*)&pItem->meshes[i].surfaceProps.specular & CARFX_ENVMAP2_PASS_BIT))
+            continue;
+        rw::V2d offset;
+        CalculateEnvMapTransScale(pAtomic, ENVMAPPIPEDATAPTR(pHeader->inst[i].material), CCustomCarEnvMapPipeline::GetEnvMapPipeAtomicData(pAtomic), &offset);
+        pItem->appData[CAR_ITEM_ENVMAP2_OFFSET_X] = offset.x;
+        pItem->appData[CAR_ITEM_ENVMAP2_OFFSET_Y] = offset.y;
+        break;
+    }
+}
+
+// the passes of a mesh: an env map on the camera space normal (1) or on the second uv set (2), and the specular light
+static void CarPipeMeshParams(const rwpipe::DrawItem* pItem, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour)
+{
+    float fLightingMult = pItem->appData[CAR_ITEM_LIGHTING_MULT] * 1.85f;
+    const uint32 geometryFlags = pItem->geometry->flags;
+    const bool bNoExtraPasses = (pItem->appFlags & PIPE_ITEM_NO_EXTRA_PASSES) != 0;
 
     rw::Material* pMaterial = pInst->material;
     // as drawn, a light that's on has none
-    const rw::SurfaceProperties surfaceProps = rw::vk::drawSurfaceProps(pMaterial);
+    const rw::SurfaceProperties surfaceProps = rwpipe::drawMesh(pItem, (const rwpipe::InstanceDataHeader*)pItem->geometry->instData, pInst)->surfaceProps;
     const uint32 passMask = *(uint32*)&surfaceProps.specular;
     CustomEnvMapPipeMaterialData* pEnvMatData = ENVMAPPIPEDATAPTR(pMaterial);
     bool bEnvMap1 = (passMask & CARFX_ENVMAP1_PASS_BIT) && !bNoExtraPasses;
@@ -255,7 +281,7 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
         transScale.x = 0.0f;
         transScale.y = 0.0f;
 
-        D3D9GetTransScaleVector(pEnvMatData, atomic, &transScale);
+        D3D9GetTransScaleVector(pEnvMatData, pItem->appData[CAR_ITEM_POS_X], pItem->appData[CAR_ITEM_POS_Y], &transScale);
 
         int32 shininess = pEnvMatData->GetfShininess() * fLightingMult * ENVMAP_SHININESS_SCALE;
         if (shininess > 255)
@@ -273,12 +299,6 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
 
     if (bEnvMap2)
     {
-        rw::V2d transScale;
-        transScale.x = 0.0f;
-        transScale.y = 0.0f;
-
-        CalculateEnvMapTransScale(atomic, pEnvMatData, CCustomCarEnvMapPipeline::GetEnvMapPipeAtomicData(atomic), &transScale);
-
         int32 shininess = fLightingMult * 24.0f;
         if (shininess > 255)
             shininess = 255;
@@ -287,8 +307,8 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
         pParams->pEnvTexture = pEnvMatData->pEnvTexture;
         pParams->envXform[0] = 1.0f;
         pParams->envXform[1] = 1.0f;
-        pParams->envXform[2] = transScale.x;
-        pParams->envXform[3] = transScale.y;
+        pParams->envXform[2] = pItem->appData[CAR_ITEM_ENVMAP2_OFFSET_X];
+        pParams->envXform[3] = pItem->appData[CAR_ITEM_ENVMAP2_OFFSET_Y];
         pParams->envFactor[0] = pParams->envFactor[1] = pParams->envFactor[2] = 1.0f;
         pParams->envFactor[3] = (uint8)shininess / 255.0f;
     }
@@ -308,7 +328,7 @@ static void CarPipeMeshParams(rw::Atomic* atomic, rwpipe::InstanceData* pInst, C
             fShininess = MAX(fShininess, SPECMAPPIPEDATAPTR(pMaterial)->fSpecularity);
         fShininess = MIN(MAX(fShininess, 0.0f), 1.0f);
 
-        float fStrength = (SSR_MIN_STRENGTH + (1.0f - SSR_MIN_STRENGTH) * fShininess) * (1.0f - s_nDirtLevel / SSR_MAX_DIRT * SSR_DIRT_FADE);
+        float fStrength = (SSR_MIN_STRENGTH + (1.0f - SSR_MIN_STRENGTH) * fShininess) * (1.0f - pItem->appData[CAR_ITEM_DIRT_LEVEL] / SSR_MAX_DIRT * SSR_DIRT_FADE);
         float fF0 = SSR_F0 + SSR_F0_SHININESS * fShininess;
         if (bTrace)
         {
@@ -359,15 +379,15 @@ void CCustomCarEnvMapPipeline::SetDirtLevel(uint32 dirtLevel)
     s_nDirtLevel = dirtLevel;
 }
 
-void CCustomCarEnvMapPipeline::CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header)
+void CCustomCarEnvMapPipeline::CustomPipeRenderCB(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHeader* header)
 {
     ZoneScopedN("CarEnvMapRender");
-    CustomPipeRender(atomic, header, CarPipeMeshParams);
+    CustomPipeRender(pItem, header, CarPipeMeshParams);
 }
 
 rwpipe::ObjPipeline* CCustomCarEnvMapPipeline::CreateCustomObjPipe()
 {
-    return CustomPipeCreate(CUSTOM_CAR_ENVMAP_PIPE_ID, CustomPipeRenderCB);
+    return CustomPipeCreate(CUSTOM_CAR_ENVMAP_PIPE_ID, CustomPipeRenderCB, CarPipeTake);
 }
 
 rw::bool32 CCustomCarEnvMapPipeline::CreatePipe(bool (*pHasNoExtraPasses)(rw::Atomic*))

@@ -657,6 +657,12 @@ public:
     void ApplyRollAndPitch(CPed* pPed);
     void RenderJetPack(CPed* pPed);
     rw::Clump* PlaceJetPack(CPed* pPed);
+    // the flames at its nozzles, once a frame on the main thread for a ped that's drawn, before its render
+    void UpdateJetPackEffect(CPed* pPed);
+    rw::Clump* GetJetPackClump() const
+    {
+        return m_pJetPackClump;
+    }
     // not going down: the flames flared up to full while it slowed the fall or sat on the ground
     int8 GetThrust()
     {

@@ -25,6 +25,6 @@ public:
     static float GetFxEnvShininess(rw::Material* pMaterial);
 
 private:
-    static void CustomPipeRenderCB(rw::Atomic* atomic, rwpipe::InstanceDataHeader* header);
+    static void CustomPipeRenderCB(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHeader* header);
     static rwpipe::ObjPipeline* CreateCustomObjPipe();
 };

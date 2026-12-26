@@ -24,6 +24,8 @@
 #include "FrameView.h"
 #include "RtShadows.h"
 
+#include <vector>
+
 // the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
 #define MAX_STENCIL_SHADOW_OBJECTS 64
 #define STENCIL_SHADOW_TYPE_BUILDING 1
@@ -65,6 +67,8 @@ CVector* pointIn;
 CStencilShadowEdge* pStencilShadowEdges;
 CStencilShadowObject* pStencilShadowObjects;
 CStencilShadowObject* pFreeStencilShadowObjects;
+/* the volumes' triangles as they're drawn, by StencilShadowsBeforeRender */
+static std::vector<CVector> s_aDrawnVolumes;
 
 rw::V3d vecStencilShadowLightDirection = {1.0f, 1.0f, -2.0f};
 
@@ -78,31 +82,6 @@ struct CStencilShadowEdge
 CStencilShadowObject::CStencilShadowObject() {}
 
 CStencilShadowObject::~CStencilShadowObject() {}
-
-// empties the temporary buffers
-void ResetStencilShadowBuffers()
-{
-    TempBufferIndicesStored = 0;
-    TempBufferVerticesStored = 0;
-}
-
-// takes indices from the temporary buffer
-uint16* AllocStencilShadowIndices(int32* pFirstIndex, int32 numIndices)
-{
-    uint16* pIndices = &TempBufferRenderIndexList[TempBufferIndicesStored];
-
-    *pFirstIndex = TempBufferIndicesStored;
-    TempBufferIndicesStored += numIndices;
-    return pIndices;
-}
-
-// takes vertices from the temporary buffer
-rw::RWDEVICE::Im3DVertex* AllocStencilShadowVertices(int32 numVertices)
-{
-    rw::RWDEVICE::Im3DVertex* pVertices = &TempVertexBuffer.m_3d[TempBufferVerticesStored];
-    TempBufferVerticesStored += numVertices;
-    return pVertices;
-}
 
 /* True for an object that's invisible, has exploded or has been shattered */
 inline bool IsStencilShadowCasterHidden(CEntity* pEntity)
@@ -457,7 +436,7 @@ CStencilShadowObject* FindStencilShadowObject(CEntity* pEntity)
 }
 
 inline void MoveStencilShadowObject(CStencilShadowObject** ppFrom, CStencilShadowObject** ppTo, CStencilShadowObject* pObject);
-bool RenderStencilShadowVolumes(const CRGBA& colourArg);
+static void RenderStencilShadowVolumes(const CRGBA& colour);
 
 /* The signed square of an entity's distance from its bounding sphere: negative inside it. Two copies, one for each
    type of shadow */
@@ -642,136 +621,46 @@ inline void MoveStencilShadowObject(CStencilShadowObject** ppFrom, CStencilShado
         pObject->m_pNext->m_pPrev = pObject;
 }
 
-void FlushStencilShadowBuffersIfFull(int32 numIndices, int32 numVertices)
+static void FlushStencilShadowBuffers()
 {
-    if (TempBufferIndicesStored + numIndices >= TEMPBUFFERINDEXSIZE || TempBufferVerticesStored + numVertices >= TEMPBUFFERVERTSIZE)
-    {
-        if (TempBufferIndicesStored && TempBufferVerticesStored)
-        {
-            rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
-            rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
-            {
-                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-                rw::im3d::End();
-            }
-            TempBufferVerticesStored = 0;
-            TempBufferIndicesStored = 0;
-        }
-    }
-}
-
-/* Draws every shadow's volume in colour, two triangles at a time and then the odd one out */
-bool RenderStencilShadowVolumes(const CRGBA& colourArg)
-{
-    CRGBA colour = colourArg;
-    CStencilShadowObject* pNext;
-
-    ResetStencilShadowBuffers();
-    for (CStencilShadowObject* pObject = pStencilShadowObjects; pObject; pObject = pNext)
-    {
-        CVector* pShadowVertices;
-        int32 numQuads;
-        int32 i;
-        int32 q;
-
-        pNext = pObject->m_pNext;
-        pShadowVertices = pObject->m_pVertices;
-        numQuads = pObject->m_nNumVertices / 6;
-        i = 0;
-        for (q = 0; q < numQuads; q++)
-        {
-            CVector v0 = pShadowVertices[i + 0];
-            CVector v1 = pShadowVertices[i + 1];
-            CVector v2 = pShadowVertices[i + 2];
-            CVector v3 = pShadowVertices[i + 3];
-            CVector v4 = pShadowVertices[i + 4];
-            CVector v5 = pShadowVertices[i + 5];
-            int32 first;
-
-            i += 6;
-            FlushStencilShadowBuffersIfFull(6, 6);
-            uint16* pIndices = AllocStencilShadowIndices(&first, 6);
-            pIndices[0] = first;
-            pIndices[1] = first + 1;
-            pIndices[2] = first + 2;
-            pIndices[3] = first + 3;
-            pIndices[4] = first + 4;
-            pIndices[5] = first + 5;
-            rw::RWDEVICE::Im3DVertex* pBase = AllocStencilShadowVertices(6);
-            rw::RWDEVICE::Im3DVertex* pVertices = pBase;
-            pVertices->setX(v0.x);
-            pVertices->setY(v0.y);
-            pVertices->setZ(v0.z);
-            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[1];
-            pVertices->setX(v1.x);
-            pVertices->setY(v1.y);
-            pVertices->setZ(v1.z);
-            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[2];
-            pVertices->setX(v2.x);
-            pVertices->setY(v2.y);
-            pVertices->setZ(v2.z);
-            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[3];
-            pVertices->setX(v3.x);
-            pVertices->setY(v3.y);
-            pVertices->setZ(v3.z);
-            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[4];
-            pVertices->setX(v4.x);
-            pVertices->setY(v4.y);
-            pVertices->setZ(v4.z);
-            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[5];
-            pVertices->setX(v5.x);
-            pVertices->setY(v5.y);
-            pVertices->setZ(v5.z);
-            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
-        }
-        if ((pObject->m_nNumVertices / 3) & 1)
-        {
-            CVector v0 = pShadowVertices[i + 0];
-            CVector v1 = pShadowVertices[i + 1];
-            CVector v2 = pShadowVertices[i + 2];
-            int32 first;
-
-            FlushStencilShadowBuffersIfFull(3, 3);
-            uint16* pIndices = AllocStencilShadowIndices(&first, 3);
-            pIndices[0] = first;
-            pIndices[1] = first + 1;
-            pIndices[2] = first + 2;
-            rw::RWDEVICE::Im3DVertex* pBase = AllocStencilShadowVertices(3);
-            rw::RWDEVICE::Im3DVertex* pVertices = pBase;
-            pVertices->setX(v0.x);
-            pVertices->setY(v0.y);
-            pVertices->setZ(v0.z);
-            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[1];
-            pVertices->setX(v1.x);
-            pVertices->setY(v1.y);
-            pVertices->setZ(v1.z);
-            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
-            pVertices = &pBase[2];
-            pVertices->setX(v2.x);
-            pVertices->setY(v2.y);
-            pVertices->setZ(v2.z);
-            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
-        }
-    }
-
-    if (TempBufferIndicesStored && TempBufferVerticesStored)
+    if (TempBufferVerticesStored)
     {
         rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
         rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
-        {
-            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            rw::im3d::End();
-        }
-        TempBufferVerticesStored = 0;
-        TempBufferIndicesStored = 0;
+        rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+        rw::im3d::End();
     }
-    return true;
+    TempBufferVerticesStored = 0;
+    TempBufferIndicesStored = 0;
+}
+
+void StencilShadowsBeforeRender()
+{
+    s_aDrawnVolumes.clear();
+    if (!AreStencilShadowsEnabled() || AreRtShadowsEnabled())
+        return;
+    for (CStencilShadowObject* pObject = pStencilShadowObjects; pObject; pObject = pObject->m_pNext)
+        s_aDrawnVolumes.insert(s_aDrawnVolumes.end(), pObject->m_pVertices, pObject->m_pVertices + pObject->m_nNumVertices / 3 * 3);
+}
+
+/* Draws every shadow's volume in colour */
+static void RenderStencilShadowVolumes(const CRGBA& colour)
+{
+    TempBufferVerticesStored = 0;
+    TempBufferIndicesStored = 0;
+    for (size_t i = 0; i < s_aDrawnVolumes.size(); i++)
+    {
+        /* a triangle isn't split */
+        if (i % 3 == 0 && TempBufferVerticesStored + 3 >= TEMPBUFFERVERTSIZE)
+            FlushStencilShadowBuffers();
+        rw::RWDEVICE::Im3DVertex& vertex = TempVertexBuffer.m_3d[TempBufferVerticesStored];
+        vertex.setX(s_aDrawnVolumes[i].x);
+        vertex.setY(s_aDrawnVolumes[i].y);
+        vertex.setZ(s_aDrawnVolumes[i].z);
+        vertex.setColor(colour.red, colour.green, colour.blue, colour.alpha);
+        TempBufferRenderIndexList[TempBufferIndicesStored++] = TempBufferVerticesStored++;
+    }
+    FlushStencilShadowBuffers();
 }
 
 /* Drops the shadows that are no longer wanted and, unless bCleanUpOnly, gives the vehicles, buildings and objects within

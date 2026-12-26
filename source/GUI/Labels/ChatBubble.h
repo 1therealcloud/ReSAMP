@@ -22,7 +22,8 @@ public:
     CChatBubble();
     // color is rgba as sent by RPC_ChatBubble
     void Add(uint16 player, const char* text, uint32 color, float drawDistance, int lifespan);
-    void Draw();
+    // stores the ones in range for the drawing (CLabel::Store)
+    void BeforeRender();
 };
 
 extern CChatBubble* pChatBubble;

@@ -79,9 +79,18 @@ void CustomPipeClose();
 // the world space direction of the car pipeline's specular light
 void CustomPipeSetSpecularLight(const rw::V3d& dir);
 // a mesh's passes, filled in by each pipeline. The colour lighting uses can be changed through pColour
-typedef void (*CustomPipeMeshParamsCB)(rw::Atomic* pAtomic, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour);
-// renders the atomic's meshes with the shared shader
-void CustomPipeRender(rw::Atomic* pAtomic, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams);
+typedef void (*CustomPipeMeshParamsCB)(const rwpipe::DrawItem* pItem, rwpipe::InstanceData* pInst, CPipeMeshParams* pParams, rw::RGBA* pColour);
+// what the pipelines keep in an item of the atomic's
+enum
+{
+    PIPE_ITEM_MESHES = 0x3, // ePipeMeshes
+    PIPE_ITEM_WIND_SHADED = 0x4,
+    PIPE_ITEM_SWAPPED = 0x8,         // has an object's own materials
+    PIPE_ITEM_NO_EXTRA_PASSES = 0x10 // a vehicle's
+};
+void CustomPipeTake(rw::Atomic* pAtomic, rwpipe::DrawItem* pItem);
+// renders the item's meshes with the shared shader
+void CustomPipeRender(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHeader* pHeader, CustomPipeMeshParamsCB getParams);
 
 // which of the atomics' meshes CustomPipeRender draws, the blended ones can wait for all that's solid
 enum ePipeMeshes
@@ -91,7 +100,7 @@ enum ePipeMeshes
     PIPE_MESHES_ALPHA,
 };
 void CustomPipeSetMeshes(ePipeMeshes meshes);
-// whether blended meshes were left out since CustomPipeSetMeshes
+// whether blended meshes are left out since CustomPipeSetMeshes, of what was drawn or put in a list
 bool CustomPipeSkippedAlpha();
 // the plain buildings' opaque meshes are drawn batched from here (the batched draws setting), at the end all at once
 // with the render state then, the cull mode each one's
@@ -109,7 +118,7 @@ bool CustomPipeIsTessellated(float dist);
 void CustomPipeSetBatchParams(uint32 pipeId, CustomPipeMeshParamsCB getParams);
 // the gpu culled draws (CGpuScene): whether they're on this frame, once before the scan
 bool CustomPipeSceneBegin();
-// an atomic's model as BatchAtomic batches it whole, -1 if it can't be
+// an atomic's model as BatchItem batches it whole, -1 if it can't be
 int32 CustomPipeSceneModel(rw::Atomic* pAtomic);
 // one of its own, with the materials it has now (rw::vk::sceneModel's cache)
 int32 CustomPipeSceneModel(rw::Atomic* pAtomic, rw::vk::BatchCache** ppCache);
@@ -117,8 +126,9 @@ int32 CustomPipeSceneModel(rw::Atomic* pAtomic, rw::vk::BatchCache** ppCache);
 void CustomPipeSceneDraw(int32 group);
 // only their depth, what's see through left out
 void CustomPipeSceneDrawDepth(int32 group);
-// a librw object pipeline with the default instancing and the render callback
-rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(rw::Atomic*, rwpipe::InstanceDataHeader*));
+// a librw object pipeline with the default instancing and the render callback. takeCB calls CustomPipeTake
+rwpipe::ObjPipeline* CustomPipeCreate(uint32 pipeId, void (*renderCB)(const rwpipe::DrawItem*, rwpipe::InstanceDataHeader*),
+                                      void (*takeCB)(rw::Atomic*, rwpipe::DrawItem*) = CustomPipeTake);
 // moves the wind's noise along with the weather's wind, once a frame
 void CustomPipeUpdateWind();
 // the curved triangles of the tessellation setting near the main camera, the cars' and the peds', once a frame
@@ -139,4 +149,4 @@ int32 CustomPipeGetReflectionMode();
 // the current camera's meshes can trace their reflections this frame (PIPE_ENV_RT)
 bool CustomPipeCanTraceReflections();
 // a building's env mapped glass, its env map's params set, traces its reflections near the camera by its shininess
-void CustomPipeTraceGlass(rw::Atomic* pAtomic, CPipeMeshParams* pParams, float fShininess);
+void CustomPipeTraceGlass(const rwpipe::DrawItem* pItem, CPipeMeshParams* pParams, float fShininess);

@@ -34,8 +34,6 @@
 static const float SECOND_LOD_DISTANCE = 150.0f;
 
 CBoat* CBoat::apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
-static uint16 KeepWaterOutIndices[6];
-static rw::RWDEVICE::Im3DVertex KeepWaterOutVertices[4];
 
 rw::Object* GetBoatAtomicObjectCB(rw::Object* pObject, void* data)
 {
@@ -518,6 +516,9 @@ void CBoat::Render()
 
     if (GetModelIndex() == MODEL_SKIMMER)
         return;
+
+    uint16 KeepWaterOutIndices[6];
+    rw::RWDEVICE::Im3DVertex KeepWaterOutVertices[4] = {};
 
     KeepWaterOutIndices[0] = 0;
     KeepWaterOutIndices[1] = 2;

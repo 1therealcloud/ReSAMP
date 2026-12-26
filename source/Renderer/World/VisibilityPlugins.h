@@ -2,11 +2,23 @@
 
 #include "../../Core/Templates/LinkList.h"
 #include "../../Core/_types.h"
+#include "Frame.h"
 
 class CBaseModelInfo;
 class CClumpModelInfo;
 class CEntity;
 class CPed;
+
+// the scene's entities are put in lists of draws first and drawn from them, so nothing that draws looks at the game's.
+// each of the parts' jobs has one (GetScenePartJob), and the main thread
+#define SCENE_LIST_MAIN NUM_SCENE_PART_JOBS
+#define NUM_SCENE_LISTS (NUM_SCENE_PART_JOBS + 1)
+
+// the draws of a scene list from first up to last
+struct SDrawRange
+{
+    int32 first, last;
+};
 
 class CVisibilityPlugins
 {
@@ -30,20 +42,33 @@ public:
     static void RenderAtomic(void* pObj, float dist);
     static void RenderBlurredAtomic(void* pObj, float dist);
     static void RenderAlphaAtomics();
-    // the boats' glass, after all that's sorted. the main thread's, that draws the boats
+    // empties a scene list, on the main thread. its draws start with the render states here, and are lit by pWorld's
+    // lights, the current one's without it
+    static void OpenSceneList(int32 list, rw::World* pWorld = NULL);
+    // what the thread draws goes in the list between them, the peds' weapons in one beside it
+    static void BeginSceneList(int32 list);
+    static void EndSceneList();
+    // of the one the thread has begun
+    static int32 GetSceneListLength();
+    static void DrawSceneList(int32 list, const SDrawRange& range);
+    // the glass of the boats the thread has put in its list, after them
+    static void CollectBoatAlphaAtomics();
+    // all the lists', after all that's sorted
     static void RenderBoatAlphaAtomics();
     // a boat drawn on its own (a model preview), whose atomics can't wait in the boat list for the fading entities
     static void RenderClumpBoatAlphaAtomics(rw::Clump* pClump);
     // optimisation: the sorted list in two halves by how long they take to draw, for two workers. the far one, half 0, is
     // drawn after nWithFar peds. without it all is in the far one
     static void SplitFadingEntities(int32 nWithFar);
+    // a half in the list of the job of its number, then its draws: the vehicles' solid ones and the rest
+    static void CollectFadingEntities(int32 half);
     static void RenderFadingVehiclesSolid(int32 half);
     static void RenderFadingEntities(int32 half);
     // the opaque meshes of the sorted buildings and objects that aren't fading, with the rest of the world
-    static void RenderSortedEntitiesOpaqueMeshes();
-    static void RenderFadingUnderwaterEntities();
+    static void CollectSortedEntitiesOpaqueMeshes();
+    static void CollectFadingUnderwaterEntities();
+    static void CollectReallyDrawLastObjects();
     static void RenderReallyDrawLastObjects();
-    static void RenderFadingEntities(CLinkList<CVisibilityPlugins::AlphaObjectInfo>&);
     static void RenderOrderedList(CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list);
     static bool InsertAtomicIntoSortedList(rw::Atomic* pAtomic, float dist, RenderFunction renderFn = RenderAtomic);
     static bool InsertAtomicIntoBoatSortedList(rw::Atomic* pAtomic, float dist);
@@ -65,6 +90,8 @@ public:
     static void SetAtomicFlag(rw::Atomic* pAtomic, uint16 flag);
     static void ClearAtomicFlag(rw::Atomic* pAtomic, uint16 flag);
     static int32 GetAtomicId(rw::Atomic* pAtomic);
+    // drawn with in place of its materials' alpha, those are shared. -1 for theirs
+    static void SetAtomicAlpha(rw::Atomic* pAtomic, int32 alpha);
     static void SetFrameHierarchyId(rw::Frame* pFrame, intptr_t value);
     static intptr_t GetFrameHierarchyId(rw::Frame* pFrame);
     static void SetClumpModelInfo(rw::Clump* pClump, CClumpModelInfo* pModelInfo);
@@ -94,9 +121,14 @@ public:
     static void SetAtomicRenderCallback(rw::Atomic* pAtomic, rw::Atomic::RenderCB renderCB);
     static void SetRenderWareCamera(rw::Camera* pCamera);
     static float GetDistanceSquaredFromCamera(rw::V3d* pVec);
+    // the weapons of a scene list's peds
+    static void RenderSceneListWeapons(int32 list);
+    // of all the lists, until the reset
     static void RenderWeaponPedsForPC();
     static void ResetWeaponPedsForPC();
+    // a ped drawn now, its weapon is drawn by the DrawWeaponsOfPeds after it
     static void AddWeaponPedForPC(CPed* pPed);
+    static void DrawWeaponsOfPeds();
 
 private:
     static void* AtomicConstructor(void* atom, int32 offset, int32 size);
@@ -135,12 +167,8 @@ private:
     static float ms_pedFadeDist;
     static float ms_cullCompsDist;
     static float ms_cullBigCompsDist;
-    // of the vehicle being drawn, the main thread's and the parts' worker's
-    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaList;
-    static CLinkList<CVisibilityPlugins::AlphaObjectInfo>& GetAlphaAtomicList();
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaEntityList;
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaUnderwaterEntityList;
-    static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaBoatAtomicList;
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo> m_alphaReallyDrawLastList;
 };
 

@@ -50,7 +50,7 @@ bool CLabelPool::Delete(uint16 wLabelID)
     return true;
 }
 
-void CLabelPool::Draw()
+void CLabelPool::BeforeRender()
 {
     if (!pLabel)
         return;
@@ -103,6 +103,6 @@ void CLabelPool::Draw()
                 continue;
             vecPos = pText->pos;
         }
-        pLabel->Draw(&vecPos, pText->text, pText->color, bShadow, pText->useLineOfSight);
+        pLabel->Store(vecPos, pText->text, pText->color, bShadow, pText->useLineOfSight);
     }
 }

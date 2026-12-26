@@ -79,7 +79,7 @@ void CChatBubble::Add(uint16 player, const char* text, uint32 color, float drawD
     m_nActive++;
 }
 
-void CChatBubble::Draw()
+void CChatBubble::BeforeRender()
 {
     CPlayerPool* players = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!FindPlayerPed() || !players || !pLabel || m_nActive == 0)
@@ -108,6 +108,6 @@ void CChatBubble::Draw()
         float camDist = (ped->GetPosition() - TheCamera.GetPosition()).Magnitude();
         int extra = entry->rows - 1;
         CVector position(bone.x, bone.y, bone.z + camDist * (extra * 0.0125f + 0.065f) + extra * 0.02f + 0.2f);
-        pLabel->Draw(&position, entry->text, entry->color, true, false);
+        pLabel->Store(position, entry->text, entry->color, true, false);
     }
 }

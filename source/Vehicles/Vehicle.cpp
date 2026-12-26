@@ -3270,20 +3270,9 @@ void CVehicle::DoBoatSplashes(float fForceMag)
     }
 }
 
-rw::Material* SetCompAlphaCB(rw::Material* pMaterial, void* pData)
-{
-    pMaterial->color.alpha = (uint8)(intptr_t)pData;
-    return pMaterial;
-}
-
 void CVehicle::SetComponentAtomicAlpha(rw::Atomic* pAtomic, int32 nAlpha)
 {
-    rw::Geometry* pGeom = pAtomic->geometry;
-    uint32 flags = pGeom->flags;
-    pGeom->flags = flags | rw::Geometry::MODULATE;
-    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++)
-        if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)(intptr_t)nAlpha))
-            break;
+    CVisibilityPlugins::SetAtomicAlpha(pAtomic, nAlpha & 0xFF);
 }
 
 void CVehicle::UpdateClumpAlpha()

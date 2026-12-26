@@ -175,6 +175,8 @@ public:
                                     float ShadowSideY);
     static void StoreShadowForPole(CEntity* pPole, float OffsetX, float OffsetY, float ShiftUp, float Length, float Width, uint32 Number);
     static void SetRenderModeForShadowType(uint8 ShadowType);
+    // once a frame, before anything is drawn: puts what's stored on the world's polygons, the drawing has a copy
+    static void BeforeRender();
     static void RenderStoredShadows();
     static void RenderStaticShadows();
     static void GeneratePolysForStaticShadow(int16 ShadowNum);
@@ -192,7 +194,6 @@ public:
                                    int32 ShadowType);
     static void CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red, uint8 Green,
                                     uint8 Blue, float ShadowDepth, float TextureScale, CPolyBunch** ppBunch, CRealTimeShadow* pRealTimeShadow, uint8* lightingMult);
-    static void UpdateStaticShadows();
     static void UpdatePermanentShadows();
     static void RemoveOilInArea(float MinX, float MaxX, float MinY, float MaxY);
     static void CalcPedShadowValues(CVector UnitVecToLight, float* pShadowFrontX, float* pShadowFrontY, float* pShadowSideX, float* pShadowSideY, float* pShadowDisplacementX,
@@ -202,18 +203,11 @@ public:
     static void TidyUpShadows();
     static void GunShotSetsOilOnFire(const CVector* pShotStart, const CVector* pShotEnd);
     static void AffectColourWithLighting(uint8 shadowType, uint8 lightingMult, uint8 origR, uint8 origG, uint8 origB, uint8* r, uint8* g, uint8* b);
-};
 
-class RenderBuffer
-{
-    static int32 IndicesToBeStored;
-    static int32 VerticesToBeStored;
-
-public:
-    static void ClearRenderBuffer();
-    static void StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, uint16** ppIndex, rw::RWDEVICE::Im3DVertex** ppVertex);
-    static void StopStoring();
-    static void RenderStuffInBuffer();
+private:
+    static void UpdateStaticShadows();
+    static void CastStoredShadows();
+    static void PutStaticShadows();
 };
 
 extern rw::Texture* gpShadowCarTex;

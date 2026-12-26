@@ -36,6 +36,7 @@
 #include <tracy/Tracy.hpp>
 
 #include <math.h>
+#include <vector>
 
 CBulletTrace CBulletTraces::aTraces[MAX_NUM_BULLET_TRACES];
 CRegisteredMotionBlurStreak CMotionBlurStreaks::aStreaks[MAX_NUM_MOTIONBLUR_STREAKS];
@@ -71,6 +72,33 @@ static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
 
+// a 3d marker as it's drawn
+struct SDrawnMarker
+{
+    CMatrix Matrix;
+    uint16 nType;
+    rw::RGBA Colour;
+    float fBrightness;
+};
+// an end checkpoint's flag
+struct SDrawnFlag
+{
+    CVector Coors;
+    float fSize;
+    rw::RGBA Colour;
+};
+// what this frame draws, copied by CSpecialFX::BeforeRender
+static std::vector<CBulletTrace> s_aDrawnBulletTraces;
+static std::vector<CRegisteredMotionBlurStreak> s_aDrawnStreaks;
+static std::vector<CBrightLight> s_aDrawnBrightLights;
+static std::vector<CShinyText> s_aDrawnShinyTexts;
+static std::vector<SDrawnMarker> s_aDrawnMarkers;
+static std::vector<C3dMarkers::user3dMarkers> s_aDrawnUserMarkers;
+static std::vector<C3dMarkers::directionArrows> s_aDrawnArrows;
+static std::vector<SDrawnFlag> s_aDrawnFlags;
+// the markers are all drawn with one atomic for each model
+static rw::Atomic* s_apMarkerAtomics[MARKER3D_NUM];
+
 float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
 float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
 uint16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
@@ -98,47 +126,40 @@ void C3dMarkers::User3dMarkerDeleteAll()
 
 void C3dMarkers::User3dMarkersDraw()
 {
-    float fSize = 0.8f; // 0.8f, unused
-
     bool bRenderStatesWereChanged = false;
 
-    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
+    for (const user3dMarkers& marker : s_aDrawnUserMarkers)
     {
-        if (ms_user3dMarkers[i].bActive)
+        if (!bRenderStatesWereChanged)
         {
-            if (!bRenderStatesWereChanged)
-            {
-                CPostEffects::ms_imf.cullMode = (rw::CullMode)rw::GetRenderState(rw::CULLMODE);
-                CPostEffects::ms_imf.bZTest = rw::GetRenderState(rw::ZTESTENABLE);
-                CPostEffects::ms_imf.bZWrite = rw::GetRenderState(rw::ZWRITEENABLE);
+            CPostEffects::ms_imf.cullMode = (rw::CullMode)rw::GetRenderState(rw::CULLMODE);
+            CPostEffects::ms_imf.bZTest = rw::GetRenderState(rw::ZTESTENABLE);
+            CPostEffects::ms_imf.bZWrite = rw::GetRenderState(rw::ZWRITEENABLE);
 
-                rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+            rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+            rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+            rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
 
-                bRenderStatesWereChanged = true;
-            }
-
-            rw::Clump* pClump = m_pRpClumpArray[MARKER3D_CONE];
-
-            rw::V3d pos = ms_user3dMarkers[i].pos;
-            rw::Frame* pFrame = pClump->getFrame();
-
-            pos.z += 0.25f * CMaths::Sin(DEGTORAD(m_angleDiamond));
-
-            pFrame->matrix.setIdentity();
-            pFrame->updateObjects();
-            pFrame->translate(&pos, rw::COMBINEREPLACE);
-
-            m_user3dMarkerColor.red = ms_user3dMarkers[i].r;
-            m_user3dMarkerColor.green = ms_user3dMarkers[i].g;
-            m_user3dMarkerColor.blue = ms_user3dMarkers[i].b;
-            m_user3dMarkerColor.alpha = 255;
-
-            FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
-
-            pClump->render();
+            bRenderStatesWereChanged = true;
         }
+
+        rw::Clump* pClump = m_pRpClumpArray[MARKER3D_CONE];
+
+        rw::V3d pos = marker.pos;
+        rw::Frame* pFrame = pClump->getFrame();
+
+        pFrame->matrix.setIdentity();
+        pFrame->updateObjects();
+        pFrame->translate(&pos, rw::COMBINEREPLACE);
+
+        m_user3dMarkerColor.red = marker.r;
+        m_user3dMarkerColor.green = marker.g;
+        m_user3dMarkerColor.blue = marker.b;
+        m_user3dMarkerColor.alpha = 255;
+
+        FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
+
+        pClump->render();
     }
 
     if (bRenderStatesWereChanged)
@@ -233,105 +254,100 @@ void C3dMarkers::DirectionArrowsDraw()
 {
     bool bRenderStatesWereChanged = false;
 
-    for (int32 i = 0; i < MAX_NUM_DIRECTION_ARROWS; i++)
+    for (const directionArrows& arrow : s_aDrawnArrows)
     {
-        if (ms_directionArrows[i].bActive)
+        if (!bRenderStatesWereChanged)
         {
-            if (!bRenderStatesWereChanged)
-            {
-                CPostEffects::ms_imf.cullMode = (rw::CullMode)rw::GetRenderState(rw::CULLMODE);
-                CPostEffects::ms_imf.bZTest = rw::GetRenderState(rw::ZTESTENABLE);
-                CPostEffects::ms_imf.bZWrite = rw::GetRenderState(rw::ZWRITEENABLE);
-                CPostEffects::ms_imf.bVertexAlpha = rw::GetRenderState(rw::VERTEXALPHA);
+            CPostEffects::ms_imf.cullMode = (rw::CullMode)rw::GetRenderState(rw::CULLMODE);
+            CPostEffects::ms_imf.bZTest = rw::GetRenderState(rw::ZTESTENABLE);
+            CPostEffects::ms_imf.bZWrite = rw::GetRenderState(rw::ZWRITEENABLE);
+            CPostEffects::ms_imf.bVertexAlpha = rw::GetRenderState(rw::VERTEXALPHA);
 
-                rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-                rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+            rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+            rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+            rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+            rw::SetRenderState(rw::VERTEXALPHA, FALSE);
 
-                bRenderStatesWereChanged = true;
-            }
-
-            rw::Clump* pClump = m_pRpClumpArray[MARKER3D_CONE];
-
-            rw::V3d pos = ms_directionArrows[i].pos;
-            rw::Frame* pFrame = pClump->getFrame();
-
-            pFrame->matrix.setIdentity();
-            pFrame->updateObjects();
-            pFrame->translate(&pos, rw::COMBINEREPLACE);
-
-            CVector norm;
-            norm.x = ms_directionArrows[i].normal.x;
-            norm.y = ms_directionArrows[i].normal.y;
-            norm.z = ms_directionArrows[i].normal.z;
-
-            CMatrix m_mat((&pFrame->matrix), false);
-            m_mat.UpdateRW();
-
-            CMatrix matrix;
-            matrix.Attach(m_mat.m_pRwMat, false);
-
-            CMatrix aMat;
-            aMat.SetUnity();
-
-            if (!(norm.x == 0.0f && norm.y == 0.0f && norm.z == 1.0f))
-            {
-                CVector vec, vec2, z_vec;
-                z_vec.x = 0.0f;
-                z_vec.y = 0.0f;
-                z_vec.z = 1.0f;
-                vec = CrossProduct(z_vec, norm);
-                vec.Normalise();
-                vec2 = CrossProduct(norm, vec);
-                vec2.Normalise();
-
-                aMat.xx = vec.x;
-                aMat.xy = vec2.x;
-                aMat.xz = norm.x;
-
-                aMat.yx = vec.y;
-                aMat.yy = vec2.y;
-                aMat.yz = norm.y;
-
-                aMat.zx = vec.z;
-                aMat.zy = vec2.z;
-                aMat.zz = norm.z;
-            }
-
-            matrix *= aMat;
-
-            matrix.Scale(ms_directionArrows[i].fSize);
-
-            matrix.UpdateRW();
-
-            pFrame->updateObjects();
-
-            m_user3dMarkerColor.red = 0;
-            m_user3dMarkerColor.green = 0;
-            m_user3dMarkerColor.blue = 0;
-            m_user3dMarkerColor.alpha = 255;
-
-            FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
-
-            pClump->render();
-
-            matrix.Scale(0.8f);
-
-            matrix.UpdateRW();
-            pFrame->updateObjects();
-
-            m_user3dMarkerColor.red = ms_directionArrows[i].r;
-            m_user3dMarkerColor.green = ms_directionArrows[i].g;
-            m_user3dMarkerColor.blue = ms_directionArrows[i].b;
-            m_user3dMarkerColor.alpha = ms_directionArrows[i].a;
-
-            FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
-
-            pClump->render();
-
-            ms_directionArrows[i].bActive = false;
+            bRenderStatesWereChanged = true;
         }
+
+        rw::Clump* pClump = m_pRpClumpArray[MARKER3D_CONE];
+
+        rw::V3d pos = arrow.pos;
+        rw::Frame* pFrame = pClump->getFrame();
+
+        pFrame->matrix.setIdentity();
+        pFrame->updateObjects();
+        pFrame->translate(&pos, rw::COMBINEREPLACE);
+
+        CVector norm;
+        norm.x = arrow.normal.x;
+        norm.y = arrow.normal.y;
+        norm.z = arrow.normal.z;
+
+        CMatrix m_mat((&pFrame->matrix), false);
+        m_mat.UpdateRW();
+
+        CMatrix matrix;
+        matrix.Attach(m_mat.m_pRwMat, false);
+
+        CMatrix aMat;
+        aMat.SetUnity();
+
+        if (!(norm.x == 0.0f && norm.y == 0.0f && norm.z == 1.0f))
+        {
+            CVector vec, vec2, z_vec;
+            z_vec.x = 0.0f;
+            z_vec.y = 0.0f;
+            z_vec.z = 1.0f;
+            vec = CrossProduct(z_vec, norm);
+            vec.Normalise();
+            vec2 = CrossProduct(norm, vec);
+            vec2.Normalise();
+
+            aMat.xx = vec.x;
+            aMat.xy = vec2.x;
+            aMat.xz = norm.x;
+
+            aMat.yx = vec.y;
+            aMat.yy = vec2.y;
+            aMat.yz = norm.y;
+
+            aMat.zx = vec.z;
+            aMat.zy = vec2.z;
+            aMat.zz = norm.z;
+        }
+
+        matrix *= aMat;
+
+        matrix.Scale(arrow.fSize);
+
+        matrix.UpdateRW();
+
+        pFrame->updateObjects();
+
+        m_user3dMarkerColor.red = 0;
+        m_user3dMarkerColor.green = 0;
+        m_user3dMarkerColor.blue = 0;
+        m_user3dMarkerColor.alpha = 255;
+
+        FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
+
+        pClump->render();
+
+        matrix.Scale(0.8f);
+
+        matrix.UpdateRW();
+        pFrame->updateObjects();
+
+        m_user3dMarkerColor.red = arrow.r;
+        m_user3dMarkerColor.green = arrow.g;
+        m_user3dMarkerColor.blue = arrow.b;
+        m_user3dMarkerColor.alpha = arrow.a;
+
+        FORLIST(lnk, pClump->atomics) if (!User3dMarkerAtomicCB(rw::Atomic::fromClump(lnk), NULL)) break;
+
+        pClump->render();
     }
 
     if (bRenderStatesWereChanged)
@@ -411,6 +427,30 @@ void CSpecialFX::Update()
     CBulletTraces::Update();
     CCheckpoints::Update();
     C3dMarkers::Update();
+}
+
+void CSpecialFX::BeforeRender()
+{
+    ZoneScopedN("CSpecialFX::BeforeRender");
+    s_aDrawnBulletTraces.clear();
+    for (const CBulletTrace& trace : CBulletTraces::aTraces)
+        if (trace.bIsUsed)
+            s_aDrawnBulletTraces.push_back(trace);
+
+    s_aDrawnStreaks.clear();
+    for (const CRegisteredMotionBlurStreak& streak : CMotionBlurStreaks::aStreaks)
+        if (streak.ID)
+            s_aDrawnStreaks.push_back(streak);
+
+    s_aDrawnBrightLights.assign(CBrightLights::aBrightLights, CBrightLights::aBrightLights + CBrightLights::NumBrightLights);
+    CBrightLights::NumBrightLights = 0;
+
+    s_aDrawnShinyTexts.assign(CShinyTexts::aShinyTexts, CShinyTexts::aShinyTexts + CShinyTexts::NumShinyTexts);
+    CShinyTexts::NumShinyTexts = 0;
+
+    // the checkpoints put the next frame's markers
+    C3dMarkers::BeforeRender();
+    CCheckpoints::BeforeRender();
 }
 
 void CSpecialFX::Render()
@@ -563,60 +603,57 @@ void CBulletTraces::Render()
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
-    for (int32 i = 0; i < MAX_NUM_BULLET_TRACES; i++)
+    for (const CBulletTrace& trace : s_aDrawnBulletTraces)
     {
-        if (aTraces[i].bIsUsed)
+        CVector camToStart = trace.Start - g_view.GetCamPosition();
+        camToStart.Normalise();
+        CVector traceVec = trace.End - trace.Start;
+        float traceLength = traceVec.Magnitude();
+        traceVec.Normalise();
+
+        CVector offsetVec = CrossProduct(camToStart, traceVec);
+        offsetVec.Normalise();
+
+        uint32 lifeTime = g_view.time - trace.TimeCreated;
+        float lifeRatio = lifeTime / (float)trace.LifeTime;
+        float invLifeRatio = 1.0f - lifeRatio;
+
+        float traceAlpha = trace.Opaqueness * invLifeRatio;
+        traceVertices[0].setColor(255, 255, 128, 0);
+        traceVertices[1].setColor(255, 255, 128, 0);
+        traceVertices[2].setColor(255, 255, 128, 0);
+        traceVertices[3].setColor(255, 255, 128, (uint8)traceAlpha);
+        traceVertices[4].setColor(255, 255, 128, 0);
+        traceVertices[5].setColor(255, 255, 128, 0);
+
+        float traceSize = trace.Size * invLifeRatio;
+        CVector scaledOffsetVec = offsetVec * traceSize;
+
+        CVector newStartPos = trace.End - traceVec * traceLength * invLifeRatio;
+
+        traceVertices[0].setX(newStartPos.x);
+        traceVertices[0].setY(newStartPos.y);
+        traceVertices[0].setZ(newStartPos.z);
+        traceVertices[1].setX(newStartPos.x + scaledOffsetVec.x);
+        traceVertices[1].setY(newStartPos.y + scaledOffsetVec.y);
+        traceVertices[1].setZ(newStartPos.z + scaledOffsetVec.z);
+        traceVertices[2].setX(newStartPos.x - scaledOffsetVec.x);
+        traceVertices[2].setY(newStartPos.y - scaledOffsetVec.y);
+        traceVertices[2].setZ(newStartPos.z - scaledOffsetVec.z);
+        traceVertices[3].setX(trace.End.x);
+        traceVertices[3].setY(trace.End.y);
+        traceVertices[3].setZ(trace.End.z);
+        traceVertices[4].setX(trace.End.x + scaledOffsetVec.x);
+        traceVertices[4].setY(trace.End.y + scaledOffsetVec.y);
+        traceVertices[4].setZ(trace.End.z + scaledOffsetVec.z);
+        traceVertices[5].setX(trace.End.x - scaledOffsetVec.x);
+        traceVertices[5].setY(trace.End.y - scaledOffsetVec.y);
+        traceVertices[5].setZ(trace.End.z - scaledOffsetVec.z);
+
+        rw::im3d::Transform(traceVertices, 6, NULL, rw::im3d::VERTEXRGBA);
         {
-            CVector camToStart = aTraces[i].Start - g_view.GetCamPosition();
-            camToStart.Normalise();
-            CVector traceVec = aTraces[i].End - aTraces[i].Start;
-            float traceLength = traceVec.Magnitude();
-            traceVec.Normalise();
-
-            CVector offsetVec = CrossProduct(camToStart, traceVec);
-            offsetVec.Normalise();
-
-            uint32 lifeTime = g_view.time - aTraces[i].TimeCreated;
-            float lifeRatio = lifeTime / (float)aTraces[i].LifeTime;
-            float invLifeRatio = 1.0f - lifeRatio;
-
-            float traceAlpha = aTraces[i].Opaqueness * invLifeRatio;
-            traceVertices[0].setColor(255, 255, 128, 0);
-            traceVertices[1].setColor(255, 255, 128, 0);
-            traceVertices[2].setColor(255, 255, 128, 0);
-            traceVertices[3].setColor(255, 255, 128, (uint8)traceAlpha);
-            traceVertices[4].setColor(255, 255, 128, 0);
-            traceVertices[5].setColor(255, 255, 128, 0);
-
-            float traceSize = aTraces[i].Size * invLifeRatio;
-            CVector scaledOffsetVec = offsetVec * traceSize;
-
-            CVector newStartPos = aTraces[i].End - traceVec * traceLength * invLifeRatio;
-
-            traceVertices[0].setX(newStartPos.x);
-            traceVertices[0].setY(newStartPos.y);
-            traceVertices[0].setZ(newStartPos.z);
-            traceVertices[1].setX(newStartPos.x + scaledOffsetVec.x);
-            traceVertices[1].setY(newStartPos.y + scaledOffsetVec.y);
-            traceVertices[1].setZ(newStartPos.z + scaledOffsetVec.z);
-            traceVertices[2].setX(newStartPos.x - scaledOffsetVec.x);
-            traceVertices[2].setY(newStartPos.y - scaledOffsetVec.y);
-            traceVertices[2].setZ(newStartPos.z - scaledOffsetVec.z);
-            traceVertices[3].setX(aTraces[i].End.x);
-            traceVertices[3].setY(aTraces[i].End.y);
-            traceVertices[3].setZ(aTraces[i].End.z);
-            traceVertices[4].setX(aTraces[i].End.x + scaledOffsetVec.x);
-            traceVertices[4].setY(aTraces[i].End.y + scaledOffsetVec.y);
-            traceVertices[4].setZ(aTraces[i].End.z + scaledOffsetVec.z);
-            traceVertices[5].setX(aTraces[i].End.x - scaledOffsetVec.x);
-            traceVertices[5].setY(aTraces[i].End.y - scaledOffsetVec.y);
-            traceVertices[5].setZ(aTraces[i].End.z - scaledOffsetVec.z);
-
-            rw::im3d::Transform(traceVertices, 6, NULL, rw::im3d::VERTEXRGBA);
-            {
-                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, traceIndices, 12);
-                rw::im3d::End();
-            }
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, traceIndices, 12);
+            rw::im3d::End();
         }
     }
 
@@ -667,35 +704,22 @@ void CMotionBlurStreaks::Update()
 
 void CMotionBlurStreaks::Render()
 {
-    int32 i;
-    bool bModeSetAllready = false;
+    if (s_aDrawnStreaks.empty())
+        return;
 
-    for (i = 0; i < MAX_NUM_MOTIONBLUR_STREAKS; i++)
-    {
-        if (aStreaks[i].ID)
-        {
-            if (!bModeSetAllready)
-            {
-                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-                rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-                rw::SetRenderState(rw::FOGENABLE, TRUE);
-                rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(g_view.colours.m_nSkyBottomRed, g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSkyBottomBlue, 255));
-                rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-                rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-                rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::FOGCOLOR, RWRGBALONG(g_view.colours.m_nSkyBottomRed, g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSkyBottomBlue, 255));
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
-                bModeSetAllready = true;
-            }
+    for (const CRegisteredMotionBlurStreak& streak : s_aDrawnStreaks)
+        streak.Render();
 
-            aStreaks[i].Render();
-        }
-    }
-
-    if (bModeSetAllready)
-    {
-        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
-        rw::SetRenderState(rw::VERTEXALPHA, FALSE);
-    }
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
 }
 
 void CMotionBlurStreaks::RegisterStreak(uintptr_t ID, uint8 R, uint8 G, uint8 B, uint8 A, CVector FirstPoint, CVector SecondPoint)
@@ -756,7 +780,7 @@ void CRegisteredMotionBlurStreak::Update()
     }
 }
 
-void CRegisteredMotionBlurStreak::Render()
+void CRegisteredMotionBlurStreak::Render() const
 {
     int32 i, Intensity, IntensityNext;
 
@@ -804,7 +828,7 @@ void CBrightLights::Render()
     int32 CurrentLight, Vertex, Index;
     float FlickerMin;
 
-    if (NumBrightLights == 0)
+    if (s_aDrawnBrightLights.empty())
         return;
 
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
@@ -817,14 +841,15 @@ void CBrightLights::Render()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    for (CurrentLight = 0; CurrentLight < NumBrightLights; CurrentLight++)
+    for (CurrentLight = 0; CurrentLight < (int32)s_aDrawnBrightLights.size(); CurrentLight++)
     {
+        const CBrightLight& light = s_aDrawnBrightLights[CurrentLight];
         if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 40)
             RenderOutGeometryBuffer();
 
         // flickers per 30 Hz tick
         FlickerMin = (((g_view.frameCounter30 + CurrentLight * 7919u) * 2654435761u) >> 24) * 0.2f;
-        CurrentType = aBrightLights[CurrentLight].Type;
+        CurrentType = light.Type;
 
         switch (CurrentType)
         {
@@ -848,10 +873,10 @@ void CBrightLights::Render()
                 break;
         }
 
-        if (aBrightLights[CurrentLight].DistToCam < BRIGHTLIGHT_FULL_DIST)
+        if (light.DistToCam < BRIGHTLIGHT_FULL_DIST)
             Alpha = 255;
         else
-            Alpha = (1.0f - (aBrightLights[CurrentLight].DistToCam - BRIGHTLIGHT_FULL_DIST) * (1.0f / 15.0f)) * 255.0f;
+            Alpha = (1.0f - (light.DistToCam - BRIGHTLIGHT_FULL_DIST) * (1.0f / 15.0f)) * 255.0f;
 
         switch (CurrentType)
         {
@@ -863,15 +888,10 @@ void CBrightLights::Render()
                 for (Vertex = 0; Vertex < 6; Vertex++)
                 {
                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setColor(Red, Green, Blue, Alpha);
-                    (TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(aBrightLights[CurrentLight].Coors.x +
-                                                                                   TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.x +
-                                                                                   TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.x),
-                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(aBrightLights[CurrentLight].Coors.y +
-                                                                                   TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.y +
-                                                                                   TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.y),
-                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(aBrightLights[CurrentLight].Coors.z +
-                                                                                   TrafficLightsUp[Vertex] * aBrightLights[CurrentLight].Up.z +
-                                                                                   TrafficLightsSide[Vertex] * aBrightLights[CurrentLight].Side.z));
+                    (TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(light.Coors.x + TrafficLightsUp[Vertex] * light.Up.x + TrafficLightsSide[Vertex] * light.Side.x),
+                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(light.Coors.y + TrafficLightsUp[Vertex] * light.Up.y + TrafficLightsSide[Vertex] * light.Side.y),
+                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(light.Coors.z + TrafficLightsUp[Vertex] * light.Up.z +
+                                                                                   TrafficLightsSide[Vertex] * light.Side.z));
                 }
 
                 for (Index = 0; Index < 12; Index++)
@@ -892,12 +912,9 @@ void CBrightLights::Render()
                     float X = Size * (CMaths::Sin(Vertex * (PI / 4.0f)));
                     float Z = Size * CMaths::Cos(Vertex * (PI / 4.0f));
                     TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setColor(Red, Green, Blue, Alpha);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(aBrightLights[CurrentLight].Coors.x + Z * aBrightLights[CurrentLight].Up.x +
-                                                                                  X * aBrightLights[CurrentLight].Side.x);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(aBrightLights[CurrentLight].Coors.y + Z * aBrightLights[CurrentLight].Up.y +
-                                                                                  X * aBrightLights[CurrentLight].Side.y);
-                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(aBrightLights[CurrentLight].Coors.z + Z * aBrightLights[CurrentLight].Up.z +
-                                                                                  X * aBrightLights[CurrentLight].Side.z);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(light.Coors.x + Z * light.Up.x + X * light.Side.x);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(light.Coors.y + Z * light.Up.y + X * light.Side.y);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(light.Coors.z + Z * light.Up.z + X * light.Side.z);
                 }
 
                 for (Index = 0; Index < 6; Index++)
@@ -917,7 +934,6 @@ void CBrightLights::Render()
     RenderOutGeometryBuffer();
 
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
-    NumBrightLights = 0;
 }
 
 void CBrightLights::RenderOutGeometryBuffer()
@@ -968,10 +984,9 @@ void CShinyTexts::Init()
 void CShinyTexts::Render()
 {
     uint8 Red, Green, Blue;
-    int32 CurrentText;
     rw::Texture* pCurrentTex = NULL;
 
-    if (NumShinyTexts == 0)
+    if (s_aDrawnShinyTexts.empty())
         return;
 
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
@@ -982,16 +997,16 @@ void CShinyTexts::Render()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    for (CurrentText = 0; CurrentText < NumShinyTexts; CurrentText++)
+    for (const CShinyText& text : s_aDrawnShinyTexts)
     {
         if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 64 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 64)
             RenderOutGeometryBuffer();
 
-        Red = aShinyTexts[CurrentText].Red;
-        Green = aShinyTexts[CurrentText].Green;
-        Blue = aShinyTexts[CurrentText].Blue;
+        Red = text.Red;
+        Green = text.Green;
+        Blue = text.Blue;
 
-        switch (aShinyTexts[CurrentText].Type)
+        switch (text.Type)
         {
             case 1: // CShinyText::HANDMAN
                 if (pCurrentTex != gpHandManTex)
@@ -1002,29 +1017,29 @@ void CShinyTexts::Render()
                 }
 
                 TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor(Red, Green, Blue, 255);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(aShinyTexts[CurrentText].Coors1.x);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(aShinyTexts[CurrentText].Coors1.y);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setZ(aShinyTexts[CurrentText].Coors1.z);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setU(aShinyTexts[CurrentText].Tex1U);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setV(aShinyTexts[CurrentText].Tex1V);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(text.Coors1.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(text.Coors1.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setZ(text.Coors1.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setU(text.Tex1U);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setV(text.Tex1V);
                 TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(Red, Green, Blue, 255);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(aShinyTexts[CurrentText].Coors2.x);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(aShinyTexts[CurrentText].Coors2.y);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(aShinyTexts[CurrentText].Coors2.z);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setU(aShinyTexts[CurrentText].Tex2U);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setV(aShinyTexts[CurrentText].Tex2V);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(text.Coors2.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(text.Coors2.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(text.Coors2.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setU(text.Tex2U);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setV(text.Tex2V);
                 TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor(Red, Green, Blue, 255);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setX(aShinyTexts[CurrentText].Coors3.x);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setY(aShinyTexts[CurrentText].Coors3.y);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setZ(aShinyTexts[CurrentText].Coors3.z);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setU(aShinyTexts[CurrentText].Tex3U);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setV(aShinyTexts[CurrentText].Tex3V);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setX(text.Coors3.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setY(text.Coors3.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setZ(text.Coors3.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setU(text.Tex3U);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setV(text.Tex3V);
                 TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setColor(Red, Green, Blue, 255);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setX(aShinyTexts[CurrentText].Coors4.x);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setY(aShinyTexts[CurrentText].Coors4.y);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setZ(aShinyTexts[CurrentText].Coors4.z);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setU(aShinyTexts[CurrentText].Tex4U);
-                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setV(aShinyTexts[CurrentText].Tex4V);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setX(text.Coors4.x);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setY(text.Coors4.y);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setZ(text.Coors4.z);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setU(text.Tex4U);
+                TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setV(text.Tex4V);
 
                 TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
                 TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
@@ -1040,8 +1055,6 @@ void CShinyTexts::Render()
     }
 
     RenderOutGeometryBuffer();
-
-    NumShinyTexts = 0;
 
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
@@ -1103,45 +1116,33 @@ void CShinyTexts::RegisterOne(CVector Coors1, CVector Coors2, CVector Coors3, CV
     }
 }
 
-rw::Atomic* MarkerAtomicCB(rw::Atomic* pAtomic, void* pData)
+// the model a marker's drawn with
+static int32 GetMarkerModel(uint16 nType)
 {
-    *(rw::Atomic**)pData = pAtomic;
+    switch (nType)
+    {
+        case MARKER3D_TUBE:
+            return MARKER3D_CYLINDER2;
+        case MARKER3D_ARROW2:
+            return MARKER3D_ARROW;
+        default:
+            return nType;
+    }
+}
+
+static rw::Atomic* CreateMarkerAtomic(rw::Clump* pClump)
+{
+    rw::Atomic* pAtomic = rw::Atomic::fromClump(pClump->atomics.link.next)->clone();
+    pAtomic->setFrame(rw::Frame::create());
+    CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, NULL);
     return pAtomic;
 }
 
-bool C3dMarker::AddMarker(uintptr_t nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
+void C3dMarker::AddMarker(uintptr_t nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
 {
     m_nIdentifier = nIdentifier;
 
     m_mat.SetUnity();
-
-    rw::Atomic* pLoadedAtomic = NULL;
-    if (nType == MARKER3D_TUBE)
-    {
-        FORLIST(lnk, C3dMarkers::m_pRpClumpArray[MARKER3D_CYLINDER2]->atomics) if (!MarkerAtomicCB(rw::Atomic::fromClump(lnk), &pLoadedAtomic)) break;
-    }
-    else if (nType == MARKER3D_ARROW2)
-    {
-        FORLIST(lnk, C3dMarkers::m_pRpClumpArray[MARKER3D_ARROW]->atomics) if (!MarkerAtomicCB(rw::Atomic::fromClump(lnk), &pLoadedAtomic)) break;
-    }
-    else
-    {
-        FORLIST(lnk, C3dMarkers::m_pRpClumpArray[nType]->atomics) if (!MarkerAtomicCB(rw::Atomic::fromClump(lnk), &pLoadedAtomic)) break;
-    }
-
-    rw::Atomic* pCurrentAtomic = pLoadedAtomic->clone();
-    rw::Frame* pFrame = rw::Frame::create();
-
-    pCurrentAtomic->setFrame(pFrame);
-    CVisibilityPlugins::SetAtomicRenderCallback(pCurrentAtomic, NULL);
-
-    rw::Geometry* pGeom = pCurrentAtomic->geometry;
-
-    pGeom->flags = pGeom->flags | rw::Geometry::MODULATE;
-
-    m_pRwObject = (rw::Object*)pCurrentAtomic;
-    m_mat.Attach((&pCurrentAtomic->getFrame()->matrix), false);
-    m_pMaterial = pGeom->matList.materials[0];
 
     m_fStdSize = m_fSize = fSize;
     rwColour.red = setr;
@@ -1156,45 +1157,23 @@ bool C3dMarker::AddMarker(uintptr_t nIdentifier, uint16 nType, float fSize, uint
     m_roofHeight = MARKER3D_NO_ROOF_HEIGHT;
     m_lastPosition = CVector(0.0f, 0.0f, 0.0f);
     m_OnScreenTestTime = CTimer::GetTimeInMilliseconds();
-
-    return m_pRwObject != NULL;
 }
 
-void C3dMarker::DeleteMarkerObject()
+void C3dMarker::Delete()
 {
     m_nIdentifier = 0;
     m_nStartTime = 0;
     m_bIsUsed = false;
     m_bIsActive = false;
     m_nType = MARKER3D_FREE;
-
-    rw::Frame* pFrame = ((rw::Atomic*)m_pRwObject)->getFrame();
-    ((rw::Atomic*)m_pRwObject)->destroy();
-    pFrame->destroy();
-    m_pRwObject = NULL;
 }
 
-void C3dMarker::Render()
+void C3dMarker::BeforeRender()
 {
     // the alpha used last, which the next marker's is nudged away from
     static uint8 nLastMarkerAlpha = 255;
 
-    if (m_pRwObject == NULL)
-        return;
-
-    if (m_nType == MARKER3D_CYLINDER2)
-    {
-        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-    }
-    else
-    {
-        rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
-    }
-
-    m_mat.UpdateRW();
-
-    CMatrix matrix;
-    matrix.Attach(m_mat.m_pRwMat, false);
+    CMatrix matrix = m_mat;
 
     if (m_nType == MARKER3D_TORUS || m_nType == MARKER3D_ARROW2)
     {
@@ -1232,9 +1211,6 @@ void C3dMarker::Render()
     if (m_nType == MARKER3D_TUBE)
         matrix.Scale(1.0f, 1.0f, 20.0f);
 
-    matrix.UpdateRW();
-    (((rw::Atomic*)m_pRwObject)->getFrame())->updateObjects();
-
     if (m_nType == MARKER3D_ARROW || m_nType == MARKER3D_CONE || m_nType == MARKER3D_CONE_NO_COLLISION)
     {
         rwColour.alpha = 255;
@@ -1249,18 +1225,27 @@ void C3dMarker::Render()
     }
     nLastMarkerAlpha = rwColour.alpha;
 
-    m_pMaterial->color = rwColour;
+    s_aDrawnMarkers.push_back({matrix, m_nType, rwColour, m_fBrightness});
+}
 
-    SetBrightMarkerColours(m_fBrightness);
+static void RenderMarker(const SDrawnMarker& marker)
+{
+    if (marker.nType == MARKER3D_CYLINDER2 || marker.nType == MARKER3D_ARROW2)
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    else
+        rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+
+    rw::Atomic* pAtomic = s_apMarkerAtomics[GetMarkerModel(marker.nType)];
+    marker.Matrix.UpdateRwMatrix(&pAtomic->getFrame()->matrix);
+    pAtomic->getFrame()->updateObjects();
+
+    pAtomic->geometry->matList.materials[0]->color = marker.Colour;
+
+    SetBrightMarkerColours(marker.fBrightness);
 
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
 
-    if (m_nType == MARKER3D_ARROW2)
-    {
-        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-    }
-
-    ((rw::Atomic*)m_pRwObject)->render();
+    pAtomic->render();
 
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
 
@@ -1305,7 +1290,6 @@ void C3dMarkers::Init()
 {
     for (int32 i = 0; i < MAX_NUM_3DMARKERS; i++)
     {
-        m_aMarkerArray[i].m_pRwObject = NULL;
         m_aMarkerArray[i].m_nType = MARKER3D_FREE;
         m_aMarkerArray[i].m_bIsUsed = false;
         m_aMarkerArray[i].m_bIsActive = false;
@@ -1348,6 +1332,10 @@ void C3dMarkers::Init()
 
     m_pRpClumpArray[MARKER3D_CONE] = m_pRpClumpArray[MARKER3D_CONE_NO_COLLISION] = m_pRpClumpArray[MARKER3D_ARROW] = LoadMarker("diamond_3");
 
+    s_apMarkerAtomics[MARKER3D_CYLINDER2] = CreateMarkerAtomic(m_pRpClumpArray[MARKER3D_CYLINDER2]);
+    s_apMarkerAtomics[MARKER3D_TORUS] = CreateMarkerAtomic(m_pRpClumpArray[MARKER3D_TORUS]);
+    s_apMarkerAtomics[MARKER3D_CONE] = s_apMarkerAtomics[MARKER3D_CONE_NO_COLLISION] = s_apMarkerAtomics[MARKER3D_ARROW] = CreateMarkerAtomic(m_pRpClumpArray[MARKER3D_ARROW]);
+
     CTxdStore::PopCurrentTxd();
 }
 
@@ -1366,9 +1354,19 @@ void C3dMarkers::Shutdown()
 {
     for (int32 i = 0; i < MAX_NUM_3DMARKERS; i++)
     {
-        if (m_aMarkerArray[i].m_pRwObject)
-            m_aMarkerArray[i].DeleteMarkerObject();
+        if (m_aMarkerArray[i].m_nType != MARKER3D_FREE)
+            m_aMarkerArray[i].Delete();
     }
+
+    for (int32 i : {MARKER3D_CYLINDER2, MARKER3D_TORUS, MARKER3D_ARROW})
+    {
+        if (!s_apMarkerAtomics[i])
+            continue;
+        rw::Frame* pFrame = s_apMarkerAtomics[i]->getFrame();
+        s_apMarkerAtomics[i]->destroy();
+        pFrame->destroy();
+    }
+    memset(s_apMarkerAtomics, 0, sizeof(s_apMarkerAtomics));
 
     for (int32 i = 0; i < MARKER3D_NUM; i++)
     {
@@ -1395,29 +1393,26 @@ void C3dMarkers::Update()
 
     for (int32 i = 0; i < MAX_NUM_3DMARKERS; i++)
     {
-        C3dMarker* pMarker = &m_aMarkerArray[i];
-        if (pMarker->m_bIsUsed)
-        {
-            pMarker->m_mat.UpdateRW();
-            ((rw::Frame*)pMarker->m_pRwObject->parent)->updateObjects();
-            pMarker->m_bIsActive = true;
-        }
+        if (m_aMarkerArray[i].m_bIsUsed)
+            m_aMarkerArray[i].m_bIsActive = true;
     }
 }
 
-void C3dMarkers::Render()
+// the markers not used since the last frame go
+void C3dMarkers::BeforeRender()
 {
     NumActiveMarkers = 0;
+    s_aDrawnMarkers.clear();
+    s_aDrawnUserMarkers.clear();
+    s_aDrawnArrows.clear();
 
-    ActivateDirectional();
-
-    static rw::RGBAf AmbientL;
-    static rw::RGBAf DirectL;
-
-    SetAmbientColours(&AmbientL);
-    SetDirectionalColours(&DirectL);
-
-    User3dMarkersDraw();
+    for (const user3dMarkers& marker : ms_user3dMarkers)
+    {
+        if (!marker.bActive)
+            continue;
+        s_aDrawnUserMarkers.push_back(marker);
+        s_aDrawnUserMarkers.back().pos.z += 0.25f * CMaths::Sin(DEGTORAD(m_angleDiamond));
+    }
 
     for (int32 i = 0; i < MAX_NUM_3DMARKERS; i++)
     {
@@ -1428,18 +1423,41 @@ void C3dMarkers::Render()
             if ((pMarker->m_fCameraRange < MARKER3D_RENDER_RANGE || IgnoreRenderLimit || pMarker->m_nType == MARKER3D_TORUS) &&
                 g_view.IsSphereVisible2d(pMarker->m_mat.GetTranslate(), 2.0f))
             {
-                pMarker->Render();
+                pMarker->BeforeRender();
             }
 
             pMarker->m_bIsUsed = false;
             pMarker->m_bIsActive = false;
             NumActiveMarkers++;
         }
-        else if (pMarker->m_pRwObject)
+        else if (pMarker->m_nType != MARKER3D_FREE)
         {
-            pMarker->DeleteMarkerObject();
+            pMarker->Delete();
         }
     }
+
+    for (directionArrows& arrow : ms_directionArrows)
+    {
+        if (arrow.bActive)
+            s_aDrawnArrows.push_back(arrow);
+        arrow.bActive = false;
+    }
+}
+
+void C3dMarkers::Render()
+{
+    ActivateDirectional();
+
+    static rw::RGBAf AmbientL;
+    static rw::RGBAf DirectL;
+
+    SetAmbientColours(&AmbientL);
+    SetDirectionalColours(&DirectL);
+
+    User3dMarkersDraw();
+
+    for (const SDrawnMarker& marker : s_aDrawnMarkers)
+        RenderMarker(marker);
 
     DirectionArrowsDraw();
 }
@@ -1566,7 +1584,7 @@ C3dMarker* C3dMarkers::PlaceMarker(uintptr_t nIdentifier, uint16 nType, CVector&
     {
         if (nType == MARKER3D_ARROW || nType == MARKER3D_CONE)
         {
-            float radius = ((rw::Atomic*)pMarker->m_pRwObject)->boundingSphere.radius;
+            float radius = s_apMarkerAtomics[MARKER3D_ARROW]->boundingSphere.radius;
 
             if (pMarker->m_lastPosition.MagnitudeSqr() < 0.0001f || CTimer::GetTimeInMilliseconds() - pMarker->m_OnScreenTestTime >= 2000)
             {
@@ -1688,7 +1706,7 @@ C3dMarker* C3dMarkers::PlaceMarker(uintptr_t nIdentifier, uint16 nType, CVector&
     else
     {
         if (pMarker->m_nIdentifier)
-            pMarker->DeleteMarkerObject();
+            pMarker->Delete();
 
         pMarker->m_LastMapReadX = 30000;
 
@@ -1713,8 +1731,6 @@ C3dMarker* C3dMarkers::PlaceMarker(uintptr_t nIdentifier, uint16 nType, CVector&
             if (!bFoundWaterHeight)
                 pMarker->UpdateZCoordinate(vecTempPlayerPos, fSize);
         }
-
-        pMarker->m_mat.UpdateRW();
 
         if (nType == MARKER3D_ARROW || nType == MARKER3D_ARROW2 || nType == MARKER3D_CONE || nType == MARKER3D_CONE_NO_COLLISION)
         {
@@ -1761,7 +1777,8 @@ C3dMarker* C3dMarkers::PlaceMarkerSet(uintptr_t nIdentifier, uint16 nType, CVect
     return pMarker;
 }
 
-void CCheckpoint::Render()
+// puts its marker and arrow for the next frame, and its flag for this one
+void CCheckpoint::BeforeRender()
 {
     switch (m_nType)
     {
@@ -1797,25 +1814,7 @@ void CCheckpoint::Render()
             aPos.z += 3.0f;
             if (m_nType == CHECKPOINT_ENDTUBE)
             {
-                rw::SetRenderStatePtr(rw::TEXTURERASTER, gpFinishFlagTex->raster);
-                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-                rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-                rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
-
-                rw::V3d ScreenCoors;
-                float ScaleX, ScaleY;
-
-                if (CSprite::CalcScreenCoors(aPos, &ScreenCoors, &ScaleX, &ScaleY, false, true))
-                {
-                    CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, m_fSize * ScaleX * 0.5f, m_fSize * ScaleY * 0.5f, rwColour.red, rwColour.green,
-                                                rwColour.blue, 255, 1.0f / ScreenCoors.z, rwColour.alpha, 0, 0);
-                }
-
-                rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
-                rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
-                rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-                rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+                s_aDrawnFlags.push_back({aPos, m_fSize, rwColour});
             }
             else
             {
@@ -2009,14 +2008,37 @@ void CCheckpoints::Update()
     }
 }
 
+void CCheckpoints::BeforeRender()
+{
+    s_aDrawnFlags.clear();
+    for (CCheckpoint& checkpoint : m_aCheckPtArray)
+        if (checkpoint.m_bIsUsed)
+            checkpoint.BeforeRender();
+}
+
 void CCheckpoints::Render()
 {
-    for (int32 i = 0; i < MAX_NUM_CHECKPOINTS; i++)
+    for (const SDrawnFlag& flag : s_aDrawnFlags)
     {
-        if (m_aCheckPtArray[i].m_bIsUsed)
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, gpFinishFlagTex->raster);
+        rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+        rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
+
+        rw::V3d ScreenCoors;
+        float ScaleX, ScaleY;
+
+        if (CSprite::CalcScreenCoors(flag.Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
         {
-            m_aCheckPtArray[i].Render();
+            CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, flag.fSize * ScaleX * 0.5f, flag.fSize * ScaleY * 0.5f, flag.Colour.red, flag.Colour.green,
+                                        flag.Colour.blue, 255, 1.0f / ScreenCoors.z, flag.Colour.alpha, 0, 0);
         }
+
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+        rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     }
 
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);

@@ -44,7 +44,6 @@ static int32 m_HeatHazeFXScanSizeY;
 static int32 m_HeatHazeFXRenderSizeX;
 static int32 m_HeatHazeFXRenderSizeY;
 
-static const float m_VisionFXDayNightBalance = 1.0f;
 static const int32 m_NightVisionGrainStrength = 48;
 static const float m_fNightVisionSwitchOnFXTime = 50.0f;
 static float m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
@@ -133,8 +132,6 @@ static float GetSpeedFXSpeedForThisFrame()
 static int32 hpX[NUM_HEAT_HAZE_PARTICLES];
 static int32 hpY[NUM_HEAT_HAZE_PARTICLES];
 static int32 hpS[NUM_HEAT_HAZE_PARTICLES];
-
-static float fDayNightBalanceParamOld;
 
 rw::Raster* CPostEffects::RasterCreatePostEffects(rw::Rect rect)
 {
@@ -439,6 +436,47 @@ void CPostEffects::ScriptHeatHazeFXSwitch(bool n)
     m_bHeatHazeFX = n;
 }
 
+// the effects this frame draws, as the game asked for them by BeforeRender
+static struct
+{
+    bool bNightVision;
+    bool bInfraredVision;
+    bool bHeatHazeFX;
+    bool bRainEnable;
+    float fSpeed; // SpeedFX's
+    bool bPhoto;  // the frame a photo is taken of, it's kept if the menu says so
+    bool bSavePhoto;
+} s_drawnFx;
+
+void CPostEffects::BeforeRender()
+{
+    s_drawnFx.bNightVision = m_bNightVision;
+    s_drawnFx.bInfraredVision = m_bInfraredVision;
+    s_drawnFx.bHeatHazeFX = m_bHeatHazeFX;
+    s_drawnFx.bRainEnable = m_bRainEnable;
+    s_drawnFx.fSpeed = GetSpeedFXSpeedForThisFrame();
+    m_bSpeedFXUserFlagCurrentFrame = true;
+
+    // the photo is the next frame, already without the hud
+    static bool bSavePhotoToGallery;
+    static bool bPhotoNextFrame;
+    s_drawnFx.bPhoto = false;
+    if (CWeapon::ms_bTakePhoto && !bPhotoNextFrame)
+    {
+        bPhotoNextFrame = true;
+        if (FrontEndMenuManager.m_PrefsSavePhotosToGallery)
+            bSavePhotoToGallery = true;
+    }
+    else if (CWeapon::ms_bTakePhoto)
+    {
+        s_drawnFx.bPhoto = true;
+        s_drawnFx.bSavePhoto = bSavePhotoToGallery;
+        bPhotoNextFrame = false;
+        bSavePhotoToGallery = false;
+        CWeapon::ms_bTakePhoto = false;
+    }
+}
+
 void CPostEffects::Render()
 {
     CRenderZone zone("CPostEffects::Render");
@@ -447,9 +485,8 @@ void CPostEffects::Render()
 
     // optimisation: the frame is copied only for the effects that sample it, the colour filter blends without it
     bool bUnderWater = g_view.weather.UnderWaterness >= GetWaterFXStartUnderWaterness();
-    float fSpeedFX = GetSpeedFXSpeedForThisFrame();
-    bool bSpeedFX = fSpeedFX >= FX_SPEED_VARS[0].fSpeedThreshHold;
-    if (m_bNightVision || m_bInfraredVision || bUnderWater || bSpeedFX)
+    bool bSpeedFX = s_drawnFx.fSpeed >= FX_SPEED_VARS[0].fSpeedThreshHold;
+    if (s_drawnFx.bNightVision || s_drawnFx.bInfraredVision || bUnderWater || bSpeedFX)
     {
         Scene.camera->endUpdate();
         rw::Raster::pushContext(pRasterFrontBuffer);
@@ -473,7 +510,7 @@ void CPostEffects::Render()
     col2.blue = g_view.colours.m_fPostFx2Blue;
     col2.alpha = g_view.colours.m_fPostFx2Alpha;
 
-    if (m_bNightVision)
+    if (s_drawnFx.bNightVision)
     {
         col.red = 64;
         col.green = 64;
@@ -482,7 +519,7 @@ void CPostEffects::Render()
         col2.green = 64;
         col2.blue = 64;
     }
-    if (m_bInfraredVision)
+    if (s_drawnFx.bInfraredVision)
     {
         col.red = 64;
         col.green = 64;
@@ -521,10 +558,9 @@ void CPostEffects::Render()
     ColourFilter(col, col2);
 
     if (bSpeedFX)
-        SpeedFX(fSpeedFX);
-    m_bSpeedFXUserFlagCurrentFrame = true;
+        SpeedFX(s_drawnFx.fSpeed);
 
-    if (m_bNightVision)
+    if (s_drawnFx.bNightVision)
     {
         NightVision();
         Grain(m_NightVisionGrainStrength);
@@ -532,13 +568,13 @@ void CPostEffects::Render()
     else
         m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
 
-    if (m_bInfraredVision)
+    if (s_drawnFx.bInfraredVision)
     {
         InfraredVision(m_InfraredVisionCol, m_InfraredVisionMainCol);
         Grain(m_InfraredVisionGrainStrength);
     }
 
-    if (m_bRainEnable || currentStrength)
+    if (s_drawnFx.bRainEnable || currentStrength)
     {
         if (currentStrength < g_view.weather.Rain * 128.0f)
             currentStrength++;
@@ -550,9 +586,9 @@ void CPostEffects::Render()
             Grain(currentStrength / 4);
     }
 
-    if (m_bHeatHazeFX || g_view.weather.HeatHaze > 0.0f || g_fxMan.m_foundHeatHazeInfo || g_view.weather.UnderWaterness >= GetWaterFXStartUnderWaterness())
+    if (s_drawnFx.bHeatHazeFX || g_view.weather.HeatHaze > 0.0f || g_fxMan.m_foundHeatHazeInfo || g_view.weather.UnderWaterness >= GetWaterFXStartUnderWaterness())
     {
-        if (m_bHeatHazeFX)
+        if (s_drawnFx.bHeatHazeFX)
             HeatHazeFX(1.0f, false);
         else if (g_view.weather.UnderWaterness >= GetWaterFXStartUnderWaterness())
             HeatHazeFX(1.0f, false);
@@ -605,30 +641,16 @@ void CPostEffects::Render()
     else
         gfWaterGreen = 0.0f;
 
-    static bool m_SavePhotoInGallery;
-    static bool done_wait_one_frame;
-    if (done_wait_one_frame == false)
+    if (s_drawnFx.bPhoto)
     {
-        if (CWeapon::ms_bTakePhoto)
-        {
-            if (FrontEndMenuManager.m_PrefsSavePhotosToGallery)
-                m_SavePhotoInGallery = true;
-            done_wait_one_frame = true;
-        }
-    }
-    else if (CWeapon::ms_bTakePhoto)
-    {
-        done_wait_one_frame = false;
         CTimer::Suspend();
-        if (m_SavePhotoInGallery)
+        if (s_drawnFx.bSavePhoto)
         {
             CVisibilityPlugins::RenderWeaponPedsForPC();
             CVisibilityPlugins::ResetWeaponPedsForPC();
             SavePhotoToGallery();
         }
         CTimer::Resume();
-        m_SavePhotoInGallery = false;
-        CWeapon::ms_bTakePhoto = false;
     }
 }
 
@@ -1043,17 +1065,6 @@ void CPostEffects::SpeedFX(float speed)
 
     DrawQuadSetDefaultUVs();
     ImmediateModeRenderStatesReStore();
-}
-
-void CPostEffects::FilterFX_StoreAndSetDayNightBalance()
-{
-    fDayNightBalanceParamOld = cbrGetDayNightBalanceParam();
-    cbrSetDayNightBalanceParam(m_VisionFXDayNightBalance);
-}
-
-void CPostEffects::FilterFX_RestoreDayNightBalance()
-{
-    cbrSetDayNightBalanceParam(fDayNightBalanceParamOld);
 }
 
 bool CPostEffects::IsVisionFXActive()

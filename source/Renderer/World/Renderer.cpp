@@ -13,6 +13,7 @@
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
+#include "../../Peds/Tasks/TaskJumpFall.h"
 #include "../../Vehicles/Bike.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../World/2dEffect.h"
@@ -24,6 +25,7 @@
 #include "../../World/Objects/Object.h"
 #include "../../World/Sector.h"
 #include "../../World/Streaming/Streaming.h"
+#include "../../World/Water/WaterLevel.h"
 #include "../../World/Weather/Clock.h"
 #include "../../World/Weather/TimeCycle.h"
 #include "../../World/World.h"
@@ -93,7 +95,7 @@ static const float gfLowLodScaleMinHeight = 80.0f;
 static const float gfLowLodScaleMaxHeight = 250.0f;
 static const float gfLowLodScaleMax = 2.2f;
 static const float TEST_BASE_LIGHTING_VAL = 0.05f;
-// the peds RenderEverythingBarRoads left for RenderDeferredPeds
+// the peds CollectEverythingBarRoads leaves for CollectDeferredPeds
 static CEntity* s_aDeferredPedPtrs[MAX_VISIBLE_ENTITY_PTRS];
 // the buildings and objects whose blended meshes are drawn after all that's solid
 static CEntity* s_aAlphaDeferredPtrs[MAX_VISIBLE_ENTITY_PTRS];
@@ -101,6 +103,16 @@ static CEntity* s_aLodAlphaDeferredPtrs[MAX_VISIBLE_LOD_PTRS];
 static int32 s_nNoOfDeferredPeds;
 static int32 s_nNoOfAlphaDeferred;
 static int32 s_nNoOfLodAlphaDeferred;
+// the passes' draws in the main thread's list, the deferred peds' in the first job's
+static SDrawRange s_sortedOpaqueDraws;
+static SDrawRange s_roadDraws;
+static SDrawRange s_barRoadsDraws;
+static SDrawRange s_lodDraws;
+static SDrawRange s_lodAlphaDraws;
+static SDrawRange s_alphaDraws;
+static SDrawRange s_deferredPedDraws;
+static SDrawRange s_underwaterDraws;
+static SDrawRange s_firstPersonDraws;
 // the visible entities' and lods' distances from the camera, as they were added
 static float s_aVisibleEntityDists[MAX_VISIBLE_ENTITY_PTRS];
 static float s_aVisibleLodDists[MAX_VISIBLE_LOD_PTRS];
@@ -238,48 +250,86 @@ void CRenderer::PreRender()
     CShadows::RenderExtraPlayerShadows();
 }
 
+// the alpha test of what's solid, an interior keeps the scene's start's
+static int32 GetSolidAlphaRef()
+{
+    return g_view.area == AREA_MAIN_MAP ? 140 : 2;
+}
+
+// and of what's sorted, as RenderEntity has it
+static int32 GetSortedAlphaRef()
+{
+    return g_view.area == AREA_MAIN_MAP ? 100 : 0;
+}
+
+static void SetEntityStates()
+{
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+
+    DeActivateDirectional();
+    SetAmbientColours();
+}
+
+static bool IsRoad(CEntity* pEntity)
+{
+    return pEntity->GetIsTypeBuilding() && ((CAtomicModelInfo*)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetWetRoadReflection();
+}
+
+void CRenderer::CollectRoads()
+{
+    ZoneScopedN("CRenderer::CollectRoads");
+    s_roadDraws.first = CVisibilityPlugins::GetSceneListLength();
+    SetEntityStates();
+    rw::SetRenderState(rw::ALPHATESTREF, 2);
+    for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
+    {
+        if (IsRoad(ms_aVisibleEntityPtrs[i]))
+            RenderOneRoad(ms_aVisibleEntityPtrs[i]);
+    }
+    s_roadDraws.last = CVisibilityPlugins::GetSceneListLength();
+}
+
 void CRenderer::RenderRoads()
 {
     CRenderZone zone("CRenderer::RenderRoads");
-    rw::SetRenderState(rw::FOGENABLE, TRUE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
-
-    DeActivateDirectional();
-    SetAmbientColours();
-
+    SetEntityStates();
     CGpuScene::Draw(GPU_SCENE_ROADS);
-
-    for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
-    {
-        CEntity* pEntity = ms_aVisibleEntityPtrs[i];
-        if (pEntity->GetIsTypeBuilding() && ((CAtomicModelInfo*)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetWetRoadReflection())
-            RenderOneRoad(pEntity);
-    }
+    CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_roadDraws);
 }
 
-static void SetFadingInStates()
+void CRenderer::CollectFadingInEntities(int32 half)
 {
-    rw::SetRenderState(rw::FOGENABLE, TRUE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
-
-    DeActivateDirectional();
-    SetAmbientColours();
+    ZoneScopedN("CRenderer::CollectFadingInEntities");
+    SetEntityStates();
+    CVisibilityPlugins::CollectFadingEntities(half);
 }
 
+// the batched vehicles' meshes are drawn with the thread's states, the rest with their own
 void CRenderer::RenderFadingInVehiclesSolid(int32 half)
 {
     CRenderZone zone("CRenderer::RenderFadingInVehiclesSolid");
-    SetFadingInStates();
+    SetEntityStates();
+    rw::SetRenderState(rw::ALPHATESTREF, GetSortedAlphaRef());
     CVisibilityPlugins::RenderFadingVehiclesSolid(half);
 }
 
 void CRenderer::RenderFadingInEntities(int32 half)
 {
     CRenderZone zone("CRenderer::RenderFadingInEntities");
-    SetFadingInStates();
+    SetEntityStates();
+    rw::SetRenderState(rw::ALPHATESTREF, GetSortedAlphaRef());
     CVisibilityPlugins::RenderFadingEntities(half);
+}
+
+void CRenderer::CollectFadingInUnderwaterEntities()
+{
+    ZoneScopedN("CRenderer::CollectFadingInUnderwaterEntities");
+    s_underwaterDraws.first = CVisibilityPlugins::GetSceneListLength();
+    SetEntityStates();
+    CVisibilityPlugins::CollectFadingUnderwaterEntities();
+    s_underwaterDraws.last = CVisibilityPlugins::GetSceneListLength();
 }
 
 void CRenderer::RenderFadingInUnderwaterEntities()
@@ -287,8 +337,11 @@ void CRenderer::RenderFadingInUnderwaterEntities()
     CRenderZone zone("CRenderer::RenderFadingInUnderwaterEntities");
     DeActivateDirectional();
     SetAmbientColours();
-
-    CVisibilityPlugins::RenderFadingUnderwaterEntities();
+    if (s_underwaterDraws.first == s_underwaterDraws.last)
+        return;
+    CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_underwaterDraws);
+    // as they leave it
+    rw::SetRenderState(rw::ALPHATESTREF, GetSortedAlphaRef());
 }
 
 static inline void Prefetch(const void* p)
@@ -411,10 +464,12 @@ static void RenderOneNonRoadOpaque(CEntity* pEntity, CEntity** apDeferred, int32
 }
 
 static bool s_bSorted[MAX_VISIBLE_ENTITY_PTRS];
-static bool s_bSortedOn;
+// those in the lists already, the mirror's pass put them there. a second time they were drawn twice
+static bool s_bInSortedList[MAX_VISIBLE_ENTITY_PTRS];
+static bool s_bSortedListsMade;
 
-// whether RenderEverythingBarRoads leaves the entity for later, put in its list
-bool CRenderer::SortMovingEntity(CEntity* pEntity, bool bDeferPeds)
+// whether the entity is drawn with what's sorted, put in its list
+bool CRenderer::PutInSortedList(CEntity* pEntity)
 {
     if (pEntity->GetIsTypeVehicle() || (pEntity->GetIsTypePed() && CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pEntity->GetRwObject()) != 255))
     {
@@ -437,60 +492,58 @@ bool CRenderer::SortMovingEntity(CEntity* pEntity, bool bDeferPeds)
         if (bUnderwater ? CVisibilityPlugins::InsertEntityIntoUnderwaterList(pEntity, dist) : CVisibilityPlugins::InsertEntityIntoSortedList(pEntity, dist))
             return true;
     }
-
-    if (bDeferPeds && pEntity->GetIsTypePed())
-    {
-        s_aDeferredPedPtrs[s_nNoOfDeferredPeds++] = pEntity;
-        return true;
-    }
     return false;
 }
 
-void CRenderer::SortMovingEntities()
+void CRenderer::SortMovingEntities(bool bDeferPeds)
 {
-    s_bSortedOn = true;
+    ZoneScopedN("CRenderer::SortMovingEntities");
     s_nNoOfDeferredPeds = 0;
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
-        s_bSorted[i] = SortMovingEntity(ms_aVisibleEntityPtrs[i], true);
+    {
+        CEntity* pEntity = ms_aVisibleEntityPtrs[i];
+        if (!s_bSortedListsMade)
+            s_bInSortedList[i] = PutInSortedList(pEntity);
+        s_bSorted[i] = s_bInSortedList[i];
+        if (!s_bSorted[i] && bDeferPeds && pEntity->GetIsTypePed())
+        {
+            s_aDeferredPedPtrs[s_nNoOfDeferredPeds++] = pEntity;
+            s_bSorted[i] = true;
+        }
 
-    // as RenderEverythingBarRoads has it
-    rw::SetRenderState(rw::FOGENABLE, TRUE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
-    const int32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
-    if (g_view.area == AREA_MAIN_MAP)
-        rw::SetRenderState(rw::ALPHATESTREF, 140);
-    DeActivateDirectional();
-    SetAmbientColours();
-    CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes();
-    rw::SetRenderState(rw::ALPHATESTREF, alphaRef);
+        // the flames, before the effects are drawn, once a frame
+        if (pEntity->GetIsTypePed() && !CMirrors::bRenderingReflection && pEntity->m_nFlags.bIsVisible && !((CPed*)pEntity)->m_nPedFlags.bDontRender)
+        {
+            if (CTaskSimpleJetPack* pJetPack = ((CPed*)pEntity)->GetPedIntelligence()->GetTaskJetPack())
+                pJetPack->UpdateJetPackEffect((CPed*)pEntity);
+        }
+    }
+    s_bSortedListsMade = true;
 }
 
-void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
+void CRenderer::CollectSortedOpaqueMeshes()
 {
-    CRenderZone zone("CRenderer::RenderEverythingBarRoads");
-    if (!s_bSortedOn)
-        s_nNoOfDeferredPeds = 0;
+    s_sortedOpaqueDraws.first = CVisibilityPlugins::GetSceneListLength();
+    SetEntityStates();
+    rw::SetRenderState(rw::ALPHATESTREF, GetSolidAlphaRef());
+    CVisibilityPlugins::CollectSortedEntitiesOpaqueMeshes();
+    s_sortedOpaqueDraws.last = CVisibilityPlugins::GetSceneListLength();
+}
+
+void CRenderer::CollectEverythingBarRoads()
+{
+    ZoneScopedN("CRenderer::CollectEverythingBarRoads");
     s_nNoOfAlphaDeferred = 0;
     s_nNoOfLodAlphaDeferred = 0;
 
-    rw::SetRenderState(rw::FOGENABLE, TRUE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
-
-    if (g_view.area == AREA_MAIN_MAP)
-        rw::SetRenderState(rw::ALPHATESTREF, 140);
-
-    CustomPipeBatchBegin();
-    CGpuScene::Draw(GPU_SCENE_MAIN);
+    s_barRoadsDraws.first = CVisibilityPlugins::GetSceneListLength();
+    SetEntityStates();
+    rw::SetRenderState(rw::ALPHATESTREF, GetSolidAlphaRef());
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
     {
         PrefetchRenderData(ms_aVisibleEntityPtrs, i, ms_nNoOfVisibleEntities);
         CEntity* pEntity = ms_aVisibleEntityPtrs[i];
-        if (pEntity->GetIsTypeBuilding() && ((CAtomicModelInfo*)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetWetRoadReflection())
-            continue;
-
-        if (s_bSortedOn ? s_bSorted[i] : SortMovingEntity(pEntity, bDeferPeds))
+        if (IsRoad(pEntity) || s_bSorted[i])
             continue;
 
         // optimisation: a building's or an object's blended meshes after all that's solid, the shader and blend don't
@@ -498,61 +551,90 @@ void CRenderer::RenderEverythingBarRoads(bool bDeferPeds)
         // roadsigns are drawn with it and a clump's atomics aren't all the custom pipes'
         RenderOneNonRoadOpaque(pEntity, s_aAlphaDeferredPtrs, s_nNoOfAlphaDeferred);
     }
-    CustomPipeBatchEnd();
-    if (!s_bSortedOn)
-        CVisibilityPlugins::RenderSortedEntitiesOpaqueMeshes();
-    s_bSortedOn = false;
+    s_barRoadsDraws.last = CVisibilityPlugins::GetSceneListLength();
 
-    float oldZShift = Scene.camera->zShift;
-    Scene.camera->endUpdate();
-    Scene.camera->zShift += LOD_Z_SHIFT;
-    Scene.camera->beginUpdate();
-
-    CustomPipeBatchBegin();
-    CGpuScene::Draw(GPU_SCENE_LODS);
+    s_lodDraws.first = s_barRoadsDraws.last;
     for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
     {
         PrefetchRenderData(ms_aVisibleLodPtrs, i, ms_nNoOfVisibleLods);
         RenderOneNonRoadOpaque(ms_aVisibleLodPtrs[i], s_aLodAlphaDeferredPtrs, s_nNoOfLodAlphaDeferred);
     }
-    CustomPipeBatchEnd();
+    s_lodDraws.last = CVisibilityPlugins::GetSceneListLength();
+}
+
+// the lods are drawn with the camera's depth moved
+static void DrawWithLodZShift(const SDrawRange& range, bool bOpaque)
+{
+    float oldZShift = Scene.camera->zShift;
+    Scene.camera->endUpdate();
+    Scene.camera->zShift += CRenderer::LOD_Z_SHIFT;
+    Scene.camera->beginUpdate();
+
+    if (bOpaque)
+    {
+        CustomPipeBatchBegin();
+        CGpuScene::Draw(GPU_SCENE_LODS);
+    }
+    CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, range);
+    if (bOpaque)
+        CustomPipeBatchEnd();
 
     Scene.camera->endUpdate();
     Scene.camera->zShift = oldZShift;
     Scene.camera->beginUpdate();
 }
 
-void CRenderer::RenderDeferredAlpha()
+static void SetSolidPassStates()
 {
-    CRenderZone zone("CRenderer::RenderDeferredAlpha");
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
     if (g_view.area == AREA_MAIN_MAP)
         rw::SetRenderState(rw::ALPHATESTREF, 140);
+}
+
+void CRenderer::RenderEverythingBarRoads()
+{
+    CRenderZone zone("CRenderer::RenderEverythingBarRoads");
+    SetSolidPassStates();
+
+    CustomPipeBatchBegin();
+    CGpuScene::Draw(GPU_SCENE_MAIN);
+    CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_barRoadsDraws);
+    CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_sortedOpaqueDraws);
+    CustomPipeBatchEnd();
+
+    DrawWithLodZShift(s_lodDraws, true);
+}
+
+void CRenderer::CollectDeferredAlpha()
+{
+    ZoneScopedN("CRenderer::CollectDeferredAlpha");
+    s_lodAlphaDraws.first = CVisibilityPlugins::GetSceneListLength();
+    SetEntityStates();
+    rw::SetRenderState(rw::ALPHATESTREF, GetSolidAlphaRef());
 
     // back to front, the lists are front to back, and the lods behind the rest
     CustomPipeSetMeshes(PIPE_MESHES_ALPHA);
-    if (s_nNoOfLodAlphaDeferred)
-    {
-        float oldZShift = Scene.camera->zShift;
-        Scene.camera->endUpdate();
-        Scene.camera->zShift += LOD_Z_SHIFT;
-        Scene.camera->beginUpdate();
+    for (int32 i = s_nNoOfLodAlphaDeferred - 1; i >= 0; i--)
+        RenderOneNonRoad(s_aLodAlphaDeferredPtrs[i]);
+    s_lodAlphaDraws.last = CVisibilityPlugins::GetSceneListLength();
 
-        for (int32 i = s_nNoOfLodAlphaDeferred - 1; i >= 0; i--)
-            RenderOneNonRoad(s_aLodAlphaDeferredPtrs[i]);
-
-        Scene.camera->endUpdate();
-        Scene.camera->zShift = oldZShift;
-        Scene.camera->beginUpdate();
-    }
+    s_alphaDraws.first = s_lodAlphaDraws.last;
     for (int32 i = s_nNoOfAlphaDeferred - 1; i >= 0; i--)
         RenderOneNonRoad(s_aAlphaDeferredPtrs[i]);
     CustomPipeSetMeshes(PIPE_MESHES_ALL);
-    s_nNoOfAlphaDeferred = 0;
-    s_nNoOfLodAlphaDeferred = 0;
+    s_alphaDraws.last = CVisibilityPlugins::GetSceneListLength();
+}
+
+void CRenderer::RenderDeferredAlpha()
+{
+    CRenderZone zone("CRenderer::RenderDeferredAlpha");
+    SetSolidPassStates();
+    if (s_lodAlphaDraws.first != s_lodAlphaDraws.last)
+        DrawWithLodZShift(s_lodAlphaDraws, false);
+    CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_alphaDraws);
 }
 
 static void PrepareAtomic(rw::Atomic* pAtomic)
@@ -574,55 +656,29 @@ static void PrepareRwObject(rw::Object* pObject)
         FORLIST(lnk, ((rw::Clump*)pObject)->atomics) PrepareAtomic(rw::Atomic::fromClump(lnk));
 }
 
-static bool PreparePed(CPed* pPed)
+static void PreparePed(CPed* pPed)
 {
-    // its render moves the flames' effects
-    if (pPed->GetPedIntelligence()->GetTaskJetPack())
-        return false;
     PrepareRwObject(pPed->GetRwObject());
     PrepareRwObject((rw::Object*)pPed->m_pWeaponClump);
     PrepareRwObject((rw::Object*)pPed->m_pGogglesClump);
-    return true;
+    if (CTaskSimpleJetPack* pJetPack = pPed->GetPedIntelligence()->GetTaskJetPack())
+        PrepareRwObject((rw::Object*)pJetPack->GetJetPackClump());
 }
 
-// a boat's or another's the main thread draws, whose weapons would go in the list the worker's draws
-static bool HasArmedOccupant(CVehicle* pVehicle)
+static bool s_bSortedBoats;
+
+bool CRenderer::HasSortedBoats()
 {
-    if (pVehicle->pDriver && pVehicle->pDriver->m_pWeaponClump)
-        return true;
-    for (int32 i = 0; i < MAX_PASSENGERS; i++)
-        if (pVehicle->pPassengers[i] && pVehicle->pPassengers[i]->m_pWeaponClump)
-            return true;
-    return false;
+    return s_bSortedBoats;
 }
 
-static bool IsAircraft(CVehicle* pVehicle)
+void CRenderer::PrepareParts()
 {
-    return pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE;
-}
-
-bool CRenderer::PrepareParts()
-{
-    // their lights are changed around each
-    if (CPostEffects::IsVisionFXActive())
-        return false;
+    ZoneScopedN("CRenderer::PrepareParts");
+    s_bSortedBoats = false;
 
     for (int32 i = 0; i < s_nNoOfDeferredPeds; i++)
-        if (!PreparePed((CPed*)s_aDeferredPedPtrs[i]))
-            return false;
-
-    // the main thread draws these. an aircraft writes its rotors' alpha to its model's materials
-    bool bAircraftUnderwater = false;
-    CLinkList<CVisibilityPlugins::AlphaObjectInfo>& underwater = CVisibilityPlugins::GetAlphaUnderwaterList();
-    for (CLink<CVisibilityPlugins::AlphaObjectInfo>* pLink = underwater.GetFirst()->GetNext(); pLink != underwater.GetLast(); pLink = pLink->GetNext())
-    {
-        CEntity* pEntity = (CEntity*)pLink->item.pObj;
-        if (!pEntity->GetIsTypeVehicle())
-            continue;
-        if (HasArmedOccupant((CVehicle*)pEntity))
-            return false;
-        bAircraftUnderwater |= IsAircraft((CVehicle*)pEntity);
-    }
+        PreparePed((CPed*)s_aDeferredPedPtrs[i]);
 
     CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list = CVisibilityPlugins::GetAlphaList();
     for (CLink<CVisibilityPlugins::AlphaObjectInfo>* pLink = list.GetFirst()->GetNext(); pLink != list.GetLast(); pLink = pLink->GetNext())
@@ -630,24 +686,17 @@ bool CRenderer::PrepareParts()
         CEntity* pEntity = (CEntity*)pLink->item.pObj;
         PrepareRwObject(pEntity->GetRwObject());
         if (pEntity->GetIsTypePed())
-        {
-            if (!PreparePed((CPed*)pEntity))
-                return false;
-        }
+            PreparePed((CPed*)pEntity);
         else if (pEntity->GetIsTypeVehicle())
         {
             CVehicle* pVehicle = (CVehicle*)pEntity;
-            // what keeps the water out of a boat is drawn from the main thread's buffer, its glass from its list
-            if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT)
-                return false;
-            if (bAircraftUnderwater && IsAircraft(pVehicle))
-                return false;
+            s_bSortedBoats |= pVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT;
             pVehicle->UpdateRemapTexture();
-            if (pVehicle->pDriver && !PreparePed(pVehicle->pDriver))
-                return false;
+            if (pVehicle->pDriver)
+                PreparePed(pVehicle->pDriver);
             for (int32 i = 0; i < MAX_PASSENGERS; i++)
-                if (pVehicle->pPassengers[i] && !PreparePed(pVehicle->pPassengers[i]))
-                    return false;
+                if (pVehicle->pPassengers[i])
+                    PreparePed(pVehicle->pPassengers[i]);
         }
         else if (pEntity->m_nFlags.bHasRoadsignText)
         {
@@ -657,8 +706,14 @@ bool CRenderer::PrepareParts()
                     PrepareRwObject((rw::Object*)pModelInfo->Get2dEffect(i)->attr.rs.m_rsAtomic);
         }
     }
+}
+
+void CRenderer::PrepareRastersOfParts()
+{
+    // what keeps the water out of the boats
+    if (s_bSortedBoats && gpWaterRaster)
+        rw::vk::preparePartRaster(gpWaterRaster);
     CustomPipePreparePart();
-    return true;
 }
 
 void CRenderer::SplitParts()
@@ -666,64 +721,67 @@ void CRenderer::SplitParts()
     CVisibilityPlugins::SplitFadingEntities(s_nNoOfDeferredPeds);
 }
 
+void CRenderer::CollectDeferredPeds()
+{
+    ZoneScopedN("CRenderer::CollectDeferredPeds");
+    s_deferredPedDraws.first = CVisibilityPlugins::GetSceneListLength();
+    SetEntityStates();
+    rw::SetRenderState(rw::ALPHATESTREF, GetSolidAlphaRef());
+    for (int32 i = 0; i < s_nNoOfDeferredPeds; i++)
+        RenderOneNonRoad(s_aDeferredPedPtrs[i]);
+    s_deferredPedDraws.last = CVisibilityPlugins::GetSceneListLength();
+}
+
 void CRenderer::RenderDeferredPeds()
 {
     CRenderZone zone("RenderDeferredPeds");
-    rw::SetRenderState(rw::FOGENABLE, TRUE);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+    SetSolidPassStates();
+    CVisibilityPlugins::DrawSceneList(0, s_deferredPedDraws);
+}
 
-    if (g_view.area == AREA_MAIN_MAP)
-        rw::SetRenderState(rw::ALPHATESTREF, 140);
+void CRenderer::CollectFirstPersonVehicle()
+{
+    s_firstPersonDraws.first = CVisibilityPlugins::GetSceneListLength();
+    if (m_pFirstPersonVehicle)
+    {
+        SetEntityStates();
+        // as the effects leave them
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+        rw::SetRenderState(rw::GSALPHATEST, FALSE);
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+        // without the windows for the one he shoots through
+        CPlayerPed* pPlayer = CWorld::Players[0].pPed;
+        rw::SetRenderState(rw::ALPHATESTREF, pPlayer->GetWeapon()->GetWeaponType() == WEAPONTYPE_MICRO_UZI ? 80 : 0);
 
-    for (int32 i = 0; i < s_nNoOfDeferredPeds; i++)
-        RenderOneNonRoad(s_aDeferredPedPtrs[i]);
+        RenderOneNonRoad(m_pFirstPersonVehicle);
 
-    s_nNoOfDeferredPeds = 0;
+        rw::SetRenderState(rw::GSALPHATEST, TRUE);
+    }
+    s_firstPersonDraws.last = CVisibilityPlugins::GetSceneListLength();
 }
 
 void CRenderer::RenderFirstPersonVehicle()
 {
     CRenderZone zone("CRenderer::RenderFirstPersonVehicle");
-    if (m_pFirstPersonVehicle)
-    {
-        WaitForSceneParts();
-        bool bDontDrawWindows = false;
-        CPlayerPed* pPlayer = CWorld::Players[0].pPed;
-        if (pPlayer->GetWeapon()->GetWeaponType() == WEAPONTYPE_MICRO_UZI)
-        {
-            bDontDrawWindows = true;
-            rw::SetRenderState(rw::ALPHATESTREF, 80);
-        }
+    if (s_firstPersonDraws.first == s_firstPersonDraws.last)
+        return;
+    CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_firstPersonDraws);
 
-        rw::SetRenderState(rw::FOGENABLE, TRUE);
-        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
-        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-
-        RenderOneNonRoad(m_pFirstPersonVehicle);
-
-        rw::SetRenderState(rw::FOGENABLE, FALSE);
-
-        if (bDontDrawWindows == true)
-            rw::SetRenderState(rw::ALPHATESTREF, 0);
-    }
+    // as it leaves them
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
 }
 
 void CRenderer::RenderOneRoad(CEntity* pEntity)
 {
-    if (CPostEffects::IsVisionFXActive())
-    {
-        CPostEffects::FilterFX_StoreAndSetDayNightBalance();
-        pEntity->Render();
-        CPostEffects::FilterFX_RestoreDayNightBalance();
-    }
-    else
-    {
-        pEntity->Render();
-    }
+    pEntity->Render();
 }
 
 void CRenderer::RenderOneNonRoad(CEntity* pEntity)
@@ -759,11 +817,8 @@ void CRenderer::RenderOneNonRoad(CEntity* pEntity)
             CPostEffects::NightVisionSetLights();
         if (CPostEffects::m_bInfraredVision)
             CPostEffects::InfraredVisionSetLightsForDefaultObjects();
-        CPostEffects::FilterFX_StoreAndSetDayNightBalance();
-        pEntity->Render();
-        CPostEffects::FilterFX_RestoreDayNightBalance();
     }
-    else
+
     {
         ZoneScopedN("rnr render");
         pEntity->Render();
@@ -783,6 +838,9 @@ void CRenderer::RenderOneNonRoad(CEntity* pEntity)
     }
 
     pEntity->RemoveLighting(ResetColours);
+
+    if (pEntity->GetIsTypePed() || pEntity->GetIsTypeVehicle())
+        CVisibilityPlugins::DrawWeaponsOfPeds();
 }
 
 bool CEntity::SetupLighting()
@@ -906,6 +964,7 @@ void CRenderer::ScanWorld()
     m_pFirstPersonVehicle = NULL;
 
     CVisibilityPlugins::InitAlphaEntityList();
+    s_bSortedListsMade = false;
 
     CWorld::AdvanceCurrentScanCode();
 

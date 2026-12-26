@@ -60,7 +60,7 @@ class FxSystem_c;
 #define NUM_CARDS_IN_STACK 312
 #define NUM_SCRIPT_EFFECT_SYSTEMS 32
 #define NUM_SCRIPT_SEARCHLIGHTS 8
-// the searchlights' cone ids (CHeli::SearchLightCone's UniqueID), one per ScriptSearchLightArray entry
+// the searchlights' cone ids (CHeli::StoreSearchLightCone's UniqueID), one per ScriptSearchLightArray entry
 #define SCRIPT_SEARCHLIGHT_ID_OFFSET 534
 #define NUM_SCRIPT_CHECKPOINTS 20
 #define NUM_SCRIPT_SEQUENCE_TASKS 64
@@ -587,11 +587,7 @@ public:
     static void MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity* pNewSearchLightTargetEntity, float Speed);
     static void MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float Speed);
     static void ProcessAllSearchLights();
-    static void RenderAllSearchLights();
-    static uint16 GetNumberOfSearchLights()
-    {
-        return NumberOfScriptSearchLights;
-    }
+    static void StoreAllSearchLights();
     static void AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject* pBaseObject, CObject* pHousingObject, CObject* pBulbObject, float OffsetX,
                                                      float OffsetY, float OffsetZ);
     static int32 AddScriptCheckpoint(float NewX, float NewY, float NewZ, float PointAtX, float PointAtY, float PointAtZ, float Size, int32 CheckpointType);

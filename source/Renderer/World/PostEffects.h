@@ -55,8 +55,6 @@ public:
         rw::Texture::FilterMode textureFilter;
     };
     static CPostEffects::imf ms_imf;
-    static void FilterFX_StoreAndSetDayNightBalance();
-    static void FilterFX_RestoreDayNightBalance();
     static void NightVisionSetLights();
     static void InfraredVisionSetLightsForDefaultObjects();
     static void DoScreenModeDependentInitializations();
@@ -68,6 +66,8 @@ public:
     static void ScriptNightVisionSwitch(bool n);
     static void ScriptInfraredVisionSwitch(bool n);
     static void ScriptHeatHazeFXSwitch(bool n);
+    // once a frame, before anything is drawn: which effects there are and the player's speed
+    static void BeforeRender();
     static void Render();
     static void ColourFilter(rw::RGBA col1, rw::RGBA col2);
     static void NightVision();

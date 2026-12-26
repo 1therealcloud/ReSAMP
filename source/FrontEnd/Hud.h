@@ -2,7 +2,6 @@
 
 #include "../Core/_types.h"
 
-class CPed;
 class CSprite2d;
 
 // CHud::Sprites' indices
@@ -112,7 +111,7 @@ public:
     static void Shutdown();
     static void ReInitialise();
     static void GetRidOfAllHudMessages(bool bIgnoreMissionTitle);
-    static float GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster);
+    static float GetYPosBasedOnHealth(float initial_pos, int8 adjuster);
     static void SetZoneName(char* pZoneName);
     static void SetHelpMessage(const char* pString, bool bQuick, bool bPermanent);
     static void SetHelpMessageWithNumber(char* pText, int32 Number, bool bQuick, bool bPermanent);
@@ -120,13 +119,15 @@ public:
     static void SetMessage(char* pMessage);
     static void SetBigMessage(char* pMessage, uint16 Row);
     static void ResetWastedText();
-    static void PrintArmourForPlayer(int32 player, int32 x, int32 y);
-    static void PrintBreathForPlayer(int32 player, int32 x, int32 y);
-    static void PrintHealthForPlayer(int32 player, int32 x, int32 y);
-    static void DrawWeaponAmmo(CPed* pPed, int32 x, int32 y, float fAlpha);
+    static void PrintArmour(int32 x, int32 y);
+    static void PrintBreath(int32 x, int32 y);
+    static void PrintHealth(int32 x, int32 y);
+    static void DrawWeaponAmmo(int32 x, int32 y, float fAlpha);
     static void Initialise();
     // the fonts, with the hud's colours
     static void InitialiseFont();
+    // once a frame, before anything is drawn: copies what it shows of the player, his vehicle and the camera
+    static void BeforeRender();
     static void Draw();
     static float DrawFadeState(DRAW_FADE_STATE flag, rw::bool32 change);
     static void DrawAfterFade();
@@ -135,7 +136,7 @@ public:
     static void DrawMissionTimers();
     static void DrawRadar();
     static bool IsRadarDrawn();
-    // after CRadar::UpdateMap, with the states Draw begins with. leaves those of SetStatesAfterRadar
+    // after CRadar::BeforeRender, with the states Draw begins with. leaves those of SetStatesAfterRadar
     static void RenderRadar();
     static void SetStatesBefore();
     static void SetStatesAfterRadar();
@@ -148,7 +149,7 @@ public:
     static void DrawMissionTitle();
     static void DrawPlayerInfo();
     static void DrawWanted();
-    static void DrawWeaponIcon(CPed* pPed, int32 x, int32 y, float fAlpha);
+    static void DrawWeaponIcon(int32 x, int32 y, float fAlpha);
 
     static char* m_pZoneName;
     static char* m_pLastZoneName;

@@ -95,6 +95,12 @@ int32 FxSystemBP_c::Update(float deltaTime)
     return 0;
 }
 
+void FxSystemBP_c::BeforeRender()
+{
+    for (int32 i = 0; i < m_numFxPrimBPs; i++)
+        m_fxPrimBPPtrs[i]->BeforeRender();
+}
+
 void FxSystemBP_c::Render(rw::Camera* camPtr, float brightness, bool doHeatHaze)
 {
     for (int32 i = 0; i < m_numFxPrimBPs; i++)

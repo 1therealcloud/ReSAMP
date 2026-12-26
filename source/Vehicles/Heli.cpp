@@ -25,6 +25,7 @@
 #include "../Renderer/World/RtShadows.h"
 #include "../Renderer/World/Shadows.h"
 #include "../Renderer/World/VisibilityPlugins.h"
+#include "../Scripts/Script.h"
 #include "../Weapons/Explosion.h"
 #include "../Weapons/Weapon.h"
 #include "../World/Camera/Camera.h"
@@ -40,6 +41,7 @@
 #include <tracy/Tracy.hpp>
 
 #include <new>
+#include <vector>
 
 bool CHeli::bHeliControlsCheat = false;
 uint32 CHeli::NumberOfSearchLights;
@@ -559,200 +561,213 @@ void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest,
     NumberOfSearchLights++;
 }
 
-void CHeli::RenderAllHeliSearchLights()
+// a cone as it's drawn, by StoreSearchLightCone
+struct SSearchLightCone
 {
-    uint8 loop;
+    CVector Position;
+    CVector Direction;
+    float TargetZ;
+    float Radius;
+    float TopRadius;
+};
+static std::vector<SSearchLightCone> s_aSearchLightCones;
 
-    for (loop = 0; loop < NumberOfSearchLights; loop++)
+// a cone's edge, the angle in 40ths of a turn: from its top down to its target's height
+static void GetSearchLightConeEdge(const SSearchLightCone& cone, int32 angle, CVector& posTop, CVector& posBot)
+{
+    CVector vecZ(0.0f, 0.0f, 1.0f);
+    CVector vecRight = CrossProduct(cone.Direction, vecZ);
+    vecRight.Normalise();
+    CVector vecUp = CrossProduct(vecRight, cone.Direction);
+    vecUp.Normalise();
+
+    float offsetRight = CMaths::Sin(angle * (PI / 20.0f));
+    float offsetUp = CMaths::Cos(angle * (PI / 20.0f));
+
+    posTop = cone.Position + vecRight * offsetRight * cone.TopRadius;
+    posTop += vecUp * offsetUp * cone.TopRadius;
+
+    posBot = cone.Position + cone.Direction * 100.0f + vecRight * offsetRight * cone.Radius;
+    posBot += vecUp * offsetUp * cone.Radius;
+
+    float ratio = (posTop.z - cone.TargetZ) / (posTop.z - posBot.z);
+    CVector topToBot = posBot - posTop;
+    posBot = posTop + topToBot * ratio;
+}
+
+void CHeli::BeforeRender()
+{
+    ZoneScopedN("CHeli::BeforeRender");
+    s_aSearchLightCones.clear();
+
+    for (uint32 loop = 0; loop < NumberOfSearchLights; loop++)
     {
-        SearchLightCone(HeliSearchLights[loop].UniqueID, HeliSearchLights[loop].vecSourcePosition, HeliSearchLights[loop].vecTargetPosition, HeliSearchLights[loop].radius,
-                        HeliSearchLights[loop].brightness, HeliSearchLights[loop].ClipIfColliding, HeliSearchLights[loop].bRenderGroundLight,
-                        &HeliSearchLights[loop].vecEllipseCentre, &HeliSearchLights[loop].vecEllipseForward, &HeliSearchLights[loop].vecEllipseSide, false, 0.05f, 0.0f, 0.0f,
-                        1.0f);
+        HeliSearchLight& light = HeliSearchLights[loop];
+        StoreSearchLightCone(light.UniqueID, light.vecSourcePosition, light.vecTargetPosition, light.radius, light.brightness, light.bRenderGroundLight, &light.vecEllipseCentre,
+                             &light.vecEllipseForward, &light.vecEllipseSide, 0.05f);
+    }
+
+    CTheScripts::StoreAllSearchLights();
+}
+
+void CHeli::StoreSearchLightCone(int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool doGroundLight, CVector* pVecEllipseCentre,
+                                 CVector* pVecEllipseForward, CVector* pVecEllipseSide, float topRadius)
+{
+    CVector targetVec;
+    targetVec = targetPos - position;
+    targetVec.Normalise();
+    targetPos += targetVec * 3.0f;
+
+    CVector lightToCam = g_view.GetCamPosition() - position;
+    lightToCam.Normalise();
+
+    float dotBrightness = DotProduct(targetVec, lightToCam);
+    if (dotBrightness < 0.0f)
+        dotBrightness = 0.0f;
+    dotBrightness = dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness;
+
+    // the corona is at the light itself
+    CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (uint8)(dotBrightness * 255.0f), position, dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
+                             CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
+                             CORONA_DEFAULT_FADE_SPEED, false, false);
+
+    // optimisation: no cone, its ground light or its line of sight when they're off the screen. the cone ends 100
+    // from its top at most, the ground light at the target, as wide as 120 at most
+    const float length = (targetPos - position).Magnitude();
+    if (!g_view.IsSphereVisible(position, MAX(100.0f + topRadius, length + 120.0f)))
+        return;
+
+    CColPoint colPoint;
+    CEntity* pEntity;
+    if (CWorld::ProcessLineOfSight(position, targetPos, colPoint, pEntity, true, false, false, false, false, false, false, false))
+        targetPos = colPoint.GetPosition();
+
+    const SSearchLightCone cone = {position, targetVec, targetPos.z, radius, topRadius};
+    s_aSearchLightCones.push_back(cone);
+
+    CVector shadowPos = targetPos;
+    CVector posTop, forward, side;
+    GetSearchLightConeEdge(cone, 20, posTop, forward);
+    GetSearchLightConeEdge(cone, 30, posTop, side);
+    forward -= shadowPos;
+    side -= shadowPos;
+
+    *pVecEllipseCentre = shadowPos;
+    *pVecEllipseForward = forward;
+    *pVecEllipseSide = side;
+
+    // ray traced lights light the ground themselves, added with the light before the frame's build
+    if (doGroundLight && !AreRtLightsEnabled())
+    {
+        shadowPos.z += 5.0f;
+        forward *= 1.2f;
+        side *= 1.2f;
+
+        if (forward.Magnitude2D() < 100.0f && side.Magnitude2D() < 100.0f)
+        {
+            CVector camToLight = targetPos - g_view.GetCamPosition();
+            camToLight.z = 0.0f;
+            float distToCam = camToLight.Magnitude();
+
+            if (distToCam > 25.0f)
+                return;
+
+            brightness *= 1.0f - distToCam * 0.04f;
+            brightness *= 0.5f;
+            CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x, forward.y, side.x, side.y, (int16)(brightness * 128.0f),
+                                              (uint8)(brightness * 200.0f), (uint8)(brightness * 200.0f), (uint8)(brightness * 255.0f), SHADOW_DEFAULT_DEPTH, true, 1.0f, NULL,
+                                              false);
+        }
     }
 }
 
-void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool clipIfColliding, bool doGroundLight,
-                            CVector* pVecEllipseCentre, CVector* pVecEllipseForward, CVector* pVecEllipseSide, bool bFromScript, float topRadius, float normalX, float normalY,
-                            float normalZ)
+static void RenderSearchLightCone(const SSearchLightCone& cone)
 {
-    CVector cornerVertices[4];
     float vertexAlphas[82];
     float vertexAlphaMults[82];
 
+    CVector lightToCam = g_view.GetCamPosition() - cone.Position;
+    lightToCam.Normalise();
+
+    float maxAlphaMult = 0.0f;
+
+    TempBufferIndicesStored = 0;
+    TempBufferVerticesStored = 0;
+
+    for (int32 i = 0; i <= 40; i++)
     {
-        CVector targetVec;
-        targetVec = targetPos - position;
-        targetVec.Normalise();
-        targetPos += targetVec * 3.0f;
+        CVector posTop, posBot;
+        GetSearchLightConeEdge(cone, i, posTop, posBot);
 
-        CVector fakePos = position + targetVec * 100.0f;
-
-        CVector lightToCam = g_view.GetCamPosition() - position;
-        lightToCam.Normalise();
-
-        float dotBrightness = DotProduct(targetVec, lightToCam);
-        if (dotBrightness < 0.0f)
-            dotBrightness = 0.0f;
-        dotBrightness = dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness;
-
-        // the corona is at the light itself
-        CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (uint8)(dotBrightness * 255.0f), position, dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
-                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM,
-                                 false, CORONA_DEFAULT_FADE_SPEED, false, false);
-
-        // optimisation: no cone, its ground light or its line of sight when they're off the screen. the cone ends 100
-        // from its top at most, the ground light at the target, as wide as 120 at most
-        const float length = (targetPos - position).Magnitude();
-        if (!g_view.IsSphereVisible(position, MAX(100.0f + topRadius, length + 120.0f)))
-            return;
-
-        CColPoint colPoint;
-        CEntity* pEntity;
-        if (CWorld::ProcessLineOfSight(position, targetPos, colPoint, pEntity, true, false, false, false, false, false, false, false))
-            targetPos = colPoint.GetPosition();
-
-        float maxAlphaMult = 0.0f;
-
-        TempBufferIndicesStored = 0;
-        TempBufferVerticesStored = 0;
-
-        for (int32 i = 0; i <= 40; i++)
+        float lightLength = (posBot - posTop).Magnitude();
+        if (lightLength > 100.0f)
         {
-            CVector vecZ(0.0f, 0.0f, 1.0f);
-            CVector vecRight = CrossProduct(targetVec, vecZ);
-            vecRight.Normalise();
-            CVector vecUp = CrossProduct(vecRight, targetVec);
-            vecUp.Normalise();
-
-            float offsetRight = CMaths::Sin(i * (PI / 20.0f));
-            float offsetUp = CMaths::Cos(i * (PI / 20.0f));
-
-            CVector posTop = position + vecRight * offsetRight * topRadius;
-            posTop += vecUp * offsetUp * topRadius;
-
-            CVector posBot = fakePos + vecRight * offsetRight * radius;
-            posBot += vecUp * offsetUp * radius;
-
-            float ratio = (posTop.z - targetPos.z) / (posTop.z - posBot.z);
             CVector topToBot = posBot - posTop;
-            posBot = posTop + topToBot * ratio;
+            topToBot.Normalise();
+            posBot = posTop + topToBot * 100.0f;
+        }
 
-            if (i == 0)
-                cornerVertices[0] = posBot;
-            else if (i == 10)
-                cornerVertices[1] = posBot;
-            else if (i == 20)
-                cornerVertices[2] = posBot;
-            else if (i == 30)
-                cornerVertices[3] = posBot;
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setX(posTop.x);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setY(posTop.y);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setZ(posTop.z);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(posBot.x);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(posBot.y);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(posBot.z);
 
-            float lightLength = (posBot - posTop).Magnitude();
-            if (lightLength > 100.0f)
-            {
-                CVector topToBot = posBot - posTop;
-                topToBot.Normalise();
-                posBot = posTop + topToBot * 100.0f;
-            }
+        float alphaTop = (0.1f + CCustomBuildingDNPipeline::GetDNBalanceParam() * 0.15f);
+        float alphaBot = 0.0f;
 
-            TempVertexBuffer.m_3d[TempBufferVerticesStored].setX(posTop.x);
-            TempVertexBuffer.m_3d[TempBufferVerticesStored].setY(posTop.y);
-            TempVertexBuffer.m_3d[TempBufferVerticesStored].setZ(posTop.z);
-            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(posBot.x);
-            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(posBot.y);
-            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(posBot.z);
+        CVector stripVec = posTop - cone.Position;
+        stripVec.Normalise();
 
-            float alphaTop = (0.1f + CCustomBuildingDNPipeline::GetDNBalanceParam() * 0.15f);
-            float alphaBot = 0.0f;
+        float dotProd = DotProduct(lightToCam, stripVec);
+        dotProd = ABS(dotProd);
+        dotProd = dotProd * dotProd;
 
-            CVector stripVec = posTop - position;
-            stripVec.Normalise();
+        maxAlphaMult = MAX(dotProd, maxAlphaMult);
 
-            float dotProd = DotProduct(lightToCam, stripVec);
-            dotProd = ABS(dotProd);
-            dotProd = dotProd * dotProd;
+        vertexAlphas[TempBufferVerticesStored] = alphaTop;
+        vertexAlphaMults[TempBufferVerticesStored] = dotProd;
+        vertexAlphas[TempBufferVerticesStored + 1] = alphaBot;
+        vertexAlphaMults[TempBufferVerticesStored + 1] = dotProd;
 
-            maxAlphaMult = MAX(dotProd, maxAlphaMult);
+        if (i != 40)
+        {
+            TempBufferRenderIndexList[TempBufferIndicesStored] = TempBufferVerticesStored;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 3;
+            TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 1;
 
-            vertexAlphas[TempBufferVerticesStored] = alphaTop;
-            vertexAlphaMults[TempBufferVerticesStored] = dotProd;
-            vertexAlphas[TempBufferVerticesStored + 1] = alphaBot;
-            vertexAlphaMults[TempBufferVerticesStored + 1] = dotProd;
+            TempBufferIndicesStored += 3;
 
-            if (i != 40)
+            if (cone.TopRadius > 0.0f)
             {
                 TempBufferRenderIndexList[TempBufferIndicesStored] = TempBufferVerticesStored;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 3;
-                TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 1;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 2;
+                TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 3;
 
                 TempBufferIndicesStored += 3;
-
-                if (topRadius > 0.0f)
-                {
-                    TempBufferRenderIndexList[TempBufferIndicesStored] = TempBufferVerticesStored;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 2;
-                    TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 3;
-
-                    TempBufferIndicesStored += 3;
-                }
-            }
-
-            TempBufferVerticesStored += 2;
-        }
-
-        for (int32 i = 0; i < TempBufferVerticesStored; i++)
-        {
-            float colMult = vertexAlphas[i] * vertexAlphaMults[i] / maxAlphaMult;
-            TempVertexBuffer.m_3d[i].setColor((uint8)(colMult * 200.0f), (uint8)(colMult * 200.0f), (uint8)(colMult * 255.0f), 0);
-        }
-
-        if (TempBufferIndicesStored > 0)
-        {
-            rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
-            {
-                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-                rw::im3d::End();
             }
         }
 
-        CVector shadowPos = targetPos;
-        CVector forward = cornerVertices[2] - shadowPos;
-        CVector side = cornerVertices[3] - shadowPos;
-
-        *pVecEllipseCentre = shadowPos;
-        *pVecEllipseForward = forward;
-        *pVecEllipseSide = side;
-
-        // ray traced lights light the ground themselves, added with the light before the frame's build
-        if (doGroundLight && !AreRtLightsEnabled())
-        {
-            shadowPos.z += 5.0f;
-            forward *= 1.2f;
-            side *= 1.2f;
-
-            if (forward.Magnitude2D() < 100.0f && side.Magnitude2D() < 100.0f)
-            {
-                CVector camToLight = targetPos - g_view.GetCamPosition();
-                camToLight.z = 0.0f;
-                float distToCam = camToLight.Magnitude();
-
-                if (distToCam > 25.0f)
-                    return;
-                else
-                {
-                    brightness *= 1.0f - distToCam * 0.04f;
-                    brightness *= 0.5f;
-                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x, forward.y, side.x, side.y, (int16)(brightness * 128.0f),
-                                                      (uint8)(brightness * 200.0f), (uint8)(brightness * 200.0f), (uint8)(brightness * 255.0f), SHADOW_DEFAULT_DEPTH, true, 1.0f,
-                                                      NULL, false);
-                }
-            }
-        }
+        TempBufferVerticesStored += 2;
     }
+
+    for (int32 i = 0; i < TempBufferVerticesStored; i++)
+    {
+        float colMult = vertexAlphas[i] * vertexAlphaMults[i] / maxAlphaMult;
+        TempVertexBuffer.m_3d[i].setColor((uint8)(colMult * 200.0f), (uint8)(colMult * 200.0f), (uint8)(colMult * 255.0f), 0);
+    }
+
+    rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
+    rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+    rw::im3d::End();
 }
 
-void CHeli::Pre_SearchLightCone()
+void CHeli::RenderSearchLightCones()
 {
+    if (s_aSearchLightCones.empty())
+        return;
+
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
@@ -763,10 +778,10 @@ void CHeli::Pre_SearchLightCone()
 
     rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
     rw::SetRenderState(rw::ALPHATESTREF, 0);
-}
 
-void CHeli::Post_SearchLightCone()
-{
+    for (const SSearchLightCone& cone : s_aSearchLightCones)
+        RenderSearchLightCone(cone);
+
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);

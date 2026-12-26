@@ -6,6 +6,8 @@
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/Radar.h"
 #include "../GUI/Gui.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/NetGame.h"
@@ -22,16 +24,23 @@
 #include "../Renderer/RwStuff/RwPlugins.h"
 #include "../Renderer/RwStuff/Setup.h"
 #include "../Renderer/Sprite2d.h"
+#include "../Renderer/World/Coronas.h"
+#include "../Renderer/World/Effects/Fx.h"
 #include "../Renderer/World/Effects/SpecialFX.h"
+#include "../Renderer/World/Effects/WaterCannon.h"
 #include "../Renderer/World/Frame.h"
 #include "../Renderer/World/FrameView.h"
 #include "../Renderer/World/GpuScene.h"
 #include "../Renderer/World/Occlusion.h"
 #include "../Renderer/World/PointLights.h"
+#include "../Renderer/World/PostEffects.h"
 #include "../Renderer/World/RealTimeShadow.h"
 #include "../Renderer/World/Renderer.h"
 #include "../Renderer/World/RtShadows.h"
+#include "../Renderer/World/Shadows.h"
+#include "../Renderer/World/StencilShadows.h"
 #include "../Renderer/World/VisibilityPlugins.h"
+#include "../Vehicles/Heli.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Game.h"
 #include "../World/Objects/ObjectMaterial.h"
@@ -161,30 +170,56 @@ void Idle(void* param)
         TakeFrameView();
 
         // before the mirror's pass, it draws them too
+        CPointLights::BeforeRender();
         CGpuScene::Dispatch();
         COcclusion::CaptureDepth();
+
+        // the objects are collected with what it changes
+        ObjectMaterialsPreRender();
+        StartSceneCollect();
+
+        // what asks the world where to draw, splashes or makes a sound
+        CCoronas::BeforeRender();
+        CWaterCannons::BeforeRender();
+        CShadows::BeforeRender();
+        StencilShadowsBeforeRender();
+        // after the coronas and the shadows, it gives them the next frame's
+        CHeli::BeforeRender();
+        CSpecialFX::BeforeRender();
+        g_fx.BeforeRender();
+        CPostEffects::BeforeRender();
+        CHud::BeforeRender();
+        CRadar::BeforeRender();
+        GuiBeforeRender();
 
         CMirrors::BeforeMainRender();
 
         // samp: textdraw model previews render to texture before the main camera update
         GuiPreRender();
-        ObjectMaterialsPreRender();
 
         // optimisation: before the camera's update, whose pass the build would otherwise end and begin again,
         // resolving its multisampled colour for nothing
+        if (AreRtShadowsEnabled() || AreRtReflectionsEnabled())
+            WaitForSceneCollect();
         RtShadowsBuild();
 
         if (g_view.weather.LightningFlash)
         {
             g_view.colours.m_nSkyBottomRed = g_view.colours.m_nSkyBottomGreen = g_view.colours.m_nSkyBottomBlue = 255;
             if (!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
+            {
+                WaitForSceneParts();
                 return;
+            }
         }
         else
         {
             if (!DoRWStuffStartOfFrame_Horizon(g_view.colours.m_nSkyTopRed, g_view.colours.m_nSkyTopGreen, g_view.colours.m_nSkyTopBlue, g_view.colours.m_nSkyBottomRed,
                                                g_view.colours.m_nSkyBottomGreen, g_view.colours.m_nSkyBottomBlue, 255))
+            {
+                WaitForSceneParts();
                 return;
+            }
         }
 
         DefinedState();
@@ -209,6 +244,8 @@ void Idle(void* param)
     else
     {
         AudioEngine.FinishService();
+        CHud::BeforeRender();
+        GuiBeforeRender();
         CDraw::CalculateAspectRatio(FrontEndMenuManager.m_PrefsUseWideScreen, TheCamera.m_WideScreenOn);
         CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
         CVisibilityPlugins::SetRenderWareCamera(Scene.camera);

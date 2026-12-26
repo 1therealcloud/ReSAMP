@@ -24,9 +24,24 @@
 
 #include <tracy/Tracy.hpp>
 
+#include <vector>
+
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 static uint16 WaterCannonIndexList[NUM_WATERCANNON_QUADS * 6];
 static rw::RWDEVICE::Im3DVertex WaterCannonVertices[NUM_WATERCANNON_QUADS * 4];
+
+// a cannon's jet as it's drawn, by BeforeRender: from the cannon on, up to what it hits
+struct SDrawnJet
+{
+    struct
+    {
+        CVector From;
+        CVector To;
+        bool bDrawn;
+    } aSegments[NUM_WATERCANNON_POINTS - 1];
+    int32 NumSegments;
+};
+static std::vector<SDrawnJet> s_aDrawnJets;
 
 void CWaterCannon::Init()
 {
@@ -97,7 +112,7 @@ void CWaterCannon::Update_OncePerFrame(int16 StreamNumber)
     }
 
     ID = 0;
-    // render, which clears the splash each frame, skips a free cannon
+    // BeforeRender, which clears the splash each frame, skips a free cannon
     m_AEWaterCannonAudioEntity.ClearSplashInfo();
 }
 
@@ -108,10 +123,54 @@ void CWaterCannon::Update_NewInput(CVector* pCoors, CVector* pSpeed)
     aPointsUsed[PointClosestToOrigin] = true;
 }
 
-void CWaterCannon::Render()
+// where the jet ends: what it hits splashes and is heard, the drawing only stops there
+void CWaterCannon::BeforeRender()
 {
-    int16 i, Index, NextIndex;
-    float Wider, TextCo;
+    m_AEWaterCannonAudioEntity.ClearSplashInfo();
+
+    SDrawnJet& jet = s_aDrawnJets.emplace_back();
+    int16 Index = PointClosestToOrigin % NUM_WATERCANNON_POINTS;
+    for (int16 i = 0; i < NUM_WATERCANNON_POINTS - 1; i++)
+    {
+        const int16 NextIndex = Index > 0 ? Index - 1 : NUM_WATERCANNON_POINTS - 1;
+        jet.aSegments[i].bDrawn = aPointsUsed[Index] && aPointsUsed[NextIndex] && (aPoints[NextIndex] - aPoints[Index]).MagnitudeSqr() < WATERCANNON_MAX_SEGMENT_LENGTH_SQR;
+        jet.aSegments[i].From = aPoints[Index];
+        jet.aSegments[i].To = aPoints[NextIndex];
+        jet.NumSegments = i + 1;
+
+        CColPoint testColPoint;
+        CEntity* testEntity;
+        if (jet.aSegments[i].bDrawn &&
+            CWorld::ProcessLineOfSight(aPoints[NextIndex], aPoints[Index], testColPoint, testEntity, true, true, false, false, false, false, false, false))
+        {
+            FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.15f, 0.75f, 1.0f, 0.2f);
+
+            CVector vel = testColPoint.GetNormal() * 3.0f;
+            vel.x *= CGeneral::GetRandomNumberInRange(0.2f, 1.8f);
+            vel.y *= CGeneral::GetRandomNumberInRange(0.2f, 1.8f);
+            vel.z *= CGeneral::GetRandomNumberInRange(0.2f, 1.8f);
+
+            CVector vel2 = vel * 0.6f;
+
+            // the splashes are added once per 30 Hz tick, spread over a 30 fps frame, at any frame
+            // rate as at 30 fps (and no divide by a 0 ms frame)
+            for (int32 k = 0; k < 2 && g_view.ticks30; k++)
+            {
+                float timeSince = 1000.0f / 30.0f;
+                g_fx.m_fxSysWaterSplash->AddParticle(&testColPoint.GetPosition(), &vel, k / timeSince, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+                g_fx.m_fxSysSmoke2->AddParticle(&testColPoint.GetPosition(), &vel2, k / timeSince, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+            }
+
+            m_AEWaterCannonAudioEntity.SetSplashInfo(testColPoint.GetPosition(), vel.Magnitude());
+            return;
+        }
+        Index = NextIndex;
+    }
+}
+
+static void RenderJet(const SDrawnJet& jet)
+{
+    float Wider;
     bool bOffsetCalculated;
     CVector Offset[NUM_WATERCANNON_QUADS];
 
@@ -126,117 +185,67 @@ void CWaterCannon::Render()
     rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
     rw::SetRenderState(rw::ALPHATESTREF, 0);
 
-    TextCo = (CGeneral::GetRandomNumber() & 255) / 256.0f;
-
-    Index = PointClosestToOrigin % NUM_WATERCANNON_POINTS;
-    NextIndex = Index - 1;
-    if (NextIndex < 0)
-        NextIndex += NUM_WATERCANNON_POINTS;
-
     bOffsetCalculated = false;
-    bool bFinished = false;
-
-    m_AEWaterCannonAudioEntity.ClearSplashInfo();
-
-    i = 0;
-    while (i < NUM_WATERCANNON_POINTS - 1 && !bFinished)
+    for (int32 i = 0; i < jet.NumSegments; i++)
     {
-        if (aPointsUsed[Index] && aPointsUsed[NextIndex])
+        if (jet.aSegments[i].bDrawn)
         {
-            CVector Diff;
-            Diff = aPoints[NextIndex] - aPoints[Index];
-            if (Diff.MagnitudeSqr() < WATERCANNON_MAX_SEGMENT_LENGTH_SQR)
+            const CVector& Point = jet.aSegments[i].From;
+            const CVector& NextPoint = jet.aSegments[i].To;
+            if (!bOffsetCalculated)
             {
-                if (!bOffsetCalculated)
-                {
-                    float Length;
+                float Length;
 
-                    Diff = aPoints[NextIndex] - aPoints[Index];
-                    Offset[0] = CrossProduct(Diff, g_view.camMatrix.GetForward());
-                    Length = Offset[0].Magnitude();
-                    Offset[0] *= 0.05f / Length;
-                    bOffsetCalculated = true;
+                CVector Diff = NextPoint - Point;
+                Offset[0] = CrossProduct(Diff, g_view.camMatrix.GetForward());
+                Length = Offset[0].Magnitude();
+                Offset[0] *= 0.05f / Length;
+                bOffsetCalculated = true;
 
-                    Offset[1].x = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-                    Offset[1].y = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-                    Offset[1].z = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-                    Offset[1].Normalise();
-                    Offset[1] *= 0.05f;
+                Offset[1].x = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                Offset[1].y = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                Offset[1].z = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                Offset[1].Normalise();
+                Offset[1] *= 0.05f;
 
-                    Offset[2].x = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-                    Offset[2].y = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-                    Offset[2].z = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
-                    Offset[2].Normalise();
-                    Offset[2] *= 0.05f;
-                }
+                Offset[2].x = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                Offset[2].y = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                Offset[2].z = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+                Offset[2].Normalise();
+                Offset[2] *= 0.05f;
+            }
 
-                Wider = i * i / 32.0f + 3.0f;
+            Wider = i * i / 32.0f + 3.0f;
 
-                int32 alpha = 64.0f - 64.0f * (i / 32.0f);
+            int32 alpha = 64.0f - 64.0f * (i / 32.0f);
 
-                for (int32 vtx = 0; vtx < NUM_WATERCANNON_QUADS * 4; vtx++)
-                {
-                    WaterCannonVertices[vtx].setColor(200, 200, 255, alpha);
-                }
+            for (int32 vtx = 0; vtx < NUM_WATERCANNON_QUADS * 4; vtx++)
+            {
+                WaterCannonVertices[vtx].setColor(200, 200, 255, alpha);
+            }
 
-                for (int32 offId = 0; offId < NUM_WATERCANNON_QUADS; offId++)
-                {
-                    WaterCannonVertices[offId * 4 + 0].setX(aPoints[Index].x - Wider * Offset[offId].x);
-                    WaterCannonVertices[offId * 4 + 0].setY(aPoints[Index].y - Wider * Offset[offId].y);
-                    WaterCannonVertices[offId * 4 + 0].setZ(aPoints[Index].z - Wider * Offset[offId].z);
-                    WaterCannonVertices[offId * 4 + 1].setX(aPoints[Index].x + Wider * Offset[offId].x);
-                    WaterCannonVertices[offId * 4 + 1].setY(aPoints[Index].y + Wider * Offset[offId].y);
-                    WaterCannonVertices[offId * 4 + 1].setZ(aPoints[Index].z + Wider * Offset[offId].z);
-                    WaterCannonVertices[offId * 4 + 2].setX(aPoints[NextIndex].x - Wider * Offset[offId].x);
-                    WaterCannonVertices[offId * 4 + 2].setY(aPoints[NextIndex].y - Wider * Offset[offId].y);
-                    WaterCannonVertices[offId * 4 + 2].setZ(aPoints[NextIndex].z - Wider * Offset[offId].z);
-                    WaterCannonVertices[offId * 4 + 3].setX(aPoints[NextIndex].x + Wider * Offset[offId].x);
-                    WaterCannonVertices[offId * 4 + 3].setY(aPoints[NextIndex].y + Wider * Offset[offId].y);
-                    WaterCannonVertices[offId * 4 + 3].setZ(aPoints[NextIndex].z + Wider * Offset[offId].z);
-                }
+            for (int32 offId = 0; offId < NUM_WATERCANNON_QUADS; offId++)
+            {
+                WaterCannonVertices[offId * 4 + 0].setX(Point.x - Wider * Offset[offId].x);
+                WaterCannonVertices[offId * 4 + 0].setY(Point.y - Wider * Offset[offId].y);
+                WaterCannonVertices[offId * 4 + 0].setZ(Point.z - Wider * Offset[offId].z);
+                WaterCannonVertices[offId * 4 + 1].setX(Point.x + Wider * Offset[offId].x);
+                WaterCannonVertices[offId * 4 + 1].setY(Point.y + Wider * Offset[offId].y);
+                WaterCannonVertices[offId * 4 + 1].setZ(Point.z + Wider * Offset[offId].z);
+                WaterCannonVertices[offId * 4 + 2].setX(NextPoint.x - Wider * Offset[offId].x);
+                WaterCannonVertices[offId * 4 + 2].setY(NextPoint.y - Wider * Offset[offId].y);
+                WaterCannonVertices[offId * 4 + 2].setZ(NextPoint.z - Wider * Offset[offId].z);
+                WaterCannonVertices[offId * 4 + 3].setX(NextPoint.x + Wider * Offset[offId].x);
+                WaterCannonVertices[offId * 4 + 3].setY(NextPoint.y + Wider * Offset[offId].y);
+                WaterCannonVertices[offId * 4 + 3].setZ(NextPoint.z + Wider * Offset[offId].z);
+            }
 
-                CColPoint testColPoint;
-                CEntity* testEntity;
-                if (CWorld::ProcessLineOfSight(aPoints[NextIndex], aPoints[Index], testColPoint, testEntity, true, true, false, false, false, false, false, false))
-                {
-                    FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.15f, 0.75f, 1.0f, 0.2f);
-
-                    CVector vel = testColPoint.GetNormal() * 3.0f;
-                    vel.x *= CGeneral::GetRandomNumberInRange(0.2f, 1.8f);
-                    vel.y *= CGeneral::GetRandomNumberInRange(0.2f, 1.8f);
-                    vel.z *= CGeneral::GetRandomNumberInRange(0.2f, 1.8f);
-
-                    CVector vel2 = vel * 0.6f;
-
-                    // the splashes are added once per 30 Hz tick, spread over a 30 fps frame, at any frame
-                    // rate as at 30 fps (and no divide by a 0 ms frame)
-                    for (int32 k = 0; k < 2 && g_view.ticks30; k++)
-                    {
-                        float timeSince = 1000.0f / 30.0f;
-                        g_fx.m_fxSysWaterSplash->AddParticle(&testColPoint.GetPosition(), &vel, k / timeSince, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT,
-                                                             false);
-                        g_fx.m_fxSysSmoke2->AddParticle(&testColPoint.GetPosition(), &vel2, k / timeSince, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
-                    }
-
-                    m_AEWaterCannonAudioEntity.SetSplashInfo(testColPoint.GetPosition(), vel.Magnitude());
-
-                    bFinished = true;
-                }
-
-                rw::im3d::Transform(WaterCannonVertices, NUM_WATERCANNON_QUADS * 4, NULL, rw::im3d::VERTEXRGBA);
-                {
-                    rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, WaterCannonIndexList, NUM_WATERCANNON_QUADS * 6);
-                    rw::im3d::End();
-                }
+            rw::im3d::Transform(WaterCannonVertices, NUM_WATERCANNON_QUADS * 4, NULL, rw::im3d::VERTEXRGBA);
+            {
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, WaterCannonIndexList, NUM_WATERCANNON_QUADS * 6);
+                rw::im3d::End();
             }
         }
-
-        i++;
-
-        Index = NextIndex;
-        NextIndex = Index - 1;
-        if (NextIndex < 0)
-            NextIndex += NUM_WATERCANNON_POINTS;
     }
 
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
@@ -372,25 +381,19 @@ void CWaterCannons::Update()
     }
 }
 
-bool CWaterCannons::HasAny()
+void CWaterCannons::BeforeRender()
 {
-    for (int32 i = 0; i < NUM_WATERCANNONS; i++)
-        if (aCannons[i].ID)
-            return true;
-    return false;
+    s_aDrawnJets.clear();
+    for (CWaterCannon& cannon : aCannons)
+        if (cannon.ID)
+            cannon.BeforeRender();
 }
 
 void CWaterCannons::Render()
 {
     CRenderZone zone("CWaterCannons::Render");
-    int16 i;
-    for (i = 0; i < NUM_WATERCANNONS; i++)
-    {
-        if (aCannons[i].ID)
-        {
-            aCannons[i].Render();
-        }
-    }
+    for (const SDrawnJet& jet : s_aDrawnJets)
+        RenderJet(jet);
 }
 
 static TweakFloat PLAYER_FIRETRUCK_ELEVATION_MAX = DEGTORAD(20.0f);
