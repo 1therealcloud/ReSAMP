@@ -162,7 +162,7 @@ private:
     void UpdatePedAim(CRemotePlayerPed* pPed);
     void UpdatePedTired(CRemotePlayerPed* pPed, bool bSprint);
     void UpdateOnFootRotation();
-    void UpdateInCarTurnSpeed();
+    void UpdateInCarClock(const INCAR_SYNC_DATA& next);
     bool IsVehicleTouchingOurs();
     void UpdateInCarPosition(const SDrivenPlace& place, bool bUpdate);
     void UpdateVehicleRotation(const SDrivenPlace& place);
@@ -209,7 +209,9 @@ private:
     CVector m_vecOnFootTargetPos;
     CVector m_vecOnFootTargetSpeed;
     CGameQuaternion m_InCarQuaternion;
-    // around the vertical, by the packets' directions since m_dwInCarTurnTick, when it was m_vecInCarTurnFrom
+    // the last packet came so much later than its driver's clock had it, in milliseconds
+    float m_fInCarLate;
+    // around the vertical. m_vecInCarTurnFrom was its direction in m_dwInCarTurnTick
     float m_fInCarTurnSpeed;
     CVector m_vecInCarTurnFrom;
     uint32 m_dwInCarTurnTick;

@@ -106,6 +106,7 @@ void CRemotePlayer::ResetAllSyncAttributes()
     m_vecOnFootTargetSpeed = CVector(0.0f, 0.0f, 0.0f);
     m_vecPositionInaccuracy = CVector(0.0f, 0.0f, 0.0f);
     m_fInCarTurnSpeed = 0.0f;
+    m_fInCarLate = 0.0f;
     m_vecInCarTurnFrom = CVector(0.0f, 0.0f, 0.0f);
     m_dwInCarTurnTick = 0;
     m_dwInCarTouchTick = 0;
@@ -206,31 +207,8 @@ static CVector RotatedZ(const CVector& vec, float fAngle)
     return CVector(vec.x * fCos - vec.y * fSin, vec.x * fSin + vec.y * fCos, vec.z);
 }
 
-// the way of the packets from the server to us, in milliseconds: half of our own ping. the way from their sender to the server
-// isn't known, there's no time in them. it follows the ping so slowly that nobody sees the vehicles go faster or slower for
-// it, and up more slowly than down: a spike is over before it gets anywhere
-static float GetSyncLatency()
-{
-    // what's left of SYNC_MOST_AHEAD_MS is for the packets that come late
-    const float UP = 0.001f, DOWN = 0.01f, MOST_MS = 200.0f;
-    static float s_fLatency = -1.0f;
-    static uint32 s_nFrame, s_nTick;
-    if (s_nFrame == CTimer::m_FrameCounter)
-        return CMaths::Max(s_fLatency, 0.0f);
-    const uint32 nElapsed = TickCount() - s_nTick;
-    s_nFrame = CTimer::m_FrameCounter;
-    s_nTick += nElapsed;
-    const float fLatency = CMaths::Min(pNetGame->GetRakClient()->GetAveragePing() * 0.5f, MOST_MS);
-    if (s_fLatency < 0.0f || fLatency < 0.0f)
-        s_fLatency = fLatency;
-    else
-        s_fLatency += CLAMP(fLatency - s_fLatency, -DOWN * nElapsed, UP * nElapsed);
-    return CMaths::Max(s_fLatency, 0.0f);
-}
-
 // sa-mp has a vehicle where its packet says, so as far behind as the packet is old. here it's carried on from there by its
-// speed and its turning, for as long as the packet took from the server and since it came. past the most it stays there:
-// its driver has paused or left
+// speed and its turning since the packet should have come. past the most it stays there: its driver has paused or left
 bool CRemotePlayer::GetDrivenPlace(SDrivenPlace& place)
 {
     if (m_byteState != PLAYER_STATE_DRIVER)
@@ -245,7 +223,7 @@ bool CRemotePlayer::GetDrivenPlace(SDrivenPlace& place)
     if (vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f)
         return true;
 
-    const float fAhead = TickCount() - m_dwLastRecvTick + GetSyncLatency();
+    const float fAhead = CMaths::Max(TickCount() - m_dwLastRecvTick + m_fInCarLate, 0.0f);
     const float fSteps = CMaths::Min(fAhead, SYNC_MOST_AHEAD_MS) * TIMER_STEPS_PER_SECOND / 1000.0f;
     const float fAngle = m_fInCarTurnSpeed * fSteps;
     CVector vecAhead = RotatedZ(vecSpeed, fAngle * 0.5f) * fSteps;
@@ -266,27 +244,64 @@ bool CRemotePlayer::GetDrivenPlace(SDrivenPlace& place)
     return true;
 }
 
-// from the packets' directions, over some of them: they come unevenly
-void CRemotePlayer::UpdateInCarTurnSpeed()
+// how long the driver went from one packet's place to the next one's, in milliseconds: the way and the speeds tell it to one or
+// two. there's no time in the packets, and they come up to 100 ms late, each by another time. 0 when it stands or was put there
+static float GetDrivenTime(const INCAR_SYNC_DATA& from, const INCAR_SYNC_DATA& to)
 {
-    const uint32 LEAST_MS = 70, MOST_MS = 400;
-    // faster than any car turns: it was put there
-    const float MOST_TURN_SPEED = 0.08f;
+    const float LEAST_SPEED = 0.06f, MOST_MS = 600.0f, MOST_ASIDE = 0.35f, FREE_ASIDE = 0.1f;
+    CVector vecWay = to.vecPos - from.vecPos, vecSpeed = (from.vecMoveSpeed + to.vecMoveSpeed) * 0.5f;
+    vecWay.z = vecSpeed.z = 0.0f;
+    const float fSpeed = vecSpeed.Magnitude2D();
+    if (from.vecMoveSpeed.Magnitude2D() < LEAST_SPEED || to.vecMoveSpeed.Magnitude2D() < LEAST_SPEED || fSpeed < LEAST_SPEED)
+        return 0.0f;
+    const float fAside = fabsf(vecWay.x * vecSpeed.y - vecWay.y * vecSpeed.x) / fSpeed;
+    const float fTime = DotProduct(vecWay, vecSpeed) / (fSpeed * fSpeed) * 1000.0f / TIMER_STEPS_PER_SECOND;
+    return fTime > 0.0f && fTime < MOST_MS && fAside < vecWay.Magnitude2D() * MOST_ASIDE + FREE_ASIDE ? fTime : 0.0f;
+}
+
+static CVector GetForward(CGameQuaternion quat)
+{
     CMatrix mat;
-    CGameQuaternion quat = m_icSync.quat;
     quat.Normalise();
     quat.Get(&mat);
-    const CVector vecTo = mat.GetForward(), vecFrom = m_vecInCarTurnFrom;
-    const uint32 nNow = TickCount(), nElapsed = nNow - m_dwInCarTurnTick;
-    if (nElapsed < LEAST_MS)
+    return mat.GetForward();
+}
+
+// before the packet is stored: how late it came and how fast the vehicle turns, by its driver's clock
+void CRemotePlayer::UpdateInCarClock(const INCAR_SYNC_DATA& next)
+{
+    // the earliest packets are in time. that's believed at once in part, and forgotten slowly: the way here may get longer
+    const float EARLIER_LEFT = 0.5f, FORGOTTEN = 0.02f, MOST_LATE_MS = 300.0f;
+    // without the driver's clock the direction is looked at no more often than this, the packets come unevenly
+    const uint32 LEAST_MS = 70, MOST_MS = 400, PAUSED_MS = 1000;
+    // faster than any car turns: it was put there
+    const float MOST_TURN_SPEED = 0.08f;
+
+    const uint32 nNow = TickCount(), nSinceLast = nNow - m_dwLastRecvTick;
+    const bool bGoesOn = m_byteState == PLAYER_STATE_DRIVER && next.VehicleID == m_icSync.VehicleID && nSinceLast < PAUSED_MS;
+    const float fDriven = bGoesOn ? GetDrivenTime(m_icSync, next) : 0.0f;
+    if (fDriven > 0.0f)
+    {
+        m_fInCarLate += nSinceLast - fDriven;
+        if (m_fInCarLate < 0.0f)
+            m_fInCarLate *= EARLIER_LEFT;
+        else
+            m_fInCarLate -= CMaths::Min(m_fInCarLate, fDriven * FORGOTTEN);
+    }
+    if (fDriven == 0.0f || fabsf(m_fInCarLate) > MOST_LATE_MS)
+        m_fInCarLate = 0.0f;
+
+    const CVector vecTo = GetForward(next.quat), vecFrom = fDriven > 0.0f ? GetForward(m_icSync.quat) : m_vecInCarTurnFrom;
+    const float fElapsed = fDriven > 0.0f ? fDriven : (float)(nNow - m_dwInCarTurnTick);
+    if (fDriven == 0.0f && fElapsed < LEAST_MS)
         return;
     m_vecInCarTurnFrom = vecTo;
     m_dwInCarTurnTick = nNow;
     m_fInCarTurnSpeed = 0.0f;
-    if (nElapsed > MOST_MS || vecFrom.Magnitude2D() < 0.3f || vecTo.Magnitude2D() < 0.3f)
+    if (fElapsed > MOST_MS || vecFrom.Magnitude2D() < 0.3f || vecTo.Magnitude2D() < 0.3f)
         return;
     const float fAngle = atan2f(vecFrom.x * vecTo.y - vecFrom.y * vecTo.x, vecFrom.x * vecTo.x + vecFrom.y * vecTo.y);
-    const float fSpeed = fAngle / (nElapsed * TIMER_STEPS_PER_SECOND / 1000.0f);
+    const float fSpeed = fAngle / (fElapsed * TIMER_STEPS_PER_SECOND / 1000.0f);
     if (fabsf(fSpeed) < MOST_TURN_SPEED)
         m_fInCarTurnSpeed = fSpeed;
 }
@@ -881,6 +896,7 @@ void CRemotePlayer::StoreInCarFullSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime
     if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
         return;
     m_dwLastNetworkTimestamp = dwTime;
+    UpdateInCarClock(*pData);
     memcpy(&m_icSync, pData, sizeof(INCAR_SYNC_DATA));
     m_VehicleID = pData->VehicleID;
     m_fReportedHealth = pData->bytePlayerHealth;
@@ -888,7 +904,6 @@ void CRemotePlayer::StoreInCarFullSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime
     m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_byteUpdateFromNetwork = 1;
     m_dwLastRecvTick = TickCount();
-    UpdateInCarTurnSpeed();
     SetState(PLAYER_STATE_DRIVER);
 }
 
@@ -941,8 +956,6 @@ void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA* pData)
     if (pTractor->m_pVehicleBeingTowed != pTrailer)
         pTrailer->SetTowLink(pTractor, true);
 
-    // as far on as what tows it
-    pData->vecPos += pData->vecMoveSpeed * (GetSyncLatency() * TIMER_STEPS_PER_SECOND / 1000.0f);
     CVector vecCur = pTrailer->GetPosition();
     CVector vecDelta = pData->vecPos - vecCur;
     if (fabsf(vecDelta.x) <= 0.5f && fabsf(vecDelta.y) <= 0.5f && fabsf(vecDelta.z) <= 0.5f)
