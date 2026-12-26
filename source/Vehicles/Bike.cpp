@@ -772,6 +772,15 @@ void CBike::ProcessControl()
                CMaths::Abs(m_vecMoveSpeed.z) < fStoppedSpeed && !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed());
     };
 
+    // a wheel's speed for its tyre. a stopped bike's speed is zeroed every frame, but not its roll, so the tyres push against
+    // the same roll every frame anew and rock the bike the more the more frames there are: per second as at 30 fps
+    auto GetTyreSpeed = [&](const CVector& vecOffset) -> CVector {
+        CVector vecSpeed = GetSpeed(vecOffset);
+        if (IsHeldStopped())
+            vecSpeed = m_vecMoveSpeed + (vecSpeed - m_vecMoveSpeed) * MIN(CTimer::GetTimeStepRatio30(), 1.0f);
+        return vecSpeed;
+    };
+
     m_VehicleAudioEntity.Service();
 
     m_bLeanMatrix = false;
@@ -1278,7 +1287,7 @@ void CBike::ProcessControl()
                     fAdhesiveLimit *= BURST_GRIP_MULTIPLIER;
                 WheelState[0] = m_aWheelState[0];
 
-                vecWheelSpeed = GetSpeed(vecResolvedWheelOffset[0]);
+                vecWheelSpeed = GetTyreSpeed(vecResolvedWheelOffset[0]);
                 if (m_aGroundPhysicalPtrs[nFrontWheelLine])
                     vecWheelSpeed -= m_aGroundPhysicalPtrs[nFrontWheelLine]->GetSpeed(m_aGroundOffsets[nFrontWheelLine]);
 
@@ -1357,7 +1366,7 @@ void CBike::ProcessControl()
                 fAdhesiveLimit *= BURST_GRIP_MULTIPLIER;
             WheelState[1] = m_aWheelState[1];
 
-            vecWheelSpeed = GetSpeed(vecResolvedWheelOffset[1]);
+            vecWheelSpeed = GetTyreSpeed(vecResolvedWheelOffset[1]);
             if (m_aGroundPhysicalPtrs[nRearWheelLine])
                 vecWheelSpeed -= m_aGroundPhysicalPtrs[nRearWheelLine]->GetSpeed(m_aGroundOffsets[nRearWheelLine]);
 
@@ -1438,7 +1447,7 @@ void CBike::ProcessControl()
                     fAdhesiveLimit *= BURST_GRIP_MULTIPLIER;
                 WheelState[0] = m_aWheelState[0];
 
-                vecWheelSpeed = GetSpeed(vecResolvedWheelOffset[0]);
+                vecWheelSpeed = GetTyreSpeed(vecResolvedWheelOffset[0]);
                 if (m_aGroundPhysicalPtrs[nFrontWheelLine])
                     vecWheelSpeed -= m_aGroundPhysicalPtrs[nFrontWheelLine]->GetSpeed(m_aGroundOffsets[nFrontWheelLine]);
 
