@@ -29,6 +29,7 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../World/Camera/Camera.h"
 #include "../World/Pools.h"
+#include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "LocalPlayer.h"
 #include "NetGame.h"
@@ -857,8 +858,13 @@ void CRemotePlayer::ArmSyncedWeapon(uint8 byteWeapon)
     if (eType != WEAPONTYPE_UNARMED)
     {
         CWeaponInfo* pInfo = CWeaponInfo::GetWeaponInfo(eType, 1);
-        if (pInfo && pInfo->GetModelId() > 0)
-            LoadModel(pInfo->GetModelId());
+        if (pInfo && pInfo->GetModelId() > 0 && !CStreaming::HasModelLoaded(pInfo->GetModelId()))
+        {
+            // a later packet arms it, sa-mp stood still while it was read
+            CStreaming::RequestModel(pInfo->GetModelId(), STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
+            if (CStreaming::IsModelComing(pInfo->GetModelId()))
+                return;
+        }
         m_pPlayerPed->GiveWeapon(eType, REMOTE_AMMO, false);
     }
     m_pPlayerPed->SetCurrentWeapon(eType);
