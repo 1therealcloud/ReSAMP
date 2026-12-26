@@ -134,6 +134,11 @@ public:
         UpdateBoundCache();
         return m_boundBoxCache;
     }
+    // it can be read in a job then
+    bool IsBoundCached() const
+    {
+        return m_nBoundCacheGen == ms_nBoundsGeneration && m_nBoundCacheModel == m_nModelIndex;
+    }
     // bumped whenever col model bounds change
     static uint32 ms_nBoundsGeneration;
     static void InvalidateAllBounds()

@@ -113,7 +113,7 @@ public:
     bool WalksBySync();
     // where its sync has one on foot now: on from the last packet for a moment, when none come it stays, then it's back
     // where the last one had it. false when it isn't on foot
-    bool GetWalkedPlace(CVector& vecPos, CVector& vecSpeed);
+    bool GetWalkedPlace(uint32 nNow, CVector& vecPos, CVector& vecSpeed);
     // the same of the vehicle it drives, false when it drives none
     struct SDrivenPlace
     {

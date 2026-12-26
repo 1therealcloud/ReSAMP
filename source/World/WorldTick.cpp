@@ -26,6 +26,8 @@
 #include "Pools.h"
 #include "World.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <math.h>
 #include <vector>
 
@@ -556,10 +558,10 @@ static bool IsOnItsFeet(CPed* pPed)
 }
 
 // what its leg line does in CPed::ProcessEntityCollision. false when there's nothing to stand on or it's too high to step on
-static bool PutOnGround(CPed* pPed, CVector& pos, float fStep)
+static bool PutOnGround(CPed* pPed, CVector& pos, CEntity*& pGround, float fStep)
 {
     CColPoint point;
-    CEntity* pGround = nullptr;
+    pGround = nullptr;
     if (!CWorld::ProcessVerticalLine(pos, pos.z - 1.0f - 0.15f * fStep, point, pGround, true, true, false, true, false, false, nullptr))
         return false;
     const float z = point.GetPosition().z + 1.0f;
@@ -567,11 +569,6 @@ static bool PutOnGround(CPed* pPed, CVector& pos, float fStep)
     if (z > pos.z + TICK_MAX_STEP_UP || !StandsStill(pGround) || g_surfaceInfos.IsSteepSlope(surface))
         return false;
     pos.z = z;
-    if (pPed->m_pEntityStandingOn != pGround)
-    {
-        pPed->m_pEntityStandingOn = pGround;
-        REGISTER_REFERENCE(pPed->m_pEntityStandingOn, &pPed->m_pEntityStandingOn);
-    }
     pPed->m_LastMaterialToHaveBeenStandingOn = surface;
     pPed->m_vecGroundNormal = point.GetNormal();
     const float fChange = 0.1f * fStep;
@@ -579,12 +576,23 @@ static bool PutOnGround(CPed* pPed, CVector& pos, float fStep)
     return true;
 }
 
-// false when its collision has to say where it goes
-static bool LeadPed(CPed* pPed)
+// what a led ped's way came to, for the main thread to do
+struct SWalk
 {
+    CPed* pPed;
+    CVector pos;
+    CEntity* pGround;
+    // or its collision has to say where it goes
+    bool bWalks;
+};
+
+// writes only what's the ped's own and nobody else looks at meanwhile, so it may be a job
+static bool Walk(SWalk& walk, uint32 nNow)
+{
+    CPed* pPed = walk.pPed;
     CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pPed);
     CVector vecSynced, vecSpeed;
-    if (!pRemote || !pRemote->GetWalkedPlace(vecSynced, vecSpeed) || !CanWait(pPed) || !IsOnItsFeet(pPed) || fabsf(vecSpeed.z) > TICK_MAX_WALK_SPEED_Z)
+    if (!pRemote || !pRemote->GetWalkedPlace(nNow, vecSynced, vecSpeed) || !CanWait(pPed) || !IsOnItsFeet(pPed) || fabsf(vecSpeed.z) > TICK_MAX_WALK_SPEED_Z)
         return false;
 
     // it goes on from where it is, a packet that has it elsewhere only bends its way there
@@ -594,19 +602,19 @@ static bool LeadPed(CPed* pPed)
     if (vecOffset.Magnitude2D() > TICK_MAX_OFFSET || fabsf(vecOffset.z) > TICK_MAX_OFFSET_Z)
         return false;
     vecOffset *= CMaths::Pow(TICK_WALK_ERROR_LEFT, fStep);
-    CVector pos(vecSynced.x + vecOffset.x, vecSynced.y + vecOffset.y, vecBefore.z);
+    CVector& pos = walk.pos;
+    pos = CVector(vecSynced.x + vecOffset.x, vecSynced.y + vecOffset.y, vecBefore.z);
 
     CVector vecWay = pos - vecBefore;
     const float fWay = vecWay.Magnitude();
     if (fWay > 0.001f && !CWorld::GetIsLineOfSightClear(vecBefore, pos + vecWay * (TICK_PED_RADIUS / fWay), true, true, false, true, false, false, false))
         return false;
-    if (!PutOnGround(pPed, pos, fStep))
+    if (!PutOnGround(pPed, pos, walk.pGround, fStep))
         return false;
 
     vecSpeed.z = 0.0f;
     pPed->SetMoveSpeed(vecSpeed);
     pPed->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-    Move(pPed, pos);
     pPed->m_fTrueDistanceTravelled = (pos - vecBefore).Magnitude();
     pPed->SetIsStuck(false);
     pPed->SetIsInSafePosition(true);
@@ -616,24 +624,54 @@ static bool LeadPed(CPed* pPed)
     return true;
 }
 
-void CWorldTick::Lead(CEntity* pEntity)
+static void EndWalk(const SWalk& walk)
 {
-    if (!IsLed(pEntity))
-        return;
-    if (pEntity->GetIsTypePed())
+    CPed* pPed = walk.pPed;
+    if (!walk.bWalks)
     {
-        CPed* pPed = (CPed*)pEntity;
-        // one that's put off has its control once more
-        if (!pPed->GetWasPostponed() && !LeadPed(pPed))
-        {
-            pPed->m_tick.bLed = false;
-            pPed->m_tick.fCollides = TICK_COLLIDES_TIME;
-        }
+        pPed->m_tick.bLed = false;
+        pPed->m_tick.fCollides = TICK_COLLIDES_TIME;
         return;
     }
-    CVehicle* pVehicle = (CVehicle*)pEntity;
-    if (!LeadVehicle(pVehicle))
-        pVehicle->m_tick.bLed = false;
+    if (pPed->m_pEntityStandingOn != walk.pGround)
+    {
+        pPed->m_pEntityStandingOn = walk.pGround;
+        REGISTER_REFERENCE(pPed->m_pEntityStandingOn, &pPed->m_pEntityStandingOn);
+    }
+    Move(pPed, walk.pos);
+}
+
+// first all the peds find their ways, in a world where nothing moves, then it's done in the moving list's order
+void CWorldTick::Lead()
+{
+    ZoneScopedN("CWorldTick::Lead");
+    static std::vector<SWalk> s_aWalks;
+    static std::vector<CVehicle*> s_aVehicles;
+    s_aWalks.clear();
+    s_aVehicles.clear();
+    for (CPtrNode* pNode = CWorld::ms_listMovingEntityPtrs.GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
+    {
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
+        if (!IsLed(pEntity) || Waits(pEntity))
+            continue;
+        if (pEntity->GetIsTypePed())
+            s_aWalks.push_back({(CPed*)pEntity, CVector(0.0f, 0.0f, 0.0f), nullptr, false});
+        else
+            s_aVehicles.push_back((CVehicle*)pEntity);
+    }
+
+    // the same time for all, whenever each one is
+    const uint32 nNow = TickCount();
+    for (SWalk& walk : s_aWalks)
+        walk.bWalks = Walk(walk, nNow);
+
+    for (const SWalk& walk : s_aWalks)
+        EndWalk(walk);
+    for (CVehicle* pVehicle : s_aVehicles)
+    {
+        if (!LeadVehicle(pVehicle))
+            pVehicle->m_tick.bLed = false;
+    }
 }
 
 bool CWorldTick::Waits(CEntity* pEntity)

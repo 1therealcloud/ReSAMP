@@ -56,8 +56,8 @@ public:
     static void Begin(CEntity* pEntity);
     static void End();
     static bool Waits(CEntity* pEntity);
-    // after its control: puts one that's led where its sync has it, in place of its collision
-    static void Lead(CEntity* pEntity);
+    // after everything's control: puts those that are led where their sync has them, in place of their collision
+    static void Lead();
     static bool IsLed(CEntity* pEntity);
     // off the moving list it's nobody's turn
     static void Forget(CPhysical* pPhysical);

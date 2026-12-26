@@ -912,8 +912,9 @@ bool CEntity::GetIsTouching(CEntity* pEntity) const
 
 void CEntity::UpdateBoundCache() const
 {
-    if (m_nBoundCacheGen == ms_nBoundsGeneration && m_nBoundCacheModel == m_nModelIndex)
+    if (IsBoundCached())
         return;
+    ASSERT_NOT_IN_JOB();
 
     m_nBoundCacheGen = ms_nBoundsGeneration;
     m_nBoundCacheModel = m_nModelIndex;

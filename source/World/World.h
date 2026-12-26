@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
+#include "../Core/Threading/JobManager.h"
 #include "../Core/_types.h"
 #include "../Peds/Player.h"
 #include "Game.h"
@@ -118,7 +119,10 @@ public:
                                          bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
                                          bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static bool ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr, bool bSeeThroughStuff,
-                                             bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
+                                             bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff, float fSpread, bool bPeds);
+    // a line may be tested in a job while nothing in the world changes, but not against peds
+    static void BeginLineTest();
+    static bool IsFirstMet(CEntity* pEntity);
     static bool bDoingCarCollisions;
     static CSector ms_aSectors[NUM_SECTORS_X * NUM_SECTORS_Y];
     static CRepeatSector ms_aRepeatSectors[NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y];
@@ -160,6 +164,7 @@ public:
     }
     static void AdvanceCurrentScanCode()
     {
+        ASSERT_NOT_IN_JOB();
         if (ms_nCurrentScanCode < 0xffff)
             ms_nCurrentScanCode++;
         else

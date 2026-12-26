@@ -80,6 +80,69 @@ CRepeatSector CWorld::ms_aRepeatSectors[NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTOR
 CPtrListSingleLink CWorld::ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
 CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
 CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
+
+// a line test meets an entity in each of the sectors it lies in and tests it once. on the main thread its scan code tells,
+// a job's test may write nothing of the entity's and has this: when it's full an entity is tested again, to the same result
+struct SJobLineTest
+{
+    static const uint32 SIZE = 512, TRIES = 8;
+
+    struct
+    {
+        const CEntity* pEntity;
+        uint32 nTest;
+    } aMet[SIZE];
+    uint32 nTest;
+    CMatrix mat;
+
+    bool IsFirstMet(const CEntity* pEntity)
+    {
+        uint32 i = (uint32)((uintptr_t)pEntity >> 4) * 2654435769u >> 23;
+        for (uint32 n = 0; n < TRIES; n++, i = (i + 1) % SIZE)
+        {
+            if (aMet[i].nTest != nTest)
+            {
+                aMet[i].pEntity = pEntity;
+                aMet[i].nTest = nTest;
+                return true;
+            }
+            if (aMet[i].pEntity == pEntity)
+                return false;
+        }
+        return true;
+    }
+};
+static thread_local SJobLineTest s_jobLineTest;
+// null on the main thread outside the jobs
+static thread_local SJobLineTest* s_pLineTest = nullptr;
+
+void CWorld::BeginLineTest()
+{
+    s_pLineTest = CJobManager::IsInJob() ? &s_jobLineTest : nullptr;
+    if (s_pLineTest)
+        s_pLineTest->nTest++;
+    else
+        AdvanceCurrentScanCode();
+}
+
+bool CWorld::IsFirstMet(CEntity* pEntity)
+{
+    if (s_pLineTest)
+        return s_pLineTest->IsFirstMet(pEntity);
+    if (pEntity->GetScanCode() == GetCurrentScanCode())
+        return false;
+    pEntity->SetScanCode(GetCurrentScanCode());
+    return true;
+}
+
+// one without a matrix gets it from a list all share, but not from a job. good till the next call
+static const CMatrix& GetLineTestMatrix(CEntity* pEntity)
+{
+    if (!s_pLineTest || pEntity->HasFullTransform())
+        return pEntity->GetMatrix();
+    pEntity->m_transform.UpdateMatrix(&s_pLineTest->mat);
+    return s_pLineTest->mat;
+}
 CColPoint CWorld::m_aTempColPts[MAX_COLLISION_POINTS];
 
 static const float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
@@ -250,8 +313,7 @@ void CWorld::UpdateMoved(CPhysical* pPhysical)
 bool CWorld::GetIsLineOfSightClear(const CVector& vecStart, const CVector& vecEnd, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                    bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
 {
-    ASSERT_NOT_IN_JOB();
-    AdvanceCurrentScanCode();
+    BeginLineTest();
 
     int32 nStartX = SECTOR_FROM_COORD(vecStart.x);
     int32 nStartY = SECTOR_FROM_COORD(vecStart.y);
@@ -476,9 +538,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector& vecStart, const CVector& vecEn
 bool CWorld::ProcessLineOfSight(const CVector& vecStart, const CVector& vecEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles,
                                 bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
 {
-    ASSERT_NOT_IN_JOB();
     ZoneScopedN("CWorld::ProcessLineOfSight");
-    AdvanceCurrentScanCode();
+    BeginLineTest();
 
     refEntityPtr = NULL;
 
@@ -707,52 +768,35 @@ bool CWorld::ProcessLineOfSightSector(CSector& sector, CRepeatSector& rsector, c
 {
     float fRatio = fCollisionRatio;
 
-    // The line test options only apply to some lists: the weapon spread to all but the buildings, dead peds and bikers
-    // to the ped list. They're back as they were at the end.
-    bool bDeadPeds = bIncludeDeadPeds;
-    bool bBikers = bIncludeBikers;
-    float fSpread = fWeaponSpreadRate;
-    bIncludeDeadPeds = false;
-    bIncludeBikers = false;
-
-    fWeaponSpreadRate = 0.0f;
+    // the line test options only apply to some lists: the weapon spread to all but the buildings, dead peds and bikers to
+    // the ped list
+    const float fSpread = fWeaponSpreadRate;
 
     if (bCheckBuildings)
     {
-        ProcessLineOfSightSectorList(sector.GetOverlapBuildingPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff);
+        ProcessLineOfSightSectorList(sector.GetOverlapBuildingPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff, 0.0f, false);
     }
-
-    if (fSpread > 0.0f)
-        fWeaponSpreadRate = fSpread;
 
     if (bCheckVehicles)
     {
-        ProcessLineOfSightSectorList(rsector.GetOverlapVehiclePtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff);
+        ProcessLineOfSightSectorList(rsector.GetOverlapVehiclePtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff, fSpread, false);
     }
 
     if (bCheckPeds)
     {
-        if (bDeadPeds)
-            bIncludeDeadPeds = true;
-        if (bBikers)
-            bIncludeBikers = true;
-        ProcessLineOfSightSectorList(rsector.GetOverlapPedPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff);
-        bIncludeDeadPeds = false;
-        bIncludeBikers = false;
+        ProcessLineOfSightSectorList(rsector.GetOverlapPedPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff, fSpread, true);
     }
 
     if (bCheckObjects)
     {
-        ProcessLineOfSightSectorList(rsector.GetOverlapObjectPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+        ProcessLineOfSightSectorList(rsector.GetOverlapObjectPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff,
+                                     fSpread, false);
     }
 
     if (bCheckDummies)
     {
-        ProcessLineOfSightSectorList(sector.GetOverlapDummyPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff);
+        ProcessLineOfSightSectorList(sector.GetOverlapDummyPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff, fSpread, false);
     }
-
-    bIncludeDeadPeds = bDeadPeds;
-    bIncludeBikers = bBikers;
 
     if (fRatio < fCollisionRatio)
     {
@@ -764,11 +808,11 @@ bool CWorld::ProcessLineOfSightSector(CSector& sector, CRepeatSector& rsector, c
 
 // ProcessLineOfSightSector calls it for each list
 bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr, bool bSeeThroughStuff,
-                                          bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
+                                          bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff, float fSpread, bool bPeds)
 {
     float fRatio = fCollisionRatio;
-    bool bProcessDeadPeds = false;
-    bool bProcessBikers = false;
+    const bool bProcessDeadPeds = bPeds && bIncludeDeadPeds;
+    const bool bProcessBikers = bPeds && bIncludeBikers;
     CPtrNode* pNode = list.GetHeadPtr();
 
     CColPoint TempColPoint;
@@ -790,30 +834,22 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
         TempColData.m_nNoOfTriangles = 0;
     }
 
-    if (pNode && bIncludeDeadPeds && ((CEntity*)pNode->GetPtr())->GetIsTypePed())
-        bProcessDeadPeds = true;
-    if (pNode && bIncludeBikers && ((CEntity*)pNode->GetPtr())->GetIsTypePed())
-        bProcessBikers = true;
-
     while (pNode)
     {
         CEntity* pEntity8 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity8->GetScanCode() != GetCurrentScanCode() && pEntity8 != pIgnoreEntity && (pEntity8->GetUsesCollision() || bProcessDeadPeds || bProcessBikers))
+        if (pEntity8 != pIgnoreEntity && (pEntity8->GetUsesCollision() || bProcessDeadPeds || bProcessBikers) && IsFirstMet(pEntity8))
         {
             if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity8)))
             {
                 CColModel* pColModel = NULL;
-                float fStoredRatio;
-
-                pEntity8->SetScanCode(GetCurrentScanCode());
-                fStoredRatio = fRatio;
+                float fStoredRatio = fRatio;
 
                 // Weapon spread makes the shot a cone: the model grows by the cone's radius at the entity's distance
                 float fConeRadius = 0.0f;
-                if (fWeaponSpreadRate > 0.0f)
-                    fConeRadius = fWeaponSpreadRate * (pEntity8->GetPosition() - line.m_vecStart).Magnitude();
+                if (fSpread > 0.0f)
+                    fConeRadius = fSpread * (pEntity8->GetPosition() - line.m_vecStart).Magnitude();
 
                 // A ped is tested against its animated spheres; the options reach peds with their collision off
                 if (pEntity8->GetIsTypePed())
@@ -826,7 +862,7 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
                 else if (pEntity8->GetUsesCollision())
                     pColModel = &pEntity8->GetColModel();
 
-                if (pColModel && CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), *pColModel, colPoint, fRatio, bSeeThroughStuff, bShootThroughStuff, fConeRadius))
+                if (pColModel && CCollision::ProcessLineOfSight(line, GetLineTestMatrix(pEntity8), *pColModel, colPoint, fRatio, bSeeThroughStuff, bShootThroughStuff, fConeRadius))
                     refEntityPtr = pEntity8;
 
                 if (bDoingCarTyres && ((CVehicle*)pEntity8)->SetUpWheelColModel(&TempCol))
@@ -879,7 +915,7 @@ bool CWorld::ProcessVerticalLine(const CVector& vecStart, float zEnd, CColPoint&
     if (bCheckBuildings && pNetGame)
         bCheckObjects = true;
 
-    AdvanceCurrentScanCode();
+    BeginLineTest();
 
     int32 nStartX = SECTOR_FROM_COORD(vecStart.x);
     int32 nStartY = SECTOR_FROM_COORD(vecStart.y);
@@ -936,11 +972,9 @@ bool CWorld::ProcessVerticalLineSectorList(CPtrList& list, const CColLine& Line,
         CEntity* pEntity9 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity9->GetScanCode() != GetCurrentScanCode() && pEntity9->GetUsesCollision() && pEntity9 != pIgnoreEntity)
+        if (pEntity9->GetUsesCollision() && pEntity9 != pIgnoreEntity && IsFirstMet(pEntity9))
         {
-            pEntity9->SetScanCode(GetCurrentScanCode());
-
-            if (CCollision::ProcessVerticalLine(Line, pEntity9->GetMatrix(), pEntity9->GetColModel(), colPoint, fRatio, bSeeThroughStuff, false, pStoredPoly))
+            if (CCollision::ProcessVerticalLine(Line, GetLineTestMatrix(pEntity9), pEntity9->GetColModel(), colPoint, fRatio, bSeeThroughStuff, false, pStoredPoly))
                 refEntityPtr = pEntity9;
         }
     }
@@ -1432,7 +1466,6 @@ void CWorld::Process()
                 CWorldTickTime tickTime(pEntity);
                 ProcessEntityControl(pEntity);
             }
-            CWorldTick::Lead(pEntity);
 
             if (pEntity->GetIsStatic())
                 ((CPhysical*)pEntity)->RemoveFromMovingList();
@@ -1460,7 +1493,6 @@ void CWorld::Process()
                     CWorldTickTime tickTime(pEntity);
                     ProcessEntityControl(pEntity);
                 }
-                CWorldTick::Lead(pEntity);
 
                 if (pEntity->GetIsStatic())
                     ((CPhysical*)pEntity)->RemoveFromMovingList();
@@ -1469,6 +1501,8 @@ void CWorld::Process()
     }
 
     bForceProcessControl = false;
+
+    CWorldTick::Lead();
 
     pNode = ms_listObjectsWithControlCode.GetHeadPtr();
     while (pNode)
@@ -1773,18 +1807,16 @@ bool CWorld::GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& lin
         CEntity* pEntity7 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity7->GetScanCode() != GetCurrentScanCode() && pEntity7->GetUsesCollision())
+        if (pEntity7->GetUsesCollision() && IsFirstMet(pEntity7))
         {
-            pEntity7->SetScanCode(GetCurrentScanCode());
-
             if (pEntity7 != pIgnoreEntity)
             {
                 if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity7)))
                 {
                     // optimisation: a line missing the cached world box of a static entity can't hit its col model
-                    if (!pEntity7->GetIsPhysical() && !CCollision::TestLineBox(line, pEntity7->GetWorldBoundBox()))
+                    if (!pEntity7->GetIsPhysical() && (!s_pLineTest || pEntity7->IsBoundCached()) && !CCollision::TestLineBox(line, pEntity7->GetWorldBoundBox()))
                         continue;
-                    if (CCollision::TestLineOfSight(line, pEntity7->GetMatrix(), pEntity7->GetColModel(), bSeeThroughStuff, false))
+                    if (CCollision::TestLineOfSight(line, GetLineTestMatrix(pEntity7), pEntity7->GetColModel(), bSeeThroughStuff, false))
                         return false;
                 }
             }

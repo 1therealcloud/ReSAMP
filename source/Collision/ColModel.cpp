@@ -9,6 +9,9 @@
 #include "ColTriangle.h"
 #include "Collision.h"
 
+#include <atomic>
+#include <mutex>
+
 #include <new>
 
 CBoundingBox::CBoundingBox()
@@ -252,13 +255,21 @@ static CColTriangleBvh** TreeSlot(CColTrianglePlane* aPlanes, int32 nTriangles)
 
 void CCollisionData::CalculateTrianglePlanes()
 {
+    // two jobs may ask for them at once. who doesn't wait here sees them only when they're ready
+    static std::mutex s_mutex;
+    std::lock_guard<std::mutex> lock(s_mutex);
+    if (m_pTrianglePlaneArray)
+        return;
+
     // room for the tree's pointer after the planes, at a pointer's boundary
-    m_pTrianglePlaneArray = (CColTrianglePlane*)CMemoryMgr::Malloc(m_nNoOfTriangles * sizeof(CColTrianglePlane) + 2 * sizeof(void*), 0);
+    CColTrianglePlane* aPlanes = (CColTrianglePlane*)CMemoryMgr::Malloc(m_nNoOfTriangles * sizeof(CColTrianglePlane) + 2 * sizeof(void*), 0);
 
     for (int32 i = 0; i < m_nNoOfTriangles; i++)
-        m_pTrianglePlaneArray[i].Set(m_pTriCompressedVectorArray, m_pTriangleArray[i]);
+        aPlanes[i].Set(m_pTriCompressedVectorArray, m_pTriangleArray[i]);
 
-    *TreeSlot(m_pTrianglePlaneArray, m_nNoOfTriangles) = CColTriangleBvh::Build(this);
+    *TreeSlot(aPlanes, m_nNoOfTriangles) = CColTriangleBvh::Build(this);
+    std::atomic_thread_fence(std::memory_order_release);
+    m_pTrianglePlaneArray = aPlanes;
 }
 
 // the vectors are compressed here, 1/128 to a unit (CompressedFloat.h)

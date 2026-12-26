@@ -134,6 +134,7 @@ static void PoseUnseen(rw::Clump* pClump)
 
 CColModel* CPedModelInfo::AnimatePedColModelSkinned(rw::Clump* pClump)
 {
+    ASSERT_NOT_IN_JOB();
     PoseUnseen(pClump);
     if (m_pHitColModel == NULL)
     {

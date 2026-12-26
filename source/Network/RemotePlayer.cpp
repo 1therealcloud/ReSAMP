@@ -188,12 +188,12 @@ bool CRemotePlayer::WalksBySync()
            iType != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED && iType != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED;
 }
 
-bool CRemotePlayer::GetWalkedPlace(CVector& vecPos, CVector& vecSpeed)
+bool CRemotePlayer::GetWalkedPlace(uint32 nNow, CVector& vecPos, CVector& vecSpeed)
 {
     const uint32 SYNC_GOES_ON_MS = 500;
     if (m_byteState != PLAYER_STATE_ONFOOT)
         return false;
-    const uint32 nElapsed = TickCount() - m_dwLastRecvTick;
+    const uint32 nElapsed = nNow - m_dwLastRecvTick;
     vecPos = m_ofSync.vecPos;
     if (nElapsed <= SYNC_OVER_MS)
         vecPos += m_ofSync.vecMoveSpeed * (CMaths::Min(nElapsed, SYNC_GOES_ON_MS) * TIMER_STEPS_PER_SECOND / 1000.0f);

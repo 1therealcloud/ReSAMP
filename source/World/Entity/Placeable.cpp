@@ -219,6 +219,7 @@ void CPlaceable::AllocateMatrix()
 {
     if (m_pMat)
         return;
+    ASSERT_NOT_IN_JOB();
 
     CMatrixLink* pLink = gMatrixList.AddToList1();
     if (!pLink)
