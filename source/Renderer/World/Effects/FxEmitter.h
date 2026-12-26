@@ -71,6 +71,7 @@ public:
     virtual bool HasSoftParticles();
     // what the soft ones need for a part, false where it isn't there yet
     static bool PreparePartSoft();
+    static void WarmUpSoft(rw::Camera* camPtr);
     virtual bool FreePrtFromPrim(FxSystem_c* pFxSys);
     bool UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr);
     bool IsFxInfoPresent(int32 type);
@@ -97,3 +98,5 @@ void RenderBegin(rw::Raster* pRaster, rw::Matrix* pMatrix, uint32 rwFlags);
 void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u1, float v1, float u2, float v2, float u3, float v3, int32 r1,
                   int32 g1, int32 b1, int32 a1, int32 r2, int32 g2, int32 b2, int32 a2, int32 r3, int32 g3, int32 b3, int32 a3);
 void RenderEnd();
+// finds what of the texture shows, before it's drawn
+void AddFxOutline(rw::Texture* pTexture);

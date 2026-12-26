@@ -15,6 +15,7 @@
 #include "FxUtils.h"
 
 #include <tracy/Tracy.hpp>
+#include <unordered_map>
 
 #include <math.h>
 #include <stdlib.h>
@@ -22,6 +23,9 @@
 
 // a LOD distance stored as fixed point
 #define FX_DIV64(x) ((x) / FX_LOD_SCALE)
+
+// a particle smaller than this at a distance of 1 is drawn with its texture's empty corners
+static const float FX_OUTLINE_MIN_SIZE = 0.03f;
 
 // soft particles: how deep a particle fades in where it meets what's behind it, by its size (half its width)
 static const float FX_SOFT_DEPTH_SCALE = 0.5f;
@@ -77,6 +81,9 @@ static bool FxSoftBegin(rw::Camera* camPtr)
 
     rwsoft::im3dOverrideShader = s_pSoftShader;
     rwsoft::setTexture(1, s_pSoftDistance);
+    // optimisation: their textures are small and blurred over the screen, a colour for 2x2 pixels does. their edges and what
+    // hides them stay as fine
+    rwsoft::setCoarseShading(TRUE);
     return true;
 }
 
@@ -96,10 +103,19 @@ bool FxEmitterBP_c::PreparePartSoft()
 
 static void FxSoftEnd()
 {
+    rwsoft::setCoarseShading(FALSE);
     rwsoft::im3dOverrideShader = NULL;
     rwsoft::setTexture(1, NULL);
     // the raster is librw's, lent for the draws: librw's shutdown destroys the textures left, it mustn't take it
     s_pSoftDistance->raster = NULL;
+}
+
+// optimisation: the driver compiles the pipelines and the images are made at the first soft particles, that's 10 to 30 ms in
+// the middle of the game. the first frame drawn makes them instead
+void FxEmitterBP_c::WarmUpSoft(rw::Camera* camPtr)
+{
+    if (FxSoftBegin(camPtr))
+        FxSoftEnd();
 }
 
 // the triangles held back to be drawn at once. the main thread's and a part's: the particles are drawn by a worker while the
@@ -218,6 +234,110 @@ void RenderEnd()
     }
 }
 
+// optimisation: the part of a texture that shows, most have empty corners the gpu blends for nothing. a convex shape in the
+// quad's texture coordinates, with no corners for all of the quad
+struct FxOutline_t
+{
+    int32 numCorners;
+    rw::V2d corners[12];
+};
+
+static std::unordered_map<rw::Raster*, FxOutline_t> s_outlines;
+
+// leaves what's within x * dirX + y * dirY <= limit
+static void CutOutline(FxOutline_t* pOutline, float dirX, float dirY, float limit)
+{
+    FxOutline_t cut;
+    cut.numCorners = 0;
+    for (int32 i = 0; i < pOutline->numCorners; i++)
+    {
+        const rw::V2d a = pOutline->corners[i], b = pOutline->corners[(i + 1) % pOutline->numCorners];
+        const float distA = a.x * dirX + a.y * dirY - limit, distB = b.x * dirX + b.y * dirY - limit;
+        if (distA <= 0.0f)
+            cut.corners[cut.numCorners++] = a;
+        if ((distA < 0.0f && distB > 0.0f) || (distA > 0.0f && distB < 0.0f))
+        {
+            const float t = distA / (distA - distB);
+            cut.corners[cut.numCorners++] = {a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t};
+        }
+    }
+    *pOutline = cut;
+}
+
+void AddFxOutline(rw::Texture* pTexture)
+{
+    // the smaller levels of a mipmapped one spread its edge
+    const int32 MIPMAPPED_MARGIN = 4;
+
+    rw::Raster* pRaster = pTexture ? pTexture->raster : NULL;
+    if (!pRaster || s_outlines.count(pRaster))
+        return;
+    FxOutline_t& outline = s_outlines[pRaster];
+    outline.numCorners = 0;
+    if ((pRaster->format & 0xF00) != rw::Raster::C8888 || pRaster->depth != 32)
+        return;
+    const uint8* pPixels = pRaster->lock(0, rw::Raster::LOCKREAD);
+    if (!pPixels)
+        return;
+
+    // how far what shows goes each way, with the filter's texel
+    static const float DIRS[8][2] = {{1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}, {-1.0f, 1.0f}, {-1.0f, 0.0f}, {-1.0f, -1.0f}, {0.0f, -1.0f}, {1.0f, -1.0f}};
+    const int32 width = pRaster->width, height = pRaster->height;
+    const float margin = pRaster->getNumLevels() > 1 ? MIPMAPPED_MARGIN : 1;
+    float limits[8];
+    for (float& limit : limits)
+        limit = -2.0f;
+    for (int32 y = 0; y < height; y++)
+    {
+        for (int32 x = 0; x < width; x++)
+        {
+            if (pPixels[y * pRaster->stride + x * 4 + 3] == 0)
+                continue;
+            // the last row first
+            const float left = CMaths::Max((x - margin) / width, 0.0f), right = CMaths::Min((x + 1 + margin) / width, 1.0f);
+            const float top = CMaths::Max((height - 1 - y - margin) / height, 0.0f), bottom = CMaths::Min((height - y + margin) / height, 1.0f);
+            for (int32 i = 0; i < 8; i++)
+                limits[i] = CMaths::Max(limits[i], (DIRS[i][0] > 0.0f ? right : left) * DIRS[i][0] + (DIRS[i][1] > 0.0f ? bottom : top) * DIRS[i][1]);
+        }
+    }
+    pRaster->unlock(0);
+    if (limits[0] < 0.0f)
+        return;
+
+    outline = {4, {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}}};
+    for (int32 i = 0; i < 8; i++)
+        CutOutline(&outline, DIRS[i][0], DIRS[i][1], limits[i]);
+    if (outline.numCorners < 3)
+        outline.numCorners = 0;
+}
+
+static const FxOutline_t* FindOutline(rw::Raster* pRaster)
+{
+    auto it = s_outlines.find(pRaster);
+    return it != s_outlines.end() && it->second.numCorners ? &it->second : NULL;
+}
+
+// all of it, or the outline
+static void RenderAddQuad(const rw::V3d& topLeft, const rw::V3d& topRight, const rw::V3d& bottomRight, const rw::V3d& bottomLeft, const rw::RGBA& colour,
+                          const FxOutline_t* pOutline)
+{
+    static const FxOutline_t s_quad = {4, {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}}};
+    if (!pOutline)
+        pOutline = &s_quad;
+
+    const rw::V3d across = rw::sub(topRight, topLeft), down = rw::sub(bottomLeft, topLeft);
+    rw::V3d corners[12];
+    for (int32 i = 0; i < pOutline->numCorners; i++)
+        corners[i] = rw::add(topLeft, rw::add(rw::scale(across, pOutline->corners[i].x), rw::scale(down, pOutline->corners[i].y)));
+    for (int32 i = 2; i < pOutline->numCorners; i++)
+    {
+        const rw::V3d &a = corners[0], &b = corners[i - 1], &c = corners[i];
+        const rw::V2d &uvA = pOutline->corners[0], &uvB = pOutline->corners[i - 1], &uvC = pOutline->corners[i];
+        RenderAddTri(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, uvA.x, uvA.y, uvB.x, uvB.y, uvC.x, uvC.y, colour.red, colour.green, colour.blue, colour.alpha, colour.red,
+                     colour.green, colour.blue, colour.alpha, colour.red, colour.green, colour.blue, colour.alpha);
+    }
+}
+
 // optimisation: an additive prim's quad held back to be drawn with the others of its texture
 struct FxBatchedQuad_t
 {
@@ -228,6 +348,8 @@ struct FxBatchedQuad_t
     rw::V3d bottomLeft;
     rw::RGBA colour;
     float softDepth;
+    // what little it covers isn't worth more corners
+    bool isSmall;
 };
 
 // a prim's list can't hold more than all the particles there are
@@ -252,6 +374,7 @@ static void RenderBatchedQuads(int32 numQuads)
     for (int32 r = 0; r < numRasters; r++)
     {
         RenderBegin(rasters[r], NULL, rw::im3d::VERTEXUV);
+        const FxOutline_t* pOutline = FindOutline(rasters[r]);
 
         for (int32 i = 0; i < numQuads; i++)
         {
@@ -261,13 +384,7 @@ static void RenderBatchedQuads(int32 numQuads)
 
             GetTriangles().m_fSoftDepth = quad->softDepth;
 
-            RenderAddTri(quad->topLeft.x, quad->topLeft.y, quad->topLeft.z, quad->bottomRight.x, quad->bottomRight.y, quad->bottomRight.z, quad->topRight.x, quad->topRight.y,
-                         quad->topRight.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red,
-                         quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha);
-
-            RenderAddTri(quad->bottomRight.x, quad->bottomRight.y, quad->bottomRight.z, quad->topLeft.x, quad->topLeft.y, quad->topLeft.z, quad->bottomLeft.x, quad->bottomLeft.y,
-                         quad->bottomLeft.z, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red,
-                         quad->colour.green, quad->colour.blue, quad->colour.alpha, quad->colour.red, quad->colour.green, quad->colour.blue, quad->colour.alpha);
+            RenderAddQuad(quad->topLeft, quad->topRight, quad->bottomRight, quad->bottomLeft, quad->colour, quad->isSmall ? NULL : pOutline);
         }
 
         RenderEnd();
@@ -447,6 +564,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
     GetTriangles().m_fSoftDepth = 0.0f;
 
     RenderBegin(pRaster, NULL, rw::im3d::VERTEXUV);
+    const FxOutline_t* pOutline = skipClearQuads ? FindOutline(pRaster) : NULL;
 
     rw::Matrix* camMat = (&camPtr->getFrame()->matrix);
 
@@ -756,6 +874,7 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
             RenderEnd();
             pRaster = pNewRaster;
             RenderBegin(pNewRaster, NULL, rw::im3d::VERTEXUV);
+            pOutline = skipClearQuads ? FindOutline(pRaster) : NULL;
         }
 
         if (renderInfo.trailId > FX_TRAIL_NONE)
@@ -771,6 +890,10 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
         left = rw::scale(prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
         right = rw::scale(prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
 
+        const rw::V3d topLeft = rw::add(prtPos, rw::add(top, left)), topRight = rw::add(prtPos, rw::add(top, right));
+        const rw::V3d bottomRight = rw::add(prtPos, rw::add(bottom, right)), bottomLeft = rw::add(prtPos, rw::add(bottom, left));
+        const bool isSmall = CMaths::Max(renderInfo.size.x, renderInfo.size.y) < rw::length(rw::sub(prtPos, camMat->pos)) * FX_OUTLINE_MIN_SIZE;
+
         if (batchByTexture)
         {
             if (numBatchedQuads == FX_NUM_EMITTER_PARTICLES)
@@ -781,34 +904,19 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
             FxBatchedQuad_t* quad = &s_batchedQuads[numBatchedQuads++];
             quad->raster = pNewRaster;
-            quad->topLeft.x = prtPos.x + top.x + left.x;
-            quad->topLeft.y = prtPos.y + top.y + left.y;
-            quad->topLeft.z = prtPos.z + top.z + left.z;
-            quad->bottomRight.x = prtPos.x + bottom.x + right.x;
-            quad->bottomRight.y = prtPos.y + bottom.y + right.y;
-            quad->bottomRight.z = prtPos.z + bottom.z + right.z;
-            quad->topRight.x = prtPos.x + top.x + right.x;
-            quad->topRight.y = prtPos.y + top.y + right.y;
-            quad->topRight.z = prtPos.z + top.z + right.z;
-            quad->bottomLeft.x = prtPos.x + bottom.x + left.x;
-            quad->bottomLeft.y = prtPos.y + bottom.y + left.y;
-            quad->bottomLeft.z = prtPos.z + bottom.z + left.z;
+            quad->topLeft = topLeft;
+            quad->bottomRight = bottomRight;
+            quad->topRight = topRight;
+            quad->bottomLeft = bottomLeft;
             quad->colour = renderInfo.colour;
             quad->softDepth = GetTriangles().m_fSoftDepth;
+            quad->isSmall = isSmall;
 
             prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
             continue;
         }
 
-        RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z, prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y,
-                     prtPos.z + bottom.z + right.z, prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
-                     renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha);
-
-        RenderAddTri(prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z, prtPos.x + top.x + left.x, prtPos.y + top.y + left.y,
-                     prtPos.z + top.z + left.z, prtPos.x + bottom.x + left.x, prtPos.y + bottom.y + left.y, prtPos.z + bottom.z + left.z, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                     renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha);
+        RenderAddQuad(topLeft, topRight, bottomRight, bottomLeft, renderInfo.colour, isSmall ? NULL : pOutline);
 
         prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
     }

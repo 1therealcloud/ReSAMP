@@ -150,6 +150,11 @@ bool FxEmitterBP_c::LoadTextures(FxName32_t* textureInfo, int32 version)
         }
     }
 
+    AddFxOutline(m_texturePtr);
+    AddFxOutline(m_texturePtr2);
+    AddFxOutline(m_texturePtr3);
+    AddFxOutline(m_texturePtr4);
+
     m_isSoft = CanBeSoft(textureInfo, version);
 
     return true;

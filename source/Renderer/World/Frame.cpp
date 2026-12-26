@@ -52,6 +52,7 @@
 #include "Clouds.h"
 #include "Coronas.h"
 #include "Effects/Fx.h"
+#include "Effects/FxEmitter.h"
 #include "Effects/FxManager.h"
 #include "Effects/Skidmarks.h"
 #include "Effects/SpecialFX.h"
@@ -300,6 +301,13 @@ static void StartFxPart()
 
 static void RenderOrPutFx()
 {
+    static bool s_bWarmedUp;
+    if (!s_bWarmedUp)
+    {
+        s_bWarmedUp = true;
+        FxEmitterBP_c::WarmUpSoft(TheCamera.m_pRwCamera);
+    }
+
     if (!s_pFxPart)
     {
         g_fx.Render(TheCamera.m_pRwCamera, false);
