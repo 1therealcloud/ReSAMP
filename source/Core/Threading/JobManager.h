@@ -3,9 +3,11 @@
 // needs a thread of its own.
 //
 // a job mustn't touch what another may write: no rand, no scripts, plugins or audio, no change to the world's lists.
-// Results go to a place of the job's own, by its index, so they don't depend on who ran it and when
+// Results go to a place of the job's own, by its index, so they don't depend on who ran it and when. A debug build stops
+// at ASSERT_NOT_IN_JOB when one does
 #pragma once
 
+#include "../Macro.h"
 #include "../_types.h"
 
 #include <atomic>
@@ -15,6 +17,9 @@
 #include <stddef.h>
 
 class CJobManager;
+
+// first in a function that changes what all share, or asks for what only the main thread may
+#define ASSERT_NOT_IN_JOB() ASSERT(!CJobManager::IsInJob(), "a job mustn't call this")
 
 // jobs to wait for together. Its thread waits before it goes
 class CJobGroup
@@ -54,6 +59,8 @@ public:
     // 0 is the main thread, the workers follow, for something each has of its own. -1 on the other threads: what they
     // ask for they run themselves, at once
     static int32 GetThreadIndex();
+    // the thread runs a job now. the main one does too, while it waits for others
+    static bool IsInJob();
 
     // function() is run some time before the group's Wait returns. It's copied, so it holds references or little else
     template <class F>

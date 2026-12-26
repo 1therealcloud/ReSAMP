@@ -50,6 +50,8 @@ static SDL_Thread* s_apThreads[MAX_WORKERS + 1];
 static SDL_Semaphore* s_apWake[MAX_WORKERS + 1];
 static int32 s_nThreads = 1;
 static thread_local int32 s_nThreadIndex = -1;
+// a job that waits for its own runs others inside it
+static thread_local int32 s_nJobDepth = 0;
 
 // a bit for each worker that sleeps or is about to. Who clears it signals its semaphore, once
 static std::atomic<uint32> s_nSleeping{0};
@@ -139,6 +141,11 @@ int32 CJobManager::GetThreadIndex()
     return s_nThreadIndex;
 }
 
+bool CJobManager::IsInJob()
+{
+    return s_nJobDepth > 0;
+}
+
 void CJobManager::RunPieces(int32 nCount, int32 nMinPiece, PieceProc pProc, const void* pFunction)
 {
     if (nCount <= 0)
@@ -147,7 +154,10 @@ void CJobManager::RunPieces(int32 nCount, int32 nMinPiece, PieceProc pProc, cons
     int32 nPiece = std::max(std::max(nMinPiece, 1), nCount / (s_nThreads * PIECES_PER_THREAD));
     if (nCount <= nPiece || s_nThreads == 1 || s_nThreadIndex < 0)
     {
+        // the same rules when there's nobody to share it with
+        s_nJobDepth++;
         pProc(pFunction, 0, nCount);
+        s_nJobDepth--;
         return;
     }
 
@@ -169,7 +179,9 @@ void CJobManager::RunPieces(int32 nCount, int32 nMinPiece, PieceProc pProc, cons
 
     int32 nPieces = (nCount - 1) / nPiece + 1;
     Push(job, std::min(nPieces, s_nThreads) - 1);
+    s_nJobDepth++;
     pieces.Run();
+    s_nJobDepth--;
     group.Wait();
 }
 
@@ -224,7 +236,9 @@ bool CJobManager::TakeJob(SJob& job, bool& bStolen)
 
 void CJobManager::RunJob(SJob& job)
 {
+    s_nJobDepth++;
     job.pProc(job.aData);
+    s_nJobDepth--;
     // the group may be gone right after
     job.pGroup->m_nPending.fetch_sub(1, std::memory_order_release);
 }

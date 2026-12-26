@@ -5,6 +5,7 @@
 #include "../../../Core/KeyGen.h"
 #include "../../../Core/Maths/Vector.h"
 #include "../../../Core/MemoryMgr.h"
+#include "../../../Core/Threading/JobManager.h"
 #include "../../../World/Entity/Entity.h"
 #include "../../RwStuff/Handy.h"
 #include "Fx.h"
@@ -149,6 +150,7 @@ FxSystem_c::~FxSystem_c()
 
 void FxSystem_c::Play()
 {
+    ASSERT_NOT_IN_JOB();
     if (m_playStatus != FX_PAUSED)
     {
         m_currTime = 0.0f;
@@ -178,6 +180,7 @@ void FxSystem_c::Pause()
 
 void FxSystem_c::Stop()
 {
+    ASSERT_NOT_IN_JOB();
     m_playStatus = FX_STOPPED;
     m_currTime = 0.0f;
 
@@ -195,6 +198,7 @@ void FxSystem_c::PlayAndKill()
 
 void FxSystem_c::Kill()
 {
+    ASSERT_NOT_IN_JOB();
     Stop();
 
     m_killStatus = FX_KILL;
@@ -202,6 +206,7 @@ void FxSystem_c::Kill()
 
 void FxSystem_c::AddParticle(rw::V3d* pos, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal)
 {
+    ASSERT_NOT_IN_JOB();
     int32 particleChance = CGeneral::GetRandomNumberInRange(0, 100);
 
     if (g_fx.GetFxQuality() == FX_QUALITY_LOW && particleChance < FX_LOW_QUALITY_SKIP_PERCENT)
@@ -223,6 +228,7 @@ void FxSystem_c::AddParticle(rw::V3d* pos, rw::V3d* vel, float timeSince, FxPrtM
 
 void FxSystem_c::AddParticle(rw::Matrix* mat, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal)
 {
+    ASSERT_NOT_IN_JOB();
     int32 particleChance = CGeneral::GetRandomNumberInRange(0, 100);
 
     if (g_fx.GetFxQuality() == FX_QUALITY_LOW && particleChance < FX_LOW_QUALITY_SKIP_PERCENT)

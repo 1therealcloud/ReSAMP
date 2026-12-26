@@ -11,6 +11,7 @@
 #include "../Collision/CollisionGrid.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Matrix.h"
+#include "../Core/Threading/JobManager.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Messages.h"
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -205,6 +206,7 @@ void CWorld::ShutDown()
 
 void CWorld::Add(CEntity* pEntity)
 {
+    ASSERT_NOT_IN_JOB();
     pEntity->UpdateRwMatrix();
     pEntity->UpdateRwFrame();
 
@@ -216,6 +218,7 @@ void CWorld::Add(CEntity* pEntity)
 
 void CWorld::Remove(CEntity* pEntity)
 {
+    ASSERT_NOT_IN_JOB();
     pEntity->Remove();
 
     if (pEntity->GetIsPhysical())
@@ -225,6 +228,7 @@ void CWorld::Remove(CEntity* pEntity)
 // optimisation: the lists are left alone while it stays in its sectors, their nodes aren't freed and made each frame
 void CWorld::UpdateMoved(CPhysical* pPhysical)
 {
+    ASSERT_NOT_IN_JOB();
     pPhysical->UpdateRwMatrix();
     pPhysical->UpdateRwFrame();
 
@@ -246,6 +250,7 @@ void CWorld::UpdateMoved(CPhysical* pPhysical)
 bool CWorld::GetIsLineOfSightClear(const CVector& vecStart, const CVector& vecEnd, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                    bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
 {
+    ASSERT_NOT_IN_JOB();
     AdvanceCurrentScanCode();
 
     int32 nStartX = SECTOR_FROM_COORD(vecStart.x);
@@ -471,6 +476,7 @@ bool CWorld::GetIsLineOfSightClear(const CVector& vecStart, const CVector& vecEn
 bool CWorld::ProcessLineOfSight(const CVector& vecStart, const CVector& vecEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles,
                                 bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
 {
+    ASSERT_NOT_IN_JOB();
     ZoneScopedN("CWorld::ProcessLineOfSight");
     AdvanceCurrentScanCode();
 
@@ -2477,6 +2483,7 @@ void CWorld::UseDetonator(CEntity* pUser)
 CEntity* CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity* pException, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
                                         bool bCheckDummies, bool bCamIgnoreCertainObjects)
 {
+    ASSERT_NOT_IN_JOB();
     CEntity* pColEnt = NULL;
     int32 nLeft = ClampSector(SECTOR_FROM_COORD(Coors.x - Radius), NUM_SECTORS_X);
     int32 nBottom = ClampSector(SECTOR_FROM_COORD(Coors.y - Radius), NUM_SECTORS_Y);

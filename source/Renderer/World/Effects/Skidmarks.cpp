@@ -1,5 +1,6 @@
 #include "Skidmarks.h"
 
+#include "../../../Core/Threading/JobManager.h"
 #include "../../../Core/Timer.h"
 #include "../../../World/Camera/Camera.h"
 #include "../../Color.h"
@@ -207,6 +208,7 @@ void CSkidmarks::Render()
 
 void CSkidmarks::RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, bool* pMuddy, bool* pBloody, float Width)
 {
+    ASSERT_NOT_IN_JOB();
     eSkidmarkType type = SKIDMARKTYPE_DEFAULT;
 
     if (*pBloody)
@@ -219,6 +221,7 @@ void CSkidmarks::RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, f
 
 void CSkidmarks::RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, eSkidmarkType Type, bool* pBloody, float Width)
 {
+    ASSERT_NOT_IN_JOB();
     int32 C;
 
     C = 0;

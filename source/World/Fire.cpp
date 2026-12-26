@@ -3,6 +3,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Vector2D.h"
+#include "../Core/Threading/JobManager.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -121,6 +122,7 @@ CFire* CFireManager::GetNextFreeFire(bool bCanOverwriteAnExistingFire)
 CFire* CFireManager::StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, uint32 ArgBurnTime, int8 NumGenerationsAllowed,
                                bool bReportFire)
 {
+    ASSERT_NOT_IN_JOB();
     float WaterZ;
 
     if (CWaterLevel::GetWaterLevelNoWaves(vecLocation.x, vecLocation.y, vecLocation.z, &WaterZ, NULL, NULL))
@@ -157,6 +159,7 @@ CFire* CFireManager::StartFire(CVector vecLocation, float fFireSize, bool bExtin
 
 CFire* CFireManager::StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool bExtinguishEnabled, uint32 ArgBurnTime, int8 NumGenerationsAllowed)
 {
+    ASSERT_NOT_IN_JOB();
     CFire* pNewFire;
     CPed* pBurningPed;
     CVehicle* pBurningVehicle;

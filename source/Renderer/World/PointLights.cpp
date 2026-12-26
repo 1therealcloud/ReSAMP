@@ -2,6 +2,7 @@
 
 #include "../../Collision/ColPoint.h"
 #include "../../Core/Maths/Maths.h"
+#include "../../Core/Threading/JobManager.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/World.h"
 #include "../RenderZone.h"
@@ -36,6 +37,7 @@ void CPointLights::Init()
 void CPointLights::AddLight(uint8 Type, CVector Coors, CVector Dir, float Range, float Red, float Green, float Blue, uint8 FogEffect, bool bCastsShadowFromPlayerCarAndPed,
                             CEntity* pArgCastingEntity)
 {
+    ASSERT_NOT_IN_JOB();
     float DiffX, DiffY, Distance, Mult;
 
     DiffX = Coors.x - TheCamera.GetPosition().x;

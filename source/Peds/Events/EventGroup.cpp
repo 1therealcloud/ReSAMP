@@ -1,5 +1,6 @@
 #include "EventGroup.h"
 
+#include "../../Core/Threading/JobManager.h"
 #include "../Ped.h"
 #include "../PedIntelligence.h"
 #include "../Tasks/Task.h"
@@ -39,6 +40,7 @@ void CEventGroup::Flush()
 // Without a ped (the global group) the event is always stored
 CEvent* CEventGroup::Add(CEvent& rEvent, const bool bForcePersistence)
 {
+    ASSERT_NOT_IN_JOB();
     if (m_pPed)
     {
         // sa-mp: no decision makers, so no response: only damage the ped took itself is kept

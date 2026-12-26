@@ -8,6 +8,7 @@
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/MemoryMgr.h"
+#include "../Core/Threading/JobManager.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Radar.h"
 #include "../ModelInfo/BaseModelInfo.h"
@@ -95,6 +96,7 @@ void CProjectileInfo::RemoveNotAdd(CEntity* pProjOwner, eWeaponType ProjType, CV
 
 bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType, CVector vecInitialPosition, float ThrowForce, CVector* pFireDirn, CEntity* pTargetEntity)
 {
+    ASSERT_NOT_IN_JOB();
     float fHeading;
     float fSpeed;
     CMatrix mat;

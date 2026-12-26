@@ -3,6 +3,7 @@
 #include "../../../App/Skeleton.h"
 #include "../../../Core/General.h"
 #include "../../../Core/Maths/Rect.h"
+#include "../../../Core/Threading/JobManager.h"
 #include "../../../Core/Timer.h"
 #include "../../Sprite.h"
 #include "../FrameView.h"
@@ -431,6 +432,7 @@ void CBulletTraces::Init()
 
 void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, int32 WeaponType, CEntity* pFiredByEntity)
 {
+    ASSERT_NOT_IN_JOB();
     if (pFiredByEntity == FindPlayerPed() || (FindPlayerVehicle() && FindPlayerVehicle() == pFiredByEntity))
     {
         // the first-person aiming camera modes
@@ -466,6 +468,7 @@ void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, int32 WeaponType, C
 
 void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, float SizeArg, uint32 LifeTimeArg, uint8 OpaquenessArg)
 {
+    ASSERT_NOT_IN_JOB();
     int32 C;
     int32 NumUsed;
 
