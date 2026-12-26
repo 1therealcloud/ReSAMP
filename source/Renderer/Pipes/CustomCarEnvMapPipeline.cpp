@@ -43,8 +43,6 @@ int32 CCustomCarEnvMapPipeline::ms_envMapPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_envMapAtmPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_specularMapPluginOffset = -1;
 thread_local float CCustomCarEnvMapPipeline::m_EnvMapLightingMult = 1.0f;
-CustomSpecMapPipeMaterialDataPool* CCustomCarEnvMapPipeline::m_gSpecMapPipeMatDataPool;
-CustomEnvMapPipeMaterialDataPool* CCustomCarEnvMapPipeline::m_gEnvMapPipeMatDataPool;
 rwpipe::ObjPipeline* CCustomCarEnvMapPipeline::ObjPipeline;
 CustomEnvMapPipeMaterialData CCustomCarEnvMapPipeline::fakeEnvMapPipeMatData;
 
@@ -379,20 +377,11 @@ rw::bool32 CCustomCarEnvMapPipeline::CreatePipe(bool (*pHasNoExtraPasses)(rw::At
     if (!ObjPipeline)
         return FALSE;
 
-    m_gEnvMapPipeMatDataPool = new CustomEnvMapPipeMaterialDataPool(NUM_ENVMAP_PIPE_MATERIAL_DATA, "CustomEnvMapPipeMatDataPool");
-    m_gSpecMapPipeMatDataPool = new CustomSpecMapPipeMaterialDataPool(NUM_SPECMAP_PIPE_MATERIAL_DATA, "CustomSpecMapPipeMaterialDataPool");
-
     return TRUE;
 }
 
 void CCustomCarEnvMapPipeline::DestroyPipe()
 {
-    delete m_gEnvMapPipeMatDataPool;
-    m_gEnvMapPipeMatDataPool = NULL;
-
-    delete m_gSpecMapPipeMatDataPool;
-    m_gSpecMapPipeMatDataPool = NULL;
-
     if (ObjPipeline)
     {
         ObjPipeline->destroy();
@@ -422,7 +411,7 @@ void CCustomCarEnvMapPipeline::SetFxEnvTexture(rw::Material* pMaterial, rw::Text
 
         if ((pData->pEnvTexture == NULL || pData->GetfShininess() == 0.0f) == true)
         {
-            m_gEnvMapPipeMatDataPool->Delete(pData);
+            delete pData;
             CustomEnvMapPipeMaterialData** ppData = ENVMAPPIPEDATAPTRPTR(pMaterial);
             *ppData = &fakeEnvMapPipeMatData;
             pData = *ppData;
@@ -451,19 +440,17 @@ rw::Texture* CCustomCarEnvMapPipeline::GetFxEnvTexture(rw::Material* pMaterial)
     return pData->pEnvTexture;
 }
 
-// materials with the default settings share fakeEnvMapPipeMatData: one about to change gets its own copy from the
-// pool first (and keeps the shared one if the pool is full)
+// materials with the default settings share fakeEnvMapPipeMatData: one about to change gets its own copy first.
+// the original has pools of 4096 for these, about 130 vehicle models fill them: the next ones had no reflections and
+// searched through the whole pool for each material
 CustomEnvMapPipeMaterialData* CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipeMaterialData** ppData)
 {
     CustomEnvMapPipeMaterialData* pData = *ppData;
 
     if (pData == &fakeEnvMapPipeMatData)
     {
-        *ppData = m_gEnvMapPipeMatDataPool->New();
-        if (!*ppData)
-            return NULL;
-        pData = *ppData;
-        *pData = fakeEnvMapPipeMatData;
+        pData = new CustomEnvMapPipeMaterialData(fakeEnvMapPipeMatData);
+        *ppData = pData;
     }
 
     return pData;
@@ -557,7 +544,7 @@ void* CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB(void* object, int32 off
 
     if (pData != &fakeEnvMapPipeMatData && pData)
     {
-        m_gEnvMapPipeMatDataPool->Delete(pData);
+        delete pData;
         *ppData = NULL;
         return object;
     }
@@ -577,9 +564,7 @@ void* CCustomCarEnvMapPipeline::pluginEnvMatCopyConstructorCB(void* dstObject, v
     CustomEnvMapPipeMaterialData* pDstData = *ppDstData;
     if (!pDstData || pDstData == &fakeEnvMapPipeMatData)
     {
-        pDstData = m_gEnvMapPipeMatDataPool->New();
-        if (!pDstData)
-            return dstObject;
+        pDstData = new CustomEnvMapPipeMaterialData;
         *ppDstData = pDstData;
     }
 
@@ -624,14 +609,7 @@ rw::Stream* CCustomCarEnvMapPipeline::pluginEnvMatStreamReadCB(rw::Stream* strea
     }
     else
     {
-        CustomEnvMapPipeMaterialData* pData = m_gEnvMapPipeMatDataPool->New();
-        *ppData = pData;
-        if (pData == NULL)
-        {
-            *ppData = &fakeEnvMapPipeMatData;
-            return stream;
-        }
-        *pData = tempData;
+        *ppData = new CustomEnvMapPipeMaterialData(tempData);
     }
 
     return stream;
@@ -705,7 +683,7 @@ void* CCustomCarEnvMapPipeline::pluginSpecMatDestructorCB(void* object, int offs
             pExtData->pSpecularTexture = NULL;
         }
 
-        m_gSpecMapPipeMatDataPool->Delete(pExtData);
+        delete pExtData;
         *ppExtData = NULL;
     }
 
@@ -722,10 +700,8 @@ void* CCustomCarEnvMapPipeline::pluginSpecMatCopyConstructorCB(void* dstObject, 
     {
         if (!pDstData)
         {
-            pDstData = m_gSpecMapPipeMatDataPool->New();
+            pDstData = new CustomSpecMapPipeMaterialData;
             *ppDstData = pDstData;
-            if (!pDstData)
-                return dstObject;
         }
 
         pDstData->fSpecularity = pSrcData->fSpecularity;
@@ -750,14 +726,10 @@ rw::Stream* CCustomCarEnvMapPipeline::pluginSpecMatStreamReadCB(rw::Stream* pStr
         rw::Texture* specTex = rw::Texture::read(diskData.cName, NULL);
         if (specTex)
         {
-            pExtData = m_gSpecMapPipeMatDataPool->New();
+            pExtData = new CustomSpecMapPipeMaterialData;
             *ppExtData = pExtData;
-            if (pExtData)
-            {
-                pExtData->pSpecularTexture = specTex;
-                pExtData->fSpecularity = diskData.fSpecularity;
-            }
-            return pStream;
+            pExtData->pSpecularTexture = specTex;
+            pExtData->fSpecularity = diskData.fSpecularity;
         }
         return pStream;
     }
