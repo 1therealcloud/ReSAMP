@@ -89,6 +89,11 @@ CPhysical::CPhysical()
     m_fTurnMass = 1.0f;
     m_fMassMultiplier = 1.0f;
     m_fAirResistance = 0.1f;
+    m_fElasticity = 0.0f;
+    m_fBuoyancyConstant = 0.0f;
+    m_LastCollisionTime = 0;
+    m_vecAttachPosnOffset = CVector(0.0f, 0.0f, 0.0f);
+    m_vecAttachTiltOffset = CVector(0.0f, 0.0f, 0.0f);
 
     m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
     m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);

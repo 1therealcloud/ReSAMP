@@ -213,6 +213,10 @@ void CObjectData::SetObjectData(int32 nModelIndex, CObject& obj)
         obj.m_pObjectInfo = &ms_aObjectInfo[0];
         obj.m_fMass = OBJECT_INFINITE_MASS; // not SetMass
         obj.SetTurnMass(OBJECT_INFINITE_MASS);
+        // the original leaves these as they are in its pool's slot. such an object still hits others when it's attached to
+        // something that moves, and garbage throws them away at any speed
+        obj.SetElasticity(ms_aObjectInfo[0].m_fElasticity);
+        obj.SetBuoyancyConstant(ms_aObjectInfo[0].m_fBuoyancyConstant);
         obj.m_nPhysicalFlags.bInfiniteMass = true;
         obj.m_nPhysicalFlags.bInfiniteMassFixed = true;
         obj.m_nPhysicalFlags.bDoGravity = false;
