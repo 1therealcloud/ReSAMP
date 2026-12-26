@@ -261,7 +261,8 @@ CNetGame::~CNetGame()
     CSyncRecord::Stop();
     CCarMod::ms_EventHandler = nullptr;
     AudioStreamStop();
-    m_pRakClient->Disconnect(0, 0);
+    // without a time to wait raknet closes the socket and tells the server nothing, it's there till it times out then
+    m_pRakClient->Disconnect(500, 0);
     UnRegisterRPCs(m_pRakClient);
     UnRegisterScriptRPCs(m_pRakClient);
     RakNetworkFactory::DestroyRakClientInterface(RakHookDestroy(m_pRakClient));
