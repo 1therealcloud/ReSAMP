@@ -37,10 +37,13 @@ struct STick
     CVector vecTurned = CVector(0.0f, 0.0f, 0.0f);
     bool bColProcessed = false;
     uint32 nBegunFrame = 0;
-    // it goes by its sync alone, without collision and gravity: far away and out of sight for a while. vecOffset is
-    // where it was from its sync's place then, aWheelRatios how its wheels stood
+    // it goes by its sync alone, without collision and gravity: a ped on foot that's far away, with a look at the ground
+    // and the walls on its way, a vehicle that's far away and out of sight for a while. vecOffset is where a vehicle was
+    // from its sync's place then, aWheelRatios how its wheels stood
     bool bLed = false;
     float fUnseen = 0.0f;
+    // how long a ped still has its collision after there was something for it
+    float fCollides = 0.0f;
     CVector vecOffset = CVector(0.0f, 0.0f, 0.0f);
     float aWheelRatios[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 };
@@ -53,7 +56,7 @@ public:
     static void Begin(CEntity* pEntity);
     static void End();
     static bool Waits(CEntity* pEntity);
-    // after its control: puts one that nobody sees where its sync has it, in place of its collision
+    // after its control: puts one that's led where its sync has it, in place of its collision
     static void Lead(CEntity* pEntity);
     static bool IsLed(CEntity* pEntity);
     // off the moving list it's nobody's turn

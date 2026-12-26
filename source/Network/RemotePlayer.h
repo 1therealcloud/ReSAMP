@@ -111,8 +111,18 @@ public:
     bool IsPaused();
     // on foot, not riding anything and not getting in or out: its ped goes where the sync says and nothing else moves it
     bool WalksBySync();
-    // where its sync has it or the vehicle it drives now: on from the last packet for a moment, when none come it stays
-    bool GetSyncedPlace(CVector& vecPos, CVector& vecSpeed);
+    // where its sync has one on foot now: on from the last packet for a moment, when none come it stays, then it's back
+    // where the last one had it. false when it isn't on foot
+    bool GetWalkedPlace(CVector& vecPos, CVector& vecSpeed);
+    // the same of the vehicle it drives, false when it drives none
+    struct SDrivenPlace
+    {
+        CVector vecPos;
+        CVector vecSpeed;
+        CMatrix mat;      // only the rotation
+        float fTurnSpeed; // around the vertical
+    };
+    bool GetDrivenPlace(SDrivenPlace& place);
     float GetReportedHealth()
     {
         return m_fReportedHealth;
@@ -152,9 +162,10 @@ private:
     void UpdatePedAim(CRemotePlayerPed* pPed);
     void UpdatePedTired(CRemotePlayerPed* pPed, bool bSprint);
     void UpdateOnFootRotation();
-    void UpdateInCarMatrixAndSpeed(CGameQuaternion* quat, CVector* vecPos, CVector* vecMoveSpeed);
-    void UpdateInCarTargetPosition();
-    void UpdateVehicleRotation();
+    void UpdateInCarTurnSpeed();
+    bool IsVehicleTouchingOurs();
+    void UpdateInCarPosition(const SDrivenPlace& place, bool bUpdate);
+    void UpdateVehicleRotation(const SDrivenPlace& place);
     void ApplyVehicleExtras(CVehicle* pVehicle, float fExtra);
     void UpdateTrainDriverMatrixAndSpeed(CVector* vecPos, CVector* vecMoveSpeed, float fSpeed);
     void ProcessSpecialActions(uint8 byteSpecialAction);
@@ -192,14 +203,17 @@ private:
     uint16 m_wLastKeys;    // applied last
     uint16 m_wPressedKeys; // seen since, a press may be over before its ped's turn (CWorldTick)
     uint32 m_nKeysFrame;   // the keys were given to the ped in
-    uint32 m_nRunsSince;   // when it began to only run with sprint held, 0 if it doesn't
+    float m_fSprint;       // where its synced speed is from its run's to its sprint's with sprint held, smoothed
     bool m_bShotLHand;     // twin weapons' synced shots take turns between the hands, the last from the left
 
     CVector m_vecOnFootTargetPos;
     CVector m_vecOnFootTargetSpeed;
-    CVector m_vecInCarTargetPos;
-    CVector m_vecInCarTargetSpeed;
     CGameQuaternion m_InCarQuaternion;
+    // around the vertical, by the packets' directions since m_dwInCarTurnTick, when it was m_vecInCarTurnFrom
+    float m_fInCarTurnSpeed;
+    CVector m_vecInCarTurnFrom;
+    uint32 m_dwInCarTurnTick;
+    uint32 m_dwInCarTouchTick; // its vehicle last touched us or ours, 0 when it didn't
     CVector m_vecPositionInaccuracy;
 
     // radar marker for streamed out players

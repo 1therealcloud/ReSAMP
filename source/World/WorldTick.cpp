@@ -2,6 +2,9 @@
 
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
+#include "../Collision/ColPoint.h"
+#include "../Collision/ColTriangle.h"
+#include "../Collision/SurfaceTable.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -9,7 +12,9 @@
 #include "../Network/RemotePlayer.h"
 #include "../Peds/IK/PedIK.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/Tasks/Task.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/World/GpuScene.h"
@@ -49,6 +54,17 @@ static const float TICK_UNSEEN_MARGIN_SHARE = 0.2f;
 // further from its sync's place than this something holds it, that's its collision's to solve
 static const float TICK_MAX_OFFSET = 1.5f;
 static const float TICK_MAX_OFFSET_Z = 0.7f;
+// what's left of a led ped's way to its sync's place after a time step
+static const float TICK_WALK_ERROR_LEFT = 0.9f;
+// a ped that ran into something, jumped or lost the ground has its collision for so long
+static const float TICK_COLLIDES_TIME = 0.5f * TIMER_STEPS_PER_SECOND;
+// it goes up and down stairs and slopes in one turn no further than this, faster up or down by its sync it's in the air
+static const float TICK_MAX_STEP_UP = 0.4f;
+static const float TICK_MAX_WALK_SPEED_Z = 0.1f;
+static const float TICK_PED_RADIUS = 0.35f;
+// what's left after a time step of the way to where a vehicle's sync has it, that's about 200 ms. the most that isn't a jump
+static const float TICK_VEHICLE_ERROR_LEFT = 0.9f;
+static const float TICK_VEHICLE_JUMP = 15.0f;
 
 static float s_fFrameStep = 1.0f;
 // of what's being processed
@@ -196,30 +212,23 @@ static bool IsUnseen(CPhysical* pPhysical)
     return !TheCamera.IsSphereVisible(vecCentre, fRadius, &TheCamera.GetInverseMatrix()) || CGpuScene::IsTestHidden(pPhysical);
 }
 
-static CRemotePlayer* GetLeader(CPhysical* pPhysical)
-{
-    return CRemotePlayer::FindFromPed(pPhysical->GetIsTypePed() ? (CPed*)pPhysical : ((CVehicle*)pPhysical)->pDriver);
-}
-
 static float* GetWheelRatios(CVehicle* pVehicle)
 {
     return pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ? ((CBike*)pVehicle)->m_aWheelRatios : ((CAutomobile*)pVehicle)->m_aWheelRatios;
 }
 
 // it stands on the world, not on something that moves, and its sync has it there too
-static bool CanBeLed(CPhysical* pPhysical)
+static bool CanBeLed(CVehicle* pVehicle)
 {
-    STick& tick = pPhysical->m_tick;
-    CRemotePlayer* pRemote = GetLeader(pPhysical);
-    CVector vecPos, vecSpeed;
-    if (!pRemote || !pRemote->GetSyncedPlace(vecPos, vecSpeed))
+    STick& tick = pVehicle->m_tick;
+    CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pVehicle->pDriver);
+    CRemotePlayer::SDrivenPlace place;
+    if (!pRemote || !pRemote->GetDrivenPlace(place))
         return false;
-    tick.vecOffset = pPhysical->GetPosition() - vecPos;
+    tick.vecOffset = pVehicle->GetPosition() - place.vecPos;
     if (tick.vecOffset.Magnitude2D() > TICK_MAX_OFFSET || fabsf(tick.vecOffset.z) > TICK_MAX_OFFSET_Z)
         return false;
-    if (pPhysical->GetIsTypePed())
-        return ((CPed*)pPhysical)->GetIsStanding() && !((CPed*)pPhysical)->m_pGroundPhysical;
-    const float* pRatios = GetWheelRatios((CVehicle*)pPhysical);
+    const float* pRatios = GetWheelRatios(pVehicle);
     int32 nOnGround = 0;
     for (int32 i = 0; i < 4; i++)
     {
@@ -232,6 +241,12 @@ static bool CanBeLed(CPhysical* pPhysical)
 static void ChooseLed(CPhysical* pPhysical, bool bFar)
 {
     STick& tick = pPhysical->m_tick;
+    if (pPhysical->GetIsTypePed())
+    {
+        tick.fCollides = CMaths::Max(0.0f, tick.fCollides - tick.fStep);
+        tick.bLed = bFar && tick.fCollides == 0.0f;
+        return;
+    }
     if (!bFar || !IsUnseen(pPhysical))
     {
         tick.fUnseen = 0.0f;
@@ -240,7 +255,7 @@ static void ChooseLed(CPhysical* pPhysical, bool bFar)
     }
     tick.fUnseen += tick.fStep;
     if (!tick.bLed && tick.fUnseen > TICK_UNSEEN_TIME)
-        tick.bLed = CanBeLed(pPhysical);
+        tick.bLed = CanBeLed((CVehicle*)pPhysical);
 }
 
 // its own part of the period, 0 to 1
@@ -487,47 +502,138 @@ static void LeadWheels(CVehicle* pVehicle)
     pVehicle->m_nVehicleFlags.bVehicleColProcessed = true;
 }
 
+// each packet puts it a little elsewhere than it was going, the difference goes over some turns
+static bool LeadVehicle(CVehicle* pVehicle)
+{
+    STick& tick = pVehicle->m_tick;
+    CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pVehicle->pDriver);
+    CRemotePlayer::SDrivenPlace place;
+    // its control may have got the driver out or killed it
+    if (!pRemote || !pRemote->GetDrivenPlace(place) || !CanWait(pVehicle))
+        return false;
+    const CVector vecBefore = pVehicle->GetPosition();
+    const float fStep = CWorldTick::GetStep(pVehicle);
+    const CVector vecTurn(0.0f, 0.0f, place.fTurnSpeed);
+    Turn(pVehicle, vecTurn * fStep);
+    pVehicle->SetTurnSpeed(vecTurn.x, vecTurn.y, vecTurn.z);
+    pVehicle->SetMoveSpeed(place.vecSpeed);
+
+    CVector vecOffset = pVehicle->GetPosition() + place.vecSpeed * fStep - place.vecPos;
+    vecOffset *= vecOffset.Magnitude2D() > TICK_VEHICLE_JUMP ? 0.0f : CMaths::Pow(TICK_VEHICLE_ERROR_LEFT, fStep);
+    // not in height: that was the ground's
+    vecOffset.z = tick.vecOffset.z;
+    tick.vecOffset = vecOffset;
+    Move(pVehicle, place.vecPos + vecOffset);
+    pVehicle->m_fTrueDistanceTravelled = (pVehicle->GetPosition() - vecBefore).Magnitude();
+    pVehicle->SetIsStuck(false);
+    pVehicle->SetIsInSafePosition(true);
+    LeadWheels(pVehicle);
+    return true;
+}
+
 bool CWorldTick::IsLed(CEntity* pEntity)
 {
     return pEntity->GetIsPhysical() && ((CPhysical*)pEntity)->m_tick.bLed;
+}
+
+static bool StandsStill(CEntity* pEntity)
+{
+    return !pEntity->GetIsPhysical() || (pEntity->GetIsTypeObject() && pEntity->GetIsStatic());
+}
+
+// it walks, runs or stands on something that doesn't move. what jumps, falls, swims, climbs or is knocked down is its
+// collision's
+static bool IsOnItsFeet(CPed* pPed)
+{
+    const CTask* pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
+    const int32 type = pTask ? pTask->GetTaskType() : CTaskTypes::TASK_NONE;
+    if (type != CTaskTypes::TASK_SIMPLE_PLAYER_ON_FOOT && type != CTaskTypes::TASK_SIMPLE_NAMED_ANIM)
+        return false;
+    if (!pPed->GetIsStanding() || pPed->m_nPhysicalFlags.bIsInWater || pPed->m_nPedFlags.bIsInTheAir || pPed->m_nPedFlags.bKnockedOffBike ||
+        pPed->m_nPedFlags.bHeadStuckInCollision)
+        return false;
+    return !pPed->m_pGroundPhysical || StandsStill(pPed->m_pGroundPhysical);
+}
+
+// what its leg line does in CPed::ProcessEntityCollision. false when there's nothing to stand on or it's too high to step on
+static bool PutOnGround(CPed* pPed, CVector& pos, float fStep)
+{
+    CColPoint point;
+    CEntity* pGround = nullptr;
+    if (!CWorld::ProcessVerticalLine(pos, pos.z - 1.0f - 0.15f * fStep, point, pGround, true, true, false, true, false, false, nullptr))
+        return false;
+    const float z = point.GetPosition().z + 1.0f;
+    const uint8 surface = point.GetSurfaceTypeB();
+    if (z > pos.z + TICK_MAX_STEP_UP || !StandsStill(pGround) || g_surfaceInfos.IsSteepSlope(surface))
+        return false;
+    pos.z = z;
+    if (pPed->m_pEntityStandingOn != pGround)
+    {
+        pPed->m_pEntityStandingOn = pGround;
+        REGISTER_REFERENCE(pPed->m_pEntityStandingOn, &pPed->m_pEntityStandingOn);
+    }
+    pPed->m_LastMaterialToHaveBeenStandingOn = surface;
+    pPed->m_vecGroundNormal = point.GetNormal();
+    const float fChange = 0.1f * fStep;
+    pPed->m_lightingFromCollision = fChange * CColTriangle::CalculateLighting(point.GetLightingB(), 0.5f) + (1.0f - fChange) * pPed->m_lightingFromCollision;
+    return true;
+}
+
+// false when its collision has to say where it goes
+static bool LeadPed(CPed* pPed)
+{
+    CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pPed);
+    CVector vecSynced, vecSpeed;
+    if (!pRemote || !pRemote->GetWalkedPlace(vecSynced, vecSpeed) || !CanWait(pPed) || !IsOnItsFeet(pPed) || fabsf(vecSpeed.z) > TICK_MAX_WALK_SPEED_Z)
+        return false;
+
+    // it goes on from where it is, a packet that has it elsewhere only bends its way there
+    const float fStep = CWorldTick::GetStep(pPed);
+    const CVector vecBefore = pPed->GetPosition();
+    CVector vecOffset = vecBefore + vecSpeed * fStep - vecSynced;
+    if (vecOffset.Magnitude2D() > TICK_MAX_OFFSET || fabsf(vecOffset.z) > TICK_MAX_OFFSET_Z)
+        return false;
+    vecOffset *= CMaths::Pow(TICK_WALK_ERROR_LEFT, fStep);
+    CVector pos(vecSynced.x + vecOffset.x, vecSynced.y + vecOffset.y, vecBefore.z);
+
+    CVector vecWay = pos - vecBefore;
+    const float fWay = vecWay.Magnitude();
+    if (fWay > 0.001f && !CWorld::GetIsLineOfSightClear(vecBefore, pos + vecWay * (TICK_PED_RADIUS / fWay), true, true, false, true, false, false, false))
+        return false;
+    if (!PutOnGround(pPed, pos, fStep))
+        return false;
+
+    vecSpeed.z = 0.0f;
+    pPed->SetMoveSpeed(vecSpeed);
+    pPed->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+    Move(pPed, pos);
+    pPed->m_fTrueDistanceTravelled = (pos - vecBefore).Magnitude();
+    pPed->SetIsStuck(false);
+    pPed->SetIsInSafePosition(true);
+    pPed->SetIsStanding(true);
+    pPed->SetWasStanding(true);
+    pPed->m_pGroundPhysical = nullptr;
+    return true;
 }
 
 void CWorldTick::Lead(CEntity* pEntity)
 {
     if (!IsLed(pEntity))
         return;
-    CPhysical* pPhysical = (CPhysical*)pEntity;
-    STick& tick = pPhysical->m_tick;
-    CRemotePlayer* pRemote = GetLeader(pPhysical);
-    CVector vecPos, vecSpeed;
-    // its control may have got it out of its vehicle or killed it
-    if (!pRemote || !pRemote->GetSyncedPlace(vecPos, vecSpeed) || !CanWait(pPhysical))
+    if (pEntity->GetIsTypePed())
     {
-        tick.bLed = false;
+        CPed* pPed = (CPed*)pEntity;
+        // one that's put off has its control once more
+        if (!pPed->GetWasPostponed() && !LeadPed(pPed))
+        {
+            pPed->m_tick.bLed = false;
+            pPed->m_tick.fCollides = TICK_COLLIDES_TIME;
+        }
         return;
     }
-    // on its way it comes to where its sync has it, but not in height: that was the ground's
-    if (vecSpeed.x != 0.0f || vecSpeed.y != 0.0f)
-    {
-        const float fLeft = CMaths::Pow(TICK_ERROR_LEFT, GetStep(pPhysical));
-        tick.vecOffset.x *= fLeft;
-        tick.vecOffset.y *= fLeft;
-    }
-    const CVector vecBefore = pPhysical->GetPosition();
-    pPhysical->SetMoveSpeed(vecSpeed);
-    pPhysical->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-    Move(pPhysical, vecPos + tick.vecOffset);
-    pPhysical->m_fTrueDistanceTravelled = (pPhysical->GetPosition() - vecBefore).Magnitude();
-    pPhysical->SetIsStuck(false);
-    pPhysical->SetIsInSafePosition(true);
-    if (pPhysical->GetIsTypeVehicle())
-        LeadWheels((CVehicle*)pPhysical);
-    else
-    {
-        ((CPed*)pPhysical)->SetIsStanding(true);
-        ((CPed*)pPhysical)->SetWasStanding(true);
-        ((CPed*)pPhysical)->m_pGroundPhysical = nullptr;
-    }
+    CVehicle* pVehicle = (CVehicle*)pEntity;
+    if (!LeadVehicle(pVehicle))
+        pVehicle->m_tick.bLed = false;
 }
 
 bool CWorldTick::Waits(CEntity* pEntity)
