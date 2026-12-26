@@ -44,8 +44,8 @@ static void SpinPause()
 
 static_assert(MAX_WORKERS <= 32, "s_nSleeping has a bit for each worker");
 
-// the main thread's is the first
-static CJobQueue s_aQueues[MAX_WORKERS + 1];
+// the main thread's is the first, the render thread's comes after the workers'
+static CJobQueue s_aQueues[MAX_WORKERS + 2];
 static SDL_Thread* s_apThreads[MAX_WORKERS + 1];
 static SDL_Semaphore* s_apWake[MAX_WORKERS + 1];
 static int32 s_nThreads = 1;
@@ -141,6 +141,11 @@ int32 CJobManager::GetThreadIndex()
     return s_nThreadIndex;
 }
 
+void CJobManager::AttachRenderThread()
+{
+    s_nThreadIndex = s_nThreads;
+}
+
 bool CJobManager::IsInJob()
 {
     return s_nJobDepth > 0;
@@ -208,7 +213,7 @@ void CJobManager::Push(const SJob& job, int32 nCopies)
 
 bool CJobManager::HasJobs()
 {
-    for (int32 i = 0; i < s_nThreads; i++)
+    for (int32 i = 0; i <= s_nThreads; i++)
     {
         if (!s_aQueues[i].IsEmpty())
             return true;
@@ -226,9 +231,9 @@ bool CJobManager::TakeJob(SJob& job, bool& bStolen)
 
     // from the next one on, so they don't all go for the same
     bStolen = true;
-    for (int32 i = 1; i < s_nThreads; i++)
+    for (int32 i = 1; i <= s_nThreads; i++)
     {
-        if (s_aQueues[(s_nThreadIndex + i) % s_nThreads].Steal(job))
+        if (s_aQueues[(s_nThreadIndex + i) % (s_nThreads + 1)].Steal(job))
             return true;
     }
     return false;

@@ -197,6 +197,11 @@ void SavePhotoToGallery()
         CLog::Print("! photo gallery%d.jpg wasn't saved", index);
 }
 
+bool IsScreenshotRequested()
+{
+    return s_bRequested;
+}
+
 void ClientProcessScreenshot()
 {
     if (s_bRequested)

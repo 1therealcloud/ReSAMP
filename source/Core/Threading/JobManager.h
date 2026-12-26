@@ -59,6 +59,8 @@ public:
     // 0 is the main thread, the workers follow, for something each has of its own. -1 on the other threads: what they
     // ask for they run themselves, at once
     static int32 GetThreadIndex();
+    // this thread is the render's: it gives jobs and waits for them as the main one does
+    static void AttachRenderThread();
     // the thread runs a job now. the main one does too, while it waits for others
     static bool IsInJob();
 

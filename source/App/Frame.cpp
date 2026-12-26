@@ -4,11 +4,14 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/ScriptAudioStream.h"
 #include "../Core/Maths/Maths.h"
+#include "../Core/Threading/JobManager.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Radar.h"
 #include "../GUI/Gui.h"
+#include "../GUI/Menu/ImGuiMenu.h"
+#include "../GUI/Screenshot.h"
 #include "../ModLoader/ModLoader.h"
 #include "../Network/NetGame.h"
 #include "../Peds/Input/Pad.h"
@@ -48,7 +51,7 @@
 #include "App.h"
 #include "Skeleton.h"
 
-#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL.h>
 #include <tracy/Tracy.hpp>
 
 static CRGBA gColourTop;
@@ -120,10 +123,6 @@ static void ProcessGame(bool bDrawn)
     // mod loader: the refresh asked for, before the world's processed and its render lists are built
     CModLoader::Process();
 
-    UpdateRenderSettings();
-    CustomPipeUpdateWind();
-    CustomPipeUpdateTessellation();
-
     CSprite2d::InitPerFrame();
     CFont::InitPerFrame();
 
@@ -147,9 +146,6 @@ static void ProcessGame(bool bDrawn)
 
     // the sounds' job reads the entities, the camera and the player from here on
     AudioEngine.Service(true);
-
-    UpdateRenderEnv();
-    SetLightsWithTimeOfDayColour(Scene.world);
 
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_END);
 }
@@ -268,6 +264,13 @@ static rw::vk::FrameList* s_pFrameList;
 static void BuildFrame()
 {
     ZoneScopedN("BuildFrame");
+    // the drawing reads these as they are, it's done with the last frame's
+    UpdateRenderSettings();
+    CustomPipeUpdateWind();
+    CustomPipeUpdateTessellation();
+    UpdateRenderEnv();
+    SetLightsWithTimeOfDayColour(Scene.world);
+
     const bool bScene = IsSceneSeen();
     if (bScene)
     {
@@ -289,18 +292,110 @@ static void BuildFrame()
     else
         RenderMenuBackground();
     RenderOverlays();
+    Scene.camera->endUpdate();
     rw::vk::endFrameList(s_pFrameList);
+
+    // the imgui menu's frame, the show draws it over this one
+    CImGuiMenu::Frame();
+    if (!IsScreenshotRequested())
+        ClientProcessScreenshot();
 }
 
-static void DrawFrame()
+// on the render thread, or on the game's when it waits for the picture
+static void DrawFrame(bool bScreenshot)
 {
     ZoneScopedN("DrawFrame");
+    const uint64 start = SDL_GetTicksNS();
+    rw::vk::setDrawThread(TRUE);
     rw::vk::drawFrameList(s_pFrameList);
     EndSceneParts();
-    rw::vk::deleteDrawn();
+    const uint64 drawn = SDL_GetTicksNS();
+    if (bScreenshot)
+        ClientProcessScreenshot();
+    // no vsync, the frame limiter caps by time
+    Scene.camera->showRaster(0);
+    rw::vk::setDrawThread(FALSE);
+    FrameMark;
+    s_frameTimings.draw = drawn - start;
+    s_frameTimings.present = SDL_GetTicksNS() - drawn;
 }
 
-// a frame: the game, what is drawn of it, the drawing and the present, one after another
+// the render thread draws a frame's list and shows it while the game goes on with the next frame's world. the game waits
+// for it before it builds that one, so all that a frame is drawn from is there once
+static SDL_Thread* s_pRenderThread;
+static SDL_Semaphore* s_pFrameBuilt;
+static SDL_Semaphore* s_pFrameDrawn;
+static bool s_bFrameGiven;
+static bool s_bRenderStops;
+
+static int RenderMain(void* pData)
+{
+    CJobManager::AttachRenderThread();
+    for (;;)
+    {
+        SDL_WaitSemaphore(s_pFrameBuilt);
+        if (s_bRenderStops)
+            return 0;
+        DrawFrame(false);
+        SDL_SignalSemaphore(s_pFrameDrawn);
+    }
+}
+
+void WaitForDrawing()
+{
+    if (!s_bFrameGiven)
+        return;
+    ZoneScopedN("WaitForDrawing");
+    ASSERT(SDL_IsMainThread(), "only the game's thread touches the gpu besides the render's");
+    SDL_WaitSemaphore(s_pFrameDrawn);
+    s_bFrameGiven = false;
+    rw::vk::lendStates(FALSE);
+}
+
+static void GiveFrame()
+{
+    // it's read back between the drawing and the present
+    if (IsScreenshotRequested())
+    {
+        DrawFrame(true);
+        return;
+    }
+    if (!s_pRenderThread)
+    {
+        s_pFrameBuilt = SDL_CreateSemaphore(0);
+        s_pFrameDrawn = SDL_CreateSemaphore(0);
+        s_bRenderStops = false;
+        s_pRenderThread = SDL_CreateThread(RenderMain, "Render", NULL);
+        rw::vk::setDrawWait(WaitForDrawing);
+    }
+    // the system gave no thread
+    if (!s_pRenderThread)
+    {
+        DrawFrame(false);
+        return;
+    }
+    rw::vk::lendStates(TRUE);
+    s_bFrameGiven = true;
+    SDL_SignalSemaphore(s_pFrameBuilt);
+}
+
+void StopDrawing()
+{
+    WaitForDrawing();
+    // nothing is drawn any more, what's destroyed goes at once
+    rw::vk::queueGpuWork(FALSE);
+    if (!s_pRenderThread)
+        return;
+    rw::vk::setDrawWait(NULL);
+    s_bRenderStops = true;
+    SDL_SignalSemaphore(s_pFrameBuilt);
+    SDL_WaitThread(s_pRenderThread, NULL);
+    s_pRenderThread = NULL;
+    SDL_DestroySemaphore(s_pFrameBuilt);
+    SDL_DestroySemaphore(s_pFrameDrawn);
+}
+
+// a frame: the game, while the last one is drawn, then what is drawn of it
 void Idle(void* param)
 {
     ZoneScopedN("Idle");
@@ -310,30 +405,29 @@ void Idle(void* param)
     const uint64 frameStart = SDL_GetTicksNS();
     rw::vk::queueGpuWork(TRUE);
     ProcessGame(bDrawn);
+    const uint64 updated = SDL_GetTicksNS();
+
+    WaitForDrawing();
+    rw::vk::deleteDrawn();
     if (!bDrawn)
     {
-        rw::vk::deleteDrawn();
         rw::vk::flushGpuWork();
         AudioEngine.FinishService();
         return;
     }
-    const uint64 updated = SDL_GetTicksNS();
+    const uint64 waited = SDL_GetTicksNS();
 
     // from here the frame is built and recorded, the present thread submits it
     rw::vk::reflexMarker(rw::vk::REFLEX_RENDERSUBMIT_START);
 
-    BuildFrame();
-    const uint64 built = SDL_GetTicksNS();
-    DrawFrame();
-    const uint64 drawn = SDL_GetTicksNS();
-    DoRWStuffEndOfFrame();
-    const uint64 frameEnd = SDL_GetTicksNS();
-
+    // before the build's own, the overlay shows the last frame's
     s_frameTimings.update = updated - frameStart - s_netTime;
-    s_frameTimings.build = built - updated;
-    s_frameTimings.draw = drawn - built;
     s_frameTimings.net = s_netTime;
-    s_frameTimings.present = frameEnd - drawn;
+    s_frameTimings.wait = waited - updated;
+
+    BuildFrame();
+    GiveFrame();
+    s_frameTimings.build = SDL_GetTicksNS() - waited;
 }
 
 RsEventStatus AppEventHandler(RsEvent event, void* param)
@@ -346,6 +440,7 @@ RsEventStatus AppEventHandler(RsEvent event, void* param)
 
         case rsCAMERASIZE:
         {
+            WaitForDrawing();
             float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
             CameraSize(Scene.camera, (rw::Rect*)param, ViewWindow, 4.0f / 3.0f);
             return rsEVENTPROCESSED;

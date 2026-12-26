@@ -270,8 +270,8 @@ static void DrawDebug(float k)
 
     snprintf(lines[numLines++], sizeof(lines[0]), "fps: %d, %s ms", GetFps(), FormatFloat(a, sizeof(a), GetFrameTime()));
     const DebugTimes& times = s_debugRates.times;
-    // the waits for the gpu aren't the cpu's work
-    float cpu = times.update + times.build + times.draw + times.net + times.present - times.wait;
+    // the longer of the two threads. the waits for the gpu aren't the cpu's work
+    float cpu = CMaths::Max(times.update + times.net + times.build, times.draw + times.present - times.wait);
     snprintf(lines[numLines++], sizeof(lines[0]), "cpu: %s ms, gpu: %s ms", FormatFloat(a, sizeof(a), cpu), FormatFloat(b, sizeof(b), times.gpu));
     uint64_t committed, resident;
     int ram = GetProcessMemory(&committed, &resident) ? (int)(resident / MB) : 0;
