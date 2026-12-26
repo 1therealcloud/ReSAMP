@@ -714,6 +714,25 @@ void CAERadioTrackManager::GetRadioStationNameKey(int8 Station, char* KeyName)
         sprintf(KeyName, "FEA_R%d", Station - 1);
 }
 
+// the stations go round in a ring from 0, RS_OFF the last one. without the user's tracks the MP3 player isn't in it: it was
+// off too, so from RS_OFF back there was no way past it
+static int32 GetNumRingStations()
+{
+    return userTracksStuff.HasTracks() ? RS_OFF : RS_OFF - 1;
+}
+
+static int32 GetRingIndex(int8 nStation)
+{
+    return MIN(nStation - 1, GetNumRingStations() - 1);
+}
+
+static int8 GetRetunedStation(int8 nStation, int32 nRetunes)
+{
+    const int32 nStations = GetNumRingStations();
+    const int32 nIndex = ((GetRingIndex(nStation) + nRetunes) % nStations + nStations) % nStations;
+    return nIndex == nStations - 1 ? RS_OFF : nIndex + 1;
+}
+
 void CAERadioTrackManager::DisplayRadioStationName()
 {
     int CurrentStationID;
@@ -729,14 +748,10 @@ void CAERadioTrackManager::DisplayRadioStationName()
 
         if (CTimer::GetTimeInMilliseconds() < m_nStationNameDisplayEndTimeMs)
         {
-            // the station the pending retunes land on, wrapping round past RS_OFF
-            CurrentStationID = m_RequestedSettings.StationID + m_nRetunesPending;
-            if (CurrentStationID != RS_POLICE_BAND)
+            // the station the pending retunes land on
+            if (m_RequestedSettings.StationID != RS_POLICE_BAND)
             {
-                if (CurrentStationID <= 0)
-                    CurrentStationID += RS_OFF;
-                else if (CurrentStationID >= NUM_RADIO_STATIONS)
-                    CurrentStationID -= RS_OFF;
+                CurrentStationID = GetRetunedStation(m_RequestedSettings.StationID, m_nRetunesPending);
                 pStationName = (char*)GetRadioStationName(CurrentStationID);
                 CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
                 CFont::SetJustify(false);
@@ -871,7 +886,7 @@ void CAERadioTrackManager::CheckForStationRetune()
         if (m_nScriptRetuneStationID >= 0)
         {
             m_nPreviousRetunesPending = m_nRetunesPending;
-            m_nRetunesPending = m_nScriptRetuneStationID - m_RequestedSettings.StationID;
+            m_nRetunesPending = GetRingIndex(m_nScriptRetuneStationID) - GetRingIndex(m_RequestedSettings.StationID);
             m_nScriptRetuneStationID = -1;
             m_nLastRetuneTimeMs = CTimer::GetTimeInMilliseconds();
             m_bDisplayNewStationName = true;
@@ -897,13 +912,9 @@ void CAERadioTrackManager::CheckForStationRetune()
 
     if (m_nRetunesPending || m_nPreviousRetunesPending)
     {
-        NewStationID = m_RequestedSettings.StationID + m_nRetunesPending;
-        if (NewStationID <= 0)
-            NewStationID += RS_OFF;
-        else if (NewStationID >= NUM_RADIO_STATIONS)
-            NewStationID -= RS_OFF;
+        NewStationID = GetRetunedStation(m_RequestedSettings.StationID, m_nRetunesPending);
 
-        if (NewStationID == RS_OFF || (NewStationID == RS_MP3 && !userTracksStuff.HasTracks()))
+        if (NewStationID == RS_OFF)
         {
             StopRadio(NULL, false);
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_CLICK_OFF, 0.0f, 1.0f);
