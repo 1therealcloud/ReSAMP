@@ -619,6 +619,9 @@ static int GameMain(void* instance)
 
     bRWInitialised = FALSE;
 
+    // nothing is drawn any more, what's destroyed goes at once
+    rw::vk::queueGpuWork(FALSE);
+
     FrontEndMenuManager.UnloadTextures();
 
     CPluginManager::Shutdown();

@@ -828,6 +828,11 @@ void CVehicleModelInfo::SetupCommonData()
         vehicleTxd = CTxdStore::GetTxd(txdSlot);
     ms_pLightsTexture = vehicleTxd->find("vehiclelights128");
     ms_pLightsOnTexture = vehicleTxd->find("vehiclelightson128");
+    // fix: they're destroyed in ShutdownLightTexture, the dictionary's references aren't ours to drop
+    if (ms_pLightsTexture)
+        ms_pLightsTexture->addRef();
+    if (ms_pLightsOnTexture)
+        ms_pLightsOnTexture->addRef();
 
     CVehicleStructure::m_pInfoPool = new CPool<CVehicleStructure, CVehicleStructure>(NUM_VEHICLE_STRUCTURES, "VehicleStruct");
 

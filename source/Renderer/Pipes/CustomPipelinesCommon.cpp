@@ -453,7 +453,7 @@ void CustomPipeTake(rw::Atomic* pAtomic, rwpipe::DrawItem* pItem)
     if (ObjectMaterialIsSwapped())
         pItem->appFlags |= PIPE_ITEM_SWAPPED;
 
-    const rwpipe::InstanceDataHeader* pHeader = (const rwpipe::InstanceDataHeader*)pItem->geometry->instData;
+    const rwpipe::InstanceDataHeader* pHeader = pItem->header;
     if (s_meshes != PIPE_MESHES_OPAQUE || s_bSkippedAlpha || pHeader->numMeshes > MAX_ORDERED_MESHES)
         return;
     const bool noLighting = !(pItem->flags & (rw::Geometry::LIGHT | rw::Geometry::PRELIT));

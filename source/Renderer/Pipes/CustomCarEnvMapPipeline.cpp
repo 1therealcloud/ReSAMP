@@ -229,7 +229,7 @@ static void CarPipeTake(rw::Atomic* pAtomic, rwpipe::DrawItem* pItem)
     if (!(pItem->geometry->flags & rw::Geometry::TEXTURED2))
         return;
     // the atomic's, by its first material that has the second env map
-    const rwpipe::InstanceDataHeader* pHeader = (const rwpipe::InstanceDataHeader*)pItem->geometry->instData;
+    const rwpipe::InstanceDataHeader* pHeader = pItem->header;
     for (uint32 i = 0; i < pHeader->numMeshes; i++)
     {
         if (!(*(uint32*)&pItem->meshes[i].surfaceProps.specular & CARFX_ENVMAP2_PASS_BIT))
@@ -251,7 +251,7 @@ static void CarPipeMeshParams(const rwpipe::DrawItem* pItem, rwpipe::InstanceDat
 
     rw::Material* pMaterial = pInst->material;
     // as drawn, a light that's on has none
-    const rw::SurfaceProperties surfaceProps = rwpipe::drawMesh(pItem, (const rwpipe::InstanceDataHeader*)pItem->geometry->instData, pInst)->surfaceProps;
+    const rw::SurfaceProperties surfaceProps = rwpipe::drawMesh(pItem, pItem->header, pInst)->surfaceProps;
     const uint32 passMask = *(uint32*)&surfaceProps.specular;
     CustomEnvMapPipeMaterialData* pEnvMatData = ENVMAPPIPEDATAPTR(pMaterial);
     bool bEnvMap1 = (passMask & CARFX_ENVMAP1_PASS_BIT) && !bNoExtraPasses;

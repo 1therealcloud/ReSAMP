@@ -263,7 +263,7 @@ static void RenderOverlays()
 }
 
 // all that a frame draws, in its order. it's put in here while the world stands still, and drawn from here alone
-static rw::vk::DrawList* s_pFrameList;
+static rw::vk::FrameList* s_pFrameList;
 
 static void BuildFrame()
 {
@@ -282,22 +282,22 @@ static void BuildFrame()
         BuildMenu();
 
     if (!s_pFrameList)
-        s_pFrameList = rw::vk::createDrawList();
-    rw::vk::openList(s_pFrameList);
-    rw::vk::beginList(s_pFrameList);
+        s_pFrameList = rw::vk::createFrameList();
+    rw::vk::beginFrameList(s_pFrameList);
     if (bScene)
         RenderScenePasses();
     else
         RenderMenuBackground();
     RenderOverlays();
-    rw::vk::endList(s_pFrameList);
+    rw::vk::endFrameList(s_pFrameList);
 }
 
 static void DrawFrame()
 {
     ZoneScopedN("DrawFrame");
-    rw::vk::drawList(s_pFrameList, 0, rw::vk::listLength(s_pFrameList));
+    rw::vk::drawFrameList(s_pFrameList);
     EndSceneParts();
+    rw::vk::deleteDrawn();
 }
 
 // a frame: the game, what is drawn of it, the drawing and the present, one after another
@@ -308,9 +308,12 @@ void Idle(void* param)
 
     const bool bDrawn = param != NULL;
     const uint64 frameStart = SDL_GetTicksNS();
+    rw::vk::queueGpuWork(TRUE);
     ProcessGame(bDrawn);
     if (!bDrawn)
     {
+        rw::vk::deleteDrawn();
+        rw::vk::flushGpuWork();
         AudioEngine.FinishService();
         return;
     }
