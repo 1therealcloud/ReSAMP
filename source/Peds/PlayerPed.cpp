@@ -121,26 +121,11 @@ CPlayerPed::~CPlayerPed()
 
 CLocalPlayerPed::CLocalPlayerPed(int32 nPlayerInfoIndex) : CPlayerPed(nPlayerInfoIndex) {}
 
-void CLocalPlayerPed::ProcessControl()
-{
-    // sa-mp's ped process hook: cuffed / carry block buttons of our pad
-    if (pNetGame)
-        BlockInput(GetPadFromPlayer()->NewState);
-    CPlayerPed::ProcessControl();
-}
-
-CRemotePlayerPed::CRemotePlayerPed(int32 nPlayerInfoIndex) : CPlayerPed(nPlayerInfoIndex) {}
-
-void CRemotePlayerPed::ProcessControl()
-{
-    if (CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(this))
-        pRemote->UpdatePedControl();
-    CPlayerPed::ProcessControl();
-}
+CRemotePlayerPed::CRemotePlayerPed(int32 nPlayerInfoIndex) : CPlayerPed(nPlayerInfoIndex), m_bTired(false) {}
 
 SPlayerAim::SPlayerAim() :
     vecSource(0.0f, 0.0f, 0.0f), vecFront(0.0f, 1.0f, 0.0f), vecUp(0.0f, 0.0f, 1.0f), nMode(CCam::MODE_FOLLOWPED), nWeaponMode(CCam::MODE_NONE), nLookDirection(LOOKING_FORWARD),
-    fFOV(70.0f), fAspectRatio(4.0f / 3.0f)
+    fOrientation(0.0f), fFOV(70.0f), fAspectRatio(4.0f / 3.0f)
 {}
 
 SPlayerAim SPlayerAim::FromCamera()
@@ -153,6 +138,7 @@ SPlayerAim SPlayerAim::FromCamera()
     aim.nMode = cam.Mode;
     aim.nWeaponMode = TheCamera.PlayerWeaponMode.Mode;
     aim.nLookDirection = TheCamera.GetLookDirection();
+    aim.fOrientation = TheCamera.Orientation;
     aim.fFOV = cam.FOV;
     aim.fAspectRatio = CDraw::GetAspectRatio();
     return aim;
@@ -214,8 +200,12 @@ void CPlayerPed::ReactivatePlayerPed(int32 nPlayerNum)
 
 void CPlayerPed::SetInitialState()
 {
-    CMBlur::ClearDrunkBlur();
-    CTimer::SetTimeScale(1.0f);
+    // another player that spawns doesn't change our screen and time
+    if (IsLocalPlayer())
+    {
+        CMBlur::ClearDrunkBlur();
+        CTimer::SetTimeScale(1.0f);
+    }
 
     SetUsesCollision(true);
     m_nPhysicalFlags.bDoGravity = true;
@@ -284,9 +274,12 @@ bool CPlayerPed::CanPlayerStartMission()
     return false;
 }
 
-void CPlayerPed::ProcessControl()
+void CLocalPlayerPed::ProcessControl()
 {
-    ZoneScopedN("CPlayerPed::ProcessControl");
+    ZoneScopedN("CLocalPlayerPed::ProcessControl");
+    // sa-mp's ped process hook: cuffed / carry block buttons of our pad
+    if (pNetGame)
+        BlockInput(GetPadFromPlayer()->NewState);
     // native PLAYER_PARACHUTE, ahead of the physics as the script ran
     if (GetPadFromPlayer())
         CPedParachute::Update(this, GetPadFromPlayer());
@@ -326,32 +319,7 @@ void CPlayerPed::ProcessControl()
 
     PruneReferences();
 
-    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_MINIGUN)
-    {
-        CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_MINIGUN, WEAPONSKILL_STD);
-        CAnimBlendAssociation* pAnim;
-        if (GetPedIntelligence()->GetTaskUseGun() && (pAnim = GetPedIntelligence()->GetTaskUseGun()->GetAnim()) != NULL &&
-            pAnim->GetCurrentTime() - pAnim->GetTimeStep() < pWeaponInfo->GetAnimLoopEnd(false))
-        {
-            if (GetPlayerData()->m_fGunSpinSpeed < CHAINGUN_SPIN_MAXSPEED)
-            {
-                GetPlayerData()->m_fGunSpinSpeed += CTimer::GetTimeStep() * CHAINGUN_SPINUP_RATE;
-                if (GetPlayerData()->m_fGunSpinSpeed > CHAINGUN_SPIN_MAXSPEED)
-                    GetPlayerData()->m_fGunSpinSpeed = CHAINGUN_SPIN_MAXSPEED;
-            }
-
-            if (pPad->GetWeapon(this) && GetWeapon()->m_nAmmoTotal > 0 && pAnim->GetCurrentTime() >= pWeaponInfo->GetAnimLoopStart(false))
-                m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO);
-            else
-                m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE_MINIGUN_NO_AMMO);
-        }
-        else if (GetPlayerData()->m_fGunSpinSpeed > 0.0f)
-        {
-            GetPlayerData()->m_fGunSpinSpeed -= CTimer::GetTimeStep() * CHAINGUN_SPINDOWN_RATE;
-            if (GetPlayerData()->m_fGunSpinSpeed < 0.0f)
-                GetPlayerData()->m_fGunSpinSpeed = 0.0f;
-        }
-    }
+    ProcessMinigun(pPad);
 
     if (GetWeaponLockOnTarget())
     {
@@ -524,6 +492,80 @@ void CPlayerPed::ProcessControl()
     if (!m_nFlags.bIsVisible)
         UpdateRpHAnim();
 
+    ProcessWaterCover();
+}
+
+// what a remote player is told by its sync isn't worked out here: its weapon, health, breath and tiredness
+void CRemotePlayerPed::ProcessControl()
+{
+    ZoneScopedN("CRemotePlayerPed::ProcessControl");
+    if (CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(this))
+        pRemote->UpdatePedControl();
+    // native PLAYER_PARACHUTE, ahead of the physics as the script ran
+    CPedParachute::Update(this, &m_Pad);
+
+    CPed::ProcessControl();
+
+    m_nPedFlags.bCheckColAboveHead = true;
+
+    if (GetWasPostponed())
+        return;
+
+    PruneReferences();
+    ProcessMinigun(&m_Pad);
+    GetWeapon()->Update(this);
+
+    if (GetPedState() == PED_DEAD || GetPedState() == PED_DIE)
+        return;
+
+    if (IsPedShootable() && GetPedState() != PED_ANSWER_MOBILE)
+        ProcessChosenWeapon();
+    ProcessAnimGroups();
+
+    if (GetMoveState() == PEDMOVE_SPRINT && m_nPedFlags.bIsLooking)
+    {
+        ClearLookFlag();
+        SetLookTimer(250);
+    }
+
+    if (!m_nFlags.bIsVisible)
+        UpdateRpHAnim();
+
+    ProcessWaterCover();
+}
+
+void CPlayerPed::ProcessMinigun(CPad* pPad)
+{
+    if (GetWeapon()->GetWeaponType() == WEAPONTYPE_MINIGUN)
+    {
+        CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(WEAPONTYPE_MINIGUN, WEAPONSKILL_STD);
+        CAnimBlendAssociation* pAnim;
+        if (GetPedIntelligence()->GetTaskUseGun() && (pAnim = GetPedIntelligence()->GetTaskUseGun()->GetAnim()) != NULL &&
+            pAnim->GetCurrentTime() - pAnim->GetTimeStep() < pWeaponInfo->GetAnimLoopEnd(false))
+        {
+            if (GetPlayerData()->m_fGunSpinSpeed < CHAINGUN_SPIN_MAXSPEED)
+            {
+                GetPlayerData()->m_fGunSpinSpeed += CTimer::GetTimeStep() * CHAINGUN_SPINUP_RATE;
+                if (GetPlayerData()->m_fGunSpinSpeed > CHAINGUN_SPIN_MAXSPEED)
+                    GetPlayerData()->m_fGunSpinSpeed = CHAINGUN_SPIN_MAXSPEED;
+            }
+
+            if (pPad->GetWeapon(this) && GetWeapon()->m_nAmmoTotal > 0 && pAnim->GetCurrentTime() >= pWeaponInfo->GetAnimLoopStart(false))
+                m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE_MINIGUN_AMMO);
+            else
+                m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE_MINIGUN_NO_AMMO);
+        }
+        else if (GetPlayerData()->m_fGunSpinSpeed > 0.0f)
+        {
+            GetPlayerData()->m_fGunSpinSpeed -= CTimer::GetTimeStep() * CHAINGUN_SPINDOWN_RATE;
+            if (GetPlayerData()->m_fGunSpinSpeed < 0.0f)
+                GetPlayerData()->m_fGunSpinSpeed = 0.0f;
+        }
+    }
+}
+
+void CPlayerPed::ProcessWaterCover()
+{
     if (m_nPhysicalFlags.bIsInWater)
     {
         CVector pedPos = GetPosition();
@@ -1008,6 +1050,11 @@ void CPlayerPed::ProcessWeaponSwitch(CPad* pPad)
         }
     }
 
+    ProcessChosenWeapon();
+}
+
+void CPlayerPed::ProcessChosenWeapon()
+{
     if (GetPlayerData()->m_nChosenWeapon != m_nCurrentWeapon &&
         (GetPedIntelligence()->GetTaskUseGun() == NULL || (!GetPedIntelligence()->GetTaskUseGun()->GetIsFiring() && !GetPedIntelligence()->GetTaskUseGun()->GetIsReloading())))
     {
@@ -1207,10 +1254,12 @@ void CPlayerPed::ClearWeaponTarget()
     if (GetPedType() == PEDTYPE_PLAYER1)
     {
         SetWeaponLockOnTarget(NULL);
-        // sa-mp: only the local player owns the camera
-        if (this == CWorld::Players[0].pPed)
+        // sa-mp: only the local player owns the camera, and the crosshair
+        if (IsLocalPlayer())
+        {
             TheCamera.ClearPlayerWeaponMode();
-        CWeaponEffects::ClearCrossHair(GetPedType());
+            CWeaponEffects::ClearCrossHair(GetPedType());
+        }
     }
 }
 
@@ -1521,6 +1570,10 @@ void CPlayerPed::ResetSprintEnergy()
 
 bool CPlayerPed::HandleSprintEnergy(bool bSprint, float fRate)
 {
+    // its own client knows how tired it is, the sync shows it
+    if (IsRemotePlayer())
+        return bSprint && !((CRemotePlayerPed*)this)->m_bTired;
+
     float ts = CTimer::GetTimeStep() * fRate;
     if (bSprint)
     {
@@ -1606,6 +1659,10 @@ void CPlayerPed::ResetPlayerBreath()
 
 void CPlayerPed::HandlePlayerBreath(bool bUnderwater, float fRate)
 {
+    // a remote player drowns at its own client
+    if (IsRemotePlayer())
+        return;
+
     if (bUnderwater)
     {
         float ts = CTimer::GetTimeStep() * fRate;

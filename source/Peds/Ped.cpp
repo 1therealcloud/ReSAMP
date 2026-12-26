@@ -1407,7 +1407,7 @@ void CPed::ProcessControl()
         CalculateNewVelocity();
 
     // sa-mp: a remote player's heading and speed come from its sync
-    if (!pNetGame || !IsPlayer() || this == FindPlayerPed())
+    if (!IsRemotePlayer())
         UpdatePosition();
 
     SetMoveAnim();

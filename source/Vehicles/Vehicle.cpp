@@ -5229,18 +5229,22 @@ CEntity* CVehicle::GetPlaneWeaponFiringStatus(bool& bFireGun, eOrdnanceType& iFi
 
             if (pad->CarGunJustDown() == 2)
             {
-                if (CWeaponEffects::IsLockedOn(0) && plane->m_FireMissilePressedTime)
+                // the crosshair is ours, a remote pilot's lock-on goes by the time it has been held
+                if ((HasRemoteDriver() || CWeaponEffects::IsLockedOn(0)) && plane->m_FireMissilePressedTime)
                 {
                     CEntity* pTarget = ScanAndMarkTargetForHeatSeekingMissile(plane->m_pLastMissileTarget);
                     uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
                     if (pTarget && pTarget == plane->m_pLastMissileTarget && delta_ms > 1500)
                     {
                         iFireOrdnance = ORDNANCE_TYPE_SECONDARY;
-                        gCrossHair[0].m_red = 255;
-                        gCrossHair[0].m_green = 0;
-                        gCrossHair[0].m_blue = 0;
-                        gCrossHair[0].m_bLockedOn = 1.0f;
-                        gCrossHair[0].clearTargetTimer = 0;
+                        if (!HasRemoteDriver())
+                        {
+                            gCrossHair[0].m_red = 255;
+                            gCrossHair[0].m_green = 0;
+                            gCrossHair[0].m_blue = 0;
+                            gCrossHair[0].m_bLockedOn = 1.0f;
+                            gCrossHair[0].clearTargetTimer = 0;
+                        }
                         return pTarget;
                     }
                 }
@@ -5263,7 +5267,7 @@ CEntity* CVehicle::GetPlaneWeaponFiringStatus(bool& bFireGun, eOrdnanceType& iFi
                     plane->m_FireMissilePressedTime = time_ms;
 
                 uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
-                if (delta_ms > 1500)
+                if (delta_ms > 1500 && !HasRemoteDriver())
                 {
                     gCrossHair[0].m_red = 255;
                     gCrossHair[0].m_green = 0;
@@ -5271,7 +5275,7 @@ CEntity* CVehicle::GetPlaneWeaponFiringStatus(bool& bFireGun, eOrdnanceType& iFi
                     gCrossHair[0].m_bLockedOn = 1.0f;
                     gCrossHair[0].clearTargetTimer = 0;
                 }
-                else
+                else if (!HasRemoteDriver())
                 {
                     gCrossHair[0].m_red = 255;
                     gCrossHair[0].m_green = 255;
@@ -5525,6 +5529,9 @@ CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* pPreferredExi
 
     if (!bLOS)
         pTarget = NULL;
+
+    if (HasRemoteDriver())
+        return pTarget;
 
     if (pTarget && GetStatus() == STATUS_PLAYER)
     {

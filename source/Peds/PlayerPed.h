@@ -28,7 +28,6 @@ public:
     CPed* m_pMouseLockOnRecruitPed;
     int m_iMouseLockOnRecruitTimer;
     virtual ~CPlayerPed();
-    virtual void ProcessControl();
     virtual void SetMoveAnim() {}
     static void SetupPlayerPed(int32 nPlayerNum);
     static void RemovePlayerPed(int32 nPlayerNum);
@@ -52,6 +51,10 @@ public:
     void ReApplyMoveAnims();
     void ProcessAnimGroups();
     void ProcessWeaponSwitch(CPad* pPad);
+    // puts the weapon in the hands once it's chosen and nothing is fired or reloaded
+    void ProcessChosenWeapon();
+    void ProcessMinigun(CPad* pPad);
+    void ProcessWaterCover();
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
     float GetWeaponRadiusOnScreen();
     void Compute3rdPersonMouseTarget(bool bUseCrosshair);
@@ -86,6 +89,7 @@ public:
     // its synced keys and aim (CRemotePlayer::UpdatePedControl)
     CPad m_Pad;
     SPlayerAim m_aim;
+    bool m_bTired; // it holds sprint and only runs
 
     CRemotePlayerPed(int32 nPlayerInfoIndex);
     virtual void ProcessControl();

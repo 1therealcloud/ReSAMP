@@ -135,7 +135,8 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* pPed, const int iPriority, con
                      (pDamageEvent->GetFallDown() || (pDamageEvent->GetWeaponUsed() > WEAPONTYPE_LAST_WEAPONTYPE && pDamageEvent->GetWeaponUsed() != WEAPONTYPE_UZI_DRIVEBY))))
                 {
                     pPed->ClearWeaponCamMode();
-                    CWeaponEffects::ClearCrossHair(pPed->GetPedType());
+                    if (pPed->IsLocalPlayer())
+                        CWeaponEffects::ClearCrossHair(pPed->GetPedType());
                     pPed->SetWeaponLockOnTarget(NULL);
                 }
             }
@@ -154,7 +155,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
     if (pPlayerPed->GetPlayerData()->m_bHaveTargetSelected && !pPlayerPed->m_pEntLockOnTarget)
     {
         pPlayerPed->ClearWeaponCamMode();
-        CWeaponEffects::ClearCrossHair(pPlayerPed->GetPedType());
+        if (pPlayerPed->IsLocalPlayer())
+            CWeaponEffects::ClearCrossHair(pPlayerPed->GetPedType());
     }
 
     if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM))
@@ -431,7 +433,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
             // Player-controlled weapon aiming is always free aim; vehicle drive-by targeting is separate.
             pPlayerPed->ClearWeaponTarget();
             pPlayerPed->GetPlayerData()->m_bFreeAiming = true;
-            if (CCamera::m_bUseMouse3rdPerson)
+            // whom a remote player's gun points at is nobody's business here
+            if (CCamera::m_bUseMouse3rdPerson && (pPlayerPed->IsLocalPlayer() || pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE))
             {
                 const bool bUseCrosshair = pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE;
                 pPlayerPed->Compute3rdPersonMouseTarget(bUseCrosshair);
@@ -439,7 +442,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
         }
         else if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_ONLYFREEAIM) || pPlayerPed->GetWeaponLockOnTarget() || pPlayerPed->GetPlayerData()->m_bFreeAiming)
         {
-            if (CCamera::m_bUseMouse3rdPerson && pPlayerPed->GetPlayerData()->m_bFreeAiming)
+            if (CCamera::m_bUseMouse3rdPerson && pPlayerPed->GetPlayerData()->m_bFreeAiming && (pPlayerPed->IsLocalPlayer() || pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE))
             {
                 bool bUseCrosshair = true;
                 if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE)
@@ -575,7 +578,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed* pPlayerPed)
         {
             if (moveBlendRatio > 1.0f)
                 moveBlendRatio = 1.0f;
-            float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - TheCamera.Orientation;
+            float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - pPlayerPed->GetAim().fOrientation;
             fStickAngle = CMaths::LimitRadianAngle(fStickAngle);
             CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
             vec2dStickVector.x = moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());
@@ -644,7 +647,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed* pPlayerPed)
             else
                 pPlayerPed->GetPlayerData()->m_vecFightMovement.y = -moveBlendRatio;
             pPlayerPed->GetPlayerData()->m_vecFightMovement.x = 0.0f;
-            fStickAngle -= TheCamera.Orientation;
+            fStickAngle -= pPlayerPed->GetAim().fOrientation;
             pPlayerPed->m_fDesiredHeading = CMaths::LimitRadianAngle(fStickAngle);
         }
 
@@ -783,10 +786,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed* pPlayerPed)
     {
         if (moveBlendRatio > 0.0)
         {
-            float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - TheCamera.Orientation;
+            float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - pPlayerPed->GetAim().fOrientation;
             fStickAngle = CMaths::LimitRadianAngle(fStickAngle);
             // sa-mp: only the local ped steers with the stick, a remote one keeps its synced heading
-            if (!pNetGame || pPlayerPed == FindPlayerPed())
+            if (pPlayerPed->IsLocalPlayer())
                 pPlayerPed->m_fDesiredHeading = fStickAngle;
         }
         pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
@@ -796,7 +799,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed* pPlayerPed)
 
 void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed* pPlayerPed, const bool bMoveOnly)
 {
-    float fCamOrientation = TheCamera.Orientation;
+    float fCamOrientation = pPlayerPed->GetAim().fOrientation;
     pPlayerPed->GetPlayerData()->m_vecFightMovement = CVector2D(0.0f, 0.0f);
     CPad* pPad = pPlayerPed->GetPadFromPlayer();
     float moveBlendRatio;
@@ -817,7 +820,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed* pPlayerPed, const b
         float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY) - fCamOrientation;
         fStickAngle = CMaths::LimitRadianAngle(fStickAngle);
         // sa-mp: only the local ped steers with the stick
-        if (!pNetGame || pPlayerPed == FindPlayerPed())
+        if (pPlayerPed->IsLocalPlayer())
             pPlayerPed->m_fDesiredHeading = fStickAngle;
         float maxAccel = PLAYER_MOVE_BLEND_ACCEL * CTimer::GetTimeStep();
         if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)

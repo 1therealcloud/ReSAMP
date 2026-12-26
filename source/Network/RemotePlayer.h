@@ -150,6 +150,7 @@ private:
     uint16 GetSyncedKeys();
     void UpdatePedKeys(CRemotePlayerPed* pPed);
     void UpdatePedAim(CRemotePlayerPed* pPed);
+    void UpdatePedTired(CRemotePlayerPed* pPed, bool bSprint);
     void UpdateOnFootRotation();
     void UpdateInCarMatrixAndSpeed(CGameQuaternion* quat, CVector* vecPos, CVector* vecMoveSpeed);
     void UpdateInCarTargetPosition();
@@ -191,6 +192,7 @@ private:
     uint16 m_wLastKeys;    // applied last
     uint16 m_wPressedKeys; // seen since, a press may be over before its ped's turn (CWorldTick)
     uint32 m_nKeysFrame;   // the keys were given to the ped in
+    uint32 m_nRunsSince;   // when it began to only run with sprint held, 0 if it doesn't
     bool m_bShotLHand;     // twin weapons' synced shots take turns between the hands, the last from the left
 
     CVector m_vecOnFootTargetPos;

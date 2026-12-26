@@ -11,6 +11,7 @@ struct SPlayerAim
     int16 nMode;       // CCam's
     int16 nWeaponMode; // CCamera::PlayerWeaponMode's, set by the ped's tasks
     int32 nLookDirection;
+    float fOrientation; // CCamera's, the sticks are relative to it
     float fFOV;
     float fAspectRatio;
 

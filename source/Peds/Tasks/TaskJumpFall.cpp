@@ -2670,7 +2670,7 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed* pPlayerPed)
     else if (moveBlendRatio > 0.0f)
     {
         float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2DStickVector.x, vec2DStickVector.y);
-        fStickAngle = fStickAngle - TheCamera.Orientation;
+        fStickAngle = fStickAngle - pPlayerPed->GetAim().fOrientation;
         pPlayerPed->m_fDesiredHeading = CMaths::LimitRadianAngle(fStickAngle);
 
         m_fThrustAngle = THRUST_MAX_ANGLE * moveBlendRatio * (-JETPACK_STICK_THRUST_ANGLE_FRAC * JETPACK_BLEND_RATIO_TO_STICK);
@@ -2794,8 +2794,9 @@ void CTaskSimpleJetPack::ProcessThrust(CPed* pPed)
             if (vecForce.z > JETPACK_LIMIT_Z_VEC)
                 vecForce.z = JETPACK_LIMIT_Z_VEC;
 
+            // the ground is under our camera, a remote player has its own limit
             float fThrustLimit = 1.0f;
-            if (pPed->GetPosition().z > TheCamera.CalculateGroundHeight(2) + JETPACK_HEIGHT_LIMIT_ABOVE_GROUND)
+            if (!pPed->IsRemotePlayer() && pPed->GetPosition().z > TheCamera.CalculateGroundHeight(2) + JETPACK_HEIGHT_LIMIT_ABOVE_GROUND)
                 fThrustLimit =
                     CMaths::Max(0.0f, (pPed->GetPosition().z - (TheCamera.CalculateGroundHeight(2) + JETPACK_HEIGHT_LIMIT_ABOVE_GROUND)) / -JETPACK_HEIGHT_LIMIT_FADE + 1.0f);
 
@@ -3177,7 +3178,7 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* pPed)
                     if (CMaths::Abs(fStickX) > 0.0f || CMaths::Abs(fStickY) > 0.0f)
                     {
                         float fNewHeading = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
-                        fNewHeading -= TheCamera.Orientation;
+                        fNewHeading -= pPed->GetAim().fOrientation;
                         fNewHeading = CMaths::LimitRadianAngle(fNewHeading);
                         pPed->m_fDesiredHeading = fNewHeading;
                     }

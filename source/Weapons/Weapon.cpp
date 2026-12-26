@@ -1274,7 +1274,9 @@ bool CWeapon::FireProjectile(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
             {
                 CPlayerPedData* pPlayerPedData = ((CPed*)pEntity)->GetPlayerData();
 
-                if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS && CWeaponEffects::IsLockedOn(0) && pPlayerPedData->m_FireHSMissilePressedTime)
+#pragma todo("a remote player's heat seeking rocket flies straight, what it locked on isn't synced")
+                if (((CPed*)pEntity)->IsLocalPlayer() && m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS && CWeaponEffects::IsLockedOn(0) &&
+                    pPlayerPedData->m_FireHSMissilePressedTime)
                 {
                     CEntity* pTargetEntity = PickTargetForHeatSeekingMissile(pEntity->GetPosition(), pEntity->GetMatrix().GetForward(), HEATSEEK_TARGET_TOLERANCE, pEntity, false,
                                                                              pPlayerPedData->m_LastHSMissileTarget);
@@ -2252,15 +2254,15 @@ void CVehicle::DoDriveByShootings()
 
     CAnimBlendAssociation* pAnim = NULL;
 
-#pragma todo("a remote driver of a car doesn't lean out to shoot, nobody tells which way it looks")
-    if (pPlayerPed->GetAim().nMode == CCam::MODE_TOPDOWN || (pPlayerPed->IsLocalPlayer() && TheCamera.m_bObbeCinematicCarCamOn))
+    // a remote driver looks where its synced keys say, sa-mp had it look with our camera
+    if (pPlayerPed->IsRemotePlayer() || pPlayerPed->GetAim().nMode == CCam::MODE_TOPDOWN || TheCamera.m_bObbeCinematicCarCamOn)
     {
         if (pPad->GetLookLeft())
             bLookLeft = true;
         if (pPad->GetLookRight())
             bLookRight = true;
     }
-    else if (pPlayerPed->IsLocalPlayer())
+    else
     {
         if (TheCamera.Cams[TheCamera.ActiveCam].LookingLeft)
             bLookLeft = true;

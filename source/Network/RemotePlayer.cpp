@@ -42,6 +42,8 @@
 
 // how long after getting into a car an on foot sync that's still entering it is let be
 #define ENTER_VEHICLE_SYNC_GRACE 10000
+#define REMOTE_AMMO 9999
+#define REMOTE_AMMO_MIN 500
 
 CRemotePlayer::CRemotePlayer()
 {
@@ -71,6 +73,7 @@ CRemotePlayer::CRemotePlayer()
     m_bShotLHand = false;
     m_wLastKeys = m_wPressedKeys = 0;
     m_nKeysFrame = ~0u;
+    m_nRunsSince = 0;
     m_bShowGlobalMarker = false;
     m_sGlobalMarkerPos[0] = m_sGlobalMarkerPos[1] = m_sGlobalMarkerPos[2] = 0;
     m_iGlobalMarker = -1;
@@ -692,7 +695,12 @@ void CRemotePlayer::ArmSyncedWeapon(uint8 byteWeapon)
         return;
     eWeaponType eType = (eWeaponType)byteWeapon;
     if ((uint8)m_pPlayerPed->GetWeapon()->m_eWeaponType == byteWeapon)
+    {
+        // it doesn't run out of what it was given here
+        if (eType != WEAPONTYPE_UNARMED && m_pPlayerPed->GetWeapon()->m_nAmmoTotal < REMOTE_AMMO_MIN)
+            m_pPlayerPed->GetWeapon()->m_nAmmoTotal = REMOTE_AMMO;
         return;
+    }
     m_pPlayerPed->SetCurrentWeapon(eType);
     if ((uint8)m_pPlayerPed->GetWeapon()->m_eWeaponType == byteWeapon)
         return;
@@ -702,7 +710,7 @@ void CRemotePlayer::ArmSyncedWeapon(uint8 byteWeapon)
         CWeaponInfo* pInfo = CWeaponInfo::GetWeaponInfo(eType, 1);
         if (pInfo && pInfo->GetModelId() > 0)
             LoadModel(pInfo->GetModelId());
-        m_pPlayerPed->GiveWeapon(eType, 9999, false);
+        m_pPlayerPed->GiveWeapon(eType, REMOTE_AMMO, false);
     }
     m_pPlayerPed->SetCurrentWeapon(eType);
 }
@@ -968,6 +976,7 @@ bool CRemotePlayer::Spawn(uint8 byteTeam, int iSkin, CVector* vecPos, float fRot
     if (dwColor)
         SetPlayerColor(dwColor);
     m_nKeysFrame = ~0u;
+    m_nRunsSince = 0;
     if (byteFightingStyle != 4)
         pPed->SetFightingStyle(byteFightingStyle);
     ResetAllSyncAttributes();
@@ -1145,6 +1154,33 @@ void CRemotePlayer::UpdatePedKeys(CRemotePlayerPed* pPed)
     pPed->m_Pad.OldState = pPed->m_Pad.NewState;
     BuildControllerState(pPed->m_Pad.NewState, lr, ud, keys, bInVehicle, m_bJetpack);
     m_nKeysFrame = CTimer::m_FrameCounter;
+    UpdatePedTired(pPed, !bInVehicle && (keys & 0x8) != 0);
+}
+
+// a tired player still holds sprint but only runs. sa-mp tires it here too, as if it had started to run when it was streamed in
+void CRemotePlayer::UpdatePedTired(CRemotePlayerPed* pPed, bool bSprint)
+{
+    // the animations' speeds: 0.03 walking, 0.085 running, 0.1 with a heavy weapon and 0.118 without one sprinting
+    const float MIN_RUN_SPEED = 0.06f;
+    const float MIN_SPRINT_SPEED = 0.093f;
+    // it takes this long to get up to the sprint's speed
+    const uint32 TIRED_MS = 700;
+    if (!bSprint)
+    {
+        m_nRunsSince = 0;
+        pPed->m_bTired = false;
+        return;
+    }
+    const float fSpeed = m_ofSync.vecMoveSpeed.Magnitude2D();
+    // against a wall it doesn't tell
+    if (fSpeed < MIN_RUN_SPEED)
+        return;
+    const uint32 nNow = CTimer::GetTimeInMilliseconds();
+    if (fSpeed >= MIN_SPRINT_SPEED)
+        m_nRunsSince = 0;
+    else if (m_nRunsSince == 0)
+        m_nRunsSince = nNow;
+    pPed->m_bTired = m_nRunsSince != 0 && nNow - m_nRunsSince >= TIRED_MS;
 }
 
 // sa-mp put it in TheCamera.Cams[0]
@@ -1156,6 +1192,7 @@ void CRemotePlayer::UpdatePedAim(CRemotePlayerPed* pPed)
     CVector vecRight = CrossProduct(aim.vecFront, CVector(0.0f, 0.0f, 1.0f));
     vecRight.Normalise();
     aim.vecUp = CrossProduct(vecRight, aim.vecFront);
+    aim.fOrientation = CMaths::ATan2(aim.vecFront.x, aim.vecFront.y);
     aim.nMode = m_aimSync.byteCamMode;
     aim.nWeaponMode = m_aimSync.byteCamMode == CCam::MODE_FOLLOWPED ? CCam::MODE_NONE : m_aimSync.byteCamMode;
     aim.fFOV = m_aimSync.GetCamExtZoom() * (1.0f / 63.0f) * 35.0f + 35.0f;
