@@ -6,8 +6,7 @@
 #include "../Platform/common.h"
 #include "../_types.h"
 
-// msvc doesn't define __SSE2__, its 32-bit builds have it by default
-#if defined(ARCH_X64) || defined(__SSE2__) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#if defined(ARCH_X64)
 #define SIMD_SSE2
 #include <immintrin.h>
 #elif defined(ARCH_ARM64)

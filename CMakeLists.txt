@@ -17,7 +17,7 @@ if(NOT WIN32 AND target_processor MATCHES "^(arm64|aarch64)$")
 elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
 	set(GTA_ARCH x64)
 else()
-	set(GTA_ARCH x86)
+	message(FATAL_ERROR "the game is 64-bit only, build it with -A x64")
 endif()
 
 set(GTA_OUT_DIR ${GTA_ARCH}-vulkan)

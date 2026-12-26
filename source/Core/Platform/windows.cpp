@@ -574,23 +574,6 @@ static void CrashWriteStack(FILE* file, const CONTEXT* faultContext)
             context.Rsp += sizeof(DWORD64);
         }
     }
-#elif defined(ARCH_X86)
-    // the ebp chain, as far as the frames keep one
-    CrashFormatAddress(address, sizeof(address), faultContext->Eip);
-    fprintf(file, "%s, %08lx\n", address, faultContext->Esp);
-    DWORD frame = faultContext->Ebp;
-    for (int i = 0; i < 64 && IsMemoryReadable((void*)frame, 2 * sizeof(DWORD)); i++)
-    {
-        DWORD next = ((DWORD*)frame)[0];
-        DWORD returnAddress = ((DWORD*)frame)[1];
-        if (!returnAddress)
-            break;
-        CrashFormatAddress(address, sizeof(address), returnAddress);
-        fprintf(file, "%s, %08lx\n", address, frame);
-        if (next <= frame)
-            break;
-        frame = next;
-    }
 #endif
 }
 
@@ -665,12 +648,6 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     fprintf(file, "R8:  %016llx    R9:  %016llx    R10: %016llx\n", context->R8, context->R9, context->R10);
     fprintf(file, "R11: %016llx    R12: %016llx    R13: %016llx\n", context->R11, context->R12, context->R13);
     fprintf(file, "R14: %016llx    R15: %016llx    EFlags: %08lx\n", context->R14, context->R15, context->EFlags);
-#elif defined(ARCH_X86)
-    fprintf(file, "EAX: %08lx    ESI: %08lx\n", context->Eax, context->Esi);
-    fprintf(file, "EBX: %08lx    EDX: %08lx\n", context->Ebx, context->Edx);
-    fprintf(file, "ECX: %08lx    EDI: %08lx\n", context->Ecx, context->Edi);
-    fprintf(file, "EBP: %08lx    ESP: %08lx\n", context->Ebp, context->Esp);
-    fprintf(file, "EIP: %08lx    EFlags: %08lx\n", context->Eip, context->EFlags);
 #endif
     CrashWriteStack(file, context);
 

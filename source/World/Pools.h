@@ -35,23 +35,17 @@ class CVehicle;
 #define NUM_PEDINTELLIGENCES NUM_PEDS
 
 // the slots sized by hand, in bytes: each is its pool's largest class's size at least (Pools.cpp checks them)
-#if defined(ARCH_32BIT)
-#define TASK_POOL_SLOT_SIZE 128
-#define EVENT_POOL_SLOT_SIZE 68
-#define VEHICLE_POOL_SLOT_SIZE 2432 // CHeli
-#else
 #define TASK_POOL_SLOT_SIZE 168
 #define EVENT_POOL_SLOT_SIZE 88
 #define VEHICLE_POOL_SLOT_SIZE 3144 // CPlane
-#endif
 
 typedef class CPool<CEntryInfoNode, CEntryInfoNode> CEntryInfoNodePool;
 
 // sa-mp: players and actors (civilians) are the only peds, so the slot is a player's, not a cop's
 typedef class CPool<CPed, CRemotePlayerPed> CPedPool;
 
-// each pool's second argument is its largest class, which 64-bit pointers change. The vehicle slot is sized by
-// hand: CPlane or CHeli as the argument would need its header in every unit that reads the pool
+// each pool's second argument is its largest class. The vehicle slot is sized by hand: CPlane as the argument would need its
+// header in every unit that reads the pool
 typedef class CPool<CVehicle, char[VEHICLE_POOL_SLOT_SIZE]> CVehiclePool;
 
 typedef class CPool<CBuilding, CBuilding> CBuildingPool;

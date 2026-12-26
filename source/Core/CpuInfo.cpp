@@ -7,7 +7,7 @@
 
 #if defined(PLATFORM_MACOS)
 #include <sys/sysctl.h>
-#elif defined(ARCH_X64) || defined(ARCH_X86)
+#elif defined(ARCH_X64)
 #define HAVE_CPUID
 #ifdef COMPILER_MSVC
 #include <intrin.h>

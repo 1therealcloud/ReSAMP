@@ -3,7 +3,7 @@
 ![](docs/images/samp.svg)
 
 ReSAMP is a project that builds GTA San Andreas from source with the SA-MP 0.3.7-R5 client built directly into the engine: no hooks, no address patches, no loaders.\
-It ships as a single native executable for Windows (x64, x86), Linux (x64) and macOS (arm64), rendering through librw on Vulkan 1.3
+It ships as a single native executable for Windows (x64), Linux (x64) and macOS (arm64), rendering through librw on Vulkan 1.3
 
 The single-player game was cut out, and sa-mp's client was ported into
 the engine in its place.
@@ -22,7 +22,7 @@ their scripts run as they are, with the opcodes and functions that touch the ori
 ## Changes
 
 - Single player removed entirely.
-- Windows, Linux and macOS, 32-bit and 64-bit builds.
+- Windows, Linux and macOS, 64-bit builds.
 - Vulkan 1.3 instead of Direct3D 9, on librw (through MoltenVK on macOS).
 - Most high frame rate bugs fixed: the game logic runs at any frame rate as it does at 30 fps.
 - Aspect ratios from 4:3 to 32:9 in the settings (like exdisp.asi), the HUD isn't stretched.
@@ -57,12 +57,12 @@ Everything is optional and off by default. The settings menu opens on F11.
 
 ## Building
 
-CMake with presets: `windows-x64`, `windows-x86`, `linux` and `macos`.
+CMake with presets: `windows-x64`, `linux` and `macos`.
 
 ```sh
 git clone --recursive https://github.com/1therealcloud/ReSAMP
 cd ReSAMP
-cmake --preset windows-x64          # or windows-x86, linux, macos
+cmake --preset windows-x64          # or linux, macos
 cmake --build build/cmake/windows-x64 --config Release
 ```
 

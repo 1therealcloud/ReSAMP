@@ -8,12 +8,6 @@
       "binaryDir": "${sourceDir}/build/cmake/${presetName}"
     },
     {
-      "name": "windows-x86",
-      "generator": "Visual Studio 17 2022",
-      "architecture": "Win32",
-      "binaryDir": "${sourceDir}/build/cmake/${presetName}"
-    },
-    {
       "name": "linux",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/cmake/${presetName}",
@@ -28,7 +22,6 @@
   ],
   "buildPresets": [
     { "name": "windows-x64", "configurePreset": "windows-x64", "configuration": "Debug" },
-    { "name": "windows-x86", "configurePreset": "windows-x86", "configuration": "Debug" },
     { "name": "linux", "configurePreset": "linux" },
     { "name": "macos", "configurePreset": "macos" }
   ]

@@ -10,7 +10,7 @@
 
 #include <algorithm>
 
-#if defined(ARCH_X64) || defined(ARCH_X86)
+#if defined(ARCH_X64)
 #include <immintrin.h>
 #endif
 
@@ -29,7 +29,7 @@
 
 static IC void Pause()
 {
-#if defined(ARCH_X64) || defined(ARCH_X86)
+#if defined(ARCH_X64)
     _mm_pause();
 #elif defined(ARCH_ARM64) && !defined(COMPILER_MSVC)
     __asm__ __volatile__("yield");
