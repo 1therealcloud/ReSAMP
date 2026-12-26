@@ -103,11 +103,10 @@ static bool InitRenderer()
 
 static void ShutdownRenderer()
 {
-    // it waits for the device, which needs the queue to itself
-    rw::vk::lockQueue();
+    // the last frames still draw it
+    rw::vk::deviceWaitIdle();
     ImGui_ImplVulkan_Shutdown();
     DestroyCache();
-    rw::vk::unlockQueue();
 }
 
 // the font atlas's uploads submit to the queue librw's present thread uses, so they're done here with it held, ahead of
