@@ -1585,6 +1585,8 @@ void CWorld::Process()
         {
             ((CPhysical*)pEntity)->m_fTrueDistanceTravelled = 0.0f;
             pEntity->SetIsInSafePosition(true);
+            // its doors and wheels may turn
+            pEntity->UpdateRwFrame();
         }
         else if (!pEntity->GetIsInSafePosition())
         {
