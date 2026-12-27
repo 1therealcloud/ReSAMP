@@ -1,8 +1,8 @@
 #include "TextDrawSelection.h"
 
 #include "../../FrontEnd/Hud.h"
-#include "../../Network/NetGame.h"
-#include "../../Network/Pools/TextDrawPool.h"
+#include "../../Multiplayer/NetGame.h"
+#include "../../Multiplayer/Pools/TextDrawPool.h"
 #include "../DXUT/GuiBase.h"
 #include "../Windows/CmdWindow.h"
 #include "TextDraw.h"

@@ -7,7 +7,7 @@
 #include "../../FrontEnd/Frontend.h"
 #include "../../GUI/DXUT/GuiBase.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../Network/NetGame.h"
+#include "../../Multiplayer/NetGame.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../World/Camera/Camera.h"
 #include "../Ped.h"

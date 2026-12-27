@@ -23,7 +23,7 @@
 #include "../../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../../Renderer/RwStuff/TxdLoad.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
-#include "../../Renderer/World/VisibilityPlugins.h"
+#include "../../Scene/VisibilityPlugins.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../Vehicles/Train.h"
 #include "../2dEffect.h"

@@ -10,7 +10,7 @@
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/Pools/VehiclePool.h"
+#include "../Multiplayer/Pools/VehiclePool.h"
 #include "../World/Camera/Camera.h"
 #include "HandlingMgr.h"
 

@@ -5,7 +5,7 @@
 #include "../Core/Timer.h"
 #include "../ModLoader/DataMerge.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Network/NetGame.h"
+#include "../Multiplayer/NetGame.h"
 
 #include <stdio.h>
 

@@ -2,7 +2,7 @@
 
 #include "../Collision/ColPoint.h"
 #include "../ModelInfo/HierarchyIds.h"
-#include "../Renderer/World/Effects/Skidmarks.h"
+#include "../Scene/Effects/Skidmarks.h"
 #include "DamageMgr.h"
 #include "Door.h"
 #include "Vehicle.h"

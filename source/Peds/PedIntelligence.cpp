@@ -13,7 +13,7 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/RwStuff/Handy.h"
-#include "../Renderer/World/Effects/FxSystem.h"
+#include "../Scene/Effects/FxSystem.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"

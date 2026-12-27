@@ -24,7 +24,7 @@
 #include "../Peds/Tasks/TaskBasic.h"
 #include "../Peds/Wanted.h"
 #include "../Renderer/MBlur.h"
-#include "../Renderer/World/Coronas.h"
+#include "../Scene/Coronas.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/HandlingMgr.h"
 #include "../Vehicles/Heli.h"

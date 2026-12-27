@@ -3,7 +3,7 @@
 #include "../Renderer/Pipes/CarFXRenderer.h"
 #include "../Renderer/Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/RwStuff/Handy.h"
-#include "../Renderer/World/VisibilityPlugins.h"
+#include "../Scene/VisibilityPlugins.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 

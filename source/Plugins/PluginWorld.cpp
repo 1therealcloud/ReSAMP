@@ -7,7 +7,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/NetGame.h"
+#include "../Multiplayer/NetGame.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"

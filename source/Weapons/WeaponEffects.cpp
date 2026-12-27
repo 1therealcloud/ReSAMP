@@ -10,7 +10,7 @@
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/ScreenScale.h"
 #include "../Renderer/Sprite.h"
-#include "../Renderer/World/FrameView.h"
+#include "../Scene/FrameView.h"
 #include "../Vehicles/HandlingMgr.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/World.h"

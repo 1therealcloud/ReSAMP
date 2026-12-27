@@ -15,7 +15,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Stats.h"
 #include "../Peds/Tasks/TaskBasic.h"
-#include "../Renderer/World/Coronas.h"
+#include "../Scene/Coronas.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"

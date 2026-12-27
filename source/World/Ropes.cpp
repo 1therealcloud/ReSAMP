@@ -15,7 +15,7 @@
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/Sprite.h"
-#include "../Renderer/World/FrameView.h"
+#include "../Scene/FrameView.h"
 #include "../Scripts/Script.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"

@@ -55,6 +55,8 @@ extern RsGlobalType RsGlobal;
 
 // the low level renderer's copy too
 void RsSetScreenSize(int32 width, int32 height);
+// the camera's rasters and view window for the rect, the window's own size without one, and the screen's size with it
+void CameraSize(rw::Camera* camera, rw::Rect* rect, float viewWindow, float aspectRatio);
 
 enum RsKeyCodes
 {

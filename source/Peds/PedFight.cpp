@@ -13,7 +13,7 @@
 #include "../Core/Timer.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/RwStuff/Handy.h"
-#include "../Renderer/World/VisibilityPlugins.h"
+#include "../Scene/VisibilityPlugins.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/HandlingMgr.h"
 #include "../Vehicles/Vehicle.h"

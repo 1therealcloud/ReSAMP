@@ -3,7 +3,6 @@
 #include "CustomPipelinesCommon.h"
 
 #include "../../Core/Timer.h"
-#include "../../World/Objects/ObjectMaterial.h"
 #include "../RenderZone.h"
 #include "../RwStuff/RenderEnv.h"
 #include "../RwStuff/Setup.h"
@@ -450,7 +449,7 @@ void CustomPipeTake(rw::Atomic* pAtomic, rwpipe::DrawItem* pItem)
     pItem->appFlags = s_meshes;
     if (IsAtomicWindShaded(pAtomic))
         pItem->appFlags |= PIPE_ITEM_WIND_SHADED;
-    if (ObjectMaterialIsSwapped())
+    if (rw::vk::drawSwaps.numMaterials > 0)
         pItem->appFlags |= PIPE_ITEM_SWAPPED;
 
     const rwpipe::InstanceDataHeader* pHeader = pItem->header;

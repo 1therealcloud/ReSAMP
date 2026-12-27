@@ -3,7 +3,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Renderer/CustomCarPlateMgr.h"
+#include "../Scene/CustomCarPlateMgr.h"
 #include "../World/World.h"
 #include "Automobile.h"
 #include "Bike.h"

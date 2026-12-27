@@ -9,9 +9,9 @@
 #include "../GUI/Windows/CmdWindow.h"
 #include "../GUI/Windows/Dialog.h"
 #include "../GUI/Windows/ScoreBoard.h"
-#include "../Network/NetGame.h"
-#include "../Network/Pools/LabelPool.h"
-#include "../Network/Pools/TextDrawPool.h"
+#include "../Multiplayer/NetGame.h"
+#include "../Multiplayer/Pools/LabelPool.h"
+#include "../Multiplayer/Pools/TextDrawPool.h"
 #include "PluginApi.h"
 #include "PluginManager.h"
 

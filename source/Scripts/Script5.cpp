@@ -17,7 +17,7 @@
 #include "../Peds/Tasks/TaskCar.h"
 #include "../Peds/Tasks/TaskGoTo.h"
 #include "../Renderer/RwStuff/Handy.h"
-#include "../Renderer/World/Shadows.h"
+#include "../Scene/Shadows.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"

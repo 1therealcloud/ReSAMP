@@ -13,7 +13,7 @@
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/PedModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../Renderer/World/Shadows.h"
+#include "../../Scene/Shadows.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../Weapons/WeaponInfo.h"
 #include "../../World/2dEffect.h"

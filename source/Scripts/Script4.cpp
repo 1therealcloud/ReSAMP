@@ -26,7 +26,7 @@
 #include "../Peds/Wanted.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/Sprite2d.h"
-#include "../Renderer/World/Effects/SpecialFX.h"
+#include "../Scene/Effects/SpecialFX.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"

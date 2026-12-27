@@ -22,6 +22,11 @@ struct SRenderEnv
     float wetRoads;
 
     bool bInterior;
+
+    // the camera's, taken with the frame's view (TakeFrameView)
+    float fov = 45.0f;
+    float nearClip;
+    float farClip;
 };
 
 inline SRenderEnv g_renderEnv;

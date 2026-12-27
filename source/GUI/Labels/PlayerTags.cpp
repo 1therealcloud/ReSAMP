@@ -2,9 +2,9 @@
 
 #include "../../Animation/AnimManagerData.h"
 #include "../../ModelInfo/ModelUtil.h"
-#include "../../Network/NetGame.h"
-#include "../../Network/Pools/PlayerPool.h"
-#include "../../Network/RemotePlayer.h"
+#include "../../Multiplayer/NetGame.h"
+#include "../../Multiplayer/Pools/PlayerPool.h"
+#include "../../Multiplayer/RemotePlayer.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Renderer/Draw.h"

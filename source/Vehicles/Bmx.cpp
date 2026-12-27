@@ -13,7 +13,7 @@
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Stats.h"
-#include "../Renderer/World/Shadows.h"
+#include "../Scene/Shadows.h"
 #include "../World/Camera/Camera.h"
 #include "Automobile.h"
 

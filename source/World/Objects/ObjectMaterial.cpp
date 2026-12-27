@@ -1,12 +1,12 @@
 #include "ObjectMaterial.h"
 
-#include "../../Network/Pools/ObjectPool.h"
+#include "../../Multiplayer/Pools/ObjectPool.h"
 #include "../../Renderer/Font.h"
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/RwStuff/Setup.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/Sprite2d.h"
-#include "../../Renderer/World/GpuScene.h"
+#include "../../Scene/GpuScene.h"
 #include "../Streaming/Streaming.h"
 #include "Object.h"
 #include "ObjectMaterialText.h"
@@ -255,11 +255,6 @@ bool ObjectMaterialRenderBegin(CObject* pObject)
 bool ObjectHasMaterials(CObject* pObject)
 {
     return !s_objects.empty() && s_objects.find(pObject) != s_objects.end();
-}
-
-bool ObjectMaterialIsSwapped()
-{
-    return s_pRendering != nullptr;
 }
 
 void ObjectMaterialRenderEnd(CObject* pObject)

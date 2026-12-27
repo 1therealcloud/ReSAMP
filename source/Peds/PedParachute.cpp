@@ -11,7 +11,7 @@
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Renderer/World/VisibilityPlugins.h"
+#include "../Scene/VisibilityPlugins.h"
 #include "../Scripts/Commands.h"
 #include "../Vehicles/Train.h"
 #include "../Weapons/WeaponInfo.h"

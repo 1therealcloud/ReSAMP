@@ -1,4 +1,4 @@
-// the game's macros, stdafx.h brings them to every file
+// the game's macros, base.h brings them to every file
 #pragma once
 
 #include "Platform/common.h"

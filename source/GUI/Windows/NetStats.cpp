@@ -2,7 +2,7 @@
 
 #include "../../Core/Platform/platform.h"
 #include "../../Core/Timer.h"
-#include "../../Network/NetGame.h"
+#include "../../Multiplayer/NetGame.h"
 #include "../DXUT/FontRender.h"
 #include "../DXUT/GuiBase.h"
 

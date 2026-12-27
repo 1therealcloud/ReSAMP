@@ -1,18 +1,18 @@
 add_executable(gta_sa WIN32
-	Network/Checkpoints.cpp
+	Multiplayer/Checkpoints.cpp
 	Core/Archive/ArchiveFiles.cpp
 	Core/Archive/ArchiveFS.cpp
 	Core/Archive/KeyPair.cpp
 	Core/Archive/Signer.cpp
 	Core/Archive/TinyEncrypt.cpp
-	Network/Pools/ActorPool.cpp
-	Network/Pools/GangZonePool.cpp
-	Network/Pools/LabelPool.cpp
-	Network/LocalPlayer.cpp
-	Network/Pools/MenuPool.cpp
-	Network/NetGame.cpp
-	Network/Offline.cpp
-	Network/NetRPC.cpp
+	Multiplayer/Pools/ActorPool.cpp
+	Multiplayer/Pools/GangZonePool.cpp
+	Multiplayer/Pools/LabelPool.cpp
+	Multiplayer/LocalPlayer.cpp
+	Multiplayer/Pools/MenuPool.cpp
+	Multiplayer/NetGame.cpp
+	Multiplayer/Offline.cpp
+	Multiplayer/NetRPC.cpp
 	Animation/PedAnims.cpp
 	Peds/PedSpecialActions.cpp
 	Core/Maths/GameQuaternion.cpp
@@ -22,18 +22,18 @@ add_executable(gta_sa WIN32
 	Audio/Hardware/AEAudioMixer.cpp
 	Audio/Hardware/AEUserTrackDecoder.cpp
 	Audio/AudioStream.cpp
-	Network/Pools/ObjectPool.cpp
-	Network/Pools/PickupPool.cpp
-	Network/Pools/PlayerPool.cpp
-	Network/RemotePlayer.cpp
+	Multiplayer/Pools/ObjectPool.cpp
+	Multiplayer/Pools/PickupPool.cpp
+	Multiplayer/Pools/PlayerPool.cpp
+	Multiplayer/RemotePlayer.cpp
 	Network/NetClient.cpp
 	Network/NetMessages.cpp
 	Network/NetSend.cpp
-	Network/RpcQueue.cpp
-	Network/ScriptRPC.cpp
-	Network/SyncRecord.cpp
-	Network/Pools/TextDrawPool.cpp
-	Network/Pools/VehiclePool.cpp
+	Multiplayer/RpcQueue.cpp
+	Multiplayer/ScriptRPC.cpp
+	Multiplayer/SyncRecord.cpp
+	Multiplayer/Pools/TextDrawPool.cpp
+	Multiplayer/Pools/VehiclePool.cpp
 	Animation/AnimBlendAssocGroup.cpp
 	Animation/AnimBlendAssociation.cpp
 	Animation/AnimBlendClumpData.cpp
@@ -154,7 +154,7 @@ add_executable(gta_sa WIN32
 	Core/Threading/JobManager.cpp
 	Core/Threading/Thread.cpp
 	World/References.cpp
-	Renderer/World/Renderer.cpp
+	Scene/Renderer.cpp
 	World/Ropes.cpp
 	Peds/Stats.cpp
 	Collision/SurfaceTable.cpp
@@ -164,20 +164,20 @@ add_executable(gta_sa WIN32
 	World/WorldTick.cpp
 	World/Zones.cpp
 	World/Camera/ScriptCamera.cpp
-	Renderer/World/Effects/Fx.cpp
-	Renderer/World/Effects/FxEmitter.cpp
-	Renderer/World/Effects/FxInfo.cpp
-	Renderer/World/Effects/FxInterp.cpp
+	Scene/Effects/Fx.cpp
+	Scene/Effects/FxEmitter.cpp
+	Scene/Effects/FxInfo.cpp
+	Scene/Effects/FxInterp.cpp
 	Core/Templates/ItemList.cpp
-	Renderer/World/Effects/FxLoad.cpp
-	Renderer/World/Effects/FxManager.cpp
-	Renderer/World/Effects/FxMem.cpp
-	Renderer/World/Effects/FxPrim.cpp
-	Renderer/World/Effects/FxSystem.cpp
-	Renderer/World/Effects/FxUtils.cpp
-	Renderer/World/Effects/Skidmarks.cpp
-	Renderer/World/Effects/SpecialFX.cpp
-	Renderer/World/Effects/WaterCannon.cpp
+	Scene/Effects/FxLoad.cpp
+	Scene/Effects/FxManager.cpp
+	Scene/Effects/FxMem.cpp
+	Scene/Effects/FxPrim.cpp
+	Scene/Effects/FxSystem.cpp
+	Scene/Effects/FxUtils.cpp
+	Scene/Effects/Skidmarks.cpp
+	Scene/Effects/SpecialFX.cpp
+	Scene/Effects/WaterCannon.cpp
 	Peds/Events/EventHandler.cpp
 	Peds/Events/EventGroup.cpp
 	Peds/Events/Events.cpp
@@ -262,34 +262,34 @@ add_executable(gta_sa WIN32
 	Peds/IK/IKChain.cpp
 	World/2dEffect.cpp
 	World/Birds.cpp
-	Renderer/World/Clouds.cpp
-	Renderer/World/Coronas.cpp
-	Renderer/CustomCarPlateMgr.cpp
+	Scene/Clouds.cpp
+	Scene/Coronas.cpp
+	Scene/CustomCarPlateMgr.cpp
 	Renderer/CustomRoadsignMgr.cpp
 	Renderer/Draw.cpp
 	World/Fluff.cpp
 	Renderer/Font.cpp
 	World/Glass.cpp
-	Renderer/World/Frame.cpp
-	Renderer/World/GpuScene.cpp
+	Scene/Frame.cpp
+	Scene/GpuScene.cpp
 	Renderer/Gamma.cpp
 	Renderer/MBlur.cpp
-	Renderer/World/Occlusion.cpp
-	Renderer/World/PointLights.cpp
-	Renderer/World/PostEffects.cpp
-	Renderer/World/CloudLayer.cpp
-	Renderer/World/RealSkybox.cpp
-	Renderer/World/RealTimeShadow.cpp
-	Renderer/World/RtShadows.cpp
-	Renderer/World/Shadows.cpp
+	Scene/Occlusion.cpp
+	Scene/PointLights.cpp
+	Scene/PostEffects.cpp
+	Scene/CloudLayer.cpp
+	Scene/RealSkybox.cpp
+	Scene/RealTimeShadow.cpp
+	Scene/RtShadows.cpp
+	Scene/Shadows.cpp
 	Renderer/Sprite.cpp
 	Renderer/Sprite2d.cpp
-	Renderer/World/StencilShadows.cpp
+	Scene/StencilShadows.cpp
 	World/Streaming/Streaming.cpp
 	World/Streaming/StreamingThread.cpp
 	World/Weather/Weather.cpp
 	World/Weather/WindModifiers.cpp
-	Renderer/World/WorldScan.cpp
+	Scene/WorldScan.cpp
 	World/ZoneCull.cpp
 	World/Streaming/StreamingUtil.cpp
 	Renderer/RwStuff/Handy.cpp
@@ -298,11 +298,11 @@ add_executable(gta_sa WIN32
 	Renderer/RwStuff/NodeNamePlugin.cpp
 	Renderer/RwStuff/PipelinePlugin.cpp
 	Renderer/RwStuff/RwCam.cpp
-	Renderer/RwStuff/RwPlugins.cpp
+	App/RwPlugins.cpp
 	Renderer/RwStuff/TexDb.cpp
 	Renderer/RwStuff/TxdLoad.cpp
 	Renderer/RwStuff/TxdStore.cpp
-	Renderer/World/VisibilityPlugins.cpp
+	Scene/VisibilityPlugins.cpp
 	Renderer/RwStuff/WindPlugin.cpp
 	Peds/Tasks/Task.cpp
 	Peds/Tasks/TaskAnims.cpp
@@ -424,6 +424,12 @@ target_include_directories(gta_sa PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 set_target_properties(gta_sa PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 target_precompile_headers(gta_sa PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${GTA_SRC_DIR}/stdafx.h>)
+# these don't know the game: base.h in place of the precompiled header, that has the game in it
+get_target_property(BASE_SOURCES gta_sa SOURCES)
+list(FILTER BASE_SOURCES INCLUDE REGEX "^(Core|Network|Renderer)/.*\\.cpp$")
+list(FILTER BASE_SOURCES EXCLUDE REGEX "^Core/Platform/")
+set_source_files_properties(${BASE_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+set_property(SOURCE ${BASE_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "$<IF:$<CXX_COMPILER_ID:MSVC>,/FIbase.h,-includebase.h>")
 
 target_include_directories(gta_sa PRIVATE
 	${GTA_SRC_DIR}

@@ -1,4 +1,4 @@
-// small helpers for what librw lacks next to the rw 3.x sdk. Included from stdafx.h, after rw.h
+// small helpers for what librw lacks next to the rw 3.x sdk. Included from base.h, after rw.h
 #pragma once
 
 #include "../../Core/FileMgr.h"

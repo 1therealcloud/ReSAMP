@@ -10,7 +10,7 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/PedModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../Renderer/World/Effects/Fx.h"
+#include "../../Scene/Effects/Fx.h"
 #include "../../Vehicles/Bike.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../Vehicles/Vehicle.h"

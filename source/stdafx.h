@@ -1,12 +1,7 @@
 #pragma once
 
-#include "Core/Macro.h"
-#include "Core/Platform/common.h"
-#include "Core/_crt_extensions.h"
-
 // clang-format off
-#include <rw.h>
-#include "Renderer/RwStuff/RwHelpers.h"
+#include "base.h"
 // clang-format on
 
 #include "Animation/AnimManager.h"
@@ -19,9 +14,9 @@
 #include "Renderer/Draw.h"
 #include "Renderer/Pipes/CustomCarEnvMapPipeline.h"
 #include "Renderer/RwStuff/TxdStore.h"
-#include "Renderer/World/Effects/SpecialFX.h"
-#include "Renderer/World/PointLights.h"
-#include "Renderer/World/Renderer.h"
+#include "Scene/Effects/SpecialFX.h"
+#include "Scene/PointLights.h"
+#include "Scene/Renderer.h"
 #include "World/EntryExits.h"
 #include "World/Plants/PC_PlantsMgr.h"
 #include "World/Streaming/Streaming.h"

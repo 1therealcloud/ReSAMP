@@ -19,7 +19,7 @@
 #include "../Peds/Tasks/TaskCarAccessories.h"
 #include "../Peds/Tasks/TaskCarUtils.h"
 #include "../Peds/Tasks/TaskTypes.h"
-#include "../Renderer/World/Effects/SpecialFX.h"
+#include "../Scene/Effects/SpecialFX.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/HandlingMgr.h"

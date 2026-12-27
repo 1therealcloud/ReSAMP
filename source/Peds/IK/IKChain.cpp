@@ -5,7 +5,7 @@
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector.h"
 #include "../../Renderer/RwStuff/Handy.h"
-#include "../../Renderer/World/Effects/FxManager.h"
+#include "../../Scene/Effects/FxManager.h"
 #include "../../Vehicles/HandlingMgr.h"
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"

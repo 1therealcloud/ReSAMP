@@ -5,7 +5,7 @@
 #include "../Core/Timer.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
-#include "../Renderer/World/PostEffects.h"
+#include "../Scene/PostEffects.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../World/Buildings/IplStore.h"

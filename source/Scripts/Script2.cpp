@@ -13,7 +13,7 @@
 #include "../Peds/Tasks/TaskCarAccessories.h"
 #include "../Peds/Tasks/TaskCarUtils.h"
 #include "../Peds/Wanted.h"
-#include "../Renderer/World/Shadows.h"
+#include "../Scene/Shadows.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
