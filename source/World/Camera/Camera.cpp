@@ -9329,7 +9329,7 @@ void CCamera::CamControl()
 
                         if (CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition()) || PretendPlayerInAGarage)
                         {
-                            CObject *pDoor1, *pDoor2;
+                            CObject *pDoor1 = NULL, *pDoor2 = NULL;
                             if ((m_bGarageFixedCamPositionSet == false && m_bLookingAtPlayer == true) || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL)
                             {
                                 if (pToGarageWeAreIn != NULL || pZoneLikeAGarage != NULL)
