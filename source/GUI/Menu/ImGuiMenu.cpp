@@ -2,6 +2,7 @@
 #include "ImGuiMenu.h"
 
 #include "../../App/Input/Keyboard.h"
+#include "../../Core/Console.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../DXUT/FontFace.h"
 #include "../DXUT/FontRender.h"
@@ -553,6 +554,9 @@ void CImGuiMenu::SetOpen(bool bOpen)
         return;
 
     s_bOpen = bOpen;
+    // it may close with a slider held
+    if (!bOpen)
+        CConsole::HoldSaving(false);
     ResetInput();
 }
 

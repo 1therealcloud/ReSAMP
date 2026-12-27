@@ -1,5 +1,6 @@
 #include "RtShadows.h"
 
+#include "../../Core/Console.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Templates/PtrList.h"
 #include "../../Core/Timer.h"
@@ -35,7 +36,7 @@
 #include <string.h>
 
 // entities further than this from the camera cast no shadow
-static const float RT_SHADOW_CASTER_RANGE = 200.0f;
+static CConVar<float> s_shadowRange("r_rt_distance", 200.0f, 50.0f, 400.0f, "How far the ray traced shadows of the sun and the moon reach", CVAR_SAVE);
 // optimisation: casters nearer than this sway with the wind as they're drawn, each with a blas of its own refitted
 // every frame. further ones keep their still shape
 static const float RT_SHADOW_WIND_RANGE = 60.0f;
@@ -57,7 +58,10 @@ static const float RT_AO_RADIUS = 2.5f;
 static const float RT_SKY_STRENGTH = 0.5f;
 static const float RT_SKY_LENGTH = 30.0f;
 // how far from the camera it fades out to, its rays' casters within the sun's
-static const float RT_SKY_RANGE = RT_SHADOW_CASTER_RANGE - RT_SKY_LENGTH;
+static float GetSkyRange()
+{
+    return s_shadowRange.Get() - RT_SKY_LENGTH;
+}
 // how much the sun's shadows take the sky's colour, it's what lights them
 static const float RT_SKY_TINT = 0.35f;
 // how big the sun is, its radius as a tangent, and the lights in units: their shadows soften further from what
@@ -409,12 +413,12 @@ static float GetAoRadius()
 // the traced shadows fall only on what's drawn within the casters' range, the occlusion only near the caster
 static bool CanShadowView(const CVector& vecCentre, float fRadius)
 {
-    if (s_bSun && CanReachView(vecCentre, fRadius, s_vecShadowView, RT_SHADOW_CASTER_RANGE))
+    if (s_bSun && CanReachView(vecCentre, fRadius, s_vecShadowView, s_shadowRange.Get()))
         return true;
     if (s_bLights && CanReachView(vecCentre, fRadius + RT_LIGHT_CASTER_MARGIN, CVector(0.0f, 0.0f, 0.0f), RT_LIGHT_CASTER_RANGE))
         return true;
     // the sky's rays reach further than the occlusion's
-    return s_bAo && CanReachView(vecCentre, fRadius + RT_SKY_LENGTH, CVector(0.0f, 0.0f, 0.0f), RT_SKY_RANGE);
+    return s_bAo && CanReachView(vecCentre, fRadius + RT_SKY_LENGTH, CVector(0.0f, 0.0f, 0.0f), GetSkyRange());
 }
 
 static void AddAtomic(rw::Atomic* pAtomic)
@@ -719,7 +723,7 @@ void RtShadowsBuild()
     // the occlusion indoors too
     s_bAo = bShadows && CExtraSettings::Get(EXTRA_SETTING_AO) == AO_MODE_RTAO;
     s_bLights = bShadows && nLights > 0;
-    s_fCasterRange = s_bSun || s_bAo ? RT_SHADOW_CASTER_RANGE : RT_LIGHT_CASTER_RANGE;
+    s_fCasterRange = s_bSun || s_bAo ? s_shadowRange.Get() : RT_LIGHT_CASTER_RANGE;
     if (s_bReflections)
     {
         s_fCasterRange = MAX(s_fCasterRange, RT_REFLECT_RANGE);
@@ -754,7 +758,7 @@ void RtShadowsBuild()
         s_camPos.z = vecCamPos.z;
         CVector vecShadow = -vecToSun;
         vecShadow.Normalise();
-        s_vecShadowView = Multiply3x3(g_view.camInverse, vecShadow) * RT_SHADOW_CASTER_RANGE;
+        s_vecShadowView = Multiply3x3(g_view.camInverse, vecShadow) * s_shadowRange.Get();
         int32 nLeft = (int32)SECTOR_FROM_COORD(vecCamPos.x - s_fCasterRange);
         int32 nTop = (int32)SECTOR_FROM_COORD(vecCamPos.y - s_fCasterRange);
         int32 nRight = (int32)SECTOR_FROM_COORD(vecCamPos.x + s_fCasterRange);
@@ -784,9 +788,9 @@ void RtShadowsBuild()
     TracyPlot("rt wind casters", (int64_t)s_nWindCasters);
     TracyPlot("rt culled casters", (int64_t)s_nCulledCasters);
     // librw clamps these to 1
-    rw::vk::rtSetSun((rw::V3d*)&vecToSun, s_bSun ? strength * CExtraSettings::GetMultiplier(EXTRA_MULT_SHADOW_DARKNESS) : 0.0f, RT_SHADOW_CASTER_RANGE);
+    rw::vk::rtSetSun((rw::V3d*)&vecToSun, s_bSun ? strength * CExtraSettings::GetMultiplier(EXTRA_MULT_SHADOW_DARKNESS) : 0.0f, s_shadowRange.Get());
     rw::vk::rtSetAo(s_bAo ? RT_AO_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_AO_STRENGTH) : 0.0f, GetAoRadius(), RT_AO_RANGE);
-    rw::vk::rtSetSky(s_bAo ? RT_SKY_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_SKY_OCCLUSION) : 0.0f, RT_SKY_LENGTH, RT_SKY_RANGE);
+    rw::vk::rtSetSky(s_bAo ? RT_SKY_STRENGTH * CExtraSettings::GetMultiplier(EXTRA_MULT_SKY_OCCLUSION) : 0.0f, RT_SKY_LENGTH, GetSkyRange());
     // the sky above more than the horizon
     rw::RGBAf skyColour;
     skyColour.red = (g_view.colours.m_nSkyTopRed * 0.7f + g_view.colours.m_nSkyBottomRed * 0.3f) / 255.0f;

@@ -838,7 +838,6 @@ void DoFade()
 void UpdateRenderSettings()
 {
     SRenderSettings& settings = g_renderSettings;
-    settings.bBatchDraws = CExtraSettings::Get(EXTRA_SETTING_BATCH_DRAWS) != 0;
     settings.bTessellation = CExtraSettings::Get(EXTRA_SETTING_TESSELLATION) != 0;
     settings.bTextureVariation = CExtraSettings::Get(EXTRA_SETTING_TEXTURE_VARIATION) != 0;
     settings.bVegetationWind = CExtraSettings::Get(EXTRA_SETTING_VEGETATION_WIND) != 0;

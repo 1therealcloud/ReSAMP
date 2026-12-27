@@ -1,5 +1,5 @@
-// The extra settings, the imgui menu's graphics, audio and misc settings (GUI/Menu/GraphicsMenu.cpp): kept in extrasettings.ini
-// in the user files, beside gta_sa.set, as "[section]" and "key = value" lines. The console has them too, as variables
+// The graphics, sound and other settings the game didn't have: the console's variables, kept in console.ini, that the
+// imgui menu shows too (GUI/Menu/GraphicsMenu.cpp)
 #pragma once
 
 #include "../../Core/_types.h"
@@ -27,8 +27,7 @@ enum eExtraSetting
     EXTRA_SETTING_OCCLUSION,         // sounds behind walls and under water muffled: off, on
     EXTRA_SETTING_HRTF,              // openal's hrtf: off, on
     EXTRA_SETTING_SWAPCHAIN_FORMAT,  // the vulkan swapchain's, at startup: bgra8, rgba8, the other one if it can't
-    EXTRA_SETTING_BATCH_DRAWS,       // the plain opaque meshes drawn as records and indirect draws: off, on
-    EXTRA_SETTING_CHARSET,           // the servers' strings: CExtraSettings::GetCharsetName's, kept by name in the file
+    EXTRA_SETTING_CHARSET,           // the servers' strings: CExtraSettings::GetCharsetName's
     NUM_EXTRA_SETTINGS,
 };
 
@@ -80,10 +79,8 @@ enum eExtraMultiplier
 class CExtraSettings
 {
 public:
-    // the file's values, the defaults for those it hasn't or that aren't valid
-    static void Load();
-    // the file's other lines stay as they are
-    static void Save();
+    // after the console's, before the device needs them
+    static void Init();
 
     // a setting's values are 0 to this less one
     static int32 GetNumValues(int32 setting);
@@ -93,15 +90,15 @@ public:
     static bool IsValueAvailable(int32 setting, int32 value);
     // the value in use
     static int32 Get(int32 setting);
-    // changes and saves it, if it's available
+    // if it's available
     static void Set(int32 setting, int32 value);
-    // all of them back to their defaults, saved
+    // all of them back to their defaults
     static void Reset();
 
     static float GetMultiplier(int32 multiplier);
     static void GetMultiplierRange(int32 multiplier, float* pMin, float* pMax);
-    // clamped. no save while a slider's dragged, the file would be written every frame
-    static void SetMultiplier(int32 multiplier, float value, bool bSave);
+    // clamped
+    static void SetMultiplier(int32 multiplier, float value);
 
     // EXTRA_SETTING_CHARSET's values, as the list shows them
     static const char* GetCharsetName(int32 value);

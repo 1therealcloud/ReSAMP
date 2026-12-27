@@ -206,6 +206,8 @@ public:
 
     static CIniFile& GetIni();
     static void SaveIni();
+    // a few changes saved at once, at the end
+    static void HoldSaving(bool bHold);
 
     // the printed lines are numbered from the start, the oldest go with time: adds those from this number on, with their
     // {RRGGBB} tags, and gives the number of the oldest one there is

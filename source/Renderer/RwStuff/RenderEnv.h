@@ -37,7 +37,6 @@ struct SRenderSettings
     bool bHighQuality; // the visual fx quality is high or very high, kept by Fx_c::SetFxQuality
 
     // the rest once a frame, before anything's drawn (UpdateRenderSettings)
-    bool bBatchDraws;
     bool bTessellation;
     bool bTextureVariation;
     bool bVegetationWind;

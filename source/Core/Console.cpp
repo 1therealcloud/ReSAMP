@@ -40,6 +40,7 @@ struct Command
 
 static CIniFile s_ini;
 static std::string s_iniPath;
+static bool s_bHoldSaving;
 
 // the log's lines, from any thread
 static std::mutex s_mutex;
@@ -293,9 +294,16 @@ CIniFile& CConsole::GetIni()
     return s_ini;
 }
 
+void CConsole::HoldSaving(bool bHold)
+{
+    s_bHoldSaving = bHold;
+    if (!bHold)
+        SaveIni();
+}
+
 void CConsole::SaveIni()
 {
-    if (s_iniPath.empty())
+    if (s_iniPath.empty() || s_bHoldSaving)
         return;
     for (const CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
     {
@@ -938,5 +946,5 @@ void CConsole::Init(const char* pIniPath)
 void CConsole::Shutdown()
 {
     UnhookStreams();
-    SaveIni();
+    HoldSaving(false);
 }

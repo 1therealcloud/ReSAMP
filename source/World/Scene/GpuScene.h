@@ -1,4 +1,4 @@
-// the gpu culled buildings and objects (vulkan, the GPU Culling setting): the scan does the lods, distances, frustum
+// the gpu culled buildings and objects (vulkan): the scan does the lods, distances, frustum
 // and streaming as before, the plain ones on screen it would draw batched are candidates instead. the gpu culls them
 // against the hi-z and writes their batched draws (rw::vk::sceneDispatch), CRenderer draws those in its passes. what
 // the gpu saw lately is prerendered and lit as the visible ones are. the rest is the cpu's, the gpu only tells which of

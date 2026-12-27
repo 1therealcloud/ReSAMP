@@ -463,7 +463,7 @@ void CustomPipeTake(rw::Atomic* pAtomic, rwpipe::DrawItem* pItem)
 
 void CustomPipeBatchBegin()
 {
-    s_bBatching = s_pBatchShader && g_renderSettings.bBatchDraws && rw::vk::batchBegin(s_pBatchShader);
+    s_bBatching = s_pBatchShader && rw::vk::batchBegin(s_pBatchShader);
     s_bBatchStochastic = g_renderSettings.bTextureVariation;
     s_bBatchWind = g_renderSettings.bVegetationWind;
     s_bBatchTrace = CustomPipeCanTraceReflections();
@@ -546,7 +546,7 @@ bool CustomPipeCarBatchBegin()
 {
     s_carBlended.clear();
     // the reflections that need more than a record's
-    if (!s_pCarBatchShaders[0] || !s_pCarBatchShaders[1] || !g_renderSettings.bBatchDraws || CustomPipeGetReflectionMode() != 0 || !rw::vk::batchBegin(s_pCarBatchShaders[0]))
+    if (!s_pCarBatchShaders[0] || !s_pCarBatchShaders[1] || CustomPipeGetReflectionMode() != 0 || !rw::vk::batchBegin(s_pCarBatchShaders[0]))
         return false;
     SetCameraNormalMatrix();
     rwpipe::setUniform(u_pipeSpecDir, s_specularDir);
@@ -656,7 +656,7 @@ void CustomPipeSetBatchParams(uint32 pipeId, CustomPipeMeshParamsCB getParams)
 bool CustomPipeSceneBegin()
 {
     s_bSceneOn = false;
-    if (!s_pBatchShader || !g_renderSettings.bBatchDraws)
+    if (!s_pBatchShader)
         return false;
     if (!rw::vk::sceneInit(gpuscene_comp_spv, sizeof(gpuscene_comp_spv)))
         return false;

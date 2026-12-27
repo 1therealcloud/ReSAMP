@@ -1,19 +1,12 @@
-// The extra settings and extrasettings.ini
 #include "ExtraSettings.h"
 
 #include "../../Core/Charset.h"
 #include "../../Core/Console.h"
-#include "../../Core/FileMgr.h"
-#include "../../Core/IniFile.h"
 #include "../../Core/Log.h"
-#include "../../Core/Platform/platform.h"
 #include "../../Renderer/RwStuff/TexDb.h"
 #include "../../World/Scene/RealSkybox.h"
 
 #include <math.h>
-#include <stdio.h>
-
-#define EXTRA_SETTINGS_FILE "extrasettings.ini"
 
 // EXTRA_SETTING_CHARSET's: iconv's names but the first, and the list's
 static const char* const aCharsets[] = {"system", "CP1251", "CP1252", "CP1250", "CP1253", "CP1254", "CP1255", "CP1256",
@@ -43,71 +36,57 @@ static const char* const aReflectionModes[] = {"off", "screen", "raytraced"};
 static const char* const aSwapchainFormats[] = {"bgra8", "rgba8"};
 
 static void OnSettingChanged(CConVarBase& variable);
-static void OnMultiplierChanged(CConVarBase& variable);
 
-// the console's variables, the file's keys are their names. eExtraSetting's order
+// eExtraSetting's order
 static CConVarList s_aSettings[] = {
-    {"reflex", 0, aReflexModes, "NVIDIA Reflex, lower input latency", 0, OnSettingChanged},
-    {"raytracing", false, "Ray traced shadows from the sun and the moon", 0, OnSettingChanged},
-    {"ambientocclusion", AO_MODE_OFF, aAoModes, "Darker corners and gaps, rtao with raytracing only", 0, OnSettingChanged},
-    {"rtlights", false, "Ray traced lights, with raytracing", 0, OnSettingChanged},
-    {"clouds", SKY_DEFAULT, aSkyModes, "The sky: the game's, volumetric clouds or RealSkybox", 0, OnSettingChanged},
-    {"reflections", 0, aReflectionModes, "Reflections, of the screen or ray traced", 0, OnSettingChanged},
-    {"grass", false, "Grass on the ground", 0, OnSettingChanged},
-    {"volumetriclights", false, "Lights glow in the fog and the rain, with rtlights", 0, OnSettingChanged},
-    {"raineffects", false, "The rain's splashes and rings", 0, OnSettingChanged},
-    {"tessellation", false, "Rounder cars and people up close", 0, OnSettingChanged},
-    {"texturevariation", true, "Ground textures without visible repeats", 0, OnSettingChanged},
-    {"vegetationwind", true, "Trees and plants sway in the wind", 0, OnSettingChanged},
-    {"speedblur", true, "The view blurs when driving fast", 0, OnSettingChanged},
-    {"nitroblur", true, "The view blurs when the nitro fires", 0, OnSettingChanged},
-    {"reverb", false, "Rooms, tunnels and streets reverberate", 0, OnSettingChanged},
-    {"echo", false, "Far walls send gunshots and explosions back", 0, OnSettingChanged},
-    {"occlusion", false, "Sounds behind walls and under water are muffled", 0, OnSettingChanged},
-    {"hrtf", false, "3D sound for headphones", 0, OnSettingChanged},
-    {"swapchainformat", 0, aSwapchainFormats, "The format of the images the game shows", CVAR_RESTART, OnSettingChanged},
-    {"batchdraws", true, "Buildings are drawn with less work for the CPU", 0, OnSettingChanged},
-    {"charset", 0, aCharsets, "What the servers' text is in", 0, OnSettingChanged},
+    {"cl_reflex", 0, aReflexModes, "NVIDIA Reflex, lower input latency", CVAR_SAVE, OnSettingChanged},
+    {"r_raytracing", false, "Ray traced shadows from the sun and the moon", CVAR_SAVE, OnSettingChanged},
+    {"r_ao", AO_MODE_OFF, aAoModes, "Darker corners and gaps, rtao with r_raytracing only", CVAR_SAVE, OnSettingChanged},
+    {"r_rt_lights", false, "Ray traced lights, with r_raytracing", CVAR_SAVE, OnSettingChanged},
+    {"r_sky", SKY_DEFAULT, aSkyModes, "The sky: the game's, volumetric clouds or RealSkybox", CVAR_SAVE, OnSettingChanged},
+    {"r_reflections", 0, aReflectionModes, "Reflections, of the screen or ray traced", CVAR_SAVE, OnSettingChanged},
+    {"r_grass", false, "Grass on the ground", CVAR_SAVE, OnSettingChanged},
+    {"r_rt_volumetric_lights", false, "Lights glow in the fog and the rain, with r_rt_lights", CVAR_SAVE, OnSettingChanged},
+    {"r_rain_effects", false, "The rain's splashes and rings", CVAR_SAVE, OnSettingChanged},
+    {"r_tessellation", false, "Rounder cars and people up close", CVAR_SAVE, OnSettingChanged},
+    {"r_texture_variation", true, "Ground textures without visible repeats", CVAR_SAVE, OnSettingChanged},
+    {"r_vegetation_wind", true, "Trees and plants sway in the wind", CVAR_SAVE, OnSettingChanged},
+    {"r_speed_blur", true, "The view blurs when driving fast", CVAR_SAVE, OnSettingChanged},
+    {"r_nitro_blur", true, "The view blurs when the nitro fires", CVAR_SAVE, OnSettingChanged},
+    {"snd_reverb", false, "Rooms, tunnels and streets reverberate", CVAR_SAVE, OnSettingChanged},
+    {"snd_echo", false, "Far walls send gunshots and explosions back", CVAR_SAVE, OnSettingChanged},
+    {"snd_occlusion", false, "Sounds behind walls and under water are muffled", CVAR_SAVE, OnSettingChanged},
+    {"snd_hrtf", false, "3D sound for headphones", CVAR_SAVE, OnSettingChanged},
+    {"vid_swapchain_format", 0, aSwapchainFormats, "The format of the images the game shows", CVAR_SAVE | CVAR_RESTART, OnSettingChanged},
+    {"cl_charset", 0, aCharsets, "What the servers' text is in", CVAR_SAVE, OnSettingChanged},
 };
 static_assert(SDL_arraysize(s_aSettings) == NUM_EXTRA_SETTINGS, "settings");
 
-static const char* const EXTRA_MULT_SECTION = "tuning";
-
 // eExtraMultiplier's order
 static CConVar<float> s_aMultipliers[] = {
-    {"cloudspeed", 1.0f, 0.0f, 5.0f, "How fast the clouds move", 0, OnMultiplierChanged},
-    {"cloudcoverage", 1.0f, 0.0f, 2.0f, "How much of the sky the volumetric clouds cover", 0, OnMultiplierChanged},
-    {"cloudshadows", 1.0f, 0.0f, 2.0f, "How dark the clouds' shadows are", 0, OnMultiplierChanged},
-    {"starsspeed", 1.0f, 0.0f, 5.0f, "How fast the skybox's stars turn", 0, OnMultiplierChanged},
-    {"skybrightness", 1.0f, 0.5f, 2.0f, "How bright the skybox's clouds are", 0, OnMultiplierChanged},
-    {"skysunset", 1.0f, 0.0f, 2.0f, "How orange the skybox's clouds get at sunset", 0, OnMultiplierChanged},
-    {"sunhalo", 1.0f, 0.0f, 2.0f, "The hazy glow around the sun", 0, OnMultiplierChanged},
-    {"horizonglow", 1.0f, 0.0f, 2.0f, "The low sun's glow along the horizon", 0, OnMultiplierChanged},
-    {"shadowdarkness", 1.0f, 0.0f, 2.0f, "How dark the ray traced shadows are", 0, OnMultiplierChanged},
-    {"shadowsoftness", 1.0f, 0.0f, 3.0f, "How soft the ray traced shadows' edges get", 0, OnMultiplierChanged},
-    {"sunshafts", 1.0f, 0.0f, 3.0f, "How bright the sunlight in the air between shadows is", 0, OnMultiplierChanged},
-    {"aostrength", 1.0f, 0.0f, 1.5f, "How dark the ambient occlusion is", 0, OnMultiplierChanged},
-    {"aoradius", 1.0f, 0.5f, 2.0f, "How far the ambient occlusion reaches", 0, OnMultiplierChanged},
-    {"skyocclusion", 1.0f, 0.0f, 2.0f, "How dark it gets where the sky is hidden, with rtao", 0, OnMultiplierChanged},
-    {"lightbrightness", 1.0f, 0.0f, 3.0f, "How brightly the ray traced lights light things", 0, OnMultiplierChanged},
-    {"lightglow", 1.0f, 0.0f, 3.0f, "How much the volumetric lights glow", 0, OnMultiplierChanged},
-    {"wetreflections", 1.0f, 0.0f, 2.0f, "How strongly wet ground reflects", 0, OnMultiplierChanged},
-    {"glassreflections", 1.0f, 0.0f, 2.0f, "How strongly building glass reflects", 0, OnMultiplierChanged},
-    {"rainripples", 1.0f, 0.0f, 2.0f, "How strong the rain's rings on puddles are", 0, OnMultiplierChanged},
-    {"rainsplashes", 1.0f, 0.0f, 3.0f, "How many splashes the rain makes", 0, OnMultiplierChanged},
-    {"vegetationsway", 1.0f, 0.0f, 3.0f, "How much trees and plants sway", 0, OnMultiplierChanged},
+    {"r_cloud_speed", 1.0f, 0.0f, 5.0f, "How fast the clouds move", CVAR_SAVE},
+    {"r_cloud_coverage", 1.0f, 0.0f, 2.0f, "How much of the sky the volumetric clouds cover", CVAR_SAVE},
+    {"r_cloud_shadows", 1.0f, 0.0f, 2.0f, "How dark the clouds' shadows are", CVAR_SAVE},
+    {"r_stars_speed", 1.0f, 0.0f, 5.0f, "How fast the skybox's stars turn", CVAR_SAVE},
+    {"r_skybox_brightness", 1.0f, 0.5f, 2.0f, "How bright the skybox's clouds are", CVAR_SAVE},
+    {"r_skybox_sunset", 1.0f, 0.0f, 2.0f, "How orange the skybox's clouds get at sunset", CVAR_SAVE},
+    {"r_sun_halo", 1.0f, 0.0f, 2.0f, "The hazy glow around the sun", CVAR_SAVE},
+    {"r_horizon_glow", 1.0f, 0.0f, 2.0f, "The low sun's glow along the horizon", CVAR_SAVE},
+    {"r_rt_shadow_darkness", 1.0f, 0.0f, 2.0f, "How dark the ray traced shadows are", CVAR_SAVE},
+    {"r_rt_shadow_softness", 1.0f, 0.0f, 3.0f, "How soft the ray traced shadows' edges get", CVAR_SAVE},
+    {"r_rt_sun_shafts", 1.0f, 0.0f, 3.0f, "How bright the sunlight in the air between shadows is", CVAR_SAVE},
+    {"r_ao_strength", 1.0f, 0.0f, 1.5f, "How dark the ambient occlusion is", CVAR_SAVE},
+    {"r_ao_radius", 1.0f, 0.5f, 2.0f, "How far the ambient occlusion reaches", CVAR_SAVE},
+    {"r_rt_sky_occlusion", 1.0f, 0.0f, 2.0f, "How dark it gets where the sky is hidden, with rtao", CVAR_SAVE},
+    {"r_rt_light_brightness", 1.0f, 0.0f, 3.0f, "How brightly the ray traced lights light things", CVAR_SAVE},
+    {"r_rt_light_glow", 1.0f, 0.0f, 3.0f, "How much the volumetric lights glow", CVAR_SAVE},
+    {"r_wet_reflections", 1.0f, 0.0f, 2.0f, "How strongly wet ground reflects", CVAR_SAVE},
+    {"r_glass_reflections", 1.0f, 0.0f, 2.0f, "How strongly building glass reflects", CVAR_SAVE},
+    {"r_rain_ripples", 1.0f, 0.0f, 2.0f, "How strong the rain's rings on puddles are", CVAR_SAVE},
+    {"r_rain_splashes", 1.0f, 0.0f, 3.0f, "How many splashes the rain makes", CVAR_SAVE},
+    {"r_vegetation_sway", 1.0f, 0.0f, 3.0f, "How much trees and plants sway", CVAR_SAVE},
 };
 static_assert(SDL_arraysize(s_aMultipliers) == NUM_EXTRA_MULTIPLIERS, "multipliers");
-
-// a few changes saved at once, the menu's
-static bool s_bSaveLater;
-
-static const char* GetSection(int32 setting)
-{
-    if (setting >= EXTRA_SETTING_REVERB && setting <= EXTRA_SETTING_HRTF)
-        return "audio";
-    return setting == EXTRA_SETTING_CHARSET ? "misc" : "graphics";
-}
 
 static void ApplyCharset()
 {
@@ -120,19 +99,10 @@ static void OnSettingChanged(CConVarBase& variable)
     int32 setting = (int32)(static_cast<CConVarList*>(&variable) - s_aSettings);
     if (setting == EXTRA_SETTING_CHARSET)
         ApplyCharset();
-    if (s_bSaveLater)
-        return;
     // the menu doesn't offer those, the console takes any
     int32 used = CExtraSettings::Get(setting);
     if (used != s_aSettings[setting].Get())
         CLog::Print("! %s: can't be %s now, %s is used", variable.GetName(), variable.GetText().c_str(), s_aSettings[setting].GetValueName(used));
-    CExtraSettings::Save();
-}
-
-static void OnMultiplierChanged(CConVarBase&)
-{
-    if (!s_bSaveLater)
-        CExtraSettings::Save();
 }
 
 const char* CExtraSettings::GetCharsetName(int32 value)
@@ -140,56 +110,11 @@ const char* CExtraSettings::GetCharsetName(int32 value)
     return value >= 0 && value < (int32)SDL_arraysize(aCharsetNames) ? aCharsetNames[value] : "";
 }
 
-static void GetPath(char* pPath, size_t size)
+void CExtraSettings::Init()
 {
-    snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING EXTRA_SETTINGS_FILE, CFileMgr::GetUserDirectory());
-}
-
-static void LoadVariable(const CIniFile& ini, const char* pSection, CConVarBase& variable)
-{
-    if (const std::string* pValue = ini.Get(pSection, variable.GetName()))
-        variable.LoadText(pValue->c_str());
-}
-
-void CExtraSettings::Load()
-{
-    char path[GAME_MAX_PATH * 2];
-    GetPath(path, sizeof(path));
-
-    CIniFile ini;
-    ini.Load(path);
-    for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
-        LoadVariable(ini, GetSection(i), s_aSettings[i]);
-    for (CConVar<float>& multiplier : s_aMultipliers)
-        LoadVariable(ini, EXTRA_MULT_SECTION, multiplier);
-    // the old on/off ao key, on was rtao with ray tracing, else ssao
-    if (!ini.Get("graphics", s_aSettings[EXTRA_SETTING_AO].GetName()))
-    {
-        const std::string* pOld = ini.Get("graphics", "ao");
-        if (pOld && *pOld == "1")
-            s_aSettings[EXTRA_SETTING_AO].LoadText(s_aSettings[EXTRA_SETTING_RAY_TRACING].Get() != 0 ? "rtao" : "ssao");
-    }
-    // the old swapchain format key
-    if (!ini.Get("graphics", s_aSettings[EXTRA_SETTING_SWAPCHAIN_FORMAT].GetName()))
-        if (const std::string* pOld = ini.Get("vulkan", "swapchain-format"))
-            s_aSettings[EXTRA_SETTING_SWAPCHAIN_FORMAT].LoadText(pOld->c_str());
     // only at startup, the pipelines are made for it
     rw::vk::preferRgba8Swapchain(s_aSettings[EXTRA_SETTING_SWAPCHAIN_FORMAT].Get() == 1);
     ApplyCharset();
-}
-
-void CExtraSettings::Save()
-{
-    char path[GAME_MAX_PATH * 2];
-    GetPath(path, sizeof(path));
-
-    CIniFile ini;
-    ini.Load(path);
-    for (int32 i = 0; i < NUM_EXTRA_SETTINGS; i++)
-        ini.Set(GetSection(i), s_aSettings[i].GetName(), s_aSettings[i].GetText().c_str());
-    for (const CConVar<float>& multiplier : s_aMultipliers)
-        ini.Set(EXTRA_MULT_SECTION, multiplier.GetName(), multiplier.GetText().c_str());
-    ini.Save(path);
 }
 
 int32 CExtraSettings::GetNumValues(int32 setting)
@@ -216,8 +141,6 @@ bool CExtraSettings::IsAvailable(int32 setting)
             return rw::vk::sceneCopySupported() != 0;
         case EXTRA_SETTING_TESSELLATION:
             return rw::vk::tessellationSupported() != 0;
-        case EXTRA_SETTING_BATCH_DRAWS:
-            return rw::vk::batchSupported() != 0;
         case EXTRA_SETTING_RAIN_EFFECTS:
         case EXTRA_SETTING_SWAPCHAIN_FORMAT:
             return true;
@@ -264,13 +187,12 @@ void CExtraSettings::Set(int32 setting, int32 value)
 
 void CExtraSettings::Reset()
 {
-    s_bSaveLater = true;
+    CConsole::HoldSaving(true);
     for (CConVarList& setting : s_aSettings)
         setting.Reset();
     for (CConVar<float>& multiplier : s_aMultipliers)
         multiplier.Reset();
-    s_bSaveLater = false;
-    Save();
+    CConsole::HoldSaving(false);
 }
 
 float CExtraSettings::GetMultiplier(int32 multiplier)
@@ -284,11 +206,9 @@ void CExtraSettings::GetMultiplierRange(int32 multiplier, float* pMin, float* pM
     *pMax = s_aMultipliers[multiplier].GetMax();
 }
 
-void CExtraSettings::SetMultiplier(int32 multiplier, float value, bool bSave)
+void CExtraSettings::SetMultiplier(int32 multiplier, float value)
 {
     if (!isfinite(value))
         return;
-    s_bSaveLater = !bSave;
     s_aMultipliers[multiplier].Set(roundf(value * 100.0f) / 100.0f);
-    s_bSaveLater = false;
 }

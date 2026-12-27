@@ -1,4 +1,4 @@
-// an ini file (the console's, the extra settings', mod loader's), kept line by line so writing one back keeps its
+// an ini file (the console's, mod loader's), kept line by line so writing one back keeps its
 // comments, order and spacing. Sections and keys match in any case; a key's value ends at a ';' or '#'
 // comment, and a key can be a line of its own without '=' (IgnoreMods' "_ignore")
 #pragma once

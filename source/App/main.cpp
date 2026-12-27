@@ -238,8 +238,7 @@ rw::bool32 RsInitialize()
     gGameState = GS_START_UP;
 
     FrontEndMenuManager.LoadSettings();
-    // extra graphics settings: extrasettings.ini, before the device needs them
-    CExtraSettings::Load();
+    CExtraSettings::Init();
 
     // no directsound check for a sound card (WIN_NSC), the audio's own start reports its failure
 

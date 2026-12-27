@@ -1,6 +1,7 @@
 // The imgui menu's graphics, audio and misc settings window
 #include "GraphicsMenu.h"
 
+#include "../../Core/Console.h"
 #include "ExtraSettings.h"
 
 #include <SDL3/SDL.h>
@@ -94,7 +95,6 @@ static const sGraphicsSetting aPerformance[] = {
      GRAPHICS_MENU_NO_DEVICE,
      {"BGRA8", "RGBA8"},
      {"The usual one on Windows.", "May fix low FPS on some laptops. BGRA8 if the GPU can't."}},
-    {EXTRA_SETTING_BATCH_DRAWS, "Batched Draws", "Buildings and ground are drawn with less work for the CPU.", GRAPHICS_MENU_NO_DEVICE},
 };
 
 static const sGraphicsSetting aAudio[] = {
@@ -427,11 +427,14 @@ static void DrawMultiplier(const sGraphicsMultiplier& entry)
     ImGui::TableNextColumn();
     ImGui::SetNextItemWidth(-FLT_MIN);
     if (ImGui::SliderFloat("##value", &fValue, fMin, fMax, "%.2fx", ImGuiSliderFlags_AlwaysClamp))
-        CExtraSettings::SetMultiplier(entry.multiplier, fValue, false);
-    if (ImGui::IsItemDeactivatedAfterEdit())
-        CExtraSettings::Save();
+        CExtraSettings::SetMultiplier(entry.multiplier, fValue);
+    // not every frame while it's dragged
+    if (ImGui::IsItemActivated())
+        CConsole::HoldSaving(true);
+    if (ImGui::IsItemDeactivated())
+        CConsole::HoldSaving(false);
     if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
-        CExtraSettings::SetMultiplier(entry.multiplier, 1.0f, true);
+        CExtraSettings::SetMultiplier(entry.multiplier, 1.0f);
     bHovered |= ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
 
     ImGui::EndDisabled();
@@ -488,9 +491,10 @@ void CGraphicsMenu::Draw(bool* pbOpen)
             }
             if (ImGui::Button("Reset Fine Tuning", ImVec2(-FLT_MIN, 0.0f)))
             {
+                CConsole::HoldSaving(true);
                 for (int32 i = 0; i < NUM_EXTRA_MULTIPLIERS; i++)
-                    CExtraSettings::SetMultiplier(i, 1.0f, false);
-                CExtraSettings::Save();
+                    CExtraSettings::SetMultiplier(i, 1.0f);
+                CConsole::HoldSaving(false);
             }
             if (ImGui::IsItemHovered())
                 ImGui::SetTooltip("Every slider back to 1.0, saved.");

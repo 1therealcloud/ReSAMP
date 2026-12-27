@@ -102,7 +102,7 @@ enum ePipeMeshes
 void CustomPipeSetMeshes(ePipeMeshes meshes);
 // whether blended meshes are left out since CustomPipeSetMeshes, of what was drawn or put in a list
 bool CustomPipeSkippedAlpha();
-// the plain buildings' opaque meshes are drawn batched from here (the batched draws setting), at the end all at once
+// the plain buildings' opaque meshes are drawn batched from here, at the end all at once
 // with the render state then, the cull mode each one's
 void CustomPipeBatchBegin();
 void CustomPipeBatchEnd();
