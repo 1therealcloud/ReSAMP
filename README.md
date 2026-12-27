@@ -21,40 +21,82 @@ their scripts run as they are, with the opcodes and functions that touch the ori
 
 ## Changes
 
+### Engine
+
 - Single player removed entirely.
-- Windows, Linux and macOS, 64-bit builds.
+- Windows, Linux and macOS, 64-bit builds only.
 - Vulkan 1.3 instead of Direct3D 9, on librw (through MoltenVK on macOS).
-- Most high frame rate bugs fixed: the game logic runs at any frame rate as it does at 30 fps.
-- Aspect ratios from 4:3 to 32:9 in the settings (like exdisp.asi), the HUD isn't stretched.
+- Threads: a render thread draws a frame while the game does the next one, the network, the sound and the streaming have their own,\
+  and the rest of a frame's work is shared between workers.
+- The GPU culls and draws the map, what's hidden behind something isn't drawn.
+- Models, textures and collision load in the background, so teleports, respawns and the server's objects don't stop the game.
 - Collision reworked and optimised (a triangle BVH for col models, a finer ped grid, SSE sphere tests, cached bounds).
-- Sound on OpenAL Soft instead of DirectSound and BASS, with reverb; server audio streams on libcurl.
-- All text in UTF-8, converted where it enters and leaves the network.
-- Frame limiter at the monitor's refresh rate, `/fpslimit` up to 1000.
-- Proper windowed mode: `-w` starts in a window, alt+tab no longer gives a black screen.
-- F7 hides the chat, then the HUD too.
-- Sky fix (skygrad).
-- Mod Loader built in, reading the `modloader` folder.
+- Textures with the same pixels are in memory once, Vulkan's pipelines are cached on disk.
+- Most high frame rate bugs fixed: the game logic runs at any frame rate as it does at 30 fps.
+- Missing and broken files are named in the log and don't hang the game.
+
+### Multiplayer
+
+- Remote players and their vehicles are shown where they are now, not where their last packet left them.
+- Those far away or out of sight cost less, `cl_remote_tickrate` and `cl_remote_hidden_physics` change how much.
+- Servers' texts in many charsets or in UTF-8 (`cl_charset`), all text inside is UTF-8.
+- `connect`, `disconnect`, `reconnect` and `nick` in the console, without a restart.
+- Several copies of the game at once (`cl_multiprocess`).
+- `syncrecord` records everyone's sync into `.rec` files for a server's NPCs.
+- Without a server: `/car`, `/gun`, `/skin`, `/jetpack`, `/time` and `/weather`.
+
+### Screen and controls
+
+- Aspect ratios from 5:4 to 32:9, the HUD isn't stretched.
+- Windowed, borderless and fullscreen modes, alt+tab no longer gives a black screen.
+- Frame limits for the game, the menu and the unfocused window (`cl_fps_max`, `cl_fps_max_menu`, `cl_fps_max_unfocused`).
+- Every key is a console command, with `bind`, `alias` and `.cfg` files as in Counter-Strike, see [binds](docs/binds.md).
+- A [console](docs/console.md) on `` ` ``: every setting is a variable in it, the menu's too. They are kept in `console.cfg`, `autoexec.cfg` is for your own.
+- F7 hides the chat, then the HUD too. F8's screenshots have the interface in them.
+
+### Sound
+
+- OpenAL Soft instead of DirectSound and BASS, server audio streams on libcurl.
+- Optional: reverb, echoes of shots and explosions, sounds muffled by walls and water, 3D sound for headphones (HRTF).
+- Far shots and explosions are duller and come later, the street is quieter inside a closed car.
+
+### Mods and scripts
+
+- Mod Loader built in, reads the `modloader` folder with its profiles and priorities. It merges data files and takes models, textures,\
+  collision, animations, maps, sounds, `.fxt` texts, `.img` and `.img.zst` archives. Mods are switched and refreshed in the menu, most without a restart.
 - CLEO 4.4.4, SAMPFUNCS 5.7.1 and MoonLoader 0.26.5 as plugins, without the [unsupported opcodes](docs/unsupported-opcodes.md).
 - A C++ plugin API for libraries in the game's folder or its `plugins`, see [plugins](docs/plugins.md) and [the API](docs/api.md).
-- A SAMPFUNCS-like [console](docs/console.md) and a debug overlay.
-- Every key is a console command, with `bind`, `alias` and `.cfg` files as in Counter-Strike, see [binds](docs/binds.md).
+
+### Debugging
+
+- A log, `console.log`, and a crash handler with the call stack, see [crashes](#crashes).
+- A debug overlay (`dbg_overlay`): frame times, memory, pools, culling.
+- The Tracy profiler in builds made with it.
 
 ## Graphics
 
-Everything is optional and off by default. The settings menu opens on F11.
+Almost all of it can be turned off. The settings menu opens on F11, the same ones are in the console as `r_...`.
 
-- Hardware ray tracing (ray queries): shadows, reflections, lights and ambient occlusion.
-- Soft ray traced shadows with temporal accumulation.
-- SSAO and GTAO: ambient occlusion without ray tracing.
-- SSR: reflections without ray tracing.
-- Volumetric clouds and their shadows.
-- God rays, volumetric light from street lamps and headlights.
-- Wet surfaces, puddles and rain splashes.
+Ray tracing, on cards with ray queries:
+
+- Soft shadows from the sun and the moon, sky occlusion.
+- Reflections, ambient occlusion.
+- Lights: street lamps, headlights, explosions, fire. They glow in the fog and the rain.
+
+Without ray tracing:
+
+- MSAA, CMAA2 and TAA.
+- SSAO and GTAO ambient occlusion, screen space reflections.
+- Volumetric clouds and their shadows, or RealSkybox (by JuniorDjjr), adapted. The sun's halo and the horizon's glow.
+- Wet surfaces, puddles, rain splashes and rings.
+- Smoke, dust and splashes without hard edges where they meet the ground.
 - Tessellation of vehicles and peds.
+- Grass, trees and plants that sway in the wind (SkyGFX's).
 - Texture variation without repeats, from SkyGFX (needs `models/texdb.txt`).
-- RealSkybox (by JuniorDjjr), adapted.
-- SkyGFX's wind plugin for models.
+- Sky without colour bands (skygrad).
 - NVIDIA Reflex.
+
+RealSkybox needs its own files, `realskybox/skybox.dff`, `skyboxes.txd` and `skyboxes.dat`, in the game's folder.
 
 ## Building
 
@@ -87,7 +129,7 @@ The game's files are taken from the working folder, so a build runs without copy
 
 ```sh
 cd "GTA San Andreas"
-/path/to/ReSAMP/build/binaries/x64-vulkan/RelWithDebInfo/gta_sa.exe
+/path/to/ReSAMP/build/binaries/x64-vulkan/Release/gta_sa.exe
 ```
 
 macOS: the builds aren't notarized, so a downloaded one has to be let through once, in the game's folder:
@@ -126,6 +168,28 @@ Without arguments an empty game starts, with no server. To connect:
 It writes `gta3.img.zst` and so on next to them and deletes nothing. The game reads a `.img.zst` only when the `.img`
 isn't there, so remove the `.img` yourself. `imgzst -d` or `zstd -d` unpacks it back.
 
+### Files
+
+The game keeps its own in `GTA San Andreas User Files` in your documents:
+
+| File | |
+|---|---|
+| `console.cfg` | the settings and the binds, the game writes it |
+| `autoexec.cfg` | your own console commands, run once the game has loaded |
+| `console.log` | the last run's log, `console2.log` and so on for more copies at once |
+| `crashes` | the crash reports, Windows only |
+
+### Crashes
+
+On Windows a crash opens BugTrap's window with the reason, the registers and the stack. The report is saved by itself into `crashes`
+as a `.zip` with the log and a minidump, the last 10 are kept. Attach it to an [issue](https://github.com/1therealcloud/ReSAMP/issues).
+It has your computer's and user's names and its local addresses in it, and the minidump may have the server's password and other
+programs' settings from the environment, so mind where you post it. The game sends nothing itself.
+
+With `gta_sa.pdb` next to the executable the stack has the functions' names.
+
+On Linux and macOS a message shows the reason, and the stack is in `console.log`.
+
 ## Authors
 
 Cloud and Claude.
@@ -133,5 +197,5 @@ Cloud and Claude.
 ## Thanks
 
 Almamu and the gtasa-pc-matching contributors, aap for librw, librwgta and SkyGFX, JuniorDjjr for RealSkybox and
-SkyGFX Extended, LINK/2012 for Mod Loader, Silent for SilentPatch, the re3 and reVC teams, the SA-MP and open.mp
+SkyGFX Extended, LINK/2012 for Mod Loader, Silent for SilentPatch, OpenXRay for its BugTrap, the re3 and reVC teams, the SA-MP and open.mp
 teams.
