@@ -4,6 +4,10 @@
 #include "Platform/common.h"
 
 #include <stddef.h>
+#if defined(COMPILER_MSVC)
+#include <sal.h>
+#include <stdio.h>
+#endif
 
 #define _STR(x) #x
 #define STR(x) _STR(x)
@@ -32,11 +36,18 @@
 #endif
 
 // a failed check's report, a crash with the expression, the place and the text in the log and the window (Exceptions.cpp)
-[[noreturn]] void CheckFailed(const char* expression, const char* file, int line, const char* format, ...);
+#if defined(COMPILER_MSVC)
+[[noreturn]] void CheckFailed(const char* expression, const char* file, int line, _Printf_format_string_ const char* format, ...);
+// cl reads the annotation only with /analyze, a normal build checks the crt's own printf: this one is never called
+#define CHECK_FORMAT(...) ((void)sizeof(printf("" __VA_ARGS__)))
+#else
+[[noreturn]] __attribute__((format(printf, 4, 5))) void CheckFailed(const char* expression, const char* file, int line, const char* format, ...);
+#define CHECK_FORMAT(...) ((void)0)
+#endif
 
 // for a bug in the code: what a server, a mod or a player's file gives is logged and skipped instead.
 // usage: VERIFY(pFile); or with a printf text: VERIFY(pFile, "can't open %s", path);
-#define VERIFY(expression, ...) ((expression) ? (void)0 : CheckFailed(#expression, __FILE__, __LINE__, "" __VA_ARGS__))
+#define VERIFY(expression, ...) ((expression) ? (void)0 : (CHECK_FORMAT(__VA_ARGS__), CheckFailed(#expression, __FILE__, __LINE__, "" __VA_ARGS__)))
 
 // the build's configuration, cmake gives one of them. _DEBUG and NDEBUG are the compiler's and the libraries', not for our code
 #if defined(RELEASE_BUILD) + defined(MIXED_BUILD) + defined(DEBUG_BUILD) != 1

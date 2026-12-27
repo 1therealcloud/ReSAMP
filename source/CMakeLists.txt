@@ -437,6 +437,12 @@ target_include_directories(gta_sa PRIVATE
 	${THIRDPARTY_DIR}
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<UPPER_CASE:$<CONFIG>>_BUILD)
+# a printf whose arguments don't fit its text doesn't compile
+if(MSVC)
+	target_compile_options(gta_sa PRIVATE /we4473 /we4474 /we4477)
+else()
+	target_compile_options(gta_sa PRIVATE -Werror=format -Wno-format-zero-length)
+endif()
 target_link_libraries(gta_sa PRIVATE librw RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui zstd)
 
 if(WIN32)
