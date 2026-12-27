@@ -288,7 +288,7 @@ void CStreaming::LoadCdDirectory()
 void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
 {
     uint32 posn, size;
-    int32 index;
+    int32 index = 0;
     char* pDot;
     int32 prevModel = -1;
     bool isValid;
@@ -349,7 +349,8 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
         }
         else if (!StrNICmp(pDot + 1, "DAT", 3))
         {
-            sscanf(&info.name[5], "%d", &index); // the path region's number, after "nodes"
+            if (sscanf(&info.name[5], "%d", &index) != 1) // the path region's number, after "nodes"
+                isValid = false;
             index += RESOURCE_ID_DAT;
         }
         else if (!StrNICmp(pDot + 1, "IFP", 3))
