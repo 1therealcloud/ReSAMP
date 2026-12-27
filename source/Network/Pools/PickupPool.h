@@ -2,19 +2,6 @@
 
 #include "../NetGame.h"
 
-#pragma pack(push, 1)
-// wire layout of CreatePickup (0.3.7)
-struct PICKUP
-{
-    int32_t iModel;
-    int32_t iType;
-    float fX;
-    float fY;
-    float fZ;
-};
-#pragma pack(pop)
-VALIDATE_SIZE(PICKUP, 20);
-
 struct DROPPED_WEAPON
 {
     bool bDroppedWeapon;
@@ -29,7 +16,7 @@ public:
 
     void Process();
 
-    void New(PICKUP* pPickup, int iPickup);
+    void New(const PICKUP* pPickup, int iPickup);
     void Destroy(int iPickup);
     void DestroyDropped(uint16 wFromPlayer);
 

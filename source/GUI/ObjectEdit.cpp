@@ -5,6 +5,7 @@
 #include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../Network/NetGame.h"
+#include "../Network/NetSend.h"
 #include "../Network/Pools/ObjectPool.h"
 #include "../Peds/Input/Pad.h"
 #include "../Peds/PedAttachments.h"
@@ -189,17 +190,9 @@ void CObjectSelection::SendNotification()
 {
     CNetObjectPool* pool = GetObjectPool();
     CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
-    if (!object || !pNetGame->GetRakClient())
+    if (!object)
         return;
-    CVector position = object->GetPosition();
-    RakNet::BitStream bs;
-    bs.Write((uint32)0);
-    bs.Write(m_wObjectId);
-    bs.Write((uint32)object->GetModelIndex());
-    bs.Write(position.x);
-    bs.Write(position.y);
-    bs.Write(position.z);
-    pNetGame->GetRakClient()->RPC(&RPC_EnterEditObject, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::SelectObject(m_wObjectId, (uint32)object->GetModelIndex(), object->GetPosition());
 }
 
 // escape (WM_CHAR) is the window procedure's
@@ -544,37 +537,22 @@ void CObjectEdit::SendEditEndNotification(int status)
 {
     CNetObjectPool* pool = GetObjectPool();
     CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
-    if (!object || !pNetGame->GetRakClient())
+    if (!object)
         return;
     if (status == 2 && (LONG)(TickCount() - m_dwLastTick) < 250)
         return;
     m_dwLastTick = TickCount();
-    CVector position = object->GetPosition();
-    RakNet::BitStream bs;
-    bs.Write(m_bPlayerObject != FALSE);
-    bs.Write(m_wObjectId);
-    bs.Write((uint32)status);
-    bs.Write(position.x);
-    bs.Write(position.y);
-    bs.Write(position.z);
-    bs.Write(m_fRotation[0]);
-    bs.Write(m_fRotation[1]);
-    bs.Write(m_fRotation[2]);
-    pNetGame->GetRakClient()->RPC(&RPC_EditObject, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::EditObject(m_bPlayerObject != FALSE, m_wObjectId, (uint32)status, object->GetPosition(), CVector(m_fRotation[0], m_fRotation[1], m_fRotation[2]));
 }
 
 void CObjectEdit::SendAttachedEditEndNotification(int status)
 {
-    if (!pNetGame || !pNetGame->GetRakClient())
+    if (!pNetGame)
         return;
     NET_ATTACHED_OBJECT empty;
     memset(&empty, 0, sizeof(empty));
     NET_ATTACHED_OBJECT* info = GetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
-    RakNet::BitStream bs;
-    bs.Write((uint32)status);
-    bs.Write((uint32)m_iAttachedSlot);
-    bs.Write((const char*)(info ? info : &empty), sizeof(NET_ATTACHED_OBJECT));
-    pNetGame->GetRakClient()->RPC(&RPC_EditAttachedObject, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::EditAttachedObject((uint32)status, (uint32)m_iAttachedSlot, info ? *info : empty);
 }
 
 // a press on an axis button starts a drag, the release ends it or works the mode and save buttons;

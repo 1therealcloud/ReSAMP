@@ -1,167 +1,171 @@
 #pragma once
 
-// sa-mp 0.3.7 rpc ids, raknet wants a char lvalue per id
+#include "../Core/_types.h"
 
-extern char RPC_ScrSetPlayerName;
-extern char RPC_ScrSetPlayerPosition;
-extern char RPC_ScrSetPlayerPositionFindZ;
-extern char RPC_ScrSetPlayerHealth;
-extern char RPC_ScrTogglePlayerControllable;
-extern char RPC_ScrPlaySound;
-extern char RPC_ScrSetPlayerWorldBounds;
-extern char RPC_ScrGivePlayerMoney;
-extern char RPC_ScrSetPlayerFacingAngle;
-extern char RPC_ScrResetPlayerMoney;
-extern char RPC_ScrResetPlayerWeapons;
-extern char RPC_ScrGivePlayerWeapon;
-extern char RPC_ClickPlayer;
-extern char RPC_ScrSetVehicleParamsEx;
-extern char RPC_ClientJoin;
-extern char RPC_EnterVehicle;
-extern char RPC_EnterEditObject;
-extern char RPC_ScrCancelEdit;
-extern char RPC_ScrSetPlayerTime;
-extern char RPC_ScrToggleClock;
-extern char RPC_ScrWorldPlayerAdd;
-extern char RPC_ScrSetPlayerShopName;
-extern char RPC_ScrSetPlayerSkillLevel;
-extern char RPC_ScrSetPlayerDrunkLevel;
-extern char RPC_ScrCreate3DTextLabel;
-extern char RPC_ScrDisableCheckpoint;
-extern char RPC_ScrSetRaceCheckpoint;
-extern char RPC_ScrDisableRaceCheckpoint;
-extern char RPC_ScrGamemodeRestart;
-extern char RPC_ScrPlayAudioStream;
-extern char RPC_ScrStopAudioStream;
-extern char RPC_ScrRemoveBuildingForPlayer;
-extern char RPC_ScrCreateObject;
-extern char RPC_ScrSetObjectPosition;
-extern char RPC_ScrSetObjectRotation;
-extern char RPC_ScrDestroyObject;
-extern char RPC_ServerCommand;
-extern char RPC_Spawn;
-extern char RPC_Death;
-extern char RPC_ScrDeathMessage;
-extern char RPC_ScrSetPlayerMapIcon;
-extern char RPC_ScrMoveVehicleComponent;
-extern char RPC_ScrDestroy3DTextLabel;
-extern char RPC_ScrChatBubble;
-extern char RPC_ScrSetIngameTimer;
-extern char RPC_ScrShowDialog;
-extern char RPC_DialogResponse;
-extern char RPC_ScrDestroyPickup;
-extern char RPC_ScrDestroyWeaponPickupEx;
-extern char RPC_ScrLinkVehicleToInterior;
-extern char RPC_ScrSetPlayerArmor;
-extern char RPC_ScrSetPlayerArmedWeapon;
-extern char RPC_ScrSetSpawnInfo;
-extern char RPC_ScrSetPlayerTeam;
-extern char RPC_ScrPutPlayerInVehicle;
-extern char RPC_ScrRemovePlayerFromVehicle;
-extern char RPC_ScrSetPlayerColor;
-extern char RPC_ScrDisplayGametext;
-extern char RPC_ScrForceClassSelection;
-extern char RPC_ScrAttachObjectToPlayer;
-extern char RPC_ScrInitMenu;
-extern char RPC_ScrShowMenu;
-extern char RPC_ScrHideMenu;
-extern char RPC_ScrCreateExplosion;
-extern char RPC_ScrShowPlayerNametagForPlayer;
-extern char RPC_ScrAttachCameraToObject;
-extern char RPC_ScrInterpolateCamera;
-extern char RPC_ClickTextDraw;
-extern char RPC_ScrSetObjectMaterial;
-extern char RPC_ScrGangZoneStopFlash;
-extern char RPC_ScrApplyAnimation;
-extern char RPC_ScrClearAnimations;
-extern char RPC_ScrSetPlayerSpecialAction;
-extern char RPC_ScrSetPlayerFightingStyle;
-extern char RPC_ScrSetPlayerVelocity;
-extern char RPC_ScrSetVehicleVelocity;
-extern char RPC_ScrSetPlayerDrunkVisuals;
-extern char RPC_ScrClientMessage;
-extern char RPC_ScrSetWorldTime;
-extern char RPC_ScrCreatePickup;
-extern char RPC_ScmEvent;
-extern char RPC_PickedUpWeapon;
-extern char RPC_ScrSetVehicleTires;
-extern char RPC_ScrMoveObject;
-extern char RPC_Chat;
-extern char RPC_SrvNetStats;
-extern char RPC_ClientCheck;
-extern char RPC_ScrEnableStuntBonusForPlayer;
-extern char RPC_ScrTextDrawSetString;
-extern char RPC_DamageVehicle;
-extern char RPC_ScrSetCheckpoint;
-extern char RPC_ScrGangZoneCreate;
-extern char RPC_ScrSetPlayerWidescreen;
-extern char RPC_ScrPlayCrimeReport;
-extern char RPC_ScrSetPlayerAttachedObject;
-extern char RPC_GiveTakeDamage;
-extern char RPC_EditAttachedObject;
-extern char RPC_EditObject;
-extern char RPC_SetInteriorId;
-extern char RPC_MapMarker;
-extern char RPC_ScrGangZoneDestroy;
-extern char RPC_ScrGangZoneFlash;
-extern char RPC_ScrStopObject;
-extern char RPC_ScrSetNumberPlate;
-extern char RPC_ScrTogglePlayerSpectating;
-extern char RPC_ScrUnknown125;
-extern char RPC_ScrPlayerSpectatePlayer;
-extern char RPC_ScrPlayerSpectateVehicle;
-extern char RPC_RequestClass;
-extern char RPC_RequestSpawn;
-extern char RPC_ConnectionRejected;
-extern char RPC_PickedUpPickup;
-extern char RPC_MenuSelect;
-extern char RPC_ScrSetPlayerWantedLevel;
-extern char RPC_ScrShowTextDraw;
-extern char RPC_ScrHideTextDrawForPlayer;
-extern char RPC_VehicleDestroyed;
-extern char RPC_ScrServerJoin;
-extern char RPC_ScrServerQuit;
-extern char RPC_ScrInitGame;
-extern char RPC_MenuQuit;
-extern char RPC_ScrRemovePlayerMapIcon;
-extern char RPC_ScrSetPlayerAmmo;
-extern char RPC_ScrSetGravity;
-extern char RPC_ScrSetVehicleHealth;
-extern char RPC_ScrAttachTrailerToVehicle;
-extern char RPC_ScrDetachTrailerFromVehicle;
-extern char RPC_ScrSetPlayerDrunkHandling;
-extern char RPC_ScrDestroyWeaponPickup;
-extern char RPC_ScrSetWeather;
-extern char RPC_ScrSetPlayerSkin;
-extern char RPC_ExitVehicle;
-extern char RPC_UpdateScoresPingsIPs;
-extern char RPC_ScrSetPlayerInterior;
-extern char RPC_ScrSetPlayerCameraPosition;
-extern char RPC_ScrSetPlayerCameraLookAt;
-extern char RPC_ScrSetVehiclePosition;
-extern char RPC_ScrSetVehicleZAngle;
-extern char RPC_ScrSetVehicleParamsForPlayer;
-extern char RPC_ScrSetCameraBehindPlayer;
-extern char RPC_ScrWorldPlayerRemove;
-extern char RPC_ScrWorldVehicleAdd;
-extern char RPC_ScrWorldVehicleRemove;
-extern char RPC_ScrWorldPlayerDeath;
-extern char RPC_ScrDisableVehicleCollisions;
-extern char RPC_CameraTarget;
-extern char RPC_ScrStopObjectCameraCollision;
-extern char RPC_ScrUpdateCameraTarget;
-extern char RPC_ScrCreateActor;
-extern char RPC_ScrDestroyActor;
-extern char RPC_ScrSetActorAnimation;
-extern char RPC_ScrClearActorAnimations;
-extern char RPC_ScrSetActorRotation;
-extern char RPC_ScrSetActorPosition;
-extern char RPC_GiveActorDamage;
-extern char RPC_ScrSetActorHealth;
-extern char RPC_ScrModelInfo;
-extern char RPC_ScrCustomModelsReset;
-extern char RPC_RequestDFF;
-extern char RPC_RequestTXD;
-extern char RPC_ScrModelFile;
-extern char RPC_RequestsComplete;
-extern char RPC_ScrFinishedDownloading;
+// sa-mp 0.3.7 rpc ids
+enum eRpc : uint8
+{
+    RPC_ScrSetPlayerName = 11,
+    RPC_ScrSetPlayerPosition = 12,
+    RPC_ScrSetPlayerPositionFindZ = 13,
+    RPC_ScrSetPlayerHealth = 14,
+    RPC_ScrTogglePlayerControllable = 15,
+    RPC_ScrPlaySound = 16,
+    RPC_ScrSetPlayerWorldBounds = 17,
+    RPC_ScrGivePlayerMoney = 18,
+    RPC_ScrSetPlayerFacingAngle = 19,
+    RPC_ScrResetPlayerMoney = 20,
+    RPC_ScrResetPlayerWeapons = 21,
+    RPC_ScrGivePlayerWeapon = 22,
+    RPC_ClickPlayer = 23,
+    RPC_ScrSetVehicleParamsEx = 24,
+    RPC_ClientJoin = 25,
+    RPC_EnterVehicle = 26,
+    RPC_EnterEditObject = 27,
+    RPC_ScrCancelEdit = 28,
+    RPC_ScrSetPlayerTime = 29,
+    RPC_ScrToggleClock = 30,
+    RPC_ScrWorldPlayerAdd = 32,
+    RPC_ScrSetPlayerShopName = 33,
+    RPC_ScrSetPlayerSkillLevel = 34,
+    RPC_ScrSetPlayerDrunkLevel = 35,
+    RPC_ScrCreate3DTextLabel = 36,
+    RPC_ScrDisableCheckpoint = 37,
+    RPC_ScrSetRaceCheckpoint = 38,
+    RPC_ScrDisableRaceCheckpoint = 39,
+    RPC_ScrGamemodeRestart = 40,
+    RPC_ScrPlayAudioStream = 41,
+    RPC_ScrStopAudioStream = 42,
+    RPC_ScrRemoveBuildingForPlayer = 43,
+    RPC_ScrCreateObject = 44,
+    RPC_ScrSetObjectPosition = 45,
+    RPC_ScrSetObjectRotation = 46,
+    RPC_ScrDestroyObject = 47,
+    RPC_ServerCommand = 50,
+    RPC_Spawn = 52,
+    RPC_Death = 53,
+    RPC_ScrDeathMessage = 55,
+    RPC_ScrSetPlayerMapIcon = 56,
+    RPC_ScrMoveVehicleComponent = 57,
+    RPC_ScrDestroy3DTextLabel = 58,
+    RPC_ScrChatBubble = 59,
+    RPC_ScrSetIngameTimer = 60,
+    RPC_ScrShowDialog = 61,
+    RPC_DialogResponse = 62,
+    RPC_ScrDestroyPickup = 63,
+    RPC_ScrDestroyWeaponPickupEx = 64,
+    RPC_ScrLinkVehicleToInterior = 65,
+    RPC_ScrSetPlayerArmor = 66,
+    RPC_ScrSetPlayerArmedWeapon = 67,
+    RPC_ScrSetSpawnInfo = 68,
+    RPC_ScrSetPlayerTeam = 69,
+    RPC_ScrPutPlayerInVehicle = 70,
+    RPC_ScrRemovePlayerFromVehicle = 71,
+    RPC_ScrSetPlayerColor = 72,
+    RPC_ScrDisplayGametext = 73,
+    RPC_ScrForceClassSelection = 74,
+    RPC_ScrAttachObjectToPlayer = 75,
+    RPC_ScrInitMenu = 76,
+    RPC_ScrShowMenu = 77,
+    RPC_ScrHideMenu = 78,
+    RPC_ScrCreateExplosion = 79,
+    RPC_ScrShowPlayerNametagForPlayer = 80,
+    RPC_ScrAttachCameraToObject = 81,
+    RPC_ScrInterpolateCamera = 82,
+    RPC_ClickTextDraw = 83,
+    RPC_ScrSetObjectMaterial = 84,
+    RPC_ScrGangZoneStopFlash = 85,
+    RPC_ScrApplyAnimation = 86,
+    RPC_ScrClearAnimations = 87,
+    RPC_ScrSetPlayerSpecialAction = 88,
+    RPC_ScrSetPlayerFightingStyle = 89,
+    RPC_ScrSetPlayerVelocity = 90,
+    RPC_ScrSetVehicleVelocity = 91,
+    RPC_ScrSetPlayerDrunkVisuals = 92,
+    RPC_ScrClientMessage = 93,
+    RPC_ScrSetWorldTime = 94,
+    RPC_ScrCreatePickup = 95,
+    RPC_ScmEvent = 96,
+    RPC_PickedUpWeapon = 97,
+    RPC_ScrSetVehicleTires = 98,
+    RPC_ScrMoveObject = 99,
+    RPC_Chat = 101,
+    RPC_SrvNetStats = 102,
+    RPC_ClientCheck = 103,
+    RPC_ScrEnableStuntBonusForPlayer = 104,
+    RPC_ScrTextDrawSetString = 105,
+    RPC_DamageVehicle = 106,
+    RPC_ScrSetCheckpoint = 107,
+    RPC_ScrGangZoneCreate = 108,
+    RPC_ScrSetPlayerWidescreen = 111,
+    RPC_ScrPlayCrimeReport = 112,
+    RPC_ScrSetPlayerAttachedObject = 113,
+    RPC_GiveTakeDamage = 115,
+    RPC_EditAttachedObject = 116,
+    RPC_EditObject = 117,
+    RPC_SetInteriorId = 118,
+    RPC_MapMarker = 119,
+    RPC_ScrGangZoneDestroy = 120,
+    RPC_ScrGangZoneFlash = 121,
+    RPC_ScrStopObject = 122,
+    RPC_ScrSetNumberPlate = 123,
+    RPC_ScrTogglePlayerSpectating = 124,
+    RPC_ScrUnknown125 = 125,
+    RPC_ScrPlayerSpectatePlayer = 126,
+    RPC_ScrPlayerSpectateVehicle = 127,
+    RPC_RequestClass = 128,
+    RPC_RequestSpawn = 129,
+    RPC_ConnectionRejected = 130,
+    RPC_PickedUpPickup = 131,
+    RPC_MenuSelect = 132,
+    RPC_ScrSetPlayerWantedLevel = 133,
+    RPC_ScrShowTextDraw = 134,
+    RPC_ScrHideTextDrawForPlayer = 135,
+    RPC_VehicleDestroyed = 136,
+    RPC_ScrServerJoin = 137,
+    RPC_ScrServerQuit = 138,
+    RPC_ScrInitGame = 139,
+    RPC_MenuQuit = 140,
+    RPC_ScrRemovePlayerMapIcon = 144,
+    RPC_ScrSetPlayerAmmo = 145,
+    RPC_ScrSetGravity = 146,
+    RPC_ScrSetVehicleHealth = 147,
+    RPC_ScrAttachTrailerToVehicle = 148,
+    RPC_ScrDetachTrailerFromVehicle = 149,
+    RPC_ScrSetPlayerDrunkHandling = 150,
+    RPC_ScrDestroyWeaponPickup = 151,
+    RPC_ScrSetWeather = 152,
+    RPC_ScrSetPlayerSkin = 153,
+    RPC_ExitVehicle = 154,
+    RPC_UpdateScoresPingsIPs = 155,
+    RPC_ScrSetPlayerInterior = 156,
+    RPC_ScrSetPlayerCameraPosition = 157,
+    RPC_ScrSetPlayerCameraLookAt = 158,
+    RPC_ScrSetVehiclePosition = 159,
+    RPC_ScrSetVehicleZAngle = 160,
+    RPC_ScrSetVehicleParamsForPlayer = 161,
+    RPC_ScrSetCameraBehindPlayer = 162,
+    RPC_ScrWorldPlayerRemove = 163,
+    RPC_ScrWorldVehicleAdd = 164,
+    RPC_ScrWorldVehicleRemove = 165,
+    RPC_ScrWorldPlayerDeath = 166,
+    RPC_ScrDisableVehicleCollisions = 167,
+    RPC_CameraTarget = 168,
+    RPC_ScrStopObjectCameraCollision = 169,
+    RPC_ScrUpdateCameraTarget = 170,
+    RPC_ScrCreateActor = 171,
+    RPC_ScrDestroyActor = 172,
+    RPC_ScrSetActorAnimation = 173,
+    RPC_ScrClearActorAnimations = 174,
+    RPC_ScrSetActorRotation = 175,
+    RPC_ScrSetActorPosition = 176,
+    RPC_GiveActorDamage = 177,
+    RPC_ScrSetActorHealth = 178,
+    RPC_ScrModelInfo = 179,
+    RPC_ScrCustomModelsReset = 180,
+    RPC_RequestDFF = 181,
+    RPC_RequestTXD = 182,
+    RPC_ScrModelFile = 183,
+    RPC_RequestsComplete = 184,
+    RPC_ScrFinishedDownloading = 185,
+};

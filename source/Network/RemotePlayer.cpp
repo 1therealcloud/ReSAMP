@@ -293,7 +293,7 @@ static CVector GetForward(CGameQuaternion quat)
 }
 
 // before the packet is stored: how late it came and how fast the vehicle turns, by its driver's clock
-void CRemotePlayer::UpdateInCarClock(const INCAR_SYNC_DATA& next)
+void CRemotePlayer::UpdateInCarClock(const INCAR_SYNC_DATA& next, uint32 nCame)
 {
     // the earliest packets are in time. that's believed at once in part, and forgotten slowly: the way here may get longer
     const float EARLIER_LEFT = 0.5f, FORGOTTEN = 0.02f, MOST_LATE_MS = 300.0f;
@@ -302,7 +302,7 @@ void CRemotePlayer::UpdateInCarClock(const INCAR_SYNC_DATA& next)
     // faster than any car turns: it was put there
     const float MOST_TURN_SPEED = 0.08f;
 
-    const uint32 nNow = TickCount(), nSinceLast = nNow - m_dwLastRecvTick;
+    const uint32 nNow = nCame, nSinceLast = nNow - m_dwLastRecvTick;
     const bool bGoesOn = m_byteState == PLAYER_STATE_DRIVER && next.VehicleID == m_icSync.VehicleID && nSinceLast < PAUSED_MS;
     const float fDriven = bGoesOn ? GetDrivenTime(m_icSync, next) : 0.0f;
     if (fDriven > 0.0f)
@@ -894,7 +894,7 @@ void CRemotePlayer::ArmSyncedWeapon(uint8 byteWeapon)
     m_pPlayerPed->SetCurrentWeapon(eType);
 }
 
-void CRemotePlayer::StoreOnFootFullSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime)
+void CRemotePlayer::StoreOnFootFullSyncData(const ONFOOT_SYNC_DATA* pData, uint32 dwTime, uint32 nCame)
 {
     m_pCurrentVehicle = nullptr;
     // drop packets older than the last one applied
@@ -908,7 +908,7 @@ void CRemotePlayer::StoreOnFootFullSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTi
     m_fReportedHealth = pData->byteHealth;
     m_fReportedArmour = pData->byteArmour;
     m_byteUpdateFromNetwork = 1;
-    m_dwLastRecvTick = TickCount();
+    m_dwLastRecvTick = nCame;
     // sa-mp: on foot while still in a car warps out where the ped stands. one leaving it gets out as the exit rpc
     // does (which may never come), one entering it is let be only just after it got in
     if (m_pPlayerPed && m_pPlayerPed->IsInVehicle() && !m_pPlayerPed->HasLeaveCarTask())
@@ -921,23 +921,23 @@ void CRemotePlayer::StoreOnFootFullSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTi
     SetState(PLAYER_STATE_ONFOOT);
 }
 
-void CRemotePlayer::StoreInCarFullSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime)
+void CRemotePlayer::StoreInCarFullSyncData(const INCAR_SYNC_DATA* pData, uint32 dwTime, uint32 nCame)
 {
     if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
         return;
     m_dwLastNetworkTimestamp = dwTime;
-    UpdateInCarClock(*pData);
+    UpdateInCarClock(*pData, nCame);
     memcpy(&m_icSync, pData, sizeof(INCAR_SYNC_DATA));
     m_VehicleID = pData->VehicleID;
     m_fReportedHealth = pData->bytePlayerHealth;
     m_fReportedArmour = pData->bytePlayerArmour;
     m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_byteUpdateFromNetwork = 1;
-    m_dwLastRecvTick = TickCount();
+    m_dwLastRecvTick = nCame;
     SetState(PLAYER_STATE_DRIVER);
 }
 
-void CRemotePlayer::StorePassengerFullSyncData(PASSENGER_SYNC_DATA* pData)
+void CRemotePlayer::StorePassengerFullSyncData(const PASSENGER_SYNC_DATA* pData, uint32 nCame)
 {
     memcpy(&m_psSync, pData, sizeof(PASSENGER_SYNC_DATA));
     m_VehicleID = pData->VehicleID;
@@ -946,11 +946,11 @@ void CRemotePlayer::StorePassengerFullSyncData(PASSENGER_SYNC_DATA* pData)
     m_fReportedArmour = pData->bytePlayerArmour;
     m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_byteUpdateFromNetwork = 1;
-    m_dwLastRecvTick = TickCount();
+    m_dwLastRecvTick = nCame;
     SetState(PLAYER_STATE_PASSENGER);
 }
 
-void CRemotePlayer::StoreAimSyncData(AIM_SYNC_DATA* pData)
+void CRemotePlayer::StoreAimSyncData(const AIM_SYNC_DATA* pData)
 {
     memcpy(&m_aimSync, pData, sizeof(AIM_SYNC_DATA));
     if (!m_pPlayerPed)
@@ -969,7 +969,7 @@ void CRemotePlayer::StoreAimSyncData(AIM_SYNC_DATA* pData)
         pWeapon->m_nAmmoInClip = 2;
 }
 
-void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA* pData)
+void CRemotePlayer::StoreTrailerSyncData(const TRAILER_SYNC_DATA* pData)
 {
     memcpy(&m_trSync, pData, sizeof(TRAILER_SYNC_DATA));
     uint16 wID = pData->trailerID;
@@ -1022,7 +1022,7 @@ static bool IsWithin(const CVector& vec, float fLimit)
     return fabsf(vec.x) <= fLimit && fabsf(vec.y) <= fLimit && fabsf(vec.z) <= fLimit;
 }
 
-void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA* pData)
+void CRemotePlayer::StoreUnoccupiedSyncData(const UNOCCUPIED_SYNC_DATA* pData)
 {
     uint16 wID = pData->VehicleID;
     if (!wID || wID == 0xffff || !pNetGame)
@@ -1067,7 +1067,7 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA* pData)
 
 // sa-mp's UpdateBullet: arm the weapon and fire it from the synced origin at the synced hit for the effects
 // sa-mp's CRemotePlayer::UpdateBullet: the shot is fired here toward what it hit there (Weapons/PedShots.cpp)
-void CRemotePlayer::StoreBulletSyncData(BULLET_SYNC_DATA* pData)
+void CRemotePlayer::StoreBulletSyncData(const BULLET_SYNC_DATA* pData)
 {
     if (!m_pPlayerPed || !pNetGame)
         return;

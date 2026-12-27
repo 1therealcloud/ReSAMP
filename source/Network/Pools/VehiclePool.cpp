@@ -20,6 +20,7 @@
 #include "../../World/World.h"
 #include "../LocalPlayer.h"
 #include "../NetGame.h"
+#include "../NetSend.h"
 #include "../RemotePlayer.h"
 #include "PlayerPool.h"
 
@@ -58,7 +59,7 @@ void CNetVehiclePool::SetTires(uint16 VehicleID, uint8 byteTires)
         nv->pVehicle->ApplyTireStatus(byteTires);
 }
 
-bool CNetVehiclePool::Create(NEW_VEHICLE* pNew)
+bool CNetVehiclePool::Create(const NEW_VEHICLE* pNew)
 {
     uint16 id = pNew->VehicleId;
     int iModel = pNew->iVehicleType;
@@ -122,7 +123,7 @@ bool CNetVehiclePool::Create(NEW_VEHICLE* pNew)
     return true;
 }
 
-bool CNetVehiclePool::New(NEW_VEHICLE* pNewVehicle)
+bool CNetVehiclePool::New(const NEW_VEHICLE* pNewVehicle)
 {
     uint16 id = pNewVehicle->VehicleId;
     if (id >= MAX_VEHICLES)
@@ -207,9 +208,7 @@ void CNetVehiclePool::SendDestroyNotification(uint16 VehicleID)
     CLocalPlayer* pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
     if (!pLocal || pLocal->m_wLastVehicleID != VehicleID)
         return;
-    RakNet::BitStream bs;
-    bs.Write(VehicleID);
-    pNetGame->GetRakClient()->RPC(&RPC_VehicleDestroyed, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    CNetSend::VehicleDestroyed(VehicleID);
     pLocal->m_wLastVehicleID = 0xFFFF;
 }
 

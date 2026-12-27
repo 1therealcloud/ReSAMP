@@ -5,6 +5,7 @@
 #include "../../Peds/Input/Pad.h"
 #include "../../Renderer/ScreenScale.h"
 #include "../NetGame.h"
+#include "../NetSend.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -177,16 +178,13 @@ void CMenuPool::Process()
         if (row != 0xFF)
         {
             m_bPendingClose = true;
-            RakNet::BitStream bs;
-            bs.Write(row);
-            pNetGame->GetRakClient()->RPC(&RPC_MenuSelect, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+            CNetSend::MenuSelect(row);
         }
     }
     else if (pPad->ButtonTriangleJustDown())
     {
         m_bPendingClose = true;
-        RakNet::BitStream bs;
-        pNetGame->GetRakClient()->RPC(&RPC_MenuQuit, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+        CNetSend::MenuQuit();
     }
     else if (m_bPendingClose)
     {

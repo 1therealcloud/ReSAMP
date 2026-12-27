@@ -10,21 +10,6 @@ class CPed;
 
 #define MAX_PLAYER_ATTACHED_OBJECTS 10
 
-#pragma pack(push, 1)
-// wire layout of one attached object (0.3.7, 52 bytes)
-struct NET_ATTACHED_OBJECT
-{
-    int32_t iModel;
-    int32_t iBone; // 1..18
-    CVector vecOffset;
-    CVector vecRot; // degrees
-    CVector vecScale;
-    uint32_t dwMaterialColor1; // abgr, 0 is none
-    uint32_t dwMaterialColor2;
-};
-#pragma pack(pop)
-VALIDATE_SIZE(NET_ATTACHED_OBJECT, 52);
-
 void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo);
 void PlayerRemoveAttachedObject(uint16 wPlayerID, int iIndex);
 void PlayerRemoveAllAttachedObjects(uint16 wPlayerID);

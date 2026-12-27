@@ -26,9 +26,10 @@ add_executable(gta_sa WIN32
 	Network/Pools/PickupPool.cpp
 	Network/Pools/PlayerPool.cpp
 	Network/RemotePlayer.cpp
-	Network/RakHook.cpp
+	Network/NetClient.cpp
+	Network/NetMessages.cpp
+	Network/NetSend.cpp
 	Network/RpcQueue.cpp
-	Network/RPCIDs.cpp
 	Network/ScriptRPC.cpp
 	Network/SyncRecord.cpp
 	Network/Pools/TextDrawPool.cpp

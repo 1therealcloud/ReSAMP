@@ -21,13 +21,14 @@ public:
     void ResetAllSyncAttributes();
 
     // incoming sync
-    void StoreOnFootFullSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime);
-    void StoreInCarFullSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime);
-    void StorePassengerFullSyncData(PASSENGER_SYNC_DATA* pData);
-    void StoreAimSyncData(AIM_SYNC_DATA* pData);
-    void StoreTrailerSyncData(TRAILER_SYNC_DATA* pData);
-    void StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA* pData);
-    void StoreBulletSyncData(BULLET_SYNC_DATA* pData);
+    // nCame is TickCount() when it came
+    void StoreOnFootFullSyncData(const ONFOOT_SYNC_DATA* pData, uint32 dwTime, uint32 nCame);
+    void StoreInCarFullSyncData(const INCAR_SYNC_DATA* pData, uint32 dwTime, uint32 nCame);
+    void StorePassengerFullSyncData(const PASSENGER_SYNC_DATA* pData, uint32 nCame);
+    void StoreAimSyncData(const AIM_SYNC_DATA* pData);
+    void StoreTrailerSyncData(const TRAILER_SYNC_DATA* pData);
+    void StoreUnoccupiedSyncData(const UNOCCUPIED_SYNC_DATA* pData);
+    void StoreBulletSyncData(const BULLET_SYNC_DATA* pData);
 
     // markers (packet 208)
     void ShowGlobalMarker(short sX, short sY, short sZ);
@@ -172,7 +173,7 @@ private:
     void UpdatePedAim(CRemotePlayerPed* pPed);
     void UpdatePedTired(CRemotePlayerPed* pPed, bool bSprint);
     void UpdateOnFootRotation();
-    void UpdateInCarClock(const INCAR_SYNC_DATA& next);
+    void UpdateInCarClock(const INCAR_SYNC_DATA& next, uint32 nCame);
     bool IsVehicleTouchingOurs();
     void UpdateInCarPosition(const SDrivenPlace& place, bool bUpdate);
     void UpdateVehicleRotation(const SDrivenPlace& place);

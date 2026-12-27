@@ -3,12 +3,15 @@
 #include "Platform/platform.h"
 #include "_crt_extensions.h"
 
+#include <atomic>
 #include <iconv.h>
 #include <mutex>
 
 #include <errno.h>
+#include <set>
 #include <stdio.h>
 #include <string.h>
+#include <string>
 #include <wchar.h>
 
 bool CharsetExists(const char* charset)
@@ -22,24 +25,26 @@ bool CharsetExists(const char* charset)
 
 #define MAX_CHARSET_NAME 64
 
-// empty for the system's
-static char s_serverCharset[MAX_CHARSET_NAME];
+// null for the system's. the network's thread reads it, the names stay where they are
+static std::atomic<const char*> s_pServerCharset;
+static std::set<std::string> s_serverCharsets;
 
 const char* GetServerCharset()
 {
-    return s_serverCharset[0] ? s_serverCharset : GetSystemCharset();
+    const char* pCharset = s_pServerCharset;
+    return pCharset ? pCharset : GetSystemCharset();
 }
 
 bool SetServerCharset(const char* charset)
 {
     if (!charset || !*charset)
     {
-        s_serverCharset[0] = '\0';
+        s_pServerCharset = nullptr;
         return true;
     }
-    if (strlen(charset) >= sizeof(s_serverCharset) || !CharsetExists(charset))
+    if (strlen(charset) >= MAX_CHARSET_NAME || !CharsetExists(charset))
         return false;
-    StrCopy(s_serverCharset, charset);
+    s_pServerCharset = s_serverCharsets.insert(charset).first->c_str();
     return true;
 }
 

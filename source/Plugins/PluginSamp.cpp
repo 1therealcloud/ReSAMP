@@ -5,12 +5,12 @@
 #include "../GUI/Windows/CmdWindow.h"
 #include "../GUI/Windows/Dialog.h"
 #include "../Network/LocalPlayer.h"
+#include "../Network/NetClient.h"
 #include "../Network/NetGame.h"
 #include "../Network/Pools/ObjectPool.h"
 #include "../Network/Pools/PickupPool.h"
 #include "../Network/Pools/PlayerPool.h"
 #include "../Network/Pools/VehiclePool.h"
-#include "../Network/RakHook.h"
 #include "../Network/RemotePlayer.h"
 #include "../Network/RpcQueue.h"
 #include "../Network/Synchronization.h"
@@ -24,7 +24,6 @@
 #include "PluginManager.h"
 
 #include <BitStream.h>
-#include <RakClientInterface.h>
 #include <SDL3/SDL_stdinc.h>
 #include <StringCompressor.h>
 #include <unordered_map>
@@ -33,8 +32,8 @@
 #include <string.h>
 #include <string>
 
-static_assert(RAKHOOK_OUTGOING_RPC == RESAMP_NET_SEND_RPC && RAKHOOK_OUTGOING_PACKET == RESAMP_NET_SEND_PACKET && RAKHOOK_INCOMING_RPC == RESAMP_NET_RECEIVE_RPC &&
-              RAKHOOK_INCOMING_PACKET == RESAMP_NET_RECEIVE_PACKET);
+static_assert(NETHOOK_OUTGOING_RPC == RESAMP_NET_SEND_RPC && NETHOOK_OUTGOING_PACKET == RESAMP_NET_SEND_PACKET && NETHOOK_INCOMING_RPC == RESAMP_NET_RECEIVE_RPC &&
+              NETHOOK_INCOMING_PACKET == RESAMP_NET_RECEIVE_PACKET);
 static_assert(SYSTEM_PRIORITY == (int)RESAMP_PRIORITY_SYSTEM && LOW_PRIORITY == (int)RESAMP_PRIORITY_LOW && UNRELIABLE == (int)RESAMP_UNRELIABLE &&
               RELIABLE_SEQUENCED == (int)RESAMP_RELIABLE_SEQUENCED);
 
@@ -92,7 +91,7 @@ static RakNet::BitStream* GetBitStream(uint32 handle)
     return it != s_bitStreams.end() ? it->second.pBitStream : NULL;
 }
 
-static bool OnRakHook(int type, tRakHookData* pData)
+static bool OnNetHook(int type, tNetHookData* pData)
 {
     uint32 handle = NewBitStream(pData->pBitStream, false);
     ReSAMPNetMessage message = {};
@@ -152,7 +151,7 @@ static void OnDialogResponse(uint16 id, uint8 button, uint16 listItem, const cha
 
 void PluginApiHookNet(bool bHook)
 {
-    RakHookSetHandler(bHook ? OnRakHook : NULL);
+    CNetClient::SetHook(bHook ? OnNetHook : NULL);
 }
 
 void PluginApiProcessSamp()
@@ -367,29 +366,33 @@ public:
 
     bool SendRpc(int32_t id, uint32_t bitStream, eReSAMPPriority priority, eReSAMPReliability reliability, int32_t channel, bool shiftTimestamp) override
     {
-        RakClientInterface* pRak = pNetGame ? pNetGame->GetRakClient() : NULL;
         RakNet::BitStream* pBitStream = GetBitStream(bitStream);
-        char rpc = (char)id;
-        return pRak && pBitStream && pRak->RPC(&rpc, pBitStream, (PacketPriority)priority, (PacketReliability)reliability, (char)channel, shiftTimestamp);
+        return pNetGame && pBitStream && CNetClient::SendCall((uint8)id, *pBitStream, (PacketPriority)priority, (PacketReliability)reliability, (char)channel, shiftTimestamp);
     }
 
     bool SendPacket(uint32_t bitStream, eReSAMPPriority priority, eReSAMPReliability reliability, int32_t channel) override
     {
-        RakClientInterface* pRak = pNetGame ? pNetGame->GetRakClient() : NULL;
         RakNet::BitStream* pBitStream = GetBitStream(bitStream);
-        return pRak && pBitStream && pRak->Send(pBitStream, (PacketPriority)priority, (PacketReliability)reliability, (char)channel);
+        return pNetGame && pBitStream && CNetClient::SendPacket(*pBitStream, (PacketPriority)priority, (PacketReliability)reliability, (char)channel);
     }
 
     bool ReceiveRpc(int32_t id, uint32_t bitStream) override
     {
         RakNet::BitStream* pBitStream = GetBitStream(bitStream);
-        return pBitStream && RakHookEmulateIncomingRpc(id & 0xff, pBitStream);
+        if (!pNetGame || !pBitStream || !CRpcQueue::HasHandler((uint8)id))
+            return false;
+        // there and then, past the hook
+        CRpcQueue::RunNow(*CNetMessage::Read((uint8)id, true, pBitStream->GetData(), pBitStream->GetNumberOfBitsUsed()));
+        return true;
     }
 
     bool ReceivePacket(uint32_t bitStream) override
     {
         RakNet::BitStream* pBitStream = GetBitStream(bitStream);
-        return pBitStream && RakHookEmulateIncomingPacket(pBitStream);
+        if (!pNetGame || !pBitStream || pBitStream->GetNumberOfBitsUsed() <= 0)
+            return false;
+        CNetClient::EmulatePacket(*pBitStream);
+        return true;
     }
 
     bool IsAvailable() override
@@ -438,8 +441,7 @@ public:
             CRpcQueue::Clear();
             pNetGame->ShutdownForGameModeRestart();
         }
-        if (RakClientInterface* pRak = pNetGame->GetRakClient())
-            pRak->Disconnect(time, 0);
+        CNetClient::Disconnect(time);
     }
 
     const char* GetServerAddress(int32_t* port) override

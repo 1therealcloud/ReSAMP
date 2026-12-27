@@ -1,12 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "RPCIDs.h"
-#include "Synchronization.h"
-
-#include <BitStream.h>
-#include <NetworkTypes.h>
-#include <RakClientInterface.h>
+#include "NetRecords.h"
 
 class CPlayerPool;
 class CNetVehiclePool;
@@ -18,26 +13,7 @@ class CGangZonePool;
 class CMenuPool;
 class CActorPool;
 class CEntity;
-
-#define NETGAME_VERSION 4057 // 0.3.7
-#define NETGAME_CLIENT_VERSION_STRING "0.3.7-R5"
-
-#define MAX_PLAYERS 1004
-#define MAX_VEHICLES 2000
-#define MAX_OBJECTS 1000
-#define MAX_PICKUPS 4096
-#define MAX_TEXT_DRAWS 2048
-#define MAX_PLAYER_TEXT_DRAWS 256
-#define MAX_LABELS 2048
-#define MAX_GANG_ZONES 1024
-#define MAX_MENUS 128
-#define MAX_ACTORS 1000
-#define MAX_MAP_ICONS 100
-#define MAX_PLAYER_NAME 24
-#define INVALID_PLAYER_ID 0xFFFF
-#define INVALID_VEHICLE_ID 0xFFFF
-#define INVALID_OBJECT_ID 0xFFFF
-#define INVALID_ACTOR_ID 0xFFFF
+struct CNetMessage;
 
 enum eNetGameState
 {
@@ -113,10 +89,6 @@ public:
     {
         return m_pActorPool;
     }
-    RakClientInterface* GetRakClient()
-    {
-        return m_pRakClient;
-    }
     NETGAME_SETTINGS* GetSettings()
     {
         return &m_Settings;
@@ -178,7 +150,7 @@ public:
     uint32 GetTime();
 
     // what the players send, as it comes or once what it's for is there (CRpcQueue)
-    void ProcessSync(Packet* p);
+    void ProcessSync(const CNetMessage& packet);
 
     // shared settings toggled by rpcs
     bool m_bDisableVehicleCollisions;
@@ -196,20 +168,12 @@ private:
     void SpawnScreen();
     void ApplyHeldWorldTime();
 
-    void Packet_AuthKey(Packet* p);
-    void Packet_ConnectionSucceeded(Packet* p);
-    void Packet_ConnectionLost(Packet* p);
-    void Packet_DisconnectionNotification(Packet* p);
-    void Packet_PlayerSync(Packet* p);
-    void Packet_VehicleSync(Packet* p);
-    void Packet_PassengerSync(Packet* p);
-    void Packet_AimSync(Packet* p);
-    void Packet_BulletSync(Packet* p);
-    void Packet_UnoccupiedSync(Packet* p);
-    void Packet_TrailerSync(Packet* p);
-    void Packet_MarkersSync(Packet* p);
+    void OnAuthKey(const CNetMessage& packet);
+    void OnConnected(const CNetMessage& packet);
+    void OnConnectionLost();
+    void OnDisconnected();
+    void LeaveServer();
 
-    RakClientInterface* m_pRakClient;
     CPlayerPool* m_pPlayerPool;
     CNetVehiclePool* m_pVehiclePool;
     CNetObjectPool* m_pObjectPool;
@@ -254,10 +218,6 @@ void NetGetStatisticsString(char* buffer, int size);
 struct RakNetStatisticsStruct;
 bool NetRequestServerStats();
 const RakNetStatisticsStruct& NetGetServerStats(uint32* serial, uint32* tick);
-
-// shared bitstream helpers for compressed sync values (sa-mp 0.3.7 encoding)
-void NetReadNormQuat(RakNet::BitStream* bs, CGameQuaternion* q);
-void NetReadVector(RakNet::BitStream* bs, CVector* v);
 
 // sa-mp's FindInRay camera distance
 float DistanceToCamera(CEntity* pEntity);

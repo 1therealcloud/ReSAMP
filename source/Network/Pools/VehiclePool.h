@@ -6,31 +6,6 @@
 class CVehicle;
 class CEntity;
 
-#pragma pack(push, 1)
-// wire layout of WorldVehicleAdd (0.3.7): 40 byte record and 23 bytes of tuning
-struct NEW_VEHICLE
-{
-    uint16_t VehicleId;
-    int32_t iVehicleType;
-    CVector vecPos;
-    float fRotation;
-    int8_t aColor1; // signed on every target, -1 is random
-    int8_t aColor2;
-    float fHealth;
-    uint8_t byteInterior;
-    uint32_t dwDoorDamageStatus;
-    uint32_t dwPanelDamageStatus;
-    uint8_t byteLightDamageStatus;
-    uint8_t byteTireDamageStatus;
-    uint8_t byteAddSiren;
-    uint8_t byteModSlots[14];
-    uint8_t bytePaintjob;
-    int32_t cColor1;
-    int32_t cColor2;
-};
-#pragma pack(pop)
-VALIDATE_SIZE(NEW_VEHICLE, 63);
-
 // sa-mp side state for one networked vehicle (what sa-mp's CVehicle wrapper held)
 struct NetVehicle
 {
@@ -74,7 +49,7 @@ public:
 
     void Process();
 
-    bool New(NEW_VEHICLE* pNewVehicle);
+    bool New(const NEW_VEHICLE* pNewVehicle);
     bool Delete(uint16 VehicleID);
 
     CVehicle* GetAt(uint16 VehicleID)
@@ -93,7 +68,7 @@ public:
     void UpdateDamage(uint16 VehicleID, uint32 dwPanels, uint32 dwDoors, uint8 byteLights, uint8 byteTires);
 
 private:
-    bool Create(NEW_VEHICLE* pNew);
+    bool Create(const NEW_VEHICLE* pNew);
     void SendDestroyNotification(uint16 VehicleID);
     void ProcessMarkers(uint16 VehicleID);
     CVehicle* m_pLastTrain; // cursor for carriages 569/570

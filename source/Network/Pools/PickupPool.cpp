@@ -4,6 +4,7 @@
 #include "../../ModelInfo/ModelUtil.h"
 #include "../../World/Pickups.h"
 #include "../NetGame.h"
+#include "../NetSend.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -30,7 +31,7 @@ CPickupPool::~CPickupPool()
         Destroy(i);
 }
 
-void CPickupPool::New(PICKUP* pPickup, int iPickup)
+void CPickupPool::New(const PICKUP* pPickup, int iPickup)
 {
     if (iPickup < 0 || iPickup >= MAX_PICKUPS || !pPickup)
         return;
@@ -82,9 +83,7 @@ int CPickupPool::GetNumberFromEnginePickupIndex(int iEnginePickupIndex)
 
 void CPickupPool::SendWeaponNotification(int iPickup)
 {
-    RakNet::BitStream bs;
-    bs.Write(m_droppedWeapon[iPickup].fromPlayer);
-    pNetGame->GetRakClient()->RPC(&RPC_PickedUpWeapon, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    CNetSend::PickedUpWeapon(m_droppedWeapon[iPickup].fromPlayer);
 }
 
 void CPickupPool::PickedUp(int iEnginePickupIndex)
@@ -96,10 +95,7 @@ void CPickupPool::PickedUp(int iEnginePickupIndex)
     // each 6th frame: the cooldown, counted down by Process, keeps it to one report a while
     if (m_droppedWeapon[iPickup].bDroppedWeapon || m_iCooldown[iPickup])
         return;
-    RakNet::BitStream bs;
-    bs.Write(iPickup);
-    // sa-mp's on foot path is ordered, only Process's vehicle pickup path is sequenced
-    pNetGame->GetRakClient()->RPC(&RPC_PickedUpPickup, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::PickedUpPickup(iPickup, false);
     m_iCooldown[iPickup] = PICKUP_NOTIFY_COOLDOWN;
 }
 
@@ -121,11 +117,7 @@ void CPickupPool::Process()
         {
             // COMMAND_HAS_PICKUP_BEEN_COLLECTED, no cooldown on this path
             if (CPickups::IsPickUpPickedUp(m_dwHnd[i]))
-            {
-                RakNet::BitStream bs;
-                bs.Write(i);
-                pNetGame->GetRakClient()->RPC(&RPC_PickedUpPickup, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-            }
+                CNetSend::PickedUpPickup(i, true);
             continue;
         }
         // COMMAND_HAS_PICKUP_BEEN_COLLECTED

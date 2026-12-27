@@ -7,21 +7,6 @@ class CPlayerPed;
 class CVehicle;
 class CEntity;
 
-#pragma pack(push, 1)
-// wire layout of SetSpawnInfo / RequestClass replies (0.3.7, no custom model)
-struct PLAYER_SPAWN_INFO
-{
-    uint8_t byteTeam;
-    int32_t iSkin;
-    uint8_t unk;
-    CVector vecPos;
-    float fRotation;
-    int32_t iSpawnWeapons[3];
-    int32_t iSpawnWeaponsAmmo[3];
-};
-#pragma pack(pop)
-VALIDATE_SIZE(PLAYER_SPAWN_INFO, 46);
-
 class CLocalPlayer;
 
 // null without a net game or before the player pool
@@ -75,7 +60,7 @@ public:
     int GetOptimumOnFootSendRate();
 
     // spawn and class selection
-    void SetSpawnInfo(PLAYER_SPAWN_INFO* pSpawn);
+    void SetSpawnInfo(const PLAYER_SPAWN_INFO* pSpawn);
     bool Spawn();
     void RequestClass(int iClass);
     void RequestSpawn();

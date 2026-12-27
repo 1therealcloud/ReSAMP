@@ -3,22 +3,6 @@
 #include "../../Core/Templates/NetPool.h"
 #include "../NetGame.h"
 
-#define MAX_MENU_ITEMS 12
-#define MAX_MENU_LINE 32
-#define MAX_COLUMNS 2
-
-#pragma pack(push, 1)
-// wire layout of the InitMenu interaction block (0.3.7)
-struct MENU_INT
-{
-    int32_t bMenu;
-    int32_t bRow[MAX_MENU_ITEMS];
-    int32_t bPadding[8 - ((MAX_MENU_ITEMS + 1) % 8)];
-};
-#pragma pack(pop)
-// only bMenu and bRow are sent (13 dwords), the padding keeps sa-mp's 64 byte block
-VALIDATE_SIZE(MENU_INT, 64);
-
 // sa-mp side data of one script menu, shown through the engine's CMenuSystem
 struct NetMenu
 {

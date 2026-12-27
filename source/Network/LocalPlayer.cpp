@@ -43,6 +43,7 @@
 #include "../World/Pools.h"
 #include "../World/World.h"
 #include "NetGame.h"
+#include "NetSend.h"
 #include "Pools/ActorPool.h"
 #include "Pools/ObjectPool.h"
 #include "Pools/PlayerPool.h"
@@ -88,11 +89,6 @@ int iNetModeSendMultiplier = 2;
 #define MODEL_HYDRA 520
 #define MODEL_RCCAM 594
 #define MODEL_NO_ENTRY 570
-
-static RakClientInterface* Rak()
-{
-    return pNetGame->GetRakClient();
-}
 
 // health and armour bytes: truncated through int64, low byte kept (no clamp)
 static uint8 PackFloat(float f)
@@ -501,10 +497,7 @@ void CLocalPlayer::SendOnFootFullSyncData()
 
     if (HasDataChanged(&ofSync, &m_OnFootData, sizeof(ofSync)))
     {
-        RakNet::BitStream bs;
-        bs.Write((uint8)ID_NET_PLAYER_SYNC);
-        bs.Write((char*)&ofSync, sizeof(ofSync));
-        Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        CNetSend::PlayerSync(ofSync);
         CSyncRecord::Add(INVALID_PLAYER_ID, ofSync);
     }
 }
@@ -564,10 +557,7 @@ void CLocalPlayer::SendInCarFullSyncData()
 
     if (HasDataChanged(&icSync, &m_InCarData, sizeof(icSync)))
     {
-        RakNet::BitStream bs;
-        bs.Write((uint8)ID_NET_VEHICLE_SYNC);
-        bs.Write((char*)&icSync, sizeof(icSync));
-        Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        CNetSend::VehicleSync(icSync);
         CSyncRecord::Add(INVALID_PLAYER_ID, icSync);
     }
 
@@ -599,10 +589,7 @@ void CLocalPlayer::SendTrailerData(uint16 wTrailerID)
 
     if (HasDataChanged(&trSync, &m_TrailerData, sizeof(trSync)))
     {
-        RakNet::BitStream bs;
-        bs.Write((uint8)ID_NET_TRAILER_SYNC);
-        bs.Write((char*)&trSync, sizeof(trSync));
-        Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        CNetSend::TrailerSync(trSync);
     }
 }
 
@@ -642,10 +629,7 @@ void CLocalPlayer::SendPassengerFullSyncData()
 
     if (HasDataChanged(&psSync, &m_PassengerData, sizeof(psSync)))
     {
-        RakNet::BitStream bs;
-        bs.Write((uint8)ID_NET_PASSENGER_SYNC);
-        bs.Write((char*)&psSync, sizeof(psSync));
-        Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        CNetSend::PassengerSync(psSync);
     }
 
     uint32 dwNow = TickCount();
@@ -691,10 +675,7 @@ void CLocalPlayer::SendAimSyncData()
 
     if (HasDataChanged(&aimSync, &m_AimData, sizeof(aimSync)))
     {
-        RakNet::BitStream bs;
-        bs.Write((uint8)ID_NET_AIM_SYNC);
-        bs.Write((char*)&aimSync, sizeof(aimSync));
-        Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        CNetSend::AimSync(aimSync);
     }
 }
 
@@ -716,10 +697,7 @@ void CLocalPlayer::SendUnoccupiedData(uint16 wVehicleID, uint8 byteSeat)
     unSync.vecTurnSpeed = pVehicle->GetTurnSpeed();
     unSync.fHealth = pVehicle->m_nHealth;
 
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_UNOCCUPIED_SYNC);
-    bs.Write((char*)&unSync, sizeof(unSync));
-    Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+    CNetSend::UnoccupiedSync(unSync);
 
     if (NetVehicle* pNet = pNetGame->GetVehiclePool()->GetSlot(wVehicleID))
     {
@@ -800,21 +778,12 @@ void CLocalPlayer::SendSpectatorData()
     // the camera matrix position
     spSync.vecPos = TheCamera.GetPosition();
 
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_SPECTATOR_SYNC);
-    bs.Write((char*)&spSync, sizeof(spSync));
-    Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE, 1);
+    CNetSend::SpectatorSync(spSync);
 }
 
 void CLocalPlayer::SendStatsUpdate()
 {
-    RakNet::BitStream bs;
-    int iMoney = CWorld::Players[0].Score;
-    uint32 dwDrunk = GetDrunkLevel();
-    bs.Write((uint8)ID_NET_STATS_UPDATE);
-    bs.Write(iMoney);
-    bs.Write(dwDrunk);
-    Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE, 0);
+    CNetSend::Stats(CWorld::Players[0].Score, GetDrunkLevel());
 }
 
 // sa-mp's CPed::GetDeathInfo
@@ -859,59 +828,32 @@ void CLocalPlayer::SendWastedNotification()
     uint16 wKiller;
     uint8 byteReason = GetDeathInfo(&wKiller);
 
-    RakNet::BitStream bs;
-    bs.Write(byteReason);
-    bs.Write(wKiller);
-    Rak()->RPC(&RPC_Death, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::Death(byteReason, wKiller);
 }
 
 void CLocalPlayer::SendBulletSyncData(BULLET_SYNC_DATA* pData)
 {
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_BULLET_SYNC);
-    bs.Write((char*)pData, sizeof(BULLET_SYNC_DATA));
-    Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 0);
+    CNetSend::BulletSync(*pData);
 }
 
 void CLocalPlayer::SendTakeDamage(uint16 wPlayerID, float fDamage, int iWeapon, int iBodyPart)
 {
-    RakNet::BitStream bs;
-    bs.Write(true);
-    bs.Write(wPlayerID);
-    bs.Write(fDamage);
-    bs.Write(iWeapon);
-    bs.Write(iBodyPart);
-    Rak()->RPC(&RPC_GiveTakeDamage, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::Damage(true, wPlayerID, fDamage, iWeapon, iBodyPart);
 }
 
 void CLocalPlayer::SendGiveDamage(uint16 wPlayerID, float fDamage, int iWeapon, int iBodyPart)
 {
-    RakNet::BitStream bs;
-    bs.Write(false);
-    bs.Write(wPlayerID);
-    bs.Write(fDamage);
-    bs.Write(iWeapon);
-    bs.Write(iBodyPart);
-    Rak()->RPC(&RPC_GiveTakeDamage, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::Damage(false, wPlayerID, fDamage, iWeapon, iBodyPart);
 }
 
 void CLocalPlayer::SendGiveActorDamage(uint16 wActorID, float fDamage, int iWeapon, int iBodyPart)
 {
-    RakNet::BitStream bs;
-    bs.Write(false);
-    bs.Write(wActorID);
-    bs.Write(fDamage);
-    bs.Write(iWeapon);
-    bs.Write(iBodyPart);
-    Rak()->RPC(&RPC_GiveActorDamage, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::ActorDamage(wActorID, fDamage, iWeapon, iBodyPart);
 }
 
 void CLocalPlayer::SendEnterVehicleNotification(uint16 wVehicleID, bool bPassenger)
 {
-    RakNet::BitStream bs;
-    bs.Write(wVehicleID);
-    bs.Write((uint8)(bPassenger ? 1 : 0));
-    Rak()->RPC(&RPC_EnterVehicle, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    CNetSend::EnterVehicle(wVehicleID, bPassenger);
 
     CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
     if (pVehicle && IsTrainPartModel(pVehicle->GetModelIndex()))
@@ -936,16 +878,12 @@ void CLocalPlayer::SendExitVehicleNotification(uint16 wVehicleID)
     if (IsRCVehicleModel(pVehicle->GetModelIndex()))
         return;
 
-    RakNet::BitStream bs;
-    bs.Write(wVehicleID);
-    Rak()->RPC(&RPC_ExitVehicle, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    CNetSend::ExitVehicle(wVehicleID);
 }
 
 void CLocalPlayer::SendInteriorChange(uint8 byteInterior)
 {
-    RakNet::BitStream bs;
-    bs.Write(byteInterior);
-    Rak()->RPC(&RPC_SetInteriorId, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+    CNetSend::Interior(byteInterior);
 }
 
 void CLocalPlayer::SendVehicleDamage(uint16 wVehicleID)
@@ -989,13 +927,7 @@ void CLocalPlayer::SendVehicleDamage(uint16 wVehicleID)
     m_byteLastLightDamage = byteLights;
     m_byteLastTireDamage = byteTires;
 
-    RakNet::BitStream bs;
-    bs.Write(wVehicleID);
-    bs.Write(dwPanels);
-    bs.Write(dwDoors);
-    bs.Write(byteLights);
-    bs.Write(byteTires);
-    Rak()->RPC(&RPC_DamageVehicle, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+    CNetSend::VehicleDamage(wVehicleID, dwPanels, dwDoors, byteLights, byteTires);
 }
 
 void CLocalPlayer::UpdateWeapons()
@@ -1024,10 +956,7 @@ void CLocalPlayer::UpdateWeapons()
         return;
     m_byteCurrentWeapon = byteWeapon;
 
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_WEAPONS_UPDATE);
-    bs.Write(m_wAimedPlayer);
-    bs.Write(m_wAimedActor);
+    std::vector<SWeaponSlot> slots;
 
     for (int i = 0; i < 13; i++)
     {
@@ -1037,16 +966,14 @@ void CLocalPlayer::UpdateWeapons()
         {
             m_byteLastWeapon[i] = (uint8)dwType;
             m_dwLastAmmo[i] = dwAmmo;
-            bs.Write((uint8)i);
-            bs.Write((uint8)dwType);
-            bs.Write((uint16)dwAmmo);
+            slots.push_back({(uint8)i, (uint8)dwType, (uint16)dwAmmo});
             bChanged = true;
         }
     }
     if (bChanged)
     {
         m_dwLastWeaponsUpdateTick = TickCount();
-        Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE, 0);
+        CNetSend::Weapons(m_wAimedPlayer, m_wAimedActor, slots);
     }
 }
 
@@ -1196,15 +1123,10 @@ void CLocalPlayer::UpdateCameraTarget()
     m_wCameraTarget[2] = wPlayer;
     m_wCameraTarget[3] = wActor;
 
-    RakNet::BitStream bs;
-    bs.Write(wObject);
-    bs.Write(wVehicle);
-    bs.Write(wPlayer);
-    bs.Write(wActor);
-    Rak()->RPC(&RPC_CameraTarget, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::CameraTarget(wObject, wVehicle, wPlayer, wActor);
 }
 
-void CLocalPlayer::SetSpawnInfo(PLAYER_SPAWN_INFO* pSpawn)
+void CLocalPlayer::SetSpawnInfo(const PLAYER_SPAWN_INFO* pSpawn)
 {
     memcpy(&m_SpawnInfo, pSpawn, sizeof(PLAYER_SPAWN_INFO));
     m_bHasSpawnInfo = true;
@@ -1266,8 +1188,7 @@ bool CLocalPlayer::Spawn()
     m_bIsActive = true;
     m_bWaitingForSpawnRequestReply = false;
 
-    RakNet::BitStream bs;
-    Rak()->RPC(&RPC_Spawn, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    CNetSend::Spawn();
 
     m_dwZoneDisplayTick = TickCount() + 1000;
     return true;
@@ -1275,9 +1196,7 @@ bool CLocalPlayer::Spawn()
 
 void CLocalPlayer::RequestClass(int iClass)
 {
-    RakNet::BitStream bs;
-    bs.Write(iClass);
-    Rak()->RPC(&RPC_RequestClass, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+    CNetSend::RequestClass(iClass);
 }
 
 // samp: only from the class selection, the reply decides
@@ -1285,8 +1204,7 @@ void CLocalPlayer::RequestSpawn()
 {
     if (!m_bClassSelectionActive)
         return;
-    RakNet::BitStream bs;
-    Rak()->RPC(&RPC_RequestSpawn, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+    CNetSend::RequestSpawn();
     m_bWaitingForSpawnRequestReply = true;
 }
 
@@ -1439,11 +1357,7 @@ void CLocalPlayer::Say(const char* szText)
     // the client's text is utf-8, the server's in its charset
     char szServerText[256];
     Utf8ToServer(szText, szServerText, sizeof(szServerText));
-    uint8 byteLen = (uint8)strlen(szServerText);
-    RakNet::BitStream bs;
-    bs.Write(byteLen);
-    bs.Write(szServerText, byteLen);
-    Rak()->RPC(&RPC_Chat, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+    CNetSend::Chat(szServerText);
 }
 
 void CLocalPlayer::SendCommand(const char* szCmd)
@@ -1452,11 +1366,7 @@ void CLocalPlayer::SendCommand(const char* szCmd)
         return;
     char szServerCmd[256 * 4 + 1];
     Utf8ToServer(szCmd, szServerCmd, sizeof(szServerCmd));
-    int iLen = (int)strlen(szServerCmd);
-    RakNet::BitStream bs;
-    bs.Write(iLen);
-    bs.Write(szServerCmd, iLen);
-    Rak()->RPC(&RPC_ServerCommand, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
+    CNetSend::Command(szServerCmd);
 }
 
 void CLocalPlayer::ToggleSpectating(bool bToggle)
