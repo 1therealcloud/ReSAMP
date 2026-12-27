@@ -41,3 +41,6 @@
 [submodule "third-party/zstd"]
 	path = third-party/zstd
 	url = https://github.com/facebook/zstd
+[submodule "third-party/BugTrap"]
+	path = third-party/BugTrap
+	url = https://github.com/OpenXRay/BugTrap.git

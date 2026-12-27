@@ -728,7 +728,7 @@ static rw::bool32 ShowDeviceDialog(void* instance, void* window)
 #if defined(PLATFORM_WINDOWS)
     // silentpatch: dpi unaware, so windows scales the dialog up
     DPI_AWARENESS_CONTEXT oldDpiContext = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
-    rw::bool32 result = DialogBoxParamA((HINSTANCE)instance, MAKEINTRESOURCE(104), (HWND)window, DialogFunc, 0) != 0;
+    rw::bool32 result = DialogBoxParamA((HINSTANCE)instance, MAKEINTRESOURCE(1104), (HWND)window, DialogFunc, 0) != 0;
     SetThreadDpiAwarenessContext(oldDpiContext);
     return result;
 #else

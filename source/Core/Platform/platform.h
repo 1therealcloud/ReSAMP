@@ -164,6 +164,9 @@ bool IsMemoryReadable(const void* memory, size_t size);
 // have (windows' error reporting, the signal's default). Not on every platform
 typedef void (*CrashReportProc)(const char* cause, const char* location);
 void InstallCrashHandler(const char* path, CrashReportProc proc);
+// from a CrashReportProc: a window with the report to look through and save, reason is the code's own words on the error
+// or empty. False where there's none, then a message box is to do
+bool ShowCrashReport(const char* title, const char* reason);
 // a fatal error the code found itself (abort, std::terminate, a pure virtual call), reported as a crash
 [[noreturn]] void RaiseFatalError();
 // runs proc, false if it faulted on a bad pointer (it's left where it was, the crash handler isn't called)

@@ -1,4 +1,4 @@
-// the device selection dialog (gta_sa.rc's 104), windows only
+// the device selection dialog (gta_sa.rc's 1104), windows only
 // windows' types and messages, which the gui takes (windows.h itself on windows)
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
@@ -36,7 +36,7 @@ static void Resolutions(HWND wnd)
     }
 }
 
-// the device selection dialog (gta_sa.rc's 104), win32's
+// the device selection dialog (gta_sa.rc's 1104), win32's
 static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);

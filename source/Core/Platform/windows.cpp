@@ -3,6 +3,7 @@
 
 #include "../Charset.h"
 #include "../_crt_extensions.h"
+#include "CrashWindow.h"
 #include "platform.h"
 
 #include <SDL3/SDL.h>
@@ -478,6 +479,8 @@ bool IsMemoryReadable(const void* memory, size_t size)
 static char s_crashPath[GAME_MAX_PATH];
 static LPTOP_LEVEL_EXCEPTION_FILTER s_previousFilter;
 static CrashReportProc s_crashProc;
+// the exception being reported, while s_crashProc runs
+static EXCEPTION_POINTERS* s_crashPointers;
 static bool s_bSymbols;
 
 // RaiseFatalError's, an application code (bit 29) no system exception has
@@ -681,6 +684,10 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     }
     fclose(file);
 
+    // bugtrap can't have the symbols while anyone holds them, tracy does too in its build
+    for (int i = 0; i < 4 && SymCleanup(GetCurrentProcess()); i++)
+        ;
+    s_crashPointers = pointers;
     if (s_crashProc)
         s_crashProc(cause, location);
 
@@ -700,15 +707,27 @@ bool RunGuarded(void (*proc)(void*), void* data)
     return true;
 }
 
+bool ShowCrashReport(const char* title, const char* reason)
+{
+    return s_crashPointers && ShowCrashWindow(s_crashPointers, title, reason, s_crashPath);
+}
+
 void InstallCrashHandler(const char* path, CrashReportProc proc)
 {
     if (!path || s_crashPath[0])
         return;
     SDL_strlcpy(s_crashPath, path, sizeof(s_crashPath));
     s_crashProc = proc;
+    InitCrashWindow();
     // now, the symbols can't be loaded in the filter; the pdb next to the exe gives the functions and lines
     SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES | SYMOPT_FAIL_CRITICAL_ERRORS);
-    s_bSymbols = SymInitialize(GetCurrentProcess(), NULL, TRUE) != FALSE;
+    // the exe's folder by name, the search is in the working one otherwise
+    wchar_t folder[MAX_PATH];
+    DWORD length = GetModuleFileNameW(NULL, folder, MAX_PATH);
+    wchar_t* name = length && length < MAX_PATH ? wcsrchr(folder, L'\\') : NULL;
+    if (name)
+        *name = L'\0';
+    s_bSymbols = SymInitializeW(GetCurrentProcess(), name ? folder : NULL, TRUE) != FALSE;
     s_previousFilter = SetUnhandledExceptionFilter(CrashFilter);
 }
 

@@ -555,6 +555,11 @@ static void CrashHandler(int signal, siginfo_t* info, void* userContext)
         raise(signal);
 }
 
+bool ShowCrashReport(const char*, const char*)
+{
+    return false;
+}
+
 void InstallCrashHandler(const char* path, CrashReportProc proc)
 {
     if (!path || s_crashPath[0])

@@ -53,10 +53,13 @@ static void OnCrashReported(const char* cause, const char* location)
         fclose(file);
     }
 
+    ExceptionsMinimizeWindow();
+    if (ShowCrashReport(s_title, s_reason))
+        return;
+
     char message[2048];
     snprintf(message, sizeof(message), "The game crashed.\n\n%s%sCause: %s\nWhere: %s\n\nThe report is at the end of %s", s_reason, s_reason[0] ? "\n" : "", cause, location,
              s_logPath);
-    ExceptionsMinimizeWindow();
     ShowMessageBox(s_title, message, MESSAGEBOX_ERROR);
 }
 

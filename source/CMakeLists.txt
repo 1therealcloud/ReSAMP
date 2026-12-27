@@ -397,7 +397,7 @@ add_executable(gta_sa WIN32
 )
 
 if(WIN32)
-	target_sources(gta_sa PRIVATE App/gta_sa.rc App/DeviceDialog.cpp Core/Platform/windows.cpp)
+	target_sources(gta_sa PRIVATE App/gta_sa.rc App/DeviceDialog.cpp Core/Platform/CrashWindow.cpp Core/Platform/windows.cpp)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	target_sources(gta_sa PRIVATE Core/Platform/posix.cpp Core/Platform/linux.cpp)
 elseif(APPLE)
@@ -454,7 +454,7 @@ target_link_libraries(gta_sa PRIVATE librw RakNet SDL3::SDL3 CURL::libcurl Freet
 
 if(WIN32)
 	target_compile_definitions(gta_sa PRIVATE WIN32 _WINDOWS _WINSOCKAPI_ CURL_STATICLIB)
-	target_link_libraries(gta_sa PRIVATE iconv winmm ws2_32 crypt32 secur32 bcrypt iphlpapi imm32 setupapi version cfgmgr32 psapi comctl32 dbghelp)
+	target_link_libraries(gta_sa PRIVATE iconv winmm ws2_32 crypt32 secur32 bcrypt iphlpapi imm32 setupapi version cfgmgr32 psapi comctl32 dbghelp BugTrap)
 	if(MSVC)
 		target_compile_options(gta_sa PRIVATE /W3)
 		# the symbols' name alone goes into the binary, not the path it was built at

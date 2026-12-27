@@ -64,6 +64,8 @@ if(WIN32)
 		iconv/libcharset/lib/localcharset.c)
 	target_compile_definitions(iconv PRIVATE BUILDING_LIBICONV BUILDING_LIBCHARSET LIBDIR="" _CRT_SECURE_NO_WARNINGS)
 	target_include_directories(iconv PUBLIC iconv PRIVATE iconv/lib iconv/libcharset/include)
+
+	include(bugtrap.cmake)
 elseif(APPLE)
 	# the system's
 	find_package(CURL REQUIRED)
