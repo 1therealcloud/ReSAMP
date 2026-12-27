@@ -45,12 +45,13 @@ int CPedGeometryAnalyser::ComputePedShotSide(const CPed& ped, const CVector& Sho
 
     angle += PI / 4.0f;
 
-    if (angle < 0.0f)
+    // a remote player's heading isn't kept within pi
+    while (angle < 0.0f)
         angle += TWOPI;
 
     int quadrant = angle / HALFPI;
 
-    return quadrant;
+    return quadrant % 4;
 }
 
 int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector& vPos, const CVector* segmentplane_normals, const float* segmentplane_ds)
