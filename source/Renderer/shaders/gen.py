@@ -61,6 +61,9 @@ vk = [
 	("overlay_frag", "overlay.frag", []),
 ]
 
+# the curved triangles', lit by pixel
+vk += [("pipe_pixel" + name[4:], src, defs + ["-DPIXEL_LIGHT"] + FULLLIGHT) for name, src, defs in vk if src == "pipe.frag"]
+
 for name, src, defs in vk:
 	out = os.path.join(here, "vk", "spv", name + ".spv.inc")
 	# an absolute src stays as it is

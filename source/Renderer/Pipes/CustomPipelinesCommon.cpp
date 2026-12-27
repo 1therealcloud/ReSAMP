@@ -30,6 +30,18 @@
 #include "../shaders/vk/spv/pipe_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_fullLight_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_rt_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_rt_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_rt_stochastic_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_rt_stochastic_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_ssr_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_ssr_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_ssr_stochastic_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_ssr_stochastic_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_stochastic_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_pixel_stochastic_noAT_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_rt_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_rt_noAT_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_rt_stochastic_frag.spv.inc"
@@ -126,10 +138,10 @@ static const float RT_GLASS_F0_SHININESS = 0.25f;
 // the curved triangles: a curved edge near the camera is cut in up to TESS_MAX_FACTOR segments, as many as keep
 // them about TESS_ERROR_PIXELS off the curve on the screen, and they fade out to the flat triangles between these
 // distances from the camera
-static const float TESS_MAX_FACTOR = 12.0f;
-static const float TESS_ERROR_PIXELS = 0.5f;
-static const float TESS_FADE_START = 20.0f;
-static const float TESS_FADE_END = 35.0f;
+static const float TESS_MAX_FACTOR = 16.0f;
+static const float TESS_ERROR_PIXELS = 0.3f;
+static const float TESS_FADE_START = 40.0f;
+static const float TESS_FADE_END = 60.0f;
 
 // an atomic's meshes drawn opaque first, up to this many
 static const int32 MAX_ORDERED_MESHES = 64;
@@ -229,17 +241,33 @@ bool CustomPipeOpen()
                         if (!pShader && reflect == PIPE_REFLECT_RT)
                             s_bRtShaders = false;
                     }
-    // the cars' curved triangles need the device's tessellation, the plain vertex shader feeds them
+    // the cars' curved triangles need the device's tessellation, the plain vertex shader feeds them. lit by pixel
     s_bTessShaders = false;
     if (rw::vk::tessellationSupported())
     {
+        Spirv pixelFs[NUM_PIPE_REFLECTS][2][2] = {
+            {
+                {{pipe_pixel_noAT_frag_spv, sizeof(pipe_pixel_noAT_frag_spv)}, {pipe_pixel_frag_spv, sizeof(pipe_pixel_frag_spv)}},
+                {{pipe_pixel_stochastic_noAT_frag_spv, sizeof(pipe_pixel_stochastic_noAT_frag_spv)}, {pipe_pixel_stochastic_frag_spv, sizeof(pipe_pixel_stochastic_frag_spv)}},
+            },
+            {
+                {{pipe_pixel_ssr_noAT_frag_spv, sizeof(pipe_pixel_ssr_noAT_frag_spv)}, {pipe_pixel_ssr_frag_spv, sizeof(pipe_pixel_ssr_frag_spv)}},
+                {{pipe_pixel_ssr_stochastic_noAT_frag_spv, sizeof(pipe_pixel_ssr_stochastic_noAT_frag_spv)},
+                 {pipe_pixel_ssr_stochastic_frag_spv, sizeof(pipe_pixel_ssr_stochastic_frag_spv)}},
+            },
+            {
+                {{pipe_pixel_rt_noAT_frag_spv, sizeof(pipe_pixel_rt_noAT_frag_spv)}, {pipe_pixel_rt_frag_spv, sizeof(pipe_pixel_rt_frag_spv)}},
+                {{pipe_pixel_rt_stochastic_noAT_frag_spv, sizeof(pipe_pixel_rt_stochastic_noAT_frag_spv)},
+                 {pipe_pixel_rt_stochastic_frag_spv, sizeof(pipe_pixel_rt_stochastic_frag_spv)}},
+            },
+        };
         s_bTessShaders = true;
         for (int32 reflect = 0; reflect < (s_bRtShaders ? NUM_PIPE_REFLECTS : PIPE_REFLECT_RT); reflect++)
             for (int32 light = 0; light < 2; light++)
                 for (int32 stochastic = 0; stochastic < 2; stochastic++)
                     for (int32 alphaTest = 0; alphaTest < 2; alphaTest++)
                     {
-                        const Spirv& frag = fs[reflect][stochastic][alphaTest];
+                        const Spirv& frag = pixelFs[reflect][stochastic][alphaTest];
                         rwpipe::Shader*& pShader = s_pipeTessShaders[reflect][light][stochastic][alphaTest];
                         pShader = rwpipe::Shader::createTess(vs[0][light].code, vs[0][light].size, pipe_tesc_spv, sizeof(pipe_tesc_spv), pipe_tese_spv, sizeof(pipe_tese_spv),
                                                              frag.code, frag.size);
