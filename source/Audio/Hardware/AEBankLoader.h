@@ -2,6 +2,8 @@
 
 #include "../../Core/_types.h"
 
+#include <mutex>
+
 struct tVirtualChannelSettings;
 
 // the most sounds a bank holds
@@ -78,6 +80,9 @@ protected:
     int16 field_668;
     int16 field_66a;
     int16 field_66c[60]; // a bank slot's: 60 from the 0x6e4 bytes CAEAudioHardware::Initialise allocates
+    // the requests and what the slots hold: the game asks and looks, the sound thread reads the banks in. It alone changes the
+    // slots, so it doesn't lock to look at them, and copies a bank without it
+    std::recursive_mutex m_lock;
 
 public:
     CAEBankLoader();

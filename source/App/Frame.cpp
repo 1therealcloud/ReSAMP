@@ -144,8 +144,7 @@ static void ProcessGame(bool bDrawn)
         GuiProcess(bScene);
     }
 
-    // the sounds' job reads the entities, the camera and the player from here on
-    AudioEngine.Service(true);
+    AudioEngine.Service();
 
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_END);
 }
@@ -156,9 +155,6 @@ static void BuildScene()
     CRenderer::ConstructRenderList();
 
     CRenderer::PreRender();
-
-    // the peds' shots come next: up to here nothing starts a sound, loads a bank, moves the camera or deletes an entity
-    AudioEngine.FinishService();
 
     CWorld::ProcessPedsAfterPreRender();
     NetGameProcessPedsAfterPreRender();
@@ -194,7 +190,6 @@ static void BuildScene()
 
 static void BuildMenu()
 {
-    AudioEngine.FinishService();
     CHud::BeforeRender();
     GuiBeforeRender();
 }
@@ -412,7 +407,6 @@ void Idle(void* param)
     if (!bDrawn)
     {
         rw::vk::flushGpuWork();
-        AudioEngine.FinishService();
         return;
     }
     const uint64 waited = SDL_GetTicksNS();

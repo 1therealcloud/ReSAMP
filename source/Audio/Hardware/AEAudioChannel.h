@@ -3,10 +3,12 @@
 #include "../../Core/_types.h"
 #include "AEAudioMixer.h"
 
+#include <atomic>
+
 class CVector;
 
 // defined in AEAudioChannel.cpp
-extern int g_numSoundChannelsUsed;
+extern std::atomic<int> g_numSoundChannelsUsed;
 
 class CAEAudioChannel
 {

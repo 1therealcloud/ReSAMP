@@ -2,8 +2,8 @@
 
 #include "../Collision/ColPoint.h"
 #include "../Collision/SurfaceTable.h"
+#include "../Core/Log.h"
 #include "../Core/Maths/Maths.h"
-#include "../Core/Threading/JobManager.h"
 #include "../Core/Timer.h"
 #include "../GUI/Menu/ExtraSettings.h"
 #include "../ModelInfo/ModelIds.h"
@@ -19,6 +19,7 @@
 #include "Hardware/AEAudioHardware.h"
 #include "Hardware/AEAudioUtility.h"
 
+#include <SDL3/SDL.h>
 #include <tracy/Tracy.hpp>
 
 static const float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
@@ -53,7 +54,6 @@ CAESound::CAESound(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudioEntity
     m_bCurrentlyInUse = TRUE;
     m_bPhysicallyPlaying = FALSE;
     m_nPlayTime = 0;
-    m_ListenerVolume = AE_VOLUME_SILENT;
     m_RelativePlaybackFrequency = 1.0f;
 
     m_fHeadroom = 0.0f;
@@ -89,7 +89,6 @@ CAESound::CAESound(CAESound& CS)
     m_bCurrentlyInUse = CS.m_bCurrentlyInUse;
     m_nPlayTime = CS.m_nPlayTime;
     m_bPhysicallyPlaying = CS.m_bPhysicallyPlaying;
-    m_ListenerVolume = CS.m_ListenerVolume;
     m_RelativePlaybackFrequency = CS.m_RelativePlaybackFrequency;
     m_bRequestedStopped = CS.m_bRequestedStopped;
     m_fHeadroom = CS.m_fHeadroom;
@@ -143,7 +142,6 @@ CAESound& CAESound::operator=(CAESound& CS)
     m_bCurrentlyInUse = CS.m_bCurrentlyInUse;
     m_nPlayTime = CS.m_nPlayTime;
     m_bPhysicallyPlaying = CS.m_bPhysicallyPlaying;
-    m_ListenerVolume = CS.m_ListenerVolume;
     m_RelativePlaybackFrequency = CS.m_RelativePlaybackFrequency;
     m_bRequestedStopped = CS.m_bRequestedStopped;
     m_fHeadroom = CS.m_fHeadroom;
@@ -194,7 +192,6 @@ void CAESound::Initialise(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudi
     m_nPlayTime = PlayTime;
 
     m_bPhysicallyPlaying = FALSE;
-    m_ListenerVolume = AE_VOLUME_SILENT;
 
     m_RelativePlaybackFrequency = 1.0f;
 
@@ -456,40 +453,6 @@ void CAESound::UpdatePlayTime(int16 VirtualChannelSoundLength, int16 VirtualChan
     }
 }
 
-void CAESound::CalculateVolume()
-{
-    float Distance;
-    float NormalisedDistance;
-    CVector RelativePosition;
-
-    if (GetFrontEnd())
-    {
-        m_ListenerVolume = GetEmittedVolume();
-    }
-    else
-    {
-        GetRelativePosition(&RelativePosition);
-        Distance = RelativePosition.Magnitude();
-        NormalisedDistance = Distance / GetRollOffFactor();
-        m_ListenerVolume =
-            GetEmittedVolume() + CAEAudioEnvironment::GetDistanceAttenuation(NormalisedDistance) + CAEAudioEnvironment::GetDirectionalMikeAttenuation(RelativePosition);
-    }
-
-    m_ListenerVolume -= GetHeadroom();
-}
-
-void CAESound::GetRelativePosition(CVector* pRelativePosition)
-{
-    if (!GetFrontEnd())
-    {
-        CAEAudioEnvironment::GetPositionRelativeToCamera(pRelativePosition, GetpPosition());
-    }
-    else
-    {
-        *pRelativePosition = *GetpPosition();
-    }
-}
-
 void CAESound::CalculateFrequency()
 {
     if (m_FrequencyVariance > 0.0f && m_FrequencyVariance < m_RelativeFrequency)
@@ -545,6 +508,7 @@ bool CAESoundManager::Initialise()
         return false;
 
     m_PhysicallyPlayingSoundList = new CAEPhysicallyPlayingSound[m_AllocatedPhysicalChannels];
+    m_aChannelIds = new uint32[m_AllocatedPhysicalChannels];
     m_ChannelPosition = new int16[m_AllocatedPhysicalChannels];
     m_PrioritisedSoundList = new tSoundReference[m_AllocatedPhysicalChannels];
 
@@ -563,13 +527,32 @@ bool CAESoundManager::Initialise()
     m_bManualPause = false;
     m_fInCar = 0.0f;
 
+    m_bGiven = m_bStatesNew = m_bStops = false;
+    m_pFrameGiven = SDL_CreateSemaphore(0);
+    m_pFrameDone = SDL_CreateSemaphore(0);
+    // without it the game does its part itself
+    m_pThread = SDL_CreateThread(ThreadMain, "Sound", this);
+    if (!m_pThread)
+        CLog::Print("! audio: the sound thread couldn't be created: %s", SDL_GetError());
+
     return true;
 }
 
 void CAESoundManager::Terminate()
 {
-    WaitForService();
+    WaitForChannels();
+    if (m_pThread)
+    {
+        m_bStops = true;
+        SDL_SignalSemaphore(m_pFrameGiven);
+        SDL_WaitThread(m_pThread, NULL);
+        m_pThread = NULL;
+    }
+    SDL_DestroySemaphore(m_pFrameGiven);
+    SDL_DestroySemaphore(m_pFrameDone);
+
     delete[] m_PhysicallyPlayingSoundList;
+    delete[] m_aChannelIds;
     delete[] m_ChannelPosition;
     delete[] m_PrioritisedSoundList;
 
@@ -580,7 +563,6 @@ void CAESoundManager::Terminate()
 
 void CAESoundManager::Reset()
 {
-    WaitForService();
     int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
@@ -594,13 +576,14 @@ void CAESoundManager::Reset()
 
 void CAESoundManager::PauseManually(bool On)
 {
-    WaitForService();
     m_bManualPause = On;
 }
 
 // optimisation: a channel's rays every few ms (two a frame at 60 fps) whatever the frame rate, a new sound's at once
 static const int32 OCCLUSION_RAY_MS = 8;
 static const int32 OCCLUSION_RAYS_MAX = 4;
+// the new sounds that get theirs in a frame, the rest start with the next ones
+static const int32 OCCLUSION_NEW_SOUNDS_MAX = 8;
 static const float OCCLUSION_FADE_MS = 200.0f;
 // closer there's nothing between, and the ray stops short of the sound, often on a wall or in a door
 static const float OCCLUSION_MIN_DISTANCE = 2.0f;
@@ -655,38 +638,38 @@ static float GetOcclusion(CAESound* pSound)
     return occlusion;
 }
 
-// eased to what the rays of the frames before found
-void CAESoundManager::EaseOcclusion()
-{
-    float step = m_nTimeElapsed / OCCLUSION_FADE_MS;
-    for (int32 i = 0; i < m_AllocatedPhysicalChannels; i++)
-    {
-        tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
-        if (ref == -1 || m_afOcclusionTarget[ref] < 0.0f)
-            continue;
-        float& occlusion = m_afOcclusion[ref];
-        float target = m_afOcclusionTarget[ref];
-        occlusion = occlusion < target ? CMaths::Min(occlusion + step, target) : CMaths::Max(occlusion - step, target);
-    }
-}
-
-// the rays, the main thread's: the world isn't for two to scan. The new sounds waited for theirs to start
-void CAESoundManager::UpdateOcclusion()
+// eased to what the rays found, the main thread's: the world isn't for two to scan. A new sound behind a wall starts muffled,
+// it waits for its ray
+void CAESoundManager::UpdateOcclusion(int16 TimeElapsed)
 {
     ZoneScopedN("UpdateOcclusion");
 
-    if (!m_AllocatedPhysicalChannels)
-        return;
-    for (int32 i = 0; i < m_AllocatedPhysicalChannels; i++)
+    float step = TimeElapsed / OCCLUSION_FADE_MS;
+    int32 numNew = 0, numPlaying = 0;
+    tSoundReference aPlaying[MAX_VIRTUAL_SOUNDS];
+    for (int16 i = 0; i < m_nSoundsInUseEnd; i++)
     {
-        if (!(m_nChannelsHeld >> i & 1))
+        CAESound& sound = m_VirtuallyPlayingSoundList[i];
+        if (!sound.GetCurrentlyInUse())
             continue;
-        tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
-        m_afOcclusion[ref] = m_afOcclusionTarget[ref] = GetOcclusion(&m_VirtuallyPlayingSoundList[ref]);
-        SetChannelLowPass(i);
+        float& occlusion = m_afOcclusion[i];
+        float& target = m_afOcclusionTarget[i];
+        if (target < 0.0f && sound.HasStarted() && !sound.GetRequestedStopped())
+        {
+            if (sound.GetFrontEnd())
+                occlusion = target = 0.0f;
+            else if (numNew++ < OCCLUSION_NEW_SOUNDS_MAX)
+                occlusion = target = GetOcclusion(&sound);
+        }
+        if (!sound.GetPhysicallyPlaying())
+            continue;
+        aPlaying[numPlaying++] = i;
+        if (target >= 0.0f)
+            occlusion = occlusion < target ? CMaths::Min(occlusion + step, target) : CMaths::Max(occlusion - step, target);
     }
-    if (m_nTimeElapsed > 0)
-        m_nOcclusionRayTime += m_nTimeElapsed;
+
+    if (TimeElapsed > 0)
+        m_nOcclusionRayTime += TimeElapsed;
     int32 rays = m_nOcclusionRayTime / OCCLUSION_RAY_MS;
     if (rays >= OCCLUSION_RAYS_MAX)
     {
@@ -697,9 +680,10 @@ void CAESoundManager::UpdateOcclusion()
         m_nOcclusionRayTime -= rays * OCCLUSION_RAY_MS;
     for (int32 i = 0; i < rays; i++)
     {
-        tSoundReference ref = m_PhysicallyPlayingSoundList[m_nNextOcclusionChannel++ % m_AllocatedPhysicalChannels].GetSoundReference();
-        if (ref != -1 && !m_VirtuallyPlayingSoundList[ref].GetFrontEnd())
-            m_afOcclusionTarget[ref] = GetOcclusion(&m_VirtuallyPlayingSoundList[ref]);
+        // as many turns as there are channels, however few of them play
+        int32 turn = m_nNextOcclusionSound++ % m_AllocatedPhysicalChannels;
+        if (turn < numPlaying && !m_VirtuallyPlayingSoundList[aPlaying[turn]].GetFrontEnd())
+            m_afOcclusionTarget[aPlaying[turn]] = GetOcclusion(&m_VirtuallyPlayingSoundList[aPlaying[turn]]);
     }
 }
 
@@ -728,50 +712,68 @@ static bool IsClosedCar(CVehicle* pVehicle)
     return true;
 }
 
-void CAESoundManager::SetChannelLowPass(int32 nChannel)
+void CAESoundManager::SetChannelLowPass(int32 nChannel, const tAEVoice& voice)
 {
-    tSoundReference ref = m_PhysicallyPlayingSoundList[nChannel].GetSoundReference();
-    CAESound* pSound = &m_VirtuallyPlayingSoundList[ref];
-    float gain = 1.0f, gainHF = pSound->GetGainHF();
-    if (!pSound->GetFrontEnd())
+    const bool bFrontEnd = (voice.nFlags & AE_CHANNEL_FRONT_END) != 0;
+    float gain = 1.0f, gainHF = voice.fGainHF;
+    if (!bFrontEnd)
     {
-        gainHF *= CAEAudioEnvironment::GetAirAbsorption((*pSound->GetpPosition() - TheCamera.GetPosition()).Magnitude());
-        if (m_bOcclusion)
+        gainHF *= CAEAudioEnvironment::GetAirAbsorption((voice.vPosition - m_frame.listener.vCamera).Magnitude());
+        gain = 1.0f + (OCCLUSION_GAIN - 1.0f) * voice.fOcclusion;
+        gainHF *= 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * voice.fOcclusion;
+        if (m_frame.bUnderwater)
         {
-            float occlusion = m_afOcclusion[ref];
-            gain = 1.0f + (OCCLUSION_GAIN - 1.0f) * occlusion;
-            gainHF *= 1.0f + (OCCLUSION_GAIN_HF - 1.0f) * occlusion;
-            if (m_bUnderwater)
-            {
-                gain *= UNDERWATER_GAIN;
-                gainHF *= UNDERWATER_GAIN_HF;
-            }
+            gain *= UNDERWATER_GAIN;
+            gainHF *= UNDERWATER_GAIN_HF;
         }
     }
     float inCar = 0.0f;
-    if (!pSound->GetFrontEnd() && m_pCar)
+    if (!bFrontEnd && m_frame.bCar)
     {
-        float past = (*pSound->GetpPosition() - m_pCar->GetPosition()).Magnitude() - m_pCar->GetBoundRadius();
-        inCar = m_fInCar * CMaths::Clamp(past / IN_CAR_FADE_DISTANCE, 0.0f, 1.0f);
+        float past = (voice.vPosition - m_frame.vCar).Magnitude() - m_frame.fCarRadius;
+        inCar = m_frame.fInCar * CMaths::Clamp(past / IN_CAR_FADE_DISTANCE, 0.0f, 1.0f);
     }
-    else if (!pSound->GetFrontEnd() || pSound->GetOutside())
-        inCar = m_fInCar;
+    else if (!bFrontEnd || voice.bOutside)
+        inCar = m_frame.fInCar;
     gain *= CMaths::Lerp(1.0f, IN_CAR_GAIN, inCar);
     gainHF *= CMaths::Lerp(1.0f, IN_CAR_GAIN_HF, inCar);
     AEAudioHardware.SetChannelLowPass(m_AudioHardwareHandle, nChannel, gain, gainHF);
 }
 
-// a job of its own thread's calls doesn't wait for itself
-static CJobGroup s_serviceGroup;
-static thread_local bool s_bInServiceJob;
-
-void CAESoundManager::WaitForService()
+int CAESoundManager::ThreadMain(void* pManager)
 {
-    if (!s_bInServiceJob)
-        s_serviceGroup.Wait();
+    CAESoundManager& manager = *(CAESoundManager*)pManager;
+    for (;;)
+    {
+        SDL_WaitSemaphore(manager.m_pFrameGiven);
+        if (manager.m_bStops)
+            return 0;
+        manager.ServiceChannels();
+        SDL_SignalSemaphore(manager.m_pFrameDone);
+    }
 }
 
-void CAESoundManager::Service(bool bOnWorker)
+void CAESoundManager::WaitForChannels()
+{
+    if (!m_bGiven)
+        return;
+    ZoneScopedN("CAESoundManager::WaitForChannels");
+    SDL_WaitSemaphore(m_pFrameDone);
+    m_bGiven = false;
+}
+
+void CAESoundManager::ServiceHardware()
+{
+    WaitForChannels();
+    AEAudioHardware.Service();
+}
+
+bool CAESoundManager::IsPaused()
+{
+    return CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause;
+}
+
+void CAESoundManager::Service(bool bWait)
 {
     ZoneScopedN("CAESoundManager::Service");
 
@@ -779,15 +781,21 @@ void CAESoundManager::Service(bool bOnWorker)
     int16 TimeElapsed;
     uint32 TimeNow;
 
-    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
-        m_PrioritisedSoundList[i] = -1;
+    if (bWait)
+        WaitForChannels();
+    else if (m_bGiven)
+    {
+        if (!SDL_TryWaitSemaphore(m_pFrameDone))
+            return;
+        m_bGiven = false;
+    }
 
     // optimisation: the loops stop past the last sound in use, RequestNewSound moves it on for what's requested meanwhile
     m_nSoundsInUseEnd = MAX_VIRTUAL_SOUNDS;
     while (m_nSoundsInUseEnd > 0 && !m_VirtuallyPlayingSoundList[m_nSoundsInUseEnd - 1].GetCurrentlyInUse())
         m_nSoundsInUseEnd--;
 
-    if (CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause)
+    if (IsPaused())
     {
         TimeNow = CTimer::GetCurrentTimeInPauseMode();
         if (!m_GamePausedLastFrame)
@@ -818,49 +826,7 @@ void CAESoundManager::Service(bool bOnWorker)
         m_GamePausedLastFrame = FALSE;
     }
 
-    AEAudioHardware.GetChannelPlayTimes(m_AudioHardwareHandle, m_ChannelPosition);
-    AEAudioHardware.GetVirtualChannelSoundLengths(m_VirtualChannelSoundLengths);
-    AEAudioHardware.GetVirtualChannelSoundLoopStartTimes(m_VirtualChannelSoundLoopStartTimes);
-
-    for (i = 0; i < m_nSoundsInUseEnd; i++)
-    {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].GetStartPercentage())
-        {
-            m_VirtuallyPlayingSoundList[i].SetIndividualEnvironment(SOUND_START_PERCENTAGE, FALSE);
-            if (!m_VirtuallyPlayingSoundList[i].GetPhysicallyPlaying())
-            {
-                m_VirtuallyPlayingSoundList[i].SetPlayTime(m_VirtuallyPlayingSoundList[i].GetPlayTime() * m_VirtualChannelSoundLengths[i] / 100.0f);
-            }
-        }
-    }
-
-    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
-    {
-        if (m_PhysicallyPlayingSoundList[i].GetSoundReference() != -1)
-        {
-            m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].SetPlayTime(m_ChannelPosition[i]);
-
-            if (m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].GetRequestedStopped())
-            {
-                AEAudioHardware.StopSound(m_AudioHardwareHandle, i);
-            }
-        }
-    }
-
-    for (i = 0; i < m_nSoundsInUseEnd; i++)
-    {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetAudioHardwareAware() && m_VirtuallyPlayingSoundList[i].HasStarted())
-        {
-            if ((CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) && !m_VirtuallyPlayingSoundList[i].GetUnpausable())
-            {
-                m_VirtuallyPlayingSoundList[i].UpdatePlayTime(m_VirtualChannelSoundLengths[i], m_VirtualChannelSoundLoopStartTimes[i], 0);
-            }
-            else
-            {
-                m_VirtuallyPlayingSoundList[i].UpdatePlayTime(m_VirtualChannelSoundLengths[i], m_VirtualChannelSoundLoopStartTimes[i], TimeElapsed);
-            }
-        }
-    }
+    TakeStates(TimeElapsed);
 
     // after the play times, a sound that starts now starts at its beginning
     for (i = 0; i < m_nSoundsInUseEnd; i++)
@@ -868,14 +834,6 @@ void CAESoundManager::Service(bool bOnWorker)
         CAESound& sound = m_VirtuallyPlayingSoundList[i];
         if (sound.GetCurrentlyInUse() && sound.GetAudioHardwareAware() && sound.GetDelay() > 0 && (!m_GamePausedLastFrame || sound.GetUnpausable()))
             sound.SetDelay(CMaths::Max(sound.GetDelay() - TimeElapsed, 0));
-    }
-
-    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
-    {
-        if (m_ChannelPosition[i] == -1)
-        {
-            m_PhysicallyPlayingSoundList[i].SetSoundReference(-1);
-        }
     }
 
     for (i = 0; i < m_nSoundsInUseEnd; i++)
@@ -898,256 +856,296 @@ void CAESoundManager::Service(bool bOnWorker)
         }
     }
 
-    m_nTimeElapsed = TimeElapsed;
-    m_bOcclusion = CExtraSettings::Get(EXTRA_SETTING_OCCLUSION) != 0;
-    m_bUnderwater = CWeather::UnderWaterness >= 0.5f;
-    m_pCar = FindPlayerVehicle();
+    CVehicle* pCar = FindPlayerVehicle();
     float fInCarStep = CMaths::Max(TimeElapsed, 0) / IN_CAR_FADE_MS;
-    if (m_pCar && IsClosedCar(m_pCar))
+    if (pCar && IsClosedCar(pCar))
         m_fInCar = CMaths::Min(m_fInCar + fInCarStep, 1.0f);
     else
         m_fInCar = CMaths::Max(m_fInCar - fInCarStep, 0.0f);
+    m_frame.bCar = pCar != NULL;
+    if (pCar)
+    {
+        m_frame.vCar = pCar->GetPosition();
+        m_frame.fCarRadius = pCar->GetBoundRadius();
+    }
 
-    CAEAudioEnvironment::UpdateMixer();
     // a new device is opened by the thread the first one was
     AEAudioHardware.ServiceMixer();
+    m_frame.reverb = CAEAudioEnvironment::UpdateMixer();
 
-    CJobManager::RunJobLater(s_serviceGroup, [this] {
-        s_bInServiceJob = true;
-        ServiceChannels();
-        s_bInServiceJob = false;
-    });
-    if (!bOnWorker)
-        FinishService();
+    if (CExtraSettings::Get(EXTRA_SETTING_OCCLUSION) != 0)
+        UpdateOcclusion(TimeElapsed);
+
+    GiveFrame();
+    if (bWait)
+        WaitForChannels();
 }
 
-void CAESoundManager::FinishService()
+// what became of the sounds in the frame given last, and the time of the ones that aren't on a channel
+void CAESoundManager::TakeStates(int16 TimeElapsed)
 {
-    ZoneScopedN("CAESoundManager::FinishService");
+    for (int16 i = 0; i < m_nSoundsInUseEnd; i++)
+    {
+        CAESound& sound = m_VirtuallyPlayingSoundList[i];
+        if (!sound.GetCurrentlyInUse())
+            continue;
 
-    WaitForService();
-    if (m_bOcclusion)
-        UpdateOcclusion();
-    if (m_nChannelsHeld)
-        AEAudioHardware.ServiceChannels(m_nChannelsHeld << m_AudioHardwareHandle);
-    AEAudioHardware.ServiceBanks();
+        const tAEVoiceState& state = m_aStates[i];
+        const bool bKnown = m_bStatesNew && state.nId == m_aIds[i];
+        if (bKnown)
+        {
+            sound.SetPhysicallyPlaying(state.bOnChannel);
+            if (state.bOnChannel)
+                sound.SetPlayTime(state.nPlayTime);
+            sound.SetAudioHardwareAware(TRUE);
+            if (sound.GetStartPercentage())
+            {
+                sound.SetIndividualEnvironment(SOUND_START_PERCENTAGE, FALSE);
+                if (!state.bOnChannel)
+                    sound.SetPlayTime(sound.GetPlayTime() * state.nLength / 100.0f);
+            }
+        }
+
+        if (bKnown && sound.HasStarted())
+            sound.UpdatePlayTime(state.nLength, state.nLoopStart, IsPaused() && !sound.GetUnpausable() ? 0 : TimeElapsed);
+    }
+    m_bStatesNew = false;
 }
 
-// the sounds that are loud enough get the channels, and the channels what's heard. It only reads the entities, the camera
-// and the player, and has the sounds and the channels for itself
+void CAESoundManager::GiveFrame()
+{
+    ZoneScopedN("CAESoundManager::GiveFrame");
+
+    const bool bPaused = IsPaused();
+    const bool bOcclusion = CExtraSettings::Get(EXTRA_SETTING_OCCLUSION) != 0;
+    m_frame.listener = CAEAudioEnvironment::GetListener();
+    m_frame.bUnderwater = bOcclusion && CWeather::UnderWaterness >= 0.5f;
+    m_frame.fInCar = m_fInCar;
+    m_frame.nVoices = m_nSoundsInUseEnd;
+    for (int32 i = 0; i < m_frame.nVoices; i++)
+    {
+        CAESound& sound = m_VirtuallyPlayingSoundList[i];
+        tAEVoice& voice = m_frame.aVoices[i];
+        if (!sound.GetCurrentlyInUse())
+        {
+            voice.nId = 0;
+            continue;
+        }
+
+        CEntity* pEntity = sound.GetpPhysicalEntity();
+        voice.nId = m_aIds[i];
+        voice.nBankSlot = sound.GetBankSlotID();
+        voice.nSound = sound.GetSoundID();
+        voice.nPlayTime = sound.GetPlayTime();
+        voice.nFlags = (sound.GetFrontEnd() * AE_CHANNEL_FRONT_END) | (sound.GetStartPercentage() * AE_CHANNEL_START_PERCENTAGE) |
+                       (sound.GetMusicMastered() * AE_CHANNEL_MUSIC_MASTERED) | (sound.GetUnduckable() * AE_CHANNEL_UNDUCKABLE) |
+                       (sound.GetUncompressable() * AE_CHANNEL_UNCOMPRESSABLE) | (sound.GetRolledOff() * AE_CHANNEL_ROLLED_OFF) |
+                       (sound.GetSmoothDucking() * AE_CHANNEL_SMOOTH_DUCKING) | (sound.GetForcedFront() * AE_CHANNEL_FORCED_FRONT) |
+                       ((sound.GetFrontEnd() && sound.GetUnpausable()) * AE_CHANNEL_FRONT_END_UNPAUSABLE);
+        voice.vPosition = *sound.GetpPosition();
+        voice.fVolume = sound.GetEmittedVolume() - sound.GetHeadroom();
+        voice.fRollOff = sound.GetRollOffFactor();
+        voice.fFrequency = sound.GetRelativePlaybackFrequencyWithDoppler() * sound.GetSlowMoFrequencyScalingFactor();
+        voice.fRelativeFrequency = sound.GetRelativeFrequency();
+        voice.fGainHF = sound.GetGainHF();
+        voice.fRadius = pEntity && !sound.GetFrontEnd() ? CMaths::Min(pEntity->GetBoundRadius(), SOUND_MAX_RADIUS) : 0.0f;
+        voice.fOcclusion = bOcclusion ? CMaths::Max(m_afOcclusion[i], 0.0f) : 0.0f;
+        voice.bStarted = sound.HasStarted();
+        voice.bStopped = sound.GetRequestedStopped();
+        voice.bHeld = bOcclusion && m_afOcclusionTarget[i] < 0.0f;
+        voice.bPaused = bPaused && !sound.GetUnpausable();
+        voice.bUncancellable = sound.GetUncancellable();
+        voice.bPlayPhysically = sound.GetPlayPhysically();
+        voice.bOutside = sound.GetOutside();
+
+        if (sound.GetFrameDelay() > 0 && !voice.bPaused)
+            sound.SetFrameDelay(sound.GetFrameDelay() - 1);
+    }
+
+    AEAudioHardware.GiveSettings();
+    m_bStatesNew = true;
+    if (!m_pThread)
+    {
+        ServiceChannels();
+        return;
+    }
+    m_bGiven = true;
+    SDL_SignalSemaphore(m_pFrameGiven);
+}
+
+// the sounds that are loud enough get the channels, and the channels what's heard. The sound thread's, it knows only the frame
 void CAESoundManager::ServiceChannels()
 {
     ZoneScopedN("CAESoundManager::ServiceChannels");
 
     int16 i, j, k, l;
-    tSoundReference FirstFreeSlot;
-    tSoundReference NextPotentialPhysicalSlot;
-    float AlreadyPrioritisedSoundVolume;
-    bool AlreadyPrioritisedPlayPhysically;
-    float ContenderSoundVolume = 0.0f;
-    bool ContenderPlayPhysically;
-    CAESound* pSoundPlaying;
-    CAESound* pTempSound;
-    CVector RelativePosition(1.0f, 0.0f, 0.0f);
-    int8 nFrameDelay;
+    const int16 numVoices = (int16)m_frame.nVoices;
+    const tAEVoice* aVoices = m_frame.aVoices;
+    float afVolumes[MAX_VIRTUAL_SOUNDS];
+    CVector avPositions[MAX_VIRTUAL_SOUNDS]; // the listener's
+    bool abOnChannel[MAX_VIRTUAL_SOUNDS] = {};
 
-    for (i = 0; i < m_nSoundsInUseEnd; i++)
+    if (m_frame.reverb.nKind == tAEReverbChange::UNDERWATER)
+        AEAudioMixer.SetUnderwaterReverb();
+    else if (m_frame.reverb.nKind == tAEReverbChange::SET)
+        AEAudioMixer.SetReverb(m_frame.reverb.reverb);
+
+    for (i = 0; i < numVoices; i++)
     {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
+        const tAEVoice& voice = aVoices[i];
+        m_aStates[i].nId = voice.nId;
+        m_aStates[i].bOnChannel = false;
+        if (!voice.nId)
+            continue;
+        AEAudioHardware.RequestVirtualChannelSoundInfo(i, voice.nSound, voice.nBankSlot);
+        avPositions[i] = voice.vPosition;
+        afVolumes[i] = voice.fVolume;
+        if (!(voice.nFlags & AE_CHANNEL_FRONT_END))
         {
-            m_VirtuallyPlayingSoundList[i].CalculateVolume();
+            avPositions[i] = CAEAudioEnvironment::GetPositionRelativeToListener(m_frame.listener, voice.vPosition);
+            afVolumes[i] +=
+                CAEAudioEnvironment::GetDistanceAttenuation(avPositions[i].Magnitude() / voice.fRollOff) + CAEAudioEnvironment::GetDirectionalMikeAttenuation(avPositions[i]);
         }
     }
 
-    FirstFreeSlot = 0;
+    // the ones that have ended, were stopped or gave their place to another
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
-        if (m_PhysicallyPlayingSoundList[i].GetSoundReference() != -1)
+        m_PrioritisedSoundList[i] = -1;
+        tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
+        if (ref == -1)
+            continue;
+        const bool bSame = ref < numVoices && aVoices[ref].nId == m_aChannelIds[i];
+        if (bSame && !aVoices[ref].bStopped)
         {
-            if (m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].GetUncancellable())
-            {
-                m_PrioritisedSoundList[FirstFreeSlot++] = m_PhysicallyPlayingSoundList[i].GetSoundReference();
-            }
+            abOnChannel[ref] = true;
+            continue;
+        }
+        AEAudioHardware.StopSound(m_AudioHardwareHandle, i);
+        m_PhysicallyPlayingSoundList[i].SetSoundReference(-1);
+        if (bSame)
+        {
+            m_aStates[ref].bOnChannel = true;
+            m_aStates[ref].nPlayTime = -1;
         }
     }
 
-    for (i = 0; i < m_nSoundsInUseEnd; i++)
-    {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && !(m_VirtuallyPlayingSoundList[i].GetPhysicallyPlaying() && m_VirtuallyPlayingSoundList[i].GetUncancellable()) &&
-            m_VirtuallyPlayingSoundList[i].HasStarted())
-        {
-            ContenderSoundVolume = m_VirtuallyPlayingSoundList[i].GetListenerVolume();
-            ContenderPlayPhysically = m_VirtuallyPlayingSoundList[i].GetPlayPhysically();
-
-            for (j = m_AllocatedPhysicalChannels - 1; j >= FirstFreeSlot; j--)
-            {
-                if (m_PrioritisedSoundList[j] != -1)
-                    break;
-            }
-
-            for (k = j; k >= FirstFreeSlot; k--)
-            {
-                AlreadyPrioritisedSoundVolume = m_VirtuallyPlayingSoundList[m_PrioritisedSoundList[k]].GetListenerVolume();
-                AlreadyPrioritisedPlayPhysically = m_VirtuallyPlayingSoundList[m_PrioritisedSoundList[k]].GetPlayPhysically();
-
-                if (ContenderSoundVolume < AlreadyPrioritisedSoundVolume && ContenderPlayPhysically <= AlreadyPrioritisedPlayPhysically)
-                {
-                    break;
-                }
-            }
-
-            if (k != m_AllocatedPhysicalChannels - 1)
-            {
-                for (l = m_AllocatedPhysicalChannels - 1; l > k + 1; l--)
-                {
-                    m_PrioritisedSoundList[l] = m_PrioritisedSoundList[l - 1];
-                }
-                m_PrioritisedSoundList[k + 1] = i;
-            }
-        }
-    }
-
+    tSoundReference FirstFreeSlot = 0;
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
-        if (m_PhysicallyPlayingSoundList[i].m_SoundReference != -1)
-        {
-            for (j = 0; j < m_AllocatedPhysicalChannels; j++)
-            {
-                if (m_PhysicallyPlayingSoundList[i].GetSoundReference() == m_PrioritisedSoundList[j])
-                    break;
-            }
-
-            if (j != m_AllocatedPhysicalChannels)
-            {
-                m_PrioritisedSoundList[j] = -1;
-            }
-            else
-            {
-                m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].SetPhysicallyPlaying(FALSE);
-                m_PhysicallyPlayingSoundList[i].SetSoundReference(-1);
-                AEAudioHardware.StopSound(m_AudioHardwareHandle, i);
-            }
-        }
+        tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
+        if (ref != -1 && aVoices[ref].bUncancellable)
+            m_PrioritisedSoundList[FirstFreeSlot++] = ref;
     }
 
-    NextPotentialPhysicalSlot = 0;
-    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
+    for (i = 0; i < numVoices; i++)
     {
-        if (m_PrioritisedSoundList[i] != -1)
+        const tAEVoice& voice = aVoices[i];
+        if (!voice.nId || voice.bStopped || !voice.bStarted || (abOnChannel[i] && voice.bUncancellable))
+            continue;
+
+        for (j = m_AllocatedPhysicalChannels - 1; j >= FirstFreeSlot; j--)
         {
-            for (; NextPotentialPhysicalSlot < m_AllocatedPhysicalChannels; NextPotentialPhysicalSlot++)
-            {
-                if (m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].m_SoundReference == -1)
-                {
-                    m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].SetSoundReference(m_PrioritisedSoundList[i]);
-                    m_VirtuallyPlayingSoundList[m_PrioritisedSoundList[i]].SetPhysicallyPlaying(TRUE);
-                    pSoundPlaying = &m_VirtuallyPlayingSoundList[m_PrioritisedSoundList[i]];
-
-                    float freq = pSoundPlaying->GetRelativePlaybackFrequencyWithDoppler() * pSoundPlaying->GetSlowMoFrequencyScalingFactor();
-
-                    AEAudioHardware.PlaySound(m_AudioHardwareHandle, NextPotentialPhysicalSlot, pSoundPlaying->GetSoundID(), pSoundPlaying->m_BankSlotID,
-                                              pSoundPlaying->m_nPlayTime,
-                                              (int32)pSoundPlaying->GetFrontEnd() | (pSoundPlaying->GetStartPercentage() * AE_CHANNEL_START_PERCENTAGE) |
-                                                  (pSoundPlaying->GetMusicMastered() * AE_CHANNEL_MUSIC_MASTERED) | (pSoundPlaying->GetUnduckable() * AE_CHANNEL_UNDUCKABLE) |
-                                                  (pSoundPlaying->GetUncompressable() * AE_CHANNEL_UNCOMPRESSABLE) | (pSoundPlaying->GetRolledOff() * AE_CHANNEL_ROLLED_OFF) |
-                                                  (pSoundPlaying->GetSmoothDucking() * AE_CHANNEL_SMOOTH_DUCKING) | (pSoundPlaying->GetForcedFront() * AE_CHANNEL_FORCED_FRONT) |
-                                                  ((pSoundPlaying->GetFrontEnd() && pSoundPlaying->GetUnpausable()) * AE_CHANNEL_FRONT_END_UNPAUSABLE),
-                                              pSoundPlaying->GetRelativeFrequency());
-
-                    AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, NextPotentialPhysicalSlot, pSoundPlaying->GetListenerVolume(), FALSE);
-
-                    pSoundPlaying->GetRelativePosition(&RelativePosition);
-                    AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, NextPotentialPhysicalSlot, &RelativePosition, FALSE);
-
-                    AEAudioHardware.SetChannelFrequencyScalingFactor(m_AudioHardwareHandle, NextPotentialPhysicalSlot, freq);
-                    NextPotentialPhysicalSlot++;
-                    break;
-                }
-            }
+            if (m_PrioritisedSoundList[j] != -1)
+                break;
         }
-    }
 
-    // a new one behind a wall starts muffled, once there's a ray to tell
-    m_nChannelsHeld = 0;
-    if (m_bOcclusion)
-    {
-        EaseOcclusion();
-        for (i = 0; i < m_AllocatedPhysicalChannels; i++)
+        for (k = j; k >= FirstFreeSlot; k--)
         {
-            tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
-            if (ref == -1 || m_afOcclusionTarget[ref] >= 0.0f)
-                continue;
-            m_afOcclusion[ref] = 0.0f;
-            if (m_VirtuallyPlayingSoundList[ref].GetFrontEnd())
-                m_afOcclusionTarget[ref] = 0.0f;
-            else
-                m_nChannelsHeld |= 1ull << i;
+            tSoundReference ref = m_PrioritisedSoundList[k];
+            if (afVolumes[i] < afVolumes[ref] && voice.bPlayPhysically <= aVoices[ref].bPlayPhysically)
+                break;
+        }
+
+        if (k != m_AllocatedPhysicalChannels - 1)
+        {
+            for (l = m_AllocatedPhysicalChannels - 1; l > k + 1; l--)
+                m_PrioritisedSoundList[l] = m_PrioritisedSoundList[l - 1];
+            m_PrioritisedSoundList[k + 1] = i;
         }
     }
 
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
-        if (m_PhysicallyPlayingSoundList[i].m_SoundReference != -1)
+        tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
+        if (ref == -1)
+            continue;
+        for (j = 0; j < m_AllocatedPhysicalChannels; j++)
         {
-            if (m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()].GetCurrentlyInUse())
-            {
-                pTempSound = &m_VirtuallyPlayingSoundList[m_PhysicallyPlayingSoundList[i].GetSoundReference()];
-                if (CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause)
-                {
-                    if (pTempSound->GetUnpausable())
-                    {
-                        AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
-                        AEAudioHardware.SetChannelFrequencyScalingFactor(m_AudioHardwareHandle, i,
-                                                                         (pTempSound->GetRelativePlaybackFrequencyWithDoppler() * pTempSound->GetSlowMoFrequencyScalingFactor()));
-                    }
-                    else
-                    {
-                        AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, AE_VOLUME_SILENT, FALSE);
-                        AEAudioHardware.SetChannelFrequencyScalingFactor(m_AudioHardwareHandle, i, 0.0f);
-                    }
-                }
-                else
-                {
-                    AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
-                    // see the unpausable arm
-                    AEAudioHardware.SetChannelFrequencyScalingFactor(m_AudioHardwareHandle, i,
-                                                                     (pTempSound->GetRelativePlaybackFrequencyWithDoppler() * pTempSound->GetSlowMoFrequencyScalingFactor()));
-                }
-
-                pTempSound->GetRelativePosition(&RelativePosition);
-                AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, i, &RelativePosition, FALSE);
-
-                SetChannelLowPass(i);
-                CEntity* pEntity = pTempSound->GetpPhysicalEntity();
-                AEAudioHardware.SetChannelRadius(m_AudioHardwareHandle, i, pEntity && !pTempSound->GetFrontEnd() ? CMaths::Min(pEntity->GetBoundRadius(), SOUND_MAX_RADIUS) : 0.0f);
-            }
+            if (ref == m_PrioritisedSoundList[j])
+                break;
         }
+
+        if (j != m_AllocatedPhysicalChannels)
+        {
+            m_PrioritisedSoundList[j] = -1;
+        }
+        else
+        {
+            m_PhysicallyPlayingSoundList[i].SetSoundReference(-1);
+            AEAudioHardware.StopSound(m_AudioHardwareHandle, i);
+        }
+    }
+
+    int16 NextChannel = 0;
+    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
+    {
+        tSoundReference ref = m_PrioritisedSoundList[i];
+        if (ref == -1)
+            continue;
+        while (NextChannel < m_AllocatedPhysicalChannels && m_PhysicallyPlayingSoundList[NextChannel].GetSoundReference() != -1)
+            NextChannel++;
+        if (NextChannel == m_AllocatedPhysicalChannels)
+            break;
+        const tAEVoice& voice = aVoices[ref];
+        m_PhysicallyPlayingSoundList[NextChannel].SetSoundReference(ref);
+        m_aChannelIds[NextChannel] = voice.nId;
+        AEAudioHardware.PlaySound(m_AudioHardwareHandle, NextChannel, voice.nSound, voice.nBankSlot, voice.nPlayTime, voice.nFlags, voice.fRelativeFrequency);
+    }
+
+    uint64 channelsHeld = 0;
+    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
+    {
+        tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
+        if (ref == -1)
+            continue;
+        const tAEVoice& voice = aVoices[ref];
+        if (voice.bHeld)
+            channelsHeld |= 1ull << i;
+        AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, voice.bPaused ? AE_VOLUME_SILENT : afVolumes[ref], FALSE);
+        AEAudioHardware.SetChannelFrequencyScalingFactor(m_AudioHardwareHandle, i, voice.bPaused ? 0.0f : voice.fFrequency);
+        AEAudioHardware.SetChannelPosition(m_AudioHardwareHandle, i, &avPositions[ref], FALSE);
+        SetChannelLowPass(i, voice);
+        AEAudioHardware.SetChannelRadius(m_AudioHardwareHandle, i, voice.fRadius);
     }
 
     AEAudioHardware.RescaleChannelVolumes();
-    AEAudioHardware.ServiceChannels(~(m_nChannelsHeld << m_AudioHardwareHandle));
+    AEAudioHardware.ServiceChannels(~(channelsHeld << m_AudioHardwareHandle));
+    AEAudioHardware.ServiceBanks();
 
-    for (i = 0; i < m_nSoundsInUseEnd; i++)
+    // for the game's next frame
+    AEAudioHardware.GetVirtualChannelSoundLengths(m_VirtualChannelSoundLengths);
+    AEAudioHardware.GetVirtualChannelSoundLoopStartTimes(m_VirtualChannelSoundLoopStartTimes);
+    for (i = 0; i < numVoices; i++)
     {
-        if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse())
-        {
-            m_VirtuallyPlayingSoundList[i].SetAudioHardwareAware(TRUE);
-            nFrameDelay = m_VirtuallyPlayingSoundList[i].GetFrameDelay();
-
-            if (nFrameDelay > 0)
-            {
-                if (!(CTimer::m_UserPause || CTimer::m_CodePause || m_bManualPause) || m_VirtuallyPlayingSoundList[i].GetUnpausable())
-                {
-                    m_VirtuallyPlayingSoundList[i].SetFrameDelay(nFrameDelay - 1);
-                }
-            }
-        }
+        m_aStates[i].nLength = m_VirtualChannelSoundLengths[i];
+        m_aStates[i].nLoopStart = m_VirtualChannelSoundLoopStartTimes[i];
+    }
+    AEAudioHardware.GetChannelPlayTimes(m_AudioHardwareHandle, m_ChannelPosition);
+    for (i = 0; i < m_AllocatedPhysicalChannels; i++)
+    {
+        tSoundReference ref = m_PhysicallyPlayingSoundList[i].GetSoundReference();
+        if (ref == -1)
+            continue;
+        m_aStates[ref].bOnChannel = true;
+        m_aStates[ref].nPlayTime = m_ChannelPosition[i];
+        if (m_ChannelPosition[i] == -1)
+            m_PhysicallyPlayingSoundList[i].SetSoundReference(-1);
     }
 }
 
 CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound, int32 nDelay)
 {
-    WaitForService();
     ZoneScopedN("CAESoundManager::RequestNewSound");
 
     int16 i;
@@ -1164,7 +1162,9 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound, int32 nDel
                 m_nSoundsInUseEnd = i + 1;
             m_afOcclusion[i] = m_afOcclusionTarget[i] = -1.0f;
 
-            AEAudioHardware.RequestVirtualChannelSoundInfo(i, m_VirtuallyPlayingSoundList[i].GetSoundID(), m_VirtuallyPlayingSoundList[i].GetBankSlotID());
+            if (!++m_nLastId)
+                m_nLastId = 1;
+            m_aIds[i] = m_nLastId;
 
             break;
         }
@@ -1178,7 +1178,6 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound, int32 nDel
 
 int16 CAESoundManager::AreSoundsPlayingInBankSlot(int16 BankSlotID)
 {
-    WaitForService();
     int16 i;
     bool VirtuallyPlaying = FALSE;
 
@@ -1203,7 +1202,6 @@ int16 CAESoundManager::AreSoundsPlayingInBankSlot(int16 BankSlotID)
 
 int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(int16 nAudioEvent, CAEAudioEntity* pAudioEntity)
 {
-    WaitForService();
     int16 i;
     bool VirtuallyPlaying = FALSE;
 
@@ -1228,7 +1226,6 @@ int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(int16 nAudioEven
 
 int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical)
 {
-    WaitForService();
     int16 i;
     bool VirtuallyPlaying = FALSE;
 
@@ -1254,7 +1251,6 @@ int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(int16
 
 void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(int16 nAudioEvent, CAEAudioEntity* pAudioEntity)
 {
-    WaitForService();
     int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
@@ -1271,7 +1267,6 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(int16 nAudioEv
 
 void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical)
 {
-    WaitForService();
     int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
@@ -1289,7 +1284,6 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(int
 
 void CAESoundManager::CancelSoundsInBankSlot(int16 BankSlotID, bool Forget)
 {
-    WaitForService();
     int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
@@ -1309,7 +1303,6 @@ void CAESoundManager::CancelSoundsInBankSlot(int16 BankSlotID, bool Forget)
 
 void CAESoundManager::CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntity, bool Forget)
 {
-    WaitForService();
     int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)

@@ -44,7 +44,7 @@
 
 CAudioEngine AudioEngine;
 
-void CAudioEngine::Service(bool bOnWorker)
+void CAudioEngine::Service()
 {
     ZoneScopedN("CAudioEngine::Service");
 
@@ -56,7 +56,6 @@ void CAudioEngine::Service(bool bOnWorker)
         ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP_PAUSED, 0.0f, 1.0f);
 
     TrackPlayTime = AEAudioHardware.GetTrackPlayTime();
-    AEAudioHardware.GetChannelPlayTimes(m_nAudioStreamClientHandle, NULL);
 
     AEAmbienceTrackManager.Service(TrackPlayTime);
     AERadioTrackManager.Service(TrackPlayTime);
@@ -78,18 +77,7 @@ void CAudioEngine::Service(bool bOnWorker)
     m_ScriptAudioEntity.Service();
     CAEPedSpeechAudioEntity::Service();
 
-    AESoundManager.Service(bOnWorker);
-    m_bServiceStarted = bOnWorker;
-    if (!bOnWorker)
-        CAEPoliceScannerAudioEntity::Service();
-}
-
-void CAudioEngine::FinishService()
-{
-    if (!m_bServiceStarted)
-        return;
-    m_bServiceStarted = false;
-    AESoundManager.FinishService();
+    AESoundManager.Service();
     CAEPoliceScannerAudioEntity::Service();
 }
 
@@ -126,13 +114,13 @@ void CAudioEngine::InitialisePostLoading()
             CLog::Print("! audio: some of the sound banks didn't load");
             break;
         }
-        AEAudioHardware.Service();
+        AESoundManager.ServiceHardware();
     }
 }
 
 void CAudioEngine::Reset()
 {
-    AESoundManager.Service();
+    AESoundManager.Service(true);
 
     if (IsRadioOn())
     {
@@ -141,7 +129,7 @@ void CAudioEngine::Reset()
         while (IsRadioOn())
         {
             AERadioTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
-            AEAudioHardware.Service();
+            AESoundManager.ServiceHardware();
         }
     }
     else if (IsAmbienceTrackActive())
@@ -168,7 +156,7 @@ void CAudioEngine::Reset()
     CAEPoliceScannerAudioEntity::Reset();
 
     AESoundManager.Reset();
-    AESoundManager.Service();
+    AESoundManager.Service(true);
     AESoundManager.PauseManually(true);
 }
 
@@ -390,7 +378,7 @@ void CAudioEngine::StopAmbienceTrack(bool bWaitForFinish)
         while (IsAmbienceTrackActive())
         {
             AEAmbienceTrackManager.Service(AEAudioHardware.GetTrackPlayTime());
-            AEAudioHardware.Service();
+            AESoundManager.ServiceHardware();
         }
     }
 }
@@ -477,11 +465,13 @@ void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, f
 
 void CAudioEngine::PauseAllSounds()
 {
+    AESoundManager.WaitForChannels();
     AEAudioHardware.PauseAllSounds();
 }
 
 void CAudioEngine::ResumeAllSounds()
 {
+    AESoundManager.WaitForChannels();
     AEAudioHardware.ResumeAllSounds();
 }
 

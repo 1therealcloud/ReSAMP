@@ -535,7 +535,10 @@ void CModAudio::Rescan()
 
     // the banks are built once the audio starts; before that it takes the waves as they are
     if (gpBankLookup)
+    {
+        AESoundManager.WaitForChannels();
         AEAudioHardware.ReloadModBanks([](int16 BankSlotID) { AESoundManager.CancelSoundsInBankSlot(BankSlotID, true); });
+    }
 }
 
 const char* CModAudio::GetConfigPath(const char* pGamePath)

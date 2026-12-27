@@ -105,7 +105,6 @@ bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
 {
     int i, i2;
 
-    m_nHardwareClientHandle = HardwareClientHandle;
     m_nRadioStatus = RADIO_STOPPED;
     m_bStationChangePending = false;
     m_bDisplayNewStationName = false;
@@ -782,8 +781,7 @@ int8 CAERadioTrackManager::GetCurrentRadioStationID()
 
 void CAERadioTrackManager::StartTrackPlayback()
 {
-    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, RADIO_STREAM_FULL,
-                                    AE_CHANNEL_FRONT_END | AE_CHANNEL_UNCOMPRESSABLE | AE_CHANNEL_UNDUCKABLE | AE_CHANNEL_MUSIC_MASTERED | AE_CHANNEL_STREAM);
+    AEAudioHardware.SetStreamFlags(AE_CHANNEL_FRONT_END | AE_CHANNEL_UNCOMPRESSABLE | AE_CHANNEL_UNDUCKABLE | AE_CHANNEL_MUSIC_MASTERED | AE_CHANNEL_STREAM);
     AEAudioHardware.StartTrackPlayback();
     UpdateRadioVolumes();
 }
@@ -863,7 +861,7 @@ void CAERadioTrackManager::UpdateRadioVolumes()
         }
     }
 
-    AEAudioHardware.SetChannelVolume(m_nHardwareClientHandle, RADIO_STREAM_FULL, fRadioVolume, false);
+    AEAudioHardware.SetStreamVolume(fRadioVolume);
 }
 
 void CAERadioTrackManager::CheckForStationRetune()
@@ -1638,9 +1636,7 @@ void CAERadioTrackManager::CheckForPause()
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_STOP, 0.0f, 1.0f);
         return;
     }
-    // the radio channel's one stream
-    for (int StreamIndex = 0; StreamIndex < 1; StreamIndex++)
-        AEAudioHardware.SetChannelFrequencyScalingFactor(m_nHardwareClientHandle, StreamIndex, fFrequencyScalingFactor);
+    AEAudioHardware.SetStreamFrequencyScalingFactor(fFrequencyScalingFactor);
 }
 
 bool CAERadioTrackManager::IsVehicleRadioActive()

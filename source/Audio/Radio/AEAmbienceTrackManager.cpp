@@ -78,7 +78,7 @@ void CAEAmbienceTrackManager::Service(int TrackPlayTime)
             break;
         case AMBIENCE_PLAYING:
             CheckForPause();
-            AEAudioHardware.SetChannelVolume(m_nHardwareClientHandle, AMBIENCE_STREAM, m_fAmbienceVolume, false);
+            AEAudioHardware.SetStreamVolume(m_fAmbienceVolume);
             break;
         case AMBIENCE_STOPPING:
             if (m_RequestedSettings.TrackID == m_nSpecialMissionAmbienceTrackID)
@@ -494,8 +494,8 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
 void CAEAmbienceTrackManager::StartTrackPlayback()
 {
     AEAudioHardware.DisableBassEq();
-    AEAudioHardware.SetChannelVolume(m_nHardwareClientHandle, AMBIENCE_STREAM, m_fAmbienceVolume, false);
-    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, AMBIENCE_STREAM, 0x21);
+    AEAudioHardware.SetStreamVolume(m_fAmbienceVolume);
+    AEAudioHardware.SetStreamFlags(AE_CHANNEL_FRONT_END | AE_CHANNEL_STREAM);
     AEAudioHardware.StartTrackPlayback();
 }
 
@@ -508,6 +508,5 @@ void CAEAmbienceTrackManager::CheckForPause()
     else
         fFrequencyScalingFactor = m_fAmbienceFrequencyScalingFactor;
 
-    AEAudioHardware.SetChannelFrequencyScalingFactor(m_nHardwareClientHandle, AMBIENCE_STREAM, fFrequencyScalingFactor);
-    AEAudioHardware.SetChannelFrequencyScalingFactor(m_nHardwareClientHandle, AMBIENCE_STREAM, fFrequencyScalingFactor);
+    AEAudioHardware.SetStreamFrequencyScalingFactor(fFrequencyScalingFactor);
 }

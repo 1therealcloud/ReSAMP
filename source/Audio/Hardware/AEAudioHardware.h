@@ -3,6 +3,8 @@
 #include "../../Core/_types.h"
 #include "AEStreamThread.h"
 
+#include <atomic>
+
 // windows.h defines this as a macro, which would rename PlaySound below
 #ifdef PlaySound
 #undef PlaySound
@@ -34,7 +36,26 @@ struct tVirtualChannelSettings
     short SoundIDs[300];
 };
 
-// 64 channels, playing through the mixer (AEAudioMixer.h). EAX's reverb is the mixer's effect slot
+// what the game sets: the faders, and the stream's channel, whose values the volumes' rescale then changes for itself
+struct tMixSettings
+{
+    float fMusicMaster = 1.0f;
+    float fEffectsMaster = 1.0f;
+    float fMusicFader = 1.0f;
+    float fEffectsFader = 1.0f;
+    float fStreamFader = 1.0f;
+    float fNonStreamFader = 1.0f;
+    uint32 nStreamDuckingEndTime = 0;
+    uint32 nTime = 0;
+    float fStreamVolume;
+    float fStreamFrequency;
+    int16 nStreamFlags;
+    bool bStreamVolume = false, bStreamFrequency = false, bStreamFlags = false; // set since they were last given
+};
+
+// 64 channels, playing through the mixer (AEAudioMixer.h). EAX's reverb is the mixer's effect slot.
+// the channels are the sound thread's (CAESoundManager), the game's calls either set what it's given next with GiveSettings,
+// go to the stream or the banks, which have their locks, or are made while it waits for the next frame
 class CAEAudioHardware
 {
 public:
@@ -55,15 +76,10 @@ private:
     float m_fRequestedChannelVolumeList[64];
     float m_fLinearChannelVolumeList[64];
     float m_fRequestedChannelFrequencyScalingFactors[64];
-    float m_fMusicMasterScalingFactor;
-    float m_fEffectsMasterScalingFactor;
-    float m_fMusicFaderScalingFactor;
-    float m_fEffectsFaderScalingFactor;
-    float m_fStreamFaderScalingFactor;
-    float m_fNonStreamFaderScalingFactor;
+    tMixSettings m_settings; // the game's
+    tMixSettings m_given;
     // the radio, the ambience and the scripts' streams under the player's shots
-    float m_fStreamDucking;
-    uint32 m_nStreamDuckingEndTime;
+    std::atomic<float> m_fStreamDucking;
     float m_fLoudestFrontendSoundVolumeLastFrame;
     float m_fLoudestOverallSoundVolumeLastFrame;
     tVirtualChannelSettings m_VirtualChannelSettings;
@@ -81,11 +97,13 @@ public:
     ~CAEAudioHardware() {}
     bool Initialise(const tStreamThreadCallbacks& callbacks);
     void Service();
-    // its parts, for the sound manager's: the mixer's and the banks' by the main thread, the channels', with bits for the
-    // ones that start what they were given and are looked at, by a job
+    // its parts: the mixer's by the main thread, the banks' and the channels', with bits for the ones that start what they
+    // were given and are looked at, by the sound thread
     void ServiceMixer();
     void ServiceChannels(uint64 nChannels);
     void ServiceBanks();
+    // what the game set so far is what the sound thread goes by next, which has to be waiting
+    void GiveSettings();
     void Terminate();
     uint16 GetNumAvailableChannels();
     int16 AllocateChannels(uint16 NumChannels);
@@ -137,7 +155,10 @@ public:
     void StopTrack();
     void StartTrackPlayback();
     void SetBassSetting(int8 bassSetting, float fScalingFactor);
-    void SetChannelFlags(int16 ClientHandle, uint16 Channel, int16 flags);
+    // the stream's, by the game: they come with GiveSettings
+    void SetStreamVolume(float fVolume);
+    void SetStreamFrequencyScalingFactor(float fScalingFactor);
+    void SetStreamFlags(int16 flags);
     void DisableBassEq();
 
     void RescaleChannelVolumes();

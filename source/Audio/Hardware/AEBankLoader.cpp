@@ -202,6 +202,7 @@ void CAEBankLoader::readAudioStreams()
 {
     ZoneScopedN("CAEBankLoader::readAudioStreams");
 
+    std::unique_lock<std::recursive_mutex> lock(m_lock);
     // always on, the sdl cd stream's timing hits the race on every start
     // fix: the requests share one CD stream channel, so two for one bank slot could end out of order (the original's
     // race, hanging InitialisePostLoading). The status is read once per pass and requests are served oldest first
@@ -219,7 +220,9 @@ void CAEBankLoader::readAudioStreams()
             case 3:
                 if (ChannelStatus == 0 && pRequest->Sound != -1)
                 {
+                    lock.unlock();
                     memcpy(GetBankSlotMemory(pRequest->BankSlot, pRequest->NumBytes), pRequest->pData, pRequest->NumBytes);
+                    lock.lock();
                     m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
                     m_pBankSlotData[pRequest->BankSlot].Sounds[pRequest->Sound].BankOffset = 0;
                     m_pBankSlotData[pRequest->BankSlot].Sounds[(pRequest->Sound + 1) % SFX_BANK_MAX_SOUNDS].BankOffset = pRequest->NumBytes;
@@ -242,7 +245,9 @@ void CAEBankLoader::readAudioStreams()
                         FinishEmptyRequest(pRequest);
                     else if (pRequest->Sound == -1)
                     {
+                        lock.unlock();
                         memcpy(GetBankSlotMemory(pRequest->BankSlot, pRequest->NumBytes), pRequest->pData + sizeof(tBankHeader), pRequest->NumBytes);
+                        lock.lock();
                         memcpy(m_pBankSlotData[pRequest->BankSlot].Sounds, ((tBankHeader*)pRequest->pData)->Sounds, sizeof(tSound) * SFX_BANK_MAX_SOUNDS);
                         m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
                         m_pBankSlotData[pRequest->BankSlot].NumSounds = ((tBankHeader*)pRequest->pData)->NumSounds;
@@ -352,6 +357,7 @@ float CAEBankLoader::GetSoundHeadroom(uint16 SoundID, int16 BankSlotID)
     if (!m_bInitialised)
         return 0.0f;
 
+    std::lock_guard<std::recursive_mutex> lock(m_lock);
     return m_pBankSlotData[BankSlotID].Sounds[SoundID].Headroom / 100.0f;
 }
 
@@ -360,6 +366,7 @@ bool CAEMP3BankLoader::IsSoundBankLoaded(uint16 BankID, int16 BankSlotID)
     if (!m_bInitialised)
         return false;
 
+    std::lock_guard<std::recursive_mutex> lock(m_lock);
     return m_pBankSlotData[BankSlotID].Bank == BankID;
 }
 
@@ -402,6 +409,7 @@ int CAEMP3BankLoader::GetLoopOffset(uint16 SoundID, int16 BankSlotID)
 
 bool CAEMP3BankLoader::IsSoundLoaded(uint16 BankID, uint16 SoundID, int16 BankSlotID)
 {
+    std::lock_guard<std::recursive_mutex> lock(m_lock);
     if (m_bInitialised && m_pBankSlotData[BankSlotID].Bank == BankID && field_66c[BankSlotID] == SoundID)
         return true;
 
@@ -585,6 +593,7 @@ void CAEMP3BankLoader::LoadSoundBank(uint16 BankID, int16 BankSlotID)
     if (BankID >= m_nBankCount || BankSlotID < 0 || BankSlotID >= m_nBankSlotCount)
         return;
 
+    std::lock_guard<std::recursive_mutex> lock(m_lock);
     if (IsSoundBankLoaded(BankID, BankSlotID))
         return;
 
@@ -595,6 +604,10 @@ void CAEMP3BankLoader::LoadSoundBank(uint16 BankID, int16 BankSlotID)
             return;
         i++;
     }
+
+    // fix: with all of them waiting the original wrote over the oldest, being read maybe. Who needs it asks again
+    if (field_24[field_668].Status)
+        return;
 
     tBankLookup* pLookup = GetBankLookup(BankID);
 
@@ -619,6 +632,7 @@ void CAEMP3BankLoader::LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID
     if (SoundID >= SFX_BANK_MAX_SOUNDS || BankID >= m_nBankCount || BankSlotID < 0 || BankSlotID >= m_nBankSlotCount)
         return;
 
+    std::lock_guard<std::recursive_mutex> lock(m_lock);
     if (IsSoundLoaded(BankID, SoundID, BankSlotID))
         return;
 
@@ -629,6 +643,10 @@ void CAEMP3BankLoader::LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID
             return;
         i++;
     }
+
+    // fix: with all of them waiting the original wrote over the oldest, being read maybe. Who needs it asks again
+    if (field_24[field_668].Status)
+        return;
 
     tBankLookup* pLookup = GetBankLookup(BankID);
 

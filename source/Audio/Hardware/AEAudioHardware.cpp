@@ -57,14 +57,7 @@ CAEAudioHardware::CAEAudioHardware()
         m_VirtualChannelSettings.SoundIDs[i] = -1;
     }
 
-    m_fMusicMasterScalingFactor = 1.0f;
-    m_fEffectsMasterScalingFactor = 1.0f;
-    m_fMusicFaderScalingFactor = 1.0f;
-    m_fEffectsFaderScalingFactor = 1.0f;
-    m_fStreamFaderScalingFactor = 1.0f;
-    m_fNonStreamFaderScalingFactor = 1.0f;
     m_fStreamDucking = 1.0f;
-    m_nStreamDuckingEndTime = 0;
 
     m_nAvailableChannels = 0;
 
@@ -110,10 +103,25 @@ void CAEAudioHardware::Service()
     ZoneScopedN("CAEAudioHardware::Service");
 
     ServiceMixer();
+    GiveSettings();
     // the original commits the 3D listener's deferred settings here: the mixer's positions apply at once
     RescaleChannelVolumes();
     ServiceChannels(~0ull);
     ServiceBanks();
+}
+
+void CAEAudioHardware::GiveSettings()
+{
+    m_settings.nTime = CTimer::GetCurrentTimeInPauseMode();
+    m_given = m_settings;
+    m_settings.bStreamVolume = m_settings.bStreamFrequency = m_settings.bStreamFlags = false;
+
+    if (m_given.bStreamVolume)
+        m_fRequestedChannelVolumeList[0] = m_given.fStreamVolume;
+    if (m_given.bStreamFrequency)
+        m_fRequestedChannelFrequencyScalingFactors[0] = m_given.fStreamFrequency;
+    if (m_given.bStreamFlags)
+        m_nRequestedChannelSoundFlagsList[0] = m_given.nStreamFlags;
 }
 
 void CAEAudioHardware::ServiceMixer()
@@ -288,21 +296,23 @@ static const float STREAM_DUCKING_RELEASE = 1.0f;
 
 void CAEAudioHardware::DuckStreams()
 {
-    m_nStreamDuckingEndTime = CTimer::GetCurrentTimeInPauseMode() + STREAM_DUCKING_HOLD_MS;
+    m_settings.nStreamDuckingEndTime = CTimer::GetCurrentTimeInPauseMode() + STREAM_DUCKING_HOLD_MS;
 }
 
 void CAEAudioHardware::RescaleChannelVolumes()
 {
     ZoneScopedN("CAEAudioHardware::RescaleChannelVolumes");
 
-    uint32 now = CTimer::GetCurrentTimeInPauseMode();
+    uint32 now = m_given.nTime;
     float elapsed = CMaths::Min(now - m_nLastRescaleTime, DUCKING_MAX_STEP_MS) / 1000.0f;
     m_nLastRescaleTime = now;
 
-    if (now < m_nStreamDuckingEndTime)
-        m_fStreamDucking = CMaths::Max(m_fStreamDucking - (1.0f - STREAM_DUCKING_GAIN) * elapsed / STREAM_DUCKING_ATTACK, STREAM_DUCKING_GAIN);
+    float streamDucking = m_fStreamDucking;
+    if (now < m_given.nStreamDuckingEndTime)
+        streamDucking = CMaths::Max(streamDucking - (1.0f - STREAM_DUCKING_GAIN) * elapsed / STREAM_DUCKING_ATTACK, STREAM_DUCKING_GAIN);
     else
-        m_fStreamDucking = CMaths::Min(m_fStreamDucking + (1.0f - STREAM_DUCKING_GAIN) * elapsed / STREAM_DUCKING_RELEASE, 1.0f);
+        streamDucking = CMaths::Min(streamDucking + (1.0f - STREAM_DUCKING_GAIN) * elapsed / STREAM_DUCKING_RELEASE, 1.0f);
+    m_fStreamDucking = streamDucking;
 
     bool bLoudestIsSmoothDucking = false, bLoudestFrontendIsSmoothDucking = false;
     int16 SoundLengthMs;
@@ -421,14 +431,14 @@ void CAEAudioHardware::RescaleChannelVolumes()
             m_fLinearChannelVolumeList[Channel] *= fCompressedHardwareScalingFactor;
 
         if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_MUSIC_MASTERED)
-            m_fLinearChannelVolumeList[Channel] *= m_fMusicMasterScalingFactor * m_fMusicFaderScalingFactor;
+            m_fLinearChannelVolumeList[Channel] *= m_given.fMusicMaster * m_given.fMusicFader;
         else
-            m_fLinearChannelVolumeList[Channel] *= m_fEffectsMasterScalingFactor * m_fEffectsFaderScalingFactor;
+            m_fLinearChannelVolumeList[Channel] *= m_given.fEffectsMaster * m_given.fEffectsFader;
 
         if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_STREAM)
-            m_fLinearChannelVolumeList[Channel] *= m_fStreamFaderScalingFactor * m_fStreamDucking;
+            m_fLinearChannelVolumeList[Channel] *= m_given.fStreamFader * streamDucking;
         else
-            m_fLinearChannelVolumeList[Channel] *= m_fNonStreamFaderScalingFactor;
+            m_fLinearChannelVolumeList[Channel] *= m_given.fNonStreamFader;
 
         if (m_fLinearChannelVolumeList[Channel] == 0.0f)
         {
@@ -545,50 +555,62 @@ void CAEAudioHardware::DisableBassEq()
     m_pStreamingChannel->SetBassEQ(BASS_EQ_NORMAL, 0.0f);
 }
 
-void CAEAudioHardware::SetChannelFlags(int16 ClientHandle, uint16 Channel, int16 flags)
+void CAEAudioHardware::SetStreamVolume(float fVolume)
 {
-    if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
-        m_nRequestedChannelSoundFlagsList[ClientHandle + Channel] = flags;
+    m_settings.fStreamVolume = fVolume;
+    m_settings.bStreamVolume = true;
+}
+
+void CAEAudioHardware::SetStreamFrequencyScalingFactor(float fScalingFactor)
+{
+    m_settings.fStreamFrequency = fScalingFactor;
+    m_settings.bStreamFrequency = true;
+}
+
+void CAEAudioHardware::SetStreamFlags(int16 flags)
+{
+    m_settings.nStreamFlags = flags;
+    m_settings.bStreamFlags = true;
 }
 
 void CAEAudioHardware::SetMusicMasterScalingFactor(float fScalingFactor)
 {
-    m_fMusicMasterScalingFactor = fScalingFactor;
+    m_settings.fMusicMaster = fScalingFactor;
 }
 
 void CAEAudioHardware::SetEffectsMasterScalingFactor(float fScalingFactor)
 {
-    m_fEffectsMasterScalingFactor = fScalingFactor;
+    m_settings.fEffectsMaster = fScalingFactor;
 }
 
 void CAEAudioHardware::SetMusicFaderScalingFactor(float fScalingFactor)
 {
-    m_fMusicFaderScalingFactor = fScalingFactor;
+    m_settings.fMusicFader = fScalingFactor;
 }
 
 void CAEAudioHardware::SetEffectsFaderScalingFactor(float fScalingFactor)
 {
-    m_fEffectsFaderScalingFactor = fScalingFactor;
+    m_settings.fEffectsFader = fScalingFactor;
 }
 
 float CAEAudioHardware::GetEffectsMasterScalingFactor()
 {
-    return m_fEffectsMasterScalingFactor;
+    return m_settings.fEffectsMaster;
 }
 
 float CAEAudioHardware::GetMusicMasterScalingFactor()
 {
-    return m_fMusicMasterScalingFactor;
+    return m_settings.fMusicMaster;
 }
 
 void CAEAudioHardware::SetStreamFaderScalingFactor(float fScalingFactor)
 {
-    m_fStreamFaderScalingFactor = fScalingFactor;
+    m_settings.fStreamFader = fScalingFactor;
 }
 
 void CAEAudioHardware::SetNonStreamFaderScalingFactor(float fScalingFactor)
 {
-    m_fNonStreamFaderScalingFactor = fScalingFactor;
+    m_settings.fNonStreamFader = fScalingFactor;
 }
 
 void CAEAudioHardware::PauseAllSounds()
@@ -603,7 +625,10 @@ void CAEAudioHardware::PauseAllSounds()
 void CAEAudioHardware::ResumeAllSounds()
 {
     if (m_bInitialised)
+    {
+        GiveSettings();
         RescaleChannelVolumes();
+    }
 }
 
 // 48 software channels, where the original used the card's free 3D buffers; the user tracks are scanned first
