@@ -1105,6 +1105,7 @@ void CCam::Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float Target
                 switch (pPlayerPed->m_nAttachLookDirn)
                 {
                     case 0:
+                    default:
                         fDefaultHeading = pPlayerPed->m_pAttachToEntity->GetHeading() + HALFPI;
                         break;
                     case 1:
