@@ -8,8 +8,6 @@
 #include "../Collision/SurfaceTable.h"
 #include "../Collision/TempColModels.h"
 #include "../Core/CdStream.h"
-#include "../Core/Exceptions.h"
-#include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Templates/PtrList.h"
@@ -400,43 +398,10 @@ bool CGame::Shutdown()
 
 extern bool gPlayerPedVisible;
 
-static void ValidateVersion()
-{
-    char buffer[128];
-    const char* pGta3 = "grandtheftauto3";
-    FILE* id = CFileMgr::OpenFile("models\\coll\\peds.col", "rb");
-    int32 i = 0;
-
-    if (id)
-    {
-        CFileMgr::Seek(id, 100, 0);
-
-        while (i < 128)
-        {
-            CFileMgr::Read(id, &buffer[i], 1);
-            buffer[i] -= 23;
-            if (buffer[i] == 0)
-                break;
-            i++;
-            CFileMgr::Seek(id, 99, 1);
-        }
-
-        if (strncmp(buffer, pGta3, 15) == 0)
-        {
-            CFileMgr::CloseFile(id);
-            return;
-        }
-    }
-
-    // fix: the original stopped in an endless loop
-    FatalError("models\\coll\\peds.col is missing or wrong");
-}
-
 bool CGame::InitialiseRenderWare()
 {
     rw::BBox bbox;
 
-    ValidateVersion();
     CTxdStore::Initialise([](int32 txd) { CStreaming::RemoveModel(txd + RESOURCE_ID_TXD); });
     CVisibilityPlugins::Initialise();
 
