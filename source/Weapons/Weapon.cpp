@@ -169,6 +169,7 @@ struct tAreaEffectShotGate
 };
 #define AREA_EFFECT_SHOT_GATES 16
 #define AREA_EFFECT_BURST_GAP_MS 200 // a longer pause starts a new burst, which shoots at once
+#define AREA_EFFECT_FX_HOLD_MS 66    // two 30 fps frames, how long the spray outlives its last shot
 
 // ray traced lights: a camera's flash, how far it lights, how bright and how long it fades over
 static const float RT_CAMERA_FLASH_RANGE = 10.0f;
@@ -2014,7 +2015,9 @@ void CWeapon::Update(CPed* pOwnerPed)
             StopWeaponEffect();
             break;
         default:
-            StopWeaponEffect();
+            // stopped between two shots it started over each frame, too short at a high fps to make a particle
+            if (CTimer::GetTimeInMilliseconds() - m_nTimer > AREA_EFFECT_FX_HOLD_MS)
+                StopWeaponEffect();
             break;
 
         case WEAPONSTATE_FIRING:
