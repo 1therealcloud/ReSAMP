@@ -480,25 +480,6 @@ bool CControllerConfigManager::LoadSettings(FILE* pFile)
     return true;
 }
 
-void CControllerConfigManager::SaveSettings(FILE* pFile)
-{
-    SavedSetting aColumns[NUM_SETTING_COLUMNS][NUM_OF_CONTROLLER_ACTIONS];
-
-    for (int32 action = 0; action < NUM_OF_CONTROLLER_ACTIONS; action++)
-    {
-        for (int32 column = 0; column < NUM_SETTING_COLUMNS; column++)
-            aColumns[column][action] = {action, s_aColumnKeyBase[column] == 0 ? rsNULL : 0, 0};
-        int32 order = 0;
-        for (int32 key : GetKeys(action))
-        {
-            int32 column = CBinds::IsJoy(key) ? 3 : CBinds::IsMouse(key) ? 2 : aColumns[0][action].order == 0 ? 0 : 1;
-            if (aColumns[column][action].order == 0)
-                aColumns[column][action] = {action, key - s_aColumnKeyBase[column], ++order};
-        }
-    }
-    CFileMgr::Write(pFile, (char*)aColumns, sizeof(aColumns));
-}
-
 // the keys' names
 
 static char* GetKeyText(int32 key)

@@ -168,16 +168,16 @@ template <typename T>
 void CConVar<T>::Set(T value)
 {
     value = Limit(value);
-    if (value == m_value)
+    if (value == GetValue())
         return;
-    m_value = value;
+    SetValue(value);
     Changed();
 }
 
 template <typename T>
 std::string CConVar<T>::GetText() const
 {
-    return ValueToText(m_value);
+    return ValueToText(GetValue());
 }
 
 template <typename T>
@@ -213,13 +213,13 @@ void CConVar<T>::LoadText(const char* pText)
 {
     T value;
     if (TextToValue(pText, value))
-        m_value = Limit(value);
+        SetValue(Limit(value));
 }
 
 template <typename T>
 void CConVar<T>::Toggle()
 {
-    Set(m_value == T() ? T(1) : T());
+    Set(GetValue() == T() ? T(1) : T());
 }
 
 template <typename T>
@@ -919,6 +919,15 @@ static bool IsSeparator(const std::string& line, size_t start, size_t pos)
     return next != std::string::npos && CConsole::HasCommand(CConsole::GetLineName(line.substr(next)).c_str());
 }
 
+// "//" after a space, a '#' only where a command begins (it's a key and a colour too), and a line that begins with ';'
+static bool IsComment(const std::string& line, size_t start, size_t pos)
+{
+    bool bBegins = line.find_first_not_of(' ', start) == pos;
+    if (line.compare(pos, 2, "//") == 0)
+        return bBegins || line[pos - 1] == ' ';
+    return bBegins && (line[pos] == '#' || (line[pos] == ';' && start == 0));
+}
+
 void CConsole::Split(const char* text, std::vector<std::string>& lines)
 {
     std::string line = text;
@@ -935,6 +944,11 @@ void CConsole::Split(const char* text, std::vector<std::string>& lines)
     {
         if (line[i] == '"')
             bQuoted = !bQuoted;
+        if (!bQuoted && IsComment(line, start, i))
+        {
+            line.resize(i);
+            break;
+        }
         if (line[i] != ';' || bQuoted || !IsSeparator(line, start, i))
             continue;
         add(line.substr(start, i - start));
@@ -982,16 +996,7 @@ bool CConsole::ExecuteFile(const char* name)
             end = data.size();
         std::string line = data.substr(start, end - start);
         std::replace(line.begin(), line.end(), '\t', ' ');
-        size_t first = line.find_first_not_of(' ');
-        // the comments' lines
-        if (first != std::string::npos && line[first] != '#' && line[first] != ';' && line.compare(first, 2, "//") != 0)
-        {
-            // one command a line there, any text may be in its quotes
-            if (s_bLoadingConfig)
-                ExecuteLine(TrimLine(line));
-            else
-                Execute(line.c_str());
-        }
+        Execute(line.c_str());
         start = end + 1;
     }
     s_depth--;

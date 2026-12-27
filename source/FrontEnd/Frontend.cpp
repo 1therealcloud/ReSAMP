@@ -40,6 +40,7 @@
 #include "../World/Zones.h"
 #include "Hud.h"
 #include "HudColour.h"
+#include "MenuSettings.h"
 #include "MenuSystem.h"
 #include "Menus.h"
 #include "Messages.h"
@@ -109,7 +110,7 @@ CMenuManager::CMenuManager()
     bPauseWhenInWidescreen = false;
     SetDefaultPreferences(SCR_AUDIO);
     SetDefaultPreferences(SCR_DISPLAY);
-    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
+    m_PrefsRadioStation = RS_CLASSIC_HIP_HOP;
     m_field5a = false;
     m_field5b = false;
     bFrontEnd_ReloadObrTxtGxt = false;
@@ -1600,7 +1601,6 @@ void CMenuManager::SwitchMenuOnAndOff()
 
 void CMenuManager::DoSettingsBeforeStartingAGame()
 {
-    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
     m_field32 = true;
     if (m_field2c)
     {
@@ -1654,6 +1654,7 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool* GoBackOneMenu, bool 
             break;
         case MENUOPT_ONOFF_LEGEND:
             m_PrefsShowLegend = !m_PrefsShowLegend;
+            SaveSettings();
             break;
         case MENUOPT_ONOFF_WIDESCREEN:
             m_PrefsUseWideScreen = CDraw::CycleAspectRatioSetting(m_PrefsUseWideScreen, LeftRight);
@@ -1684,24 +1685,11 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool* GoBackOneMenu, bool 
             break;
         case MENUOPT_LANGUAGE:
             // cycles through the five languages; -99 is no language, so HasLanguageChanged reports a change
-            if (LeftRight > 0)
-            {
-                if (m_PrefsLanguage == LANGUAGE_SPANISH)
-                    m_PrefsLanguage = LANGUAGE_ENGLISH;
-                else
-                    m_PrefsLanguage++;
-            }
-            else
-            {
-                if (m_PrefsLanguage == LANGUAGE_ENGLISH)
-                    m_PrefsLanguage = LANGUAGE_SPANISH;
-                else
-                    m_PrefsLanguage--;
-            }
             m_previousLanguage = FRONTEND_NONE;
-            bFrontEnd_ReloadObrTxtGxt = true;
-            InitialiseChangedLanguageSettings(false);
-            SaveSettings();
+            if (LeftRight > 0)
+                CMenuSettings::SetLanguage(m_PrefsLanguage == LANGUAGE_SPANISH ? LANGUAGE_ENGLISH : m_PrefsLanguage + 1);
+            else
+                CMenuSettings::SetLanguage(m_PrefsLanguage == LANGUAGE_ENGLISH ? LANGUAGE_SPANISH : m_PrefsLanguage - 1);
             break;
         case MENUOPT_RADAR_MODE:
             m_field24 += LeftRight;
@@ -2284,7 +2272,7 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
             GammaTable.setGamma(GAMMA_DEFAULT, true);
             m_PrefsLOD = LOD_DEFAULT;
             CRenderer::SetLodDistanceScale(m_PrefsLOD);
-            m_PrefsFrameLimiter = FRAME_LIMITER_FPSLIMIT;
+            m_PrefsFrameLimiter = FRAME_LIMITER_OFF;
             m_PrefsDisplayHud = true;
             m_PrefsSavePhotosToGallery = true;
             m_PrefsMipMap = true;
@@ -2300,7 +2288,7 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
             break;
         case SCR_CONTROLLER_CONFIG_PC:
             m_ControlMethod = 0;
-            MousePointerStateHelper.SetUpAndDownInverted(false);
+            MousePointerStateHelper.SetUpAndDownInverted(true); // true is the menu's off
             CVehicle::m_bEnableMouseSteering = false;
             CCamera::m_fMouseAccelHorzntl = MOUSE_ACCEL_DEFAULT;
             CCamera::m_bUseMouse3rdPerson = true;

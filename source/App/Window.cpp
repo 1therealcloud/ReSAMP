@@ -4,6 +4,7 @@
 #include "../Core/Console.h"
 #include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
+#include "../Core/Log.h"
 #include "../Core/MemoryMgr.h"
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
@@ -400,6 +401,154 @@ static CConVar s_windowMode("vid_windowed", false, "Window mode", CVAR_SAVE | CV
 static CConVar s_windowTopmost("vid_topmost", false, "Window topmost", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
 static CConVar s_windowNoBorder("vid_borderless", false, "Window mode without titlebar", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
 
+// vid_mode, the fullscreen mode's size
+class CVideoModeVar : public CConVarBase
+{
+public:
+    CVideoModeVar(const char* pName, const char* pDescription) : CConVarBase(pName, pDescription, CVAR_SAVE, OnOptionChanged) {}
+
+    // the mode of that size, or -1
+    int32 FindMode() const
+    {
+        return m_width ? FindModeOfSize(m_width, m_height) : -1;
+    }
+    bool IsAuto() const
+    {
+        return !m_width;
+    }
+    // no change by the user, it's saved with the rest
+    void SetMode(int32 mode)
+    {
+        rw::VideoMode vm;
+        rw::Engine::getVideoModeInfo(&vm, mode);
+        m_width = vm.width;
+        m_height = vm.height;
+    }
+
+    std::string GetText() const override
+    {
+        return IsAuto() ? GetDefaultText() : std::to_string(m_width) + "x" + std::to_string(m_height);
+    }
+    std::string GetDefaultText() const override
+    {
+        return "auto";
+    }
+    std::string GetLimitsText() const override
+    {
+        std::string text = GetDefaultText();
+        char** modes = bRWInitialised ? GetVideoModeStringArray_() : NULL;
+        for (int32 i = 0; modes && i < rw::Engine::getNumVideoModes(); i++)
+        {
+            if (modes[i])
+                text += std::string(", ") + modes[i];
+        }
+        return text;
+    }
+    bool SetText(const char* pText) override
+    {
+        int32 width, height;
+        if (!Read(pText, width, height) || (width && FindModeOfSize(width, height) < 0))
+            return false;
+        if (width != m_width || height != m_height)
+        {
+            m_width = width;
+            m_height = height;
+            m_bChanged = true;
+            Changed();
+        }
+        return true;
+    }
+    void LoadText(const char* pText) override
+    {
+        int32 width, height;
+        if (Read(pText, width, height))
+        {
+            m_width = width;
+            m_height = height;
+        }
+    }
+    void Reset() override
+    {
+        SetText("auto");
+    }
+    void Toggle() override {}
+    bool IsSwitch() const override
+    {
+        return false;
+    }
+
+    // since the last time it was asked
+    bool TakeChanged()
+    {
+        bool bChanged = m_bChanged;
+        m_bChanged = false;
+        return bChanged;
+    }
+
+private:
+    static bool Read(const char* pText, int32& width, int32& height)
+    {
+        width = height = 0;
+        char end;
+        return strcmp(pText, "auto") == 0 || (sscanf(pText, "%dx%d%c", &width, &height, &end) == 2 && width >= 640 && height >= 480);
+    }
+
+    static int32 FindModeOfSize(int32 width, int32 height)
+    {
+        rw::VideoMode vm;
+        for (int32 i = 0; i < rw::Engine::getNumVideoModes(); i++)
+        {
+            rw::Engine::getVideoModeInfo(&vm, i);
+            if ((vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width == width && vm.height == height)
+                return i;
+        }
+        return -1;
+    }
+
+    // 0 is auto
+    int32 m_width = 0;
+    int32 m_height = 0;
+    bool m_bChanged = false;
+};
+
+static CVideoModeVar s_videoMode("vid_mode", "The fullscreen resolution, auto is the desktop's");
+static bool s_bResetVideoMode;
+
+// vid_mode's, the desktop's for auto or for one this display doesn't have
+static int32 GetWantedVideoMode()
+{
+    int32 mode = s_videoMode.FindMode();
+    if (mode >= 0)
+        return mode;
+    if (!s_videoMode.IsAuto())
+        CLog::Print("! vid_mode: the display has no %s, the desktop's is used", s_videoMode.GetText().c_str());
+
+    rw::VideoMode desktop, vm;
+    int32 desktopMode = FindWindowedMode();
+    if (desktopMode >= 0)
+    {
+        rw::Engine::getVideoModeInfo(&desktop, desktopMode);
+        for (int32 i = 0; i < rw::Engine::getNumVideoModes(); i++)
+        {
+            rw::Engine::getVideoModeInfo(&vm, i);
+            if ((vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width == desktop.width && vm.height == desktop.height)
+                return FindFullscreenMode(i);
+        }
+    }
+    return FindFullscreenMode(-1);
+}
+
+void SetWantedVideoMode(int32 mode)
+{
+    s_videoMode.SetMode(mode);
+}
+
+void RequestVideoModeReset()
+{
+    s_bResetVideoMode = true;
+    s_bOptionsChanged = true;
+}
+
 bool IsWindowModeOption()
 {
     return s_windowMode.Get();
@@ -421,6 +570,30 @@ void ApplyWindowOptions()
     s_bOptionsChanged = false;
     if (!bRWInitialised || !Scene.camera || !gWindow)
         return;
+
+    int32 mode = GcurSelVM;
+    if (s_videoMode.TakeChanged())
+    {
+        int32 wanted = GetWantedVideoMode();
+        if (wanted >= 0)
+        {
+            FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = wanted;
+            // windowed keeps it for the way back
+            if (IsWindowedMode())
+                s_fullscreenMode = wanted;
+            else
+                mode = wanted;
+        }
+    }
+    if (mode != GcurSelVM || s_bResetVideoMode)
+    {
+        s_bResetVideoMode = false;
+        rw::Engine::setMultiSamplingLevels(FrontEndMenuManager.m_PrefsAntiAliasing);
+        CSettings__SetCurrentVideoMode(mode);
+        CPostEffects::DoScreenModeDependentInitializations();
+        FrontEndMenuManager.CentreMousePointer();
+    }
+
     if (s_windowMode.Get() != (IsWindowedMode() != FALSE))
         ToggleWindowedMode();
     else if (IsWindowedMode())
@@ -575,8 +748,7 @@ bool isForegroundWindow()
     return bWindowActive;
 }
 
-// picks the adapter (with the dialog when there's more than one) and the video mode, falling back to the
-// first 800x600x32 exclusive mode when the saved one doesn't exist
+// picks the adapter (with the dialog when there's more than one) and the video mode, vid_mode's
 rw::bool32 RsSelectDevice()
 {
     rw::VideoMode vm;
@@ -612,6 +784,12 @@ rw::bool32 RsSelectDevice()
             }
             uiAdapter = savedAdapter;
         }
+
+        // gta_sa.set has the mode's number, it goes with ImportSettings
+        // int32 savedMode = FrontEndMenuManager.m_PrefsResolutionDisp;
+        // if (s_videoMode.IsAuto() && savedMode > 0 && FindFullscreenMode(savedMode) == savedMode)
+        //     s_videoMode.SetMode(savedMode);
+        FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = GetWantedVideoMode();
     }
 
     // the windowed starts have no use for the device dialog, they take the default adapter
@@ -624,23 +802,7 @@ rw::bool32 RsSelectDevice()
             // optimisation: a remembered choice picks what the dialog's ok would without building it, the modal
             // loop of a dialog closed in its WM_INITDIALOG alone took seconds behind the game's window
             if (ShouldSkipDeviceSelection())
-            {
-                char** modes = GetVideoModeStringArray_();
-                int32 numModes = rw::Engine::getNumVideoModes();
-                if (GcurSelVM == -1 && FrontEndMenuManager.m_PrefsResolutionDisp < numModes && modes[FrontEndMenuManager.m_PrefsResolutionDisp])
-                    GcurSelVM = FrontEndMenuManager.m_PrefsResolutionDisp;
-                else
-                {
-                    // the dialog's first entry
-                    GcurSelVM = -1;
-                    for (int32 i = 0; i < numModes && GcurSelVM < 0; i++)
-                    {
-                        rw::Engine::getVideoModeInfo(&vm, i);
-                        if ((vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
-                            GcurSelVM = i;
-                    }
-                }
-            }
+                GcurSelVM = FrontEndMenuManager.m_PrefsResolutionDisp;
             else if (!ShowDeviceDialog(hInstance, hWnd))
                 return FALSE;
         }
@@ -648,12 +810,11 @@ rw::bool32 RsSelectDevice()
         if (!rw::Engine::setSubSystem(uiAdapter))
             return FALSE;
 
-        // pc leaves the dialog's mode unsaved, so the next start offers the default again; saved by
-        // WinMain once the controls are read back, as saving here would write the default controls
+        // pc leaves the dialog's mode unsaved, so the next start offers the default again
         if (!multiMonitor && GcurSelVM >= 0 && (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
         {
             FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
-            gbSaveDialogMode = TRUE;
+            s_videoMode.SetMode(GcurSelVM);
         }
 
         rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
@@ -667,51 +828,11 @@ rw::bool32 RsSelectDevice()
 
         if (!multiMonitor)
         {
-            char** modes = GetVideoModeStringArray_();
-            int32 numModes = rw::Engine::getNumVideoModes();
-            int32 savedMode = FrontEndMenuManager.m_PrefsResolutionDisp;
-            rw::VideoMode savedVideoMode;
-            bool savedModeValid = savedMode > 0 && savedMode < numModes && modes[savedMode];
-            if (savedModeValid)
-            {
-                rw::Engine::getVideoModeInfo(&savedVideoMode, savedMode);
-                savedModeValid = (savedVideoMode.flags & rw::VIDEOMODEEXCLUSIVE) != 0;
-            }
-
-            if (savedModeValid)
-            {
-                FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp;
-                GcurSelVM = savedMode;
-            }
-            else
-            {
-                int32 firstFullscreenMode = -1;
-                int32 preferredMode = -1;
-                for (int32 i = 0; i < numModes; i++)
-                {
-                    rw::Engine::getVideoModeInfo(&vm, i);
-                    if ((vm.flags & rw::VIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
-                    {
-                        if (firstFullscreenMode < 0)
-                            firstFullscreenMode = i;
-                        if (vm.width == 800 && vm.height == 600 && vm.depth == 32)
-                        {
-                            preferredMode = i;
-                            break;
-                        }
-                    }
-                }
-
-                GcurSelVM = preferredMode >= 0 ? preferredMode : firstFullscreenMode;
-                if (GcurSelVM < 0)
-                    GcurSelVM = rw::Engine::getCurrentVideoMode();
-                if (GcurSelVM < 0 || GcurSelVM >= numModes)
-                    return FALSE;
-
-                FrontEndMenuManager.m_PrefsResolution = GcurSelVM;
-                FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
-                FrontEndMenuManager.SaveSettings();
-            }
+            GcurSelVM = FrontEndMenuManager.m_PrefsResolutionDisp;
+            if (GcurSelVM < 0)
+                GcurSelVM = rw::Engine::getCurrentVideoMode();
+            if (GcurSelVM < 0 || GcurSelVM >= rw::Engine::getNumVideoModes())
+                return FALSE;
         }
 
         rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
@@ -720,7 +841,7 @@ rw::bool32 RsSelectDevice()
     FrontEndMenuManager.CurrentOption = 0;
 
     // sa-mp: a start is always fullscreen (alt+enter goes windowed): never rw's windowed mode, whatever the dialog,
-    // a restart or gta_sa.set left in GcurSelVM
+    // a restart or vid_mode left in GcurSelVM
     if (GcurSelVM < 0 || GcurSelVM >= rw::Engine::getNumVideoModes() || !(vm.flags & rw::VIDEOMODEEXCLUSIVE))
     {
         GcurSelVM = FindFullscreenMode(FrontEndMenuManager.m_PrefsResolutionDisp);
@@ -748,6 +869,9 @@ rw::bool32 RsSelectDevice()
     }
 
     rw::Engine::setMultiSamplingLevels(FrontEndMenuManager.m_PrefsAntiAliasing);
+
+    FrontEndMenuManager.m_PrefsSubSystem = uiAdapter;
+    CConsole::SaveConfig();
 
     return TRUE;
 }

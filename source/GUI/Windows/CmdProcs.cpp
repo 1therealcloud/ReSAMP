@@ -1,9 +1,11 @@
 #include "CmdProcs.h"
 
 #include "../../App/Skeleton.h"
+#include "../../Core/Console.h"
 #include "../../Core/Log.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Platform/platform.h"
+#include "../../FrontEnd/Frontend.h"
 #include "../../Network/LocalPlayer.h"
 #include "../../Network/NetGame.h"
 #include "../../Network/Pools/ActorPool.h"
@@ -170,6 +172,9 @@ void cmdFpsLimit(char* params)
     }
     if (g_pConfig)
         g_pConfig->Write("fpslimit", value);
+    // cl_fps_max, which is off by default
+    FrontEndMenuManager.m_PrefsFrameLimiter = FRAME_LIMITER_FPSLIMIT;
+    CConsole::SaveConfig();
     pChatWindow->AddInfoMessage("-> Frame Limiter: %u", value);
 }
 

@@ -10,7 +10,6 @@
 extern rw::bool32 ForegroundApp;
 extern rw::bool32 bRWInitialised;
 extern rw::bool32 bWindowActive;
-extern rw::bool32 gbSaveDialogMode;
 
 // Window.cpp
 extern rw::bool32 bMultipleMonitors;

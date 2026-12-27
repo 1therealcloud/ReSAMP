@@ -18,6 +18,7 @@
 #include "../Core/Threading/JobManager.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/LoadingScreen.h"
+#include "../FrontEnd/MenuSettings.h"
 #include "../FrontEnd/Text.h"
 #include "../GUI/DXUT/DXUTGui.h"
 #include "../GUI/Gui.h"
@@ -53,7 +54,6 @@
 
 extern bool anisotropySupported;
 
-rw::bool32 gbSaveDialogMode; // the device dialog chose a new mode
 static const char* AppClassName = "Grand theft auto San Andreas";
 
 rw::bool32 ForegroundApp = TRUE;
@@ -177,7 +177,8 @@ rw::bool32 RsInitialize()
 {
     RsGlobal.appName = "GTA: San Andreas";
     RsSetScreenSize(RS_DEFAULT_SCREEN_WIDTH, RS_DEFAULT_SCREEN_HEIGHT);
-    RsGlobal.maxFPS = RS_DEFAULT_MAX_FPS;
+    if (!CMenuSettings::HasFpsLimit())
+        RsGlobal.maxFPS = RS_DEFAULT_MAX_FPS;
     RsGlobal.quit = FALSE;
 
     PsGlobal.lastMousePos.y = 0.0f;
@@ -393,7 +394,7 @@ static int GameMain(void* instance)
 
     PSGLOBAL(m_field4) = instance;
 
-    // the first start with binds: the game's keys are gta_sa.set's, which is loaded by now, if it had them
+    // the first start with binds
     if (!CBinds::HasSaved())
     {
         if (CBinds::GetAll().empty())
@@ -467,9 +468,6 @@ static int GameMain(void* instance)
     if (!bStartWindowed)
         SDL_ShowWindow(gWindow);
     SDL_HideCursor();
-
-    if (gbSaveDialogMode)
-        FrontEndMenuManager.SaveSettings();
 
     rw::V2d pos;
     pos.x = RsGlobal.screenWidth * 0.5f;

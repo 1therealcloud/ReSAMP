@@ -201,7 +201,7 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
     }
     LogRenderDevice();
 
-    rw::Texture::setMipmapping(TRUE);
+    rw::Texture::setMipmapping(FrontEndMenuManager.m_PrefsMipMap);
     rw::Texture::setAutoMipmapping(FALSE);
 
     return TRUE;

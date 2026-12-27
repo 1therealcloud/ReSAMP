@@ -128,7 +128,6 @@ public:
     // if they aren't there
     bool LoadSettings(FILE* pFile);
     // the binds' keys, for the original's settings
-    void SaveSettings(FILE* pFile);
     // the actions' keys as they were at first, what else the keys do stays
     void ReinitControls();
 

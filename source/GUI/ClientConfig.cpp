@@ -1,9 +1,11 @@
 #include "ClientConfig.h"
 
 #include "../App/Skeleton.h"
+#include "../Core/Console.h"
 #include "../Core/FileMgr.h"
 #include "../Core/MemoryMgr.h"
 #include "../Core/Platform/platform.h"
+#include "../FrontEnd/MenuSettings.h"
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
@@ -318,7 +320,9 @@ void ClientConfigInitialise()
         g_pConfig->Write("fpslimit", 48);
         limit = 48;
     }
-    ClientSetFrameLimiter(limit);
+    if (!CMenuSettings::HasFpsLimit())
+        ClientSetFrameLimiter(limit);
+    CConsole::SaveConfig();
 
     // deviation: sa-mp's multicore setting is gone, the game always runs on every core
 

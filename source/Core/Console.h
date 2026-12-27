@@ -107,6 +107,15 @@ public:
 protected:
     virtual std::string ValueToText(T value) const;
     virtual bool TextToValue(const char* pText, T& value) const;
+    // where the value is, a variable of something that's kept elsewhere has its own (FrontEnd/MenuSettings.cpp)
+    virtual T GetValue() const
+    {
+        return m_value;
+    }
+    virtual void SetValue(T value)
+    {
+        m_value = value;
+    }
 
 private:
     T Limit(T value) const;
@@ -230,7 +239,7 @@ public:
     static void SetUnknownCommandHandler(ConsoleUnknownCommandProc proc);
     static void FindCompletions(const char* text, std::vector<ConsoleCompletion>& completions);
 
-    // a line, or a few with ';' between them
+    // a line, or a few with ';' between them. "//" and '#' begin a comment
     static void Execute(const char* text);
     // the lines Execute would run
     static void Split(const char* text, std::vector<std::string>& lines);

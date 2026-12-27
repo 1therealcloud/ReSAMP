@@ -13,6 +13,10 @@ extern uint32 gGameState; // GS_*, below
 int32 j__RwEngineGetNumVideoModes();
 extern "C" char** GetVideoModeStringArray_();
 extern "C" void CSettings__SetCurrentVideoMode(int32 Mode);
+// vid_mode, the menu's choice
+void SetWantedVideoMode(int32 mode);
+// the mode again with the menu's antialiasing, out of the frame
+void RequestVideoModeReset();
 uint8 isCurrentModeFullscreen();
 bool IsForeground();
 // sa-mp: windowed mode (alt+enter)

@@ -186,6 +186,7 @@ add_executable(gta_sa WIN32
 	FrontEnd/Hud.cpp
 	FrontEnd/LoadingScreen.cpp
 	FrontEnd/Menus.cpp
+	FrontEnd/MenuSettings.cpp
 	FrontEnd/MenuSystem.cpp
 	FrontEnd/Radar.cpp
 	ModLoader/DataMerge.cpp

@@ -1,6 +1,6 @@
 #include "Frontend.h"
 #include "Menus.h"
-// the settings file's version, the first thing CMenuManager::SaveSettings writes
+// gta_sa.set's version, the first thing in it
 const int32 SETTINGS_FILE_VERSION = 6;
 
 #include "../App/App.h"
@@ -8,6 +8,8 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/GameAudioEvents.h"
+#include "../Audio/Radio/RadioStations.h"
+#include "../Core/Console.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Platform/platform.h"
@@ -28,6 +30,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../World/Scene/PostEffects.h"
 #include "../World/Scene/Renderer.h"
 #include "HudColour.h"
+#include "MenuSettings.h"
 #include "Text.h"
 
 #include <algorithm>
@@ -129,7 +132,7 @@ void CMenuManager::CentreMousePointer()
     }
 }
 
-// gta_sa.set is these fields written raw one after another: their sizes are the file format
+// gta_sa.set, the original's settings, is these fields written raw one after another: their sizes are the file format
 VALIDATE_SIZE(SETTINGS_FILE_VERSION, 4);
 VALIDATE_SIZE(CCamera::m_fMouseAccelHorzntl, 4);
 VALIDATE_SIZE(MousePointerStateHelper.m_bUpAndDownInverted, 1);
@@ -166,65 +169,18 @@ VALIDATE_SIZE(CMenuManager::m_PrefsLastUserTrackID, 4);
 
 void CMenuManager::SaveSettings()
 {
-    FILE* fid = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "w+b");
-
-    // three bytes spread through the file, which LoadSettings checks
-    uint8 Check1 = SETTINGS_CHECK1;
-    uint8 Check2 = SETTINGS_CHECK2;
-    uint8 Check3 = SETTINGS_CHECK3;
-
-    if (fid)
-    {
-        CFileMgr::Write(fid, (char*)&SETTINGS_FILE_VERSION, sizeof(SETTINGS_FILE_VERSION));
-        ControlsManager.SaveSettings(fid);
-        CFileMgr::Write(fid, (char*)&CCamera::m_fMouseAccelHorzntl, sizeof(CCamera::m_fMouseAccelHorzntl));
-        CFileMgr::Write(fid, (char*)&MousePointerStateHelper.m_bUpAndDownInverted, sizeof(MousePointerStateHelper.m_bUpAndDownInverted));
-        CFileMgr::Write(fid, (char*)&CVehicle::m_bEnableMouseSteering, sizeof(CVehicle::m_bEnableMouseSteering));
-        CFileMgr::Write(fid, (char*)&CVehicle::m_bEnableMouseFlying, sizeof(CVehicle::m_bEnableMouseFlying));
-        CFileMgr::Write(fid, (char*)&m_PrefsSfxVolume, sizeof(m_PrefsSfxVolume));
-        CFileMgr::Write(fid, (char*)&m_PrefsMusicVolume, sizeof(m_PrefsMusicVolume));
-        CFileMgr::Write(fid, (char*)&m_PrefsRadioStation, sizeof(m_PrefsRadioStation));
-        CFileMgr::Write(fid, (char*)&m_PrefsAutoRetune, sizeof(m_PrefsAutoRetune));
-        CFileMgr::Write(fid, (char*)&m_PrefsUseBass, sizeof(m_PrefsUseBass));
-        CFileMgr::Write(fid, (char*)&m_field3c, sizeof(m_field3c));
-        CFileMgr::Write(fid, (char*)&m_PrefsMipMap, sizeof(m_PrefsMipMap));
-        CFileMgr::Write(fid, (char*)&m_PrefsAutoMediaScan, sizeof(m_PrefsAutoMediaScan));
-        CFileMgr::Write(fid, (char*)&m_PrefsAntiAliasing, sizeof(m_PrefsAntiAliasing));
-
-        int32 FxQuality = g_fx.GetFxQuality();
-
-        CFileMgr::Write(fid, (char*)&FxQuality, sizeof(FxQuality));
-        CFileMgr::Write(fid, (char*)&Check1, sizeof(Check1));
-        CFileMgr::Write(fid, (char*)&m_PrefsLOD, sizeof(m_PrefsLOD));
-        CFileMgr::Write(fid, (char*)&m_PrefsShowSubtitles, sizeof(m_PrefsShowSubtitles));
-        CFileMgr::Write(fid, (char*)&m_PrefsUseWideScreen, sizeof(m_PrefsUseWideScreen));
-        CFileMgr::Write(fid, (char*)&m_PrefsFrameLimiter, sizeof(m_PrefsFrameLimiter));
-        CFileMgr::Write(fid, (char*)&m_PrefsResolution, sizeof(m_PrefsResolution));
-        CFileMgr::Write(fid, (char*)&m_ControlMethod, sizeof(m_ControlMethod));
-        CFileMgr::Write(fid, (char*)&m_PrefsLanguage, sizeof(m_PrefsLanguage));
-        CFileMgr::Write(fid, (char*)&m_PrefsDisplayHud, sizeof(m_PrefsDisplayHud));
-        CFileMgr::Write(fid, (char*)&m_field24, sizeof(m_field24));
-        CFileMgr::Write(fid, (char*)&m_PrefsPlayMode, sizeof(m_PrefsPlayMode));
-        CFileMgr::Write(fid, (char*)&m_PrefsSavePhotosToGallery, sizeof(m_PrefsSavePhotosToGallery));
-        CFileMgr::Write(fid, (char*)&Check2, sizeof(Check2));
-        CFileMgr::Write(fid, (char*)&m_PrefsJoyLeftXInvert, sizeof(m_PrefsJoyLeftXInvert));
-        CFileMgr::Write(fid, (char*)&m_PrefsJoyLeftYInvert, sizeof(m_PrefsJoyLeftYInvert));
-        CFileMgr::Write(fid, (char*)&m_PrefsJoyRightXInvert, sizeof(m_PrefsJoyRightXInvert));
-        CFileMgr::Write(fid, (char*)&m_PrefsJoyRightYInvert, sizeof(m_PrefsJoyRightYInvert));
-        CFileMgr::Write(fid, (char*)&m_PrefsJoyLeftAxisInvert, sizeof(m_PrefsJoyLeftAxisInvert));
-        CFileMgr::Write(fid, (char*)&m_PrefsJoyRightAxisInvert, sizeof(m_PrefsJoyRightAxisInvert));
-        CFileMgr::Write(fid, (char*)&m_PrefsShowLegend, sizeof(m_PrefsShowLegend));
-        CFileMgr::Write(fid, (char*)&m_PrefsLastUserTrackID, sizeof(m_PrefsLastUserTrackID));
-
-        int32 SubSystem = rw::Engine::getCurrentSubSystem();
-
-        CFileMgr::Write(fid, (char*)&SubSystem, sizeof(SubSystem));
-        CFileMgr::Write(fid, (char*)&Check3, sizeof(Check3));
-        CFileMgr::CloseFile(fid);
-    }
+    CConsole::SaveConfig();
 }
 
 void CMenuManager::LoadSettings()
+{
+    // the original's gta_sa.set isn't read, what console.cfg doesn't have is at its default
+    // if (!CMenuSettings::HasLoaded())
+    //     ImportSettings();
+    CMenuSettings::Apply();
+}
+
+void CMenuManager::ImportSettings()
 {
     char FileHeader[50];
     int32 Version;
@@ -237,7 +193,7 @@ void CMenuManager::LoadSettings()
 
     if (fid)
     {
-        int32 PreviousLanguage = m_PrefsLanguage;
+        int8 language;
         bool bLoaded = false;
 
         MousePointerStateHelper.m_bUpAndDownInverted = true;
@@ -276,7 +232,7 @@ void CMenuManager::LoadSettings()
                     m_PrefsFrameLimiter = FRAME_LIMITER_FPSLIMIT;
                 CFileMgr::Read(fid, (char*)&m_PrefsResolutionDisp, sizeof(m_PrefsResolutionDisp));
                 CFileMgr::Read(fid, (char*)&m_ControlMethod, sizeof(m_ControlMethod));
-                CFileMgr::Read(fid, (char*)&m_PrefsLanguage, sizeof(m_PrefsLanguage));
+                CFileMgr::Read(fid, (char*)&language, sizeof(language));
                 CFileMgr::Read(fid, (char*)&m_PrefsDisplayHud, sizeof(m_PrefsDisplayHud));
                 CFileMgr::Read(fid, (char*)&m_field24, sizeof(m_field24));
                 CFileMgr::Read(fid, (char*)&m_PrefsPlayMode, sizeof(m_PrefsPlayMode));
@@ -295,28 +251,15 @@ void CMenuManager::LoadSettings()
 
                 if (Check1 == SETTINGS_CHECK1 && Check2 == SETTINGS_CHECK2 && Check3 == SETTINGS_CHECK3)
                 {
-                    CCamera::m_bUseMouse3rdPerson = m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD;
-                    CRenderer::SetLodDistanceScale(m_PrefsLOD);
-                    g_fx.SetFxQuality((FxQuality_e)FxQuality);
-                    GammaTable.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
+                    g_fx.SetFxQuality((FxQuality_e)std::clamp<int32>(FxQuality, FX_QUALITY_LOW, FX_QUALITY_VERY_HIGH));
                     m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;
-                    m_field1ade = true;
-                    AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
-                    AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
-                    AudioEngine.SetBassEnhanceOnOff(FrontEndMenuManager.m_PrefsUseBass);
-                    AudioEngine.SetRadioAutoRetuneOnOff(FrontEndMenuManager.m_PrefsAutoRetune);
-                    AudioEngine.RetuneRadio(m_PrefsRadioStation);
-
-                    if (m_PrefsLanguage != PreviousLanguage)
-                    {
-                        LoadedLanguage = true;
-                        TheText.Load();
-                        bFrontEnd_ReloadObrTxtGxt = true;
-                        InitialiseChangedLanguageSettings(false);
-                        DebugOutput("The previously saved language is now in use");
-                    }
-                    else
-                        LoadedLanguage = false;
+                    // they have names in the console
+                    m_PrefsRadioStation = std::clamp<int8>(m_PrefsRadioStation, RS_POLICE_BAND, RS_OFF);
+                    m_PrefsPlayMode = std::clamp<int8>(m_PrefsPlayMode, AE_PLAY_MODE_RADIO, AE_PLAY_MODE_SEQUENTIAL);
+                    m_field24 = std::clamp<int32>(m_field24, RADAR_MODE_MAP_AND_BLIPS, RADAR_MODE_OFF);
+                    // the system's stays auto
+                    if (language != m_PrefsLanguage && language >= LANGUAGE_ENGLISH && language <= LANGUAGE_SPANISH)
+                        CMenuSettings::SetLanguage(language);
 
                     bLoaded = true;
                 }
@@ -330,7 +273,6 @@ void CMenuManager::LoadSettings()
             SetDefaultPreferences(SCR_DISPLAY_ADVANCED);
             SetDefaultPreferences(SCR_CONTROLLER_CONFIG_PC);
             m_PrefsSubSystem = 0;
-            m_PrefsLanguage = PreviousLanguage;
             m_PrefsRadioStation = 1;
         }
 
@@ -455,6 +397,7 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             else if (m_PrefsResolutionDisp != m_PrefsResolution)
             {
                 m_PrefsResolution = m_PrefsResolutionDisp;
+                SetWantedVideoMode(m_PrefsResolution);
                 CSettings__SetCurrentVideoMode(m_PrefsResolution);
                 CentreMousePointer();
                 DisplayTheMouse = true;
@@ -489,8 +432,7 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             else if (m_PrefsAntiAliasingDisp != m_PrefsAntiAliasing)
             {
                 m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;
-                rw::Engine::setMultiSamplingLevels(m_PrefsAntiAliasing);
-                CSettings__SetCurrentVideoMode(m_PrefsResolution);
+                RequestVideoModeReset();
                 SaveSettings();
             }
             break;
@@ -522,8 +464,8 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             switch (aScreens[CurrentScreen].m_aEntries[2].m_nTargetMenu)
             {
                 case SCR_DISPLAY_ADVANCED:
-                    rw::Engine::setMultiSamplingLevels(m_PrefsAntiAliasing);
-                    CSettings__SetCurrentVideoMode(m_PrefsResolution);
+                    rw::Texture::setMipmapping(m_PrefsMipMap);
+                    RequestVideoModeReset();
                     break;
                 case SCR_CONTROLLER_CONFIG_PC:
                     ControlsManager.ReinitControls();
@@ -573,49 +515,19 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             SaveSettings();
             break;
         case MENUOPT_LANGUAGE_FRENCH:
-            if (m_PrefsLanguage != LANGUAGE_FRENCH)
-            {
-                m_PrefsLanguage = LANGUAGE_FRENCH;
-                bFrontEnd_ReloadObrTxtGxt = true;
-                InitialiseChangedLanguageSettings(false);
-                SaveSettings();
-            }
+            CMenuSettings::SetLanguage(LANGUAGE_FRENCH);
             break;
         case MENUOPT_LANGUAGE_GERMAN:
-            if (m_PrefsLanguage != LANGUAGE_GERMAN)
-            {
-                m_PrefsLanguage = LANGUAGE_GERMAN;
-                bFrontEnd_ReloadObrTxtGxt = true;
-                InitialiseChangedLanguageSettings(false);
-                SaveSettings();
-            }
+            CMenuSettings::SetLanguage(LANGUAGE_GERMAN);
             break;
         case MENUOPT_LANGUAGE_ITALIAN:
-            if (m_PrefsLanguage != LANGUAGE_ITALIAN)
-            {
-                m_PrefsLanguage = LANGUAGE_ITALIAN;
-                bFrontEnd_ReloadObrTxtGxt = true;
-                InitialiseChangedLanguageSettings(false);
-                SaveSettings();
-            }
+            CMenuSettings::SetLanguage(LANGUAGE_ITALIAN);
             break;
         case MENUOPT_LANGUAGE_SPANISH:
-            if (m_PrefsLanguage != LANGUAGE_SPANISH)
-            {
-                m_PrefsLanguage = LANGUAGE_SPANISH;
-                bFrontEnd_ReloadObrTxtGxt = true;
-                InitialiseChangedLanguageSettings(false);
-                SaveSettings();
-            }
+            CMenuSettings::SetLanguage(LANGUAGE_SPANISH);
             break;
         case MENUOPT_LANGUAGE_ENGLISH:
-            if (m_PrefsLanguage != LANGUAGE_ENGLISH)
-            {
-                m_PrefsLanguage = LANGUAGE_ENGLISH;
-                bFrontEnd_ReloadObrTxtGxt = true;
-                InitialiseChangedLanguageSettings(false);
-                SaveSettings();
-            }
+            CMenuSettings::SetLanguage(LANGUAGE_ENGLISH);
             break;
         // mod loader: its menu's entries
         case MENUOPT_ML_MODS:

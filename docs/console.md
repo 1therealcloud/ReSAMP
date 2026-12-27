@@ -17,9 +17,19 @@
 
 `bind` and the rest of the keys' commands are in [binds.md](binds.md).
 
+## Lines
+
+| Typed | What it is |
+|---|---|
+| `r_grass 1; r_ao gtao` | two commands |
+| `r_grass 1 // greener` | a comment after the command |
+| `// text`, `# text`, `; text` | a comment |
+
+Inside quotes `;` and `//` are plain text.
+
 ## Files
 
-They are in `GTA San Andreas User Files` in your documents, plain text with a command on each line. A line that starts with `//` is a comment.
+They are in `GTA San Andreas User Files` in your documents, plain text whose lines run as if typed in the console.
 
 | File | What it's for |
 |---|---|
@@ -27,7 +37,7 @@ They are in `GTA San Andreas User Files` in your documents, plain text with a co
 | `autoexec.cfg` | yours: it runs once, when the game has loaded. The game never writes it |
 | any other `.cfg` | runs with `exec <file>` |
 
-Without `console.cfg` everything is at its default, and the keys come from `gta_sa.set` if there is one. The rest of the menu's settings (the volumes, the resolution, the language, the mouse) are still in `gta_sa.set`.
+Without `console.cfg` everything is at its default, the keys too. The original's `gta_sa.set` is neither read nor written.
 
 ## Variables
 
@@ -38,7 +48,9 @@ The names' beginnings tell what they are about:
 | `cl_` | the client |
 | `r_` | graphics |
 | `snd_` | sound |
-| `vid_` | the window |
+| `vid_` | the screen and the window |
+| `m_` | the mouse |
+| `joy_` | the joypad |
 | `con_` | the console's window |
 | `dbg_` | debugging, most are only in the Debug and Mixed builds |
 
@@ -54,7 +66,26 @@ The names' beginnings tell what they are about:
 | `vid_windowed`, `vid_borderless`, `vid_topmost` | the window |
 | `dbg_overlay` | frame times, memory, pools, culling |
 
-The graphics' and the sound's are the ones of the F11 menu.
+The other graphics' and sound's are the ones of the F11 menu.
+
+The game's menu changes these:
+
+| Variable | What it does |
+|---|---|
+| `snd_volume`, `snd_music_volume` | the effects' volume and the music's, 0 to 1 |
+| `snd_bass`, `snd_radio_retune`, `snd_radio_station` | the radio |
+| `snd_tracks_mode`, `snd_tracks_autoscan`, `snd_tracks_last` | your own tracks |
+| `vid_mode` | the fullscreen resolution: `1920x1080`, or `auto` for the desktop's |
+| `vid_adapter` | the display, from 0, after a restart |
+| `vid_aspect`, `vid_brightness` | the picture's shape and brightness, 1 is the usual one |
+| `cl_fps_max` | the most frames a second, 0 (the default) for no limit |
+| `r_draw_distance`, `r_fx_quality`, `r_mipmaps`, `r_antialiasing` | graphics |
+| `cl_radar`, `cl_drawhud`, `cl_subtitles`, `cl_map_legend` | what's on the screen |
+| `cl_language` | the game's language, `auto` for the system's |
+| `cl_save_photos` | keeps the camera's photos |
+| `m_sensitivity`, `m_invert_y`, `m_steering`, `m_flying` | the mouse |
+| `joy_enable` | play with a joypad |
+| `joy_left_invert_x`, `joy_left_invert_y`, `joy_left_swap` | the left stick, the right one's have `right` |
 
 ## Aliases
 

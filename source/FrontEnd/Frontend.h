@@ -241,8 +241,8 @@ enum
 // the full map waits this long after the menu opens, with a message
 #define MAP_SHOW_DELAY 400
 
-// the settings file (gta_sa.set, SaveSettings and LoadSettings): three check bytes spread through it, which
-// LoadSettings tests before taking the settings
+// the original's settings file (gta_sa.set, ImportSettings): three check bytes spread through it, which are tested
+// before taking the settings
 #define SETTINGS_CHECK1 0x54
 #define SETTINGS_CHECK2 0x1d
 #define SETTINGS_CHECK3 0x5f
@@ -339,7 +339,6 @@ public:
     int32 m_PrefsKeyboardLanguage; // a LANGUAGE
     int8 m_PrefsLanguage;          // SetFontScaleLang reads it
     int8 m_previousLanguage;
-    bool LoadedLanguage;
     int32 ListSelection;
     int32 RenderScreenOnce;
     int32 ScreenXOffset;
@@ -466,6 +465,7 @@ public:
     bool IsOptionSkipped(int32 option);
     void SaveSettings();
     void LoadSettings();
+    void ImportSettings();
     void SetDefaultPreferences(int8 ScreenToDefault);
     bool CheckFrontEndUpInput();
     bool CheckFrontEndDownInput();

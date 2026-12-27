@@ -43,3 +43,5 @@ extern char gGxtString[GXT_STRING_LENGTH];
 char* GxtCharToAscii(const char* pInString);
 // the menu's and the keyboard's from the system's, then the texts again
 void InitialiseLanguage();
+// the user's in the system, a LANGUAGE
+int32 GetSystemLanguage();

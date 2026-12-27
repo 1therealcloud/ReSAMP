@@ -157,10 +157,7 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
                     {
                         // silentpatch: the adapter is saved with the settings, the next start picks it from there
                         if (IsDlgButtonChecked(hDlg, 1003) == BST_CHECKED)
-                        {
                             RememberDeviceSelection(true);
-                            gbSaveDialogMode = TRUE;
-                        }
                         HWND hWndVM = GetDlgItem(hDlg, 1001);
                         int32 selection = (int32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 

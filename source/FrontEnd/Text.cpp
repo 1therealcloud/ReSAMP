@@ -297,6 +297,13 @@ static int8 LanguageFromId(uint16_t id)
     }
 }
 
+int32 GetSystemLanguage()
+{
+    uint16_t systemId, userId, layoutId;
+    GetLanguageIds(&systemId, &userId, &layoutId);
+    return LanguageFromId(userId);
+}
+
 void InitialiseLanguage()
 {
     uint16_t systemId, userId, layoutId;
