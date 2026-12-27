@@ -41,6 +41,8 @@ void GuiBeforeRender();
 void GuiPreRender(); // before the main camera update, render-to-texture work
 void GuiRender2d();  // end of Render2dStuff: input enabling and the textdraws
 void GuiRender();    // samp's present hook: the frame's last draws, before the camera's end update
+// samp's cursor, over the plugins' OnPresent. For a frame GuiRender drew
+void GuiRenderCursor();
 // MainWndProc, true when the message was consumed by the gui
 bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 void GuiShutdown();

@@ -271,6 +271,8 @@ static void RenderOverlays()
     GuiRender();
     // over it, the plugins draw too
     CPluginManager::Present();
+    // samp's cursor is d3d9's hardware one, over all that's drawn: the plugins' windows too
+    GuiRenderCursor();
 }
 
 // all that a frame draws, in its order. it's put in here while the world stands still, and drawn from here alone
