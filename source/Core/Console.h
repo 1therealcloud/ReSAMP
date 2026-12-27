@@ -15,7 +15,6 @@ enum eConVarFlags
     CVAR_SAVE = 1 << 0,    // kept in the ini
     CVAR_RESTART = 1 << 1, // takes effect on the next start
     CVAR_OPTION = 1 << 2,  // a bool with a checkbox in the options window
-    CVAR_TOGGLE = 1 << 3,  // a bool, its name alone switches it
 };
 
 // a variable of any type, all of them are in a list by name
@@ -59,6 +58,8 @@ public:
     virtual void Reset() = 0;
     // between 0 and 1, off and on
     virtual void Toggle() = 0;
+    // off or on, its name alone switches it
+    virtual bool IsSwitch() const = 0;
 
 protected:
     CConVarBase(const char* pName, const char* pDescription, int32 flags, ChangeProc pChangeProc);
@@ -103,6 +104,7 @@ public:
     void LoadText(const char* pText) override;
     void Reset() override;
     void Toggle() override;
+    bool IsSwitch() const override;
 
 protected:
     virtual std::string ValueToText(T value) const;
@@ -126,6 +128,8 @@ public:
     CConVarList(const char* pName, int32 defaultValue, const char* const (&aNames)[N], const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL) :
         CConVar<int32>(pName, defaultValue, 0, N - 1, pDescription, flags, pChangeProc), m_pNames(aNames), m_numNames(N)
     {}
+    // off or on, as a bool one
+    CConVarList(const char* pName, bool bDefault, const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL);
 
     int32 GetNumNames() const
     {
@@ -136,6 +140,7 @@ public:
         return m_pNames[value];
     }
     std::string GetLimitsText() const override;
+    bool IsSwitch() const override;
 
 protected:
     std::string ValueToText(int32 value) const override;
@@ -145,6 +150,24 @@ private:
     const char* const* m_pNames;
     int32 m_numNames;
 };
+
+// a variable only for the debug and mixed builds: a release has none, it's always 0 there and the code behind it goes
+#ifdef RELEASE_BUILD
+template <typename T>
+class CDebugVar
+{
+public:
+    constexpr CDebugVar(const char*, T, const char*, int32 = 0, CConVarBase::ChangeProc = NULL) {}
+
+    constexpr T Get() const
+    {
+        return T();
+    }
+};
+#else
+template <typename T>
+using CDebugVar = CConVar<T>;
+#endif
 
 enum eConsoleCompletion
 {

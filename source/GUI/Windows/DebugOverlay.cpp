@@ -55,14 +55,14 @@ static const float OVERLAY_FONT_SIZE = 18.0f;
 static const float DEBUG_FONT_SIZE = OVERLAY_FONT_SIZE * 0.85f;
 
 static void OnDebugChanged(CConVarBase&);
-static CConVar s_fps("fps", false, "Show fps counter", CVAR_SAVE | CVAR_OPTION | CVAR_TOGGLE);
-static CConVar s_debugMode("debug-mode", false, "Debug mode", CVAR_SAVE | CVAR_OPTION | CVAR_TOGGLE, OnDebugChanged);
+static CConVar s_fps("fps", false, "Show fps counter", CVAR_SAVE | CVAR_OPTION);
+static CConVar s_overlay("dbg_overlay", false, "Debug overlay: frame times, memory, pools, culling", CVAR_SAVE | CVAR_OPTION, OnDebugChanged);
 
 static ImFont* s_pFont;
 
 static void OnDebugChanged(CConVarBase&)
 {
-    CLog::SetDebug(s_debugMode.Get());
+    CLog::SetDebug(s_overlay.Get());
 }
 
 // the fps over the last second's frames, steadier than the timer's
@@ -99,10 +99,10 @@ static float GetFrameTime()
     return (float)elapsed / SDL_NS_PER_MS / (float)(s_frameTimes.size() - 1);
 }
 
-// sampfuncs' name for debug-mode
+// sampfuncs' name for dbg_overlay
 static void CmdDebug(const char* params)
 {
-    CConsole::Execute((std::string("debug-mode ") + params).c_str());
+    CConsole::Execute((std::string("dbg_overlay ") + params).c_str());
 }
 
 static void CmdGetFps(const char* params)
@@ -410,9 +410,9 @@ static void PrintSwapchain()
 
 void CDebugOverlay::Init()
 {
-    CLog::SetDebug(s_debugMode.Get());
+    CLog::SetDebug(s_overlay.Get());
     CConsole::AddCommand("getfps", "print current fps to console output", CmdGetFps, true);
-    CConsole::AddCommand("debug", "toggle debug mode", CmdDebug, true);
+    CConsole::AddCommand("debug", "toggle debug overlay", CmdDebug, true);
 }
 
 void CDebugOverlay::InitFonts()
@@ -424,7 +424,7 @@ void CDebugOverlay::InitFonts()
 
 bool CDebugOverlay::IsVisible()
 {
-    return s_fps.Get() || s_debugMode.Get();
+    return s_fps.Get() || s_overlay.Get();
 }
 
 bool CDebugOverlay::Update()
@@ -440,7 +440,7 @@ bool CDebugOverlay::Update()
     bool bChanged = false;
     uint64 now = SDL_GetTicksNS();
     // optimisation: the debug lines are drawn again 4 times a second, an imgui frame each frame cost 0.2 ms
-    if (s_debugMode.Get())
+    if (s_overlay.Get())
     {
         UpdateDebugRates();
         if (now - s_nDebugShownTime >= FPS_SHOW_NS)
@@ -471,7 +471,7 @@ void CDebugOverlay::Draw(float fFontSize)
         DrawFps(k);
         ImGui::PopFont();
     }
-    if (s_debugMode.Get())
+    if (s_overlay.Get())
     {
         ImGui::PushFont(s_pFont, SDL_roundf(DEBUG_FONT_SIZE * k));
         DrawDebug(k);
@@ -484,7 +484,7 @@ void CDebugOverlay::Draw(float fFontSize)
 // are east, up and south, those directions keep its colours here
 bool CDebugOverlay::DrawCrosshair(ImDrawList* pDrawList, float fFontSize)
 {
-    if (!s_debugMode.Get())
+    if (!s_overlay.Get())
         return false;
 
     const ImVec2& displaySize = ImGui::GetIO().DisplaySize;

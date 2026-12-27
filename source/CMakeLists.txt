@@ -265,6 +265,7 @@ add_executable(gta_sa WIN32
 	World/Scene/Clouds.cpp
 	World/Scene/Coronas.cpp
 	World/Scene/CustomCarPlateMgr.cpp
+	World/Scene/DebugDraw.cpp
 	Renderer/CustomRoadsignMgr.cpp
 	Renderer/Draw.cpp
 	World/Fluff.cpp

@@ -36,7 +36,6 @@ static const char* const aCharsetNames[] = {"System default",
                                             "Unicode (UTF-8)"};
 static_assert(SDL_arraysize(aCharsets) == SDL_arraysize(aCharsetNames), "charsets");
 
-static const char* const aOffOn[] = {"off", "on"};
 static const char* const aReflexModes[] = {"off", "on", "boost"};
 static const char* const aAoModes[] = {"off", "ssao", "gtao", "rtao"};
 static const char* const aSkyModes[] = {"default", "low", "high", "skybox"};
@@ -49,25 +48,25 @@ static void OnMultiplierChanged(CConVarBase& variable);
 // the console's variables, the file's keys are their names. eExtraSetting's order
 static CConVarList s_aSettings[] = {
     {"reflex", 0, aReflexModes, "NVIDIA Reflex, lower input latency", 0, OnSettingChanged},
-    {"raytracing", 0, aOffOn, "Ray traced shadows from the sun and the moon", 0, OnSettingChanged},
+    {"raytracing", false, "Ray traced shadows from the sun and the moon", 0, OnSettingChanged},
     {"ambientocclusion", AO_MODE_OFF, aAoModes, "Darker corners and gaps, rtao with raytracing only", 0, OnSettingChanged},
-    {"rtlights", 0, aOffOn, "Ray traced lights, with raytracing", 0, OnSettingChanged},
+    {"rtlights", false, "Ray traced lights, with raytracing", 0, OnSettingChanged},
     {"clouds", SKY_DEFAULT, aSkyModes, "The sky: the game's, volumetric clouds or RealSkybox", 0, OnSettingChanged},
     {"reflections", 0, aReflectionModes, "Reflections, of the screen or ray traced", 0, OnSettingChanged},
-    {"grass", 0, aOffOn, "Grass on the ground", 0, OnSettingChanged},
-    {"volumetriclights", 0, aOffOn, "Lights glow in the fog and the rain, with rtlights", 0, OnSettingChanged},
-    {"raineffects", 0, aOffOn, "The rain's splashes and rings", 0, OnSettingChanged},
-    {"tessellation", 0, aOffOn, "Rounder cars and people up close", 0, OnSettingChanged},
-    {"texturevariation", 1, aOffOn, "Ground textures without visible repeats", 0, OnSettingChanged},
-    {"vegetationwind", 1, aOffOn, "Trees and plants sway in the wind", 0, OnSettingChanged},
-    {"speedblur", 1, aOffOn, "The view blurs when driving fast", 0, OnSettingChanged},
-    {"nitroblur", 1, aOffOn, "The view blurs when the nitro fires", 0, OnSettingChanged},
-    {"reverb", 0, aOffOn, "Rooms, tunnels and streets reverberate", 0, OnSettingChanged},
-    {"echo", 0, aOffOn, "Far walls send gunshots and explosions back", 0, OnSettingChanged},
-    {"occlusion", 0, aOffOn, "Sounds behind walls and under water are muffled", 0, OnSettingChanged},
-    {"hrtf", 0, aOffOn, "3D sound for headphones", 0, OnSettingChanged},
+    {"grass", false, "Grass on the ground", 0, OnSettingChanged},
+    {"volumetriclights", false, "Lights glow in the fog and the rain, with rtlights", 0, OnSettingChanged},
+    {"raineffects", false, "The rain's splashes and rings", 0, OnSettingChanged},
+    {"tessellation", false, "Rounder cars and people up close", 0, OnSettingChanged},
+    {"texturevariation", true, "Ground textures without visible repeats", 0, OnSettingChanged},
+    {"vegetationwind", true, "Trees and plants sway in the wind", 0, OnSettingChanged},
+    {"speedblur", true, "The view blurs when driving fast", 0, OnSettingChanged},
+    {"nitroblur", true, "The view blurs when the nitro fires", 0, OnSettingChanged},
+    {"reverb", false, "Rooms, tunnels and streets reverberate", 0, OnSettingChanged},
+    {"echo", false, "Far walls send gunshots and explosions back", 0, OnSettingChanged},
+    {"occlusion", false, "Sounds behind walls and under water are muffled", 0, OnSettingChanged},
+    {"hrtf", false, "3D sound for headphones", 0, OnSettingChanged},
     {"swapchainformat", 0, aSwapchainFormats, "The format of the images the game shows", CVAR_RESTART, OnSettingChanged},
-    {"batchdraws", 1, aOffOn, "Buildings are drawn with less work for the CPU", 0, OnSettingChanged},
+    {"batchdraws", true, "Buildings are drawn with less work for the CPU", 0, OnSettingChanged},
     {"charset", 0, aCharsets, "What the servers' text is in", 0, OnSettingChanged},
 };
 static_assert(SDL_arraysize(s_aSettings) == NUM_EXTRA_SETTINGS, "settings");

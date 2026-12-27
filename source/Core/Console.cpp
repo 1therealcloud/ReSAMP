@@ -10,6 +10,7 @@
 #include <deque>
 #include <mutex>
 #include <thread>
+#include <type_traits>
 
 #include <algorithm>
 #include <iostream>
@@ -123,18 +124,15 @@ static bool FromText(const char* text, float& value)
 
 static bool FromText(const char* text, bool& value)
 {
-    if (strcmp(text, "on") == 0 || strcmp(text, "true") == 0)
-        value = true;
-    else if (strcmp(text, "off") == 0 || strcmp(text, "false") == 0)
-        value = false;
-    else
+    static const char* const aOff[] = {"0", "off", "false", "no"};
+    static const char* const aOn[] = {"1", "on", "true", "yes"};
+    for (size_t i = 0; i < sizeof(aOff) / sizeof(aOff[0]); i++)
     {
-        int32 number;
-        if (!FromText(text, number))
-            return false;
-        value = number != 0;
+        value = EqualNoCase(aOn[i], text);
+        if (value || EqualNoCase(aOff[i], text))
+            return true;
     }
-    return true;
+    return false;
 }
 
 template <typename T>
@@ -214,6 +212,12 @@ void CConVar<T>::Toggle()
 }
 
 template <typename T>
+bool CConVar<T>::IsSwitch() const
+{
+    return std::is_same<T, bool>::value;
+}
+
+template <typename T>
 std::string CConVar<T>::ValueToText(T value) const
 {
     return ToText(value);
@@ -229,9 +233,22 @@ template class CConVar<bool>;
 template class CConVar<int32>;
 template class CConVar<float>;
 
+static const char* const aSwitchNames[] = {"0", "1"};
+
+CConVarList::CConVarList(const char* pName, bool bDefault, const char* pDescription, int32 flags, ChangeProc pChangeProc) :
+    CConVarList(pName, bDefault, aSwitchNames, pDescription, flags, pChangeProc)
+{}
+
+bool CConVarList::IsSwitch() const
+{
+    return m_pNames == aSwitchNames;
+}
+
 std::string CConVarList::GetLimitsText() const
 {
     std::string text;
+    if (IsSwitch())
+        return text;
     for (int32 i = 0; i < m_numNames; i++)
     {
         if (i > 0)
@@ -248,6 +265,14 @@ std::string CConVarList::ValueToText(int32 value) const
 
 bool CConVarList::TextToValue(const char* pText, int32& value) const
 {
+    if (IsSwitch())
+    {
+        bool bOn;
+        if (!FromText(pText, bOn))
+            return false;
+        value = bOn;
+        return true;
+    }
     for (int32 i = 0; i < m_numNames; i++)
     {
         if (EqualNoCase(m_pNames[i], pText))
@@ -735,10 +760,10 @@ static void ExpandMacros(std::string& text)
     }
 }
 
-// "name" shows it or switches it, "name value" sets it
+// "name" switches a switch and shows the rest, "name value" sets it
 static void ExecuteVariable(CConVarBase& variable, const char* params)
 {
-    if (!*params && !variable.HasFlag(CVAR_TOGGLE))
+    if (!*params && !variable.IsSwitch())
     {
         PrintVariable(variable);
         return;

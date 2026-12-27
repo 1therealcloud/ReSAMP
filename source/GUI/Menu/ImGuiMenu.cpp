@@ -32,7 +32,7 @@ static bool s_bDropText;
 static bool s_bFrameReady;
 // the last frame's drawing is the overlay's alone, CImGuiMenu::Frame can show it again
 static bool s_bOverlayDrawn;
-// the debug mode's crosshair and distance, built and drawn every frame over the rest
+// the debug overlay's crosshair and distance, built and drawn every frame over the rest
 static ImDrawList* s_pCrosshairList;
 static ImDrawData s_crosshairData;
 // keys whose press the menu took, their release is the menu's too

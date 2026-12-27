@@ -51,6 +51,7 @@
 #include "CloudLayer.h"
 #include "Clouds.h"
 #include "Coronas.h"
+#include "DebugDraw.h"
 #include "Effects/Fx.h"
 #include "Effects/FxEmitter.h"
 #include "Effects/FxManager.h"
@@ -709,6 +710,9 @@ void RenderEffects()
 
     // the scene the cars reflect next frame, not graded or blurred twice
     rw::vk::later([] { CustomPipeTakeSceneCopy(); });
+
+    // not in the scene's copy
+    CDebugDraw::Render();
 
     // the heat haze is known then, and may draw them again
     s_fxList.group.Wait();

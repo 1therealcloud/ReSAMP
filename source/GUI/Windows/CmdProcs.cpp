@@ -289,7 +289,7 @@ static const char* GetRemotePlayerState(uint8 state)
     return "none";
 }
 
-// /dl in the console's debug mode, from 0.2x's debug build: how far the players are from their synced positions
+// /dl with the console's dbg_overlay, from 0.2x's debug build: how far the players are from their synced positions
 static void DrawPlayerInfoLabels()
 {
     CPlayerPool* players = pNetGame->GetPlayerPool();
