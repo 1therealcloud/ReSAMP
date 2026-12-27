@@ -67,6 +67,12 @@ foreach(config RELEASE MIXED)
 	set(CMAKE_SHARED_LINKER_FLAGS_${config} "${fast_link}")
 	set(CMAKE_STATIC_LINKER_FLAGS_${config} "${fast_lib}")
 endforeach()
+if(MSVC)
+	# a mixed build is made again and again: only the code that has changed is generated anew
+	foreach(kind EXE MODULE SHARED)
+		string(REPLACE "/LTCG" "/LTCG:INCREMENTAL" CMAKE_${kind}_LINKER_FLAGS_MIXED "${CMAKE_${kind}_LINKER_FLAGS_MIXED}")
+	endforeach()
+endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
