@@ -19,7 +19,6 @@
 #include "../Peds/Tasks/Task.h"
 #include "../Renderer/Draw.h"
 #include "../Renderer/RwStuff/Handy.h"
-#include "../Scene/GpuScene.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/QuadBike.h"
@@ -27,6 +26,7 @@
 #include "Camera/Camera.h"
 #include "Entity/Physical.h"
 #include "Pools.h"
+#include "Scene/GpuScene.h"
 #include "World.h"
 
 #include <tracy/Tracy.hpp>

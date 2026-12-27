@@ -40,10 +40,10 @@
 // Maths.h's DEGTORAD
 #include "../FrontEnd/Text.h"
 #include "../Peds/Tasks/TaskSecondary.h"
-#include "../Scene/Effects/SpecialFX.h"
-#include "../Scene/Renderer.h"
 #include "../Vehicles/HandlingMgr.h"
 #include "../Vehicles/Vehicle.h"
+#include "Scene/Effects/SpecialFX.h"
+#include "Scene/Renderer.h"
 #include "Water/WaterLevel.h"
 
 #include <tracy/Tracy.hpp>

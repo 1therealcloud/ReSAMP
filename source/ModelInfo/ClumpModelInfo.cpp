@@ -7,8 +7,8 @@
 #include "../Renderer/Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Renderer/RwStuff/NodeNamePlugin.h"
-#include "../Scene/VisibilityPlugins.h"
 #include "../World/2dEffect.h"
+#include "../World/Scene/VisibilityPlugins.h"
 
 #include <string.h>
 

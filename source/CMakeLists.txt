@@ -154,7 +154,7 @@ add_executable(gta_sa WIN32
 	Core/Threading/JobManager.cpp
 	Core/Threading/Thread.cpp
 	World/References.cpp
-	Scene/Renderer.cpp
+	World/Scene/Renderer.cpp
 	World/Ropes.cpp
 	Peds/Stats.cpp
 	Collision/SurfaceTable.cpp
@@ -164,20 +164,20 @@ add_executable(gta_sa WIN32
 	World/WorldTick.cpp
 	World/Zones.cpp
 	World/Camera/ScriptCamera.cpp
-	Scene/Effects/Fx.cpp
-	Scene/Effects/FxEmitter.cpp
-	Scene/Effects/FxInfo.cpp
-	Scene/Effects/FxInterp.cpp
+	World/Scene/Effects/Fx.cpp
+	World/Scene/Effects/FxEmitter.cpp
+	World/Scene/Effects/FxInfo.cpp
+	World/Scene/Effects/FxInterp.cpp
 	Core/Templates/ItemList.cpp
-	Scene/Effects/FxLoad.cpp
-	Scene/Effects/FxManager.cpp
-	Scene/Effects/FxMem.cpp
-	Scene/Effects/FxPrim.cpp
-	Scene/Effects/FxSystem.cpp
-	Scene/Effects/FxUtils.cpp
-	Scene/Effects/Skidmarks.cpp
-	Scene/Effects/SpecialFX.cpp
-	Scene/Effects/WaterCannon.cpp
+	World/Scene/Effects/FxLoad.cpp
+	World/Scene/Effects/FxManager.cpp
+	World/Scene/Effects/FxMem.cpp
+	World/Scene/Effects/FxPrim.cpp
+	World/Scene/Effects/FxSystem.cpp
+	World/Scene/Effects/FxUtils.cpp
+	World/Scene/Effects/Skidmarks.cpp
+	World/Scene/Effects/SpecialFX.cpp
+	World/Scene/Effects/WaterCannon.cpp
 	Peds/Events/EventHandler.cpp
 	Peds/Events/EventGroup.cpp
 	Peds/Events/Events.cpp
@@ -262,34 +262,34 @@ add_executable(gta_sa WIN32
 	Peds/IK/IKChain.cpp
 	World/2dEffect.cpp
 	World/Birds.cpp
-	Scene/Clouds.cpp
-	Scene/Coronas.cpp
-	Scene/CustomCarPlateMgr.cpp
+	World/Scene/Clouds.cpp
+	World/Scene/Coronas.cpp
+	World/Scene/CustomCarPlateMgr.cpp
 	Renderer/CustomRoadsignMgr.cpp
 	Renderer/Draw.cpp
 	World/Fluff.cpp
 	Renderer/Font.cpp
 	World/Glass.cpp
-	Scene/Frame.cpp
-	Scene/GpuScene.cpp
+	World/Scene/Frame.cpp
+	World/Scene/GpuScene.cpp
 	Renderer/Gamma.cpp
 	Renderer/MBlur.cpp
-	Scene/Occlusion.cpp
-	Scene/PointLights.cpp
-	Scene/PostEffects.cpp
-	Scene/CloudLayer.cpp
-	Scene/RealSkybox.cpp
-	Scene/RealTimeShadow.cpp
-	Scene/RtShadows.cpp
-	Scene/Shadows.cpp
+	World/Scene/Occlusion.cpp
+	World/Scene/PointLights.cpp
+	World/Scene/PostEffects.cpp
+	World/Scene/CloudLayer.cpp
+	World/Scene/RealSkybox.cpp
+	World/Scene/RealTimeShadow.cpp
+	World/Scene/RtShadows.cpp
+	World/Scene/Shadows.cpp
 	Renderer/Sprite.cpp
 	Renderer/Sprite2d.cpp
-	Scene/StencilShadows.cpp
+	World/Scene/StencilShadows.cpp
 	World/Streaming/Streaming.cpp
 	World/Streaming/StreamingThread.cpp
 	World/Weather/Weather.cpp
 	World/Weather/WindModifiers.cpp
-	Scene/WorldScan.cpp
+	World/Scene/WorldScan.cpp
 	World/ZoneCull.cpp
 	World/Streaming/StreamingUtil.cpp
 	Renderer/RwStuff/Handy.cpp
@@ -302,7 +302,7 @@ add_executable(gta_sa WIN32
 	Renderer/RwStuff/TexDb.cpp
 	Renderer/RwStuff/TxdLoad.cpp
 	Renderer/RwStuff/TxdStore.cpp
-	Scene/VisibilityPlugins.cpp
+	World/Scene/VisibilityPlugins.cpp
 	Renderer/RwStuff/WindPlugin.cpp
 	Peds/Tasks/Task.cpp
 	Peds/Tasks/TaskAnims.cpp

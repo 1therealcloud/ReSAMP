@@ -6,7 +6,7 @@
 #include "../../Renderer/RwStuff/Setup.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/Sprite2d.h"
-#include "../../Scene/GpuScene.h"
+#include "../Scene/GpuScene.h"
 #include "../Streaming/Streaming.h"
 #include "Object.h"
 #include "ObjectMaterialText.h"

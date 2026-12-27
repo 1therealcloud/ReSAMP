@@ -10,9 +10,9 @@
 #include "../Renderer/RwStuff/TxdLoad.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../Renderer/RwStuff/WindPlugin.h"
-#include "../Scene/VisibilityPlugins.h"
 #include "../World/2dEffect.h"
 #include "../World/Objects/BreakObject.h"
+#include "../World/Scene/VisibilityPlugins.h"
 
 rw::bool32 PluginAttach()
 {

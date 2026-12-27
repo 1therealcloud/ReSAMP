@@ -1,9 +1,9 @@
 #include "Checkpoints.h"
 
 #include "../FrontEnd/Radar.h"
-#include "../Scene/Effects/SpecialFX.h"
-#include "../Scene/Shadows.h"
 #include "../Scripts/Script.h"
+#include "../World/Scene/Effects/SpecialFX.h"
+#include "../World/Scene/Shadows.h"
 #include "../World/World.h"
 
 #include <tracy/Tracy.hpp>

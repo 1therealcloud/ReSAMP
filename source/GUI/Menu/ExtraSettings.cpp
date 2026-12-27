@@ -8,7 +8,7 @@
 #include "../../Core/Log.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Renderer/RwStuff/TexDb.h"
-#include "../../Scene/RealSkybox.h"
+#include "../../World/Scene/RealSkybox.h"
 
 #include <math.h>
 #include <stdio.h>

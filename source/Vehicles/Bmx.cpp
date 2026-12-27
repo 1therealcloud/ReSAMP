@@ -13,8 +13,8 @@
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Stats.h"
-#include "../Scene/Shadows.h"
 #include "../World/Camera/Camera.h"
+#include "../World/Scene/Shadows.h"
 #include "Automobile.h"
 
 CBmx::CBmx(int nModelIndex, uint8 CreatedBy) : CBike(nModelIndex, CreatedBy)

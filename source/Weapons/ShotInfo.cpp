@@ -10,9 +10,9 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
-#include "../Scene/PointLights.h"
-#include "../Scene/RtShadows.h"
 #include "../World/Fire.h"
+#include "../World/Scene/PointLights.h"
+#include "../World/Scene/RtShadows.h"
 #include "../World/World.h"
 #include "Weapon.h"
 

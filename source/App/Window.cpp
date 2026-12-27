@@ -14,7 +14,7 @@
 #include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/RwStuff/Setup.h"
-#include "../Scene/PostEffects.h"
+#include "../World/Scene/PostEffects.h"
 #include "App.h"
 #include "Internal.h"
 #include "Skeleton.h"
