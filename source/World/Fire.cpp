@@ -353,6 +353,7 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
 
                 m_Fires[FireIndex].m_Strength -= (fStrength / FIRE_WATER_EXTINGUISH_STEPS) * CTimer::GetTimeStep();
 
+                if (CTimer::GetTicks30()) // see FxWheelEmitTimeStep
                 {
                     rw::V3d pos = m_Fires[FireIndex].m_vLocation;
                     pos.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.01f;

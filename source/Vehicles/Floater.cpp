@@ -510,7 +510,9 @@ void cBuoyancy::AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector p
             fxMults.m_life *= 0.5f;
         }
 
-        int32 numParticles = MAX(1, (int32)(vecLength * 2.0f));
+        // on 30 Hz ticks, see FxWheelEmitTimeStep
+        const bool bEmitTick = CTimer::GetTicks30() != 0;
+        int32 numParticles = bEmitTick ? MAX(1, (int32)(vecLength * 2.0f)) : 0;
 
         CVector vel;
         const float constA = 120.0f;
@@ -561,7 +563,8 @@ void cBuoyancy::AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector p
                     pos.z += 0.5f;
                 }
 
-                g_fx.m_fxSysWake->AddParticle(&pos, &velWake, 0.0f, &fxMultsWake, angle, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+                if (bEmitTick)
+                    g_fx.m_fxSysWake->AddParticle(&pos, &velWake, 0.0f, &fxMultsWake, angle, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
 
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
             }

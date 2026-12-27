@@ -3195,7 +3195,7 @@ void CVehicle::DoBoatSplashes(float fForceMag)
         camToBoat.z = 0.0f;
         float distToBoat = camToBoat.Magnitude();
 
-        if (distToBoat < 80.0f)
+        if (distToBoat < 80.0f && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
         {
             fForceMag *= CMaths::Sqrt(fMoveSpeed) * BOAT_SPLASH_FORCE_MULT;
 
@@ -3648,7 +3648,9 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
     if (distSqr > 625.0f && !m_nVehicleFlags.bAlwaysSkidMarks)
         return 0;
 
-    bool doRubberParticles = true;
+    // on 30 Hz ticks, see FxWheelEmitTimeStep
+    const bool bEmitTick = CTimer::GetTicks30() != 0;
+    bool doRubberParticles = bEmitTick;
     if (distSqr > 400.0f)
     {
         if ((CTimer::m_FrameCounter30 + GetModelIndex()) & 3)
@@ -3691,7 +3693,8 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
         }
         CVector sparkDir = sparkVel;
         float sparkSpeed = sparkDir.NormaliseAndMag();
-        g_fx.AddSparks(*pVecPos, sparkDir, sparkSpeed, (int32)numParticles, m_vecMoveSpeed, true, 0.1f, 0.3f);
+        if (bEmitTick)
+            g_fx.AddSparks(*pVecPos, sparkDir, sparkSpeed, (int32)numParticles, m_vecMoveSpeed, true, 0.1f, 0.3f);
         // ray traced lights: the rim's sparks flash
         RtShadowsAddSpark(*pVecPos, pColPoint->GetNormal(), this);
         AudioEngine.ReportCollision(this, FindPlayerPed(0), pColPoint->GetSurfaceTypeA(), pColPoint->GetSurfaceTypeB(), *pVecPos, NULL, 1.0f, 1.0f, false, true);
@@ -3762,7 +3765,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                     fxMults.m_life *= 0.3f;
                     particlesPerMeter = 3.0f;
                 }
-                CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+                CVector moveVec = m_vecMoveSpeed * FxWheelEmitTimeStep();
                 float vehSpeed = moveVec.Magnitude();
                 int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
                 for (int32 i = 0; i < numParticles; i++)
@@ -3806,7 +3809,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                     fxMults.m_life *= 0.3f;
                     particlesPerMeter = 3.0f;
                 }
-                CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+                CVector moveVec = m_vecMoveSpeed * FxWheelEmitTimeStep();
                 float vehSpeed = moveVec.Magnitude();
                 int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
                 for (int32 i = 0; i < numParticles; i++)

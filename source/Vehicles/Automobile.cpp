@@ -3819,7 +3819,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         if (!(nOptionFlags & WHEELMATRIX_NO_HOVER_TILT))
             matrix.RotateY(fRhsWheel * -HALFPI);
 
-        if (!(nOptionFlags & WHEELMATRIX_NO_HOVER_SPRAY))
+        if (!(nOptionFlags & WHEELMATRIX_NO_HOVER_SPRAY) && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
         {
             FxPrtMult_c fxMultsWater(1.0f, 1.0f, 1.0f, 0.2f, 0.5f, 0.0f, 0.05f);
 

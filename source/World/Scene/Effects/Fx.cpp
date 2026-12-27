@@ -391,7 +391,7 @@ void Fx_c::AddGlass(CVector& pos, rw::RGBA& col, float sizeScale, int32 num)
 // the wheel emitters below emit on 30 Hz ticks only (with the frame masks on the tick count), spreading
 // over the time since the last tick, so they emit at any frame rate as at 30 fps; at or below 30 fps every frame
 // emits over its own step as before
-static float FxWheelEmitTimeStep()
+float FxWheelEmitTimeStep()
 {
     if (CTimer::GetTimeStep() >= TIMER_STEP_AT_30FPS)
         return CTimer::GetTimeStep();

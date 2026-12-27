@@ -108,5 +108,8 @@ private:
     void ExitEntitySystems();
 };
 
+// the time step what the wheels emit is spread over, on frames with a 30 Hz tick
+float FxWheelEmitTimeStep();
+
 // defined in Fx.cpp
 extern Fx_c g_fx;

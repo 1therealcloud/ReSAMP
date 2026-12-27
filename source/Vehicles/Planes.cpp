@@ -224,8 +224,12 @@ void CPlane::ProcessControl()
         CVector vel = -m_vecMoveSpeed * 5.0f;
 
         FxPrtMult_c fxMults(0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, 0.1f);
-        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
-        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.05f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+        // on 30 Hz ticks, see FxWheelEmitTimeStep, as the smoke below
+        if (CTimer::GetTicks30())
+        {
+            g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.05f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+        }
 
         if (m_fireTime <= 0 || m_nVehicleFlags.bIsDrowning)
         {
@@ -531,7 +535,7 @@ void CPlane::ProcessFlyingCarStuff()
                 }
             }
 
-            if (fDamageRatio > 0.0f && !m_nVehicleFlags.bIsDrowning && (fDamageControlSpeed > 0.3f || (CGeneral::GetRandomNumber() & 7) == 0))
+            if (fDamageRatio > 0.0f && CTimer::GetTicks30() && !m_nVehicleFlags.bIsDrowning && (fDamageControlSpeed > 0.3f || (CGeneral::GetRandomNumber() & 7) == 0))
             {
                 CVector camToVeh = GetPosition() - TheCamera.GetPosition();
                 float distToVehSqr = camToVeh.MagnitudeSqr();
@@ -1291,7 +1295,7 @@ void CPlane::PreRender()
         CMotionBlurStreaks::RegisterStreak((uintptr_t)this + 1, 255, 255, 255, alpha, wingPos1, wingPos2);
     }
 
-    if (m_fxActive)
+    if (m_fxActive && CTimer::GetTicks30())
     {
         if (GetModelIndex() == MODEL_CROPDUST)
         {
