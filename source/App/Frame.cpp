@@ -98,14 +98,13 @@ void InitialiseGame()
     AudioEngine.Restart();
 }
 
-// what sa-mp and the plugins did in the d3d device's Present, the menu's frames run it too
+// what sa-mp did in the d3d device's Present, the menu's frames run it too
 static void ProcessPresentHook()
 {
     uint64 netStart = SDL_GetTicksNS();
     NetGameProcessFrame();
     ScriptAudioStreamsProcess();
     s_netTime = SDL_GetTicksNS() - netStart;
-    CPluginManager::Present();
 }
 
 static bool IsSceneSeen()
@@ -270,6 +269,8 @@ static void RenderOverlays()
 
     // samp: the gui overlay of its d3d9 present hook, over the fade
     GuiRender();
+    // over it, the plugins draw too
+    CPluginManager::Present();
 }
 
 // all that a frame draws, in its order. it's put in here while the world stands still, and drawn from here alone
