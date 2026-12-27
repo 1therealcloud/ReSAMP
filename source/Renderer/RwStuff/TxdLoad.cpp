@@ -4,6 +4,7 @@
 #include "RenderEnv.h"
 
 #include <common/xxhash.h>
+#include <mutex>
 #include <unordered_map>
 
 #define rwID_SHAREDRASTERPLUGIN 0x0253F203
@@ -19,11 +20,10 @@ struct _rwStreamTexDictionary
 // whether anisotropic filtering is supported
 bool anisotropySupported = false;
 
-static int32 numberTextures = -1;
-static int32 streamPosition;
-
 // the rasters of the loaded txds by their files' pixels: many txds have the same texture, it's in memory once
 static std::unordered_map<uint64, rw::Raster*> s_sharedRasters;
+// the streaming's thread shares them while the game destroys them
+static std::mutex s_sharedLock;
 static int32 s_sharedRasterOffset = -1;
 
 // a raster's key in s_sharedRasters, 0 if it isn't there
@@ -41,7 +41,13 @@ static void* SharedRasterConstructor(void* pRaster, int32 offset, int32 size)
 static void* SharedRasterDestructor(void* pRaster, int32 offset, int32 size)
 {
     if (uint64 key = GetSharedRasterKey(pRaster))
-        s_sharedRasters.erase(key);
+    {
+        std::lock_guard<std::mutex> lock(s_sharedLock);
+        // another may have its place by now
+        auto it = s_sharedRasters.find(key);
+        if (it != s_sharedRasters.end() && it->second == pRaster)
+            s_sharedRasters.erase(it);
+    }
     return pRaster;
 }
 
@@ -100,16 +106,23 @@ static uint64 HashRaster(rw::Texture* pTexture)
 
 static bool ShareRaster(rw::Texture* pTexture, uint64 key)
 {
+    std::lock_guard<std::mutex> lock(s_sharedLock);
     auto it = s_sharedRasters.find(key);
     if (it == s_sharedRasters.end())
         return false;
+    // one with none left is on its way out
+    int32 numRefs = it->second->refCount;
+    while (numRefs > 0 && !it->second->refCount.compare_exchange_weak(numRefs, numRefs + 1))
+        ;
+    if (numRefs <= 0)
+        return false;
     pTexture->raster = it->second;
-    pTexture->raster->addRef();
     return true;
 }
 
 static void AddSharedRaster(rw::Raster* pRaster, uint64 key)
 {
+    std::lock_guard<std::mutex> lock(s_sharedLock);
     GetSharedRasterKey(pRaster) = key;
     s_sharedRasters[key] = pRaster;
 }
@@ -457,74 +470,6 @@ rw::TexDictionary* RwTexDictionaryGtaStreamRead(rw::Stream* pStream)
         }
 
         // rw's RwTexDictionaryAddTexture adds at the head (librw's add appends)
-        texDict->addFront(pTexture);
-    }
-
-    return texDict;
-}
-
-rw::TexDictionary* RwTexDictionaryGtaStreamRead1(rw::Stream* pStream)
-{
-    uint32 size, version;
-    rwStreamTexDictionary binTexDict;
-    rw::TexDictionary* texDict;
-
-    numberTextures = 0;
-
-    if (!rw::findChunk(pStream, rw::ID_STRUCT, &size, &version))
-    {
-        return NULL;
-    }
-
-    if (pStream->read8(&binTexDict, size) != size)
-    {
-        return NULL;
-    }
-
-    texDict = rw::TexDictionary::create();
-    if (!texDict)
-    {
-        return NULL;
-    }
-
-    numberTextures = binTexDict.numTextures / 2;
-
-    while (binTexDict.numTextures > numberTextures)
-    {
-        rw::Texture* pTexture = RwTextureGtaStreamRead(pStream);
-
-        if (!pTexture)
-        {
-            FORLIST(lnk, texDict->textures) if (!destroyTexture(rw::Texture::fromDict(lnk), NULL)) break;
-            texDict->destroy();
-            return NULL;
-        }
-
-        texDict->addFront(pTexture);
-        binTexDict.numTextures--;
-    }
-
-    numberTextures = binTexDict.numTextures;
-    streamPosition = pStream->tell();
-
-    return texDict;
-}
-
-rw::TexDictionary* RwTexDictionaryGtaStreamRead2(rw::Stream* pStream, rw::TexDictionary* texDict)
-{
-    pStream->seek(streamPosition - pStream->tell());
-
-    while (numberTextures--)
-    {
-        rw::Texture* pTexture = RwTextureGtaStreamRead(pStream);
-
-        if (!pTexture)
-        {
-            FORLIST(lnk, texDict->textures) if (!destroyTexture(rw::Texture::fromDict(lnk), NULL)) break;
-            texDict->destroy();
-            return NULL;
-        }
-
         texDict->addFront(pTexture);
     }
 

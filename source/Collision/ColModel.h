@@ -178,10 +178,13 @@ public:
         return m_level;
     }
     CColModel();
+    CColModel(CColModel&& other);
     ~CColModel();
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
     CColModel& operator=(const CColModel& cCol);
+    // its bounds and its data, which the other has no more
+    void Take(CColModel& other);
     void AllocateData();
     void AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, int32 numVertices, int32 numTriangles, bool bUseDisksNotLines);
     void AllocateData(int32 size);

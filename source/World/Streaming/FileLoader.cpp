@@ -6,7 +6,6 @@
 #include "../../Collision/ColLoader.h"
 #include "../../Collision/ColModel.h"
 #include "../../Collision/ColStore.h"
-#include "../../Collision/CollisionPlugin.h"
 #include "../../Collision/TempColModels.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/Maths/Quaternion.h"
@@ -100,118 +99,22 @@ rw::Atomic* CFileLoader::SetRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
     return pAtomic;
 }
 
-bool CFileLoader::LoadAtomicFile(rw::Stream* pStream, uint32 index)
+bool CFileLoader::SetModelAtomics(rw::Clump* pClump, uint32 index)
 {
-    rw::Clump* pClump;
-    CAtomicModelInfo* pModelInfo = CModelInfo::GetModelInfo(index)->AsAtomicModelInfoPtr();
-    bool bIsUpgrade = false;
-
-    if (pModelInfo && pModelInfo->GetIsUpgrade())
-    {
-        bIsUpgrade = true;
-        CVehicleModelInfo::UseCommonVehicleTexDicationary();
-    }
-
-    if (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
-    {
-        pClump = rw::Clump::streamRead(pStream);
-
-        if (pClump)
-        {
-            gpRelatedModelInfoIndex = index;
-            FORLIST(lnk, pClump->atomics) if (!SetRelatedModelInfoCB(rw::Atomic::fromClump(lnk), pClump)) break;
-            pClump->destroy();
-        }
-        else
-        {
-            if (bIsUpgrade)
-                CVehicleModelInfo::StopUsingCommonVehicleTexDicationary();
-            return false;
-        }
-    }
-
-    // fix: the common vehicle dictionary's find callback goes back on every return, the original left it on for a
-    // file with no atomic and every model after it lost its parent dictionaries' textures
-    if (bIsUpgrade)
-        CVehicleModelInfo::StopUsingCommonVehicleTexDicationary();
-
-    return pModelInfo->GetRwObject() != NULL;
+    gpRelatedModelInfoIndex = index;
+    FORLIST(lnk, pClump->atomics) if (!SetRelatedModelInfoCB(rw::Atomic::fromClump(lnk), pClump)) break;
+    pClump->destroy();
+    return CModelInfo::GetModelInfo(index)->GetRwObject() != NULL;
 }
 
-static rw::Atomic* ClumpAtomicCloneAndAttach(rw::Atomic* atomic, void* pData)
-{
-    rw::Clump* pClump = (rw::Clump*)pData;
-    rw::Atomic* newAtomic = atomic->clone();
-    rw::Frame* frame = atomic->getFrame();
-
-    newAtomic->setFrame(frame->root);
-
-    pClump->addAtomic(newAtomic);
-
-    return atomic;
-}
-
-bool CFileLoader::LoadClumpFile(rw::Stream* pStream, uint32 index)
+void CFileLoader::SetModelClump(rw::Clump* pClump, uint32 index)
 {
     CClumpModelInfo* pModelInfo = (CClumpModelInfo*)CModelInfo::GetModelInfo(index);
-    rw::Clump* pClump;
-    bool bIsVehicle = pModelInfo->GetModelType() == MI_TYPE_VEHICLE;
+    pModelInfo->SetClump(pClump);
 
-    if (pModelInfo->GetHasComplexHierarchy())
-    {
-        rw::Clump* pRootClump = rw::Clump::create();
-        rw::Frame* pRootFrame = rw::Frame::create();
-
-        pRootClump->setFrame(pRootFrame);
-
-        while (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
-        {
-            pClump = rw::Clump::streamRead(pStream);
-
-            if (pClump == NULL)
-                return false;
-
-            rw::Frame* pNewFrame = pClump->getFrame()->cloneAndLink();
-            pRootFrame->addChild(pNewFrame);
-            FORLIST(lnk, pClump->atomics) if (!ClumpAtomicCloneAndAttach(rw::Atomic::fromClump(lnk), pRootClump)) break;
-
-            pClump->destroy();
-        }
-
-        pModelInfo->SetClump(pRootClump);
-    }
-    else
-    {
-        if (!rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
-            return false;
-
-        if (bIsVehicle)
-        {
-            CCollisionPlugin::SetModelInfo(pModelInfo);
-            CVehicleModelInfo::UseCommonVehicleTexDicationary();
-        }
-
-        pClump = rw::Clump::streamRead(pStream);
-
-        if (bIsVehicle)
-        {
-            CCollisionPlugin::SetModelInfo(NULL);
-            CVehicleModelInfo::StopUsingCommonVehicleTexDicationary();
-        }
-
-        if (pClump)
-        {
-            pModelInfo->SetClump(pClump);
-
-            // model 508, the Journey in vehicles.ide (model ids stay numbers for now)
-            if (index == 508)
-                ((CVehicleModelInfo*)pModelInfo)->SetNumberOfDoors(2);
-        }
-        else
-            return false;
-    }
-
-    return true;
+    // model 508, the Journey in vehicles.ide (model ids stay numbers for now)
+    if (index == 508 && pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
+        ((CVehicleModelInfo*)pModelInfo)->SetNumberOfDoors(2);
 }
 
 CEntity* CFileLoader::LoadObjectInstance(const char* pLine)

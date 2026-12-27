@@ -62,7 +62,6 @@ enum
     STRINFO_LOADED,
     STRINFO_LOADREQUESTED,
     STRINFO_LOADING,
-    STRINFO_LOADING_LARGEFILE,
 };
 
 class CStreamingInfo
@@ -159,7 +158,8 @@ public:
     {
         STATUS_IDLE,
         STATUS_LOADING,
-        STATUS_LOADING_LARGEFILE,
+        // off the disk, its files are being read and put in
+        STATUS_CONVERTING,
         STATUS_ERROR,
     };
     struct StreamChannel
@@ -213,7 +213,7 @@ public:
     }
     // asked for and not in yet. one whose file or txd couldn't be read is asked for again and again, it isn't coming
     static bool IsModelComing(int32 index);
-    // goes up with each read a channel had done
+    // goes up whenever something came off the disk or was put in
     static uint32 GetNumReads()
     {
         return ms_numReads;
@@ -376,13 +376,22 @@ public:
     static bool HandleMissingFile(int32 index);
     static void ReadChannel(int32 ch);
     static void SyncChannel(int32 ch);
-    // for its reads to end, until the frame's time is up
+    // for its reads to end, or for a file of its to be read, until the frame's time is up
     static void WaitForChannel(int32 ch, uint64 nMostNs);
     static int32 GetChannelStatus(int32 ch);
-    // past nUntilNs it leaves the files that are left for the next call, the channel stays STATUS_LOADING
-    static bool ProcessLoadingChannel(int32 ch, uint64 nUntilNs = ~0ULL);
-    static bool ConvertBufferToObject(char* pBuffer, int32 index, int32 ch);
-    static bool FinishLoadingLargeFile(char* pBuffer, int32 index);
+    // no time to stop at: what's off the disk is all put in, however long the streaming's thread takes with it
+    static const uint64 TILL_DONE = ~0ULL;
+    // past nUntilNs it leaves the files that are left for the next call, the channel stays STATUS_CONVERTING.
+    // true if something came off the disk or was put in
+    static bool ProcessLoadingChannel(int32 ch, uint64 nUntilNs = TILL_DONE);
+    static bool ConvertChannel(int32 ch, uint64 nUntilNs);
+    // to the streaming's thread. false if there's nothing to give it or what the file needs isn't in yet
+    static bool GiveFile(int32 ch, int32 i);
+    static void PutInFile(int32 ch, int32 i);
+    // the paths', the animations' and the buildings', the game reads them itself
+    static bool ConvertBufferToObject(char* pBuffer, int32 index);
+    static void FinishLoading(int32 index);
+    static void RequestAgain(int32 index);
     static void RetryLoadFile(int32 ch);
     static void StreamVehiclesAndPeds();
     static bool AddToLoadedVehiclesList(int32 MI);

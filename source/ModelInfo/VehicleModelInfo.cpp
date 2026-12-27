@@ -531,8 +531,6 @@ rw::Texture* gpWhiteTexture;
 
 thread_local bool CVehicleModelInfo::ms_lightsOn[4];
 
-static rw::Texture* (*gDefaultFindCB)(const char* name) = NULL;
-
 static int32 wheelIds[4] = {CAR_WHEEL_LF, CAR_WHEEL_LR, CAR_WHEEL_RF, CAR_WHEEL_RR};
 
 static rw::Frame* pMatFxIdentityFrame = NULL;
@@ -908,14 +906,12 @@ rw::Texture* CVehicleModelInfo::FindTextureCB(const char* pTexname)
 
 void CVehicleModelInfo::UseCommonVehicleTexDicationary()
 {
-    gDefaultFindCB = rw::Texture::findCB;
-    rw::Texture::findCB = FindTextureCB;
+    CTxdStore::SetFindTexture(FindTextureCB);
 }
 
 void CVehicleModelInfo::StopUsingCommonVehicleTexDicationary()
 {
-    rw::Texture::findCB = gDefaultFindCB;
-    gDefaultFindCB = NULL;
+    CTxdStore::SetFindTexture(NULL);
 }
 
 CVehicleModelInfo::CVehicleModelInfo()

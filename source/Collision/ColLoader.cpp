@@ -85,10 +85,10 @@ static T* FromFileOffset(uintptr_t base, uint32 offset)
 }
 
 // the data is kept as the file has it, in one allocation after its CCollisionData
-static void LoadModelVer2(uint8* pData, uint32 size, uint32 modelSize, CColModel& colModel)
+static bool LoadModelVer2(uint8* pData, uint32 size, uint32 modelSize, CColModel& colModel)
 {
     if (size < modelSize)
-        return;
+        return false;
 
     // what the version doesn't have stays 0
     tColModelFile file;
@@ -102,7 +102,7 @@ static void LoadModelVer2(uint8* pData, uint32 size, uint32 modelSize, CColModel
     colModel.m_hasCollisionVolumes = file.m_hasCollisionVolumes;
 
     if (size == 0)
-        return;
+        return true;
 
     CCollisionData* pColData = (CCollisionData*)CMemoryMgr::Malloc(size + sizeof(CCollisionData), 0);
     uint8* pFileData = (uint8*)pColData + sizeof(CCollisionData);
@@ -132,6 +132,7 @@ static void LoadModelVer2(uint8* pData, uint32 size, uint32 modelSize, CColModel
 
     colModel.m_pColData = pColData;
     colModel.m_useSingleAlloc = true;
+    return true;
 }
 
 // "COLL": counts followed by uncompressed records
@@ -267,23 +268,21 @@ bool CColLoader::IsColTag(uint32 tag)
     return tag == COL_FILE_TAG_COLL || tag == COL_FILE_TAG_COL2 || tag == COL_FILE_TAG_COL3 || tag == COL_FILE_TAG_COL4;
 }
 
-void CColLoader::LoadModel(uint32 tag, uint8* pData, uint32 size, CColModel& colModel)
+bool CColLoader::LoadModel(uint32 tag, uint8* pData, uint32 size, CColModel& colModel)
 {
     switch (tag)
     {
         case COL_FILE_TAG_COLL:
             LoadModelVer1(pData, colModel);
-            break;
+            return true;
         case COL_FILE_TAG_COL2:
-            LoadModelVer2(pData, size, COL2_MODEL_SIZE, colModel);
-            break;
+            return LoadModelVer2(pData, size, COL2_MODEL_SIZE, colModel);
         case COL_FILE_TAG_COL3:
-            LoadModelVer2(pData, size, COL3_MODEL_SIZE, colModel);
-            break;
+            return LoadModelVer2(pData, size, COL3_MODEL_SIZE, colModel);
         case COL_FILE_TAG_COL4:
-            LoadModelVer2(pData, size, COL4_MODEL_SIZE, colModel);
-            break;
+            return LoadModelVer2(pData, size, COL4_MODEL_SIZE, colModel);
     }
+    return false;
 }
 
 struct tColRecord
@@ -326,12 +325,12 @@ static bool ReadRecord(uint8*& pBuffer, uint32& size, tColRecord& record)
 }
 
 // the model with the record's id, when the name is its own
-static CBaseModelInfo* GetModelById(const tColRecord& record)
+static CBaseModelInfo* GetModelById(const SColRecord& record)
 {
-    if (record.header.modelId >= NUM_MODEL_INFOS)
+    if (record.modelId >= NUM_MODEL_INFOS)
         return NULL;
 
-    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(record.header.modelId);
+    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(record.modelId);
     return pModel && pModel->GetHashKey() == CKeyGen::GetUppercaseKey(record.name) ? pModel : NULL;
 }
 
@@ -388,11 +387,32 @@ private:
     std::vector<int32> m_aNext;
 };
 
-void CColLoader::LoadFile(uint8* pBuffer, uint32 size, int32 slot)
+std::vector<SColRecord> CColLoader::ReadFile(uint8* pBuffer, uint32 size)
 {
-    std::optional<CModelsByName> models;
+    std::vector<SColRecord> aRecords;
     tColRecord record;
     while (ReadRecord(pBuffer, size, record))
+    {
+        SColRecord read;
+        read.modelId = record.header.modelId;
+        StrCopy(read.name, record.name);
+        read.bRead = LoadModel(record.header.tag, record.pData, record.dataSize, read.model);
+        aRecords.push_back(std::move(read));
+    }
+    return aRecords;
+}
+
+static void SetRecord(SColRecord& record, CColModel& colModel, int32 slot)
+{
+    if (record.bRead)
+        colModel.Take(record.model);
+    colModel.SetLevel(slot);
+}
+
+void CColLoader::AddToModels(std::vector<SColRecord>& aRecords, int32 slot)
+{
+    std::optional<CModelsByName> models;
+    for (SColRecord& record : aRecords)
     {
         CBaseModelInfo* pModel = GetModelById(record);
         if (!pModel)
@@ -405,19 +425,18 @@ void CColLoader::LoadFile(uint8* pBuffer, uint32 size, int32 slot)
         if (!pModel || !pModel->DoesItOwnTheColModel())
             continue;
 
-        LoadRecord(record, GetOrAddColModel(pModel), slot);
+        SetRecord(record, GetOrAddColModel(pModel), slot);
 
         if (pModel->GetModelType() == MI_TYPE_ATOMIC)
             CPlantMgr::SetPlantFriendlyFlagInAtomicMI((CAtomicModelInfo*)pModel);
     }
 }
 
-void CColLoader::LoadFileFirstTime(uint8* pBuffer, uint32 size, int32 slot)
+void CColLoader::AddToModelsFirstTime(std::vector<SColRecord>& aRecords, int32 slot)
 {
-    tColRecord record;
-    while (ReadRecord(pBuffer, size, record))
+    for (SColRecord& record : aRecords)
     {
-        int32 modelId = record.header.modelId;
+        int32 modelId = record.modelId;
         CBaseModelInfo* pModel = GetModelById(record);
         if (!pModel)
             pModel = CModelInfo::GetModelInfo(record.name, &modelId);
@@ -431,7 +450,7 @@ void CColLoader::LoadFileFirstTime(uint8* pBuffer, uint32 size, int32 slot)
             continue;
 
         CColModel* pColModel = new CColModel;
-        LoadRecord(record, *pColModel, slot);
+        SetRecord(record, *pColModel, slot);
         pModel->SetColModel(pColModel, true);
     }
 }

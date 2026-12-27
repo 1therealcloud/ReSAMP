@@ -257,6 +257,8 @@ public:
     } attr;
     void Shutdown();
     static bool PluginAttach();
+    // the game does before another thread reads a model, the slots are its own
+    static void FindParticleTxd();
     static uint16 Roadsign_GetNumLinesFromFlags(CRoadsignAttrFlags rsFlags);
     static uint16 Roadsign_GetNumLettersFromFlags(CRoadsignAttrFlags rsFlags);
     static uint16 Roadsign_GetPaletteIDFromFlags(CRoadsignAttrFlags rsFlags);

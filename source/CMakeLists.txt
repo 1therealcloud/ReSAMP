@@ -286,6 +286,7 @@ add_executable(gta_sa WIN32
 	Renderer/Sprite2d.cpp
 	Renderer/World/StencilShadows.cpp
 	World/Streaming/Streaming.cpp
+	World/Streaming/StreamingThread.cpp
 	World/Weather/Weather.cpp
 	World/Weather/WindModifiers.cpp
 	Renderer/World/WorldScan.cpp

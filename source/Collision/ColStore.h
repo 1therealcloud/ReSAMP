@@ -4,6 +4,9 @@
 #include "../Core/Templates/Pool.h"
 #include "../Core/_types.h"
 
+#include <vector>
+
+struct SColRecord;
 class CQuadTreeNode;
 class CRect;
 class CVector;
@@ -60,7 +63,8 @@ public:
     static void AddRef(int32 index);
     static void RemoveRef(int32 index);
     static void LoadCol(int32 index, const char* pFilename);
-    static bool LoadCol(int32 index, uint8* pBuffer, int32 size);
+    // gives the models what was read of the slot's file
+    static void LoadCol(int32 index, std::vector<SColRecord>& aRecords);
     static void RemoveCol(int32 index);
     static void IncludeModelIndex(int32 index, int32 modelIndex);
     static int32 GetFirstModel(int32 index)

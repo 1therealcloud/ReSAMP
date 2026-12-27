@@ -468,6 +468,25 @@ CColModel::CColModel() : m_pColData(NULL), m_level(0), m_hasCollisionVolumes(fal
     m_deleteUncompressed = true;
 }
 
+CColModel::CColModel(CColModel&& other) : CColModel()
+{
+    m_level = other.m_level;
+    Take(other);
+}
+
+void CColModel::Take(CColModel& other)
+{
+    GetBoundSphere() = other.GetBoundSphere();
+    GetBoundBox() = other.GetBoundBox();
+    m_hasCollisionVolumes = other.m_hasCollisionVolumes;
+    if (other.m_pColData)
+    {
+        m_pColData = other.m_pColData;
+        m_useSingleAlloc = other.m_useSingleAlloc;
+        other.m_pColData = NULL;
+    }
+}
+
 void* CColModel::operator new(size_t nSize)
 {
     return CPools::GetColModelPool().New();

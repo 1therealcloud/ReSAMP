@@ -14,7 +14,8 @@
 static int32 ms_txdPluginOffset;
 // the slots by their names' keys, of the same names the first added is found
 static std::multimap<uint32, int32> s_slots;
-rw::TexDictionary* CTxdStore::ms_pStoredTxd;
+static thread_local rw::TexDictionary* s_pStoredTxd;
+static thread_local rw::Texture* (*s_pFindTexture)(const char* pTexname);
 CPool<TxdDef, TxdDef>* CTxdStore::ms_pTxdPool;
 static int16 gSpecialSlots[4];
 static void (*s_pUnusedCB)(int32 index);
@@ -155,47 +156,23 @@ void CTxdStore::SetupTxdParent(int32 index)
     }
 }
 
+rw::TexDictionary* CTxdStore::ReadTxd(rw::Stream* pStream)
+{
+    return rw::findChunk(pStream, rw::ID_TEXDICTIONARY, NULL, NULL) ? RwTexDictionaryGtaStreamRead(pStream) : NULL;
+}
+
+void CTxdStore::SetTxd(int32 index, rw::TexDictionary* pTxd)
+{
+    ms_pTxdPool->GetSlot(index)->pTxd = pTxd;
+    SetupTxdParent(index);
+}
+
 bool CTxdStore::LoadTxd(int32 index, rw::Stream* pStream)
 {
-    TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
-
-    if (rw::findChunk(pStream, rw::ID_TEXDICTIONARY, NULL, NULL))
-    {
-        pTxdDef->pTxd = RwTexDictionaryGtaStreamRead(pStream);
-
-        if (pTxdDef->pTxd)
-            SetupTxdParent(index);
-
-        return pTxdDef->pTxd != NULL;
-    }
-
-    return false;
-}
-
-bool CTxdStore::StartLoadTxd(int32 index, rw::Stream* pStream)
-{
-    TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
-
-    if (rw::findChunk(pStream, rw::ID_TEXDICTIONARY, NULL, NULL))
-    {
-        pTxdDef->pTxd = RwTexDictionaryGtaStreamRead1(pStream);
-
-        return pTxdDef->pTxd != NULL;
-    }
-
-    return false;
-}
-
-bool CTxdStore::FinishLoadTxd(int32 index, rw::Stream* pStream)
-{
-    TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
-
-    pTxdDef->pTxd = RwTexDictionaryGtaStreamRead2(pStream, pTxdDef->pTxd);
-
-    if (pTxdDef->pTxd)
-        SetupTxdParent(index);
-
-    return pTxdDef->pTxd != NULL;
+    rw::TexDictionary* pTxd = ReadTxd(pStream);
+    if (pTxd)
+        SetTxd(index, pTxd);
+    return pTxd != NULL;
 }
 
 void CTxdStore::Create(int32 index)
@@ -265,13 +242,13 @@ void CTxdStore::SetCurrentTxd(int32 index)
 
 void CTxdStore::PushCurrentTxd()
 {
-    ms_pStoredTxd = rw::TexDictionary::getCurrent();
+    s_pStoredTxd = rw::TexDictionary::getCurrent();
 }
 
 void CTxdStore::PopCurrentTxd()
 {
-    rw::TexDictionary::setCurrent(ms_pStoredTxd);
-    ms_pStoredTxd = NULL;
+    rw::TexDictionary::setCurrent(s_pStoredTxd);
+    s_pStoredTxd = NULL;
 }
 
 void CTxdStore::AddRef(int32 index)
@@ -336,8 +313,16 @@ rw::Texture* TxdStoreLoadCB(const char* pTexname, const char* pMaskName)
     return NULL;
 }
 
+void CTxdStore::SetFindTexture(rw::Texture* (*pFind)(const char* pTexname))
+{
+    s_pFindTexture = pFind;
+}
+
 rw::Texture* CTxdStore::TxdStoreFindCB(const char* pTexname)
 {
+    if (s_pFindTexture)
+        return s_pFindTexture(pTexname);
+
     rw::TexDictionary* pCurrent = rw::TexDictionary::getCurrent();
 
     while (pCurrent)

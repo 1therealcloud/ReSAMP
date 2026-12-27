@@ -1,10 +1,13 @@
 #pragma once
 
-class CClumpModelInfo;
+#include "ColModel.h"
+
+#include <optional>
 
 class CCollisionPlugin
 {
 public:
     static bool PluginAttach();
-    static void SetModelInfo(CClumpModelInfo* pModelInfo);
+    // where the collision in the clumps this thread reads goes, null to leave it
+    static void ReadInto(std::optional<CColModel>* pCollision);
 };

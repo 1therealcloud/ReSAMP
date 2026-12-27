@@ -125,18 +125,17 @@ void CColStore::LoadCol(int32 index, const char* pFilename)
     pColDef->loaded = true;
 }
 
-bool CColStore::LoadCol(int32 index, uint8* pBuffer, int32 size)
+void CColStore::LoadCol(int32 index, std::vector<SColRecord>& aRecords)
 {
     ColDef* pColDef = ms_pColPool->GetSlot(index);
 
     if (pColDef->firstModel > pColDef->lastModel)
-        CColLoader::LoadFileFirstTime(pBuffer, size, index);
+        CColLoader::AddToModelsFirstTime(aRecords, index);
     else
-        CColLoader::LoadFile(pBuffer, size, index);
+        CColLoader::AddToModels(aRecords, index);
 
     CEntity::InvalidateAllBounds();
     pColDef->loaded = true;
-    return true;
 }
 
 void CColStore::RemoveCol(int32 index)

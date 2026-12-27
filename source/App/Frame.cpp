@@ -47,6 +47,7 @@
 #include "../World/Camera/Camera.h"
 #include "../World/Game.h"
 #include "../World/Objects/ObjectMaterial.h"
+#include "../World/Streaming/StreamingThread.h"
 #include "../World/World.h"
 #include "App.h"
 #include "Skeleton.h"
@@ -377,6 +378,8 @@ static void GiveFrame()
 void StopDrawing()
 {
     WaitForDrawing();
+    // it queues its textures' uploads
+    CStreamingThread::Stop();
     // nothing is drawn any more, what's destroyed goes at once
     rw::vk::queueGpuWork(FALSE);
     if (!s_pRenderThread)
@@ -399,6 +402,7 @@ void Idle(void* param)
     const bool bDrawn = param != NULL;
     const uint64 frameStart = SDL_GetTicksNS();
     rw::vk::queueGpuWork(TRUE);
+    CStreamingThread::Start();
     ProcessGame(bDrawn);
     const uint64 updated = SDL_GetTicksNS();
 

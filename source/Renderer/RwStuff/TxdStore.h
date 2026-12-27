@@ -21,8 +21,6 @@ private:
     static CPool<TxdDef, TxdDef>* ms_pTxdPool;
 
 public:
-    static rw::TexDictionary* ms_pStoredTxd;
-
     // pUnusedCB: a txd's last reference is gone
     static void Initialise(void (*pUnusedCB)(int32 index));
     static void Shutdown();
@@ -58,8 +56,9 @@ public:
     static void CreateEmpty(int32 index);
     static bool LoadTxd(int32 index, const char* pFilename);
     static bool LoadTxd(int32 index, rw::Stream* pStream);
-    static bool StartLoadTxd(int32 index, rw::Stream* pStream);
-    static bool FinishLoadTxd(int32 index, rw::Stream* pStream);
+    // the two parts of it: any thread may read one, the game puts it in its slot
+    static rw::TexDictionary* ReadTxd(rw::Stream* pStream);
+    static void SetTxd(int32 index, rw::TexDictionary* pTxd);
     static void RemoveTxd(int32 index);
     static void SetCurrentTxd(int32 index);
     static void PushCurrentTxd();
@@ -72,6 +71,8 @@ public:
     static int32 GetNumLoaded();
     static int32 GetSpecialTxdSlot(int32 index);
     static rw::Texture* TxdStoreFindCB(const char* pTexname);
+    // what the thread looks for textures with instead, null for the above
+    static void SetFindTexture(rw::Texture* (*pFind)(const char* pTexname));
 
 private:
     static void SetTxdParent(rw::TexDictionary* pTxd, rw::TexDictionary* pParent);

@@ -75,8 +75,9 @@ public:
     static void LoadClumpFile(const char* pFilename);
     static rw::TexDictionary* LoadTexDictionary(const char* pFilename);
     static void AddTexDictionaries(rw::TexDictionary* pMasterTxd, rw::TexDictionary* pTxd);
-    static bool LoadAtomicFile(rw::Stream* pStream, uint32 index);
-    static bool LoadClumpFile(rw::Stream* pStream, uint32 index);
+    // the model gets what was read of its file. false if there's nothing of it in there
+    static bool SetModelAtomics(rw::Clump* pClump, uint32 index);
+    static void SetModelClump(rw::Clump* pClump, uint32 index);
 
 private:
     static rw::Atomic* FindRelatedModelInfoCB(rw::Atomic* pAtomic, void* data);
