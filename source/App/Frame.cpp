@@ -63,6 +63,8 @@ void DoRWStuffEndOfFrame()
     ScriptAudioStreamsProcess();
     s_netTime = SDL_GetTicksNS() - netStart;
     CPluginManager::Present();
+    // samp's cursor is d3d9's hardware one, over all that's drawn: the plugins' windows too
+    GuiRenderCursor();
 
     RsCameraShowRaster(Scene.camera);
     FrameMark;
