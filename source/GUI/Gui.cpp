@@ -586,6 +586,23 @@ void GuiSetScriptHooks(void (*render)(bool draw), bool (*msgProc)(UINT message, 
     s_scriptMsgProc = msgProc;
 }
 
+static void GuiSetRenderStates()
+{
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    // d3d9's alpha test is off for samp's sprites, the game's would drop faint gui pixels
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAALWAYS);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+}
+
+// GuiRender drew this frame and its cursor is still to come
+static bool s_cursorPending;
+
 void GuiRender()
 {
     CRenderZone zone("GuiRender");
@@ -602,20 +619,29 @@ void GuiRender()
     // the fade and the menu run between Render2dStuff and here, their states are set again
     uint32 alphaFunc = rw::GetRenderState(rw::ALPHATESTFUNC);
     uint32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
-    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-    rw::SetRenderState(rw::FOGENABLE, FALSE);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-    // d3d9's alpha test is off for samp's sprites, the game's would drop faint gui pixels
-    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAALWAYS);
-    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
-    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
-    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+    GuiSetRenderStates();
 
     GuiDrawOverlay();
     if (s_scriptRender)
         s_scriptRender(true);
+    s_cursorPending = true;
+
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ALPHATESTFUNC, alphaFunc);
+    rw::SetRenderState(rw::ALPHATESTREF, alphaRef);
+}
+
+void GuiRenderCursor()
+{
+    if (!s_cursorPending)
+        return;
+    s_cursorPending = false;
+    if (!s_initialised)
+        return;
+
+    uint32 alphaFunc = rw::GetRenderState(rw::ALPHATESTFUNC);
+    uint32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
+    GuiSetRenderStates();
     GuiDrawCursor();
 
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
