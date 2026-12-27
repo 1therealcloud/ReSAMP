@@ -220,7 +220,6 @@ static void Apply(const SWorldVehicleRemove& call)
     }
 }
 
-// sa-mp's IsPassenger: not the driver, or in a train carriage
 // sa-mp's GameProcessIncomingEvent
 static void Apply(const SScmEvent& call)
 {

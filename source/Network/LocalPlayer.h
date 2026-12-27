@@ -76,10 +76,6 @@ public:
     {
         m_bWantsAnotherClass = true;
     }
-    bool IsInRCMode()
-    {
-        return m_bInRCMode;
-    }
 
     // chat and commands
     void Say(const char* szText);

@@ -100,6 +100,15 @@ struct SPlayerMarker
     int16 x, y, z;
 };
 
+// a call that says it all by its id
+struct SEmptyCall
+{
+    bool Read(RakNet::BitStream&)
+    {
+        return true;
+    }
+};
+
 // the server's calls
 
 struct SSetPlayerName
@@ -177,18 +186,14 @@ struct SSetPlayerFacingAngle
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SResetPlayerMoney
+struct SResetPlayerMoney : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrResetPlayerMoney;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
-struct SResetPlayerWeapons
+struct SResetPlayerWeapons : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrResetPlayerWeapons;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SGivePlayerWeapon
@@ -217,18 +222,14 @@ struct SEnterVehicle
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SEnterEditObject
+struct SEnterEditObject : SEmptyCall
 {
     static constexpr uint8 ID = RPC_EnterEditObject;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
-struct SCancelEdit
+struct SCancelEdit : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrCancelEdit;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SSetPlayerTime
@@ -302,11 +303,9 @@ struct SCreate3DTextLabel
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SDisableCheckpoint
+struct SDisableCheckpoint : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrDisableCheckpoint;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SSetRaceCheckpoint
@@ -319,18 +318,14 @@ struct SSetRaceCheckpoint
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SDisableRaceCheckpoint
+struct SDisableRaceCheckpoint : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrDisableRaceCheckpoint;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
-struct SGamemodeRestart
+struct SGamemodeRestart : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrGamemodeRestart;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SPlayAudioStream
@@ -344,11 +339,9 @@ struct SPlayAudioStream
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SStopAudioStream
+struct SStopAudioStream : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrStopAudioStream;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SRemoveBuildingForPlayer
@@ -479,11 +472,9 @@ struct SDestroyPickup
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SDestroyWeaponPickupEx
+struct SDestroyWeaponPickupEx : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrDestroyWeaponPickupEx;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SLinkVehicleToInterior
@@ -537,11 +528,9 @@ struct SPutPlayerInVehicle
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SRemovePlayerFromVehicle
+struct SRemovePlayerFromVehicle : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrRemovePlayerFromVehicle;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SSetPlayerColor
@@ -562,11 +551,9 @@ struct SDisplayGametext
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SForceClassSelection
+struct SForceClassSelection : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrForceClassSelection;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SAttachObjectToPlayer
@@ -949,11 +936,9 @@ struct STogglePlayerSpectating
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SUnknown125
+struct SUnknown125 : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrUnknown125;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SSpectatePlayer
@@ -1223,11 +1208,9 @@ struct SSetVehicleParams
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SSetCameraBehindPlayer
+struct SSetCameraBehindPlayer : SEmptyCall
 {
     static constexpr uint8 ID = RPC_ScrSetCameraBehindPlayer;
-
-    bool Read(RakNet::BitStream& bs);
 };
 
 struct SWorldPlayerRemove

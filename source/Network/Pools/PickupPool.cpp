@@ -14,7 +14,6 @@
 
 CPickupPool::CPickupPool()
 {
-    m_iPickupCount = 0;
     for (int i = 0; i < MAX_PICKUPS; i++)
     {
         m_dwHnd[i] = 0;
@@ -50,7 +49,6 @@ void CPickupPool::New(const PICKUP* pPickup, int iPickup)
     m_iCooldown[iPickup] = 0;
     m_droppedWeapon[iPickup].bDroppedWeapon = false;
     m_droppedWeapon[iPickup].fromPlayer = INVALID_PLAYER_ID;
-    m_iPickupCount++;
 }
 
 void CPickupPool::Destroy(int iPickup)
@@ -63,7 +61,6 @@ void CPickupPool::Destroy(int iPickup)
     m_iCooldown[iPickup] = 0;
     m_droppedWeapon[iPickup].bDroppedWeapon = false;
     m_droppedWeapon[iPickup].fromPlayer = INVALID_PLAYER_ID;
-    m_iPickupCount--;
 }
 
 void CPickupPool::DestroyDropped(uint16 wFromPlayer)
@@ -126,7 +123,6 @@ void CPickupPool::Process()
             SendWeaponNotification(i);
             m_dwHnd[i] = 0;
             m_droppedWeapon[i].bDroppedWeapon = false;
-            m_iPickupCount--;
         }
     }
 }

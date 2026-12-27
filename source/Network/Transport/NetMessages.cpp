@@ -31,22 +31,24 @@ static void ReadAll(RakNet::BitStream& bs, T&... values)
 }
 
 // nLength bytes, up to the first zero
-static bool ReadChars(RakNet::BitStream& bs, std::string& text, int nLength)
+static void ReadChars(RakNet::BitStream& bs, std::string& text, int nLength)
 {
     std::vector<char> aText(nLength + 1);
     if (nLength > 0)
         bs.Read(aText.data(), nLength);
     aText[nLength] = 0;
     text = aText.data();
-    return true;
 }
 
 // with its length in a byte before it; false for a longer one than nMost
-static bool ReadText(RakNet::BitStream& bs, std::string& text, int nMost)
+static bool ReadText(RakNet::BitStream& bs, std::string& text, int nMost = 255)
 {
     uint8 nLength = 0;
     bs.Read(nLength);
-    return nLength <= nMost && ReadChars(bs, text, nLength);
+    if (nLength > nMost)
+        return false;
+    ReadChars(bs, text, nLength);
+    return true;
 }
 
 // a compressed one, nSize with its zero
@@ -123,8 +125,8 @@ static void ReadMaterial(RakNet::BitStream& bs, std::vector<SObjectMaterial>& ma
     if (nType == 1)
     {
         ReadAll(bs, material.nIndex, material.nModel);
-        ReadText(bs, material.txd, 255);
-        ReadText(bs, material.texture, 255);
+        ReadText(bs, material.txd);
+        ReadText(bs, material.texture);
         bs.Read(material.nColor);
         if (material.txd.size() < 32 && material.texture.size() < 32)
             materials.push_back(std::move(material));
@@ -133,7 +135,7 @@ static void ReadMaterial(RakNet::BitStream& bs, std::vector<SObjectMaterial>& ma
     {
         material.bText = true;
         ReadAll(bs, material.nIndex, material.nSize);
-        ReadText(bs, material.font, 255);
+        ReadText(bs, material.font);
         ReadAll(bs, material.nFontSize, material.bBold, material.nColor, material.nBackColor, material.nAlign);
         material.text = ToUtf8(ReadPackedText(bs, 2048));
         // sa-mp drops an empty text
@@ -144,8 +146,8 @@ static void ReadMaterial(RakNet::BitStream& bs, std::vector<SObjectMaterial>& ma
 
 bool SAnimation::Read(RakNet::BitStream& bs)
 {
-    if (!ReadText(bs, library, 255) || !ReadText(bs, name, 255))
-        return false;
+    ReadText(bs, library);
+    ReadText(bs, name);
     ReadAll(bs, fDelta, bLoop, bLockX, bLockY, bFreeze, nTime);
     // sa-mp's GameIsAnimationNameValid
     return IsFinite(fDelta) && !library.empty() && library.size() <= 15 && !name.empty() && name.size() <= 23;
@@ -171,11 +173,11 @@ static_assert(offsetof(RakNetStatisticsStruct, acknowlegementsPending) + 4 == 0x
 
 bool SSetPlayerName::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     if (!ReadText(bs, name, MAX_PLAYER_NAME))
         return false;
     name = ToUtf8(name);
-    ReadAll(bs, nStatus);
+    bs.Read(nStatus);
     return true;
 }
 
@@ -193,13 +195,13 @@ bool SSetPlayerPositionFindZ::Read(RakNet::BitStream& bs)
 
 bool SSetPlayerHealth::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, fHealth);
+    bs.Read(fHealth);
     return IsFinite(fHealth);
 }
 
 bool STogglePlayerControllable::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, bControllable);
+    bs.Read(bControllable);
     return true;
 }
 
@@ -212,30 +214,20 @@ bool SPlaySound::Read(RakNet::BitStream& bs)
 bool SSetPlayerWorldBounds::Read(RakNet::BitStream& bs)
 {
     for (float& fBound : aBounds)
-        ReadAll(bs, fBound);
+        bs.Read(fBound);
     return IsFinite(aBounds[0], aBounds[1], aBounds[2], aBounds[3]);
 }
 
 bool SGivePlayerMoney::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nAmount);
+    bs.Read(nAmount);
     return true;
 }
 
 bool SSetPlayerFacingAngle::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, fAngle);
+    bs.Read(fAngle);
     return IsFinite(fAngle);
-}
-
-bool SResetPlayerMoney::Read(RakNet::BitStream&)
-{
-    return true;
-}
-
-bool SResetPlayerWeapons::Read(RakNet::BitStream&)
-{
-    return true;
 }
 
 bool SGivePlayerWeapon::Read(RakNet::BitStream& bs)
@@ -246,7 +238,7 @@ bool SGivePlayerWeapon::Read(RakNet::BitStream& bs)
 
 bool SSetVehicleParamsEx::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nVehicle);
+    bs.Read(nVehicle);
     bs.Read((char*)aParams, sizeof(aParams));
     return true;
 }
@@ -254,16 +246,6 @@ bool SSetVehicleParamsEx::Read(RakNet::BitStream& bs)
 bool SEnterVehicle::Read(RakNet::BitStream& bs)
 {
     ReadAll(bs, nPlayer, nVehicle, bPassenger);
-    return true;
-}
-
-bool SEnterEditObject::Read(RakNet::BitStream&)
-{
-    return true;
-}
-
-bool SCancelEdit::Read(RakNet::BitStream&)
-{
     return true;
 }
 
@@ -275,7 +257,7 @@ bool SSetPlayerTime::Read(RakNet::BitStream& bs)
 
 bool SToggleClock::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, bEnabled);
+    bs.Read(bEnabled);
     return true;
 }
 
@@ -300,7 +282,7 @@ bool SSetPlayerSkillLevel::Read(RakNet::BitStream& bs)
 
 bool SSetPlayerDrunkLevel::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nLevel);
+    bs.Read(nLevel);
     return true;
 }
 
@@ -313,38 +295,17 @@ bool SCreate3DTextLabel::Read(RakNet::BitStream& bs)
     return nLabel < MAX_LABELS;
 }
 
-bool SDisableCheckpoint::Read(RakNet::BitStream&)
-{
-    return true;
-}
-
 bool SSetRaceCheckpoint::Read(RakNet::BitStream& bs)
 {
     ReadAll(bs, nType, vecPos, vecNext, fSize);
     return IsFinite(vecPos, vecNext, fSize);
 }
 
-bool SDisableRaceCheckpoint::Read(RakNet::BitStream&)
-{
-    return true;
-}
-
-bool SGamemodeRestart::Read(RakNet::BitStream&)
-{
-    return true;
-}
-
 bool SPlayAudioStream::Read(RakNet::BitStream& bs)
 {
-    if (!ReadText(bs, url, 255))
-        return false;
+    ReadText(bs, url);
     ReadAll(bs, vecPos, fRadius, bUsePos);
     return IsFinite(vecPos, fRadius);
-}
-
-bool SStopAudioStream::Read(RakNet::BitStream&)
-{
-    return true;
 }
 
 bool SRemoveBuildingForPlayer::Read(RakNet::BitStream& bs)
@@ -359,7 +320,7 @@ bool SCreateObject::Read(RakNet::BitStream& bs)
     ReadAll(bs, nObject, nModel, vecPos, vecRot, fDrawDistance, bNoCameraCol, nAttachVehicle, nAttachObject);
     if (nAttachVehicle != INVALID_VEHICLE_ID || nAttachObject != INVALID_OBJECT_ID)
         ReadAll(bs, vecAttachOffset, vecAttachRot, bSyncRotation);
-    ReadAll(bs, nMaterials);
+    bs.Read(nMaterials);
     if (!IsFinite(vecPos, vecRot, fDrawDistance, vecAttachOffset, vecAttachRot))
         return false;
     for (int i = 0; i < nMaterials; i++)
@@ -381,7 +342,7 @@ bool SSetObjectRotation::Read(RakNet::BitStream& bs)
 
 bool SDestroyObject::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nObject);
+    bs.Read(nObject);
     return true;
 }
 
@@ -405,7 +366,7 @@ bool SMoveVehicleComponent::Read(RakNet::BitStream& bs)
 
 bool SDestroy3DTextLabel::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nLabel);
+    bs.Read(nLabel);
     return nLabel < MAX_LABELS;
 }
 
@@ -420,7 +381,7 @@ bool SChatBubble::Read(RakNet::BitStream& bs)
 
 bool SSetIngameTimer::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nTime);
+    bs.Read(nTime);
     return true;
 }
 
@@ -429,7 +390,7 @@ bool SShowDialog::Read(RakNet::BitStream& bs)
     ReadAll(bs, nDialog, nStyle);
     for (std::string* pText : {&caption, &button1, &button2})
     {
-        ReadText(bs, *pText, 255);
+        ReadText(bs, *pText);
         *pText = ToUtf8(*pText);
     }
     info = ToUtf8(ReadPackedText(bs, 4096));
@@ -438,12 +399,7 @@ bool SShowDialog::Read(RakNet::BitStream& bs)
 
 bool SDestroyPickup::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPickup);
-    return true;
-}
-
-bool SDestroyWeaponPickupEx::Read(RakNet::BitStream&)
-{
+    bs.Read(nPickup);
     return true;
 }
 
@@ -455,13 +411,13 @@ bool SLinkVehicleToInterior::Read(RakNet::BitStream& bs)
 
 bool SSetPlayerArmor::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, fArmour);
+    bs.Read(fArmour);
     return IsFinite(fArmour);
 }
 
 bool SSetPlayerArmedWeapon::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nWeapon);
+    bs.Read(nWeapon);
     return true;
 }
 
@@ -483,11 +439,6 @@ bool SPutPlayerInVehicle::Read(RakNet::BitStream& bs)
     return true;
 }
 
-bool SRemovePlayerFromVehicle::Read(RakNet::BitStream&)
-{
-    return true;
-}
-
 bool SSetPlayerColor::Read(RakNet::BitStream& bs)
 {
     ReadAll(bs, nPlayer, nColor);
@@ -498,11 +449,9 @@ bool SDisplayGametext::Read(RakNet::BitStream& bs)
 {
     int32 nLength = 0;
     ReadAll(bs, nStyle, nTime, nLength);
-    return nLength > 0 && nLength <= 200 && nStyle >= 0 && nStyle <= 6 && ReadChars(bs, text, nLength);
-}
-
-bool SForceClassSelection::Read(RakNet::BitStream&)
-{
+    if (nLength <= 0 || nLength > 200 || nStyle < 0 || nStyle > 6)
+        return false;
+    ReadChars(bs, text, nLength);
     return true;
 }
 
@@ -519,10 +468,10 @@ bool SInitMenu::Read(RakNet::BitStream& bs)
     ReadChars(bs, title, 32);
     ReadAll(bs, fX, fY, fColumn1Width);
     if (bColumns)
-        ReadAll(bs, fColumn2Width);
-    ReadAll(bs, interaction.bMenu);
+        bs.Read(fColumn2Width);
+    bs.Read(interaction.bMenu);
     for (int32_t& bRow : interaction.bRow)
-        ReadAll(bs, bRow);
+        bs.Read(bRow);
     if (nMenu >= MAX_MENUS || !IsFinite(fX, fY, fColumn1Width, fColumn2Width))
         return false;
     // as sa-mp, a column over 12 rows drops the packet
@@ -531,7 +480,7 @@ bool SInitMenu::Read(RakNet::BitStream& bs)
     {
         uint8 nItems = 0;
         ReadChars(bs, column.header, 32);
-        ReadAll(bs, nItems);
+        bs.Read(nItems);
         if (nItems > MAX_MENU_ITEMS)
             return false;
         column.items.resize(nItems);
@@ -543,13 +492,13 @@ bool SInitMenu::Read(RakNet::BitStream& bs)
 
 bool SShowMenu::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nMenu);
+    bs.Read(nMenu);
     return true;
 }
 
 bool SHideMenu::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nMenu);
+    bs.Read(nMenu);
     return true;
 }
 
@@ -567,7 +516,7 @@ bool SShowPlayerNametag::Read(RakNet::BitStream& bs)
 
 bool SAttachCameraToObject::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nObject);
+    bs.Read(nObject);
     return true;
 }
 
@@ -585,32 +534,32 @@ bool SClickTextDraw::Read(RakNet::BitStream& bs)
 
 bool SSetObjectMaterial::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nObject);
+    bs.Read(nObject);
     ReadMaterial(bs, materials);
     return true;
 }
 
 bool SGangZoneStopFlash::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nZone);
+    bs.Read(nZone);
     return true;
 }
 
 bool SApplyAnimation::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     return animation.Read(bs);
 }
 
 bool SClearAnimations::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     return true;
 }
 
 bool SSetPlayerSpecialAction::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nAction);
+    bs.Read(nAction);
     return true;
 }
 
@@ -634,7 +583,7 @@ bool SSetVehicleVelocity::Read(RakNet::BitStream& bs)
 
 bool SSetPlayerDrunkVisuals::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nVisuals);
+    bs.Read(nVisuals);
     return true;
 }
 
@@ -651,13 +600,13 @@ bool SClientMessage::Read(RakNet::BitStream& bs)
 
 bool SSetWorldTime::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nHour);
+    bs.Read(nHour);
     return true;
 }
 
 bool SCreatePickup::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPickup);
+    bs.Read(nPickup);
     bs.Read((char*)&pickup, sizeof(pickup));
     return IsFinite(pickup.fX, pickup.fY, pickup.fZ);
 }
@@ -682,8 +631,8 @@ bool SMoveObject::Read(RakNet::BitStream& bs)
 
 bool SChat::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
-    ReadText(bs, text, 255);
+    bs.Read(nPlayer);
+    ReadText(bs, text);
     text = ToUtf8(text);
     return true;
 }
@@ -701,7 +650,7 @@ bool SClientCheck::Read(RakNet::BitStream& bs)
 
 bool SEnableStuntBonus::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, bEnable);
+    bs.Read(bEnable);
     return true;
 }
 
@@ -735,7 +684,7 @@ bool SGangZoneCreate::Read(RakNet::BitStream& bs)
 
 bool SSetPlayerWidescreen::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, bOn);
+    bs.Read(bOn);
     return true;
 }
 
@@ -753,7 +702,7 @@ bool SSetPlayerAttachedObject::Read(RakNet::BitStream& bs)
 
 bool SEditAttachedObject::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nIndex);
+    bs.Read(nIndex);
     return true;
 }
 
@@ -766,7 +715,7 @@ bool SEditObject::Read(RakNet::BitStream& bs)
 
 bool SGangZoneDestroy::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nZone);
+    bs.Read(nZone);
     return true;
 }
 
@@ -778,13 +727,13 @@ bool SGangZoneFlash::Read(RakNet::BitStream& bs)
 
 bool SStopObject::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nObject);
+    bs.Read(nObject);
     return true;
 }
 
 bool SSetNumberPlate::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nVehicle);
+    bs.Read(nVehicle);
     if (!ReadText(bs, plate, 32))
         return false;
     plate = ToUtf8(plate);
@@ -793,12 +742,7 @@ bool SSetNumberPlate::Read(RakNet::BitStream& bs)
 
 bool STogglePlayerSpectating::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, bToggle);
-    return true;
-}
-
-bool SUnknown125::Read(RakNet::BitStream&)
-{
+    bs.Read(bToggle);
     return true;
 }
 
@@ -816,36 +760,36 @@ bool SSpectateVehicle::Read(RakNet::BitStream& bs)
 
 bool SRequestClassReply::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nOutcome);
+    bs.Read(nOutcome);
     bs.Read((char*)&spawn, sizeof(spawn));
     return true;
 }
 
 bool SRequestSpawnReply::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nOutcome);
+    bs.Read(nOutcome);
     return true;
 }
 
 bool SConnectionRejected::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nReason);
+    bs.Read(nReason);
     return true;
 }
 
 bool SSetPlayerWantedLevel::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nLevel);
+    bs.Read(nLevel);
     return true;
 }
 
 bool SShowTextDraw::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nTextDraw);
+    bs.Read(nTextDraw);
     bs.Read((char*)&format, sizeof(format));
     if (!IsFinite(format.fLetterWidth, format.fLetterHeight, format.fLineWidth, format.fLineHeight, format.fX, format.fY, format.vecRot, format.fZoom))
         return false;
-    ReadAll(bs, nLength);
+    bs.Read(nLength);
     if (nLength < MAX_TEXT_DRAW_LINE)
         ReadChars(bs, text, nLength);
     return true;
@@ -853,14 +797,14 @@ bool SShowTextDraw::Read(RakNet::BitStream& bs)
 
 bool SHideTextDraw::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nTextDraw);
+    bs.Read(nTextDraw);
     return true;
 }
 
 bool SServerJoin::Read(RakNet::BitStream& bs)
 {
     ReadAll(bs, nPlayer, nColor, bNPC);
-    ReadText(bs, name, 255);
+    ReadText(bs, name);
     if (name.size() > MAX_PLAYER_NAME)
         return false;
     name = ToUtf8(name);
@@ -878,16 +822,16 @@ bool SInitGame::Read(RakNet::BitStream& bs)
     ReadAll(bs, bZoneNames, bUseCJWalk, bAllowWeapons, bLimitGlobalChatRadius, fGlobalChatRadius, bStuntBonus, fNameTagDrawDistance, bDisableEnterExits, bNameTagLOS);
     ReadAll(bs, bManualVehicleEngineAndLight, nSpawnsAvailable, nPlayer, bShowNameTags, nShowPlayerMarkers, nHour, nWeather, fGravity, bLanMode, nDeathDropMoney, bInstagib);
     ReadAll(bs, nOnfootSendRate, nIncarSendRate, nFiringSendRate, nSendMultiplier, nLagCompensation);
-    ReadText(bs, hostName, 255);
+    ReadText(bs, hostName);
     hostName = ToUtf8(hostName);
     bs.Read((char*)aVehicleModels, sizeof(aVehicleModels));
-    ReadAll(bs, bVehicleFriendlyFire);
+    bs.Read(bVehicleFriendlyFire);
     return true;
 }
 
 bool SRemovePlayerMapIcon::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nIndex);
+    bs.Read(nIndex);
     return true;
 }
 
@@ -899,7 +843,7 @@ bool SSetPlayerAmmo::Read(RakNet::BitStream& bs)
 
 bool SSetGravity::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, fGravity);
+    bs.Read(fGravity);
     return IsFinite(fGravity);
 }
 
@@ -917,25 +861,25 @@ bool SAttachTrailer::Read(RakNet::BitStream& bs)
 
 bool SDetachTrailer::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nVehicle);
+    bs.Read(nVehicle);
     return true;
 }
 
 bool SSetPlayerDrunkHandling::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nHandling);
+    bs.Read(nHandling);
     return true;
 }
 
 bool SDestroyWeaponPickup::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nOwner);
+    bs.Read(nOwner);
     return true;
 }
 
 bool SSetWeather::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nWeather);
+    bs.Read(nWeather);
     return true;
 }
 
@@ -964,7 +908,7 @@ bool SScoresPings::Read(RakNet::BitStream& bs)
 
 bool SSetPlayerInterior::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nInterior);
+    bs.Read(nInterior);
     return true;
 }
 
@@ -998,14 +942,9 @@ bool SSetVehicleParams::Read(RakNet::BitStream& bs)
     return true;
 }
 
-bool SSetCameraBehindPlayer::Read(RakNet::BitStream&)
-{
-    return true;
-}
-
 bool SWorldPlayerRemove::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     return true;
 }
 
@@ -1019,31 +958,31 @@ bool SWorldVehicleAdd::Read(RakNet::BitStream& bs)
 
 bool SWorldVehicleRemove::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nVehicle);
+    bs.Read(nVehicle);
     return true;
 }
 
 bool SWorldPlayerDeath::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     return true;
 }
 
 bool SDisableVehicleCollisions::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, bDisable);
+    bs.Read(bDisable);
     return true;
 }
 
 bool SStopObjectCameraCollision::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nObject);
+    bs.Read(nObject);
     return true;
 }
 
 bool SUpdateCameraTarget::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, bEnabled);
+    bs.Read(bEnabled);
     return true;
 }
 
@@ -1055,19 +994,19 @@ bool SCreateActor::Read(RakNet::BitStream& bs)
 
 bool SDestroyActor::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nActor);
+    bs.Read(nActor);
     return true;
 }
 
 bool SSetActorAnimation::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nActor);
+    bs.Read(nActor);
     return animation.Read(bs);
 }
 
 bool SClearActorAnimations::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nActor);
+    bs.Read(nActor);
     return true;
 }
 
@@ -1091,7 +1030,7 @@ bool SSetActorHealth::Read(RakNet::BitStream& bs)
 
 bool SAuthKey::Read(RakNet::BitStream& bs)
 {
-    return ReadText(bs, challenge, 255);
+    return ReadText(bs, challenge);
 }
 
 bool SConnectionAccepted::Read(RakNet::BitStream& bs)
@@ -1105,7 +1044,7 @@ bool SVehicleSync::Read(RakNet::BitStream& bs)
     uint16 nHealth = 0;
     uint8 nWeapon = 0;
     bool bPresent = false;
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     bs.Read(sync.VehicleID);
     bs.Read(sync.lrAnalog);
     bs.Read(sync.udAnalog);
@@ -1113,21 +1052,21 @@ bool SVehicleSync::Read(RakNet::BitStream& bs)
     ReadNormQuat(bs, sync.quat);
     bs.Read((char*)&sync.vecPos, sizeof(sync.vecPos));
     ReadPackedVector(bs, sync.vecMoveSpeed);
-    ReadAll(bs, nHealth);
+    bs.Read(nHealth);
     sync.fCarHealth = (float)nHealth;
     ReadHealthArmour(bs, sync.bytePlayerHealth, sync.bytePlayerArmour);
-    ReadAll(bs, nWeapon);
+    bs.Read(nWeapon);
     sync.byteCurrentWeapon = nWeapon & 0x3f;
-    ReadAll(bs, bPresent);
+    bs.Read(bPresent);
     if (bPresent)
         sync.byteSirenOn = 1;
-    ReadAll(bs, bPresent);
+    bs.Read(bPresent);
     if (bPresent)
         sync.byteLandingGearState = 1;
-    ReadAll(bs, bPresent);
+    bs.Read(bPresent);
     if (bPresent)
         bs.Read(sync.fTrainSpeed);
-    ReadAll(bs, bPresent);
+    bs.Read(bPresent);
     if (bPresent)
         bs.Read(sync.TrailerID);
     // the train speed is checked where it's used, other vehicles send it as ints
@@ -1136,14 +1075,14 @@ bool SVehicleSync::Read(RakNet::BitStream& bs)
 
 bool SAimSync::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     bs.Read((char*)&sync, sizeof(sync));
     return IsFinite(sync.vecAimf1, sync.vecAimPos, sync.fAimZ);
 }
 
 bool SBulletSync::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     bs.Read((char*)&sync, sizeof(sync));
     return IsFinite(sync.vecOrigin, sync.vecHitPos, sync.vecOffsets);
 }
@@ -1155,25 +1094,25 @@ bool SPlayerSync::Read(RakNet::BitStream& bs)
     ReadAll(bs, nPlayer, bPresent);
     if (bPresent)
         bs.Read(sync.lrAnalog);
-    ReadAll(bs, bPresent);
+    bs.Read(bPresent);
     if (bPresent)
         bs.Read(sync.udAnalog);
     bs.Read(sync.wKeys);
     bs.Read((char*)&sync.vecPos, sizeof(sync.vecPos));
     ReadNormQuat(bs, sync.quat);
     ReadHealthArmour(bs, sync.byteHealth, sync.byteArmour);
-    ReadAll(bs, nWeapon);
+    bs.Read(nWeapon);
     sync.byteCurrentWeapon = nWeapon & 0x3f;
     bs.Read(sync.byteSpecialAction);
     ReadPackedVector(bs, sync.vecMoveSpeed);
     sync.wSurfInfo = INVALID_VEHICLE_ID;
-    ReadAll(bs, bPresent);
+    bs.Read(bPresent);
     if (bPresent)
     {
         bs.Read(sync.wSurfInfo);
         bs.Read((char*)&sync.vecSurfOffsets, sizeof(sync.vecSurfOffsets));
     }
-    ReadAll(bs, bPresent);
+    bs.Read(bPresent);
     if (bPresent)
         bs.Read(sync.iCurrentAnimationID);
     return IsFinite(sync.vecPos, sync.vecMoveSpeed, sync.vecSurfOffsets);
@@ -1182,7 +1121,7 @@ bool SPlayerSync::Read(RakNet::BitStream& bs)
 bool SMarkersSync::Read(RakNet::BitStream& bs)
 {
     uint32 nMarkers = 0;
-    ReadAll(bs, nMarkers);
+    bs.Read(nMarkers);
     for (uint32 i = 0; i < nMarkers && bs.GetNumberOfUnreadBits() > 0; i++)
     {
         SPlayerMarker marker = {};
@@ -1196,21 +1135,21 @@ bool SMarkersSync::Read(RakNet::BitStream& bs)
 
 bool SUnoccupiedSync::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     bs.Read((char*)&sync, sizeof(sync));
     return IsFinite(sync.vecRoll, sync.vecDirection, sync.vecPos, sync.vecMoveSpeed, sync.vecTurnSpeed, sync.fHealth);
 }
 
 bool STrailerSync::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     bs.Read((char*)&sync, sizeof(sync));
     return IsFinite(sync.vecPos, sync.quat, sync.vecMoveSpeed, sync.vecTurnSpeed);
 }
 
 bool SPassengerSync::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer);
+    bs.Read(nPlayer);
     bs.Read((char*)&sync, sizeof(sync));
     return IsFinite(sync.vecPos);
 }

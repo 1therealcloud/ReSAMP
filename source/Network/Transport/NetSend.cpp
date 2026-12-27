@@ -7,20 +7,11 @@
 #include <algorithm>
 #include <string.h>
 
-template <class T>
-static void WriteOne(RakNet::BitStream& bs, const T& value)
-{
-    // the records go as they are
-    if constexpr (std::is_class_v<T>)
-        bs.Write((const char*)&value, sizeof(value));
-    else
-        bs.Write(value);
-}
-
+// one after another
 template <class... T>
 static void WriteAll(RakNet::BitStream& bs, const T&... values)
 {
-    (WriteOne(bs, values), ...);
+    (bs.Write(values), ...);
 }
 
 // with its length in a byte before it
@@ -31,68 +22,61 @@ static void WriteText(RakNet::BitStream& bs, const char* szText)
     bs.Write(szText, nLength);
 }
 
-bool CNetSend::PlayerSync(const ONFOOT_SYNC_DATA& sync)
+// with its length in four
+static void WriteLongText(RakNet::BitStream& bs, const char* szText)
+{
+    const int32 nLength = (int32)strlen(szText);
+    bs.Write(nLength);
+    bs.Write(szText, nLength);
+}
+
+// a record goes as it is
+static bool SendSync(uint8 nId, const void* pSync, int nSize, PacketReliability reliability = UNRELIABLE_SEQUENCED, char nChannel = 1)
 {
     RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_PLAYER_SYNC);
-    WriteAll(bs, sync);
-    return CNetClient::SendPacket(bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+    bs.Write(nId);
+    bs.Write((const char*)pSync, nSize);
+    return CNetClient::SendPacket(bs, HIGH_PRIORITY, reliability, nChannel);
+}
+
+bool CNetSend::PlayerSync(const ONFOOT_SYNC_DATA& sync)
+{
+    return SendSync(ID_NET_PLAYER_SYNC, &sync, sizeof(sync));
 }
 
 bool CNetSend::VehicleSync(const INCAR_SYNC_DATA& sync)
 {
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_VEHICLE_SYNC);
-    WriteAll(bs, sync);
-    return CNetClient::SendPacket(bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+    return SendSync(ID_NET_VEHICLE_SYNC, &sync, sizeof(sync));
 }
 
 bool CNetSend::TrailerSync(const TRAILER_SYNC_DATA& sync)
 {
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_TRAILER_SYNC);
-    WriteAll(bs, sync);
-    return CNetClient::SendPacket(bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+    return SendSync(ID_NET_TRAILER_SYNC, &sync, sizeof(sync));
 }
 
 bool CNetSend::PassengerSync(const PASSENGER_SYNC_DATA& sync)
 {
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_PASSENGER_SYNC);
-    WriteAll(bs, sync);
-    return CNetClient::SendPacket(bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+    return SendSync(ID_NET_PASSENGER_SYNC, &sync, sizeof(sync));
 }
 
 bool CNetSend::AimSync(const AIM_SYNC_DATA& sync)
 {
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_AIM_SYNC);
-    WriteAll(bs, sync);
-    return CNetClient::SendPacket(bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+    return SendSync(ID_NET_AIM_SYNC, &sync, sizeof(sync));
 }
 
 bool CNetSend::UnoccupiedSync(const UNOCCUPIED_SYNC_DATA& sync)
 {
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_UNOCCUPIED_SYNC);
-    WriteAll(bs, sync);
-    return CNetClient::SendPacket(bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+    return SendSync(ID_NET_UNOCCUPIED_SYNC, &sync, sizeof(sync));
 }
 
 bool CNetSend::SpectatorSync(const SPECTATOR_SYNC_DATA& sync)
 {
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_SPECTATOR_SYNC);
-    WriteAll(bs, sync);
-    return CNetClient::SendPacket(bs, HIGH_PRIORITY, UNRELIABLE, 1);
+    return SendSync(ID_NET_SPECTATOR_SYNC, &sync, sizeof(sync), UNRELIABLE);
 }
 
 bool CNetSend::BulletSync(const BULLET_SYNC_DATA& sync)
 {
-    RakNet::BitStream bs;
-    bs.Write((uint8)ID_NET_BULLET_SYNC);
-    WriteAll(bs, sync);
-    return CNetClient::SendPacket(bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 0);
+    return SendSync(ID_NET_BULLET_SYNC, &sync, sizeof(sync), UNRELIABLE_SEQUENCED, 0);
 }
 
 bool CNetSend::Stats(int32 nMoney, uint32 nDrunkLevel)
@@ -125,9 +109,7 @@ bool CNetSend::Rcon(const char* szCommand)
 {
     RakNet::BitStream bs;
     bs.Write((uint8)ID_NET_RCON_COMMAND);
-    const uint32 nLength = (uint32)strlen(szCommand);
-    bs.Write(nLength);
-    bs.Write(szCommand, nLength);
+    WriteLongText(bs, szCommand);
     return CNetClient::SendPacket(bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
@@ -153,16 +135,14 @@ bool CNetSend::Chat(const char* szText)
 bool CNetSend::Command(const char* szCommand)
 {
     RakNet::BitStream bs;
-    const int32 nLength = (int32)strlen(szCommand);
-    bs.Write(nLength);
-    bs.Write(szCommand, nLength);
+    WriteLongText(bs, szCommand);
     return CNetClient::SendCall(RPC_ServerCommand, bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
 bool CNetSend::RequestClass(int32 nClass)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nClass);
+    bs.Write(nClass);
     return CNetClient::SendCall(RPC_RequestClass, bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
@@ -202,14 +182,14 @@ bool CNetSend::ActorDamage(uint16 nActor, float fDamage, int32 nWeapon, int32 nB
 bool CNetSend::EnterVehicle(uint16 nVehicle, bool bPassenger)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nVehicle, (uint8)(bPassenger ? 1 : 0));
+    WriteAll(bs, nVehicle, (uint8)bPassenger);
     return CNetClient::SendCall(RPC_EnterVehicle, bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0);
 }
 
 bool CNetSend::ExitVehicle(uint16 nVehicle)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nVehicle);
+    bs.Write(nVehicle);
     return CNetClient::SendCall(RPC_ExitVehicle, bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0);
 }
 
@@ -223,7 +203,7 @@ bool CNetSend::VehicleDamage(uint16 nVehicle, uint32 nPanels, uint32 nDoors, uin
 bool CNetSend::VehicleDestroyed(uint16 nVehicle)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nVehicle);
+    bs.Write(nVehicle);
     return CNetClient::SendCall(RPC_VehicleDestroyed, bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0);
 }
 
@@ -237,7 +217,7 @@ bool CNetSend::CarModEvent(uint32 nVehicle, uint32 nParam1, uint32 nParam2, uint
 bool CNetSend::Interior(uint8 nInterior)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nInterior);
+    bs.Write(nInterior);
     return CNetClient::SendCall(RPC_SetInteriorId, bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
@@ -258,7 +238,7 @@ bool CNetSend::MapMarker(const CVector& vecPos)
 bool CNetSend::PickedUpPickup(int32 nPickup, bool bFromVehicle)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nPickup);
+    bs.Write(nPickup);
     // sa-mp's on foot path is ordered, only the one from vehicles is sequenced
     return CNetClient::SendCall(RPC_PickedUpPickup, bs, HIGH_PRIORITY, bFromVehicle ? RELIABLE_SEQUENCED : RELIABLE_ORDERED, 0);
 }
@@ -266,14 +246,14 @@ bool CNetSend::PickedUpPickup(int32 nPickup, bool bFromVehicle)
 bool CNetSend::PickedUpWeapon(uint16 nFromPlayer)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nFromPlayer);
+    bs.Write(nFromPlayer);
     return CNetClient::SendCall(RPC_PickedUpWeapon, bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0);
 }
 
 bool CNetSend::MenuSelect(uint8 nRow)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nRow);
+    bs.Write(nRow);
     return CNetClient::SendCall(RPC_MenuSelect, bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
@@ -301,7 +281,7 @@ bool CNetSend::ClickPlayer(uint16 nPlayer, uint8 nSource)
 bool CNetSend::ClickTextDraw(uint16 nTextDraw)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nTextDraw);
+    bs.Write(nTextDraw);
     return CNetClient::SendCall(RPC_ClickTextDraw, bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0);
 }
 
@@ -322,7 +302,8 @@ bool CNetSend::EditObject(bool bPlayerObject, uint16 nObject, uint32 nStatus, co
 bool CNetSend::EditAttachedObject(uint32 nStatus, uint32 nIndex, const NET_ATTACHED_OBJECT& object)
 {
     RakNet::BitStream bs;
-    WriteAll(bs, nStatus, nIndex, object);
+    WriteAll(bs, nStatus, nIndex);
+    bs.Write((const char*)&object, sizeof(object));
     return CNetClient::SendCall(RPC_EditAttachedObject, bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0);
 }
 
