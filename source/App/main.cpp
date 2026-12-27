@@ -134,9 +134,13 @@ rw::bool32 isAlreadyRunning()
         return FALSE;
 
 #if defined(PLATFORM_WINDOWS)
-    // the other copy's window to the front (sdl's window class is registered under AppClassName)
-    if (HWND window = FindWindowA(AppClassName, "GTA:SA:MP"))
+    // the other copy's window to the front, sdl registers its class under this name
+    if (HWND window = FindWindowA(AppClassName, NULL))
+    {
+        if (IsIconic(window))
+            ShowWindow(window, SW_RESTORE);
         SetForegroundWindow(window);
+    }
 #endif
 
     return TRUE;
@@ -320,11 +324,6 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 static int GameMain(void* instance)
 #endif
 {
-    int argc;
-    char** argv;
-    rw::V2d pos;
-    int i;
-
 #if defined(PLATFORM_WINDOWS)
     SystemParametersInfoA(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, 0, SPIF_SENDCHANGE);
 #endif
@@ -349,10 +348,11 @@ static int GameMain(void* instance)
         return StartFailed();
     }
 
-    argv = GetCommandLineArgs(&argc);
+    int argc;
+    char** argv = GetCommandLineArgs(&argc);
     LogStartup(argc, argv);
 
-    for (i = 1; i < argc; i++)
+    for (int i = 1; i < argc; i++)
     {
         if (strcmp(argv[i], "-w") == 0)
             gbStartWindowed = TRUE;
@@ -479,6 +479,7 @@ static int GameMain(void* instance)
     if (gbSaveDialogMode)
         FrontEndMenuManager.SaveSettings();
 
+    rw::V2d pos;
     pos.x = RsGlobal.screenWidth * 0.5f;
     pos.y = RsGlobal.screenHeight * 0.5f;
 
