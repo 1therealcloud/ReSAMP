@@ -6,6 +6,7 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColTriangle.h"
 #include "../Collision/SurfaceTable.h"
+#include "../Core/Console.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -40,10 +41,10 @@ static const float TICK_FULL_SECONDS = 1.0f;
 // what's out of sight and further from our player than this, and can't get to it in this many seconds, isn't
 static const float TICK_TOUCH_RANGE = 3.0f;
 static const float TICK_TOUCH_SECONDS = 0.5f;
-// 60 times a second up to here, 30 further away
+// further away it has half the turns
 static const float TICK_NEAR_RANGE = 40.0f;
-static const float TICK_NEAR_PERIOD = TIMER_STEPS_PER_SECOND / 60.0f;
-static const float TICK_FAR_PERIOD = TIMER_STEPS_PER_SECOND / 30.0f;
+static const int32 TICK_DEFAULT_RATE = 60;
+static const int32 TICK_LEAST_RATE = 30;
 static const float TICK_FOV = 70.0f;
 // peds in a square of this size have their turns together, the crowd's contacts are solved between those that have
 static const float TICK_CELL = 12.0f;
@@ -84,6 +85,21 @@ static const float TICK_PED_RADIUS = 0.35f;
 // what's left after a time step of the way to where a vehicle's sync has it, that's about 200 ms. the most that isn't a jump
 static const float TICK_VEHICLE_ERROR_LEFT = 0.9f;
 static const float TICK_VEHICLE_JUMP = 15.0f;
+
+static void OnTickRateChanged(CConVarBase& variable);
+static CConVar<int32> s_tickRate("cl_remote_tickrate", TICK_DEFAULT_RATE, 0, 240,
+                                 "Turns a second of the remote players, half of it far away. 0 is every frame for those in sight, 30 the least", CVAR_SAVE, OnTickRateChanged);
+
+static CConVar s_hiddenPhysics("cl_remote_hidden_physics", false, "Remote players out of sight have the physics of those in sight", CVAR_SAVE);
+
+static void OnTickRateChanged(CConVarBase&)
+{
+    if (s_tickRate.Get() != 0 && s_tickRate.Get() < TICK_LEAST_RATE)
+        s_tickRate.Set(TICK_LEAST_RATE);
+}
+
+static float s_fNearPeriod = TIMER_STEPS_PER_SECOND / TICK_DEFAULT_RATE;
+static float s_fFarPeriod = s_fNearPeriod * 2.0f;
 
 static float s_fFrameStep = 1.0f;
 // of what's being processed
@@ -440,18 +456,20 @@ static float GetPeriod(CPhysical* pPhysical, bool& bFar)
     STick& tick = pPhysical->m_tick;
     const bool bTouches = (pos - pOurs->GetPosition()).Magnitude() < fTouchRange;
     const bool bCanWait = CanWait(pPhysical);
-    if (bTouches || !(bCanWait || IsActor(pPhysical)) || !IsUnseen(pPhysical))
+    if (s_hiddenPhysics.Get() || bTouches || !(bCanWait || IsActor(pPhysical)) || !IsUnseen(pPhysical))
         tick.fUnseen = 0.0f;
     else
         tick.fUnseen += s_fFrameStep;
     if (!bCanWait)
         return 0.0f;
     const bool bUnseen = tick.fUnseen > TICK_UNSEEN_TIME;
+    if (s_tickRate.Get() == 0 && !bUnseen)
+        return 0.0f;
     bFar = bUnseen || fDistance >= fFullRange;
     // long steps are too rough for what flies or floats
     if (fDistance < CMaths::Max(TICK_NEAR_RANGE, fFullRange) || (!bUnseen && pPhysical->GetIsTypeVehicle() && IsCraft((CVehicle*)pPhysical)))
-        return TICK_NEAR_PERIOD;
-    return TICK_FAR_PERIOD;
+        return s_fNearPeriod;
+    return s_fFarPeriod;
 }
 
 static float* GetWheelRatios(CVehicle* pVehicle)
@@ -513,7 +531,7 @@ static float GetPhase(CPhysical* pPhysical)
 static float GetPeriodTime(CPhysical* pPhysical)
 {
     const float fPeriod = pPhysical->m_tick.fPeriod;
-    return fmodf(s_fClock * TICK_NEAR_PERIOD + GetPhase(pPhysical) * fPeriod, fPeriod);
+    return fmodf(s_fClock * s_fNearPeriod + GetPhase(pPhysical) * fPeriod, fPeriod);
 }
 
 // it was put where its matrix is now
@@ -564,7 +582,7 @@ static void Show(CPhysical* pPhysical)
     {
         // it goes on from where it was shown
         tick.vecError = places.shown.vecPos + pPhysical->m_vecMoveSpeed * s_fFrameStep - place.vecPos;
-        const float fMost = TICK_JUMP + pPhysical->m_vecMoveSpeed.Magnitude() * TICK_FAR_PERIOD;
+        const float fMost = TICK_JUMP + pPhysical->m_vecMoveSpeed.Magnitude() * s_fFarPeriod;
         if (tick.vecError.MagnitudeSqr() > fMost * fMost)
             tick.vecError = CVector(0.0f, 0.0f, 0.0f);
         tick.bSmooth = false;
@@ -698,7 +716,12 @@ static bool IsRestOver(CPhysical* pPhysical)
 void CWorldTick::BeginFrame()
 {
     s_fFrameStep = s_fStep = CTimer::GetTimeStep();
-    s_fClock = fmodf(s_fClock + s_fFrameStep / TICK_NEAR_PERIOD, TICK_FAR_PERIOD / TICK_NEAR_PERIOD);
+    // with 0 it's for those out of sight
+    const int32 rate = s_tickRate.Get() == 0 ? TICK_DEFAULT_RATE : CMaths::Max(s_tickRate.Get(), TICK_LEAST_RATE);
+    s_fNearPeriod = TIMER_STEPS_PER_SECOND / rate;
+    // a turn has no more time than a frame can
+    s_fFarPeriod = s_fNearPeriod * 2.0f <= TICK_MAX_STEP ? s_fNearPeriod * 2.0f : s_fNearPeriod;
+    s_fClock = fmodf(s_fClock + s_fFrameStep / s_fNearPeriod, 2.0f);
 }
 
 // what our player is, stands on or gets in: every frame from now on, whatever it was till then
@@ -746,7 +769,7 @@ void CWorldTick::Begin(CEntity* pEntity)
     tick.fPeriod = pRidden ? pRidden->m_tick.fPeriod : GetPeriod(pPhysical, bFar);
     // it has its turns with a vehicle that rests
     if (pRidden && pRidden->m_tick.bRests && tick.fPeriod == 0.0f)
-        tick.fPeriod = TICK_NEAR_PERIOD;
+        tick.fPeriod = s_fNearPeriod;
     // every frame, with nothing left of its turns
     if (tick.fPeriod == 0.0f && !tick.bShown && !tick.bWaits && !tick.bHadTurn && !bFar && !tick.bLed && !tick.bRests && tick.fUnseen <= TICK_UNSEEN_TIME)
         return;

@@ -1,6 +1,7 @@
 // optimisation: remote players and what they drive are processed 60 times a second, 30 when they're far, whatever the
-// frames are. a turn is as long as its period, and what's shown is between the last two turns, a period behind.
-// our own player and its vehicle are processed every frame with the frame's own time step, nothing here touches them
+// frames are (cl_remote_tickrate). a turn is as long as its period, and what's shown is between the last two turns, a
+// period behind. our own player and its vehicle are processed every frame with the frame's own time step, nothing here
+// touches them
 #pragma once
 
 #include "../Core/Maths/Vector.h"
