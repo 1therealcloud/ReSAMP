@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Network/NetMessages.h"
+#include "Transport/NetMessages.h"
 
 typedef void (*CallHandler)(const CNetMessage& call);
 

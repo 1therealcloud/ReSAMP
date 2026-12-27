@@ -5,8 +5,8 @@
 #include "../Core/Platform/platform.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Multiplayer/NetGame.h"
-#include "../Multiplayer/Pools/MenuPool.h"
+#include "../Network/NetGame.h"
+#include "../Network/Pools/MenuPool.h"
 #include "Frontend.h"
 #include "Messages.h"
 

@@ -23,7 +23,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Multiplayer/NetGame.h"
+#include "../Network/NetGame.h"
 #include "../Renderer/RwStuff/Handy.h"
 #include "../Scene/Effects/Fx.h"
 #include "../Scene/Effects/FxManager.h"

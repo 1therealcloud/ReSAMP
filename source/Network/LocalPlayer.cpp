@@ -15,7 +15,6 @@
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/NetSend.h"
 #include "../Peds/Input/Pad.h"
 #include "../Peds/PedAttachments.h"
 #include "../Peds/PedIntelligence.h"
@@ -50,6 +49,7 @@
 #include "Pools/VehiclePool.h"
 #include "RemotePlayer.h"
 #include "SyncRecord.h"
+#include "Transport/NetSend.h"
 
 #include <math.h>
 #include <string.h>

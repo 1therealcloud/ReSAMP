@@ -7,7 +7,6 @@
 #include "../../ModelInfo/HierarchyIds.h"
 #include "../../ModelInfo/ModelUtil.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../Network/NetSend.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/PlayerSlots.h"
 #include "../../Scene/CustomCarPlateMgr.h"
@@ -22,6 +21,7 @@
 #include "../LocalPlayer.h"
 #include "../NetGame.h"
 #include "../RemotePlayer.h"
+#include "../Transport/NetSend.h"
 #include "PlayerPool.h"
 
 #include <tracy/Tracy.hpp>

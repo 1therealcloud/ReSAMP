@@ -13,7 +13,7 @@
 #include "../GUI/Menu/ImGuiMenu.h"
 #include "../GUI/Screenshot.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Multiplayer/NetGame.h"
+#include "../Network/NetGame.h"
 #include "../Peds/Input/Pad.h"
 #include "../Peds/Input/PadState.h"
 #include "../Plugins/PluginManager.h"

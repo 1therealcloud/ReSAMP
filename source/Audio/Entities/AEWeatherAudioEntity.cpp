@@ -3,7 +3,7 @@
 #include "../../Collision/ColPoint.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
-#include "../../Multiplayer/NetGame.h"
+#include "../../Network/NetGame.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Vehicles/Vehicle.h"

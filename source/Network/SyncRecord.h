@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Network/Synchronization.h"
+#include "Transport/Synchronization.h"
 
 // the console's syncrecord: everyone's sync, ours too, into a new folder of the user files' SAMP/syncrecord as the .rec
 // files a server's npcs play (RecordPlayerData's). a file is of one player on foot or in one vehicle, the next is

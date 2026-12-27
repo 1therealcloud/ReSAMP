@@ -12,7 +12,7 @@
 #include "../../Core/Maths/Matrix.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/HierarchyIds.h"
-#include "../../Multiplayer/NetGame.h"
+#include "../../Network/NetGame.h"
 #include "../../Renderer/RwStuff/Handy.h"
 #include "../../Scene/Effects/Fx.h"
 #include "../../Scene/Effects/FxManager.h"

@@ -5,12 +5,12 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/NetClient.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../World/Streaming/Streaming.h"
 #include "NetGame.h"
 #include "Pools/PlayerPool.h"
 #include "Pools/VehiclePool.h"
+#include "Transport/NetClient.h"
 
 #include <SDL3/SDL_timer.h>
 #include <deque>

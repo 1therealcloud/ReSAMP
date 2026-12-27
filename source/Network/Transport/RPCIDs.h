@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Core/_types.h"
+#include "../../Core/_types.h"
 
 // sa-mp 0.3.7 rpc ids
 enum eRpc : uint8

@@ -1,6 +1,6 @@
 #include "ObjectMaterial.h"
 
-#include "../../Multiplayer/Pools/ObjectPool.h"
+#include "../../Network/Pools/ObjectPool.h"
 #include "../../Renderer/Font.h"
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/RwStuff/Setup.h"

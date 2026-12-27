@@ -6,7 +6,7 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Multiplayer/NetGame.h"
+#include "../Network/NetGame.h"
 #include "../Renderer/RenderZone.h"
 #include "../Renderer/Sprite.h"
 #include "../Scene/Coronas.h"

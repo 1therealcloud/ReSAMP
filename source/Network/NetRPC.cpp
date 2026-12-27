@@ -9,8 +9,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/NetClient.h"
-#include "../Network/NetSend.h"
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
@@ -35,6 +33,8 @@
 #include "Pools/VehiclePool.h"
 #include "RemotePlayer.h"
 #include "RpcQueue.h"
+#include "Transport/NetClient.h"
+#include "Transport/NetSend.h"
 
 #include <GetTime.h>
 

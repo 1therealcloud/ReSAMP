@@ -16,7 +16,7 @@
 #include "../GUI/DXUT/GuiBase.h"
 #include "../GUI/WinTypes.h"
 #include "../ModLoader/ModLoaderMenu.h"
-#include "../Multiplayer/Pools/GangZonePool.h"
+#include "../Network/Pools/GangZonePool.h"
 #include "../Peds/Input/Pad.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"

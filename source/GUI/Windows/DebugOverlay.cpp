@@ -13,7 +13,7 @@
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Text.h"
 #include "../../ModelInfo/ModelInfo.h"
-#include "../../Multiplayer/NetGame.h"
+#include "../../Network/NetGame.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"

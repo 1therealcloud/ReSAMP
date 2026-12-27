@@ -1,18 +1,18 @@
 add_executable(gta_sa WIN32
-	Multiplayer/Checkpoints.cpp
+	Network/Checkpoints.cpp
 	Core/Archive/ArchiveFiles.cpp
 	Core/Archive/ArchiveFS.cpp
 	Core/Archive/KeyPair.cpp
 	Core/Archive/Signer.cpp
 	Core/Archive/TinyEncrypt.cpp
-	Multiplayer/Pools/ActorPool.cpp
-	Multiplayer/Pools/GangZonePool.cpp
-	Multiplayer/Pools/LabelPool.cpp
-	Multiplayer/LocalPlayer.cpp
-	Multiplayer/Pools/MenuPool.cpp
-	Multiplayer/NetGame.cpp
-	Multiplayer/Offline.cpp
-	Multiplayer/NetRPC.cpp
+	Network/Pools/ActorPool.cpp
+	Network/Pools/GangZonePool.cpp
+	Network/Pools/LabelPool.cpp
+	Network/LocalPlayer.cpp
+	Network/Pools/MenuPool.cpp
+	Network/NetGame.cpp
+	Network/Offline.cpp
+	Network/NetRPC.cpp
 	Animation/PedAnims.cpp
 	Peds/PedSpecialActions.cpp
 	Core/Maths/GameQuaternion.cpp
@@ -22,18 +22,18 @@ add_executable(gta_sa WIN32
 	Audio/Hardware/AEAudioMixer.cpp
 	Audio/Hardware/AEUserTrackDecoder.cpp
 	Audio/AudioStream.cpp
-	Multiplayer/Pools/ObjectPool.cpp
-	Multiplayer/Pools/PickupPool.cpp
-	Multiplayer/Pools/PlayerPool.cpp
-	Multiplayer/RemotePlayer.cpp
-	Network/NetClient.cpp
-	Network/NetMessages.cpp
-	Network/NetSend.cpp
-	Multiplayer/RpcQueue.cpp
-	Multiplayer/ScriptRPC.cpp
-	Multiplayer/SyncRecord.cpp
-	Multiplayer/Pools/TextDrawPool.cpp
-	Multiplayer/Pools/VehiclePool.cpp
+	Network/Pools/ObjectPool.cpp
+	Network/Pools/PickupPool.cpp
+	Network/Pools/PlayerPool.cpp
+	Network/RemotePlayer.cpp
+	Network/Transport/NetClient.cpp
+	Network/Transport/NetMessages.cpp
+	Network/Transport/NetSend.cpp
+	Network/RpcQueue.cpp
+	Network/ScriptRPC.cpp
+	Network/SyncRecord.cpp
+	Network/Pools/TextDrawPool.cpp
+	Network/Pools/VehiclePool.cpp
 	Animation/AnimBlendAssocGroup.cpp
 	Animation/AnimBlendAssociation.cpp
 	Animation/AnimBlendClumpData.cpp
@@ -426,7 +426,7 @@ set_target_properties(gta_sa PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON
 target_precompile_headers(gta_sa PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${GTA_SRC_DIR}/stdafx.h>)
 # these don't know the game: base.h in place of the precompiled header, that has the game in it
 get_target_property(BASE_SOURCES gta_sa SOURCES)
-list(FILTER BASE_SOURCES INCLUDE REGEX "^(Core|Network|Renderer)/.*\\.cpp$")
+list(FILTER BASE_SOURCES INCLUDE REGEX "^(Core|Network/Transport|Renderer)/.*\\.cpp$")
 list(FILTER BASE_SOURCES EXCLUDE REGEX "^Core/Platform/")
 set_source_files_properties(${BASE_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 set_property(SOURCE ${BASE_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "$<IF:$<CXX_COMPILER_ID:MSVC>,/FIbase.h,-includebase.h>")

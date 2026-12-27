@@ -7,7 +7,6 @@
 #include "../FrontEnd/Messages.h"
 #include "../GUI/Gui.h"
 #include "../ModelInfo/ModelUtil.h"
-#include "../Network/NetMessages.h"
 #include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedAttachments.h"
@@ -45,6 +44,7 @@
 #include "Pools/VehiclePool.h"
 #include "RemotePlayer.h"
 #include "RpcQueue.h"
+#include "Transport/NetMessages.h"
 
 #include <string.h>
 

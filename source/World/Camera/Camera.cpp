@@ -70,7 +70,7 @@
 #include "../../FrontEnd/Frontend.h"
 #include "../../ModelInfo/HierarchyIds.h"
 #include "../../ModelInfo/ModelIds.h"
-#include "../../Multiplayer/LocalPlayer.h"
+#include "../../Network/LocalPlayer.h"
 #include "../../Renderer/ScreenScale.h"
 #include "../Entity/Placeable.h"
 

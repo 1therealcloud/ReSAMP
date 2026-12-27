@@ -2,9 +2,9 @@
 
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/ModelUtil.h"
-#include "../../Network/NetSend.h"
 #include "../../World/Pickups.h"
 #include "../NetGame.h"
+#include "../Transport/NetSend.h"
 
 #include <tracy/Tracy.hpp>
 

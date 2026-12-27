@@ -18,7 +18,7 @@
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../Multiplayer/Pools/VehiclePool.h"
+#include "../../Network/Pools/VehiclePool.h"
 #include "../../Peds/Ped.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"

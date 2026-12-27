@@ -27,7 +27,7 @@
 #include "../GUI/Windows/DebugOverlay.h"
 #include "../ModLoader/ModFiles.h"
 #include "../ModLoader/ModLoader.h"
-#include "../Multiplayer/NetGame.h"
+#include "../Network/NetGame.h"
 #include "../Peds/Input/ControllerConfig.h"
 #include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"

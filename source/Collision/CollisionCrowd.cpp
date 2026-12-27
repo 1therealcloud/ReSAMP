@@ -2,7 +2,7 @@
 
 #include "../Core/Maths/SIMD.h"
 #include "../Core/Timer.h"
-#include "../Multiplayer/RemotePlayer.h"
+#include "../Network/RemotePlayer.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../World/Pools.h"

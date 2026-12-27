@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Multiplayer/NetGame.h"
+#include "../Network/NetGame.h"
 
 class CObject;
 class CMatrix;

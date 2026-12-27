@@ -2,10 +2,10 @@
 
 #include "../../App/Skeleton.h"
 #include "../../FrontEnd/MenuSystem.h"
-#include "../../Network/NetSend.h"
 #include "../../Peds/Input/Pad.h"
 #include "../../Renderer/ScreenScale.h"
 #include "../NetGame.h"
+#include "../Transport/NetSend.h"
 
 #include <tracy/Tracy.hpp>
 

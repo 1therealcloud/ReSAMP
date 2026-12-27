@@ -1,7 +1,7 @@
 #include "NetMessages.h"
 
-#include "../Core/Charset.h"
-#include "../Core/Timer.h"
+#include "../../Core/Charset.h"
+#include "../../Core/Timer.h"
 
 #include <BitStream.h>
 #include <StringCompressor.h>

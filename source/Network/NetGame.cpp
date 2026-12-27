@@ -16,8 +16,6 @@
 #include "../GUI/ClientConfig.h"
 #include "../GUI/Gui.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Network/NetClient.h"
-#include "../Network/NetSend.h"
 #include "../Peds/PedAttachments.h"
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/Player.h"
@@ -55,6 +53,8 @@
 #include "RpcQueue.h"
 #include "ScriptRPC.h"
 #include "SyncRecord.h"
+#include "Transport/NetClient.h"
+#include "Transport/NetSend.h"
 
 #include <DatagramEncryption.h>
 #include <GetTime.h>

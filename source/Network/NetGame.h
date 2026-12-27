@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Core/Maths/Vector.h"
-#include "../Network/NetRecords.h"
+#include "Transport/NetRecords.h"
 
 class CPlayerPool;
 class CNetVehiclePool;

@@ -16,7 +16,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Multiplayer/NetGame.h"
+#include "../Network/NetGame.h"
 #include "../Peds/Events/EventGroup.h"
 #include "../Peds/Events/Events.h"
 #include "../Peds/Input/Pad.h"

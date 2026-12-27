@@ -24,7 +24,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Multiplayer/NetGame.h" // sa-mp
+#include "../Network/NetGame.h" // sa-mp
 #include "../Peds/Clothes/Clothes.h"
 #include "../Peds/IK/BoneNode.h"
 #include "../Peds/IK/IKChain.h"

@@ -9,7 +9,7 @@
 #include "../../FrontEnd/Text.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
-#include "../../Multiplayer/NetGame.h"
+#include "../../Network/NetGame.h"
 #include "../../Peds/Clothes/Clothes.h"
 #include "../../Peds/Input/Pad.h"
 #include "../../Peds/PedIntelligence.h"
