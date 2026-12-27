@@ -37,6 +37,8 @@ public:
     // szPassword in the server's charset
     static void Start(const char* szPassword);
     static void Stop();
+    // for the next Connect
+    static void SetPassword(const char* szPassword);
 
     // the thread looks the host up and connects, the answer comes as a message
     static void Connect(const char* szHost, uint16 nPort);

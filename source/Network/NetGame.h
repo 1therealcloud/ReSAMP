@@ -115,6 +115,9 @@ public:
         return m_iPort;
     }
     void Reconnect(const char* szHostOrIp, int iPort);
+    // stays off the server until Reconnect
+    void Disconnect();
+    void SetPassword(const char* szPass);
     void SetHostName(const char* szName);
     bool GetLanMode()
     {
@@ -198,6 +201,9 @@ private:
 };
 
 extern CNetGame* pNetGame;
+
+// nick, connect, disconnect and reconnect of the console
+void NetInitCommands();
 
 // startup and per frame entry points called by the engine
 void NetGameStartup();

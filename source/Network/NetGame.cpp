@@ -7,7 +7,9 @@
 #include "../Collision/ColStore.h"
 #include "../Core/Archive/ArchiveFiles.h"
 #include "../Core/Charset.h"
+#include "../Core/Console.h"
 #include "../Core/FileMgr.h"
+#include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
@@ -56,13 +58,13 @@
 #include "Transport/NetClient.h"
 #include "Transport/NetSend.h"
 
-#include <DatagramEncryption.h>
 #include <GetTime.h>
 #include <RakNetStatistics.h>
 #include <SHA1.h>
 #include <tracy/Tracy.hpp>
 
 #include <algorithm>
+#include <functional>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -221,13 +223,10 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     InitPools();
     m_pPlayerPool->SetLocalPlayerName(szPlayerName);
 
-    SetDatagramPort((unsigned short)iPort);
     RegisterRPCs();
     RegisterScriptRPCs();
-    // the password goes out in the server's charset
-    char szServerPass[256];
-    Utf8ToServer(szPass, szServerPass, sizeof(szServerPass));
-    CNetClient::Start(szServerPass);
+    CNetClient::Start("");
+    SetPassword(szPass);
 
     memset(m_iMapIcons, 0, sizeof(m_iMapIcons));
 
@@ -493,8 +492,14 @@ void CNetGame::OnAuthKey(const CNetMessage& packet)
     CNetSend::AuthKey(szResponse);
 }
 
+// the console's nick until it's used, a server takes a name only when one joins
+static std::string s_nextName;
+
 void CNetGame::OnConnected(const CNetMessage& packet)
 {
+    if (!s_nextName.empty())
+        m_pPlayerPool->SetLocalPlayerName(s_nextName.c_str());
+    s_nextName.clear();
     const SConnectionAccepted& in = packet.Get<SConnectionAccepted>();
     if (pChatWindow)
         pChatWindow->AddDebugMessage("Connected. Joining the game...");
@@ -519,15 +524,31 @@ static void ResetLocalWorldChanges()
     RestoreRemovedBuildings();
 }
 
+void CNetGame::SetPassword(const char* szPass)
+{
+    // it goes out in the server's charset
+    char szServerPass[256];
+    Utf8ToServer(szPass, szServerPass, sizeof(szServerPass));
+    CNetClient::SetPassword(szServerPass);
+}
+
 // to another server, or this one again
 void CNetGame::Reconnect(const char* szHostOrIp, int iPort)
 {
-    StrCopy(m_szHostOrIp, szHostOrIp);
+    if (szHostOrIp != m_szHostOrIp)
+        StrCopy(m_szHostOrIp, szHostOrIp);
     m_iPort = iPort;
+    Disconnect();
+    m_iGameState = GAMESTATE_WAIT_CONNECT;
+}
+
+void CNetGame::Disconnect()
+{
     CNetClient::Disconnect(500);
     // the old server's
     CRpcQueue::Clear();
     LeaveServer();
+    m_iGameState = GAMESTATE_NONE;
 }
 
 void CNetGame::OnConnectionLost()
@@ -536,16 +557,31 @@ void CNetGame::OnConnectionLost()
     if (pChatWindow)
         pChatWindow->AddDebugMessage("Lost connection to the server. Reconnecting..");
     LeaveServer();
+    m_iGameState = GAMESTATE_WAIT_CONNECT;
+}
+
+// what the server opened, there's nobody to answer
+static void CloseServerWindows()
+{
+    if (pDialog && pDialog->IsActive() && pDialog->m_bServerSide)
+        pDialog->Hide();
+    if (pTextDrawSelection && pTextDrawSelection->IsActive())
+        pTextDrawSelection->Disable();
+    if (pObjectEdit && pObjectEdit->IsActive())
+        pObjectEdit->Disable(false);
+    if (pObjectSelection && pObjectSelection->IsActive())
+        pObjectSelection->Enable(false);
 }
 
 void CNetGame::LeaveServer()
 {
+    CloseServerWindows();
+    m_pPlayerPool->GetLocalPlayer()->CloseClassSelection();
     ShutdownForGameModeRestart();
     for (int i = 0; i < MAX_PLAYERS; i++)
         if (m_pPlayerPool->GetSlotState((uint16)i))
             m_pPlayerPool->Delete((uint16)i, 0);
     AudioStreamStop();
-    m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
 
 void CNetGame::OnDisconnected()
@@ -645,9 +681,6 @@ void CNetGame::ShutdownForGameModeRestart()
     ScriptCameraRestore();
     RemoveAllAttachedObjects();
     TheCamera.PersistLookAt(false);
-
-    if (pChatWindow)
-        pChatWindow->AddInfoMessage("The server is restarting..");
 }
 
 #define RESET_POOL(member, type)                                                                                                                                                   \
@@ -812,6 +845,8 @@ static void GuiClickTextDraw(uint16 wTextDrawID)
 
 static bool bNetStartupDone = false;
 
+#define NETGAME_DEFAULT_PORT 7777
+
 struct NetLaunchArgs
 {
     bool bConnect = false;
@@ -819,7 +854,7 @@ struct NetLaunchArgs
     // utf-8 like the rest of the client's text, MAX_PLAYER_NAME characters
     char szName[MAX_PLAYER_NAME * UTF8_MAX_CHAR + 1] = "Player";
     char szPass[256] = "";
-    int iPort = 7777;
+    int iPort = NETGAME_DEFAULT_PORT;
 };
 
 static void ReadCommandLine(NetLaunchArgs& args)
@@ -936,11 +971,97 @@ void NetGameStartup()
     pNetGame = new CNetGame(args.szHost, args.iPort, args.szName, args.szPass);
 }
 
+// the console's connect, disconnect and reconnect wait for the network's step: they delete what the frame that runs them
+// may still draw, and autoexec.cfg runs before there's a CNetGame
+static std::function<void()> s_pRequest;
+
+static bool CheckNetwork()
+{
+    if (NetIsNetworkLaunch())
+        return true;
+    CLog::Print("! there's no network in single player, start the game with -c -h <host> -p <port> -n <name>");
+    return false;
+}
+
+static void RequestConnection(std::function<void()> pRequest)
+{
+    if (CheckNetwork())
+        s_pRequest = std::move(pRequest);
+}
+
+static void CmdConnect(const char* params)
+{
+    const std::string line = params;
+    const size_t space = line.find(' ');
+    const std::string address = line.substr(0, space);
+    const size_t colon = address.find(':');
+    const std::string host = address.substr(0, colon);
+    const int port = colon == std::string::npos ? NETGAME_DEFAULT_PORT : atoi(address.c_str() + colon + 1);
+    if (host.empty() || port <= 0 || port > 65535)
+    {
+        CLog::Print("! connect where? connect <host>[:port] [password]");
+        return;
+    }
+    const std::string password = space == std::string::npos ? std::string() : CConsole::Unquote(line.substr(line.find_first_not_of(' ', space)));
+    RequestConnection([host, port, password] {
+        // none if there's none, the last server's isn't for this one
+        pNetGame->SetPassword(password.c_str());
+        pNetGame->Reconnect(host.c_str(), port);
+    });
+}
+
+static void CmdDisconnect(const char*)
+{
+    RequestConnection([] {
+        if (pNetGame->GetGameState() == GAMESTATE_NONE)
+            return;
+        pNetGame->Disconnect();
+        pChatWindow->AddDebugMessage("Disconnected.");
+    });
+}
+
+static void CmdReconnect(const char*)
+{
+    RequestConnection([] { pNetGame->Reconnect(pNetGame->GetHostOrIp(), pNetGame->GetPort()); });
+}
+
+static void CmdNick(const char* params)
+{
+    if (!CheckNetwork())
+        return;
+    const std::string name = CConsole::Unquote(params);
+    // which letters a name may have is the server's, it tells when it doesn't like one
+    if (!name.empty() && (name.size() < 3 || name.size() > MAX_PLAYER_NAME || name.find(' ') != std::string::npos))
+    {
+        CLog::Print("! a nick has 3 to %d characters and no spaces", MAX_PLAYER_NAME);
+        return;
+    }
+    if (!name.empty())
+        s_nextName = name;
+    if (!s_nextName.empty())
+        CLog::Print("nick = %s (from the next connection, reconnect does it now)", s_nextName.c_str());
+    else if (pNetGame)
+        CLog::Print("nick = %s", pNetGame->GetPlayerPool()->GetLocalPlayerName());
+}
+
+void NetInitCommands()
+{
+    CConsole::AddCommand("nick", "show your name, or set it for the next connection: nick <name>", CmdNick, true);
+    CConsole::AddCommand("connect", "go to a server: connect <host>[:port] [password]", CmdConnect, true);
+    CConsole::AddCommand("disconnect", "leave the server", CmdDisconnect, true);
+    CConsole::AddCommand("reconnect", "leave the server and join it again", CmdReconnect, true);
+}
+
 void NetGameProcess()
 {
     ZoneScopedN("NetGameProcess");
     if (!bNetStartupDone)
         NetGameStartup();
+    if (s_pRequest && pNetGame)
+    {
+        s_pRequest();
+        s_pRequest = nullptr;
+    }
     if (pNetGame)
         pNetGame->Process();
     else

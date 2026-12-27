@@ -3,7 +3,9 @@
 #include "../App/Input/Keyboard.h"
 #include "../App/Skeleton.h"
 #include "../Audio/AudioStream.h"
+#include "../Core/Charset.h"
 #include "../Core/Console.h"
+#include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
@@ -329,8 +331,30 @@ static void CmdChangeClass(const char* params)
         pNetGame->GetPlayerPool()->GetLocalPlayer()->WantAnotherClass();
 }
 
+// as if typed in the chat, a line of it at most
+static void CmdSay(const char* params)
+{
+    std::string text = CConsole::Unquote(params);
+    if (text.empty())
+    {
+        CLog::Print("! say what? say <text>, or say /<command>");
+        return;
+    }
+    // the client's own commands need no server
+    bool bConnected = pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
+    if (!s_initialised || (text[0] != '/' && !bConnected))
+    {
+        CLog::Print("! not connected to a server");
+        return;
+    }
+    char szLine[MAX_CMD_INPUT_BYTES + 1];
+    Utf8Copy(szLine, sizeof(szLine), text.c_str(), MAX_CMD_INPUT);
+    pCmdWindow->ProcessText(szLine);
+}
+
 void GuiInitCommands()
 {
+    CConsole::AddCommand("say", "send to the chat, or run a chat command: say <text>, say /<command>", CmdSay, true);
     CConsole::AddCommand("chat_open", "open the chat input", CmdChatOpen, true);
     CConsole::AddCommand("chat_toggle", "open or close the chat input", CmdChatToggle, true);
     CConsole::AddCommand("chat_pageup", "scroll the chat up", CmdChatPageUp, true);

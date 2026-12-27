@@ -117,6 +117,7 @@ static void Apply(const SInitGame& call)
 static void Apply(const SGamemodeRestart&)
 {
     pNetGame->ShutdownForGameModeRestart();
+    pChatWindow->AddInfoMessage("The server is restarting..");
 }
 
 static void Apply(const SWorldPlayerAdd& call)

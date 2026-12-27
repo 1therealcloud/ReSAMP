@@ -14,6 +14,11 @@
 | `alias`, `alias <name>`, `unalias <name>` | shows them all or one, removes one |
 | `exec <file>` | runs a file's commands |
 | `clear` | clears the output |
+| `echo <text>` | prints the text, for your own files and aliases |
+| `say <text>`, `say /<command>` | sends to the chat, as if typed there |
+| `connect <host>[:port] [password]` | goes to a server, the port is 7777 without one |
+| `nick`, `nick <name>` | shows your name, sets it for the next connection: `nick Name; reconnect` |
+| `disconnect`, `reconnect` | leaves the server, leaves it and joins again |
 
 `bind` and the rest of the keys' commands are in [binds.md](binds.md).
 
@@ -26,6 +31,8 @@
 | `// text`, `# text`, `; text` | a comment |
 
 Inside quotes `;` and `//` are plain text.
+
+`nick`, `connect`, `disconnect` and `reconnect` need the game started for a server, single player has no network. A text with a `;` or a `//` goes in quotes: `say "hi ;)"`.
 
 ## Files
 

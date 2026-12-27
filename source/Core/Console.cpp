@@ -725,6 +725,11 @@ static void CmdExec(const char* params)
         CLog::Print("! can't run '%s'", params);
 }
 
+static void CmdEcho(const char* params)
+{
+    CLog::Print("%s", CConsole::Unquote(params).c_str());
+}
+
 static void CmdClear(const char* params)
 {
     CConsole::Clear();
@@ -1099,6 +1104,7 @@ void CConsole::Init(const char* pFolder)
     AddCommand("reset", "set a variable to its default: reset <name>", CmdReset, true);
     AddCommand("toggle", "switch a variable between 0 and 1: toggle <name>", CmdToggle, true);
     AddCommand("exec", "run the commands of a file from the user files: exec <file.cfg>", CmdExec, true);
+    AddCommand("echo", "print a text: echo <text>", CmdEcho, true);
     AddCommand("clear", "clear console output", CmdClear, true);
     AddCommand("alias", "name a few commands, or show the names there are: alias <name> \"<commands>\"", CmdAlias, true);
     AddCommand("unalias", "forget an alias: unalias <name>", CmdUnalias, true);

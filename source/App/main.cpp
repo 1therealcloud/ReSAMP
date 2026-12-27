@@ -352,6 +352,7 @@ static int GameMain(void* instance)
     }
 
     int argc;
+    NetInitCommands();
     char** argv = GetCommandLineArgs(&argc);
     LogStartup(argc, argv);
 

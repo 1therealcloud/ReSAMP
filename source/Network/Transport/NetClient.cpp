@@ -194,6 +194,12 @@ void CNetClient::Stop()
     s_aOutgoing.clear();
 }
 
+void CNetClient::SetPassword(const char* szPassword)
+{
+    std::lock_guard<std::mutex> lock(s_clientLock);
+    s_pClient->SetPassword(szPassword);
+}
+
 void CNetClient::Connect(const char* szHost, uint16 nPort)
 {
     SOutgoing out = {SOutgoing::CONNECT};
