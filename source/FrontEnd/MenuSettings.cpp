@@ -133,7 +133,7 @@ static void ApplyAntialiasing(CConVarBase&)
 // eAspectRatioSetting's order
 static const char* const aAspects[] = {"auto", "16:9", "16:10", "21:9", "32:9", "4:3", "5:4"};
 static_assert(SDL_arraysize(aAspects) == NUM_ASPECT_RATIO_SETTINGS, "aspects");
-static const char* const aAntialiasingModes[] = {"msaa", "cmaa2"};
+static const char* const aAntialiasingModes[] = {"msaa", "cmaa2", "taa"};
 static_assert(SDL_arraysize(aAntialiasingModes) == NUM_ANTIALIASING_MODES, "antialiasing");
 static const char* const aFxQualities[] = {"low", "medium", "high", "very_high"};
 

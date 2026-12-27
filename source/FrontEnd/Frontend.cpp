@@ -911,7 +911,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 }
                 case MENUOPT_ANTIALIASING:
                 {
-                    static const char* const aNames[] = {NULL, "MSAA 2X", "MSAA 4X", "MSAA 8X", "CMAA2 LOW", "CMAA2 MEDIUM", "CMAA2 HIGH"};
+                    static const char* const aNames[] = {NULL, "MSAA 2X", "MSAA 4X", "MSAA 8X", "CMAA2 LOW", "CMAA2 MEDIUM", "CMAA2 HIGH", "TAA LOW", "TAA MEDIUM", "TAA HIGH"};
                     static_assert(SDL_arraysize(aNames) == NUM_ANTIALIASING_CHOICES, "names");
                     if (m_PrefsAntiAliasingDisp)
                     {

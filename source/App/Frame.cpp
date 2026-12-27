@@ -150,6 +150,12 @@ static void ProcessGame(bool bDrawn)
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_END);
 }
 
+// an eAntialiasingMode, msaa when it's off
+static int32 GetAntialiasing()
+{
+    return FrontEndMenuManager.m_PrefsAntiAliasingLevel > 0 ? FrontEndMenuManager.m_PrefsAntiAliasingMode : ANTIALIASING_MSAA;
+}
+
 // what the frame draws is found and copied, nothing is drawn yet
 static void BuildScene()
 {
@@ -172,6 +178,7 @@ static void BuildScene()
 
     // the objects are collected with what it changes
     ObjectMaterialsPreRender();
+    rw::vk::trackMotion(GetAntialiasing() == ANTIALIASING_TAA);
     StartSceneCollect();
 
     // what asks the world where to draw, splashes or makes a sound
@@ -198,6 +205,11 @@ static void BuildMenu()
 static void RenderScenePasses()
 {
     CMirrors::BeforeMainRender();
+
+    const int32 antialiasing = GetAntialiasing();
+    const int32 quality = FrontEndMenuManager.m_PrefsAntiAliasingLevel - 1;
+    if (antialiasing == ANTIALIASING_TAA)
+        rw::vk::later([quality] { rw::vk::taaBegin(quality); });
 
     if (g_view.weather.LightningFlash)
     {
@@ -226,8 +238,10 @@ static void RenderScenePasses()
     TheCamera.RenderMotionBlur();
 
     // the hud's text stays as it is
-    if (FrontEndMenuManager.m_PrefsAntiAliasingMode == ANTIALIASING_CMAA2 && FrontEndMenuManager.m_PrefsAntiAliasingLevel > 0)
-        rw::vk::later([quality = FrontEndMenuManager.m_PrefsAntiAliasingLevel - 1] { rw::vk::cmaa(quality); });
+    if (antialiasing == ANTIALIASING_CMAA2)
+        rw::vk::later([quality] { rw::vk::cmaa(quality); });
+    else if (antialiasing == ANTIALIASING_TAA)
+        rw::vk::later([] { rw::vk::taa(); });
 
     Render2dStuff();
 }

@@ -184,8 +184,11 @@ bool IsAntialiasingChoiceSupported(int32 choice)
 {
     if (choice == 0)
         return true;
-    if (choice > ANTIALIASING_MAX_LEVEL)
+    const int32 mode = (choice - 1) / ANTIALIASING_MAX_LEVEL;
+    if (mode == ANTIALIASING_CMAA2)
         return rw::vk::cmaaSupported() != 0;
+    if (mode == ANTIALIASING_TAA)
+        return rw::vk::taaSupported() != 0;
     return (int32)rw::Engine::getMaxMultiSamplingLevels() >= 1 << choice;
 }
 
