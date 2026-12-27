@@ -7,8 +7,8 @@ typedef void (*LogListener)(const char* line);
 class CLog
 {
 public:
-    // bNew empties the file first
-    static void Open(const char* path, bool bNew);
+    // the file starts over each time
+    static void Open(const char* path);
     static void Close();
     // gets every line, whether the file is open or not
     static void SetListener(LogListener listener);

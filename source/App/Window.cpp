@@ -396,9 +396,9 @@ static void OnOptionChanged(CConVarBase&)
     s_bOptionsChanged = true;
 }
 
-static CConVar s_windowMode("window-mode", false, "Window mode", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
-static CConVar s_windowTopmost("window-mode-topmost", false, "Window topmost", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
-static CConVar s_windowNoBorder("window-mode-no-border", false, "Window mode without titlebar", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
+static CConVar s_windowMode("vid_windowed", false, "Window mode", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
+static CConVar s_windowTopmost("vid_topmost", false, "Window topmost", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
+static CConVar s_windowNoBorder("vid_borderless", false, "Window mode without titlebar", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
 
 bool IsWindowModeOption()
 {

@@ -73,8 +73,8 @@ private:
     CConVarBase* m_pNext;
 };
 
-// a static of the file that uses it, there's no list to add it to: static CConVar s_fps("fps", false, "Show fps counter",
-// CVAR_SAVE). T is bool, int32 or float, the default's
+// a static of the file that uses it, there's no list to add it to: static CConVar s_fps("cl_showfps", false,
+// "Show fps counter", CVAR_SAVE). T is bool, int32 or float, the default's
 template <typename T>
 class CConVar : public CConVarBase
 {

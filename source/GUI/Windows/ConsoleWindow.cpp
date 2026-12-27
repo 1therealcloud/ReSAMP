@@ -119,8 +119,6 @@ static std::deque<Line> s_lines;
 static uint64 s_firstLine;
 static bool s_bNewLines;
 
-static CConVar s_alternateKey("console-use-alternate-key", false, "Use 2 + tilde key combo to show console", CVAR_SAVE | CVAR_OPTION);
-
 static bool s_bOpen;
 static ImFont* s_pTextFont;
 static ImFont* s_pTitleFont;
@@ -337,9 +335,7 @@ void CConsoleWindow::SetOpen(bool bOpen)
 
 bool CConsoleWindow::IsToggleKey(int scancode)
 {
-    if (scancode != SDL_SCANCODE_GRAVE)
-        return false;
-    return !s_alternateKey.Get() || SDL_GetKeyboardState(NULL)[SDL_SCANCODE_2];
+    return scancode == SDL_SCANCODE_GRAVE;
 }
 
 // drawing

@@ -34,18 +34,6 @@ static std::string GetLogPath()
     return std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING "console.log";
 }
 
-static void OnLoggingChanged(CConVarBase&);
-static CConVar s_logging("logging", true, "Enable logging", CVAR_SAVE | CVAR_OPTION, OnLoggingChanged);
-static CConVar s_exceptionHandler("exception-handler", true, "Use built-in exception handler", CVAR_SAVE | CVAR_OPTION | CVAR_RESTART);
-
-static void OnLoggingChanged(CConVarBase&)
-{
-    if (s_logging.Get())
-        CLog::Open(GetLogPath().c_str(), false);
-    else
-        CLog::Close();
-}
-
 // "crash [fault|fatal|throw|abort]": tries the handler out
 static void CmdCrash(const char* params)
 {
@@ -61,14 +49,9 @@ static void CmdCrash(const char* params)
 
 void StartLog()
 {
-    // the log starts over each time
-    if (s_logging.Get())
-        CLog::Open(GetLogPath().c_str(), true);
-    if (s_exceptionHandler.Get())
-    {
-        ExceptionsInstall(GetLogPath().c_str(), "GTA: San Andreas");
-        CConsole::AddCommand("crash", "crash the game to test the crash handler: crash [fault|fatal|throw|abort]", CmdCrash, true);
-    }
+    CLog::Open(GetLogPath().c_str());
+    ExceptionsInstall(GetLogPath().c_str(), "GTA: San Andreas");
+    CConsole::AddCommand("crash", "crash the game to test the crash handler: crash [fault|fatal|throw|abort]", CmdCrash, true);
 }
 
 // the days since the first build's, noon keeps a daylight saving shift off the day

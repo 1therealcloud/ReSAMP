@@ -55,7 +55,7 @@ static const float OVERLAY_FONT_SIZE = 18.0f;
 static const float DEBUG_FONT_SIZE = OVERLAY_FONT_SIZE * 0.85f;
 
 static void OnDebugChanged(CConVarBase&);
-static CConVar s_fps("fps", false, "Show fps counter", CVAR_SAVE | CVAR_OPTION);
+static CConVar s_fps("cl_showfps", false, "Show fps counter", CVAR_SAVE | CVAR_OPTION);
 static CConVar s_overlay("dbg_overlay", false, "Debug overlay: frame times, memory, pools, culling", CVAR_SAVE | CVAR_OPTION, OnDebugChanged);
 
 static ImFont* s_pFont;
