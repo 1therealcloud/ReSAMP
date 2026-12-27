@@ -470,8 +470,8 @@ public:
     int m_nDownTime;
     CPed* m_pDraggingPed;
     int8 m_nDirn;
-    mutable int8 m_bWasDriver : 1; // set by AffectsPed (const)
-    int8 m_bForce : 1;
+    mutable uint8 m_bWasDriver : 1; // set by AffectsPed (const)
+    uint8 m_bForce : 1;
 
 private:
     int8 m_eWeaponUsed;
