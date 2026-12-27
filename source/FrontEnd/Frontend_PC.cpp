@@ -4,6 +4,7 @@
 const int32 SETTINGS_FILE_VERSION = 6;
 
 #include "../App/App.h"
+#include "../App/Input/Binds.h"
 #include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/GameAudioEvents.h"
@@ -29,66 +30,77 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "HudColour.h"
 #include "Text.h"
 
+#include <algorithm>
+#include <iterator>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
-// the actions the redefine screens list, in order (CONT_*: rows of the controls list)
-static const int ControllerActionsAvailableOnFoot[NUM_REDEFINE_FOOT_ACTIONS] = {CONT_FIRE,
-                                                                                CONT_NEXT_WEP,
-                                                                                CONT_PREV_WEP,
-                                                                                CONT_GROUP_CONTROL_FWD,
-                                                                                CONT_GROUP_CONTROL_BWD,
-                                                                                CONT_CONVERSATION_NO,
-                                                                                CONT_CONVERSATION_YES,
-                                                                                CONT_FORWARD,
-                                                                                CONT_BACKWARD,
-                                                                                CONT_LEFT,
-                                                                                CONT_RIGHT,
-                                                                                CONT_ZOOM_IN,
-                                                                                CONT_ZOOM_OUT,
-                                                                                CONT_VEHICLE_ENTER_EXIT,
-                                                                                CONT_CAMERA,
-                                                                                CONT_JUMPING,
-                                                                                CONT_SPRINT,
-                                                                                CONT_TARGET,
-                                                                                CONT_DUCK,
-                                                                                CONT_ANSWER_PHONE,
-                                                                                CONT_WALK,
-                                                                                CONT_LOOKBEHIND,
-                                                                                CONT_LOOKLEFT,
-                                                                                CONT_LOOKRIGHT,
-                                                                                CONT_1RST_PERSON_LOOK_UP,
-                                                                                CONT_1RST_PERSON_LOOK_DN,
-                                                                                CONT_CAM_CENTRE,
-                                                                                CONT_FIRE_ALT};
+// the redefine screens' rows
+struct ControlsRow
+{
+    const char* pLabel;
+    int32 action;
+};
 
-static const int ControllerActionsAvailableInCar[NUM_REDEFINE_CAR_ACTIONS] = {CONT_FIRE,
-                                                                              CONT_FIRE_ALT,
-                                                                              CONT_FORWARD,
-                                                                              CONT_BACKWARD,
-                                                                              CONT_LEFT,
-                                                                              CONT_RIGHT,
-                                                                              CONT_UP,
-                                                                              CONT_DOWN,
-                                                                              CONT_VEHICLE_ENTER_EXIT,
-                                                                              CONT_CONVERSATION_YES,
-                                                                              CONT_CHANGE_RADIO_STATION_UP,
-                                                                              CONT_CHANGE_RADIO_STATION_DN,
-                                                                              CONT_RADIO_TRACK_SKIP,
-                                                                              CONT_HORN,
-                                                                              CONT_SUBMISSIONS,
-                                                                              CONT_CAMERA,
-                                                                              CONT_HANDBRAKE,
-                                                                              CONT_LOOKBEHIND,
-                                                                              CONT_MOUSELOOK,
-                                                                              CONT_LOOKLEFT,
-                                                                              CONT_LOOKRIGHT,
-                                                                              CONT_TURRETLEFT,
-                                                                              CONT_TURRETRIGHT,
-                                                                              CONT_TURRETUP,
-                                                                              CONT_TURRETDOWN};
+static const ControlsRow s_aFootRows[] = {
+    {"FEC_FIR", PED_FIREWEAPON},
+    {"FEC_NWE", PED_CYCLE_WEAPON_RIGHT},
+    {"FEC_PWE", PED_CYCLE_WEAPON_LEFT},
+    {"FEC_GPF", GROUP_CONTROL_FWD},
+    {"FEC_GPB", GROUP_CONTROL_BWD},
+    {"FEC_CON", CONVERSATION_NO},
+    {"FEC_COY", CONVERSATION_YES},
+    {"FEC_FOR", GO_FORWARD},
+    {"FEC_BAC", GO_BACK},
+    {"FEC_LEF", GO_LEFT},
+    {"FEC_RIG", GO_RIGHT},
+    {"FEC_ZIN", PED_SNIPER_ZOOM_IN},
+    {"FEC_ZOT", PED_SNIPER_ZOOM_OUT},
+    {"FEC_EEX", VEHICLE_ENTER_EXIT},
+    {"FEC_CMR", CAMERA_CHANGE_VIEW_ALL_SITUATIONS},
+    {"FEC_JMP", PED_JUMPING},
+    {"FEC_SPN", PED_SPRINT},
+    {"FEC_TAR", PED_LOCK_TARGET},
+    {"FEC_CRO", PED_DUCK},
+    {"FEC_ANS", PED_ANSWER_PHONE},
+    {"FEC_PDW", PED_WALK},
+    {"FEC_LBA", PED_LOOKBEHIND},
+    {"FEC_LOL", PED_1RST_PERSON_LOOK_LEFT},
+    {"FEC_LOR", PED_1RST_PERSON_LOOK_RIGHT},
+    {"FEC_LDU", PED_1RST_PERSON_LOOK_UP},
+    {"FEC_LUD", PED_1RST_PERSON_LOOK_DOWN},
+    {"FEC_CEN", PED_CENTER_CAMERA_BEHIND_PLAYER},
+    {"FEC_FIA", PED_FIREWEAPON_ALT},
+};
+
+static const ControlsRow s_aCarRows[] = {
+    {"FEC_FIR", VEHICLE_FIREWEAPON},       {"FEC_FIA", VEHICLE_FIREWEAPON_ALT}, {"FEC_ACC", VEHICLE_ACCELERATE},       {"FEC_BRA", VEHICLE_BRAKE},
+    {"FEC_LEF", VEHICLE_STEER_LEFT},       {"FEC_RIG", VEHICLE_STEER_RIGHT},    {"FEC_PLU", VEHICLE_STEER_UP},         {"FEC_PLD", VEHICLE_STEER_DOWN},
+    {"FEC_EEX", VEHICLE_ENTER_EXIT},       {"FEC_TSK", CONVERSATION_YES},       {"FEC_RSC", VEHICLE_RADIO_STATION_UP}, {"FEC_RSP", VEHICLE_RADIO_STATION_DOWN},
+    {"FEC_RTS", VEHICLE_RADIO_TRACK_SKIP}, {"FEC_HRN", VEHICLE_HORN},           {"FEC_SUB", TOGGLE_SUBMISSIONS},       {"FEC_CMR", CAMERA_CHANGE_VIEW_ALL_SITUATIONS},
+    {"FEC_HND", VEHICLE_HANDBRAKE},        {"FEC_LBA", VEHICLE_LOOKBEHIND},     {"FEC_VML", VEHICLE_MOUSELOOK},        {"FEC_LOL", VEHICLE_LOOKLEFT},
+    {"FEC_LOR", VEHICLE_LOOKRIGHT},        {"FEC_TFL", VEHICLE_TURRETLEFT},     {"FEC_TFR", VEHICLE_TURRETRIGHT},      {"FEC_TFU", VEHICLE_TURRETDOWN},
+    {"FEC_TFD", VEHICLE_TURRETUP},
+};
+
+struct ControlsList
+{
+    const ControlsRow* pRows;
+    int32 numRows;
+    int32 lineSize;
+};
+
+// the last rows on foot are the camera's, which the mouse turns with its controls
+static ControlsList GetControlsList(int32 redefining, int32 controlMethod)
+{
+    if (redefining == REDEFINE_CAR)
+        return {s_aCarRows, NUM_REDEFINE_CAR_ACTIONS, REDEFINE_LINE_SIZE_CAR};
+    if (controlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
+        return {s_aFootRows, NUM_REDEFINE_FOOT_ACTIONS_MOUSE, REDEFINE_LINE_SIZE_FOOT};
+    return {s_aFootRows, NUM_REDEFINE_FOOT_ACTIONS, REDEFINE_LINE_SIZE_FOOT_JOYPAD};
+}
 
 bool CMenuManager::CheckHover(int32 bleft, int32 bright, int32 btop, int32 bbottom)
 {
@@ -119,8 +131,6 @@ void CMenuManager::CentreMousePointer()
 
 // gta_sa.set is these fields written raw one after another: their sizes are the file format
 VALIDATE_SIZE(SETTINGS_FILE_VERSION, 4);
-static_assert(NUM_OF_CONTROLLER_ACTIONS == 59 && MAX_WAYS_OF_CONTROL == 4, "gta_sa.set");
-VALIDATE_SIZE(CControllerConfig, 8);
 VALIDATE_SIZE(CCamera::m_fMouseAccelHorzntl, 4);
 VALIDATE_SIZE(MousePointerStateHelper.m_bUpAndDownInverted, 1);
 VALIDATE_SIZE(CVehicle::m_bEnableMouseSteering, 1);
@@ -646,194 +656,28 @@ void CMenuManager::DrawQuitGameScreen()
     RsEventHandler(rsQUITAPP, NULL);
 }
 
-void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
+// escape leaves the action as it was, a key the binds can't have waits for another
+void CMenuManager::CheckCodesForControls(int32 key)
 {
-    int x_pos;
-    uint32 NumOptions = 0;
-    int OptionToDisplay;
-    int CurrentYPos = StartingYPos;
-    char* ControllerActionText;
+    static const int32 aRestricted[] = {0, rsF1, rsF2, rsF3, rsF9, rsF11, rsLEFT_WINDOW_KEY, rsRIGHT_WINDOW_KEY, rsNUMPAD_FIVE, rsRALT};
+    const bool bRestricted = CBinds::IsConsoleKey(key) || std::find(std::begin(aRestricted), std::end(aRestricted), key) != std::end(aRestricted);
 
-    uint8 NewLineSize;
+    AudioEngine.ReportFrontendAudioEvent(bRestricted || key == rsESC ? AUDIO_EVENT_FRONTEND_ERROR : AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
+    if (bRestricted)
+        return;
 
-    switch (RedefiningControls)
-    {
-        case REDEFINE_FOOT:
-            if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
-                NewLineSize = REDEFINE_LINE_SIZE_FOOT;
-            else
-                NewLineSize = REDEFINE_LINE_SIZE_FOOT_JOYPAD;
-            break;
-        case REDEFINE_CAR:
-            NewLineSize = REDEFINE_LINE_SIZE_CAR;
-            break;
-    }
-
-    switch (RedefiningControls)
-    {
-        case REDEFINE_FOOT:
-            if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
-                NumOptions = NUM_REDEFINE_FOOT_ACTIONS_MOUSE;
-            else
-                NumOptions = NUM_REDEFINE_FOOT_ACTIONS;
-            break;
-        case REDEFINE_CAR:
-            NumOptions = NUM_REDEFINE_CAR_ACTIONS;
-            break;
-    }
-
-    for (OptionToDisplay = 0; (uint32)OptionToDisplay < NumOptions; OptionToDisplay++)
-    {
-        x_pos = ScreenCentreX(240.0f);
-        int8 OptionOrderToDisplay;
-
-        for (OptionOrderToDisplay = FIRST; OptionOrderToDisplay < NUM_OR_ORDER_STATES; OptionOrderToDisplay++)
-        {
-            ControllerActionText = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)OptionToDisplay, (eContSetOrder)OptionOrderToDisplay);
-
-            if (ControllerActionText)
-            {
-                CFont::PrintString(x_pos, ScreenCentreY(CurrentYPos), ControllerActionText);
-                x_pos += ScreenSizeX(REDEFINE_COLUMN_WIDTH);
-            }
-        }
-
-        if (OptionToDisplay == CurrentOption)
-        {
-            if (m_EditingControlOptions)
-            {
-                static bool ColourSwitch = false;
-                static uint32 LastFlash = 0;
-
-                if (GETTIMEINMILLISECONDS() - LastFlash > REDEFINE_FLASH_TIME)
-                {
-                    ColourSwitch = !ColourSwitch;
-                    LastFlash = GETTIMEINMILLISECONDS();
-                }
-
-                if (ColourSwitch)
-                {
-                    CFont::SetColor(CRGBA(0, 0, 0, 255));
-                    ControllerActionText = TheText.Get("FEC_QUE");
-                    CFont::PrintString(x_pos, CurrentYPos, ControllerActionText);
-                    CFont::SetColor(CRGBA(74, 90, 107, 255));
-                }
-            }
-        }
-
-        CurrentYPos += NewLineSize;
-    }
-
-    char* ErrText;
-
-    if (m_field1ae8)
-    {
-        ErrText = ControlsManager.GetButtonComboText((e_ControllerAction)CurrentOption);
-
-        if (ErrText)
-        {
-            CRGBA ComboColour(200, 50, 50, 255);
-
-            CFont::SetColor(ComboColour);
-            CFont::PrintString(x_pos, ScreenCentreY(CurrentYPos + 10), ErrText);
-        }
-    }
-}
-
-void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
-{
-    bool EscapeKeyPressed = false;
-    bool RestrictedKeyPressed = false;
-
-    int Action = OptionToChange;
-
-    eControllerType ArrayToEnter;
-
-    m_field1ae8 = false;
-
-    if (WhereInputHasCameFrom == KEYBOARD)
-    {
-        if (*pControlEdit == rsESC)
-        {
-            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
-            EscapeKeyPressed = true;
-        }
-        else if (*pControlEdit == 0 || *pControlEdit == rsF1 || *pControlEdit == rsF2 || *pControlEdit == rsF3 || *pControlEdit == rsF9 || *pControlEdit == rsLEFT_WINDOW_KEY ||
-                 *pControlEdit == rsNUMPAD_FIVE || *pControlEdit == rsRIGHT_WINDOW_KEY || *pControlEdit == rsRALT)
-        {
-            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
-            RestrictedKeyPressed = true;
-        }
-        else
-        {
-            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
-            ArrayToEnter = KEYBOARD;
-
-            if (ControlsManager.GetControllerKeyAssociatedWithAction((e_ControllerAction)Action, KEYBOARD) != rsNULL)
-            {
-                if (ControlsManager.GetControllerKeyAssociatedWithAction((e_ControllerAction)Action, KEYBOARD) != *pControlEdit)
-                    ArrayToEnter = OPTIONAL_EXTRA_KEY;
-            }
-        }
-    }
-    else if (WhereInputHasCameFrom == MOUSE)
-    {
-        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
-        ArrayToEnter = MOUSE;
-    }
-    else if (WhereInputHasCameFrom == JOY_STICK)
-    {
-        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
-        ArrayToEnter = JOY_STICK;
-
-        if (ControlsManager.GetIsActionAButtonCombo((e_ControllerAction)Action))
-            m_field1ae8 = true;
-    }
-
-    if (!m_field1ae8 && !EscapeKeyPressed && !RestrictedKeyPressed)
+    if (key != rsESC)
     {
         if (m_DeleteAllNextDefine)
-        {
-            for (int ArraytoClear = 0; ArraytoClear < MAX_WAYS_OF_CONTROL; ArraytoClear++)
-                ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)OptionToChange, (eControllerType)ArraytoClear);
-
-            m_DeleteAllNextDefine = false;
-        }
-
-        ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)Action, ArrayToEnter);
-
-        if (WhereInputHasCameFrom == KEYBOARD)
-        {
-            ControlsManager.DeleteMatchingActionInitiators((e_ControllerAction)Action, *pControlEdit, KEYBOARD);
-            ControlsManager.DeleteMatchingActionInitiators((e_ControllerAction)Action, *pControlEdit, OPTIONAL_EXTRA_KEY);
-        }
-        else if (WhereInputHasCameFrom == MOUSE)
-            ControlsManager.DeleteMatchingActionInitiators((e_ControllerAction)Action, MouseButtonJustClicked, MOUSE);
-        else if (WhereInputHasCameFrom == JOY_STICK)
-            ControlsManager.DeleteMatchingActionInitiators((e_ControllerAction)Action, JoyButtonJustClicked, JOY_STICK);
-
-        if (WhereInputHasCameFrom == KEYBOARD)
-            ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)Action, *pControlEdit, ArrayToEnter);
-        else if (WhereInputHasCameFrom == MOUSE)
-            ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)Action, MouseButtonJustClicked, ArrayToEnter);
-        else if (WhereInputHasCameFrom == JOY_STICK)
-            ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)Action, JoyButtonJustClicked, ArrayToEnter);
-
-        pControlEdit = NULL;
-        m_EditingControlOptions = false;
-        m_KeyPressedCode = -1;
-        m_bJustEnteredOption = false;
-
+            ControlsManager.ClearSettings(OptionToChange);
+        ControlsManager.AddSetting(OptionToChange, key);
         SaveSettings();
     }
-    else if (EscapeKeyPressed)
-    {
-        m_DeleteAllNextDefine = false;
-        pControlEdit = NULL;
-        m_EditingControlOptions = false;
-        m_KeyPressedCode = -1;
-        m_bJustEnteredOption = false;
-    }
+    m_DeleteAllNextDefine = false;
+    pControlEdit = NULL;
+    m_EditingControlOptions = false;
+    m_KeyPressedCode = -1;
+    m_bJustEnteredOption = false;
 }
 
 void CMenuManager::DisplayHelperText(const char* passedHelper)
@@ -971,16 +815,13 @@ bool CMenuManager::CheckRedefineControlInput()
 
             JoyButtonJustClicked = ControlsManager.GetJoyButtonJustDown();
 
-            eControllerType ControllerTypeJustUsed;
-
-            if (JoyButtonJustClicked)
-                ControllerTypeJustUsed = JOY_STICK;
-
-            if (MouseButtonJustClicked)
-                ControllerTypeJustUsed = MOUSE;
-
-            if ((*pControlEdit) != rsNULL)
-                ControllerTypeJustUsed = KEYBOARD;
+            int32 key = BIND_KEY_NONE;
+            if (*pControlEdit != rsNULL)
+                key = *pControlEdit;
+            else if (MouseButtonJustClicked)
+                key = BIND_KEY_MOUSE + MouseButtonJustClicked;
+            else if (JoyButtonJustClicked)
+                key = BIND_KEY_JOY + JoyButtonJustClicked;
 
             if (CanBeDefined)
             {
@@ -994,8 +835,8 @@ bool CMenuManager::CheckRedefineControlInput()
                 }
                 else
                 {
-                    if (*pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked)
-                        CheckCodesForControls(ControllerTypeJustUsed);
+                    if (*pControlEdit != rsNULL || key != BIND_KEY_NONE)
+                        CheckCodesForControls(key);
 
                     JustExitedRedefine = true;
                 }
@@ -1015,425 +856,72 @@ bool CMenuManager::CheckRedefineControlInput()
     return false;
 }
 
-void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen)
+void CMenuManager::DrawControllerBound(uint16 StartingYPos)
 {
-    uint8 NewLineSize;
+    const ControlsList list = GetControlsList(RedefiningControls, m_ControlMethod);
 
-    switch (RedefiningControls)
+    for (int32 row = 0; row < list.numRows; row++)
     {
-        case REDEFINE_FOOT:
-            if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
-                NewLineSize = REDEFINE_LINE_SIZE_FOOT;
-            else
-                NewLineSize = REDEFINE_LINE_SIZE_FOOT_JOYPAD;
-            break;
-        case REDEFINE_CAR:
-            NewLineSize = REDEFINE_LINE_SIZE_CAR;
-            break;
-    }
+        const int32 action = list.pRows[row].action;
+        const bool bSelected = row == ListSelection;
+        const float fY = ScreenCentreY(StartingYPos + row * list.lineSize);
+        float fX = ScreenCentreX(270.0f);
+        int32 numKeys = 0;
 
-    int x_pos;
-    int OptionToDisplay = 0;
-    int OptionProcessing = 0;
-    int CurrentYPos = ScreenCentreY(StartingYPos);
-    char* ControllerActionText;
-    uint8 NumOptions;
-
-    // rows of ControllerActionsAvailableOnFoot/InCar to list: with mouse and keyboard (m_ControlMethod 0) the
-    // on-foot screen stops before the last six (the look actions, CONT_CAM_CENTRE and CONT_FIRE_ALT: the mouse does those)
-    switch (RedefiningControls)
-    {
-        case REDEFINE_FOOT:
-            if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
-                NumOptions = NUM_REDEFINE_FOOT_ACTIONS_MOUSE;
-            else
-                NumOptions = NUM_REDEFINE_FOOT_ACTIONS;
-            break;
-        case REDEFINE_CAR:
-            NumOptions = NUM_REDEFINE_CAR_ACTIONS;
-            break;
-    }
-
-    OptionProcessing = 0;
-
-    ScreenCentreY(StartingYPos);
-
-    while (OptionProcessing < NumOptions)
-    {
-        x_pos = ScreenCentreX(270.0f);
-        char* NoOptionSetText;
-        int OptionOrderToDisplay = FIRST;
-        int NumOfOptionsFoundWithOrder = 0;
-
-        CFont::SetColor(CRGBA(255, 255, 255, 255));
-
-        switch (RedefiningControls)
+        if (bSelected)
         {
-            case REDEFINE_FOOT:
-                switch (ControllerActionsAvailableOnFoot[OptionProcessing])
-                {
-                    case CONT_FIRE:
-                        OptionToDisplay = PED_FIREWEAPON;
-                        break;
-                    case CONT_FIRE_ALT:
-                        OptionToDisplay = PED_FIREWEAPON_ALT;
-                        break;
-                    case CONT_NEXT_WEP:
-                        OptionToDisplay = PED_CYCLE_WEAPON_RIGHT;
-                        break;
-                    case CONT_PREV_WEP:
-                        OptionToDisplay = PED_CYCLE_WEAPON_LEFT;
-                        break;
-                    case CONT_CONVERSATION_YES:
-                        OptionToDisplay = CONVERSATION_YES;
-                        break;
-                    case CONT_GROUP_CONTROL_FWD:
-                        OptionToDisplay = GROUP_CONTROL_FWD;
-                        break;
-                    case CONT_GROUP_CONTROL_BWD:
-                        OptionToDisplay = GROUP_CONTROL_BWD;
-                        break;
-                    case CONT_CONVERSATION_NO:
-                        OptionToDisplay = CONVERSATION_NO;
-                        break;
-                    case CONT_FORWARD:
-                        OptionToDisplay = GO_FORWARD;
-                        break;
-                    case CONT_BACKWARD:
-                        OptionToDisplay = GO_BACK;
-                        break;
-                    case CONT_LEFT:
-                        OptionToDisplay = GO_LEFT;
-                        break;
-                    case CONT_RIGHT:
-                        OptionToDisplay = GO_RIGHT;
-                        break;
-                    case CONT_ZOOM_IN:
-                        OptionToDisplay = PED_SNIPER_ZOOM_IN;
-                        break;
-                    case CONT_ZOOM_OUT:
-                        OptionToDisplay = PED_SNIPER_ZOOM_OUT;
-                        break;
-                    case CONT_VEHICLE_ENTER_EXIT:
-                        OptionToDisplay = VEHICLE_ENTER_EXIT;
-                        break;
-                    case CONT_CHANGE_RADIO_STATION_UP:
-                        OptionToDisplay = -1;
-                        break;
-                    case CONT_CHANGE_RADIO_STATION_DN:
-                        OptionToDisplay = -1;
-                        break;
-                    case CONT_RADIO_TRACK_SKIP:
-                        OptionToDisplay = -1;
-                        break;
-                    case CONT_HORN:
-                        OptionToDisplay = -1;
-                        break;
-                    case CONT_SUBMISSIONS:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_CAMERA:
-                        OptionToDisplay = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
-                        break;
-                    case CONT_JUMPING:
-                        OptionToDisplay = PED_JUMPING;
-                        break;
-                    case CONT_SPRINT:
-                        OptionToDisplay = PED_SPRINT;
-                        break;
-                    case CONT_HANDBRAKE:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_TARGET:
-                        OptionToDisplay = PED_LOCK_TARGET;
-                        break;
-                    case CONT_DUCK:
-                        OptionToDisplay = PED_DUCK;
-                        break;
-                    case CONT_ANSWER_PHONE:
-                        OptionToDisplay = PED_ANSWER_PHONE;
-                        break;
-                    case CONT_WALK:
-                        OptionToDisplay = PED_WALK;
-                        break;
-                    case CONT_LOOKBEHIND:
-                        OptionToDisplay = PED_LOOKBEHIND;
-                        break;
-                    case CONT_MOUSELOOK:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_LOOKLEFT:
-                        if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
-                            OptionToDisplay = REDEFINE_NO_ACTION;
-                        else
-                            OptionToDisplay = PED_1RST_PERSON_LOOK_LEFT;
-                        break;
-                    case CONT_LOOKRIGHT:
-                        if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
-                            OptionToDisplay = REDEFINE_NO_ACTION;
-                        else
-                            OptionToDisplay = PED_1RST_PERSON_LOOK_RIGHT;
-                        break;
-                    case CONT_TURRETLEFT:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_TURRETRIGHT:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_TURRETUP:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_TURRETDOWN:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_1RST_PERSON_LOOK_UP:
-                        OptionToDisplay = PED_1RST_PERSON_LOOK_UP;
-                        break;
-                    case CONT_1RST_PERSON_LOOK_DN:
-                        OptionToDisplay = PED_1RST_PERSON_LOOK_DOWN;
-                        break;
-                    case CONT_CAM_CENTRE:
-                        OptionToDisplay = PED_CENTER_CAMERA_BEHIND_PLAYER;
-                        break;
-                }
-                break;
-            case REDEFINE_CAR:
-                switch (ControllerActionsAvailableInCar[OptionProcessing])
-                {
-                    case CONT_FIRE:
-                        OptionToDisplay = VEHICLE_FIREWEAPON;
-                        break;
-                    case CONT_FIRE_ALT:
-                        OptionToDisplay = VEHICLE_FIREWEAPON_ALT;
-                        break;
-                    case CONT_NEXT_WEP:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_PREV_WEP:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_CONVERSATION_YES:
-                        OptionToDisplay = CONVERSATION_YES;
-                        break;
-                    case CONT_GROUP_CONTROL_FWD:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_GROUP_CONTROL_BWD:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_CONVERSATION_NO:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_FORWARD:
-                        OptionToDisplay = VEHICLE_ACCELERATE;
-                        break;
-                    case CONT_BACKWARD:
-                        OptionToDisplay = VEHICLE_BRAKE;
-                        break;
-                    case CONT_LEFT:
-                        OptionToDisplay = VEHICLE_STEER_LEFT;
-                        break;
-                    case CONT_RIGHT:
-                        OptionToDisplay = VEHICLE_STEER_RIGHT;
-                        break;
-                    case CONT_UP:
-                        OptionToDisplay = VEHICLE_STEER_UP;
-                        break;
-                    case CONT_DOWN:
-                        OptionToDisplay = VEHICLE_STEER_DOWN;
-                        break;
-                    case CONT_ZOOM_IN:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_ZOOM_OUT:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_VEHICLE_ENTER_EXIT:
-                        OptionToDisplay = VEHICLE_ENTER_EXIT;
-                        break;
-                    case CONT_CHANGE_RADIO_STATION_UP:
-                        OptionToDisplay = VEHICLE_RADIO_STATION_UP;
-                        break;
-                    case CONT_CHANGE_RADIO_STATION_DN:
-                        OptionToDisplay = VEHICLE_RADIO_STATION_DOWN;
-                        break;
-                    case CONT_RADIO_TRACK_SKIP:
-                        OptionToDisplay = VEHICLE_RADIO_TRACK_SKIP;
-                        break;
-                    case CONT_HORN:
-                        OptionToDisplay = VEHICLE_HORN;
-                        break;
-                    case CONT_SUBMISSIONS:
-                        OptionToDisplay = TOGGLE_SUBMISSIONS;
-                        break;
-                    case CONT_CAMERA:
-                        OptionToDisplay = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
-                        break;
-                    case CONT_JUMPING:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_SPRINT:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_HANDBRAKE:
-                        OptionToDisplay = VEHICLE_HANDBRAKE;
-                        break;
-                    case CONT_TARGET:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_DUCK:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_ANSWER_PHONE:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_WALK:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_LOOKBEHIND:
-                        OptionToDisplay = VEHICLE_LOOKBEHIND;
-                        break;
-                    case CONT_MOUSELOOK:
-                        OptionToDisplay = VEHICLE_MOUSELOOK;
-                        break;
-                    case CONT_LOOKLEFT:
-                        OptionToDisplay = VEHICLE_LOOKLEFT;
-                        break;
-                    case CONT_LOOKRIGHT:
-                        OptionToDisplay = VEHICLE_LOOKRIGHT;
-                        break;
-                    case CONT_TURRETLEFT:
-                        OptionToDisplay = VEHICLE_TURRETLEFT;
-                        break;
-                    case CONT_TURRETRIGHT:
-                        OptionToDisplay = VEHICLE_TURRETRIGHT;
-                        break;
-                    case CONT_TURRETUP:
-                        OptionToDisplay = VEHICLE_TURRETDOWN;
-                        break;
-                    case CONT_TURRETDOWN:
-                        OptionToDisplay = VEHICLE_TURRETUP;
-                        break;
-                    case CONT_1RST_PERSON_LOOK_UP:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_1RST_PERSON_LOOK_DN:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                    case CONT_CAM_CENTRE:
-                        OptionToDisplay = REDEFINE_NO_ACTION;
-                        break;
-                }
-                break;
-        }
-
-        if (ListSelection == OptionProcessing && !bOppositeScreen)
-        {
-            int16 TopBox = StartingYPos + ListSelection * NewLineSize + 1;
-
+            int16 TopBox = StartingYPos + row * list.lineSize + 1;
             CSprite2d::DrawRect(CRect(ScreenCentreX(260.0f), ScreenCentreY(TopBox), ScreenCentreX(DEFAULT_SCREEN_WIDTH - 20.0f), ScreenCentreY(TopBox + 10)),
                                 CRGBA(172, 203, 241, 255));
-            CFont::SetColor(CRGBA(255, 255, 255, 255));
         }
 
+        CFont::SetColor(CRGBA(255, 255, 255, 255));
         CFont::SetOrientation(FO_LEFT);
         CFont::SetScale(ScreenSizeX(0.3f), ScreenSizeY(0.6f));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
         CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH + 100.0f));
 
-        for (; OptionOrderToDisplay < NUM_OR_ORDER_STATES && OptionToDisplay != REDEFINE_NO_ACTION && !(m_DeleteAllNextDefine && ListSelection == OptionProcessing);
-             OptionOrderToDisplay++)
+        // the console can give an action more keys than there's room for
+        while (numKeys < MAX_REDEFINE_COLUMNS && !(m_DeleteAllNextDefine && bSelected))
         {
-            ControllerActionText = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)OptionToDisplay, (eContSetOrder)OptionOrderToDisplay);
-
-            if (ControllerActionText)
-                NumOfOptionsFoundWithOrder++;
-
-            if (ControllerActionText)
-            {
-                if (!bOppositeScreen)
-                    CFont::PrintString(x_pos, CurrentYPos, ControllerActionText);
-
-                x_pos += ScreenSizeX(REDEFINE_COLUMN_WIDTH);
-            }
+            char* pText = ControlsManager.GetSettingText(action, numKeys);
+            if (!pText)
+                break;
+            CFont::PrintString(fX, fY, pText);
+            fX += ScreenSizeX(REDEFINE_COLUMN_WIDTH);
+            numKeys++;
         }
 
-        // OptionToDisplay REDEFINE_NO_ACTION: an action this screen lists without bindings; REDEFINE_COMBO is never
-        // set here, so FEC_CMP's branch is dead
-        if (OptionToDisplay != REDEFINE_NO_ACTION)
+        if (numKeys == 0 && !(bSelected && m_EditingControlOptions))
         {
-            if (OptionToDisplay == REDEFINE_COMBO)
-            {
-                CFont::SetColor(CRGBA(0, 0, 0, 255));
-
-                if (!bOppositeScreen)
-                    CFont::PrintString(x_pos, CurrentYPos, TheText.Get("FEC_CMP"));
-            }
-            else if (NumOfOptionsFoundWithOrder == 0)
-            {
-                MenuIsAbleToQuit = false;
-
-                if (ListSelection != OptionProcessing)
-                {
-                    CFont::SetColor(CRGBA(200, 50, 50, 255));
-
-                    if (!bOppositeScreen)
-                        CFont::PrintString(x_pos, CurrentYPos, TheText.Get("FEC_UNB"));
-                }
-                else if (!m_EditingControlOptions)
-                {
-                    CFont::SetColor(CRGBA(200, 50, 50, 255));
-
-                    if (!bOppositeScreen)
-                        CFont::PrintString(x_pos, CurrentYPos, TheText.Get("FEC_UNB"));
-                }
-            }
+            CFont::SetColor(CRGBA(200, 50, 50, 255));
+            CFont::PrintString(fX, fY, TheText.Get("FEC_UNB"));
         }
 
-        if (OptionProcessing == ListSelection && OptionToDisplay != REDEFINE_NO_ACTION && OptionToDisplay != REDEFINE_COMBO)
+        if (!bSelected)
+            continue;
+        OptionToChange = action;
+        CanBeDefined = m_EditingControlOptions;
+        if (!m_EditingControlOptions)
         {
-            OptionToChange = OptionToDisplay;
-
-            if (m_EditingControlOptions)
-            {
-                static bool ColourSwitch = false;
-                static uint32 LastFlash = 0;
-
-                if (GETTIMEINMILLISECONDS() - LastFlash > REDEFINE_FLASH_TIME)
-                {
-                    ColourSwitch = !ColourSwitch;
-                    LastFlash = GETTIMEINMILLISECONDS();
-                }
-
-                if (ColourSwitch)
-                {
-                    CFont::SetColor(CRGBA(0, 0, 0, 255));
-                    NoOptionSetText = TheText.Get("FEC_QUE");
-
-                    if (!bOppositeScreen)
-                        CFont::PrintString(x_pos, CurrentYPos, NoOptionSetText);
-                }
-
-                if (!m_DeleteAllBoundControls)
-                    DisplayHelperText("FET_RIG");
-                else
-                    DisplayHelperText("FET_CIG");
-
-                CanBeDefined = true;
-            }
-            else
-            {
-                DisplayHelperText("FET_CIG");
-                CanBeDefined = false;
-                m_DeleteAllBoundControls = false;
-            }
+            DisplayHelperText("FET_CIG");
+            m_DeleteAllBoundControls = false;
+            continue;
         }
-        else if (OptionProcessing == ListSelection)
-            DisplayHelperText("FET_EIG");
 
-        OptionProcessing++;
-
-        CurrentYPos = ScreenCentreY(StartingYPos + OptionProcessing * NewLineSize);
+        static bool ColourSwitch = false;
+        static uint32 LastFlash = 0;
+        if (GETTIMEINMILLISECONDS() - LastFlash > REDEFINE_FLASH_TIME)
+        {
+            ColourSwitch = !ColourSwitch;
+            LastFlash = GETTIMEINMILLISECONDS();
+        }
+        if (ColourSwitch)
+        {
+            CFont::SetColor(CRGBA(0, 0, 0, 255));
+            CFont::PrintString(fX, fY, TheText.Get("FEC_QUE"));
+        }
+        DisplayHelperText(m_DeleteAllBoundControls ? "FET_CIG" : "FET_RIG");
     }
 }
 
@@ -1441,26 +929,17 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
 // from a switch on RedefiningControls, and Return only counts when m_field30 is negative (no CMenuSystem menu)
 void CMenuManager::RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOneMenu)
 {
+    // an arrow that was just bound doesn't move the selection until it's released
+    static bool bArrowWasBound;
     if (m_EditingControlOptions)
-        return;
-
-    uint8 max_list_items;
-
-    if (CurrentScreen == SCR_CONTROLLER_REDEFINE)
     {
-        switch (RedefiningControls)
-        {
-            case REDEFINE_FOOT:
-                if (!m_ControlMethod)
-                    max_list_items = NUM_REDEFINE_FOOT_ACTIONS_MOUSE;
-                else
-                    max_list_items = NUM_REDEFINE_FOOT_ACTIONS;
-                break;
-            case REDEFINE_CAR:
-                max_list_items = NUM_REDEFINE_CAR_ACTIONS;
-                break;
-        }
+        bArrowWasBound = true;
+        return;
     }
+    if (!CPad::GetPad(0)->NewKeyState.kUP && !CPad::GetPad(0)->NewKeyState.kDOWN)
+        bArrowWasBound = false;
+
+    const int32 max_list_items = GetControlsList(RedefiningControls, m_ControlMethod).numRows;
 
     if ((CPad::GetPad(0)->GetReturnJustDown() && m_field30 < 0) || CPad::GetPad(0)->ButtonCrossJustDown())
     {
@@ -1502,7 +981,7 @@ void CMenuManager::RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOn
         DisplayTheMouse = true;
     }
 
-    if (CursorMovement)
+    if (CursorMovement && !bArrowWasBound)
     {
         if (!key_pressed[2])
         {
@@ -1531,7 +1010,7 @@ void CMenuManager::RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOn
         DisplayTheMouse = true;
     }
 
-    if (CursorMovement)
+    if (CursorMovement && !bArrowWasBound)
     {
         if (!key_pressed[3])
         {
@@ -1567,81 +1046,11 @@ void CMenuManager::RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOn
             MouseInBounds = GAME_CLICK_SELECTION;
         }
     }
-
-    if (*GoBackOneMenu)
-    {
-        if (MenuIsAbleToQuit)
-        {
-            // check the other screen's controls too: bOppositeScreen counts its unbound actions without drawing
-            RedefiningControls = !RedefiningControls;
-
-            DrawControllerBound(REDEFINE_LIST_Y, true);
-
-            if (!MenuIsAbleToQuit)
-                DisplayWarningScreenForUnboundControls = !RedefiningControls ? REDEFINE_ERROR_UNBOUND_FOOT : REDEFINE_ERROR_UNBOUND_VEHICLE;
-        }
-        else
-            DisplayWarningScreenForUnboundControls = REDEFINE_ERROR_UNBOUND_GENERAL;
-    }
 }
 
 void CMenuManager::DrawControllerSetupScreen()
 {
-    char* ControllerList[44];
-
-    ControllerList[CONT_FIRE] = TheText.Get("FEC_FIR");
-    ControllerList[CONT_FIRE_ALT] = TheText.Get("FEC_FIA");
-    ControllerList[CONT_NEXT_WEP] = TheText.Get("FEC_NWE");
-    ControllerList[CONT_PREV_WEP] = TheText.Get("FEC_PWE");
-
-    if (RedefiningControls == REDEFINE_FOOT)
-    {
-        ControllerList[CONT_FORWARD] = TheText.Get("FEC_FOR");
-        ControllerList[CONT_BACKWARD] = TheText.Get("FEC_BAC");
-        ControllerList[CONT_CONVERSATION_YES] = TheText.Get("FEC_COY");
-    }
-    else
-    {
-        ControllerList[CONT_FORWARD] = TheText.Get("FEC_ACC");
-        ControllerList[CONT_BACKWARD] = TheText.Get("FEC_BRA");
-        ControllerList[CONT_CONVERSATION_YES] = TheText.Get("FEC_TSK");
-    }
-
-    ControllerList[CONT_LEFT] = TheText.Get("FEC_LEF");
-    ControllerList[CONT_RIGHT] = TheText.Get("FEC_RIG");
-    ControllerList[CONT_UP] = TheText.Get("FEC_PLU");
-    ControllerList[CONT_DOWN] = TheText.Get("FEC_PLD");
-    ControllerList[CONT_CONVERSATION_NO] = TheText.Get("FEC_CON");
-    ControllerList[CONT_GROUP_CONTROL_FWD] = TheText.Get("FEC_GPF");
-    ControllerList[CONT_GROUP_CONTROL_BWD] = TheText.Get("FEC_GPB");
-    ControllerList[CONT_ZOOM_IN] = TheText.Get("FEC_ZIN");
-    ControllerList[CONT_ZOOM_OUT] = TheText.Get("FEC_ZOT");
-    ControllerList[CONT_VEHICLE_ENTER_EXIT] = TheText.Get("FEC_EEX");
-    ControllerList[CONT_CHANGE_RADIO_STATION_UP] = TheText.Get("FEC_RSC");
-    ControllerList[CONT_CHANGE_RADIO_STATION_DN] = TheText.Get("FEC_RSP");
-    ControllerList[CONT_RADIO_TRACK_SKIP] = TheText.Get("FEC_RTS");
-    ControllerList[CONT_HORN] = TheText.Get("FEC_HRN");
-    ControllerList[CONT_SUBMISSIONS] = TheText.Get("FEC_SUB");
-    ControllerList[CONT_CAMERA] = TheText.Get("FEC_CMR");
-    ControllerList[CONT_JUMPING] = TheText.Get("FEC_JMP");
-    ControllerList[CONT_SPRINT] = TheText.Get("FEC_SPN");
-    ControllerList[CONT_HANDBRAKE] = TheText.Get("FEC_HND");
-    ControllerList[CONT_TARGET] = TheText.Get("FEC_TAR");
-    ControllerList[CONT_DUCK] = TheText.Get("FEC_CRO");
-    ControllerList[CONT_ANSWER_PHONE] = TheText.Get("FEC_ANS");
-    ControllerList[CONT_WALK] = TheText.Get("FEC_PDW");
-    ControllerList[CONT_TURRETLEFT] = TheText.Get("FEC_TFL");
-    ControllerList[CONT_TURRETRIGHT] = TheText.Get("FEC_TFR");
-    ControllerList[CONT_TURRETUP] = TheText.Get("FEC_TFU");
-    ControllerList[CONT_TURRETDOWN] = TheText.Get("FEC_TFD");
-    ControllerList[CONT_LOOKBEHIND] = TheText.Get("FEC_LBA");
-    ControllerList[CONT_MOUSELOOK] = TheText.Get("FEC_VML");
-    ControllerList[CONT_LOOKLEFT] = TheText.Get("FEC_LOL");
-    ControllerList[CONT_LOOKRIGHT] = TheText.Get("FEC_LOR");
-    ControllerList[CONT_1RST_PERSON_LOOK_DN] = TheText.Get("FEC_LUD");
-    ControllerList[CONT_1RST_PERSON_LOOK_UP] = TheText.Get("FEC_LDU");
-    ControllerList[CONT_CAM_CENTRE] = TheText.Get("FEC_CEN");
-    ControllerList[NUM_OF_CLASSIC_ACTIONS] = NULL;
+    const ControlsList list = GetControlsList(RedefiningControls, m_ControlMethod);
 
     CFont::SetFontStyle(FO_FONT_STYLE_BANK);
     CFont::SetScale(ScreenSizeX(0.9f), ScreenSizeY(1.7f));
@@ -1656,48 +1065,15 @@ void CMenuManager::DrawControllerSetupScreen()
 
     CFont::SetOrientation(FO_LEFT);
 
-    uint8 NewLineSize;
-
-    switch (RedefiningControls)
-    {
-        case REDEFINE_FOOT:
-            CFont::PrintString(ScreenCentreX(48.0f), ScreenCentreY(11.0f), TheText.Get("FET_CFT"));
-
-            if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
-                NewLineSize = REDEFINE_LINE_SIZE_FOOT;
-            else
-                NewLineSize = REDEFINE_LINE_SIZE_FOOT_JOYPAD;
-            break;
-        case REDEFINE_CAR:
-            CFont::PrintString(ScreenCentreX(48.0f), ScreenCentreY(11.0f), TheText.Get("FET_CCR"));
-            NewLineSize = REDEFINE_LINE_SIZE_CAR;
-            break;
-    }
+    CFont::PrintString(ScreenCentreX(48.0f), ScreenCentreY(11.0f), TheText.Get(RedefiningControls == REDEFINE_CAR ? "FET_CCR" : "FET_CFT"));
 
     CSprite2d::DrawRect(CRect(ScreenCentreX(20.0f), ScreenCentreY(50.0f), ScreenCentreX(DEFAULT_SCREEN_WIDTH - 20.0f), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 50.0f)),
                         CRGBA(49, 101, 148, 100));
 
-    uint8 ypos = 0;
-
-    int max_action;
-
-    switch (RedefiningControls)
+    for (int32 i = 0; i < list.numRows; i++)
     {
-        case REDEFINE_FOOT:
-            if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
-                max_action = NUM_REDEFINE_FOOT_ACTIONS_MOUSE;
-            else
-                max_action = NUM_REDEFINE_FOOT_ACTIONS;
-            break;
-        case REDEFINE_CAR:
-            max_action = NUM_REDEFINE_CAR_ACTIONS;
-            break;
-    }
-
-    for (uint8 i = 0; i < max_action; i++)
-    {
-        if (!m_EditingControlOptions && MousePosX > ScreenCentreX(20.0f) && MousePosX < ScreenCentreX(600.0f) && MousePosY > ScreenCentreY(ypos * NewLineSize + REDEFINE_LIST_Y) &&
-            MousePosY < ScreenCentreY(ypos * NewLineSize + NewLineSize + REDEFINE_LIST_Y))
+        if (!m_EditingControlOptions && MousePosX > ScreenCentreX(20.0f) && MousePosX < ScreenCentreX(600.0f) && MousePosY > ScreenCentreY(i * list.lineSize + REDEFINE_LIST_Y) &&
+            MousePosY < ScreenCentreY(i * list.lineSize + list.lineSize + REDEFINE_LIST_Y))
         {
             CurrentMouseOption = i;
 
@@ -1718,29 +1094,15 @@ void CMenuManager::DrawControllerSetupScreen()
                 MouseInBounds = NO_SELECTION;
         }
 
-        if (ypos != ListSelection)
-            CFont::SetColor(CRGBA(74, 90, 107, 255));
-        else
-            CFont::SetColor(CRGBA(74, 90, 107, 255));
-
+        CFont::SetColor(CRGBA(74, 90, 107, 255));
         CFont::SetScale(ScreenSizeX(0.4f), ScreenSizeY(0.6f));
         CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
         CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH + 100.0f));
 
-        switch (RedefiningControls)
-        {
-            case REDEFINE_FOOT:
-                CFont::PrintString(ScreenCentreX(40.0f), ScreenCentreY(ypos * NewLineSize + REDEFINE_LIST_Y), ControllerList[ControllerActionsAvailableOnFoot[i]]);
-                break;
-            case REDEFINE_CAR:
-                CFont::PrintString(ScreenCentreX(40.0f), ScreenCentreY(ypos * NewLineSize + REDEFINE_LIST_Y), ControllerList[ControllerActionsAvailableInCar[i]]);
-                break;
-        }
-
-        ypos++;
+        CFont::PrintString(ScreenCentreX(40.0f), ScreenCentreY(i * list.lineSize + REDEFINE_LIST_Y), TheText.Get(list.pRows[i].pLabel));
     }
 
-    DrawControllerBound(REDEFINE_LIST_Y, false);
+    DrawControllerBound(REDEFINE_LIST_Y);
 
     if (!m_EditingControlOptions)
     {
@@ -1766,7 +1128,7 @@ void CMenuManager::DrawControllerSetupScreen()
 
 void CMenuManager::UserInput()
 {
-    if (DisplayWarningScreenForUserTrackScanning || DisplayWarningScreenForUnboundControls)
+    if (DisplayWarningScreenForUserTrackScanning)
         return;
 
     int8 LeftRight;
@@ -1860,8 +1222,7 @@ void CMenuManager::UserInput()
 
     if (CurrentScreen == SCR_CONTROLLER_REDEFINE)
     {
-        if (!DisplayWarningScreenForUnboundControls)
-            RedefineScreenUserInput(&EnterMenuOption, &GoBackOneMenu);
+        RedefineScreenUserInput(&EnterMenuOption, &GoBackOneMenu);
     }
     else
     {

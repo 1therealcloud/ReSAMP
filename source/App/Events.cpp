@@ -15,6 +15,7 @@
 #include "../Peds/Input/Pad.h"
 #include "../Plugins/PluginManager.h"
 #include "App.h"
+#include "Input/Binds.h"
 #include "Input/Keyboard.h"
 #include "Internal.h"
 #include "Skeleton.h"
@@ -166,6 +167,7 @@ static void WindowFocused(bool focused)
     CPad::GetPad(0)->Clear(false, true);
     CPad::GetPad(1)->Clear(false, true);
     // what was held or moved when the focus went is dropped, so nothing stays pressed or keeps turning
+    CBinds::ReleaseAll();
     gMouseDeltaX = 0.0f;
     gMouseDeltaY = 0.0f;
     gMouseWheel = 0.0f;
@@ -176,9 +178,16 @@ static void WindowFocused(bool focused)
     UpdateRelativeMouse();
 }
 
+enum eKeyTaker
+{
+    KEY_NOT_TAKEN,
+    KEY_TAKEN_BY_GUI,
+    KEY_TAKEN_BY_PLUGIN,
+};
+
 // a key into the gui, as WM_KEYDOWN/WM_KEYUP (WM_SYSKEY* with alt held) and the WM_CHAR TranslateMessage made of the
-// control keys; true if the gui took the key
-static bool KeyToGui(const SDL_KeyboardEvent& key)
+// control keys
+static eKeyTaker KeyToGui(const SDL_KeyboardEvent& key)
 {
     int vk = ScancodeToVirtualKey(key.scancode);
     bool alt = (key.mod & SDL_KMOD_ALT) != 0;
@@ -189,7 +198,7 @@ static bool KeyToGui(const SDL_KeyboardEvent& key)
 #endif
 
     if (!vk)
-        return false;
+        return KEY_NOT_TAKEN;
 
     LPARAM lParam = 1 | ((LPARAM)(key.raw & 0xff) << 16);
     if (IsExtendedScancode(key.scancode))
@@ -204,7 +213,8 @@ static bool KeyToGui(const SDL_KeyboardEvent& key)
     bool system = (alt && !ctrl) || vk == VK_F10;
     UINT message = key.down ? (system ? WM_SYSKEYDOWN : WM_KEYDOWN) : (system ? WM_SYSKEYUP : WM_KEYUP);
 
-    bool taken = SendGuiMessage(message, vk, lParam);
+    // the plugins see it first, as in SendGuiMessage
+    eKeyTaker taker = CPluginManager::WindowMessage(message, vk, lParam) ? KEY_TAKEN_BY_PLUGIN : GuiMessage(message, vk, lParam) ? KEY_TAKEN_BY_GUI : KEY_NOT_TAKEN;
 
     // the characters text input doesn't give: enter, escape, backspace, tab and ctrl's letters. TranslateMessage made
     // them ahead of the key's message, whether the gui took the key or not
@@ -227,7 +237,42 @@ static bool KeyToGui(const SDL_KeyboardEvent& key)
             SendGuiMessage(WM_CHAR, character, lParam);
     }
 
-    return taken;
+    return taker;
+}
+
+// the keys' binds
+
+// what a key that's down was as it went down, the layout may change meanwhile
+static int32 s_aKeyOfScancode[SDL_SCANCODE_COUNT];
+// the press opened an input, its own character mustn't get there
+static bool s_bDropText;
+
+static bool IsTyping()
+{
+    return (pCmdWindow && pCmdWindow->IsActive()) || (pDialog && pDialog->IsActive());
+}
+
+static void KeyToBinds(const SDL_KeyboardEvent& key, eKeyTaker taker)
+{
+    if (!key.down)
+    {
+        if (s_aKeyOfScancode[key.scancode] != BIND_KEY_NONE)
+            CBinds::KeyUp(s_aKeyOfScancode[key.scancode]);
+        s_aKeyOfScancode[key.scancode] = BIND_KEY_NONE;
+        return;
+    }
+    // alt+tab's
+    if (taker == KEY_TAKEN_BY_PLUGIN || (key.scancode == SDL_SCANCODE_TAB && (key.mod & SDL_KMOD_ALT)))
+        return;
+
+    const int32 code = CBinds::GetKeyOf(key);
+    if (code == BIND_KEY_NONE)
+        return;
+
+    const bool bTyping = IsTyping();
+    s_aKeyOfScancode[key.scancode] = code;
+    CBinds::KeyDown(code, key.repeat, taker == KEY_TAKEN_BY_GUI);
+    s_bDropText = !bTyping && IsTyping();
 }
 
 // the keys pressed in this pump, and the releases held for the next
@@ -262,7 +307,10 @@ static void HandleKey(const SDL_KeyboardEvent& key)
     }
 
     // samp: chat, dialogs and other gui elements take keyboard input first
-    if (KeyToGui(key))
+    s_bDropText = false;
+    eKeyTaker taker = KeyToGui(key);
+    KeyToBinds(key, taker);
+    if (taker != KEY_NOT_TAKEN)
         return;
 
     RsKeyCodes ck;
@@ -300,6 +348,12 @@ static void HandleText(const SDL_TextInputEvent& text)
 {
     const char* input = text.text;
     size_t left = input ? strlen(input) : 0;
+
+    if (s_bDropText)
+    {
+        s_bDropText = false;
+        return;
+    }
 
     while (left > 0)
     {

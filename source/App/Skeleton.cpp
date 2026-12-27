@@ -103,10 +103,6 @@ rw::bool32 RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandle
             RsGlobal.keyboard.inputEventHandler = inputEventHandler;
             RsGlobal.keyboard.used = TRUE;
             break;
-        case rsPAD:
-            RsGlobal.pad.inputEventHandler = inputEventHandler;
-            RsGlobal.pad.used = TRUE;
-            break;
         default:
             return FALSE;
     }
@@ -118,14 +114,6 @@ RsEventStatus RsKeyboardEventHandler(RsEvent event, void* param)
 {
     if (RsGlobal.keyboard.used)
         return RsGlobal.keyboard.inputEventHandler(event, param);
-
-    return rsEVENTNOTPROCESSED;
-}
-
-RsEventStatus RsPadEventHandler(RsEvent event, void* param)
-{
-    if (RsGlobal.pad.used)
-        return RsGlobal.pad.inputEventHandler(event, param);
 
     return rsEVENTNOTPROCESSED;
 }

@@ -353,6 +353,7 @@ add_executable(gta_sa WIN32
 	App/main.cpp
 	App/StartupLog.cpp
 	App/Window.cpp
+	App/Input/Binds.cpp
 	App/Input/Input.cpp
 	App/Events.cpp
 	App/Input/Keyboard.cpp

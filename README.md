@@ -36,7 +36,8 @@ their scripts run as they are, with the opcodes and functions that touch the ori
 - Mod Loader built in, reading the `modloader` folder.
 - CLEO 4.4.4, SAMPFUNCS 5.7.1 and MoonLoader 0.26.5 as plugins, without the [unsupported opcodes](docs/unsupported-opcodes.md).
 - A C++ plugin API for libraries in the game's folder or its `plugins`, see [plugins](docs/plugins.md) and [the API](docs/api.md).
-- A SAMPFUNCS-like console and a debug overlay.
+- A SAMPFUNCS-like [console](docs/console.md) and a debug overlay.
+- Every key is a console command, with `bind`, `alias` and `.cfg` files as in Counter-Strike, see [binds](docs/binds.md).
 
 ## Graphics
 

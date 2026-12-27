@@ -72,6 +72,8 @@ public:
     void SelectNextClass();
     void HandleSpawnScreenButton(int iButton);
     void CloseClassSelection();
+    // the class selection comes after the next death, as sa-mp's f4
+    void WantAnotherClass();
     void ReturnToClassSelection()
     {
         m_bWantsAnotherClass = true;

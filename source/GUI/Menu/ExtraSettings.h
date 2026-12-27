@@ -1,4 +1,4 @@
-// The graphics, sound and other settings the game didn't have: the console's variables, kept in console.ini, that the
+// The graphics, sound and other settings the game didn't have: the console's variables, kept in console.cfg, that the
 // imgui menu shows too (GUI/Menu/GraphicsMenu.cpp)
 #pragma once
 

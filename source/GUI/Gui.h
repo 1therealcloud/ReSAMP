@@ -31,6 +31,8 @@ extern CDXUTDialog* g_pSpawnDialog;  // class selection buttons
 extern CDXUTDialog* g_pScoreboardDialog;
 extern CDXUTDialog* g_pServerDialog; // ShowPlayerDialog
 
+// the console's commands of the windows, for the binds
+void GuiInitCommands();
 // engine hooks
 // once a frame, before it's built: the mouse, the keys and the cursor, with bSceneSeen the fonts and the layout too
 void GuiProcess(bool bSceneSeen);

@@ -5,14 +5,12 @@
 #include <string>
 #include <vector>
 
-class CIniFile;
-
-// the console's base: its lines, commands, variables and macros. It knows nothing of the game, which adds its own on top,
+// the console's base: its lines, commands, variables and aliases. It knows nothing of the game, which adds its own on top,
 // and nothing of the window (GUI/Windows/ConsoleWindow.h)
 
 enum eConVarFlags
 {
-    CVAR_SAVE = 1 << 0,    // kept in the ini
+    CVAR_SAVE = 1 << 0,    // kept in console.cfg
     CVAR_RESTART = 1 << 1, // takes effect on the next start
     CVAR_OPTION = 1 << 2,  // a bool with a checkbox in the options window
 };
@@ -174,7 +172,7 @@ enum eConsoleCompletion
     COMPLETION_BUILT_IN,
     COMPLETION_COMMAND,
     COMPLETION_VARIABLE,
-    COMPLETION_MACRO,
+    COMPLETION_ALIAS,
 };
 
 // what a typed text can become, pText is good until a command's added or removed
@@ -184,28 +182,33 @@ struct ConsoleCompletion
     eConsoleCompletion type;
 };
 
-// the ini's section of the variables
-#define CONSOLE_SECTION "console"
-
 // a command's handler, params is what follows its name and the space
 typedef void (*ConsoleCommandProc)(const char* params);
 // a line that's no command's, true if it took it
 typedef bool (*ConsoleUnknownCommandProc)(const char* line);
 // one proc for many commands (sampfuncs' script commands)
 typedef void (*ConsoleNamedCommandProc)(const char* name, const char* params);
+// a hold command's, name is without its sign: down for "+name", up for "-name"
+typedef void (*ConsoleHoldCommandProc)(const char* name, bool bDown);
+// adds its lines to console.cfg
+typedef void (*ConsoleConfigProc)(std::vector<std::string>& lines);
 
 class CConsole
 {
 public:
-    // the ini's variables and macros, the log's lines from here on
-    static void Init(const char* pIniPath);
+    // the commands and the log's lines from here on. The .cfg files are in this folder
+    static void Init(const char* pFolder);
     // std::cout, std::cerr and the debug output print here, std::cin reads what's typed
     static void HookStreams();
-    // the streams back, the variables to the ini
+    // the streams back, console.cfg saved
     static void Shutdown();
 
-    static CIniFile& GetIni();
-    static void SaveIni();
+    // console.cfg: the commands that bring the aliases, the variables and what else is added here back at the next start.
+    // The game writes it over at a change, but not before it ran
+    static void AddConfigProc(ConsoleConfigProc proc);
+    static void LoadConfig();
+    static bool IsLoadingConfig();
+    static void SaveConfig();
     // a few changes saved at once, at the end
     static void HoldSaving(bool bHold);
 
@@ -217,9 +220,11 @@ public:
     // the built in ones are first in cmdlist and can't be removed
     static void AddCommand(const char* name, const char* description, ConsoleCommandProc proc, bool bBuiltIn = false);
     static void AddNamedCommand(const char* name, const char* description, ConsoleNamedCommandProc proc);
+    // "+name" and "-name", what a bind holds while its key is down
+    static void AddHoldCommand(const char* name, const char* description, ConsoleHoldCommandProc proc);
     // false for a built in one or none
     static bool RemoveCommand(const char* name);
-    // a variable's name is taken too
+    // a variable's name is taken too, and an alias's
     static bool HasCommand(const char* name);
     static void SetCommandDescription(const char* name, const char* description);
     static void SetUnknownCommandHandler(ConsoleUnknownCommandProc proc);
@@ -227,7 +232,14 @@ public:
 
     // a line, or a few with ';' between them
     static void Execute(const char* text);
-    // a file's lines, its name is from the ini's folder, with or without .cfg. False if there's none
+    // the lines Execute would run
+    static void Split(const char* text, std::vector<std::string>& lines);
+    // a line's first word
+    static std::string GetLineName(const std::string& line);
+    // the text without the quotes around it, and with them
+    static std::string Unquote(const std::string& text);
+    static std::string Quote(const std::string& text);
+    // a file's lines, its name is from Init's folder, with or without .cfg. False if there's none
     static bool ExecuteFile(const char* name);
     // a line the user typed: std::cin's if a thread waits on it, else executed and kept in the history
     static void Submit(const char* text);

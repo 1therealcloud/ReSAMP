@@ -1216,6 +1216,15 @@ static void OnSpawnScreenButton(int iButton)
 }
 
 // samp's PrepareForClassSelection, the spawn screen comes up in ProcessClassSelection
+void CLocalPlayer::WantAnotherClass()
+{
+    if (m_bWantsAnotherClass || (m_bIsSpectating && !m_bIsActive))
+        return;
+    m_bWantsAnotherClass = true;
+    if (pChatWindow)
+        pChatWindow->AddInfoMessage("Returning to class selection after next death");
+}
+
 void CLocalPlayer::HandleClassSelection()
 {
     m_bClearedToSpawn = false;
@@ -1957,13 +1966,6 @@ bool CLocalPlayer::Process()
         CloseClassSelection();
         ProcessSpectating();
         return true;
-    }
-
-    if (!m_bWantsAnotherClass && CPad::GetPad(0)->GetFunctionKeyJustDown(3))
-    {
-        m_bWantsAnotherClass = true;
-        if (pChatWindow)
-            pChatWindow->AddInfoMessage("Returning to class selection after next death");
     }
 
     if (!pPed)

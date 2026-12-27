@@ -456,7 +456,8 @@ public:
     {
         return NewState.ShockButtonR && !OldState.ShockButtonR;
     }
-    void UpdateMouse();
+    // false if the mouse stays as it was
+    bool UpdateMouse();
     int32 GetWeapon(CPlayerPed* pPed);
     bool WeaponJustDown(CPlayerPed* pPed);
     int16 GetAccelerate();
@@ -630,6 +631,6 @@ public:
 extern CPad Pads[];
 
 // sa-mp: what its SetCursorMode patches out of the pad update
-extern bool gbPadKeyboardDisabled;      // UpdatePads' AffectPadFromKeyBoard call
+extern bool gbPadKeyboardDisabled;      // UpdatePads' keyboard binds
 extern bool gbPadMouseDisabled;         // UpdateMouse's device read
 extern bool gbPadMousePointersDisabled; // UpdateMouse's movement and wheel stores

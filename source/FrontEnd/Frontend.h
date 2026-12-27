@@ -88,15 +88,6 @@ enum eAudioOutputModes
     AE_NUM_OUTPUT_MODES,
 };
 
-// DisplayWarningScreenForUnboundControls
-enum
-{
-    REDEFINE_ERROR_UNBOUND_OK,
-    REDEFINE_ERROR_UNBOUND_FOOT,
-    REDEFINE_ERROR_UNBOUND_VEHICLE,
-    REDEFINE_ERROR_UNBOUND_GENERAL,
-};
-
 // DrawWindow's swirls
 enum
 {
@@ -166,10 +157,7 @@ enum
 #define SLIDER_SEGMENT_WIDTH 3.0f
 #define SLIDER_HOVER_HEIGHT 25
 
-// the warning screens' times, in ms: the one for unbound controls stays UNBOUND_WARNING_TIME, or until escape after
-// UNBOUND_WARNING_MIN_TIME; the user track scan's shows for at least USER_TRACK_SCAN_MIN_TIME
-#define UNBOUND_WARNING_TIME 7000
-#define UNBOUND_WARNING_MIN_TIME 1000
+// the user track scan's warning screen shows for at least this many ms
 #define USER_TRACK_SCAN_MIN_TIME 3000
 
 // the front end's "none" (as MenuSystem.h's MENU_NONE, which m_field30 holds with no CMenuSystem menu open): no language
@@ -275,8 +263,7 @@ enum
 #define NUM_REDEFINE_CAR_ACTIONS 25
 #define REDEFINE_COLUMN_WIDTH 75.0f
 #define REDEFINE_FLASH_TIME 150
-#define REDEFINE_NO_ACTION (-1)
-#define REDEFINE_COMBO (-2)
+#define MAX_REDEFINE_COLUMNS 4
 
 // the redefine screen's up and down keys and the menus' left and right keys repeat at most every this many ms
 #define MENU_KEY_REPEAT_TIME 200
@@ -406,10 +393,8 @@ private:
     eJOY_BUTTONS JoyButtonJustClicked;
 
 public:
-    bool m_field1ae8; // set when the action being defined is a button combination
 private:
     bool MenuIsAbleToQuit;
-    int8 DisplayWarningScreenForUnboundControls;
     bool DisplayWarningScreenForUserTrackScanning;
     int32 DefaultsFadeCounter;
     bool key_pressed[5];
@@ -418,7 +403,11 @@ private:
     int32 MouseInBounds;
     int32 CurrentMouseOption;
     bool m_bJustEnteredOption;
+
+public:
     bool m_EditingControlOptions;
+
+private:
     bool m_DeleteAllBoundControls;
     bool m_DeleteAllNextDefine;
     int32 OptionToChange;
@@ -485,9 +474,8 @@ public:
     bool CheckRedefineControlInput();
     bool ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption);
     void DrawControllerSetupScreen();
-    void DrawContollerScreenExtraText(int StartingYPos);
-    void DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen);
-    void CheckCodesForControls(int WhereInputHasCameFrom);
+    void DrawControllerBound(uint16 StartingYPos);
+    void CheckCodesForControls(int32 key);
     void RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOneMenu);
     void CentreMousePointer();
     void SetHelperText(int helper_type);

@@ -3,6 +3,7 @@
 #include "../App/Input/Keyboard.h"
 #include "../App/Skeleton.h"
 #include "../Audio/AudioStream.h"
+#include "../Core/Console.h"
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
@@ -20,6 +21,7 @@
 #include "ClientConfig.h"
 #include "DXUT/DXUTGui.h"
 #include "DXUT/FontFace.h"
+#include "Menu/ImGuiMenu.h"
 #include "Screenshot.h"
 #include "TextDraw/ModelPreview.h"
 #include "Windows/CmdProcs.h"
@@ -254,6 +256,96 @@ void GuiRecreateFonts()
     GuiUpdateLayout();
 }
 
+// the windows' commands. There are no windows before the first scene, and most are sa-mp's
+
+// held
+static bool s_bNetStats, s_bServerNetStats;
+
+static void CmdChatOpen(const char* params)
+{
+    if (s_initialised && !GuiIsMenuVisible() && !pCmdWindow->IsActive() && !pScoreBoard->m_bToggle && !pDialog->IsActive())
+        pCmdWindow->Open();
+}
+
+static void CmdChatToggle(const char* params)
+{
+    if (!s_initialised || GuiIsMenuVisible())
+        return;
+    if (pCmdWindow->IsActive())
+        pCmdWindow->Close();
+    else
+        pCmdWindow->Open();
+}
+
+static void CmdChatPageUp(const char* params)
+{
+    if (s_initialised && pNetGame && !pCmdWindow->IsImeActive())
+        pChatWindow->PageUp();
+}
+
+static void CmdChatPageDown(const char* params)
+{
+    if (s_initialised && pNetGame && !pCmdWindow->IsImeActive())
+        pChatWindow->PageDown();
+}
+
+static void CmdChatMode(const char* params)
+{
+    if (s_initialised)
+        pChatWindow->SwitchMode();
+}
+
+static void CmdScoreboard(const char* params)
+{
+    if (!s_initialised || GuiIsMenuVisible())
+        return;
+    if (pScoreBoard->m_bToggle)
+        pScoreBoard->Close(true);
+    else if (pNetGame)
+        pScoreBoard->Enable();
+}
+
+static void CmdDeathWindow(const char* params)
+{
+    if (s_initialised)
+        pDeathWindow->ToggleEnabled();
+}
+
+static void CmdScreenshot(const char* params)
+{
+    if (s_initialised)
+        ClientRequestScreenshot();
+}
+
+static void CmdShowHelp(const char* params)
+{
+    if (s_initialised && pNetGame && !GuiIsMenuVisible() && !pScoreBoard->m_bToggle)
+        pHelpDialog->Show();
+}
+
+static void CmdChangeClass(const char* params)
+{
+    if (s_initialised && pNetGame && !GuiIsMenuVisible())
+        pNetGame->GetPlayerPool()->GetLocalPlayer()->WantAnotherClass();
+}
+
+void GuiInitCommands()
+{
+    CConsole::AddCommand("chat_open", "open the chat input", CmdChatOpen, true);
+    CConsole::AddCommand("chat_toggle", "open or close the chat input", CmdChatToggle, true);
+    CConsole::AddCommand("chat_pageup", "scroll the chat up", CmdChatPageUp, true);
+    CConsole::AddCommand("chat_pagedown", "scroll the chat down", CmdChatPageDown, true);
+    CConsole::AddCommand("chat_mode", "hide the chat, then the hud too, then show both", CmdChatMode, true);
+    CConsole::AddCommand("scoreboard", "open or close the list of players", CmdScoreboard, true);
+    CConsole::AddCommand("deathwindow", "show or hide the list of kills", CmdDeathWindow, true);
+    CConsole::AddCommand("screenshot", "take a screenshot", CmdScreenshot, true);
+    CConsole::AddCommand("change_class", "choose the class again after the next death", CmdChangeClass, true);
+    CConsole::AddCommand("toggleconsole", "open or close the console", [](const char*) { CImGuiMenu::ToggleConsole(); }, true);
+    CConsole::AddCommand("showhelp", "show sa-mp's keys", CmdShowHelp, true);
+    CConsole::AddHoldCommand("netstats", "show the connection's statistics", [](const char*, bool bDown) { s_bNetStats = bDown; });
+    CConsole::AddHoldCommand("netstats_server", "show the server's network statistics", [](const char*, bool bDown) { s_bServerNetStats = bDown; });
+}
+
 void GuiProcess(bool bSceneSeen)
 {
     ZoneScopedN("GuiProcess");
@@ -275,12 +367,10 @@ void GuiProcess(bool bSceneSeen)
     if (pNetGame)
     {
         const bool bScoreBoard = pScoreBoard->m_bToggle;
-        pNetStats->m_bVisible = !bScoreBoard && AsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
-        pSvrNetStats->SetVisible(!bScoreBoard && !pNetStats->m_bVisible && AsyncKeyState(VK_F10));
+        pNetStats->m_bVisible = !bScoreBoard && s_bNetStats && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
+        pSvrNetStats->SetVisible(!bScoreBoard && !pNetStats->m_bVisible && s_bServerNetStats);
         if (bScoreBoard || pNetStats->m_bVisible || pSvrNetStats->m_bVisible)
             return;
-        if (AsyncKeyState(VK_F1))
-            pHelpDialog->Show();
     }
     pCmdWindow->EnableCursor();
 }
@@ -530,8 +620,6 @@ static void GuiHandleCharacter(WPARAM character)
         if (character == VK_ESCAPE)
             pDialog->Close(0);
     }
-    else if ((character == 'T' || character == 't' || character == '`') && !GuiIsMenuVisible())
-        pCmdWindow->Open();
 }
 
 // samp's ClientHandleKeyRelease
@@ -547,14 +635,6 @@ static void GuiHandleKeyRelease(WPARAM key)
             if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
                 pCmdWindow->Close();
             break;
-        case VK_PRIOR:
-            if (pNetGame && !pCmdWindow->IsImeActive())
-                pChatWindow->PageUp();
-            break;
-        case VK_NEXT:
-            if (pNetGame && !pCmdWindow->IsImeActive())
-                pChatWindow->PageDown();
-            break;
         case VK_UP:
             if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
                 pCmdWindow->RecallUp();
@@ -562,21 +642,6 @@ static void GuiHandleKeyRelease(WPARAM key)
         case VK_DOWN:
             if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
                 pCmdWindow->RecallDown();
-            break;
-        case VK_F6:
-            if (!pCmdWindow->IsActive())
-                pCmdWindow->Open();
-            else
-                pCmdWindow->Close();
-            break;
-        case VK_F7:
-            pChatWindow->SwitchMode();
-            break;
-        case VK_F8:
-            ClientRequestScreenshot();
-            break;
-        case VK_F9:
-            pDeathWindow->ToggleEnabled();
             break;
     }
 }
@@ -604,7 +669,7 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
     // samp's CInput and CDialog MsgProc both run the ime's static MsgProc, here once
     CDXUTIMEEditBox::StaticMsgProc(message, wparam, lparam);
 
-    // the chat input while open, else the scoreboard's tab and list
+    // the chat input while open, else the scoreboard's list
     if (pCmdWindow->IsActive() && !menu)
     {
         if (pCmdWindow->MsgProc(message, wparam, dialogLparam))
@@ -616,17 +681,6 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
     }
     else
     {
-        if (!menu && message == WM_KEYUP && wparam == VK_TAB)
-        {
-            if (!pScoreBoard->m_bToggle)
-            {
-                // samp's scoreboard is drawn only with a netgame
-                if (pNetGame)
-                    pScoreBoard->Enable();
-            }
-            else
-                pScoreBoard->Close(true);
-        }
         // its result is ignored, the game keeps the keys
         if (pScoreBoard->m_bToggle && !menu)
             pScoreBoard->MsgProc(message, wparam, dialogLparam);

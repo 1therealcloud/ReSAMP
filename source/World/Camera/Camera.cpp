@@ -65,6 +65,7 @@
 #include "../ZoneCull.h"
 // for the model IDs this file compares with
 #include "../../Animation/AnimManagerData.h"
+#include "../../App/Input/Binds.h"
 #include "../../App/Skeleton.h"
 #include "../../Core/Maths/Rect.h"
 #include "../../FrontEnd/Frontend.h"
@@ -1452,17 +1453,17 @@ void CCam::Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrie
         {
             bool SniperJustMovedByMouseWheel = false;
 
-            int MsZoomIn = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_IN);
-            int MsZoomOut = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_OUT);
+            const float fWheel = CPad::GetPad(0)->GetAmountWheelMoved();
+            const int32 wheelKey = BIND_KEY_MOUSE + (fWheel > 0.0f ? WHEEL_MS_UP : WHEEL_MS_DOWN);
 
-            if ((CPad::GetPad(0)->GetAmountWheelMoved() > 0.0f && MsZoomOut == WHEEL_MS_UP) || (CPad::GetPad(0)->GetAmountWheelMoved() < 0.0f && MsZoomOut == WHEEL_MS_DOWN))
+            if (fWheel != 0.0f && ControlsManager.IsBoundTo(PED_SNIPER_ZOOM_OUT, wheelKey))
             {
-                TargetFOV *= ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE) + 10000.0f) / 10000.0f;
+                TargetFOV *= ((CMaths::Abs(fWheel) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE) + 10000.0f) / 10000.0f;
                 SniperJustMovedByMouseWheel = true;
             }
-            else if ((CPad::GetPad(0)->GetAmountWheelMoved() > 0.0f && MsZoomIn == WHEEL_MS_UP) || (CPad::GetPad(0)->GetAmountWheelMoved() < 0.0f && MsZoomIn == WHEEL_MS_DOWN))
+            else if (fWheel != 0.0f && ControlsManager.IsBoundTo(PED_SNIPER_ZOOM_IN, wheelKey))
             {
-                TargetFOV /= ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE + 10000.0f) / 10000.0f);
+                TargetFOV /= ((CMaths::Abs(fWheel) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE + 10000.0f) / 10000.0f);
                 SniperJustMovedByMouseWheel = true;
             }
 

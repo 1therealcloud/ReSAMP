@@ -20,6 +20,7 @@
 #include "../FrontEnd/LoadingScreen.h"
 #include "../FrontEnd/Text.h"
 #include "../GUI/DXUT/DXUTGui.h"
+#include "../GUI/Gui.h"
 #include "../GUI/Menu/ExtraSettings.h"
 #include "../GUI/Menu/ImGuiMenu.h"
 #include "../GUI/Screenshot.h"
@@ -39,6 +40,7 @@
 #include "../World/Scene/PostEffects.h"
 #include "App.h"
 #include "Frame.h"
+#include "Input/Binds.h"
 #include "Internal.h"
 #include "Skeleton.h"
 #include "StartupLog.h"
@@ -323,10 +325,14 @@ static int GameMain(void* instance)
 #endif
     // 1ms sleeps for the frame limiter: sdl holds the 1ms timer period from its start
 
-    // console.ini, before the single instance check its multiprocess option skips and the log its start opens
-    CConsole::Init((std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING "console.ini").c_str());
+    // console.cfg, before the single instance check cl_multiprocess skips and the log its start opens
+    CConsole::Init((std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING).c_str());
     CConsoleWindow::Init();
     CDebugOverlay::Init();
+    ControlsManager.Init();
+    CBinds::Init();
+    GuiInitCommands();
+    CConsole::LoadConfig();
     // sampfuncs' multiprocess lets another copy run. this one is counted either way, a later copy may have it off
     bool bFirst = AcquireSingleInstance(AppClassName);
     if (!bFirst && !s_multiprocess.Get())
@@ -387,21 +393,23 @@ static int GameMain(void* instance)
 
     PSGLOBAL(m_field4) = instance;
 
-    ControlsManager.MakeControllerActionsBlank();
-    ControlsManager.InitDefaultControlConfiguration();
+    // the first start with binds: the game's keys are gta_sa.set's, which is loaded by now, if it had them
+    if (!CBinds::HasSaved())
+    {
+        if (CBinds::GetAll().empty())
+            CBinds::AddGameDefaults();
+        CBinds::AddClientDefaults();
+        CBinds::Save();
+    }
 
     DInput_InitMouseDevice(false);
     diPadInit();
-    if (PSGLOBAL(m_field20))
-        ControlsManager.InitDefaultControlConfigJoyPad(32);
 #if defined(PLATFORM_WINDOWS)
     SDL_SetWindowsMessageHook(SizeMoveHook, NULL);
 #endif
     SDL_AddEventWatch(EventWatch, NULL);
     // the gui's typing: sdl's text input, on for as long as the game runs as TranslateMessage's WM_CHARs were
     SDL_StartTextInput(gWindow);
-
-    ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(), FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
 #if defined(PLATFORM_WINDOWS)
     SDL_WaitThread(s_displayModesThread, NULL);
@@ -459,18 +467,6 @@ static int GameMain(void* instance)
     if (!bStartWindowed)
         SDL_ShowWindow(gWindow);
     SDL_HideCursor();
-
-    FILE* file = CFileMgr::OpenFile(CFileMgr::GetUserPath("gta_sa.set").c_str(), "rb", true);
-
-    if (file)
-    {
-        if (!ControlsManager.LoadSettings(file))
-        {
-            ControlsManager.ReinitControls();
-        }
-
-        CFileMgr::CloseFile(file);
-    }
 
     if (gbSaveDialogMode)
         FrontEndMenuManager.SaveSettings();

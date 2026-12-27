@@ -53,9 +53,9 @@ public:
     static CQueuedMessage BriefMessages[MAX_NUM_BRIEF_MESSAGES];
 
     static void Init();
-    static uint16 GetGxtStringLength(char* pGxtString);
+    static uint16 GetGxtStringLength(const char* pGxtString);
     static void GxtStringCopy(char* pDest, char* pSource, uint16 MaxLength);
-    static bool GxtStringCompare(char* pGxtString1, char* pGxtString2, uint16 NumOfCharsToCompare);
+    static bool GxtStringCompare(const char* pGxtString1, const char* pGxtString2, uint16 NumOfCharsToCompare);
     static void Process();
     static void Display(bool bBeforeFade);
     static void AddMessage(char* pText, uint32 Duration, uint16 Colour);

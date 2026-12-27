@@ -1,6 +1,7 @@
 // The imgui menu: dear imgui's context, its sdl3 input and its renderer on librw's device
 #include "ImGuiMenu.h"
 
+#include "../../App/Input/Binds.h"
 #include "../../App/Input/Keyboard.h"
 #include "../../Core/Console.h"
 #include "../../FrontEnd/Frontend.h"
@@ -29,6 +30,7 @@ static bool s_bInitialised;
 static bool s_bOpen;
 // the text the console's key types is dropped
 static bool s_bDropText;
+static SDL_Scancode s_consoleScancode;
 // a frame was built since the last draw
 static bool s_bFrameReady;
 // the last frame's drawing is the overlay's alone, CImGuiMenu::Frame can show it again
@@ -568,6 +570,20 @@ static void SetConsoleOpen(bool bOpen)
     ResetInput();
 }
 
+// sampfuncs': not over the pause menu or while sa-mp's chat input or a menu text field is
+static bool CanOpenConsole()
+{
+    bool bMenuTyping = s_bOpen && ImGui::GetIO().WantTextInput;
+    bool bChatTyping = pCmdWindow && pCmdWindow->IsActive();
+    return !FrontEndMenuManager.IsField5cSet() && !bMenuTyping && !bChatTyping;
+}
+
+void CImGuiMenu::ToggleConsole()
+{
+    if (s_bInitialised && (CConsoleWindow::IsOpen() || CanOpenConsole()))
+        SetConsoleOpen(!CConsoleWindow::IsOpen());
+}
+
 bool CImGuiMenu::WantsTextInput()
 {
     // the console has the keyboard while it's open
@@ -583,7 +599,7 @@ static bool ProcessKey(const SDL_Event& event)
 
     if (!key.down)
     {
-        if (scancode == SDL_SCANCODE_GRAVE)
+        if (scancode == s_consoleScancode)
             s_bDropText = false;
         if (s_bKeyTaken[scancode])
         {
@@ -606,19 +622,21 @@ static bool ProcessKey(const SDL_Event& event)
         s_bKeyTaken[scancode] = true;
         return true;
     }
-    if (CConsoleWindow::IsToggleKey(scancode))
+    const int32 bindKey = CBinds::GetKeyOf(key);
+    if (CBinds::IsConsoleKey(bindKey) && (CConsoleWindow::IsOpen() || CanOpenConsole()))
     {
-        // sampfuncs': not over the pause menu or while sa-mp's chat input or a menu text field is
-        bool bMenuTyping = s_bOpen && ImGui::GetIO().WantTextInput;
-        bool bChatTyping = pCmdWindow && pCmdWindow->IsActive();
-        if (CConsoleWindow::IsOpen() || (!FrontEndMenuManager.IsField5cSet() && !bMenuTyping && !bChatTyping))
+        s_bDropText = true;
+        s_consoleScancode = scancode;
+        // a key held from before keeps its release for the game
+        if (!key.repeat)
         {
-            if (!key.repeat)
-                SetConsoleOpen(!CConsoleWindow::IsOpen());
-            s_bDropText = true;
             s_bKeyTaken[scancode] = true;
-            return true;
+            if (CConsoleWindow::IsOpen())
+                SetConsoleOpen(false);
+            else
+                CBinds::RunConsoleKey(bindKey);
         }
+        return true;
     }
     if (!CImGuiMenu::IsOpen())
     {

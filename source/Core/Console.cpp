@@ -1,7 +1,6 @@
 #include "Console.h"
 
 #include "Charset.h"
-#include "IniFile.h"
 #include "Log.h"
 #include "Platform/platform.h"
 #include "_stl_extensions.h"
@@ -19,12 +18,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char* const CONSOLE_MACRO_SECTION = "macro";
+static const char* const CONSOLE_CONFIG_NAME = "console.cfg";
 
 // the oldest lines go past this many
 static const size_t CONSOLE_MAX_LINES = 2000;
-// macros in macros, this deep
-static const int CONSOLE_MAX_MACRO_DEPTH = 8;
+// aliases in aliases, this deep
+static const int CONSOLE_MAX_ALIAS_DEPTH = 8;
 // files run from files, this deep
 static const int CONSOLE_MAX_FILE_DEPTH = 8;
 static const size_t CONSOLE_MAX_HISTORY = 50;
@@ -36,10 +35,21 @@ struct Command
     ConsoleCommandProc proc;
     bool bBuiltIn;
     ConsoleNamedCommandProc namedProc;
+    // its name is with the '+'
+    ConsoleHoldCommandProc holdProc;
 };
 
-static CIniFile s_ini;
-static std::string s_iniPath;
+struct ConsoleAlias
+{
+    std::string name;
+    std::string text;
+};
+
+// with the slash
+static std::string s_folder;
+static std::vector<ConsoleConfigProc> s_configProcs;
+static bool s_bConfigLoaded;
+static bool s_bLoadingConfig;
 static bool s_bHoldSaving;
 
 // the log's lines, from any thread
@@ -49,7 +59,7 @@ static std::deque<std::string> s_lines;
 static uint64 s_firstLine;
 
 static std::vector<Command> s_commands;
-static CIniFile::KeyList s_macros;
+static std::vector<ConsoleAlias> s_aliases;
 static std::vector<std::string> s_history;
 static ConsoleUnknownCommandProc s_pUnknownCommandProc;
 
@@ -88,7 +98,7 @@ void CConVarBase::Changed()
     if (m_pChangeProc)
         m_pChangeProc(*this);
     if (HasFlag(CVAR_SAVE))
-        CConsole::SaveIni();
+        CConsole::SaveConfig();
 }
 
 static std::string ToText(int32 value)
@@ -287,30 +297,6 @@ bool CConVarList::TextToValue(const char* pText, int32& value) const
         return false;
     value = number;
     return true;
-}
-
-CIniFile& CConsole::GetIni()
-{
-    return s_ini;
-}
-
-void CConsole::HoldSaving(bool bHold)
-{
-    s_bHoldSaving = bHold;
-    if (!bHold)
-        SaveIni();
-}
-
-void CConsole::SaveIni()
-{
-    if (s_iniPath.empty() || s_bHoldSaving)
-        return;
-    for (const CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
-    {
-        if (variable->HasFlag(CVAR_SAVE))
-            s_ini.Set(CONSOLE_SECTION, variable->GetName(), variable->GetText().c_str());
-    }
-    s_ini.Save(s_iniPath.c_str());
 }
 
 // the output
@@ -524,15 +510,23 @@ void CConsole::AddCommand(const char* name, const char* description, ConsoleComm
         command->proc = proc;
         command->bBuiltIn = bBuiltIn;
         command->namedProc = NULL;
+        command->holdProc = NULL;
         return;
     }
-    s_commands.push_back({name, description ? description : "", proc, bBuiltIn, NULL});
+    s_commands.push_back({name, description ? description : "", proc, bBuiltIn, NULL, NULL});
 }
 
 void CConsole::AddNamedCommand(const char* name, const char* description, ConsoleNamedCommandProc proc)
 {
     AddCommand(name, description, NULL);
     FindCommand(name)->namedProc = proc;
+}
+
+void CConsole::AddHoldCommand(const char* name, const char* description, ConsoleHoldCommandProc proc)
+{
+    std::string down = std::string("+") + name;
+    AddCommand(down.c_str(), description, NULL, true);
+    FindCommand(down.c_str())->holdProc = proc;
 }
 
 bool CConsole::RemoveCommand(const char* name)
@@ -548,9 +542,32 @@ bool CConsole::RemoveCommand(const char* name)
     return false;
 }
 
+// the hold command a "-name" ends
+static const Command* FindReleased(const char* name)
+{
+    const Command* command = name[0] == '-' ? FindCommand((std::string("+") + (name + 1)).c_str()) : NULL;
+    return command && command->holdProc ? command : NULL;
+}
+
+static std::string* FindAlias(const char* name)
+{
+    for (auto& alias : s_aliases)
+    {
+        if (alias.name == name)
+            return &alias.text;
+    }
+    return NULL;
+}
+
+// an alias can't have one of these
+static bool IsNameTaken(const char* name)
+{
+    return FindCommand(name) || FindReleased(name) || CConVarBase::Find(name);
+}
+
 bool CConsole::HasCommand(const char* name)
 {
-    return FindCommand(name) || CConVarBase::Find(name);
+    return IsNameTaken(name) || FindAlias(name);
 }
 
 void CConsole::SetCommandDescription(const char* name, const char* description)
@@ -597,7 +614,13 @@ static void PrintAll()
     CLog::Print("* Console commands:");
     for (const Command* command : sorted)
     {
-        if (command->bBuiltIn)
+        if (command->bBuiltIn && !command->holdProc)
+            PrintCommand(*command);
+    }
+    CLog::Print("\n* Actions for bind, held while the key is:");
+    for (const Command* command : sorted)
+    {
+        if (command->holdProc)
             PrintCommand(*command);
     }
     CLog::Print("\n* Console variables:");
@@ -628,6 +651,8 @@ static void CmdHelp(const char* params)
         PrintCommand(*command);
     else if (const CConVarBase* variable = CConVarBase::Find(params))
         PrintVariable(*variable);
+    else if (const std::string* alias = FindAlias(params))
+        PrintColumns(params, *alias);
     else
         CLog::Print("! Unknown command '%s'", params);
 }
@@ -705,6 +730,64 @@ static void CmdClear(const char* params)
     CConsole::Clear();
 }
 
+static void CmdAlias(const char* params)
+{
+    std::string line = params;
+    if (line.empty())
+    {
+        if (s_aliases.empty())
+            CLog::Print("no aliases, make one: alias <name> \"<commands>\"");
+        for (const auto& alias : s_aliases)
+            PrintColumns(alias.name, alias.text);
+        return;
+    }
+
+    std::string name = CConsole::GetLineName(line);
+    size_t start = line.find_first_not_of(' ', name.size());
+    std::string* current = FindAlias(name.c_str());
+    if (start == std::string::npos)
+    {
+        if (current)
+            PrintColumns(name, *current);
+        else
+            CLog::Print("! no alias '%s'", name.c_str());
+        return;
+    }
+    if (name.empty() || name.find('"') != std::string::npos)
+    {
+        CLog::Print("! '%s' can't be a name", name.c_str());
+        return;
+    }
+    if (IsNameTaken(name.c_str()))
+    {
+        CLog::Print("! '%s' is a command or a variable already", name.c_str());
+        return;
+    }
+
+    std::string text = CConsole::Unquote(line.substr(start));
+    if (current && *current == text)
+        return;
+    if (current)
+        *current = text;
+    else
+        s_aliases.push_back({name, text});
+    CConsole::SaveConfig();
+}
+
+static void CmdUnalias(const char* params)
+{
+    for (auto it = s_aliases.begin(); it != s_aliases.end(); ++it)
+    {
+        if (it->name == params)
+        {
+            s_aliases.erase(it);
+            CConsole::SaveConfig();
+            return;
+        }
+    }
+    CLog::Print("! no alias '%s'", params);
+}
+
 void CConsole::FindCompletions(const char* text, std::vector<ConsoleCompletion>& completions)
 {
     completions.clear();
@@ -722,10 +805,10 @@ void CConsole::FindCompletions(const char* text, std::vector<ConsoleCompletion>&
         if (strncmp(variable->GetName(), text, length) == 0)
             completions.push_back({variable->GetName(), COMPLETION_VARIABLE});
     }
-    for (const auto& macro : s_macros)
+    for (const auto& alias : s_aliases)
     {
-        if (strncmp(macro.first.c_str(), text, length) == 0)
-            completions.push_back({macro.first.c_str(), COMPLETION_MACRO});
+        if (strncmp(alias.name.c_str(), text, length) == 0)
+            completions.push_back({alias.name.c_str(), COMPLETION_ALIAS});
     }
     std::sort(completions.begin(), completions.end(), [](const ConsoleCompletion& a, const ConsoleCompletion& b) { return strcmp(a.pText, b.pText) < 0; });
     // nothing more to complete, a variable's shows its value
@@ -733,44 +816,14 @@ void CConsole::FindCompletions(const char* text, std::vector<ConsoleCompletion>&
         completions.clear();
 }
 
-static bool IsWordChar(char c)
-{
-    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
-}
-
-// [macro]'s names as whole words become their text, the macros in that too
-static void ExpandMacros(std::string& text)
-{
-    for (int depth = 0; depth < CONSOLE_MAX_MACRO_DEPTH; depth++)
-    {
-        bool bReplaced = false;
-        for (const auto& macro : s_macros)
-        {
-            const std::string& name = macro.first;
-            if (name.empty())
-                continue;
-            size_t pos = 0;
-            while ((pos = text.find(name, pos)) != std::string::npos)
-            {
-                size_t end = pos + name.size();
-                if ((pos > 0 && IsWordChar(text[pos - 1])) || (end < text.size() && IsWordChar(text[end])))
-                {
-                    pos = end;
-                    continue;
-                }
-                text.replace(pos, name.size(), macro.second);
-                pos += macro.second.size();
-                bReplaced = true;
-            }
-        }
-        if (!bReplaced)
-            break;
-    }
-}
-
 // "name" switches a switch and shows the rest, "name value" sets it
 static void ExecuteVariable(CConVarBase& variable, const char* params)
 {
+    if (s_bLoadingConfig)
+    {
+        variable.LoadText(params);
+        return;
+    }
     if (!*params && !variable.IsSwitch())
     {
         PrintVariable(variable);
@@ -786,54 +839,95 @@ static void ExecuteVariable(CConVarBase& variable, const char* params)
     PrintValue(variable);
 }
 
-static void ExecuteLine(std::string line)
+// from the first character that isn't blank to the last
+static std::string TrimLine(const std::string& line)
 {
     size_t start = line.find_first_not_of(' ');
-    if (start == std::string::npos)
+    return start == std::string::npos ? std::string() : line.substr(start, line.find_last_not_of(' ') - start + 1);
+}
+
+std::string CConsole::GetLineName(const std::string& line)
+{
+    size_t start = line.find_first_not_of(' ');
+    return start == std::string::npos ? std::string() : line.substr(start, line.find_first_of("; ", start) - start);
+}
+
+std::string CConsole::Unquote(const std::string& text)
+{
+    if (text.size() >= 2 && text.front() == '"' && text.back() == '"')
+        return TrimLine(text.substr(1, text.size() - 2));
+    return text;
+}
+
+std::string CConsole::Quote(const std::string& text)
+{
+    return "\"" + text + "\"";
+}
+
+static void ExecuteAlias(const char* name, const std::string& text, const std::string& params)
+{
+    static int s_depth;
+    if (s_depth >= CONSOLE_MAX_ALIAS_DEPTH)
+    {
+        CLog::Print("! alias '%s' runs itself or is too deep", name);
         return;
-    size_t end = line.find_last_not_of(' ');
-    line = line.substr(start, end - start + 1);
+    }
+    // a copy, the alias may change what it is
+    std::string line = params.empty() ? text : text + " " + params;
+    s_depth++;
+    CConsole::Execute(line.c_str());
+    s_depth--;
+}
+
+// a trimmed line
+static void ExecuteLine(const std::string& line)
+{
+    if (line.empty())
+        return;
 
     size_t space = line.find(' ');
     std::string name = line.substr(0, space);
     std::string params = space == std::string::npos ? std::string() : line.substr(line.find_first_not_of(' ', space));
 
-    const Command* command = FindCommand(name.c_str());
-    if (!command)
+    if (const Command* command = FindCommand(name.c_str()))
     {
-        if (CConVarBase* variable = CConVarBase::Find(name.c_str()))
-        {
-            ExecuteVariable(*variable, params.c_str());
-            return;
-        }
-        if (s_pUnknownCommandProc && s_pUnknownCommandProc(line.c_str()))
-            return;
-        CLog::Print("Unknown command '%s'", name.c_str());
-        return;
+        if (command->holdProc)
+            command->holdProc(name.c_str() + 1, true);
+        else if (command->namedProc)
+            command->namedProc(name.c_str(), params.c_str());
+        else
+            command->proc(params.c_str());
     }
-    if (command->namedProc)
-        command->namedProc(name.c_str(), params.c_str());
-    else
-        command->proc(params.c_str());
+    else if (const Command* released = FindReleased(name.c_str()))
+        released->holdProc(name.c_str() + 1, false);
+    else if (CConVarBase* variable = CConVarBase::Find(name.c_str()))
+        ExecuteVariable(*variable, params.c_str());
+    else if (const std::string* alias = FindAlias(name.c_str()))
+        ExecuteAlias(name.c_str(), *alias, params);
+    else if (!s_pUnknownCommandProc || !s_pUnknownCommandProc(line.c_str()))
+        CLog::Print("Unknown command '%s'", name.c_str());
 }
 
-// a ';' ends a line only before a known name, a script's or a plugin's command may have it in its text. At the end it's
-// dropped after the console's own names
+// a ';' ends the console's own commands, a script's or a plugin's may have it in its text and ends only before a known name
 static bool IsSeparator(const std::string& line, size_t start, size_t pos)
 {
-    size_t next = line.find_first_not_of("; ", pos);
-    if (next != std::string::npos)
-        return CConsole::HasCommand(line.substr(next, line.find_first_of("; ", next) - next).c_str());
-    size_t first = line.find_first_not_of(' ', start);
-    std::string name = line.substr(first, line.find_first_of("; ", first) - first);
+    std::string name = CConsole::GetLineName(line.substr(start, pos - start));
     const Command* command = FindCommand(name.c_str());
-    return command ? command->bBuiltIn : CConVarBase::Find(name.c_str()) != NULL;
+    if (command ? command->bBuiltIn : name.empty() || CConsole::HasCommand(name.c_str()))
+        return true;
+    size_t next = line.find_first_not_of("; ", pos);
+    return next != std::string::npos && CConsole::HasCommand(CConsole::GetLineName(line.substr(next)).c_str());
 }
 
-void CConsole::Execute(const char* text)
+void CConsole::Split(const char* text, std::vector<std::string>& lines)
 {
     std::string line = text;
-    ExpandMacros(line);
+    lines.clear();
+    auto add = [&lines](const std::string& part) {
+        std::string trimmed = TrimLine(part);
+        if (!trimmed.empty())
+            lines.push_back(trimmed);
+    };
 
     size_t start = 0;
     bool bQuoted = false;
@@ -843,17 +937,23 @@ void CConsole::Execute(const char* text)
             bQuoted = !bQuoted;
         if (line[i] != ';' || bQuoted || !IsSeparator(line, start, i))
             continue;
-        ExecuteLine(line.substr(start, i - start));
+        add(line.substr(start, i - start));
         start = i + 1;
     }
-    ExecuteLine(line.substr(start));
+    add(line.substr(start));
+}
+
+void CConsole::Execute(const char* text)
+{
+    std::vector<std::string> lines;
+    Split(text, lines);
+    for (const std::string& line : lines)
+        ExecuteLine(line);
 }
 
 static FILE* OpenConfig(const std::string& name)
 {
-    // the folder of the ini
-    size_t slash = s_iniPath.find_last_of("/\\");
-    std::string path = (slash == std::string::npos ? std::string() : s_iniPath.substr(0, slash + 1)) + name;
+    std::string path = s_folder + name;
     FILE* file = GameFOpen(path.c_str(), "rb");
     return file ? file : GameFOpen((path + ".cfg").c_str(), "rb");
 }
@@ -885,7 +985,13 @@ bool CConsole::ExecuteFile(const char* name)
         size_t first = line.find_first_not_of(' ');
         // the comments' lines
         if (first != std::string::npos && line[first] != '#' && line[first] != ';' && line.compare(first, 2, "//") != 0)
-            Execute(line.c_str());
+        {
+            // one command a line there, any text may be in its quotes
+            if (s_bLoadingConfig)
+                ExecuteLine(TrimLine(line));
+            else
+                Execute(line.c_str());
+        }
         start = end + 1;
     }
     s_depth--;
@@ -918,21 +1024,69 @@ const std::vector<std::string>& CConsole::GetHistory()
     return s_history;
 }
 
+// console.cfg
+
+void CConsole::AddConfigProc(ConsoleConfigProc proc)
+{
+    s_configProcs.push_back(proc);
+}
+
+bool CConsole::IsLoadingConfig()
+{
+    return s_bLoadingConfig;
+}
+
+void CConsole::LoadConfig()
+{
+    s_bLoadingConfig = true;
+    ExecuteFile(CONSOLE_CONFIG_NAME);
+    s_bLoadingConfig = false;
+    s_bConfigLoaded = true;
+}
+
+void CConsole::HoldSaving(bool bHold)
+{
+    s_bHoldSaving = bHold;
+    if (!bHold)
+        SaveConfig();
+}
+
+void CConsole::SaveConfig()
+{
+    if (!s_bConfigLoaded || s_bHoldSaving)
+        return;
+
+    std::vector<std::string> lines = {"// the game writes this file, your own commands go to autoexec.cfg"};
+    for (ConsoleConfigProc proc : s_configProcs)
+        proc(lines);
+    for (const ConsoleAlias& alias : s_aliases)
+        lines.push_back("alias " + alias.name + " " + Quote(alias.text));
+    for (const CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
+    {
+        if (variable->HasFlag(CVAR_SAVE))
+            lines.push_back(std::string(variable->GetName()) + " " + variable->GetText());
+    }
+
+    std::string data;
+    for (const std::string& line : lines)
+        data += line + "\r\n";
+    static std::string s_saved;
+    if (data == s_saved)
+        return;
+    FILE* file = GameFOpen((s_folder + CONSOLE_CONFIG_NAME).c_str(), "wb");
+    if (!file)
+        return;
+    fwrite(data.data(), 1, data.size(), file);
+    fclose(file);
+    s_saved = data;
+}
+
 // the console
 
-void CConsole::Init(const char* pIniPath)
+void CConsole::Init(const char* pFolder)
 {
-    s_iniPath = pIniPath;
-    s_ini.Load(pIniPath);
+    s_folder = pFolder;
     CLog::SetListener(AddLine);
-
-    for (CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
-    {
-        const std::string* value = variable->HasFlag(CVAR_SAVE) ? s_ini.Get(CONSOLE_SECTION, variable->GetName()) : NULL;
-        if (value)
-            variable->LoadText(value->c_str());
-    }
-    s_ini.GetKeys(CONSOLE_MACRO_SECTION, s_macros);
 
     AddCommand("help", "show all commands and variables, or one: help <name>", CmdHelp, true);
     AddCommand("cmdlist", "sampfuncs' name for help", CmdHelp, true);
@@ -941,6 +1095,8 @@ void CConsole::Init(const char* pIniPath)
     AddCommand("toggle", "switch a variable between 0 and 1: toggle <name>", CmdToggle, true);
     AddCommand("exec", "run the commands of a file from the user files: exec <file.cfg>", CmdExec, true);
     AddCommand("clear", "clear console output", CmdClear, true);
+    AddCommand("alias", "name a few commands, or show the names there are: alias <name> \"<commands>\"", CmdAlias, true);
+    AddCommand("unalias", "forget an alias: unalias <name>", CmdUnalias, true);
 }
 
 void CConsole::Shutdown()

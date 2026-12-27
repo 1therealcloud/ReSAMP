@@ -22,6 +22,7 @@ public:
     static bool IsOpen();
     // the menu
     static void SetOpen(bool bOpen);
+    static void ToggleConsole();
 
     // a menu text field has the focus or the console is open, the keyboard is theirs
     static bool WantsTextInput();

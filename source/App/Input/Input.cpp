@@ -588,6 +588,11 @@ bool gtaTranslateKey(RsKeyCodes* ck, SDL_Scancode scancode, SDL_Keycode key)
             *ck = rsSCROLL_LOCK;
             return true;
 
+        // the console's by its place, the layouts have other characters there
+        case SDL_SCANCODE_GRAVE:
+            *ck = (RsKeyCodes)'`';
+            return true;
+
         case SDL_SCANCODE_BACKSPACE:
             *ck = rsBACKSP;
             return true;

@@ -56,7 +56,7 @@ enum : uint32
     COLOUR_SCROLL_HOVERED = 0xff6a6a6a,
     COLOUR_SCROLL_ACTIVE = 0xff4e4e4e,
     COLOUR_OWNED_COMMAND = 0xff9cb2d8,
-    COLOUR_MACRO = 0xffb9d99d,
+    COLOUR_ALIAS = 0xffb9d99d,
     COLOUR_VARIABLE = 0xffd9c79d,
     // over the character it replaces
     COLOUR_OVERWRITE_CARET = 0x80d5dadd,
@@ -93,8 +93,6 @@ static const float OPTIONS_BOX = 12.0f;
 static const float OPTIONS_BOX_INSET = 2.0f;
 static const char* const CONSOLE_TITLE = "{D1CEC1}console";
 
-static const char* const aRectKeys[4] = {"x", "y", "width", "height"};
-
 struct ColourRun
 {
     uint32 start;
@@ -111,7 +109,12 @@ struct Line
 };
 
 // the window's place and size at CONSOLE_BASE_FONT_SIZE, they grow with the font as the rest
-static int32 s_aRect[4] = {20, 20, 600, 500};
+static CConVar<int32> s_aRect[4] = {
+    {"con_x", 20, "Console window's place from the left", CVAR_SAVE},
+    {"con_y", 20, "Console window's place from the top", CVAR_SAVE},
+    {"con_width", 600, 100, 10000, "Console window's width", CVAR_SAVE},
+    {"con_height", 500, 100, 10000, "Console window's height", CVAR_SAVE},
+};
 
 // the console's lines, as they're drawn
 static std::deque<Line> s_lines;
@@ -125,10 +128,11 @@ static ImFont* s_pTitleFont;
 
 // the window's frame after it opened: its place and the focus
 static bool s_bAppearing;
-// its place is set again at another scale. s_aRect changes only when the user moves it, not when a small screen does
+// its place is set again at another scale. s_aRect changes only when the user moved it, not when a small screen did
 static float s_fScale;
 static ImVec2 s_lastPos;
 static ImVec2 s_lastSize;
+static bool s_bMoved;
 static bool s_bOptionsOpen;
 static bool s_bOptionsAppearing;
 static char s_szInput[512];
@@ -285,23 +289,27 @@ static void CmdChatCommands(const char* params)
 
 // the window
 
-void CConsoleWindow::Init()
+// where the user left it, once and not at each step of a drag
+static void StoreRect()
 {
+    if (!s_bMoved)
+        return;
+    s_bMoved = false;
+    const float aRect[4] = {s_lastPos.x, s_lastPos.y, s_lastSize.x, s_lastSize.y};
+    CConsole::HoldSaving(true);
     for (int32 i = 0; i < 4; i++)
-        CConsole::GetIni().Get(CONSOLE_SECTION, aRectKeys[i], s_aRect[i]);
-    CConsole::AddCommand("chatcmds", "show all samp chat commands", CmdChatCommands, true);
+        s_aRect[i].Set((int32)SDL_roundf(aRect[i] / s_fScale));
+    CConsole::HoldSaving(false);
 }
 
-static void SaveRect()
+void CConsoleWindow::Init()
 {
-    for (int32 i = 0; i < 4; i++)
-        CConsole::GetIni().Set(CONSOLE_SECTION, aRectKeys[i], s_aRect[i]);
-    CConsole::SaveIni();
+    CConsole::AddCommand("chatcmds", "show all samp chat commands", CmdChatCommands, true);
 }
 
 void CConsoleWindow::Shutdown()
 {
-    SaveRect();
+    StoreRect();
 }
 
 void CConsoleWindow::InitFonts()
@@ -329,13 +337,8 @@ void CConsoleWindow::SetOpen(bool bOpen)
     else
     {
         s_bOptionsOpen = false;
-        SaveRect();
+        StoreRect();
     }
-}
-
-bool CConsoleWindow::IsToggleKey(int scancode)
-{
-    return scancode == SDL_SCANCODE_GRAVE;
 }
 
 // drawing
@@ -521,8 +524,8 @@ static ImU32 SuggestionColour(eConsoleCompletion type)
             return Argb(COLOUR_OWNED_COMMAND);
         case COMPLETION_VARIABLE:
             return Argb(COLOUR_VARIABLE);
-        case COMPLETION_MACRO:
-            return Argb(COLOUR_MACRO);
+        case COMPLETION_ALIAS:
+            return Argb(COLOUR_ALIAS);
         default:
             return Argb(COLOUR_COMMAND);
     }
@@ -814,10 +817,11 @@ static void DrawWindow(float k)
     bool bPlaced = s_bAppearing || k != s_fScale;
     if (bPlaced)
     {
+        StoreRect();
         // kept on the screen
-        ImVec2 size(SDL_roundf(s_aRect[2] * k), SDL_roundf(s_aRect[3] * k));
-        float x = SDL_clamp(SDL_roundf(s_aRect[0] * k), 50.0f - size.x, io.DisplaySize.x - 50.0f);
-        float y = SDL_clamp(SDL_roundf(s_aRect[1] * k), 0.0f, io.DisplaySize.y - 50.0f);
+        ImVec2 size(SDL_roundf(s_aRect[2].Get() * k), SDL_roundf(s_aRect[3].Get() * k));
+        float x = SDL_clamp(SDL_roundf(s_aRect[0].Get() * k), 50.0f - size.x, io.DisplaySize.x - 50.0f);
+        float y = SDL_clamp(SDL_roundf(s_aRect[1].Get() * k), 0.0f, io.DisplaySize.y - 50.0f);
         ImGui::SetNextWindowPos(ImVec2(x, y));
         ImGui::SetNextWindowSize(size);
         if (s_bAppearing)
@@ -861,10 +865,7 @@ static void DrawWindow(float k)
 
         if (!bPlaced && (pos.x != s_lastPos.x || pos.y != s_lastPos.y || size.x != s_lastSize.x || size.y != s_lastSize.y))
         {
-            s_aRect[0] = (int32)SDL_roundf(pos.x / k);
-            s_aRect[1] = (int32)SDL_roundf(pos.y / k);
-            s_aRect[2] = (int32)SDL_roundf(size.x / k);
-            s_aRect[3] = (int32)SDL_roundf(size.y / k);
+            s_bMoved = true;
         }
         s_lastPos = pos;
         s_lastSize = size;

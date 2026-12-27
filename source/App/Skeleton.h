@@ -4,7 +4,6 @@
 enum RsInputDeviceType
 {
     rsKEYBOARD,
-    rsPAD,
 };
 
 enum RsEventStatus
@@ -27,8 +26,6 @@ enum RsEvent
     rsKEYDOWN,
     rsKEYUP,
     rsQUITAPP,
-    rsPADBUTTONDOWN,
-    rsPADBUTTONUP,
 };
 
 typedef RsEventStatus (*RsInputEventHandler)(RsEvent, void*);
@@ -48,7 +45,6 @@ struct RsGlobalType
     rw::bool32 quit;
     void* ps; // the platform's globals (psGlobalType)
     RsInputDevice keyboard;
-    RsInputDevice pad;
 };
 
 extern RsGlobalType RsGlobal;
@@ -130,7 +126,6 @@ RsEventStatus AppEventHandler(RsEvent event, void* param);
 
 rw::bool32 RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);
 RsEventStatus RsKeyboardEventHandler(RsEvent event, void* param);
-RsEventStatus RsPadEventHandler(RsEvent event, void* param);
 
 rw::bool32 RsRwInitialize(void* displayID);
 void RsRwTerminate();

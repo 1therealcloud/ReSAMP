@@ -95,7 +95,6 @@ CMenuManager::CMenuManager()
     SetDefaultPreferences(SCR_CONTROLLER_CONFIG_PC);
     m_fieldec = NULL;
     pControlEdit = NULL;
-    m_field1ae8 = false;
     m_PrefsLastUserTrackID = 0;
     m_ControlMethod = 0;
     CCamera::m_bUseMouse3rdPerson = true;
@@ -452,38 +451,7 @@ void CMenuManager::DrawBackground()
             break;
     }
 
-    if (DisplayWarningScreenForUnboundControls)
-    {
-        static uint32 LastFrame = GETTIMEINMILLISECONDS();
-        static bool GetNewTime;
-        if (GetNewTime)
-        {
-            LastFrame = GETTIMEINMILLISECONDS();
-            GetNewTime = false;
-        }
-
-        switch (DisplayWarningScreenForUnboundControls)
-        {
-            case REDEFINE_ERROR_UNBOUND_FOOT:
-                MessageScreen("FEC_ER3", false, false);
-                break;
-            case REDEFINE_ERROR_UNBOUND_VEHICLE:
-                MessageScreen("FEC_ER2", false, false);
-                break;
-            default:
-                MessageScreen("FEC_ERI", false, false);
-                break;
-        }
-
-        RenderFontBuffer();
-        if (GETTIMEINMILLISECONDS() - LastFrame > UNBOUND_WARNING_TIME ||
-            (CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && GETTIMEINMILLISECONDS() - LastFrame > UNBOUND_WARNING_MIN_TIME))
-        {
-            DisplayWarningScreenForUnboundControls = REDEFINE_ERROR_UNBOUND_OK;
-            GetNewTime = true;
-        }
-    }
-    else if (DisplayWarningScreenForUserTrackScanning)
+    if (DisplayWarningScreenForUserTrackScanning)
     {
         static uint32 LastFrame = GETTIMEINMILLISECONDS();
         static bool GetNewTime = true;
@@ -637,12 +605,8 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
         CFont::SetRightJustifyWrap(ScreenCentreX(10.0f));
     }
 
-    if (CurrentScreen == SCR_CONTROLLER_REDEFINE)
-    {
-        if (m_EditingControlOptions)
-            OptionHighlighted = false;
-        DrawContollerScreenExtraText(-8);
-    }
+    if (CurrentScreen == SCR_CONTROLLER_REDEFINE && m_EditingControlOptions)
+        OptionHighlighted = false;
 
     int32 MenuOptionStartingX = MENU_OPTION_START_X;
     int32 MenuOptionStartingY = MENU_OPTION_START_Y;
@@ -1583,7 +1547,6 @@ void CMenuManager::SwitchMenuOnAndOff()
                 SaveSettings();
                 pControlEdit = NULL;
                 m_fieldec = NULL;
-                m_field1ae8 = false;
                 m_field32 = false;
                 m_field33 = false;
                 m_EditingControlOptions = false;
@@ -1805,7 +1768,6 @@ void CMenuManager::CheckSliderMovement(int8 LeftRight)
 void CMenuManager::SwitchToNewScreen(int8 newCurrentScreen)
 {
     PreviousScreen = CurrentScreen;
-    DisplayWarningScreenForUnboundControls = REDEFINE_ERROR_UNBOUND_OK;
     ResetHelperText();
     if (CurrentScreen == SCR_DISPLAY)
     {

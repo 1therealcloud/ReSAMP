@@ -1,6 +1,7 @@
 #include "Pad.h"
 
 #include "../../App/App.h"
+#include "../../App/Input/Binds.h"
 #include "../../App/Skeleton.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
@@ -196,11 +197,11 @@ bool gbPadKeyboardDisabled;
 bool gbPadMouseDisabled;
 bool gbPadMousePointersDisabled;
 
-void CPad::UpdateMouse()
+bool CPad::UpdateMouse()
 {
     ZoneScopedN("CPad::UpdateMouse");
     if (!IsForeground())
-        return;
+        return false;
 
     if (!PsGlobal.m_field1c)
     {
@@ -209,13 +210,13 @@ void CPad::UpdateMouse()
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
         if (!PsGlobal.m_field1c)
-            return;
+            return false;
     }
 
     MouseState state;
     // sa-mp: while its cursor is up the read is skipped and the last state stays
     if (gbPadMouseDisabled || DInput8_GetMouseState(&state) < 0)
-        return;
+        return false;
     // windowed: clicks and drags on the frame stay out of the game
     if (IsMouseOutsideGameWindow())
         memset(&state, 0, sizeof(state));
@@ -255,6 +256,7 @@ void CPad::UpdateMouse()
 
     if (NewMouseControllerState.CheckForInput())
         LastTimeTouched = CTimer::GetTimeInMilliseconds();
+    return true;
 }
 
 CControllerState CPad::ReconcileTwoControllersInput(const CControllerState& From1rstController, const CControllerState& From2ndController)
@@ -1615,14 +1617,12 @@ void CPad::Initialise()
 void CPad::UpdatePads()
 {
     ZoneScopedN("CPad::UpdatePads");
-    Pads[0].UpdateMouse();
+    const bool bNewMouse = Pads[0].UpdateMouse();
     CapturePad(0);
 
-    ControlsManager.ClearSimButtonPressCheckers();
+    CBinds::Update(Pads[0].NewMouseControllerState, bNewMouse, ControlsManager.m_NewJoyState);
     // sa-mp: the chat, dialogs and class selection keep the keyboard from the pad
-    if (!gbPadKeyboardDisabled)
-        ControlsManager.AffectPadFromKeyBoard();
-    ControlsManager.AffectPadFromMouse();
+    ControlsManager.AffectPad(!gbPadKeyboardDisabled);
 
     Pads[0].Update(0);
     Pads[1].Update(1);
