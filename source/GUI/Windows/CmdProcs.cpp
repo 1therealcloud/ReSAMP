@@ -17,7 +17,6 @@
 #include "../../World/Camera/Camera.h"
 #include "../../World/Entity/Entity.h"
 #include "../../World/Objects/Object.h"
-#include "../../World/Streaming/Streaming.h"
 #include "../../World/Streaming/StreamingUtil.h"
 #include "../ClientConfig.h"
 #include "../DXUT/FontRender.h"
@@ -26,7 +25,6 @@
 #include "../Labels/Label.h"
 #include "ChatWindow.h"
 #include "CmdWindow.h"
-#include "DeathWindow.h"
 
 #include <SDL3/SDL_events.h>
 
@@ -37,7 +35,6 @@
 
 bool g_bShowVehicleInfo;
 bool g_bCameraTargetLabels;
-bool g_bObjectLighting = true;
 
 void cmdQuit(char*)
 {
@@ -153,20 +150,6 @@ void cmdNameTagStatus(char*)
         pNetGame->ToggleNameTagStatus();
 }
 
-void cmdTestDeathWindow(char*)
-{
-    if (!pDeathWindow)
-        return;
-    pDeathWindow->AddMessage("Pooper", "Pooper333", 0xffffffff, 0xffffffff, 1);
-    pDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 5);
-    pDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 15);
-    pDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 14);
-    pDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 2);
-    pDeathWindow->AddMessage(nullptr, "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 5);
-    pDeathWindow->AddMessage(nullptr, "Pooper", 0xffffffff, 0xffffffff, 255);
-    pDeathWindow->AddMessage("Pooper", "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 0);
-}
-
 void cmdHeadMove(char*)
 {
     g_bHeadMove = !g_bHeadMove;
@@ -188,12 +171,6 @@ void cmdFpsLimit(char* params)
     if (g_pConfig)
         g_pConfig->Write("fpslimit", value);
     pChatWindow->AddInfoMessage("-> Frame Limiter: %u", value);
-}
-
-// samp prints the streaming budget
-void cmdMem(char*)
-{
-    pChatWindow->AddDebugMessage("Memory: %u", CStreaming::ms_memoryAvailable);
 }
 
 void cmdRcon(char* params)
@@ -225,17 +202,6 @@ void cmdDebugLabels(char*)
 void cmdCameraTargetLabels(char*)
 {
     g_bCameraTargetLabels = !g_bCameraTargetLabels;
-}
-
-void cmdToggleObjectLight(char*)
-{
-    g_bObjectLighting = !g_bObjectLighting;
-}
-
-bool ObjectLightingEnabled(CObject* pObject)
-{
-    // script objects are the server's
-    return g_bObjectLighting || !pNetGame || pObject->ObjectCreatedBy != MISSION_OBJECT;
 }
 
 static const float VEHICLE_INFO_DISTANCE = 20.0f;
@@ -368,9 +334,6 @@ void ClientDrawDebugLabels()
         DrawCameraTargetLabels();
 }
 
-// empty in samp too
-void cmdCmpStat(char*) {}
-
 void cmdInterior(char*)
 {
     CPlayerPed* ped = FindPlayerPed();
@@ -397,17 +360,13 @@ void SetupCommands()
     pCmdWindow->AddCommand("save", cmdSavePos);
     pCmdWindow->AddCommand("rs", cmdRawSave);
     pCmdWindow->AddCommand("rcon", cmdRcon);
-    pCmdWindow->AddCommand("mem", cmdMem);
     pCmdWindow->AddCommand("fpslimit", cmdFpsLimit);
     pCmdWindow->AddCommand("pagesize", cmdPageSize);
     pCmdWindow->AddCommand("fontsize", cmdFontSize);
     pCmdWindow->AddCommand("nametagstatus", cmdNameTagStatus);
     pCmdWindow->AddCommand("timestamp", cmdTimestamp);
     pCmdWindow->AddCommand("headmove", cmdHeadMove);
-    pCmdWindow->AddCommand("testdw", cmdTestDeathWindow);
     pCmdWindow->AddCommand("interior", cmdInterior);
-    pCmdWindow->AddCommand("togobjlight", cmdToggleObjectLight);
-    pCmdWindow->AddCommand("cmpstat", cmdCmpStat);
     pCmdWindow->AddCommand("dl", cmdDebugLabels);
     pCmdWindow->AddCommand("ctd", cmdCameraTargetLabels);
     pCmdWindow->AddCommand("audiomsg", cmdAudioMsg);

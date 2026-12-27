@@ -2,7 +2,6 @@
 
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Templates/PtrList.h"
-#include "../../GUI/Windows/CmdProcs.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
@@ -876,7 +875,7 @@ bool CObject::SetupLighting()
         WorldReplaceNormalLightsWithScorched(Scene.world, 0.18f);
         return true;
     }
-    if (m_nFlags.bLightObject && ObjectLightingEnabled(this))
+    if (m_nFlags.bLightObject)
     {
         ActivateDirectional();
         return CRenderer::SetupVehiclePedLights(this);

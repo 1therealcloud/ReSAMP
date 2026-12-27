@@ -3,7 +3,6 @@
 #include "../../Collision/ColModel.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
-#include "../../GUI/Windows/CmdProcs.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
@@ -499,7 +498,7 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
         if (pObj->m_pAttachToEntity || pObj->m_nPhysicalFlags.bRenderScorched || pObj->m_nObjectFlags.bDoPreRenderButDontRender || pObj->ObjectCreatedBy == TEMP_OBJECT)
             return false;
         bMaterials = ObjectHasMaterials(pObj);
-        if (pEntity->m_nFlags.bLightObject && ObjectLightingEnabled(pObj))
+        if (pEntity->m_nFlags.bLightObject)
             lights = GPU_LIGHTS_OBJECT;
     }
     else
