@@ -485,12 +485,18 @@ public:
 
     uint32_t GetPlayerColor(int32_t player) override
     {
+        // the alpha as the server set it, as in sampfuncs: scripts leave a player with 0 off their maps
+        uint32 rgba = 0;
         if (IsLocal(player))
         {
             CLocalPlayer* pLocal = GetLocal();
-            return pLocal ? pLocal->GetPlayerColorAsARGB() : 0;
+            rgba = pLocal ? pLocal->GetPlayerColorAsRGBA() : 0;
         }
-        return player >= 0 && player < MAX_PLAYERS ? (NetGetPlayerColor((uint32)player) >> 8) | 0xff000000 : 0;
+        else if (player >= 0 && player < MAX_PLAYERS)
+        {
+            rgba = NetGetPlayerColor((uint32)player);
+        }
+        return (rgba >> 8) | (rgba << 24);
     }
 
     int32_t GetPlayerScore(int32_t player) override

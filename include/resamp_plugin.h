@@ -912,7 +912,7 @@ public:
     virtual bool IsPlayerPaused(int32_t player) = 0;
     virtual bool IsPlayerNpc(int32_t player) = 0;
     virtual const char* GetPlayerName(int32_t player) = 0;
-    // 0xAARRGGBB
+    // 0xAARRGGBB, the alpha is the server's: 0 for a player it hides on the map
     virtual uint32_t GetPlayerColor(int32_t player) = 0;
     // these two ask the server for new ones, as the scoreboard does
     virtual int32_t GetPlayerScore(int32_t player) = 0;
