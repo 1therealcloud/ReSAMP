@@ -698,7 +698,13 @@ public:
 
     void Say(const char* text) override
     {
-        if (CLocalPlayer* pLocal = GetLocal())
+        CLocalPlayer* pLocal = GetLocal();
+        if (!pLocal)
+            return;
+        // sampfuncs': one with a slash is a server's command
+        if (text[0] == '/')
+            pLocal->SendCommand(PluginApiToUtf8(text).c_str());
+        else
             pLocal->Say(PluginApiToUtf8(text).c_str());
     }
 
