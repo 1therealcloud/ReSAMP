@@ -548,6 +548,14 @@ bool RenderStencilShadows()
     rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILKEEP);
     rw::SetRenderState(rw::STENCILPASS, rw::STENCILKEEP);
     rw::SetRenderState(rw::STENCILFUNCTIONREF, 0);
+    // the peds' marks go, the volumes are counted from 0
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    rw::SetRenderState(rw::STENCILPASS, rw::STENCILZERO);
+    CSprite2d::InitPerFrame();
+    const CRGBA black(0, 0, 0, 255);
+    CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), black, black, black, black);
+    rw::SetRenderState(rw::STENCILPASS, rw::STENCILKEEP);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILINCSAT);
     rw::SetRenderState(rw::CULLMODE, rw::CULLFRONT);

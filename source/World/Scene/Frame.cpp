@@ -577,8 +577,9 @@ void RenderScene(bool bOnWorker)
     // the ray traced wet surfaces go over the opaque world, the peds are drawn after them and stay dry, as does
     // what's sorted: the vehicles (their paint is glossier instead), what's fading and what's see through
     const bool bWet = IsRtWetActive();
-    // with the sky last the peds' soft edges are blended over it, not drawn over by it
-    const bool bDeferPeds = bWet || bSkyLast;
+    // with the sky last the peds' soft edges are blended over it, not drawn over by it. in a list of their own they
+    // leave their mark for the shadows too
+    const bool bDeferPeds = !CMirrors::bRenderingReflection;
     // the main thread can't wait for a part no other one builds
     CollectScene(bOnWorker && bSkyLast && CJobManager::GetNumThreads() > 1, bDeferPeds);
 
@@ -635,8 +636,15 @@ void RenderScene(bool bOnWorker)
         Scene.camera->setNearPlane(clipNearOld + n);
         Scene.camera->beginUpdate();
 
+        rw::SetRenderState(rw::STENCILENABLE, TRUE);
+        rw::SetRenderState(rw::STENCILFUNCTION, rw::STENCILEQUAL);
+        rw::SetRenderState(rw::STENCILFUNCTIONREF, 0);
+        rw::SetRenderState(rw::STENCILFUNCTIONMASK, STENCIL_PED_MARK);
+        rw::SetRenderState(rw::STENCILPASS, rw::STENCILKEEP);
         CShadows::RenderStaticShadows();
         CShadows::RenderStoredShadows();
+        rw::SetRenderState(rw::STENCILFUNCTIONMASK, 0xffffffff);
+        rw::SetRenderState(rw::STENCILENABLE, FALSE);
 
         Scene.camera->endUpdate();
         Scene.camera->setNearPlane(clipNearOld);

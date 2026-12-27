@@ -730,8 +730,18 @@ void CRenderer::CollectDeferredPeds()
     s_aDeferredPedDraws[CVisibilityPlugins::GetSceneSet()].first = CVisibilityPlugins::GetSceneListLength();
     SetEntityStates();
     rw::SetRenderState(rw::ALPHATESTREF, GetSolidAlphaRef());
+    // the shadows and lights on the ground are drawn a bit above it, over the shoes: they leave out what's marked
+    rw::SetRenderState(rw::STENCILFUNCTION, rw::STENCILALWAYS);
+    rw::SetRenderState(rw::STENCILFUNCTIONREF, STENCIL_PED_MARK);
+    rw::SetRenderState(rw::STENCILFUNCTIONMASK, 0xffffffff);
+    rw::SetRenderState(rw::STENCILFUNCTIONWRITEMASK, 0xffffffff);
+    rw::SetRenderState(rw::STENCILFAIL, rw::STENCILKEEP);
+    rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILKEEP);
+    rw::SetRenderState(rw::STENCILPASS, rw::STENCILREPLACE);
+    rw::SetRenderState(rw::STENCILENABLE, TRUE);
     for (int32 i = 0; i < s_nNoOfDeferredPeds; i++)
         RenderOneNonRoad(s_aDeferredPedPtrs[i]);
+    rw::SetRenderState(rw::STENCILENABLE, FALSE);
     s_aDeferredPedDraws[CVisibilityPlugins::GetSceneSet()].last = CVisibilityPlugins::GetSceneListLength();
 }
 
@@ -740,6 +750,7 @@ void CRenderer::RenderDeferredPeds()
     CRenderZone zone("RenderDeferredPeds");
     SetSolidPassStates();
     CVisibilityPlugins::DrawSceneList(0, s_aDeferredPedDraws[CVisibilityPlugins::GetSceneSet()]);
+    rw::SetRenderState(rw::STENCILENABLE, FALSE);
 }
 
 void CRenderer::CollectFirstPersonVehicle()

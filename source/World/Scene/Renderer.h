@@ -14,6 +14,8 @@ struct EntityInfo;
 #define MAX_VISIBLE_ENTITY_PTRS 4000
 #define MAX_VISIBLE_LOD_PTRS 2000
 #define MAX_INVISIBLE_ENTITY_PTRS 150
+// what the peds leave in the stencil buffer
+#define STENCIL_PED_MARK 0x80
 
 class CRenderer
 {
