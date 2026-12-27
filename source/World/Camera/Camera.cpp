@@ -71,7 +71,6 @@
 #include "../../ModelInfo/HierarchyIds.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../Multiplayer/LocalPlayer.h"
-#include "../../Renderer/RenderZone.h"
 #include "../../Renderer/ScreenScale.h"
 #include "../Entity/Placeable.h"
 
@@ -2997,7 +2996,6 @@ void CCamera::RenderMotionBlur() {}
 
 void CCamera::Restore()
 {
-    CRenderZone zone("CCamera::RenderMotionBlur");
     m_bLookingAtPlayer = true;
     m_bLookingAtVector = false;
     m_iTypeOfSwitch = TRANS_INTERPOLATION;
