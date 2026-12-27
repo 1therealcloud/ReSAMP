@@ -445,6 +445,10 @@ if(MSVC)
 	target_compile_options(gta_sa PRIVATE /we4473 /we4474 /we4477)
 else()
 	target_compile_options(gta_sa PRIVATE -Werror=format -Wno-format-zero-length)
+	# a text longer than its buffer is just cut, only gcc checks it with the rest
+	if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+		target_compile_options(gta_sa PRIVATE -Wno-format-truncation -Wno-error=format-overflow)
+	endif()
 endif()
 target_link_libraries(gta_sa PRIVATE librw RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui zstd)
 
