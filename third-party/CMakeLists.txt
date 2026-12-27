@@ -74,7 +74,8 @@ else()
 	find_package(Freetype REQUIRED)
 	find_package(Fontconfig REQUIRED)
 	find_package(PkgConfig REQUIRED)
-	pkg_check_modules(VORBISFILE REQUIRED GLOBAL IMPORTED_TARGET vorbisfile)
+	# vorbis is called directly too, and vorbisfile.pc alone doesn't link it
+	pkg_check_modules(VORBISFILE REQUIRED GLOBAL IMPORTED_TARGET vorbisfile vorbis)
 	add_library(Vorbis::vorbisfile ALIAS PkgConfig::VORBISFILE)
 endif()
 
