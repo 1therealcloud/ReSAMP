@@ -96,14 +96,9 @@ static uint32 SectorsFor(uint32 bytes)
 
 static uint32 GetFileSize(const std::string& absPath)
 {
-    FILE* file = GameFOpen(absPath.c_str(), "rb");
-    if (!file)
-        return 0;
-    long size = 0;
-    if (fseek(file, 0, SEEK_END) == 0)
-        size = ftell(file);
-    fclose(file);
-    return size > 0 ? (uint32)size : 0;
+    // optimisation: without opening it, a mod may have thousands
+    uint64_t size, writeTime;
+    return GetFileInfo(absPath.c_str(), &size, &writeTime) && size <= INT32_MAX ? (uint32)size : 0;
 }
 
 static std::string GetFileStamp(const CModFile& file)
@@ -683,6 +678,18 @@ static void AddTxdUsers(std::set<int32>& refresh)
     }
 }
 
+// what has to be in again at once: the collision under everything, what scripts and the game asked to stay, and the
+// models peds and vehicles are made from without asking for them again
+static bool IsNeededAtOnce(int32 index, uint8 flags)
+{
+    if (index >= RESOURCE_ID_COL || (flags & (STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED)))
+        return true;
+    if (index >= RESOURCE_ID_TXD)
+        return false;
+    const uint8 type = CModelInfo::GetModelInfo(index)->GetModelType();
+    return type == MI_TYPE_PED || type == MI_TYPE_VEHICLE || type == MI_TYPE_WEAPON;
+}
+
 struct CRefreshPed
 {
     CPed* pPed;
@@ -838,16 +845,27 @@ static void ReloadResources(const std::set<int32>& changed)
         CStreaming::RemoveModel(index);
     }
 
-    // and in again from the new files
+    // and in again from the new files, with the dictionaries they ask for themselves
+    std::vector<int32> atOnce;
     for (int32 index : order)
     {
+        if (!needed.count(index) && !IsNeededAtOnce(index, flags[index]))
+            continue;
+        atOnce.push_back(index);
         pinned[index] = flags[index];
         CStreaming::RequestModel(index, (flags[index] & ~STRFLAG_PRIORITY_LOAD) | STRFLAG_DONTDELETE);
     }
     CStreaming::LoadAllRequestedModels(false);
+    // optimisation: the rest, mostly the buildings', comes in over the next frames as when it's first seen, a big mod's
+    // would stop the game for a second or more
+    for (int32 index : order)
+    {
+        if (!pinned.count(index))
+            CStreaming::RequestModel(index, flags[index] & ~STRFLAG_PRIORITY_LOAD);
+    }
 
     int32 numFailed = 0;
-    for (int32 index : order)
+    for (int32 index : atOnce)
     {
         if (!IsLoaded(index))
             numFailed++;
@@ -906,8 +924,8 @@ static void ReloadResources(const std::set<int32>& changed)
             CStreaming::SetModelIsDeletable(pin.first);
     }
 
-    CModLoader::Log("Refreshed %d resources, %d vehicles, %d peds and %d objects made again", (int32)refresh.size(), (int32)vehicles.size(), (int32)peds.size(),
-                    (int32)objects.size());
+    CModLoader::Log("Refreshed %d resources, %d of them at once, %d vehicles, %d peds and %d objects made again", (int32)refresh.size(), (int32)atOnce.size(),
+                    (int32)vehicles.size(), (int32)peds.size(), (int32)objects.size());
 }
 
 void CModStreaming::Refresh()
