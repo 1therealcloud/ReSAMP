@@ -473,13 +473,6 @@ int8 CRunningScript::ProcessCommands400To499(int32 CurrCommand)
     uint32 loop;
     uint32 CurrentTime;
     int32 WeaponSlot;
-    float MaxX;
-    float MaxY;
-    float MaxZ;
-    float MinX;
-    float MinY;
-    float MinZ;
-    float temp_float;
 
     switch (CurrCommand)
     {

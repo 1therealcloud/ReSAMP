@@ -60,13 +60,6 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
     bool bFound;
     uint32 UniqueID;
     int32 PlayerSlot;
-    float MaxX;
-    float MaxY;
-    float MaxZ;
-    float MinX;
-    float MinY;
-    float MinZ;
-    float temp_float;
 
     switch (CurrCommand)
     {

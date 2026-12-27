@@ -798,7 +798,7 @@ float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces, const CFon
     char TempString[FONT_MAX_WIDTH_STRING];
     int32 NewCharLoop;
 
-    int32 TotalLength = strlen(pCharacters);
+    int32 TotalLength = (int32)strlen(pCharacters);
 
     for (NewCharLoop = 0; NewCharLoop < (TotalLength > FONT_MAX_WIDTH_STRING - 1 ? FONT_MAX_WIDTH_STRING - 1 : TotalLength); NewCharLoop++)
         TempString[NewCharLoop] = pCharacters[NewCharLoop];

@@ -1656,7 +1656,7 @@ bool CGarages::IsModelIndexADoor(int32 MI)
 
 void CGarages::AllRespraysCloseOrOpen(bool bOpen)
 {
-    for (int32 Garage = 0; Garage < NumGarages; Garage++)
+    for (int32 Garage = 0; (uint32)Garage < NumGarages; Garage++)
     {
         if (aGarages[Garage].Type == CGarage::GARAGE_RESPRAY)
         {

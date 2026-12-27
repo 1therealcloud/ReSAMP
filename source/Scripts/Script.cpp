@@ -1402,7 +1402,7 @@ void CStuckCarCheck::Process()
             {
                 if (pVehicle->pDriver)
                 {
-                    if (TimeStep > Cars[loop].LastChecked + Cars[loop].CheckTime)
+                    if (TimeStep > (uint32)(Cars[loop].LastChecked + Cars[loop].CheckTime))
                     {
                         const CVector& NewPos = pVehicle->GetPosition();
                         DiffVec = NewPos - Cars[loop].LastPos;

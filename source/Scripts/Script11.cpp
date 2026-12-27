@@ -719,7 +719,7 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
             pClosestObj = NULL;
             ClosestDist = (Radius * 2.0f);
             CWorld::FindObjectsInRange(CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, false, false, false, true, false);
-            for (loop = 0; loop < NumOfEntities; loop++)
+            for (loop = 0; loop < (uint32)NumOfEntities; loop++)
             {
                 pObj = (CObject*)pEntityArray[loop];
                 if (pObj->GetIsTypeObject() && pObj->m_nObjectFlags.bIsStealable)

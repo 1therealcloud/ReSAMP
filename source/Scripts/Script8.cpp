@@ -559,14 +559,14 @@ int8 CRunningScript::ProcessCommands1400To1499(int32 CurrCommand)
                     temp_float8 = temp_float;
                 }
 
-                temp_float1 -= 0.01;
-                temp_float2 -= 0.01;
-                temp_float3 += 0.01;
-                temp_float4 += 0.01;
-                temp_float5 -= 0.01;
-                temp_float6 -= 0.01;
-                temp_float7 += 0.01;
-                temp_float8 += 0.01;
+                temp_float1 -= 0.01f;
+                temp_float2 -= 0.01f;
+                temp_float3 += 0.01f;
+                temp_float4 += 0.01f;
+                temp_float5 -= 0.01f;
+                temp_float6 -= 0.01f;
+                temp_float7 += 0.01f;
+                temp_float8 += 0.01f;
 
                 if ((NewX >= temp_float1) && (NewX <= temp_float3) && (NewX >= temp_float5) && (NewX <= temp_float7) && (NewY >= temp_float2) && (NewY <= temp_float4) &&
                     (NewY >= temp_float6) && (NewY <= temp_float8))

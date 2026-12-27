@@ -529,7 +529,7 @@ static int8 CmdCallScmFunction(CScript* pScript)
             // a literal: the script's text has no terminator, so a copy
             pFunction->strings.emplace_back(new std::string(ReadStringArg(pScript)));
             std::string& copy = *pFunction->strings.back();
-            aArguments[i] = g_memory->Map(&copy[0], copy.size() + 1, false);
+            aArguments[i] = g_memory->Map(&copy[0], (uint32_t)copy.size() + 1, false);
             pFunction->mapped.push_back(aArguments[i]);
         }
     }
