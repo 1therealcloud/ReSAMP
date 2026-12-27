@@ -146,7 +146,7 @@ VALIDATE_SIZE(CMenuManager::m_PrefsUseBass, 1);
 VALIDATE_SIZE(CMenuManager::m_field3c, 4);
 VALIDATE_SIZE(CMenuManager::m_PrefsMipMap, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsAutoMediaScan, 1);
-VALIDATE_SIZE(CMenuManager::m_PrefsAntiAliasing, 4);
+VALIDATE_SIZE(CMenuManager::m_PrefsAntiAliasingLevel, 4);
 VALIDATE_SIZE(CMenuManager::m_PrefsLOD, 4);
 VALIDATE_SIZE(CMenuManager::m_PrefsShowSubtitles, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsUseWideScreen, 1);
@@ -178,6 +178,34 @@ void CMenuManager::LoadSettings()
     // if (!CMenuSettings::HasLoaded())
     //     ImportSettings();
     CMenuSettings::Apply();
+}
+
+bool IsAntialiasingChoiceSupported(int32 choice)
+{
+    if (choice == 0)
+        return true;
+    if (choice > ANTIALIASING_MAX_LEVEL)
+        return rw::vk::cmaaSupported() != 0;
+    return (int32)rw::Engine::getMaxMultiSamplingLevels() >= 1 << choice;
+}
+
+int32 CMenuManager::GetMultiSamplingLevels() const
+{
+    return m_PrefsAntiAliasingMode == ANTIALIASING_MSAA ? 1 << m_PrefsAntiAliasingLevel : 1;
+}
+
+int32 CMenuManager::GetAntialiasingChoice() const
+{
+    return m_PrefsAntiAliasingLevel ? m_PrefsAntiAliasingMode * ANTIALIASING_MAX_LEVEL + m_PrefsAntiAliasingLevel : 0;
+}
+
+void CMenuManager::SetAntialiasingChoice(int32 choice)
+{
+    m_PrefsAntiAliasingDisp = choice;
+    m_PrefsAntiAliasingLevel = choice ? (choice - 1) % ANTIALIASING_MAX_LEVEL + 1 : 0;
+    // off leaves the mode as it was
+    if (choice)
+        m_PrefsAntiAliasingMode = (choice - 1) / ANTIALIASING_MAX_LEVEL;
 }
 
 void CMenuManager::ImportSettings()
@@ -252,7 +280,8 @@ void CMenuManager::ImportSettings()
                 if (Check1 == SETTINGS_CHECK1 && Check2 == SETTINGS_CHECK2 && Check3 == SETTINGS_CHECK3)
                 {
                     g_fx.SetFxQuality((FxQuality_e)std::clamp<int32>(FxQuality, FX_QUALITY_LOW, FX_QUALITY_VERY_HIGH));
-                    m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;
+                    // it had the samples there
+                    SetAntialiasingChoice(m_PrefsAntiAliasingDisp >= 4 ? 2 : m_PrefsAntiAliasingDisp >= 2 ? 1 : 0);
                     // they have names in the console
                     m_PrefsRadioStation = std::clamp<int8>(m_PrefsRadioStation, RS_POLICE_BAND, RS_OFF);
                     m_PrefsPlayMode = std::clamp<int8>(m_PrefsPlayMode, AE_PLAY_MODE_RADIO, AE_PLAY_MODE_SEQUENTIAL);
@@ -409,29 +438,13 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
         case MENUOPT_ANTIALIASING:
             if (!EnterMenuOption)
             {
-                if (LeftRight > 0)
-                {
-                    m_PrefsAntiAliasingDisp++;
-
-                    if (m_PrefsAntiAliasingDisp > ANTIALIASING_MAX_LEVEL || m_PrefsAntiAliasingDisp > (int32)rw::Engine::getMaxMultiSamplingLevels())
-                        m_PrefsAntiAliasingDisp = 1;
-                }
-                else
-                {
-                    m_PrefsAntiAliasingDisp--;
-
-                    if (m_PrefsAntiAliasingDisp < 1)
-                    {
-                        if ((int32)rw::Engine::getMaxMultiSamplingLevels() > ANTIALIASING_MAX_LEVEL)
-                            m_PrefsAntiAliasingDisp = ANTIALIASING_MAX_LEVEL;
-                        else
-                            m_PrefsAntiAliasingDisp = (int32)rw::Engine::getMaxMultiSamplingLevels();
-                    }
-                }
+                do
+                    m_PrefsAntiAliasingDisp = (m_PrefsAntiAliasingDisp + (LeftRight > 0 ? 1 : NUM_ANTIALIASING_CHOICES - 1)) % NUM_ANTIALIASING_CHOICES;
+                while (!IsAntialiasingChoiceSupported(m_PrefsAntiAliasingDisp));
             }
-            else if (m_PrefsAntiAliasingDisp != m_PrefsAntiAliasing)
+            else if (m_PrefsAntiAliasingDisp != GetAntialiasingChoice())
             {
-                m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;
+                SetAntialiasingChoice(m_PrefsAntiAliasingDisp);
                 RequestVideoModeReset();
                 SaveSettings();
             }

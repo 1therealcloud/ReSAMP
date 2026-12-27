@@ -125,13 +125,16 @@ static void ApplyMipmaps(CConVarBase&)
 
 static void ApplyAntialiasing(CConVarBase&)
 {
-    s_menu.m_PrefsAntiAliasingDisp = s_menu.m_PrefsAntiAliasing;
-    RequestVideoModeReset();
+    s_menu.m_PrefsAntiAliasingDisp = s_menu.GetAntialiasingChoice();
+    if (s_menu.GetMultiSamplingLevels() != (int32)rw::Engine::getMultiSamplingLevels())
+        RequestVideoModeReset();
 }
 
 // eAspectRatioSetting's order
 static const char* const aAspects[] = {"auto", "16:9", "16:10", "21:9", "32:9", "4:3", "5:4"};
 static_assert(SDL_arraysize(aAspects) == NUM_ASPECT_RATIO_SETTINGS, "aspects");
+static const char* const aAntialiasingModes[] = {"msaa", "cmaa2"};
+static_assert(SDL_arraysize(aAntialiasingModes) == NUM_ANTIALIASING_MODES, "antialiasing");
 static const char* const aFxQualities[] = {"low", "medium", "high", "very_high"};
 
 static MenuInt s_adapter(FIELD(int32, s_menu.m_PrefsSubSystem), "vid_adapter", 0, 0, 15, "The display the game is on", CVAR_SAVE | CVAR_RESTART);
@@ -143,7 +146,10 @@ static MenuFloat s_drawDistance(FIELD(float, s_menu.m_PrefsLOD), "r_draw_distanc
 static MenuList s_fxQuality([] { return (int32)g_fx.GetFxQuality(); }, [](int32 value) { g_fx.SetFxQuality((FxQuality_e)value); }, "r_fx_quality", (int32)FX_QUALITY_HIGH,
                             aFxQualities, "The effects' and the shadows' quality", CVAR_SAVE);
 static MenuBool s_mipmaps(FIELD(bool, s_menu.m_PrefsMipMap), "r_mipmaps", true, "Smaller textures for what's far", CVAR_SAVE, ApplyMipmaps);
-static MenuInt s_antialiasing(FIELD(int32, s_menu.m_PrefsAntiAliasing), "r_antialiasing", 1, 1, ANTIALIASING_MAX_LEVEL, "Smooth edges, 1 is off", CVAR_SAVE, ApplyAntialiasing);
+static MenuList s_antialiasingMode(FIELD(int32, s_menu.m_PrefsAntiAliasingMode), "r_antialiasing_mode", (int32)ANTIALIASING_MSAA, aAntialiasingModes, "What smooths the edges",
+                                   CVAR_SAVE, ApplyAntialiasing);
+static MenuInt s_antialiasingLevel(FIELD(int32, s_menu.m_PrefsAntiAliasingLevel), "r_antialiasing_level", 0, 0, ANTIALIASING_MAX_LEVEL, "How much the edges are smoothed, 0 is off",
+                                   CVAR_SAVE, ApplyAntialiasing);
 
 // 0 is the menu's limiter off. The menu switches it back on to the last limit
 static int32 GetFpsMax()
@@ -235,7 +241,7 @@ void CMenuSettings::Apply()
     ApplyStation(s_station);
     ApplyDrawDistance(s_drawDistance);
     GammaTable.setGamma(s_menu.m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
-    s_menu.m_PrefsAntiAliasingDisp = s_menu.m_PrefsAntiAliasing;
+    s_menu.m_PrefsAntiAliasingDisp = s_menu.GetAntialiasingChoice();
     s_menu.m_field1ade = true;
     ApplyControlMethod(s_joyEnable);
     ApplyLanguage(s_language);

@@ -79,7 +79,9 @@ The game's menu changes these:
 | `vid_adapter` | the display, from 0, after a restart |
 | `vid_aspect`, `vid_brightness` | the picture's shape and brightness, 1 is the usual one |
 | `cl_fps_max` | the most frames a second, 0 (the default) for no limit |
-| `r_draw_distance`, `r_fx_quality`, `r_mipmaps`, `r_antialiasing` | graphics |
+| `r_draw_distance`, `r_fx_quality`, `r_mipmaps` | graphics |
+| `r_antialiasing_mode` | what smooths the edges: `msaa` or `cmaa2`, which finds them in the finished picture |
+| `r_antialiasing_level` | 0 (the default) is off, 1 to 3: 2, 4 or 8 samples with `msaa`, low, medium or high with `cmaa2` |
 | `cl_radar`, `cl_drawhud`, `cl_subtitles`, `cl_map_legend` | what's on the screen |
 | `cl_language` | the game's language, `auto` for the system's |
 | `cl_save_photos` | keeps the camera's photos |

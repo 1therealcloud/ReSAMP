@@ -588,7 +588,7 @@ void ApplyWindowOptions()
     if (mode != GcurSelVM || s_bResetVideoMode)
     {
         s_bResetVideoMode = false;
-        rw::Engine::setMultiSamplingLevels(FrontEndMenuManager.m_PrefsAntiAliasing);
+        rw::Engine::setMultiSamplingLevels(FrontEndMenuManager.GetMultiSamplingLevels());
         CSettings__SetCurrentVideoMode(mode);
         CPostEffects::DoScreenModeDependentInitializations();
         FrontEndMenuManager.CentreMousePointer();
@@ -868,7 +868,7 @@ rw::bool32 RsSelectDevice()
         }
     }
 
-    rw::Engine::setMultiSamplingLevels(FrontEndMenuManager.m_PrefsAntiAliasing);
+    rw::Engine::setMultiSamplingLevels(FrontEndMenuManager.GetMultiSamplingLevels());
 
     FrontEndMenuManager.m_PrefsSubSystem = uiAdapter;
     CConsole::SaveConfig();

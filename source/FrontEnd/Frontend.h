@@ -247,8 +247,18 @@ enum
 #define SETTINGS_CHECK2 0x1d
 #define SETTINGS_CHECK3 0x5f
 
-// the anti-aliasing setting's highest level (m_PrefsAntiAliasingDisp, 1 for none), if the card has that many
-#define ANTIALIASING_MAX_LEVEL 4
+// how the edges are smoothed: by several samples a pixel or by CMAA2 over the finished scene
+enum eAntialiasingMode
+{
+    ANTIALIASING_MSAA,
+    ANTIALIASING_CMAA2,
+    NUM_ANTIALIASING_MODES
+};
+// from 0, off: 2, 4 and 8 samples or CMAA2's low, medium and high
+#define ANTIALIASING_MAX_LEVEL 3
+// the menu's list: off, then each mode's levels
+#define NUM_ANTIALIASING_CHOICES (1 + NUM_ANTIALIASING_MODES * ANTIALIASING_MAX_LEVEL)
+bool IsAntialiasingChoiceSupported(int32 choice);
 
 // the redefine screen (DrawControllerBound and DrawControllerSetupScreen): its list's top and line heights (on foot
 // with the mouse and keyboard or the joypad, in a car), the actions it lists (on foot, fewer with the mouse and
@@ -357,9 +367,10 @@ public:
     int32 MousePosY;
     bool m_PrefsMipMap;
     bool m_PrefsAutoMediaScan;
-    int32 m_PrefsAntiAliasing;
-    int32 m_PrefsAntiAliasingDisp;
-    int8 m_ControlMethod; // 0 mouse and keyboard, 1 joypad
+    int32 m_PrefsAntiAliasingMode;  // eAntialiasingMode
+    int32 m_PrefsAntiAliasingLevel; // to ANTIALIASING_MAX_LEVEL
+    int32 m_PrefsAntiAliasingDisp;  // the menu's choice, not applied yet
+    int8 m_ControlMethod;           // 0 mouse and keyboard, 1 joypad
     int32 m_PrefsResolution;
     int32 m_PrefsResolutionDisp;
     int32 m_PrefsSubSystem;
@@ -466,6 +477,9 @@ public:
     void SaveSettings();
     void LoadSettings();
     void ImportSettings();
+    int32 GetMultiSamplingLevels() const;
+    int32 GetAntialiasingChoice() const;
+    void SetAntialiasingChoice(int32 choice);
     void SetDefaultPreferences(int8 ScreenToDefault);
     bool CheckFrontEndUpInput();
     bool CheckFrontEndDownInput();

@@ -136,7 +136,7 @@ void CMenuManager::Initialise()
     CurrentOption = 0;
     if (m_field1ade)
     {
-        rw::Engine::setMultiSamplingLevels(m_PrefsAntiAliasing);
+        rw::Engine::setMultiSamplingLevels(GetMultiSamplingLevels());
         m_field1ade = false;
     }
     CentreMousePointer();
@@ -911,11 +911,11 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 }
                 case MENUOPT_ANTIALIASING:
                 {
-                    char aStr[16];
-                    if (m_PrefsAntiAliasingDisp > 1)
+                    static const char* const aNames[] = {NULL, "MSAA 2X", "MSAA 4X", "MSAA 8X", "CMAA2 LOW", "CMAA2 MEDIUM", "CMAA2 HIGH"};
+                    static_assert(SDL_arraysize(aNames) == NUM_ANTIALIASING_CHOICES, "names");
+                    if (m_PrefsAntiAliasingDisp)
                     {
-                        StrPrintf(aStr, "%d", m_PrefsAntiAliasingDisp - 1);
-                        AsciiToGxtChar(aStr, PrintString);
+                        AsciiToGxtChar(aNames[m_PrefsAntiAliasingDisp], PrintString);
                         pExtraString = PrintString;
                     }
                     else
@@ -993,20 +993,20 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 if (CurrentHelperMessage == HELPER_APPLY)
                     ResetHelperText();
             }
-            if (m_PrefsAntiAliasingDisp == m_PrefsAntiAliasing && !strcmp(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_szName, "FED_AAS"))
+            if (m_PrefsAntiAliasingDisp == GetAntialiasingChoice() && !strcmp(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_szName, "FED_AAS"))
             {
                 if (CurrentHelperMessage == HELPER_APPLY)
                     ResetHelperText();
             }
             if (m_PrefsResolutionDisp != m_PrefsResolution && !strcmp(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_szName, "FED_RES"))
                 SetHelperText(HELPER_APPLY);
-            if (m_PrefsAntiAliasingDisp != m_PrefsAntiAliasing && !strcmp(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_szName, "FED_AAS"))
+            if (m_PrefsAntiAliasingDisp != GetAntialiasingChoice() && !strcmp(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_szName, "FED_AAS"))
                 SetHelperText(HELPER_APPLY);
-            if (m_PrefsAntiAliasingDisp != m_PrefsAntiAliasing && strcmp(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_szName, "FED_AAS"))
+            if (m_PrefsAntiAliasingDisp != GetAntialiasingChoice() && strcmp(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_szName, "FED_AAS"))
             {
                 if (CurrentScreen == SCR_DISPLAY || CurrentScreen == SCR_DISPLAY_ADVANCED)
                 {
-                    m_PrefsAntiAliasingDisp = m_PrefsAntiAliasing;
+                    m_PrefsAntiAliasingDisp = GetAntialiasingChoice();
                     SetHelperText(HELPER_ORIGINAL);
                 }
             }
@@ -1759,7 +1759,7 @@ void CMenuManager::SwitchToNewScreen(int8 newCurrentScreen)
     ResetHelperText();
     if (CurrentScreen == SCR_DISPLAY)
     {
-        m_PrefsAntiAliasingDisp = m_PrefsAntiAliasing;
+        m_PrefsAntiAliasingDisp = GetAntialiasingChoice();
         m_PrefsResolutionDisp = m_PrefsResolution;
     }
 
@@ -2276,8 +2276,8 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
             m_PrefsDisplayHud = true;
             m_PrefsSavePhotosToGallery = true;
             m_PrefsMipMap = true;
-            m_PrefsAntiAliasing = 1;
-            m_PrefsAntiAliasingDisp = 1;
+            m_PrefsAntiAliasingMode = ANTIALIASING_MSAA;
+            SetAntialiasingChoice(0);
             m_PrefsUseWideScreen = ASPECT_RATIO_DEFAULT;
             m_PrefsShowLegend = false;
             m_field24 = 0;

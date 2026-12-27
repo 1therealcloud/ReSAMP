@@ -225,6 +225,10 @@ static void RenderScenePasses()
 
     TheCamera.RenderMotionBlur();
 
+    // the hud's text stays as it is
+    if (FrontEndMenuManager.m_PrefsAntiAliasingMode == ANTIALIASING_CMAA2 && FrontEndMenuManager.m_PrefsAntiAliasingLevel > 0)
+        rw::vk::later([quality = FrontEndMenuManager.m_PrefsAntiAliasingLevel - 1] { rw::vk::cmaa(quality); });
+
     Render2dStuff();
 }
 
