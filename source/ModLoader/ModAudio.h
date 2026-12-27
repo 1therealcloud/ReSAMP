@@ -25,12 +25,11 @@ public:
         return m_bBankFiles;
     }
     void SetSfxPaks(const tSfxPackFile* pPaks, int16 NumPaks) override;
-    void BuildBanks(tBankLookup* pLookup, int16 NumBanks, int16 NumBankSlots) override;
+    void BuildBanks(tBankLookup* pLookup, int16 NumBanks) override;
     void ShutdownBanks() override;
     void RebuildBanks(tBankLookup* pLookup, int16 NumBanks, std::vector<bool>& changed) override;
     void ReadBank(int16 BankID, uint32 Offset, void* pDest, uint32 NumBytes) override;
     int GetBankReadStatus() override;
-    char* GetBankSlotMemory(int16 BankSlotID, uint32 NumBytes, char* pSlot, uint32 SlotBytes) override;
 };
 
 extern CModAudio ModAudio;

@@ -12,6 +12,7 @@
 
 #include <tracy/Tracy.hpp>
 
+#include <algorithm>
 #include <string.h>
 #include <vector>
 
@@ -332,13 +333,14 @@ void CAEBankLoader::readAudioStreams()
 
 char* CAEBankLoader::GetBankSlotMemory(int16 BankSlotID, uint32 NumBytes)
 {
-    char* pMemory = m_pBankSlotData[BankSlotID].SRAMAddress + field_1c;
+    const tBankSlot& slot = m_pBankSlotData[BankSlotID];
+    std::vector<char>& large = m_largeSlots[BankSlotID];
 
-    // mod loader: the mods' banks can outgrow BankSlot.dat's slots
-    if (g_pAEModFiles->HasBankFiles())
-        return g_pAEModFiles->GetBankSlotMemory(BankSlotID, NumBytes, pMemory, m_pBankSlotData[BankSlotID].NumBytes);
+    // fix: the original wrote a bank larger than its slot over the next ones: repacked sounds muted the menu's
+    if (NumBytes > std::max<size_t>(slot.NumBytes, large.size()))
+        large.resize(NumBytes);
 
-    return pMemory;
+    return large.empty() ? field_1c + slot.SRAMAddress : large.data();
 }
 
 tBankLookup* CAEBankLoader::GetBankLookup(uint16 BankID)
@@ -579,6 +581,7 @@ bool CAEBankLoader::LoadBankSlotFile()
 
     field_18 = m_pBankSlotData[m_nBankSlotCount - 1].SRAMAddress + m_pBankSlotData[m_nBankSlotCount - 1].NumBytes;
     field_1c = (char*)CMemoryMgr::Malloc(field_18, 0);
+    m_largeSlots.resize(m_nBankSlotCount);
 
     return true;
 }
@@ -721,7 +724,7 @@ bool CAEBankLoader::Initialise()
 
     // mod loader: the banks with the mods' waves in, and their reader
     if (g_pAEModFiles->HasBankFiles())
-        g_pAEModFiles->BuildBanks(m_pBankLookupData, m_nBankCount, m_nBankSlotCount);
+        g_pAEModFiles->BuildBanks(m_pBankLookupData, m_nBankCount);
 
     return true;
 }

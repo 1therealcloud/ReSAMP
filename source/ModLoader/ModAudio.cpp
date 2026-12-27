@@ -59,12 +59,6 @@ struct tModBank
     std::vector<tBankPiece> pieces;
 };
 
-struct tBankSlotMemory
-{
-    char* pMemory;
-    uint32 size;
-};
-
 // by lower case name
 static std::map<std::string, tModAudioFile> gModSfxPaks;
 static std::map<std::string, tModAudioFile> gModStreamPaks;
@@ -81,8 +75,6 @@ static std::map<int32, std::string> gBankStamps;
 static std::vector<tBankLookup> gStockBankLookup;
 static const tBankLookup* gpBankLookup;
 static int16 gNumBanks;
-static std::vector<tBankSlotMemory> gBankSlotMemory;
-static std::vector<char*> gOldBankSlotMemory;
 
 // the bank reader, the cd stream channel's stand-in
 static std::thread gBankReader;
@@ -571,11 +563,10 @@ void CModAudio::SetSfxPaks(const tSfxPackFile* pPaks, int16 NumPaks)
     }
 }
 
-void CModAudio::BuildBanks(tBankLookup* pLookup, int16 NumBanks, int16 NumBankSlots)
+void CModAudio::BuildBanks(tBankLookup* pLookup, int16 NumBanks)
 {
     gpBankLookup = pLookup;
     gNumBanks = NumBanks;
-    gBankSlotMemory.assign(NumBankSlots > 0 ? NumBankSlots : 0, tBankSlotMemory{NULL, 0});
     gStockBankLookup.assign(pLookup, pLookup + std::max<int16>(NumBanks, 0));
 
     gBankStamps.clear();
@@ -640,13 +631,6 @@ void CModAudio::ShutdownBanks()
     }
     gSfxPakFiles.clear();
 
-    for (tBankSlotMemory& memory : gBankSlotMemory)
-        delete[] memory.pMemory;
-    gBankSlotMemory.clear();
-    for (char* pMemory : gOldBankSlotMemory)
-        delete[] pMemory;
-    gOldBankSlotMemory.clear();
-
     gModBanks.clear();
     gBankStamps.clear();
     gStockBankLookup.clear();
@@ -671,28 +655,4 @@ void CModAudio::ReadBank(int16 BankID, uint32 Offset, void* pDest, uint32 NumByt
 int CModAudio::GetBankReadStatus()
 {
     return gbBankReading ? CDSTREAM_STATUS_READING : 0;
-}
-
-char* CModAudio::GetBankSlotMemory(int16 BankSlotID, uint32 NumBytes, char* pSlot, uint32 SlotBytes)
-{
-    if (BankSlotID < 0 || (size_t)BankSlotID >= gBankSlotMemory.size())
-        return pSlot;
-
-    tBankSlotMemory& memory = gBankSlotMemory[BankSlotID];
-    if (!memory.pMemory)
-    {
-        if (NumBytes <= SlotBytes)
-            return pSlot;
-    }
-    else if (NumBytes <= memory.size)
-        return memory.pMemory;
-
-    // mod loader: a bank or sound larger than BankSlot.dat's slot gets a larger block, as Mod Loader allocated
-    // them; half as much again, so a slot grows a few times at most
-    uint32 size = std::max(NumBytes, std::max(SlotBytes, memory.size) / 2 * 3);
-    if (memory.pMemory)
-        gOldBankSlotMemory.push_back(memory.pMemory);
-    memory.pMemory = new char[size];
-    memory.size = size;
-    return memory.pMemory;
 }
