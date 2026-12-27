@@ -174,7 +174,7 @@ private:
     void UpdatePedTired(CRemotePlayerPed* pPed, bool bSprint);
     void UpdateOnFootRotation();
     template <typename T>
-    float UpdateLate(const T& last, const T& next, bool bGoesOn, uint32 nSinceLast);
+    float UpdateLate(const T& last, const T& next, bool bGoesOn, uint32 nSinceLast, float fForgotten);
     void UpdateInCarClock(const INCAR_SYNC_DATA& next, uint32 nCame);
     bool IsVehicleTouchingOurs();
     void UpdateInCarPosition(const SDrivenPlace& place, bool bUpdate);
@@ -226,6 +226,7 @@ private:
     CGameQuaternion m_InCarQuaternion;
     // the last packet came so much later than its player's clock had it, in milliseconds
     float m_fLate;
+    float m_fUsualLate;
     // around the vertical. m_vecInCarTurnFrom was its direction in m_dwInCarTurnTick
     float m_fInCarTurnSpeed;
     CVector m_vecInCarTurnFrom;

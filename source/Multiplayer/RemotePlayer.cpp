@@ -109,6 +109,7 @@ void CRemotePlayer::ResetAllSyncAttributes()
     m_vecPositionInaccuracy = CVector(0.0f, 0.0f, 0.0f);
     m_fInCarTurnSpeed = 0.0f;
     m_fLate = 0.0f;
+    m_fUsualLate = 0.0f;
     m_vecInCarTurnFrom = CVector(0.0f, 0.0f, 0.0f);
     m_dwInCarTurnTick = 0;
     m_dwInCarTouchTick = 0;
@@ -277,7 +278,7 @@ bool CRemotePlayer::GetDrivenPlace(SDrivenPlace& place)
 template <typename T>
 static float GetWayTime(const T& from, const T& to)
 {
-    const float LEAST_SPEED = 0.06f, MOST_MS = 600.0f, MOST_ASIDE = 0.35f, FREE_ASIDE = 0.1f;
+    const float LEAST_SPEED = 0.04f, MOST_MS = 600.0f, MOST_ASIDE = 0.35f, FREE_ASIDE = 0.1f;
     CVector vecWay = to.vecPos - from.vecPos, vecSpeed = (from.vecMoveSpeed + to.vecMoveSpeed) * 0.5f;
     vecWay.z = vecSpeed.z = 0.0f;
     const float fSpeed = vecSpeed.Magnitude2D();
@@ -291,22 +292,21 @@ static float GetWayTime(const T& from, const T& to)
 // before the packet is stored: how late it came by its player's clock. returns the time from the last one by that clock, 0
 // when it can't be told
 template <typename T>
-float CRemotePlayer::UpdateLate(const T& last, const T& next, bool bGoesOn, uint32 nSinceLast)
+float CRemotePlayer::UpdateLate(const T& last, const T& next, bool bGoesOn, uint32 nSinceLast, float fForgotten)
 {
-    // the earliest packets are in time. that's believed at once in part, and forgotten slowly: the way here may get longer
-    const float EARLIER_LEFT = 0.5f, FORGOTTEN = 0.02f, MOST_LATE_MS = 300.0f;
+    // the earliest packets are in time. that's forgotten slowly: the way here may get longer
+    const float MOST_LATE_MS = 300.0f, USUAL_PART = 0.05f;
     const uint32 PAUSED_MS = 1000;
     const float fWay = bGoesOn && nSinceLast < PAUSED_MS ? GetWayTime(last, next) : 0.0f;
     if (fWay > 0.0f)
     {
-        m_fLate += nSinceLast - fWay;
-        if (m_fLate < 0.0f)
-            m_fLate *= EARLIER_LEFT;
-        else
-            m_fLate -= CMaths::Min(m_fLate, fWay * FORGOTTEN);
+        m_fLate = CMaths::Max(m_fLate + nSinceLast - fWay - fWay * fForgotten, 0.0f);
+        if (m_fLate > MOST_LATE_MS)
+            m_fLate = 0.0f;
+        m_fUsualLate += (m_fLate - m_fUsualLate) * USUAL_PART;
     }
-    if (fWay == 0.0f || fabsf(m_fLate) > MOST_LATE_MS)
-        m_fLate = 0.0f;
+    else
+        m_fLate = m_fUsualLate;
     return fWay;
 }
 
@@ -328,7 +328,7 @@ void CRemotePlayer::UpdateInCarClock(const INCAR_SYNC_DATA& next, uint32 nCame)
 
     const uint32 nNow = nCame;
     const bool bGoesOn = m_byteState == PLAYER_STATE_DRIVER && next.VehicleID == m_icSync.VehicleID;
-    const float fDriven = UpdateLate(m_icSync, next, bGoesOn, nNow - m_dwLastRecvTick);
+    const float fDriven = UpdateLate(m_icSync, next, bGoesOn, nNow - m_dwLastRecvTick, 0.005f);
 
     const CVector vecTo = GetForward(next.quat), vecFrom = fDriven > 0.0f ? GetForward(m_icSync.quat) : m_vecInCarTurnFrom;
     const float fElapsed = fDriven > 0.0f ? fDriven : (float)(nNow - m_dwInCarTurnTick);
@@ -928,7 +928,7 @@ void CRemotePlayer::StoreOnFootFullSyncData(const ONFOOT_SYNC_DATA* pData, uint3
     if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
         return;
     m_dwLastNetworkTimestamp = dwTime;
-    UpdateLate(m_ofSync, *pData, m_byteState == PLAYER_STATE_ONFOOT && !GetSurfingEntity(), nCame - m_dwLastRecvTick);
+    UpdateLate(m_ofSync, *pData, m_byteState == PLAYER_STATE_ONFOOT && !GetSurfingEntity(), nCame - m_dwLastRecvTick, 0.015f);
     memcpy(&m_ofSync, pData, sizeof(ONFOOT_SYNC_DATA));
     if ((int)m_ofSync.iCurrentAnimationID < 0)
         m_ofSync.iCurrentAnimationID = 0;
