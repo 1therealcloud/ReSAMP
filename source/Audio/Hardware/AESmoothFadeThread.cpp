@@ -75,7 +75,7 @@ bool CAESmoothFadeThread::RequestFade(CAESoundBuffer* oalSource, float finishVol
 {
     bool foundSlot;
     float currentVol;
-    int slot;
+    int slot = 0;
     uint32 status;
 
     foundSlot = false;

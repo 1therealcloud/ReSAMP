@@ -80,14 +80,14 @@ void CWeaponInfo::Initialise()
 
 void CWeaponInfo::LoadWeaponData()
 {
-    eWeaponType WeaponType;
+    eWeaponType WeaponType = WEAPONTYPE_UNARMED;
     int16 WeaponTypeSlot;
     char* pLine;
     bool bAssocWeaponModel = false;
     char aIdent[8];
     char aWeaponName[32], aFireType[32];
     float fRange1, fRange2;
-    int32 nModelId, nModelId2;
+    int32 nModelId = 0, nModelId2;
     int32 nRSampleA, nRSampleB;
     int32 nRSampleCrouchedA, nRSampleCrouchedB;
     int32 nSlot;
@@ -320,7 +320,7 @@ int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
     if (WeaponType < WEAPONTYPE_PISTOL || WeaponType > WEAPONTYPE_TEC9)
         return -1;
 
-    int32 nWeaponIndex;
+    int32 nWeaponIndex = 0;
 
     if (WeaponType > WEAPONTYPE_M4)
     {

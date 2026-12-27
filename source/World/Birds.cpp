@@ -396,6 +396,7 @@ void CBirds::Render()
                                 break;
                             case 4:
                             case 5:
+                            default:
                                 VtxCoorsOrg.x = Segment1X + Segment2X;
                                 VtxCoorsOrg.z = Segment1Z + Segment2Z;
                                 VertR = pBird->WingR;

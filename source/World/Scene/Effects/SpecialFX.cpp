@@ -867,6 +867,7 @@ void CBrightLights::Render()
                 break;
             case CBrightLight::TRAFFICLIGHT_ORANGE:
             case CBrightLight::TRAFFICLIGHT_ORANGE_SMALL:
+            default:
                 Red = 255;
                 Green = 128;
                 Blue = FlickerMin;

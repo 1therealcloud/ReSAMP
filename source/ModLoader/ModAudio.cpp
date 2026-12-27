@@ -359,7 +359,7 @@ static uint32 GetSoundSize(const tBankHeader& header, int sound, int numSounds, 
 static void BuildModBank(int32 BankID, tBankLookup& lookup, const std::map<uint32, const tModWave*>& waves)
 {
     FILE* file = GameFOpen(gSfxPakPaths[lookup.PackFile].c_str(), "rb");
-    tBankHeader original;
+    tBankHeader original = {};
     bool bRead = file && fseek(file, (long)lookup.FileOffset, SEEK_SET) == 0 && fread(&original, sizeof(original), 1, file) == 1;
     if (file)
         fclose(file);

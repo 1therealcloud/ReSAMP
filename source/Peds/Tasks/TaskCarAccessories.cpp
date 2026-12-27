@@ -557,6 +557,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* pPed)
                 DoorId = FRONT_RIGHT_DOOR;
                 break;
             case CAR_DOOR_RR:
+            default:
                 DoorId = REAR_RIGHT_DOOR;
                 break;
         }

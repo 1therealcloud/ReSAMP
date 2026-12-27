@@ -48,7 +48,7 @@ void CAnimManager::ReadAnimAssociationDefinitions()
     char file[32];
     char type[32];
     int32 numAnims;
-    CAnimManager::AnimAssocDefinition* pDef;
+    CAnimManager::AnimAssocDefinition* pDef = NULL;
 
     fid = CFileMgr::OpenFile(CModData::GetPath("DATA\\ANIMGRP.DAT"), "rb");
 
@@ -219,7 +219,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(rw::Clump* pClump, AssocGroupI
 
     PedAnimationQueued(pClump, groupId, animId, -1.0f);
     CAnimBlendAssociation* pAssociation = CreateAnimAssociation(groupId, animId);
-    CAnimBlendAssociation* pSyncAnim;
+    CAnimBlendAssociation* pSyncAnim = NULL;
 
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -257,7 +257,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(rw::Clump* pClump, CAnimBlendH
     ZoneScopedN("CAnimManager::AddAnimation");
 
     CAnimBlendAssociation* pAssociation = new CAnimBlendAssociation(pClump, pHier);
-    CAnimBlendAssociation* pSyncAnim;
+    CAnimBlendAssociation* pSyncAnim = NULL;
 
     pAssociation->SetFlags(flags);
     pAssociation->ReferenceAnimBlock();

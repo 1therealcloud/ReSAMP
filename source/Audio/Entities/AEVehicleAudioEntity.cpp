@@ -3481,7 +3481,7 @@ tVehicleAudioSettings CAEVehicleAudioEntity::GetVehicleAudioSettings(int16 Model
 float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(cVehicleParams& vp, int16 SoundType)
 {
     static float GearFreqAdj[6] = {0.4f, 0.22f, 0.13f, 0.075f, 0.0f, -0.075f};
-    float Freq;
+    float Freq = 1.0f;
     float PitchWithHeightAdj = 0.0f;
     float BikePitchAdj = 0.0f;
     bool bBackwards;
@@ -3591,7 +3591,7 @@ float CAEVehicleAudioEntity::GetFreqForIdle(float fRatio)
 
 float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(cVehicleParams& vp, int16 SoundType)
 {
-    float Vol;
+    float Vol = 0.0f;
 
     switch (SoundType)
     {
@@ -5457,10 +5457,10 @@ void CAEVehicleAudioEntity::ProcessDummySeaPlane(cVehicleParams& vp)
 void CAEVehicleAudioEntity::ProcessGenericJet(bool bEngineOn, cVehicleParams& vp, float fEngineSpeed, float fAccelRatio, float fBrakeRatio, float fStalledVolume,
                                               float fStalledFrequency)
 {
-    float fFrontMaxVol;
-    float fRearMaxVol;
-    float fThrustMaxVol;
-    float fDistantMaxVol;
+    float fFrontMaxVol = 0.0f;
+    float fRearMaxVol = 0.0f;
+    float fThrustMaxVol = 0.0f;
+    float fDistantMaxVol = 0.0f;
 
     float xy_normalised;
 

@@ -1615,8 +1615,8 @@ void CHud::DrawWanted()
 // the item on, untimed.
 float CHud::DrawFadeState(DRAW_FADE_STATE flag, rw::bool32 change)
 {
-    int32 state;
-    int32 timer, fadeTimer;
+    int32 state = ZONE_OFF;
+    int32 timer = 0, fadeTimer = 0;
     float alpha = 255.0f;
 
     switch (flag)
@@ -1777,7 +1777,7 @@ void CHud::DrawCrossHairs()
         }
         else
         {
-            float fSizex, fSizey;
+            float fSizex = 0.0f, fSizey = 0.0f;
             rw::Texture* pTexture = NULL;
 
             rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);

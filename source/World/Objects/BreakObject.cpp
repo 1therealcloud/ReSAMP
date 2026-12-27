@@ -604,7 +604,7 @@ void BreakObject_c::Update(float timeStep)
                     objVec = &m_groups[j].m_mat.right;
                 else if (m_groups[j].m_restAxisId == BREAK_REST_AXIS_UP)
                     objVec = &m_groups[j].m_mat.up;
-                else if (m_groups[j].m_restAxisId == BREAK_REST_AXIS_AT)
+                else
                     objVec = &m_groups[j].m_mat.at;
 
                 rw::V3d upAlignVec = m_groundNormal;

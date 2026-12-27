@@ -242,6 +242,7 @@ void CPhysical::RemoveAndAdd()
                     pList = &rsector.GetOverlapPedPtrList();
                     break;
                 case ENTITY_TYPE_OBJECT:
+                default:
                     pList = &rsector.GetOverlapObjectPtrList();
                     break;
             }
@@ -1072,6 +1073,7 @@ void CPhysical::Add()
                     pList = &rsector.GetOverlapPedPtrList();
                     break;
                 case ENTITY_TYPE_OBJECT:
+                default:
                     pList = &rsector.GetOverlapObjectPtrList();
                     break;
             }
@@ -1598,6 +1600,7 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
                 pList = &rsector.GetOverlapPedPtrList();
                 break;
             case 3:
+            default:
                 pList = &rsector.GetOverlapObjectPtrList();
                 break;
         }
@@ -3204,6 +3207,7 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
                 pList = &rsector.GetOverlapObjectPtrList();
                 break;
             case 0:
+            default:
                 pList = &rsector.GetOverlapPedPtrList();
                 break;
         }

@@ -850,7 +850,7 @@ void CPedIntelligence::FlushImmediately(const bool bRestartDefaultTasks)
     CTask* pTask = GetTaskHold(true);
     CTask* pTaskHold = NULL;
     int32 objCreatedBy = -1;
-    bool bVisible;
+    bool bVisible = false;
     if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_HOLD_ENTITY)
     {
         CTaskSimpleHoldEntity* pHoldEntityTask = (CTaskSimpleHoldEntity*)pTask;

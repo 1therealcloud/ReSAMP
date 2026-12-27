@@ -345,7 +345,7 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
     int32* pGlobalVar;
     CZone* pZone;
     float FloatDamage;
-    uint8 MaxPossibleParametersForThisCommand;
+    uint8 MaxPossibleParametersForThisCommand = 0;
     uint32 loop;
     int32 JumpAddress;
     int32 ModelIndex;

@@ -680,7 +680,7 @@ CEntity* Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int3
                 xPos = m_box->m_width - pFurn->m_width;
                 yPos = offset;
             }
-            else if (wallId == 0)
+            else
             {
                 xPos = 0;
                 yPos = m_box->m_depth - offset - pFurn->m_depth;

@@ -158,7 +158,7 @@ CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* pName)
     char* pIdentifier;
     int32 i;
     CBaseModelInfo* pModelInfo;
-    CTimeInfo* pTimeInfo;
+    CTimeInfo* pTimeInfo = NULL;
 
     snprintf(otherName, sizeof(otherName), "%s", pName);
 
