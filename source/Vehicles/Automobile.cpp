@@ -6371,6 +6371,9 @@ void CAutomobile::DoHoverSuspensionRatios()
 
 void CAutomobile::DoBurstAndSoftGroundRatios()
 {
+    // once a turn, the ratios are the last one's till then
+    if (m_tick.bWaits)
+        return;
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 
     float fForwardSpeed = CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()));

@@ -2566,6 +2566,9 @@ bool CBike::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
 
 void CBike::DoBurstAndSoftGroundRatios()
 {
+    // once a turn, the ratios are the last one's till then
+    if (m_tick.bWaits)
+        return;
     int nWheelLine1 = 0, nWheelLine2 = 1;
     bool aWheelOk[NUM_BIKE_WHEEL_LINES] = {true, true, true, true};
 

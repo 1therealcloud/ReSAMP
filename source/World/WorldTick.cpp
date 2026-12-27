@@ -22,6 +22,7 @@
 #include "../Scene/GpuScene.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
+#include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Vehicle.h"
 #include "Camera/Camera.h"
 #include "Entity/Physical.h"
@@ -33,7 +34,7 @@
 #include <math.h>
 #include <vector>
 
-// what's this near our player or the camera, or can get to our player in this many seconds, is processed every frame
+// what's this near our player or the camera, or can get to our player in this many seconds, never goes without collision
 static const float TICK_FULL_RANGE = 15.0f;
 static const float TICK_FULL_SECONDS = 1.0f;
 // what's out of sight and further from our player than this, and can't get to it in this many seconds, isn't
@@ -46,13 +47,15 @@ static const float TICK_FAR_PERIOD = TIMER_STEPS_PER_SECOND / 30.0f;
 static const float TICK_FOV = 70.0f;
 // peds in a square of this size have their turns together, the crowd's contacts are solved between those that have
 static const float TICK_CELL = 12.0f;
-// what's left of an error after a time step, and the most that's smoothed and not a jump
+// what's left after a time step of the difference in how it's shown, and the least of it
 static const float TICK_ERROR_LEFT = 0.75f;
-static const float TICK_MAX_ERROR = 0.5f;
 static const float TICK_MIN_ERROR = 0.002f;
-// a sync that puts it this far away starts its time anew
+// put this far away it's there at once, it isn't shown on its way
 static const float TICK_JUMP = 1.0f;
-static const float TICK_SPEED_CHANGE = 0.003f;
+// a turn shorter than this part of the period waits for the next one
+static const float TICK_LEAST_TURN = 0.25f;
+// the most a frame's time step can be
+static const float TICK_MAX_STEP = 3.0f;
 // how long it has to be out of sight to go without collision, and what's added to its size for a camera that turns: so
 // much and a part of the distance
 static const float TICK_UNSEEN_TIME = 0.3f * TIMER_STEPS_PER_SECOND;
@@ -88,17 +91,185 @@ static float s_fStep = 1.0f;
 // in the near periods, a far one is two
 static float s_fClock;
 
-// the pose of a ped's last turn. what's done to it after (the ik, the head, the poses of the special actions) is done
-// in place each frame, from this again and not on top of itself
+// the poses of a ped's last two turns. what's done to the shown one after (the ik, the head, the poses of the special
+// actions) is done in place each frame, from these again and not on top of itself
 struct SPedPose
 {
     CPed* pPed = nullptr;
     rw::Clump* pClump = nullptr;
     bool bSlopePitch = false;
     bool bDontUpdateHierarchy = false;
-    std::vector<RpHAnimBlendInterpFrame> aFrames;
+    bool bFrom = false;
+    std::vector<RpHAnimBlendInterpFrame> aFrom, aTo;
 };
 static SPedPose s_aPoses[NUM_PEDS];
+
+// how a vehicle steers and leans, its turns' and the shown one
+struct SVehicleAngles
+{
+    static const int32 NUM = 3;
+    float aFrom[NUM], aTo[NUM], aShown[NUM];
+};
+static SVehicleAngles s_aAngles[NUM_VEHICLES];
+
+// our own player and what it drives: always every frame, by the frame's time step, where their own physics has them
+static bool IsOurs(const CEntity* pEntity)
+{
+    const CPed* pPlayer = FindPlayerPed();
+    return pPlayer && (pEntity == pPlayer || (pPlayer->m_nPedFlags.bInVehicle && pPlayer->m_pMyVehicle == pEntity && pPlayer->m_pMyVehicle->pDriver == pPlayer));
+}
+
+struct SPlace
+{
+    CVector vecRight, vecForward, vecUp, vecPos;
+};
+
+struct SPlaces
+{
+    // what the last two turns left
+    SPlace from, to;
+    // where it is for its sync and its next turn, and where it's shown
+    SPlace own, shown;
+};
+static SPlaces s_aPedPlaces[NUM_PEDS];
+static SPlaces s_aVehiclePlaces[NUM_VEHICLES];
+
+static SPlaces& GetPlaces(CPhysical* pPhysical)
+{
+    ASSERT(pPhysical->GetIsTypePed() || pPhysical->GetIsTypeVehicle(), "only peds and vehicles have turns");
+    if (pPhysical->GetIsTypePed())
+        return s_aPedPlaces[CPools::GetPedPool().GetJustIndex((CPed*)pPhysical)];
+    return s_aVehiclePlaces[CPools::GetVehiclePool().GetJustIndex((CVehicle*)pPhysical)];
+}
+
+static SPlace GetPlace(CPhysical* pPhysical)
+{
+    const CMatrix& mat = pPhysical->GetMatrix();
+    return {mat.GetRight(), mat.GetForward(), mat.GetUp(), mat.GetTranslate()};
+}
+
+static bool IsSame(const CVector& a, const CVector& b)
+{
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+
+static bool IsSameRotation(const SPlace& a, const SPlace& b)
+{
+    return IsSame(a.vecRight, b.vecRight) && IsSame(a.vecForward, b.vecForward) && IsSame(a.vecUp, b.vecUp);
+}
+
+static void CopyRotation(SPlace& to, const SPlace& from)
+{
+    to.vecRight = from.vecRight;
+    to.vecForward = from.vecForward;
+    to.vecUp = from.vecUp;
+}
+
+static void SetMatrix(CPhysical* pPhysical, const SPlace& place)
+{
+    CMatrix& mat = pPhysical->GetMatrix();
+    mat.GetRight() = place.vecRight;
+    mat.GetForward() = place.vecForward;
+    mat.GetUp() = place.vecUp;
+    mat.GetTranslate() = place.vecPos;
+}
+
+static void Put(CPhysical* pPhysical, const SPlace& place)
+{
+    const SPlace now = GetPlace(pPhysical);
+    if (IsSame(now.vecPos, place.vecPos) && IsSameRotation(now, place))
+        return;
+    ASSERT(!IsOurs(pPhysical), "only its own physics moves our player");
+    SetMatrix(pPhysical, place);
+    CWorld::UpdateMoved(pPhysical);
+}
+
+static SPlace GetBetween(const SPlace& from, const SPlace& to, float fShare)
+{
+    if (fShare >= 1.0f)
+        return to;
+    SPlace place = to;
+    place.vecPos = from.vecPos + (to.vecPos - from.vecPos) * fShare;
+    // turned further than this it was put so
+    const float LEAST_COS = 0.5f;
+    if (IsSameRotation(from, to) || DotProduct(from.vecForward, to.vecForward) < LEAST_COS || DotProduct(from.vecUp, to.vecUp) < LEAST_COS)
+        return place;
+    CMatrix mat;
+    mat.GetRight() = from.vecRight + (to.vecRight - from.vecRight) * fShare;
+    mat.GetForward() = from.vecForward + (to.vecForward - from.vecForward) * fShare;
+    mat.GetUp() = from.vecUp + (to.vecUp - from.vecUp) * fShare;
+    mat.Reorthogonalise();
+    place.vecRight = mat.GetRight();
+    place.vecForward = mat.GetForward();
+    place.vecUp = mat.GetUp();
+    return place;
+}
+
+// the shown time is a period behind the frame's
+static float GetShare(const STick& tick)
+{
+    if (tick.fPeriod == 0.0f || tick.bRests || tick.fLastStep == 0.0f)
+        return 1.0f;
+    return CLAMP(1.0f - (tick.fPeriod - tick.fStep) / tick.fLastStep, 0.0f, 1.0f);
+}
+
+// the time between its last two turns is no shorter than its period, as if it had gone the same way before
+static void Stretch(STick& tick, SPlaces& places)
+{
+    if (tick.fLastStep == 0.0f || tick.fLastStep >= tick.fPeriod)
+        return;
+    places.from.vecPos = places.to.vecPos - (places.to.vecPos - places.from.vecPos) * (tick.fPeriod / tick.fLastStep);
+    tick.fLastStep = tick.fPeriod;
+}
+
+static int32 GetAngles(CVehicle* pVehicle, float* apAngles[SVehicleAngles::NUM])
+{
+    apAngles[0] = &pVehicle->m_fSteerAngle;
+    const int32 type = pVehicle->GetVehicleType();
+    CRideAnimData* pRide = nullptr;
+    if (type == VEHICLE_TYPE_BIKE || type == VEHICLE_TYPE_BMX)
+        pRide = &((CBike*)pVehicle)->RideAnimData;
+    else if (type == VEHICLE_TYPE_QUADBIKE)
+        pRide = &((CQuadBike*)pVehicle)->RideAnimData;
+    if (!pRide)
+        return 1;
+    apAngles[1] = &pRide->m_fBarSteerAngle;
+    apAngles[2] = &pRide->m_fLeanAngle;
+    return 3;
+}
+
+static SVehicleAngles& GetTickAngles(CVehicle* pVehicle)
+{
+    return s_aAngles[CPools::GetVehiclePool().GetJustIndex(pVehicle)];
+}
+
+static void SaveAngles(CVehicle* pVehicle, bool bNew)
+{
+    SVehicleAngles& angles = GetTickAngles(pVehicle);
+    float* apAngles[SVehicleAngles::NUM];
+    const int32 num = GetAngles(pVehicle, apAngles);
+    for (int32 i = 0; i < num; i++)
+    {
+        angles.aFrom[i] = bNew ? *apAngles[i] : angles.aTo[i];
+        angles.aTo[i] = angles.aShown[i] = *apAngles[i];
+    }
+}
+
+static void ShowAngles(CVehicle* pVehicle, float fShare)
+{
+    SVehicleAngles& angles = GetTickAngles(pVehicle);
+    float* apAngles[SVehicleAngles::NUM];
+    const int32 num = GetAngles(pVehicle, apAngles);
+    for (int32 i = 0; i < num; i++)
+    {
+        // somebody has set it since
+        if (*apAngles[i] != angles.aShown[i])
+            angles.aFrom[i] = angles.aTo[i] = *apAngles[i];
+        *apAngles[i] = angles.aShown[i] = angles.aFrom[i] + (angles.aTo[i] - angles.aFrom[i]) * fShare;
+    }
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        ((CBike*)pVehicle)->m_bLeanMatrix = false;
+}
 
 static CAnimBlendClumpData* GetSkinnedClumpData(CPed* pPed)
 {
@@ -115,58 +286,90 @@ static bool HasOffscreenPose(CPed* pPed)
     return pData && (pData->GetFrameDataArray()[0].Flags & ANIMFRAME_UPDATED_OFFSCREEN);
 }
 
-static void SavePose(CPed* pPed)
+static void SavePose(CPed* pPed, bool bNew)
 {
     SPedPose& pose = s_aPoses[CPools::GetPedPool().GetJustIndex(pPed)];
-    pose.pPed = nullptr;
     CAnimBlendClumpData* pData = GetSkinnedClumpData(pPed);
     // one made off the screen has only a part of the bones, the rest may be made any time
     if (!pData || (pData->GetFrameDataArray()[0].Flags & ANIMFRAME_UPDATED_OFFSCREEN))
+    {
+        pose.pPed = nullptr;
         return;
+    }
+    const size_t num = pData->GetNumberOfBones();
+    pose.bFrom = !bNew && pose.pPed == pPed && pose.pClump == (rw::Clump*)pPed->GetRwObject() && pose.aTo.size() == num;
+    pose.aFrom.swap(pose.aTo);
     pose.pPed = pPed;
     pose.pClump = (rw::Clump*)pPed->GetRwObject();
     pose.bSlopePitch = pPed->m_ik.IsFlagSet(PEDIK_SLOPE_PITCH);
     pose.bDontUpdateHierarchy = pPed->m_nFlags.bDontUpdateHierarchy;
-    pose.aFrames.resize(pData->GetNumberOfBones());
+    pose.aTo.resize(num);
     const AnimBlendFrameData* pFrames = pData->GetFrameDataArray();
-    for (size_t i = 0; i < pose.aFrames.size(); i++)
+    for (size_t i = 0; i < num; i++)
     {
         if (pFrames[i].pStdKeyFrame)
-            pose.aFrames[i] = *pFrames[i].pStdKeyFrame;
+            pose.aTo[i] = *pFrames[i].pStdKeyFrame;
     }
 }
 
-static void RestorePose(CPed* pPed)
+static RpHAnimBlendInterpFrame GetBetween(const RpHAnimBlendInterpFrame& from, const RpHAnimBlendInterpFrame& to, float fShare)
 {
+    RpHAnimBlendInterpFrame frame;
+    const rw::Quat &a = from.q, &b = to.q;
+    // the shorter way round
+    const float fFrom = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w < 0.0f ? fShare - 1.0f : 1.0f - fShare;
+    rw::Quat& q = frame.q;
+    q.x = a.x * fFrom + b.x * fShare;
+    q.y = a.y * fFrom + b.y * fShare;
+    q.z = a.z * fFrom + b.z * fShare;
+    q.w = a.w * fFrom + b.w * fShare;
+    const float fLength = CMaths::Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    if (fLength > 0.0f)
+    {
+        q.x /= fLength;
+        q.y /= fLength;
+        q.z /= fLength;
+        q.w /= fLength;
+    }
+    frame.t.x = from.t.x + (to.t.x - from.t.x) * fShare;
+    frame.t.y = from.t.y + (to.t.y - from.t.y) * fShare;
+    frame.t.z = from.t.z + (to.t.z - from.t.z) * fShare;
+    return frame;
+}
+
+static void ShowPose(CPed* pPed, float fShare)
+{
+    ASSERT(!IsOurs(pPed), "our player's pose is its own animations'");
     const SPedPose& pose = s_aPoses[CPools::GetPedPool().GetJustIndex(pPed)];
     if (pose.pPed != pPed || pose.pClump != (rw::Clump*)pPed->GetRwObject())
         return;
     CAnimBlendClumpData* pData = GetSkinnedClumpData(pPed);
-    if (!pData || (size_t)pData->GetNumberOfBones() != pose.aFrames.size())
+    if (!pData || (size_t)pData->GetNumberOfBones() != pose.aTo.size())
         return;
+    const bool bBetween = pose.bFrom && fShare < 1.0f;
     AnimBlendFrameData* pFrames = pData->GetFrameDataArray();
-    for (size_t i = 0; i < pose.aFrames.size(); i++)
+    for (size_t i = 0; i < pose.aTo.size(); i++)
     {
         if (pFrames[i].pStdKeyFrame)
-            *pFrames[i].pStdKeyFrame = pose.aFrames[i];
+            *pFrames[i].pStdKeyFrame = bBetween ? GetBetween(pose.aFrom[i], pose.aTo[i], fShare) : pose.aTo[i];
     }
     if (pose.bSlopePitch)
         pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
     pPed->m_nFlags.bDontUpdateHierarchy = pose.bDontUpdateHierarchy;
 }
 
-// a car or a bike a remote player drives. not what flies, floats or tows, there the frames' forces are finely balanced
+// what flies or floats
 static bool IsCraft(CVehicle* pVehicle)
 {
     const int32 type = pVehicle->GetVehicleType();
     return type == VEHICLE_TYPE_HELI || type == VEHICLE_TYPE_PLANE || type == VEHICLE_TYPE_BOAT;
 }
 
-// what flies or floats does when it's out of sight, long steps are too rough for it
-static bool CanVehicleWait(CVehicle* pVehicle, bool bUnseen)
+// one a remote player drives, not a train, not one that tows
+static bool CanVehicleWait(CVehicle* pVehicle)
 {
     const int32 type = pVehicle->GetVehicleType();
-    if (type != VEHICLE_TYPE_CAR && type != VEHICLE_TYPE_QUADBIKE && type != VEHICLE_TYPE_BIKE && type != VEHICLE_TYPE_BMX && !(bUnseen && IsCraft(pVehicle)))
+    if (type != VEHICLE_TYPE_CAR && type != VEHICLE_TYPE_QUADBIKE && type != VEHICLE_TYPE_BIKE && type != VEHICLE_TYPE_BMX && !IsCraft(pVehicle))
         return false;
     CPed* pPlayer = FindPlayerPed();
     if (pVehicle->m_nVehicleFlags.bIsRCVehicle || pVehicle->GetStatus() == STATUS_WRECKED || !pVehicle->GetUsesCollision() || pVehicle->m_pAttachToEntity ||
@@ -193,7 +396,7 @@ static CVehicle* GetRidden(CPhysical* pPhysical)
 static bool CanWait(CPhysical* pPhysical)
 {
     if (pPhysical->GetIsTypeVehicle())
-        return CanVehicleWait((CVehicle*)pPhysical, pPhysical->m_tick.fUnseen > TICK_UNSEEN_TIME);
+        return CanVehicleWait((CVehicle*)pPhysical);
     CPed* pPed = (CPed*)pPhysical;
     if (pPed->m_nPedFlags.bInVehicle || pPed->m_pAttachToEntity || !pPed->GetUsesCollision() || !pPed->IsAlive())
         return false;
@@ -219,7 +422,7 @@ static bool IsActor(CPhysical* pPhysical)
     return pPhysical->GetIsTypePed() && pNetGame && pNetGame->GetActorPool()->FindIDFromGtaPtr((CPed*)pPhysical) != INVALID_ACTOR_ID;
 }
 
-// bFar is whether it's one that may wait, however long the frames are
+// bFar is whether it's far enough to go without collision
 static float GetPeriod(CPhysical* pPhysical, bool& bFar)
 {
     bFar = false;
@@ -236,17 +439,19 @@ static float GetPeriod(CPhysical* pPhysical, bool& bFar)
     const float fTouchRange = TICK_TOUCH_RANGE + fSpeed * TICK_TOUCH_SECONDS;
     STick& tick = pPhysical->m_tick;
     const bool bTouches = (pos - pOurs->GetPosition()).Magnitude() < fTouchRange;
-    const bool bCanRest = pPhysical->GetIsTypeVehicle() ? CanVehicleWait((CVehicle*)pPhysical, true) : CanWait(pPhysical) || IsActor(pPhysical);
-    if (bTouches || !bCanRest || !IsUnseen(pPhysical))
+    const bool bCanWait = CanWait(pPhysical);
+    if (bTouches || !(bCanWait || IsActor(pPhysical)) || !IsUnseen(pPhysical))
         tick.fUnseen = 0.0f;
     else
         tick.fUnseen += s_fFrameStep;
-    if (!CanWait(pPhysical) || (tick.fUnseen <= TICK_UNSEEN_TIME && fDistance < fFullRange))
+    if (!bCanWait)
         return 0.0f;
-    bFar = true;
-    const float fPeriod = fDistance < CMaths::Max(TICK_NEAR_RANGE, fFullRange) ? TICK_NEAR_PERIOD : TICK_FAR_PERIOD;
-    // the frames are about as long, its turn would only jump between one and two of them
-    return s_fFrameStep * 1.5f > fPeriod ? 0.0f : fPeriod;
+    const bool bUnseen = tick.fUnseen > TICK_UNSEEN_TIME;
+    bFar = bUnseen || fDistance >= fFullRange;
+    // long steps are too rough for what flies or floats
+    if (fDistance < CMaths::Max(TICK_NEAR_RANGE, fFullRange) || (!bUnseen && pPhysical->GetIsTypeVehicle() && IsCraft((CVehicle*)pPhysical)))
+        return TICK_NEAR_PERIOD;
+    return TICK_FAR_PERIOD;
 }
 
 static float* GetWheelRatios(CVehicle* pVehicle)
@@ -283,7 +488,7 @@ static void ChooseLed(CPhysical* pPhysical, bool bFar)
     STick& tick = pPhysical->m_tick;
     if (pPhysical->GetIsTypePed())
     {
-        tick.fCollides = CMaths::Max(0.0f, tick.fCollides - tick.fStep);
+        tick.fCollides = CMaths::Max(0.0f, tick.fCollides - tick.fTurnStep);
         tick.bLed = bFar && tick.fCollides == 0.0f;
         return;
     }
@@ -304,53 +509,87 @@ static float GetPhase(CPhysical* pPhysical)
     return (float)((cell * 2654435769u) >> 16) / 65536.0f;
 }
 
-// by the clock and not by its own time, so they stay spread over the frames at any frame rate
-static bool IsItsTurn(CPhysical* pPhysical)
+// how long ago its period began, by the clock and not by its own time, so they stay spread over the frames
+static float GetPeriodTime(CPhysical* pPhysical)
 {
-    const STick& tick = pPhysical->m_tick;
-    const float fPassed = fmodf(s_fClock * TICK_NEAR_PERIOD / tick.fPeriod + GetPhase(pPhysical), 1.0f);
-    // the part of the period changes when it moves
-    return fPassed < s_fFrameStep / tick.fPeriod || tick.fStep > tick.fPeriod * 1.5f;
+    const float fPeriod = pPhysical->m_tick.fPeriod;
+    return fmodf(s_fClock * TICK_NEAR_PERIOD + GetPhase(pPhysical) * fPeriod, fPeriod);
 }
 
-static bool IsStanding(CPhysical* pPhysical)
-{
-    return pPhysical->GetIsTypePed() && ((CPed*)pPhysical)->GetIsStanding();
-}
-
-// its sync put it somewhere or gave it another speed, or something hit it since the last frame. true when it's far from
-// where it was
-static bool TakeChanges(CPhysical* pPhysical)
+// it was put where its matrix is now
+static void Jump(CPhysical* pPhysical)
 {
     STick& tick = pPhysical->m_tick;
-    const float fBefore = tick.fStep - s_fFrameStep;
-    const CVector vecSet = pPhysical->GetPosition() - tick.vecShown;
-    if (vecSet.x != 0.0f || vecSet.y != 0.0f || vecSet.z != 0.0f)
-    {
-        tick.vecSpeed = tick.vecMoveSpeed = pPhysical->m_vecMoveSpeed;
-        tick.vecError = CVector(0.0f, 0.0f, 0.0f);
-        tick.vecShown = pPhysical->GetPosition();
-        // its turn moves it for all the time since the last one, that's for the time since now
-        const bool bJump = vecSet.MagnitudeSqr() > TICK_JUMP * TICK_JUMP;
-        tick.vecPos = tick.vecShown - tick.vecSpeed * (bJump ? 0.0f : fBefore);
-        return bJump;
-    }
+    SPlaces& places = GetPlaces(pPhysical);
+    places.from = places.to = places.own = places.shown = GetPlace(pPhysical);
+    tick.vecError = CVector(0.0f, 0.0f, 0.0f);
+    tick.bSmooth = false;
+}
 
-    if (!tick.bRests && (pPhysical->m_vecMoveSpeed - tick.vecMoveSpeed).MagnitudeSqr() > TICK_SPEED_CHANGE * TICK_SPEED_CHANGE)
+// something else than its turns moved the shown place since: the server, a script
+static void TakeChanges(CPhysical* pPhysical)
+{
+    STick& tick = pPhysical->m_tick;
+    SPlaces& places = GetPlaces(pPhysical);
+    const SPlace now = GetPlace(pPhysical);
+    const CVector vecMoved = now.vecPos - places.shown.vecPos;
+    const bool bTurned = !IsSameRotation(now, places.shown);
+    if (IsSame(now.vecPos, places.shown.vecPos) && !bTurned)
+        return;
+    if (vecMoved.MagnitudeSqr() > TICK_JUMP * TICK_JUMP)
     {
-        // as if it had gone at the old speed till now. up and down it goes with the ground, so there only the change
-        // counts, and that not either for a ped that stands on it
-        CVector vecSpeed = pPhysical->m_vecMoveSpeed;
-        vecSpeed.z = tick.vecSpeed.z + (IsStanding(pPhysical) ? 0.0f : pPhysical->m_vecMoveSpeed.z - tick.vecMoveSpeed.z);
-        tick.vecMoveSpeed = pPhysical->m_vecMoveSpeed;
-        tick.vecPos += (tick.vecSpeed - vecSpeed) * fBefore;
-        tick.vecSpeed = vecSpeed;
+        Jump(pPhysical);
+        // that's where it is now
+        tick.fStep = 0.0f;
+        return;
     }
-    return false;
+    for (SPlace* pPlace : {&places.from, &places.to, &places.own, &places.shown})
+    {
+        pPlace->vecPos += vecMoved;
+        if (bTurned)
+            CopyRotation(*pPlace, now);
+    }
+}
+
+// between what its last two turns left, one that rests goes on from the last
+static void Show(CPhysical* pPhysical)
+{
+    STick& tick = pPhysical->m_tick;
+    SPlaces& places = GetPlaces(pPhysical);
+    const float fShare = GetShare(tick);
+    SPlace place = GetBetween(places.from, places.to, fShare);
+    if (tick.bRests)
+        place.vecPos += pPhysical->m_vecMoveSpeed * tick.fStep;
+    if (tick.bSmooth)
+    {
+        // it goes on from where it was shown
+        tick.vecError = places.shown.vecPos + pPhysical->m_vecMoveSpeed * s_fFrameStep - place.vecPos;
+        const float fMost = TICK_JUMP + pPhysical->m_vecMoveSpeed.Magnitude() * TICK_FAR_PERIOD;
+        if (tick.vecError.MagnitudeSqr() > fMost * fMost)
+            tick.vecError = CVector(0.0f, 0.0f, 0.0f);
+        tick.bSmooth = false;
+    }
+    tick.vecError *= CMaths::Pow(TICK_ERROR_LEFT, s_fFrameStep);
+    if (tick.vecError.MagnitudeSqr() < TICK_MIN_ERROR * TICK_MIN_ERROR)
+        tick.vecError = CVector(0.0f, 0.0f, 0.0f);
+    place.vecPos += tick.vecError;
+    Put(pPhysical, place);
+    places.shown = place;
+    if (pPhysical->GetIsTypeVehicle())
+        ShowAngles((CVehicle*)pPhysical, fShare);
+}
+
+// its own place for its turn
+static void Unshow(CPhysical* pPhysical)
+{
+    Put(pPhysical, GetPlaces(pPhysical).own);
+    if (pPhysical->GetIsTypeVehicle())
+        ShowAngles((CVehicle*)pPhysical, 1.0f);
 }
 
 static void Move(CPhysical* pPhysical, const CVector& pos)
 {
+    ASSERT(!IsOurs(pPhysical), "only its own physics moves our player");
     pPhysical->GetMatrix().GetTranslate() = pos;
     CWorld::UpdateMoved(pPhysical);
 }
@@ -362,28 +601,6 @@ static void Turn(CPhysical* pPhysical, const CVector& vecTurn)
     mat.GetForward() += CrossProduct(vecTurn, mat.GetForward());
     mat.GetUp() += CrossProduct(vecTurn, mat.GetUp());
     mat.Reorthogonalise();
-}
-
-// the sync turns a vehicle's matrix each frame, on top of that it goes on turning by its speed, as every frame
-static void TurnVehicle(CVehicle* pVehicle)
-{
-    STick& tick = pVehicle->m_tick;
-    if (tick.bWaits)
-    {
-        const CVector vecTurn = pVehicle->m_vecTurnSpeed * s_fFrameStep;
-        Turn(pVehicle, vecTurn);
-        tick.vecTurned += vecTurn;
-        // the wheels move on their springs once a turn
-        pVehicle->m_nVehicleFlags.bVehicleColProcessed = false;
-    }
-    else if (tick.nFramesWaited)
-    {
-        // its turn does all of it
-        Turn(pVehicle, -tick.vecTurned);
-        tick.vecTurned = CVector(0.0f, 0.0f, 0.0f);
-        if (tick.bColProcessed)
-            pVehicle->m_nVehicleFlags.bVehicleColProcessed = true;
-    }
 }
 
 static bool StandsStill(CEntity* pEntity)
@@ -478,15 +695,33 @@ static bool IsRestOver(CPhysical* pPhysical)
     return (bPacket || tick.fStep > TICK_REST_TIME) && (pRemote->HasNewPlace() || (pPed && !HasSettledAnims(pPed)));
 }
 
-static float GetErrorLeft()
-{
-    return CMaths::Pow(TICK_ERROR_LEFT, s_fFrameStep);
-}
-
 void CWorldTick::BeginFrame()
 {
     s_fFrameStep = s_fStep = CTimer::GetTimeStep();
     s_fClock = fmodf(s_fClock + s_fFrameStep / TICK_NEAR_PERIOD, TICK_FAR_PERIOD / TICK_NEAR_PERIOD);
+}
+
+// what our player is, stands on or gets in: every frame from now on, whatever it was till then
+static bool IsUnderOurs(const CEntity* pEntity)
+{
+    const CPed* pPlayer = FindPlayerPed();
+    return pPlayer && (pEntity == pPlayer || pEntity == pPlayer->m_pMyVehicle || pEntity == pPlayer->m_pGroundPhysical);
+}
+
+static void TakeOurs(CPhysical* pPhysical)
+{
+    STick& tick = pPhysical->m_tick;
+    SPlaces& places = GetPlaces(pPhysical);
+    ASSERT(pPhysical != FindPlayerPed() || (!tick.bShown && !tick.bWaits && !tick.bLed && tick.fTurnStep == 0.0f), "our player has no turns");
+    if (tick.bShown)
+    {
+        TakeChanges(pPhysical);
+        SetMatrix(pPhysical, places.own);
+        CWorld::UpdateMoved(pPhysical);
+        if (pPhysical->GetIsTypeVehicle())
+            ShowAngles((CVehicle*)pPhysical, 1.0f);
+    }
+    CWorldTick::Forget(pPhysical);
 }
 
 void CWorldTick::Begin(CEntity* pEntity)
@@ -495,6 +730,11 @@ void CWorldTick::Begin(CEntity* pEntity)
         return;
     CPhysical* pPhysical = (CPhysical*)pEntity;
     STick& tick = pPhysical->m_tick;
+    if (IsUnderOurs(pPhysical))
+    {
+        TakeOurs(pPhysical);
+        return;
+    }
     if (tick.nBegunFrame == CTimer::m_FrameCounter)
         return;
     tick.nBegunFrame = CTimer::m_FrameCounter;
@@ -502,121 +742,152 @@ void CWorldTick::Begin(CEntity* pEntity)
     if (pRidden)
         Begin(pRidden);
     bool bFar = false;
+    const float fPeriodBefore = tick.fPeriod;
     tick.fPeriod = pRidden ? pRidden->m_tick.fPeriod : GetPeriod(pPhysical, bFar);
-    // it has its turns with a vehicle that rests, however long the frames are
+    // it has its turns with a vehicle that rests
     if (pRidden && pRidden->m_tick.bRests && tick.fPeriod == 0.0f)
         tick.fPeriod = TICK_NEAR_PERIOD;
     // every frame, with nothing left of its turns
     if (tick.fPeriod == 0.0f && !tick.bShown && !tick.bWaits && !tick.bHadTurn && !bFar && !tick.bLed && !tick.bRests && tick.fUnseen <= TICK_UNSEEN_TIME)
         return;
 
+    if (pRidden)
+        tick.bShown = false;
+    tick.bNew = pRidden ? !tick.bHadTurn : !tick.bShown;
+    if (tick.bNew)
+    {
+        tick.fStep = 0.0f;
+        Jump(pPhysical);
+    }
+    else if (!pRidden)
+    {
+        TakeChanges(pPhysical);
+        if (tick.fPeriod != fPeriodBefore)
+            tick.bSmooth = true;
+        Stretch(tick, GetPlaces(pPhysical));
+    }
+
     tick.fStep += s_fFrameStep;
     tick.nMs += CTimer::GetTimeElapsedInMilliseconds();
     tick.nTicks30 += CTimer::GetTicks30();
 
-    // the first one is at once, how it goes on isn't known yet
-    bool bTurn = tick.fPeriod == 0.0f || (pRidden ? !tick.bHadTurn || !pRidden->m_tick.bWaits : !tick.bShown || IsItsTurn(pPhysical));
+    // what of the time is left for the next turn. the first one is a frame's, at once
+    float fLeft = 0.0f;
+    bool bTurn = true;
     if (pRidden)
-        tick.bShown = false;
+    {
+        bTurn = tick.bNew || !pRidden->m_tick.bWaits;
+        fLeft = tick.bNew ? 0.0f : pRidden->m_tick.fStep;
+    }
+    else if (tick.fPeriod > 0.0f && !tick.bNew)
+    {
+        fLeft = GetPeriodTime(pPhysical);
+        bTurn = tick.fStep - fLeft > tick.fPeriod * TICK_LEAST_TURN;
+    }
     // it starts to rest after a turn, and has one at once when it's over: that brings it to where it is by now
     const bool bRested = tick.bRests;
     const bool bRests = !pRidden && CanRest(pPhysical);
     if (bRests && bRested)
         bTurn = IsRestOver(pPhysical);
-    else if (bRested || (bRests && !tick.bShown))
+    else if (bRested)
         bTurn = true;
+    if (bRests || bRested)
+        fLeft = 0.0f;
     tick.bWakes = bRested && !bRests;
     tick.bRests = bRests || tick.bWakes;
-    if (tick.bShown && TakeChanges(pPhysical))
-    {
-        tick.fStep = s_fFrameStep;
-        tick.nMs = CTimer::GetTimeElapsedInMilliseconds();
-        tick.nTicks30 = CTimer::GetTicks30();
-        bTurn = true;
-    }
     // it came on the screen with the few bones of a pose made off it
     CPed* pPed = pPhysical->GetIsTypePed() ? (CPed*)pPhysical : nullptr;
-    if (pPed && !pPed->m_nFlags.bOffscreen && HasOffscreenPose(pPed))
-        bTurn = true;
-
-    if (bTurn && !pRidden)
-        ChooseLed(pPhysical, bFar || (tick.bRests && CanWait(pPhysical)));
-    if (tick.bRests || (pRidden && pRidden->m_tick.bRests))
+    if (!bTurn && pPed && !pPed->m_nFlags.bOffscreen && HasOffscreenPose(pPed))
     {
-        // it may have been minutes
-        tick.fStep = CMaths::Min(tick.fStep, TICK_REST_TIME * 2.0f);
-        tick.nMs = MIN(tick.nMs, TICK_REST_MS);
-        tick.nTicks30 = MIN(tick.nTicks30, TICK_REST_MS * 30 / 1000);
+        bTurn = true;
+        fLeft = 0.0f;
     }
+    if (fLeft >= tick.fStep)
+        fLeft = 0.0f;
 
     tick.bWaits = !bTurn;
-    if (!pPed)
-        TurnVehicle((CVehicle*)pPhysical);
     if (tick.bWaits)
     {
+        tick.fTurnStep = 0.0f;
         tick.nFramesWaited++;
         tick.nFramesSkipped++;
         // one in a vehicle is put in its seat after the collision passes
         if (!pRidden)
-        {
-            tick.vecError *= GetErrorLeft();
-            tick.vecShown = tick.vecPos + tick.vecSpeed * tick.fStep + tick.vecError;
-            if (tick.vecShown != pPhysical->GetPosition())
-                Move(pPhysical, tick.vecShown);
-        }
+            Show(pPhysical);
         // the others' collisions don't wait for it
         pPhysical->SetIsInSafePosition(true);
         if (pPed)
-            RestorePose(pPed);
+            ShowPose(pPed, GetShare(tick));
+        return;
     }
-    else if (!tick.bShown)
-        tick.vecPos = pPhysical->GetPosition();
-    else if (tick.vecPos != pPhysical->GetPosition())
-        Move(pPhysical, tick.vecPos);
+
+    tick.fTurnStep = CMaths::Min(tick.fStep - fLeft, TICK_MAX_STEP);
+    if (tick.bRests || (pRidden && pRidden->m_tick.bRests))
+    {
+        // it may have been minutes
+        tick.nMs = MIN(tick.nMs, TICK_REST_MS);
+        tick.nTicks30 = MIN(tick.nTicks30, TICK_REST_MS * 30 / 1000);
+    }
+    if (tick.bShown)
+        Unshow(pPhysical);
+    if (!pRidden)
+        ChooseLed(pPhysical, bFar || (tick.bRests && CanWait(pPhysical)));
+    tick.fStep = fLeft;
 }
 
 static void EndTurn(CPhysical* pPhysical)
 {
     STick& tick = pPhysical->m_tick;
-    const CVector pos = pPhysical->GetPosition();
+    SPlaces& places = GetPlaces(pPhysical);
     CPed* pPed = pPhysical->GetIsTypePed() ? (CPed*)pPhysical : nullptr;
-    const bool bRides = pPed && pPed->m_nPedFlags.bInVehicle;
-    if (tick.bShown && tick.nFramesWaited)
-    {
-        tick.vecError = tick.vecShown + tick.vecSpeed * s_fFrameStep - pos;
-        if (tick.vecError.MagnitudeSqr() > TICK_MAX_ERROR * TICK_MAX_ERROR)
-            tick.vecError = CVector(0.0f, 0.0f, 0.0f);
-    }
+    const float fTurnStep = tick.fTurnStep;
+    const float fSpeed = pPhysical->m_vecMoveSpeed.Magnitude();
+    const SPlace now = GetPlace(pPhysical);
     // its place is another's now
-    if (!tick.bShown || !pPhysical->GetUsesCollision() || pPhysical->m_pAttachToEntity || bRides)
+    const bool bOthers = !pPhysical->GetUsesCollision() || pPhysical->m_pAttachToEntity || (pPed && pPed->m_nPedFlags.bInVehicle);
+    const bool bWaits = tick.fPeriod > 0.0f || (tick.bRests && !tick.bWakes);
+    const bool bNew = tick.bNew || tick.bWakes;
+    const float fMost = TICK_JUMP + fSpeed * fTurnStep * 2.0f;
+    const bool bJumped = !bNew && !tick.bRests && (now.vecPos - places.to.vecPos).MagnitudeSqr() > fMost * fMost;
+
+    places.from = bNew || bJumped ? now : places.to;
+    places.to = places.own = now;
+    tick.fLastStep = fTurnStep;
+    if (bNew)
+    {
+        // as if it had come here at this speed
+        places.from.vecPos -= pPhysical->m_vecMoveSpeed * tick.fPeriod;
+        tick.fLastStep = tick.fPeriod;
+        tick.bSmooth = bWaits || tick.bWakes;
+    }
+    Stretch(tick, places);
+    if (bJumped)
+    {
         tick.vecError = CVector(0.0f, 0.0f, 0.0f);
-    tick.vecError *= GetErrorLeft();
-
-    // how far it got, what it ran into counts. not much faster than its own speed, a push out of a wall doesn't go on
-    tick.vecSpeed = (pos - tick.vecPos) / tick.fStep;
-    const float fSpeed = tick.vecSpeed.Magnitude(), fLimit = pPhysical->m_vecMoveSpeed.Magnitude() * 1.5f + 0.02f;
-    if (fSpeed > fLimit)
-        tick.vecSpeed *= fLimit / fSpeed;
-    tick.vecMoveSpeed = pPhysical->m_vecMoveSpeed;
-
-    tick.vecPos = pos;
-    tick.fStep = 0.0f;
+        tick.bSmooth = false;
+    }
+    tick.fTurnStep = 0.0f;
     tick.nMs = tick.nTicks30 = tick.nFramesWaited = 0;
     if (tick.bWakes)
         tick.bRests = tick.bWakes = false;
-
-    const bool bError = tick.vecError.MagnitudeSqr() > TICK_MIN_ERROR * TICK_MIN_ERROR;
-    tick.bShown = bError || ((tick.fPeriod > 0.0f || tick.bRests) && !bRides);
+    tick.bNew = false;
     tick.bHadTurn = tick.fPeriod > 0.0f;
-    if (!bError)
-        tick.vecError = CVector(0.0f, 0.0f, 0.0f);
-    tick.vecShown = pos + tick.vecError;
-    if (bError)
-        Move(pPhysical, tick.vecShown);
-    if ((tick.fPeriod > 0.0f || tick.bRests) && pPed)
-        SavePose(pPed);
+
     if (!pPed)
-        tick.bColProcessed = ((CVehicle*)pPhysical)->m_nVehicleFlags.bVehicleColProcessed;
+        SaveAngles((CVehicle*)pPhysical, bNew || bJumped);
+    if (pPed && bWaits)
+    {
+        SavePose(pPed, bNew);
+        ShowPose(pPed, GetShare(tick));
+    }
+    tick.bShown = false;
+    if (bOthers)
+    {
+        tick.vecError = CVector(0.0f, 0.0f, 0.0f);
+        return;
+    }
+    Show(pPhysical);
+    tick.bShown = bWaits || !IsSame(tick.vecError, CVector(0.0f, 0.0f, 0.0f));
 }
 
 void CWorldTick::End()
@@ -627,9 +898,15 @@ void CWorldTick::End()
         CEntity* pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
         // no time is one that's processed every frame
-        if (pEntity->GetIsPhysical() && !((CPhysical*)pEntity)->m_tick.bWaits && ((CPhysical*)pEntity)->m_tick.fStep > 0.0f)
+        if (!pEntity->GetIsPhysical() || ((CPhysical*)pEntity)->m_tick.fTurnStep == 0.0f)
+            continue;
+        // it's our player's since this frame, and it's where its turn left it
+        if (IsUnderOurs(pEntity))
+            Forget((CPhysical*)pEntity);
+        else
             EndTurn((CPhysical*)pEntity);
     }
+    ASSERT(CTimer::GetTimeStep() == s_fFrameStep, "a turn's time step is left");
 }
 
 // the wheels stay on the ground they were on, or the engine would race and the tyres squeal
@@ -804,7 +1081,7 @@ void CWorldTick::Lead()
     // the same time for all, whenever each one is
     const uint32 nNow = TickCount();
     for (SWalk& walk : s_aWalks)
-        walk.bWalks = Walk(walk, nNow);
+        walk.bWalks = Walk(walk, nNow - (uint32)GetLateMs(walk.pPed));
 
     for (const SWalk& walk : s_aWalks)
         EndWalk(walk);
@@ -829,14 +1106,45 @@ void CWorldTick::Forget(CPhysical* pPhysical)
 
 float CWorldTick::GetStep(const CPhysical* pPhysical)
 {
-    // at most 3, as a frame's
-    const float fStep = pPhysical->m_tick.fStep;
-    return fStep > s_fFrameStep ? CMaths::Min(fStep, 3.0f) : s_fFrameStep;
+    return pPhysical->m_tick.fTurnStep > 0.0f ? pPhysical->m_tick.fTurnStep : s_fFrameStep;
 }
 
 float CWorldTick::GetStepShare(const CPhysical* pPhysical)
 {
     return GetStep(pPhysical) / s_fStep;
+}
+
+float CWorldTick::GetLateMs(const CPhysical* pPhysical)
+{
+    // one that rests is brought to the packet's time by its turn
+    return pPhysical->m_tick.bRests ? 0.0f : pPhysical->m_tick.fStep * 1000.0f / TIMER_STEPS_PER_SECOND;
+}
+
+CWorldTickPlace::CWorldTickPlace(CPhysical* pPhysical) : m_pPhysical(pPhysical && pPhysical->m_tick.bShown && !IsUnderOurs(pPhysical) ? pPhysical : nullptr)
+{
+    if (!m_pPhysical)
+        return;
+    TakeChanges(m_pPhysical);
+    SetMatrix(m_pPhysical, GetPlaces(m_pPhysical).own);
+}
+
+CWorldTickPlace::~CWorldTickPlace()
+{
+    // it may have been taken out of the world
+    if (!m_pPhysical || !m_pPhysical->m_tick.bShown)
+        return;
+    STick& tick = m_pPhysical->m_tick;
+    SPlaces& places = GetPlaces(m_pPhysical);
+    const SPlace now = GetPlace(m_pPhysical);
+    if ((now.vecPos - places.own.vecPos).MagnitudeSqr() > TICK_JUMP * TICK_JUMP)
+    {
+        CWorld::UpdateMoved(m_pPhysical);
+        Jump(m_pPhysical);
+        tick.fStep = 0.0f;
+        return;
+    }
+    places.own = now;
+    SetMatrix(m_pPhysical, places.shown);
 }
 
 CWorldTickTime::CWorldTickTime(CEntity* pEntity) : m_bSet(false)
@@ -845,6 +1153,7 @@ CWorldTickTime::CWorldTickTime(CEntity* pEntity) : m_bSet(false)
         return;
     const CPhysical* pPhysical = (CPhysical*)pEntity;
     const float fStep = CWorldTick::GetStep(pPhysical);
+    ASSERT(!IsOurs(pPhysical) || (fStep == s_fFrameStep && CTimer::GetTimeStep() == s_fFrameStep), "our player goes by the frame's time step");
     if (fStep == s_fFrameStep)
         return;
     m_bSet = true;

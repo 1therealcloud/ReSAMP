@@ -194,7 +194,8 @@ bool CRemotePlayer::GetWalkedPlace(uint32 nNow, CVector& vecPos, CVector& vecSpe
     const uint32 SYNC_GOES_ON_MS = 500;
     if (m_byteState != PLAYER_STATE_ONFOOT)
         return false;
-    const uint32 nElapsed = nNow - m_dwLastRecvTick;
+    // it may have come after the time that's asked for
+    const uint32 nElapsed = MAX((int32)(nNow - m_dwLastRecvTick), 0);
     vecPos = m_ofSync.vecPos;
     if (nElapsed <= SYNC_OVER_MS)
         vecPos += m_ofSync.vecMoveSpeed * (CMaths::Min(nElapsed, SYNC_GOES_ON_MS) * TIMER_STEPS_PER_SECOND / 1000.0f);
@@ -248,7 +249,8 @@ bool CRemotePlayer::GetDrivenPlace(SDrivenPlace& place)
     if (vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f)
         return true;
 
-    const float fAhead = CMaths::Max(TickCount() - m_dwLastRecvTick + m_fInCarLate, 0.0f);
+    // where it was at its vehicle's last turn, that's where the vehicle is
+    const float fAhead = CMaths::Max(TickCount() - m_dwLastRecvTick + m_fInCarLate, 0.0f) - (m_pCurrentVehicle ? CWorldTick::GetLateMs(m_pCurrentVehicle) : 0.0f);
     const float fSteps = CMaths::Min(fAhead, SYNC_MOST_AHEAD_MS) * TIMER_STEPS_PER_SECOND / 1000.0f;
     const float fAngle = m_fInCarTurnSpeed * fSteps;
     CVector vecAhead = RotatedZ(vecSpeed, fAngle * 0.5f) * fSteps;
@@ -374,6 +376,7 @@ void CRemotePlayer::Process()
 
     if (m_byteState == PLAYER_STATE_ONFOOT)
     {
+        CWorldTickPlace tickPlace(m_pPlayerPed);
         // the position is corrected once per packet, between packets the ped goes on at its synced speed
         if (m_byteUpdateFromNetwork && !m_pPlayerPed->IsInVehicle())
         {
@@ -472,6 +475,7 @@ void CRemotePlayer::Process()
         if (bDriving && !bTrain)
         {
             SDrivenPlace place;
+            CWorldTickPlace tickPlace(pVehicle);
             if (GetDrivenPlace(place))
             {
                 UpdateInCarPosition(place, bUpdate);
