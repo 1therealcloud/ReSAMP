@@ -793,9 +793,12 @@ void CVehicleModelInfo::LoadVehicleColours()
                 continue;
 
             num = num - 1; // the values after the name, four colours per variation
-            pModelInfo->m_numPossibleColours = num > 0 ? num / 4 : 0;
+            num = num > 0 ? num / 4 : 0;
+            if (num > MAX_POSSIBLE_VEHICLE_COLOURS)
+                num = MAX_POSSIBLE_VEHICLE_COLOURS;
+            pModelInfo->m_numPossibleColours = num;
 
-            for (i = 0; i < pModelInfo->m_numPossibleColours; i++)
+            for (i = 0; i < num; i++)
             {
                 pModelInfo->m_possibleColours[0][i] = index[i][0];
                 pModelInfo->m_possibleColours[1][i] = index[i][1];

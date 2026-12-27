@@ -28,7 +28,7 @@
 #define STREAM_BUFFER_FRAMES 8192
 #define MAX_CHANNELS 8
 
-enum eStreamFormat
+enum eFileFormat
 {
     FORMAT_MP3,
     FORMAT_WAV,
@@ -338,7 +338,7 @@ static bool IsURL(const char* path)
     return SDL_strncasecmp(path, "http://", 7) == 0 || SDL_strncasecmp(path, "https://", 8) == 0;
 }
 
-static eStreamFormat DetectFormat(const char* path, const std::vector<uint8>& memory)
+static eFileFormat DetectFormat(const char* path, const std::vector<uint8>& memory)
 {
     uint8 header[4] = {};
     if (!memory.empty())
