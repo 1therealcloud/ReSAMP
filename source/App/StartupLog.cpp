@@ -29,9 +29,13 @@ const int32 FIRST_BUILD_DAY = 9;
 
 const char* const aMonthNames[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
-static std::string GetLogPath()
+// console.log, console2.log and on for the copies that run at once
+static std::string AcquireLogPath()
 {
-    return std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING "console.log";
+    std::string name = "console.log";
+    for (int32 i = 2; !AcquireName(("ReSAMP " + name).c_str()); i++)
+        name = "console" + std::to_string(i) + ".log";
+    return std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING + name;
 }
 
 // "crash [fault|fatal|throw|abort]": tries the handler out
@@ -49,8 +53,9 @@ static void CmdCrash(const char* params)
 
 void StartLog()
 {
-    CLog::Open(GetLogPath().c_str());
-    ExceptionsInstall(GetLogPath().c_str(), "GTA: San Andreas");
+    std::string path = AcquireLogPath();
+    CLog::Open(path.c_str());
+    ExceptionsInstall(path.c_str(), "GTA: San Andreas");
     CConsole::AddCommand("crash", "crash the game to test the crash handler: crash [fault|fatal|throw|abort]", CmdCrash, true);
 }
 

@@ -129,8 +129,10 @@ void CloseDirectoryWatcher(DirectoryWatcher* watcher);
 void SetCommandLineArgs(int argc, char** argv);
 // the command line's arguments in utf-8, argv[0] included, kept for the process's life; NULL if there are none
 char** GetCommandLineArgs(int* argc);
-// single instance: false if another copy of the game holds name
+// single instance: false if another copy of the game holds name, this one holds it too from now on
 bool AcquireSingleInstance(const char* name);
+// this process's until it ends: false if another one has name
+bool AcquireName(const char* name);
 #if defined(PLATFORM_MACOS)
 // before sdl starts: no accents menu on held keys, no app nap
 void SetAppDefaults();

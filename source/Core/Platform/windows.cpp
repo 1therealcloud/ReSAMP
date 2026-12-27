@@ -140,6 +140,15 @@ bool AcquireSingleInstance(const char* name)
     return GetLastError() != ERROR_ALREADY_EXISTS;
 }
 
+bool AcquireName(const char* name)
+{
+    HANDLE event = CreateEventA(NULL, FALSE, TRUE, name);
+    if (GetLastError() != ERROR_ALREADY_EXISTS)
+        return true;
+    CloseHandle(event);
+    return false;
+}
+
 bool GetUserDataDirectory(char* buffer, size_t size)
 {
     const char* folder = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);

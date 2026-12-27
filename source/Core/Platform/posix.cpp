@@ -139,23 +139,35 @@ bool SetWorkingDirectory(const char* path)
     return chdir(ResolveGamePath(path, resolved, sizeof(resolved))) == 0;
 }
 
-bool AcquireSingleInstance(const char* name)
+// a file to lock in the runtime folder, kept open: the system lets the lock go as the process ends
+static int OpenLockFile(const char* name)
 {
-    // a lock on a file in the runtime folder, kept open: the system lets it go as the process ends
     const char* folder = getenv("XDG_RUNTIME_DIR");
     if (!folder || folder[0] != '/')
         folder = "/tmp";
     char path[GAME_MAX_PATH];
     snprintf(path, sizeof(path), "%s/%s.lock", folder, name);
-    int file = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    return open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+}
+
+bool AcquireSingleInstance(const char* name)
+{
+    int file = OpenLockFile(name);
     if (file < 0)
         return true;
-    if (flock(file, LOCK_EX | LOCK_NB) != 0)
-    {
-        close(file);
-        return false;
-    }
-    return true;
+    // every copy keeps a shared one, the exclusive one is only to be had while there are none
+    bool bFirst = flock(file, LOCK_EX | LOCK_NB) == 0;
+    flock(file, LOCK_SH | LOCK_NB);
+    return bFirst;
+}
+
+bool AcquireName(const char* name)
+{
+    int file = OpenLockFile(name);
+    if (file < 0 || flock(file, LOCK_EX | LOCK_NB) == 0)
+        return true;
+    close(file);
+    return false;
 }
 
 bool GetUserDataDirectory(char* buffer, size_t size)

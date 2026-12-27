@@ -128,11 +128,8 @@ rw::Image* RsGrabScreen(rw::Camera* camera)
     return image;
 }
 
-rw::bool32 isAlreadyRunning()
+static void ShowRunningCopy()
 {
-    if (AcquireSingleInstance(AppClassName))
-        return FALSE;
-
 #if defined(PLATFORM_WINDOWS)
     // the other copy's window to the front, sdl registers its class under this name
     if (HWND window = FindWindowA(AppClassName, NULL))
@@ -142,8 +139,6 @@ rw::bool32 isAlreadyRunning()
         SetForegroundWindow(window);
     }
 #endif
-
-    return TRUE;
 }
 
 void isAnisotropySupported()
@@ -194,7 +189,7 @@ rw::bool32 RsInitialize()
     // the window, input and timers are sdl's (the original's were win32 and directinput)
     SDL_SetMainReady();
 #if defined(PLATFORM_WINDOWS)
-    // the window class keeps the original's name (isAlreadyRunning finds the other copy by it) and its icon
+    // the window class keeps the original's name (ShowRunningCopy finds the other copy by it) and its icon
     SDL_RegisterApp(AppClassName, 0, NULL); // sdl takes the exe's module for NULL
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, "100");
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON_SMALL, "100");
@@ -332,9 +327,11 @@ static int GameMain(void* instance)
     CConsole::Init((std::string(CFileMgr::GetUserDirectory()) + PATH_SEPARATOR_STRING "console.ini").c_str());
     CConsoleWindow::Init();
     CDebugOverlay::Init();
-    // sampfuncs' multiprocess lets another copy run
-    if (!s_multiprocess.Get() && isAlreadyRunning())
+    // sampfuncs' multiprocess lets another copy run. this one is counted either way, a later copy may have it off
+    bool bFirst = AcquireSingleInstance(AppClassName);
+    if (!bFirst && !s_multiprocess.Get())
     {
+        ShowRunningCopy();
         CLog::Print("! the game is already running, this copy quits");
         return FALSE;
     }
