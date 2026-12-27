@@ -345,7 +345,6 @@ void CShadows::StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVecto
     }
 }
 
-// for AreStencilShadowsEnabled: true when the effects quality is at least 1 and the camera's raster has 32 bits or more
 #include "RtShadows.h"
 #include "StencilShadows.h"
 

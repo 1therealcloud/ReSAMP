@@ -30,8 +30,6 @@
 #define MAX_STENCIL_SHADOW_OBJECTS 64
 #define STENCIL_SHADOW_TYPE_BUILDING 1
 #define STENCIL_SHADOW_TYPE_VEHICLE 2
-// the frame buffer depth (bits) the stencil shadows need
-#define STENCIL_SHADOW_MIN_RASTER_DEPTH 32
 // how far a volume is pushed away from the light: a plane's or heli's, any other vehicle's, and a building's
 #define STENCIL_SHADOW_FLYING_EXTRUDE 40.0f
 #define STENCIL_SHADOW_VEHICLE_EXTRUDE 5.0f
@@ -97,14 +95,10 @@ inline bool IsStencilShadowCasterHidden(CEntity* pEntity)
     return false;
 }
 
-// medium effects quality or better and a 32-bit raster
+// medium effects quality or better
 bool AreStencilShadowsEnabled()
 {
-    bool bEnabled = false;
-
-    if (g_fx.GetFxQuality() >= FX_QUALITY_MEDIUM && Scene.camera->frameBuffer->depth >= STENCIL_SHADOW_MIN_RASTER_DEPTH)
-        bEnabled = true;
-    return bEnabled;
+    return g_fx.GetFxQuality() >= FX_QUALITY_MEDIUM;
 }
 #if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
 static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreStencilShadowsEnabled;
