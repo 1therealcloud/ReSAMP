@@ -680,6 +680,10 @@ void CGpuScene::PreRender()
             continue;
         }
         pEntity->PreRender();
+        // the day and night colours it blended, nothing else uploads them when only the gpu draws it
+        rw::Atomic* pAtomic = (rw::Atomic*)pEntity->GetRwObject();
+        if (pAtomic && !rw::vk::isInstanced(pAtomic->geometry))
+            pAtomic->getPipeline()->instance(pAtomic);
         // the streaming keeps what's drawn
         pEntity->RenderedOnGpu();
     }
