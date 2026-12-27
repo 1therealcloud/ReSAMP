@@ -535,6 +535,7 @@ bool CCollision::TestSphereTriangle(const CColSphere& sphere, const CollisionVec
                 fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
             break;
         case 0:
+        default:
             return false;
     }
 
@@ -702,6 +703,8 @@ bool CCollision::ProcessSphereTriangle(const CColSphere& sphere, const Collision
                 vecFinalPoint = vec1;
             }
             break;
+        default: // a degenerate triangle
+            return false;
     }
 
     float fFinalDistanceSqr = CMaths::Sqr(fFinalDistance);
