@@ -1,5 +1,6 @@
 #include "FxEmitter.h"
 
+#include "../../../Core/Console.h"
 #include "../../../Core/General.h"
 #include "../../../Core/Maths/Maths.h"
 #include "../../../Core/Maths/Vector.h"
@@ -30,6 +31,7 @@
 // a particle smaller than this at a distance of 1 is drawn with its texture's empty corners
 static const float FX_OUTLINE_MIN_SIZE = 0.03f;
 
+static CConVar<bool> s_softParticles("r_soft_particles", true, "Smoke, dust and splashes fade in where they meet the ground and the walls", CVAR_SAVE);
 // soft particles: how deep a particle fades in where it meets what's behind it, by its size (half its width)
 static const float FX_SOFT_DEPTH_SCALE = 0.5f;
 // and at least and at most, in metres
@@ -55,7 +57,7 @@ static std::atomic<bool> s_bSoftDistanceMade;
 // the soft particles' shader and what's behind them for what's drawn until FxSoftEnd, false where they stay hard
 static bool FxSoftBegin(rw::Camera* camPtr)
 {
-    if (camPtr != Scene.camera || !rw::vk::isCurrentCamera(camPtr))
+    if (!s_softParticles.Get() || camPtr != Scene.camera || !rw::vk::isCurrentCamera(camPtr))
         return false;
     if (rwsoft::inList() && !s_bSoftDistanceMade)
         return false;
@@ -754,10 +756,6 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
         renderInfo.size.x = renderInfo.size.x + (prtPtr->m_randR / FX_PRT_MULT_SCALE - 0.5f) * renderInfo.sizeBias.x;
         renderInfo.size.y = renderInfo.size.y + (prtPtr->m_randG / FX_PRT_MULT_SCALE - 0.5f) * renderInfo.sizeBias.y;
-
-        // unused: only mobile's particle fade reads these
-        static const float fadeAreaStart = 2.0f;
-        static const float fadeAreaEnd = 4.0f;
 
         if (prtPtr->m_multSize < FX_PRT_MULT_ONE)
         {
