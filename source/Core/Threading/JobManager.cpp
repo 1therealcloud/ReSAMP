@@ -27,7 +27,7 @@
 // looks without a job after which one who waits lets others have its core
 #define WAIT_LOOKS_BEFORE_YIELD 256
 
-static IC void Pause()
+static ICF void Pause()
 {
 #if defined(ARCH_X64)
     _mm_pause();

@@ -20,12 +20,15 @@
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #endif
 
-// inlined always, whatever the compiler thinks of it: for small functions in long loops. A debug build of msvc's needs /Ob1
-// for the file to do it (source/CMakeLists.txt)
+// IC inlined if the compiler thinks it's worth it, ICF always: for small functions in long loops, ICN never. A debug build
+// of msvc's needs /Ob1 for the file to inline (source/CMakeLists.txt)
+#define IC inline
 #if defined(COMPILER_MSVC)
-#define IC __forceinline
+#define ICF __forceinline
+#define ICN __declspec(noinline)
 #else
-#define IC inline __attribute__((always_inline))
+#define ICF inline __attribute__((always_inline))
+#define ICN __attribute__((noinline))
 #endif
 
 // a failed check's report, a crash with the expression, the place and the text in the log and the window (Exceptions.cpp)
