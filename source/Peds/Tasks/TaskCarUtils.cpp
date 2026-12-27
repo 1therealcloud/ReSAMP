@@ -319,6 +319,8 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle& vehicle, const i
             iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_REAR_DOOR;
         else if (iDoor == CAR_WINDSCREEN)
             iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_WINDOW;
+        else // no door, as for a passenger past the back seats: the offset is dropped below
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
         vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(vehicle.pHandling->AnimGroup, iOffsetType);
 
         switch (iDoor)
