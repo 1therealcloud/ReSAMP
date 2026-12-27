@@ -149,6 +149,8 @@ void CClothes::LoadClothesFile()
                     rule = EXCLUSIVE_ADD;
                 else if (!StrICmp(pToken1, "endexclusive"))
                     rule = EXCLUSIVE_REMOVE;
+                else
+                    continue;
 
                 ms_clothesRules[ms_numRuleTags++] = rule;
 
