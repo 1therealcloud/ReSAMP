@@ -232,18 +232,6 @@ CBike::CBike(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
     m_fHeightAboveRoad = 0.0f;
     m_fExtraTractionMult = 1.0f;
 
-    CColModel& colModel = pModelInfo->GetColModel();
-    CCollisionData* pColData = colModel.GetCollisionData();
-
-    if (pColData->m_pLineArray == NULL)
-    {
-        pColData->m_nNoOfLines = NUM_BIKE_WHEEL_LINES;
-        pColData->m_pLineArray = (CColLine*)CMemoryMgr::Malloc(NUM_BIKE_WHEEL_LINES * sizeof(CColLine), 0);
-        pColData->m_pLineArray[1].m_vecStart.z = BIKE_LINE_NOT_SET_UP;
-    }
-
-    pColData->m_pLineArray[0].m_vecStart.z = BIKE_LINE_NOT_SET_UP;
-
     SetupSuspensionLines();
 
     SetStatus(STATUS_SIMPLE);
@@ -270,6 +258,11 @@ void CBike::SetModelIndex(uint32 index)
 {
     CVehicle::SetModelIndex(index);
     SetupModelNodes();
+
+    // the wheels' heights are read from this model
+    CCollisionData* pColData = CModelInfo::GetModelInfo(index)->GetColModel().GetCollisionData();
+    if (pColData->m_pLineArray)
+        pColData->m_pLineArray[0].m_vecStart.z = BIKE_LINE_NOT_SET_UP;
 }
 
 void CBike::SetupModelNodes()
@@ -291,6 +284,14 @@ void CBike::SetupSuspensionLines()
     rw::Frame* pFrame = NULL;
     rw::Frame* pParentFrame;
     rw::Matrix tempNodeMatrx;
+
+    if (pColData->m_pLineArray == NULL)
+    {
+        pColData->m_nNoOfLines = NUM_BIKE_WHEEL_LINES;
+        pColData->m_pLineArray = (CColLine*)CMemoryMgr::Malloc(NUM_BIKE_WHEEL_LINES * sizeof(CColLine), 0);
+        pColData->m_pLineArray[0].m_vecStart.z = BIKE_LINE_NOT_SET_UP;
+        pColData->m_pLineArray[1].m_vecStart.z = BIKE_LINE_NOT_SET_UP;
+    }
 
     bool bFirstTime = (pColData->m_pLineArray[1].m_vecStart.z == BIKE_LINE_NOT_SET_UP);
 
@@ -382,7 +383,8 @@ void CBike::SetupSuspensionLines()
     if (!bResetSuspension)
     {
         pFrame = m_aBikeNodes[BIKE_FORKS];
-        pParentFrame = pFrame;
+        // without the root, it's in the world when the model is made again
+        pParentFrame = ((rw::Clump*)m_pRwObject)->getFrame();
         tempNodeMatrx = *(&pFrame->matrix);
         pFrame = pFrame->getParent();
         while (pFrame)

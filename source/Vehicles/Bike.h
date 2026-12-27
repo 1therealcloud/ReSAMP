@@ -15,7 +15,7 @@ class CPhysical;
 // and 1, the rear's 2 and 3)
 #define NUM_BIKE_WHEELS 2
 #define NUM_BIKE_WHEEL_LINES 4
-// the start z CBike's constructor marks lines 0 and 1 with, so SetupSuspensionLines can tell a first set-up and a
+// the start z lines 0 and 1 are marked with, so SetupSuspensionLines can tell a first set-up and a
 // reset
 #define BIKE_LINE_NOT_SET_UP 99999.99f
 // how long (ms) a bike's engine burns (m_BlowUpTimer) before it blows up
