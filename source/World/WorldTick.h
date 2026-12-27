@@ -72,7 +72,7 @@ public:
     static float GetStep(const CPhysical* pPhysical);
     // that to the time step of what's being processed now
     static float GetStepShare(const CPhysical* pPhysical);
-    // how far behind the frame it is, its sync's place is looked for at that time
+    // how far behind the frame its sync's place is looked for, less than 0 is ahead: what's shown is where it is now
     static float GetLateMs(const CPhysical* pPhysical);
 };
 

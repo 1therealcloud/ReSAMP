@@ -165,7 +165,7 @@ public:
 
 private:
     void UpdateOnFootPositionAndSpeed(CVector* vecPos, CVector* vecMoveSpeed);
-    void UpdateOnFootTargetPosition();
+    void UpdateOnFootTargetPosition(bool bUpdate);
     void ClearSyncedKeys();
     // no keys while the state doesn't match the ped
     uint16 GetSyncedKeys();
@@ -173,6 +173,8 @@ private:
     void UpdatePedAim(CRemotePlayerPed* pPed);
     void UpdatePedTired(CRemotePlayerPed* pPed, bool bSprint);
     void UpdateOnFootRotation();
+    template <typename T>
+    float UpdateLate(const T& last, const T& next, bool bGoesOn, uint32 nSinceLast);
     void UpdateInCarClock(const INCAR_SYNC_DATA& next, uint32 nCame);
     bool IsVehicleTouchingOurs();
     void UpdateInCarPosition(const SDrivenPlace& place, bool bUpdate);
@@ -219,9 +221,11 @@ private:
 
     CVector m_vecOnFootTargetPos;
     CVector m_vecOnFootTargetSpeed;
+    // the part of its ped's speed that brings it to where it walks
+    CVector m_vecOnFootSpeedFromError;
     CGameQuaternion m_InCarQuaternion;
-    // the last packet came so much later than its driver's clock had it, in milliseconds
-    float m_fInCarLate;
+    // the last packet came so much later than its player's clock had it, in milliseconds
+    float m_fLate;
     // around the vertical. m_vecInCarTurnFrom was its direction in m_dwInCarTurnTick
     float m_fInCarTurnSpeed;
     CVector m_vecInCarTurnFrom;

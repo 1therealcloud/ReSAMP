@@ -105,9 +105,10 @@ void CRemotePlayer::ResetAllSyncAttributes()
     m_icSync.fCarHealth = 1000.0f;
     m_vecOnFootTargetPos = CVector(0.0f, 0.0f, 0.0f);
     m_vecOnFootTargetSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecOnFootSpeedFromError = CVector(0.0f, 0.0f, 0.0f);
     m_vecPositionInaccuracy = CVector(0.0f, 0.0f, 0.0f);
     m_fInCarTurnSpeed = 0.0f;
-    m_fInCarLate = 0.0f;
+    m_fLate = 0.0f;
     m_vecInCarTurnFrom = CVector(0.0f, 0.0f, 0.0f);
     m_dwInCarTurnTick = 0;
     m_dwInCarTouchTick = 0;
@@ -194,8 +195,8 @@ bool CRemotePlayer::GetWalkedPlace(uint32 nNow, CVector& vecPos, CVector& vecSpe
     const uint32 SYNC_GOES_ON_MS = 500;
     if (m_byteState != PLAYER_STATE_ONFOOT)
         return false;
-    // it may have come after the time that's asked for
-    const uint32 nElapsed = MAX((int32)(nNow - m_dwLastRecvTick), 0);
+    // where it is at its last turn's time, the packet may have come after that
+    const uint32 nElapsed = (uint32)CMaths::Max((int32)(nNow - m_dwLastRecvTick) + m_fLate - CWorldTick::GetLateMs(m_pPlayerPed), 0.0f);
     vecPos = m_ofSync.vecPos;
     if (nElapsed <= SYNC_OVER_MS)
         vecPos += m_ofSync.vecMoveSpeed * (CMaths::Min(nElapsed, SYNC_GOES_ON_MS) * TIMER_STEPS_PER_SECOND / 1000.0f);
@@ -249,8 +250,8 @@ bool CRemotePlayer::GetDrivenPlace(SDrivenPlace& place)
     if (vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f)
         return true;
 
-    // where it was at its vehicle's last turn, that's where the vehicle is
-    const float fAhead = CMaths::Max(TickCount() - m_dwLastRecvTick + m_fInCarLate, 0.0f) - (m_pCurrentVehicle ? CWorldTick::GetLateMs(m_pCurrentVehicle) : 0.0f);
+    // where it is at its vehicle's last turn's time
+    const float fAhead = CMaths::Max(TickCount() - m_dwLastRecvTick + m_fLate, 0.0f) - (m_pCurrentVehicle ? CWorldTick::GetLateMs(m_pCurrentVehicle) : 0.0f);
     const float fSteps = CMaths::Min(fAhead, SYNC_MOST_AHEAD_MS) * TIMER_STEPS_PER_SECOND / 1000.0f;
     const float fAngle = m_fInCarTurnSpeed * fSteps;
     CVector vecAhead = RotatedZ(vecSpeed, fAngle * 0.5f) * fSteps;
@@ -271,9 +272,10 @@ bool CRemotePlayer::GetDrivenPlace(SDrivenPlace& place)
     return true;
 }
 
-// how long the driver went from one packet's place to the next one's, in milliseconds: the way and the speeds tell it to one or
+// how long a player went from one packet's place to the next one's, in milliseconds: the way and the speeds tell it to one or
 // two. there's no time in the packets, and they come up to 100 ms late, each by another time. 0 when it stands or was put there
-static float GetDrivenTime(const INCAR_SYNC_DATA& from, const INCAR_SYNC_DATA& to)
+template <typename T>
+static float GetWayTime(const T& from, const T& to)
 {
     const float LEAST_SPEED = 0.06f, MOST_MS = 600.0f, MOST_ASIDE = 0.35f, FREE_ASIDE = 0.1f;
     CVector vecWay = to.vecPos - from.vecPos, vecSpeed = (from.vecMoveSpeed + to.vecMoveSpeed) * 0.5f;
@@ -284,6 +286,28 @@ static float GetDrivenTime(const INCAR_SYNC_DATA& from, const INCAR_SYNC_DATA& t
     const float fAside = fabsf(vecWay.x * vecSpeed.y - vecWay.y * vecSpeed.x) / fSpeed;
     const float fTime = DotProduct(vecWay, vecSpeed) / (fSpeed * fSpeed) * 1000.0f / TIMER_STEPS_PER_SECOND;
     return fTime > 0.0f && fTime < MOST_MS && fAside < vecWay.Magnitude2D() * MOST_ASIDE + FREE_ASIDE ? fTime : 0.0f;
+}
+
+// before the packet is stored: how late it came by its player's clock. returns the time from the last one by that clock, 0
+// when it can't be told
+template <typename T>
+float CRemotePlayer::UpdateLate(const T& last, const T& next, bool bGoesOn, uint32 nSinceLast)
+{
+    // the earliest packets are in time. that's believed at once in part, and forgotten slowly: the way here may get longer
+    const float EARLIER_LEFT = 0.5f, FORGOTTEN = 0.02f, MOST_LATE_MS = 300.0f;
+    const uint32 PAUSED_MS = 1000;
+    const float fWay = bGoesOn && nSinceLast < PAUSED_MS ? GetWayTime(last, next) : 0.0f;
+    if (fWay > 0.0f)
+    {
+        m_fLate += nSinceLast - fWay;
+        if (m_fLate < 0.0f)
+            m_fLate *= EARLIER_LEFT;
+        else
+            m_fLate -= CMaths::Min(m_fLate, fWay * FORGOTTEN);
+    }
+    if (fWay == 0.0f || fabsf(m_fLate) > MOST_LATE_MS)
+        m_fLate = 0.0f;
+    return fWay;
 }
 
 static CVector GetForward(CGameQuaternion quat)
@@ -297,26 +321,14 @@ static CVector GetForward(CGameQuaternion quat)
 // before the packet is stored: how late it came and how fast the vehicle turns, by its driver's clock
 void CRemotePlayer::UpdateInCarClock(const INCAR_SYNC_DATA& next, uint32 nCame)
 {
-    // the earliest packets are in time. that's believed at once in part, and forgotten slowly: the way here may get longer
-    const float EARLIER_LEFT = 0.5f, FORGOTTEN = 0.02f, MOST_LATE_MS = 300.0f;
     // without the driver's clock the direction is looked at no more often than this, the packets come unevenly
-    const uint32 LEAST_MS = 70, MOST_MS = 400, PAUSED_MS = 1000;
+    const uint32 LEAST_MS = 70, MOST_MS = 400;
     // faster than any car turns: it was put there
     const float MOST_TURN_SPEED = 0.08f;
 
-    const uint32 nNow = nCame, nSinceLast = nNow - m_dwLastRecvTick;
-    const bool bGoesOn = m_byteState == PLAYER_STATE_DRIVER && next.VehicleID == m_icSync.VehicleID && nSinceLast < PAUSED_MS;
-    const float fDriven = bGoesOn ? GetDrivenTime(m_icSync, next) : 0.0f;
-    if (fDriven > 0.0f)
-    {
-        m_fInCarLate += nSinceLast - fDriven;
-        if (m_fInCarLate < 0.0f)
-            m_fInCarLate *= EARLIER_LEFT;
-        else
-            m_fInCarLate -= CMaths::Min(m_fInCarLate, fDriven * FORGOTTEN);
-    }
-    if (fDriven == 0.0f || fabsf(m_fInCarLate) > MOST_LATE_MS)
-        m_fInCarLate = 0.0f;
+    const uint32 nNow = nCame;
+    const bool bGoesOn = m_byteState == PLAYER_STATE_DRIVER && next.VehicleID == m_icSync.VehicleID;
+    const float fDriven = UpdateLate(m_icSync, next, bGoesOn, nNow - m_dwLastRecvTick);
 
     const CVector vecTo = GetForward(next.quat), vecFrom = fDriven > 0.0f ? GetForward(m_icSync.quat) : m_vecInCarTurnFrom;
     const float fElapsed = fDriven > 0.0f ? fDriven : (float)(nNow - m_dwInCarTurnTick);
@@ -377,13 +389,12 @@ void CRemotePlayer::Process()
     if (m_byteState == PLAYER_STATE_ONFOOT)
     {
         CWorldTickPlace tickPlace(m_pPlayerPed);
-        // the position is corrected once per packet, between packets the ped goes on at its synced speed
+        // between packets the ped goes on at its synced speed
         if (m_byteUpdateFromNetwork && !m_pPlayerPed->IsInVehicle())
         {
             m_byteUpdateFromNetwork = 0;
             UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
-            if (!GetSurfingEntity())
-                UpdateOnFootTargetPosition();
+            UpdateOnFootTargetPosition(true);
             ArmSyncedWeapon(m_ofSync.byteCurrentWeapon & 0x3f);
             // sa-mp: aiming a sniper or rocket launcher holds the sniper stance
             if (m_ofSync.wKeys & 0x80)
@@ -420,12 +431,13 @@ void CRemotePlayer::Process()
             const CVector& vecSpeed = m_ofSync.vecMoveSpeed;
             if (vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f)
             {
-                m_pPlayerPed->SetMoveSpeed(pSurf ? vecSpeed : GetStandingSpeed(m_pPlayerPed, m_ofSync.vecPos.z));
+                m_pPlayerPed->SetMoveSpeed((pSurf ? vecSpeed : GetStandingSpeed(m_pPlayerPed, m_ofSync.vecPos.z)) + m_vecOnFootSpeedFromError);
                 if (iElapsed >= 3000)
                     m_byteStatus = 2;
             }
             else if (iElapsed >= 1500)
                 m_byteStatus = 2;
+            UpdateOnFootTargetPosition(false);
             // stale sync: the sticks are released (keys stay), the ped stops in place at the last synced position
             if (iElapsed > SYNC_OVER_MS)
             {
@@ -554,30 +566,41 @@ void CRemotePlayer::UpdateOnFootPositionAndSpeed(CVector* vecPos, CVector* vecMo
     m_pPlayerPed->SetMoveSpeed(*vecMoveSpeed);
 }
 
-void CRemotePlayer::UpdateOnFootTargetPosition()
+// to where it walks now: sa-mp goes to where the packet has it, that's as far behind as the packet is old, and only once for
+// each. a part of what's left of the way is in its speed, the rest of that is its sync's and what it runs into takes away.
+// up and down it's the packet's height, once
+void CRemotePlayer::UpdateOnFootTargetPosition(bool bUpdate)
 {
-    if (!m_pPlayerPed || m_pPlayerPed->IsInVehicle() || CWorldTick::IsLed(m_pPlayerPed))
+    const float SPEED_FROM_ERROR = 0.15f;
+    CVector vecTarget, vecSynced;
+    if (bUpdate || m_pPlayerPed->IsInVehicle() || CWorldTick::IsLed(m_pPlayerPed) || GetSurfingEntity())
+        m_vecOnFootSpeedFromError = CVector(0.0f, 0.0f, 0.0f);
+    if (m_pPlayerPed->IsInVehicle() || CWorldTick::IsLed(m_pPlayerPed) || GetSurfingEntity() || !GetWalkedPlace(TickCount(), vecTarget, vecSynced))
         return;
-    CVector vecPos = m_pPlayerPed->GetPosition();
-    CVector vecDelta = m_vecOnFootTargetPos - vecPos;
+    vecTarget.z = m_vecOnFootTargetPos.z;
+    const CVector vecDelta = vecTarget - m_pPlayerPed->GetPosition();
     m_vecPositionInaccuracy = CVector(fabsf(vecDelta.x), fabsf(vecDelta.y), fabsf(vecDelta.z));
     const CVector& d = m_vecPositionInaccuracy;
-    if (d.x <= 0.00001f && d.y <= 0.00001f && d.z <= 0.00001f)
-        return;
-    // past 2 (z 1) the matrix position is just set, a teleport would flush the ped's tasks
-    if (d.x > 2.0f || d.y > 2.0f || d.z > 1.0f)
-    {
-        m_pPlayerPed->SetPosition(m_vecOnFootTargetPos);
-        return;
-    }
     CVector vecSpeed = m_pPlayerPed->GetMoveSpeed();
-    if (d.x > 0.00001f)
-        vecSpeed.x += vecDelta.x * 0.1f;
-    if (d.y > 0.00001f)
-        vecSpeed.y += vecDelta.y * 0.1f;
-    if (d.z > 0.00001f)
+    if (bUpdate)
+    {
+        // past 2 (z 1) from what it can have walked since, the matrix position is just set, a teleport would flush the ped's
+        // tasks
+        const float fMost = 2.0f + (vecTarget - m_vecOnFootTargetPos).Magnitude2D();
+        if (d.x > fMost || d.y > fMost || d.z > 1.0f)
+        {
+            m_pPlayerPed->SetPosition(vecTarget);
+            return;
+        }
         vecSpeed.z += vecDelta.z * 0.1f;
-    m_pPlayerPed->SetMoveSpeed(vecSpeed);
+    }
+    CVector vecFromError(0.0f, 0.0f, 0.0f);
+    // ours and it push each other: only the packets move it then
+    const bool bTouchesOurs = !bUpdate && GetLocalPed() && m_pPlayerPed->GetHasCollidedWith(GetLocalPed());
+    if (!bTouchesOurs && (vecDelta.Magnitude2D() > SYNC_LEAST_ERROR || vecSynced.x != 0.0f || vecSynced.y != 0.0f))
+        vecFromError = CVector(vecDelta.x, vecDelta.y, 0.0f) * SPEED_FROM_ERROR;
+    m_pPlayerPed->SetMoveSpeed(vecSpeed + vecFromError - m_vecOnFootSpeedFromError);
+    m_vecOnFootSpeedFromError = vecFromError;
 }
 
 // what's left of the way to the synced rotation: sa-mp turns a quarter of it every frame, here as at its 100 fps
@@ -905,6 +928,7 @@ void CRemotePlayer::StoreOnFootFullSyncData(const ONFOOT_SYNC_DATA* pData, uint3
     if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
         return;
     m_dwLastNetworkTimestamp = dwTime;
+    UpdateLate(m_ofSync, *pData, m_byteState == PLAYER_STATE_ONFOOT && !GetSurfingEntity(), nCame - m_dwLastRecvTick);
     memcpy(&m_ofSync, pData, sizeof(ONFOOT_SYNC_DATA));
     if ((int)m_ofSync.iCurrentAnimationID < 0)
         m_ofSync.iCurrentAnimationID = 0;

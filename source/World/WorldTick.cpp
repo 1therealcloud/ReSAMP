@@ -74,7 +74,7 @@ static const float TICK_BURNING_HEALTH = 250.0f;
 static const float TICK_MAX_OFFSET = 1.5f;
 static const float TICK_MAX_OFFSET_Z = 0.7f;
 // what's left of a led ped's way to its sync's place after a time step
-static const float TICK_WALK_ERROR_LEFT = 0.9f;
+static const float TICK_WALK_ERROR_LEFT = 0.85f;
 // a ped that ran into something, jumped or lost the ground has its collision for so long
 static const float TICK_COLLIDES_TIME = 0.5f * TIMER_STEPS_PER_SECOND;
 // it goes up and down stairs and slopes in one turn no further than this, faster up or down by its sync it's in the air
@@ -1078,10 +1078,10 @@ void CWorldTick::Lead()
             s_aVehicles.push_back((CVehicle*)pEntity);
     }
 
-    // the same time for all, whenever each one is
+    // the same time for all, whenever each one's turn is
     const uint32 nNow = TickCount();
     for (SWalk& walk : s_aWalks)
-        walk.bWalks = Walk(walk, nNow - (uint32)GetLateMs(walk.pPed));
+        walk.bWalks = Walk(walk, nNow);
 
     for (const SWalk& walk : s_aWalks)
         EndWalk(walk);
@@ -1116,8 +1116,10 @@ float CWorldTick::GetStepShare(const CPhysical* pPhysical)
 
 float CWorldTick::GetLateMs(const CPhysical* pPhysical)
 {
-    // one that rests is brought to the packet's time by its turn
-    return pPhysical->m_tick.bRests ? 0.0f : pPhysical->m_tick.fStep * 1000.0f / TIMER_STEPS_PER_SECOND;
+    // one that rests is brought to the packet's time by its turn. the others go a period ahead, what's shown is that much
+    // behind them
+    const STick& tick = pPhysical->m_tick;
+    return tick.bRests ? 0.0f : (tick.fStep - tick.fPeriod) * 1000.0f / TIMER_STEPS_PER_SECOND;
 }
 
 CWorldTickPlace::CWorldTickPlace(CPhysical* pPhysical) : m_pPhysical(pPhysical && pPhysical->m_tick.bShown && !IsUnderOurs(pPhysical) ? pPhysical : nullptr)
