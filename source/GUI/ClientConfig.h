@@ -66,7 +66,10 @@ const char* ClientGetDataDirectory();
 void ClientConfigInitialise();
 void ClientConfigShutdown();
 
-// 20-90, false when out of range
+// sa-mp's lowest
+#define MIN_FPS_LIMIT 20
+
+// MIN_FPS_LIMIT to 1000, false when out of range
 bool ClientSetFrameLimiter(int fps);
 
 // head follows the camera, sa-mp.cfg disableheadmove

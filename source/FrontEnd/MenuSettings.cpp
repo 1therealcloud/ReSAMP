@@ -159,15 +159,13 @@ static int32 GetFpsMax()
 
 static void SetFpsMax(int32 value)
 {
-    // sa-mp's lowest
-    if (value > 0 && value < 20)
-        value = 20;
+    if (value > 0 && value < MIN_FPS_LIMIT)
+        value = MIN_FPS_LIMIT;
     s_menu.m_PrefsFrameLimiter = value > 0 ? FRAME_LIMITER_FPSLIMIT : FRAME_LIMITER_OFF;
     if (value <= 0)
         return;
     ClientSetFrameLimiter(value);
-    if (CConsole::IsLoadingConfig())
-        s_bFpsLimitLoaded = true;
+    s_bFpsLimitLoaded = true;
 }
 
 static MenuInt s_fpsMax(GetFpsMax, SetFpsMax, "cl_fps_max", 0, 0, 1000, "The most frames a second, from 20, 0 for no limit", CVAR_SAVE);

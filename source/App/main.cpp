@@ -20,6 +20,7 @@
 #include "../FrontEnd/LoadingScreen.h"
 #include "../FrontEnd/MenuSettings.h"
 #include "../FrontEnd/Text.h"
+#include "../GUI/ClientConfig.h"
 #include "../GUI/DXUT/DXUTGui.h"
 #include "../GUI/Gui.h"
 #include "../GUI/Menu/ExtraSettings.h"
@@ -277,22 +278,40 @@ static void RestoreSystemSettings()
 }
 #endif
 
-// the frame limiter's cap in fps, 0 for none: the menu's sa-mp /fpslimit (RsGlobal.maxFPS), off is uncapped. the menu
-// runs at the refresh rate at most, windowed in the background at 60, except when profiled
+// 0 or from sa-mp's lowest
+class CFpsVar : public CConVar<int32>
+{
+public:
+    using CConVar::CConVar;
+
+protected:
+    void SetValue(int32 value) override
+    {
+        CConVar::SetValue(value > 0 && value < MIN_FPS_LIMIT ? MIN_FPS_LIMIT : value);
+    }
+};
+
+static CFpsVar s_fpsMaxMenu("cl_fps_max_menu", 0, 0, 1000, "The most frames a second in the menu, from 20, 0 for the display's refresh rate", CVAR_SAVE);
+static CFpsVar s_fpsMaxUnfocused("cl_fps_max_unfocused", 60, 0, 1000, "The most frames a second when another window has the focus, from 20, 0 for no limit of its own", CVAR_SAVE);
+
+// the lower of the two, 0 is none
+static float LowerLimit(float a, float b)
+{
+    return a <= 0.0f || (b > 0.0f && b < a) ? b : a;
+}
+
+// the frame limiter's cap in fps, 0 for none: the menu's sa-mp /fpslimit (RsGlobal.maxFPS), off is uncapped, and the
+// menu's and the background's own. the last one not when profiled
 static float GetFrameLimit()
 {
     float fps = 0.0f;
     if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_FPSLIMIT)
         fps = (float)RsGlobal.maxFPS;
     if (FrontEndMenuManager.IsField5cSet())
-    {
-        float refresh = GetDisplayRefreshRate();
-        if (refresh > 0.0f && (fps <= 0.0f || fps > refresh))
-            fps = refresh;
-    }
+        fps = LowerLimit(fps, s_fpsMaxMenu.Get() ? (float)s_fpsMaxMenu.Get() : GetDisplayRefreshRate());
 #ifndef TRACY_ENABLE
-    if (IsWindowedMode() && !WindowHasFocus() && (fps <= 0.0f || fps > 60.0f))
-        fps = 60.0f;
+    if (IsWindowedMode() && !WindowHasFocus())
+        fps = LowerLimit(fps, (float)s_fpsMaxUnfocused.Get());
 #endif
     return fps;
 }
@@ -333,6 +352,7 @@ static int GameMain(void* instance)
     ControlsManager.Init();
     CBinds::Init();
     GuiInitCommands();
+    NetInitCommands();
     CConsole::LoadConfig();
     // sampfuncs' multiprocess lets another copy run. this one is counted either way, a later copy may have it off
     bool bFirst = AcquireSingleInstance(AppClassName);
@@ -352,7 +372,6 @@ static int GameMain(void* instance)
     }
 
     int argc;
-    NetInitCommands();
     char** argv = GetCommandLineArgs(&argc);
     LogStartup(argc, argv);
 

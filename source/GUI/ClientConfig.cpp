@@ -287,7 +287,7 @@ static void InitialisePaths()
 // samp only moves the engine's fps cap, the menu frame limiter still gates it. up to 1000 where sa-mp stops at 90
 bool ClientSetFrameLimiter(int fps)
 {
-    if (fps < 20 || fps > 1000)
+    if (fps < MIN_FPS_LIMIT || fps > 1000)
         return false;
     RsGlobal.maxFPS = fps;
     return true;

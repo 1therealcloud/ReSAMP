@@ -67,6 +67,8 @@ The names' beginnings tell what they are about:
 |---|---|
 | `cl_showfps` | fps counter |
 | `cl_multiprocess` | lets several copies of the game run at once |
+| `cl_fps_max_menu` | the most frames a second in the menu, 0 (the default) for the display's refresh rate |
+| `cl_fps_max_unfocused` | the most when another window has the focus, 60 by default, 0 for no limit of its own |
 | `cl_reflex` | NVIDIA Reflex |
 | `cl_charset` | the charset of the servers' texts |
 | `cl_remote_tickrate` | how often a second the remote players are updated |
