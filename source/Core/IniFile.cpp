@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static bool IsBlank(char c)
+static inline bool IsBlank(char c)
 {
     return c == ' ' || c == '\t' || c == '\r';
 }
