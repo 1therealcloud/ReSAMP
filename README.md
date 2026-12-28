@@ -172,6 +172,9 @@ Without arguments an empty game starts, with no server. To connect:
 It writes `gta3.img.zst` and so on next to them and deletes nothing. The game reads a `.img.zst` only when the `.img`
 isn't there, so remove the `.img` yourself. `imgzst -d` or `zstd -d` unpacks it back.
 
+`--rdo 2` also changes the DXT textures a bit so they pack better, by another 15-30%. It can't be undone: 1 isn't seen, 2 is
+almost not, from 3 on it is.
+
 ### Files
 
 The game keeps its own in `GTA San Andreas User Files` in your documents:
