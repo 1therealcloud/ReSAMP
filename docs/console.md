@@ -74,6 +74,8 @@ The names' beginnings tell what they are about:
 | `cl_remote_tickrate` | how often a second the remote players are updated |
 | `vid_windowed`, `vid_borderless`, `vid_topmost` | the window |
 | `dbg_overlay` | frame times, memory, pools, culling |
+| `dbg_draw_collision` | the collision around as lines, Debug and Mixed only |
+| `dbg_draw_sync` | where the players' last sync packets have them, in pink: a ped's collision spheres, a box for the vehicle one drives. Debug and Mixed only |
 
 The other graphics' and sound's are the ones of the F11 menu.
 

@@ -3,8 +3,13 @@
 #include "../../Collision/ColModel.h"
 #include "../../Collision/ColTriangle.h"
 #include "../../Core/Console.h"
+#include "../../Network/NetGame.h"
+#include "../../Network/Pools/PlayerPool.h"
+#include "../../Network/RemotePlayer.h"
+#include "../../Peds/PlayerPed.h"
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/RwStuff/Handy.h"
+#include "../../Vehicles/Vehicle.h"
 #include "../Entity/Entity.h"
 #include "../World.h"
 #include "FrameView.h"
@@ -13,11 +18,13 @@
 #include <vector>
 
 static CDebugVar<bool> s_drawCollision("dbg_draw_collision", false, "The collision around as lines");
+static CDebugVar<bool> s_drawSync("dbg_draw_sync", false, "Where the players' last sync packets have them, as lines");
 
 static const rw::RGBA COLOUR_TRIANGLE = {0xff, 0xff, 0x00, 0xff};
 static const rw::RGBA COLOUR_BOX = {0x40, 0xff, 0x40, 0xff};
 static const rw::RGBA COLOUR_SPHERE = {0x40, 0xa0, 0xff, 0xff};
 static const rw::RGBA COLOUR_LINE = {0xff, 0x30, 0x30, 0xff};
+static const rw::RGBA COLOUR_SYNC = {0xff, 0x40, 0xff, 0xff};
 
 static const float COLLISION_DIST = 40.0f;
 // the vertices are moved this much of the way to the camera: they stay where they are on the screen, but in front of the
@@ -64,13 +71,31 @@ static void AddLine(int32 a, int32 b)
     s_indices.push_back((uint16)b);
 }
 
-static void DrawBox(const CEntity& entity, const CBox& box)
+// where a packet has something, for DrawBox and DrawSphere as an entity
+struct SSyncedPlace
+{
+    CMatrix matrix;
+
+    SSyncedPlace(const CVector& pos, const CGameQuaternion& quat)
+    {
+        quat.Get(&matrix);
+        matrix.GetTranslate() = pos;
+    }
+
+    CVector TransformIntoWorldSpace(const CVector& point) const
+    {
+        return matrix * point;
+    }
+};
+
+template <typename T>
+static void DrawBox(const T& place, const CBox& box, const rw::RGBA& colour)
 {
     const int32 first = BeginVertices(8);
     for (int32 i = 0; i < 8; i++)
     {
         const CVector corner(i & 1 ? box.m_vecMax.x : box.m_vecMin.x, i & 2 ? box.m_vecMax.y : box.m_vecMin.y, i & 4 ? box.m_vecMax.z : box.m_vecMin.z);
-        AddVertex(entity.TransformIntoWorldSpace(corner), COLOUR_BOX);
+        AddVertex(place.TransformIntoWorldSpace(corner), colour);
         for (int32 axis = 1; axis < 8; axis <<= 1)
         {
             if (!(i & axis))
@@ -79,7 +104,8 @@ static void DrawBox(const CEntity& entity, const CBox& box)
     }
 }
 
-static void DrawSphere(const CEntity& entity, const CSphere& sphere)
+template <typename T>
+static void DrawSphere(const T& place, const CSphere& sphere, const rw::RGBA& colour)
 {
     int32 first = BeginVertices(3 * NUM_CIRCLE_POINTS);
     for (int32 axis = 0; axis < 3; axis++, first += NUM_CIRCLE_POINTS)
@@ -90,7 +116,7 @@ static void DrawSphere(const CEntity& entity, const CSphere& sphere)
             const float a = CMaths::Cos(angle) * sphere.m_fRadius;
             const float b = CMaths::Sin(angle) * sphere.m_fRadius;
             const CVector offset = axis == 0 ? CVector(0.0f, a, b) : (axis == 1 ? CVector(a, 0.0f, b) : CVector(a, b, 0.0f));
-            AddVertex(entity.TransformIntoWorldSpace(sphere.m_vecCentre + offset), COLOUR_SPHERE);
+            AddVertex(place.TransformIntoWorldSpace(sphere.m_vecCentre + offset), colour);
             AddLine(first + i, first + (i + 1) % NUM_CIRCLE_POINTS);
         }
     }
@@ -151,9 +177,9 @@ static void DrawEntityCollision(CEntity& entity)
     if (pData->m_nNoOfTriangles)
         DrawTriangles(entity, *pData);
     for (int32 i = 0; i < pData->m_nNoOfBoxes; i++)
-        DrawBox(entity, pData->m_pBoxArray[i]);
+        DrawBox(entity, pData->m_pBoxArray[i], COLOUR_BOX);
     for (int32 i = 0; i < pData->m_nNoOfSpheres; i++)
-        DrawSphere(entity, pData->m_pSphereArray[i]);
+        DrawSphere(entity, pData->m_pSphereArray[i], COLOUR_SPHERE);
     for (int32 i = 0; !pData->m_useDisksNotLines && i < pData->m_nNoOfLines; i++)
     {
         const int32 first = BeginVertices(2);
@@ -194,19 +220,48 @@ static void DrawCollision()
     std::sort(s_entities.begin(), s_entities.end());
     s_entities.erase(std::unique(s_entities.begin(), s_entities.end()), s_entities.end());
 
-    DefinedState();
-    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     for (CEntity* pEntity : s_entities)
         DrawEntityCollision(*pEntity);
-    Flush();
-    DefinedState();
+}
+
+// a ped's spheres, or the box around the vehicle one drives. a passenger's packet has the vehicle's place, not its own
+static void DrawSync()
+{
+    CPlayerPool* pPlayers = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+    if (!pPlayers)
+        return;
+    for (int32 i = 0; i <= pPlayers->GetLastId() && i < MAX_PLAYERS; i++)
+    {
+        CRemotePlayer* pRemote = pPlayers->GetSlotState((uint16)i) ? pPlayers->GetAt((uint16)i) : nullptr;
+        if (!pRemote || !pRemote->IsActive())
+            continue;
+        if (pRemote->GetState() == PLAYER_STATE_ONFOOT)
+        {
+            const CCollisionData* pData = pRemote->GetPlayerPed()->GetColModel().GetCollisionData();
+            const SSyncedPlace place(pRemote->m_ofSync.vecPos, pRemote->m_ofSync.quat);
+            for (int32 j = 0; pData && j < pData->m_nNoOfSpheres; j++)
+                DrawSphere(place, pData->m_pSphereArray[j], COLOUR_SYNC);
+        }
+        else if (pRemote->GetState() == PLAYER_STATE_DRIVER)
+        {
+            if (CVehicle* pVehicle = pRemote->GetVehicle())
+                DrawBox(SSyncedPlace(pRemote->m_icSync.vecPos, pRemote->m_icSync.quat), pVehicle->GetColModel().GetBoundBox(), COLOUR_SYNC);
+        }
+    }
 }
 
 void CDebugDraw::Render()
 {
-    if (!s_drawCollision.Get())
+    if (!s_drawCollision.Get() && !s_drawSync.Get())
         return;
     CRenderZone zone("CDebugDraw::Render");
-    DrawCollision();
+    DefinedState();
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    if (s_drawCollision.Get())
+        DrawCollision();
+    if (s_drawSync.Get())
+        DrawSync();
+    Flush();
+    DefinedState();
 }
