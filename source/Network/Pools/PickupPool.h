@@ -31,8 +31,8 @@ private:
     int GetNumberFromEnginePickupIndex(int iEnginePickupIndex);
     void SendWeaponNotification(int iPickup);
 
-    int m_dwHnd[MAX_PICKUPS];                // engine pickup handles, 0 when unused
-    int m_iCooldown[MAX_PICKUPS];            // Process calls until the pickup's reported again
+    int m_dwHnd[MAX_PICKUPS];                     // engine pickup handles, 0 when unused
+    uint32 m_nNextReport[MAX_PICKUPS];            // when the pickup may be reported again
     DROPPED_WEAPON m_droppedWeapon[MAX_PICKUPS];
     PICKUP m_Pickups[MAX_PICKUPS];
 };
