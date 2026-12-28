@@ -1485,7 +1485,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
 
     if (EngineDamage > DT_ENGINE_ON_FIRE && m_nHealth > VEHICLE_HEALTH_ON_FIRE)
     {
-        m_nHealth -= 2.0f;
+        m_nHealth -= 2.0f * CTimer::GetTimeStepRatio30();
     }
 
     ProcessDelayedExplosion();

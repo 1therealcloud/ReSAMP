@@ -386,6 +386,35 @@ void CPlane::ProcessControlInputs(CPad* pPad)
 
 static const float PLANE_DAMAGE_WAVE_COUNTER_VAR = 0.75f;
 
+// a damaged part takes a share off its control every frame and the stick's easing (0.2 a step) brings it back, so the
+// control settles where the two meet. per frame that was ever lower the shorter the frames: this is the share a part
+// takes for it to settle where it does at 30 fps. nFirst to nLast are the control's parts, each takes its share
+static float GetDamagedControlMult(CPlane* pPlane, int nFirst, int nLast)
+{
+    float fKept = 1.0f;
+    int nDamaged = 0;
+    for (int nComp = nFirst; nComp <= nLast; nComp++)
+    {
+        int nDamageLevel = pPlane->Damage.GetAeroplaneCompStatus(nComp);
+        if (pPlane->m_aCarNodes[nComp] && nDamageLevel > 0)
+        {
+            fKept *= 1.0f - 0.2f * nDamageLevel;
+            nDamaged++;
+        }
+    }
+    if (nDamaged == 0)
+        return 1.0f;
+
+    const float fEase30 = 0.2f * TIMER_STEP_AT_30FPS;
+    const float fEase = MIN(0.2f * CTimer::GetTimeStep(), 1.0f);
+    if (fEase < fEase30)
+    {
+        float fSettled = fKept * fEase30 / (1.0f - fKept * (1.0f - fEase30));
+        fKept = fSettled / (fEase + fSettled * (1.0f - fEase));
+    }
+    return CMaths::Pow(fKept, 1.0f / nDamaged);
+}
+
 void CPlane::ProcessFlyingCarStuff()
 {
     if (CTimer::GetTimeStep() <= 0.0f)
@@ -458,7 +487,7 @@ void CPlane::ProcessFlyingCarStuff()
                         static const float PLANE_YAW_DAMAGE_BOUNCEVAR = 0.002f;
                         static const float PLANE_YAW_DAMAGE_BOUNCEMULT = 10.0f;
 
-                        m_fYawControl *= (1.0f - 0.2f * nDamageLevel);
+                        m_fYawControl *= GetDamagedControlMult(this, PLANE_RUDDER, PLANE_RUDDER);
                         m_fYawControl += nDamageLevel * nDamageLevel * fDamageControlSpeed * CGeneral::GetRandomNumberInRange(-PLANE_YAW_DAMAGE_VAR, PLANE_YAW_DAMAGE_VAR) *
                                          CTimer::GetTimeStep();
                         fApplyYawControl = m_fYawControl;
@@ -485,7 +514,7 @@ void CPlane::ProcessFlyingCarStuff()
                         static const float PLANE_PITCH_DAMAGE_BOUNCEVAR = 0.002f;
                         static const float PLANE_PITCH_DAMAGE_BOUNCEMULT = 10.0f;
 
-                        m_fPitchControl *= (1.0f - 0.2f * nDamageLevel);
+                        m_fPitchControl *= GetDamagedControlMult(this, PLANE_ELEVATOR_L, PLANE_ELEVATOR_R);
                         m_fPitchControl += nDamageLevel * nDamageLevel * fDamageControlSpeed * CGeneral::GetRandomNumberInRange(-PLANE_PITCH_DAMAGE_VAR, PLANE_PITCH_DAMAGE_VAR) *
                                            CTimer::GetTimeStep();
                         fApplyPitchControl = m_fPitchControl;
@@ -512,7 +541,7 @@ void CPlane::ProcessFlyingCarStuff()
                         static const float PLANE_ROLL_DAMAGE_BOUNCEVAR = 0.002f;
                         static const float PLANE_ROLL_DAMAGE_BOUNCEMULT = 10.0f;
 
-                        m_fRollControl *= (1.0f - 0.2f * nDamageLevel);
+                        m_fRollControl *= GetDamagedControlMult(this, PLANE_AILERON_L, PLANE_AILERON_R);
                         m_fRollControl += nDamageLevel * nDamageLevel * fDamageControlSpeed * CGeneral::GetRandomNumberInRange(-PLANE_ROLL_DAMAGE_VAR, PLANE_ROLL_DAMAGE_VAR) *
                                           CTimer::GetTimeStep();
                         fApplyRollControl = m_fRollControl;

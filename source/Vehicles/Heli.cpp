@@ -284,10 +284,11 @@ void CHeli::ProcessFlyingCarStuff()
     {
         if (m_aWheelAngularVelocity[1] < HELI_ROTOR_MAX_SPEED && !m_nPhysicalFlags.bIsInWater)
         {
+            // per second as at 30 fps: a step a frame had the rotor ready in half a second at 300 fps
             if (GetModelIndex() == MODEL_RCRAIDER || GetModelIndex() == MODEL_RCGOBLIN)
-                m_aWheelAngularVelocity[1] += HELI_RC_ROTOR_SPIN_UP;
+                m_aWheelAngularVelocity[1] += HELI_RC_ROTOR_SPIN_UP * CTimer::GetTimeStepRatio30();
             else
-                m_aWheelAngularVelocity[1] += HELI_ROTOR_SPIN_UP;
+                m_aWheelAngularVelocity[1] += HELI_ROTOR_SPIN_UP * CTimer::GetTimeStepRatio30();
         }
 
         if (m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED)

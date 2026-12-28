@@ -1302,8 +1302,9 @@ void CClouds::MovingFog_Update()
 
         if (ms_mf.bUsed[i])
         {
-            ms_mf.pos[i].x += wind.x * ms_mf.fSpeedFactor[i];
-            ms_mf.pos[i].y += wind.y * ms_mf.fSpeedFactor[i];
+            // per second as at 30 fps
+            ms_mf.pos[i].x += wind.x * ms_mf.fSpeedFactor[i] * CTimer::GetTimeStepRatio30();
+            ms_mf.pos[i].y += wind.y * ms_mf.fSpeedFactor[i] * CTimer::GetTimeStepRatio30();
 
             if (fDistance > fDistanceMax)
             {

@@ -762,7 +762,8 @@ void CBike::ProcessControl()
     const float fMinGroundNormalZ = 0.35f;          // a contact normal's z above this is ground
     const float fSideStandSteerAngle = 0.34906587f; // 20 degrees
     const float fStillSpeed = 0.01f;
-    const float fStoppedSpeed = 0.005f;
+    // a frame's gravity is below a fixed limit at a high frame rate, a bike in the air would hang there (as the cars')
+    const float fStoppedSpeed = 0.005f * CTimer::GetTimeStepRatio30();
     const float fMaxTyreTemp = 1.0f;
     const float fWheelieLimit = 0.15f;
     const float fUpsideDownDot = -0.5f;
@@ -1300,8 +1301,8 @@ void CBike::ProcessControl()
             }
             else
             {
-                m_aWheelAngularVelocity[0] *= 0.95f;
-                m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0];
+                m_aWheelAngularVelocity[0] *= CMaths::Pow(0.95f, CTimer::GetTimeStepRatio30());
+                m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0] * CTimer::GetTimeStepRatio30();
             }
         }
 
@@ -1386,12 +1387,12 @@ void CBike::ProcessControl()
                 if (fDriveForce > 0.0f)
                 {
                     if (m_aWheelAngularVelocity[1] < 1.0f)
-                        m_aWheelAngularVelocity[1] -= 0.1f;
+                        m_aWheelAngularVelocity[1] -= 0.1f * CTimer::GetTimeStepRatio30();
                 }
                 else
                 {
                     if (m_aWheelAngularVelocity[1] > -1.0f)
-                        m_aWheelAngularVelocity[1] += 0.05f;
+                        m_aWheelAngularVelocity[1] += 0.05f * CTimer::GetTimeStepRatio30();
                 }
             }
 
@@ -1460,7 +1461,7 @@ void CBike::ProcessControl()
             }
             else
             {
-                m_aWheelAngularVelocity[0] *= 0.95f;
+                m_aWheelAngularVelocity[0] *= CMaths::Pow(0.95f, CTimer::GetTimeStepRatio30());
                 m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0] * CTimer::GetTimeStep();
             }
         }
