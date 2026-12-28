@@ -220,6 +220,8 @@ void CNetClient::Start(const char* szPassword)
     }
     s_pClient->SetPassword(szPassword);
     s_pClient->SetReceiveCallback(OnArrived);
+    // the time to resend after comes from the ping, without this it's measured only once
+    s_pClient->StartOccasionalPing();
     ApplyLag();
     s_bStop = false;
     s_thread = std::thread(ThreadMain);
