@@ -160,7 +160,11 @@ float cTransmission::CalculateDriveAcceleration(const float& fThrottleSetting, u
                     (fVelocity - m_GearRatio[nCurrentGear].fChangeDownVelocity) / (m_GearRatio[nCurrentGear].fChangeUpVelocity - m_GearRatio[nCurrentGear].fChangeDownVelocity);
             }
 
-            fVal = fNewRevs - *pEngineRevs;
+            // the change since the last frame and the smoothing are both a frame's: worked out per 30 fps frame, else the
+            // engine's inertia holds a car back less the shorter the frames are
+            const float fFrames30 = MAX(0.01f, CTimer::GetTimeStepRatio30());
+            const float fSmoother = CMaths::Pow(TRANSMISSION_SMOOTHER_FRAC, fFrames30);
+            fVal = (fNewRevs - *pEngineRevs) / fFrames30;
 
             if (nFasterCheat == 1)
                 fVal *= TRANSMISSION_AI_CHEAT_INERTIA_MULT;
@@ -169,7 +173,7 @@ float cTransmission::CalculateDriveAcceleration(const float& fThrottleSetting, u
 
             fVal = CLAMP(1.0f - fVal * m_fEngineInertia, 0.1f, 1.0f);
 
-            fVal = (1.0f - TRANSMISSION_SMOOTHER_FRAC) * fVal + TRANSMISSION_SMOOTHER_FRAC * *pEngineForce;
+            fVal = (1.0f - fSmoother) * fVal + fSmoother * *pEngineForce;
 
             fAcceleration *= fVal;
 

@@ -32,8 +32,8 @@ struct HeliSearchLight
 #define HELI_SEARCHLIGHT_MAX_RANGE 60.0f
 #define HELI_SEARCHLIGHT_ON_HOUR 19
 #define HELI_SEARCHLIGHT_OFF_HOUR 6
-// the rotor's speed (m_aWheelAngularVelocity[1]): it spins up to HELI_ROTOR_MAX_SPEED by HELI_ROTOR_SPIN_UP a frame (an
-// RC heli's by HELI_RC_ROTOR_SPIN_UP), flies from HELI_ROTOR_FLYING_SPEED, slows by HELI_ROTOR_SPIN_DOWN a time step with
+// the rotor's speed (m_aWheelAngularVelocity[1]): it spins up to HELI_ROTOR_MAX_SPEED by HELI_ROTOR_SPIN_UP a 30 fps
+// frame (an RC heli's by HELI_RC_ROTOR_SPIN_UP), flies from HELI_ROTOR_FLYING_SPEED, slows by HELI_ROTOR_SPIN_DOWN a time step with
 // no one at the controls, and makes its "wooop" between HELI_ROTOR_WOOOP_MIN and HELI_ROTOR_WOOOP_MAX
 #define HELI_ROTOR_MAX_SPEED 0.22f
 #define HELI_ROTOR_SPIN_UP 0.001f

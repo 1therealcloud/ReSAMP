@@ -384,7 +384,7 @@ void CBoat::ProcessControl()
     }
     else if (m_fEngineSpeed > 0.0f)
     {
-        m_fEngineSpeed *= 0.95f;
+        m_fEngineSpeed *= CMaths::Pow(0.95f, CTimer::GetTimeStepRatio30());
     }
 
     float fImpulse = GetDamageImpulseMagnitude() * pHandling->fCollisionDamageMultiplier;

@@ -3131,10 +3131,12 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
             }
         }
 
+        // for the splashes: per 30 fps frame, the force is the step's and a remote's step isn't the frame's that draws them
+        const float fStep30 = MAX(0.01f, CTimer::GetTimeStepRatio30());
         if (pBoat)
-            pBoat->m_fxBuoyancyForce = BuoyancyForce;
+            pBoat->m_fxBuoyancyForce = BuoyancyForce / fStep30;
         else if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-            ((CAutomobile*)this)->GunElevation = BuoyancyForce.Magnitude(); // the Vortex keeps it in GunElevation
+            ((CAutomobile*)this)->GunElevation = BuoyancyForce.Magnitude() / fStep30; // the Vortex keeps it in GunElevation
 
         if (bWaveTick)
             fPrevVolume = fVolumeUnderWater;
@@ -3187,6 +3189,10 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData* pBoatHandling, float 
 
 void CVehicle::DoBoatSplashes(float fForceMag)
 {
+    // on 30 Hz ticks, see FxWheelEmitTimeStep
+    if (!CTimer::GetTicks30())
+        return;
+
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
 
     if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() && IsVisible())
@@ -3443,6 +3449,10 @@ void CVehicle::AddRtEngineFireLight()
 
 void CVehicle::AddWaterSplashParticles()
 {
+    // on 30 Hz ticks, see FxWheelEmitTimeStep: each frame they covered the car at a high frame rate
+    if (!CTimer::GetTicks30())
+        return;
+
     CVector vec = TheCamera.GetPosition() - GetPosition();
     if (vec.MagnitudeSqr() > 100.0)
         return;
