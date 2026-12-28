@@ -6319,6 +6319,7 @@ void CVehicle::ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nAnimGroupId, ui
                 case ANIM_VEH_MTRUCK:
                 case ANIM_VEH_STD_HIGH:
                 case ANIM_VEH_BFINJ:
+                default:
                     fTimeToBeginOpenDoor = 0.01f;
                     fTimeToEndOpenDoor = 0.1f;
                     break;
@@ -6346,6 +6347,7 @@ void CVehicle::ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nAnimGroupId, ui
                 case ANIM_VEH_MTRUCK:
                 case ANIM_VEH_STD_HIGH:
                 case ANIM_VEH_BFINJ:
+                default:
                     fTimeToBeginOpenDoor = 0.05f;
                     fTimeToEndOpenDoor = 0.2f;
                     fTimeToBeginCloseDoor = 0.3f;

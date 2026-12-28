@@ -359,7 +359,7 @@ void CCoronas::Render()
 
                     if (corona.FlareType)
                     {
-                        CFlareDefinition* pFlareDef;
+                        CFlareDefinition* pFlareDef = NULL;
 
                         switch (corona.FlareType)
                         {
@@ -375,7 +375,7 @@ void CCoronas::Render()
                         float Mult = corona.FadedIntensity * CGeneral::GetRandomNumberInRange(0.7f, 1.0f) / 65536.0f;
                         rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CORONATYPE_SHINYSTAR]->raster);
 
-                        while (pFlareDef->Sprite)
+                        while (pFlareDef && pFlareDef->Sprite)
                         {
                             rw::RGBA TempCol;
                             TempCol.red = corona.Red * pFlareDef->RedMult * Mult;

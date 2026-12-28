@@ -173,7 +173,7 @@ void CPickups::Update()
 
 int32 CPickups::GenerateNewOne(CVector Coors, uint32 ModelIndex, uint8 Type, uint32 ArgMonetaryValue, uint32 ArgMoneyPerDay, bool bPingOutOfPlayer, char* pString)
 {
-    int32 FreeSlot;
+    int32 FreeSlot = 0;
     bool bFoundFreeSlot = false;
 
     if (!(Type != PICKUP_FLOATINGPACKAGE && Type != PICKUP_NAUTICAL_MINE_INACTIVE && bPingOutOfPlayer == false))

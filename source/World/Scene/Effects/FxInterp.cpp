@@ -55,7 +55,7 @@ void FxInterpInfoFloat_c::GetVal(float* values, float t)
 float FxInterpInfoFloat_c::GetVal(int32 attribId, float t, float dt)
 {
     float time1;
-    float val1;
+    float val1 = 0.0f;
     int32 i;
     float count = 0.0f;
 

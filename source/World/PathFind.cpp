@@ -163,6 +163,7 @@ void CPathFind::FindNodeClosestInRegion(CNodeAddress* pNodeFound, uint16 Region,
                 EndNode = NumNodesCarNodes[Region];
                 break;
             case PFGRAPH_PEDS:
+            default:
                 StartNode = NumNodesCarNodes[Region];
                 EndNode = NumNodes[Region];
                 break;

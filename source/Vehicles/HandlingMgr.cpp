@@ -280,7 +280,7 @@ void cHandlingDataMgr::LoadHandlingData()
             char seps[] = " \t";
             char* token;
 
-            int index;
+            int index = -1;
             int firstGroup;
             int secondGroup;
             int flags;
@@ -425,9 +425,12 @@ void cHandlingDataMgr::LoadHandlingData()
             }
             while (token);
 
-            CVehicleAnimGroup v;
-            v.Set(firstGroup + ANIM_VEH_STD, secondGroup + ANIM_VEH_STD, flags, specialFlags, criticalAnimTimes, processDoorStartTimes, processDoorStopTimes);
-            CVehicleAnimGroupData::Set(index, v);
+            if (index >= 0 && index < NUM_VEHICLE_ANIM_GROUPS)
+            {
+                CVehicleAnimGroup v;
+                v.Set(firstGroup + ANIM_VEH_STD, secondGroup + ANIM_VEH_STD, flags, specialFlags, criticalAnimTimes, processDoorStartTimes, processDoorStopTimes);
+                CVehicleAnimGroupData::Set(index, v);
+            }
         }
         else
         {

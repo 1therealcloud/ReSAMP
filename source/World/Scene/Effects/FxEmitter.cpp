@@ -883,6 +883,10 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
                 else
                     pNewRaster = m_texturePtr->raster;
             }
+            else
+            {
+                pNewRaster = m_texturePtr->raster;
+            }
         }
         else
         {
@@ -1071,6 +1075,10 @@ void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float 
                     pNewRaster = m_texturePtr4->raster;
                 else
                     pNewRaster = m_texturePtr->raster;
+            }
+            else
+            {
+                pNewRaster = m_texturePtr->raster;
             }
         }
         else

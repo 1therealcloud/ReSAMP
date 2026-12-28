@@ -1449,7 +1449,7 @@ void CClouds::MovingFogRender()
                     u = 1.0f;
                     v = 1.0f;
                 }
-                else if (ms_mf.quadVT[i] == 3)
+                else
                 {
                     vx = x - right.x + up.x;
                     vy = y - right.y + up.y;

@@ -319,6 +319,8 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle& vehicle, const i
             iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_REAR_DOOR;
         else if (iDoor == CAR_WINDSCREEN)
             iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_WINDOW;
+        else // no door, as for a passenger past the back seats: the offset is dropped below
+            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
         vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(vehicle.pHandling->AnimGroup, iOffsetType);
 
         switch (iDoor)
@@ -1288,7 +1290,6 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle* pV
     else
         fWideVehicleXBlendOffset = pVehicle->pHandling->fSeatOffsetDist * XBlend;
 
-    // left unset for the animations no case names (ANIM_VEH_GETOUT_WINDOW, the jump outs)
     int iOffsetType;
     if (pAnim == NULL)
         iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
@@ -1320,6 +1321,7 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle* pV
             case ANIM_VEH_SHUFFLE_RHS:
             case ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS:
             case ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS:
+            default: // the rolling close, the jump outs, ANIM_VEH_GETOUT_WINDOW
                 iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
                 break;
             case ANIM_STD_CRAWLOUT_LHS:

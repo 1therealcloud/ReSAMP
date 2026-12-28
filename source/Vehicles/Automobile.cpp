@@ -6165,7 +6165,7 @@ void CAutomobile::PlaceOnRoadProperly()
     CEntity* TestEntity;
     CVector Up;
     bool bHeightFound;
-    float HeightFound;
+    float HeightFound = 0.0f;
     CColModel& colModel = GetColModel();
     CCollisionData* pColData = colModel.GetCollisionData();
 
@@ -6683,7 +6683,7 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
 
     if (m_aWheelCounts[nWheel1] > 0.0f || m_aWheelCounts[nWheel2] > 0.0f)
     {
-        float fSin, fCos;
+        float fSin = 0.0f, fCos = 1.0f;
         float fThrust, fAdhesiveLimit;
         float BRAKE_BIAS, TRACTION_BIAS;
         CVector vecForward, vecRight, vecTempStore;

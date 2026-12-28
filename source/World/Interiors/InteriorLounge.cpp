@@ -165,7 +165,7 @@ void Interior_c::Lounge_AddTV(int32 wallId, int32 x, int32 y, int32 d)
         posY = 0.5f;
         posYVid = 1.5f;
     }
-    else if (wallId == 3)
+    else
     {
         posX = m_box->m_width - 0.5f;
         posXVid = posX;

@@ -2845,8 +2845,8 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
     CAnimBlendAssociation* pAnimLeft;
     CAnimBlendAssociation* pAnimRight;
     CAnimBlendAssociation* pAnimStop;
-    CAnimBlendAssociation* pAnimFwd;
-    CAnimBlendAssociation* pAnimBack;
+    CAnimBlendAssociation* pAnimFwd = NULL;
+    CAnimBlendAssociation* pAnimBack = NULL;
     CAnimBlendAssociation* pAnimWalkBack;
     CAnimBlendAssociation* pAnimDriveBy;
 

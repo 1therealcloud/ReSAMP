@@ -608,8 +608,8 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
 int8 CRunningScript::ProcessCommands1300To1399(int32 CurrCommand)
 {
     bool LatestCmpFlagResult;
-    CPed *pPed, *pSecondPed;
-    CVehicle *pVehicle, *pSecondVehicle;
+    CPed *pPed, *pSecondPed = NULL;
+    CVehicle *pVehicle, *pSecondVehicle = NULL;
     CObject* pObj;
     CPlayerInfo* pPlayer;
     float NewX, NewY, NewZ;

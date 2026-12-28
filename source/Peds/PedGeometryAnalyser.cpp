@@ -776,8 +776,7 @@ int CPedGeometryAnalyser::ComputePedHitSide(const CPed& ped, const CVector& vHit
     ComputeEntityDirs(ped, vPedDirs);
 
     float fBestDot = -1.0f;
-    // left uninitialised on purpose (read unassigned when the first test fails)
-    int iDir;
+    int iDir = 0; // stays for a speed that isn't a number
     int i;
     for (i = 0; i < 4; i++)
     {

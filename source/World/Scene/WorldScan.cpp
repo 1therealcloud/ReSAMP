@@ -64,7 +64,7 @@ void CWorldScan::ScanWorld(rw::V2d* Points, int32 NumPoints, void (*HitFunc)(int
     while (true)
     {
         float SmallestAngleDiff = WORLDSCAN_ANGLE_DIFF_INIT;
-        int32 CandidateIndex;
+        int32 CandidateIndex = CurrentIndex; // found already: ends the hull if no other point is left
 
         for (C = 0; C < NumPoints; C++)
         {

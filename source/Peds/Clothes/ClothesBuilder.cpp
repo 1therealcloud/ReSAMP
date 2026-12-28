@@ -182,9 +182,9 @@ void CClothesBuilder::PreprocessClothesDesc(CPedClothesDesc& clothesDesc)
     int32 i, k, j;
     uint32 ignoreList[CLOTHES_IGNORE_LIST_SIZE];
     bool ignoreListState[CLOTHES_IGNORE_LIST_SIZE];
-    uint32 key;
-    uint32 replace;
-    uint32 tex;
+    uint32 key = 0;
+    uint32 replace = 0;
+    uint32 tex = 0;
     int32 comp;
 
     for (i = 0; i < CLOTHES_IGNORE_LIST_SIZE; i++)

@@ -280,6 +280,7 @@ CTask* CTaskComplexHitPedWithCar::CreateSubTask(const int iSubTaskType)
             switch (m_iPedHitSide)
             {
                 case 0:
+                default:
                     animID = ANIM_STD_HIGHIMPACT_BACK;
                     break;
                 case 2:

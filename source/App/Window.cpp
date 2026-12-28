@@ -753,8 +753,8 @@ rw::bool32 RsSelectDevice()
 {
     rw::VideoMode vm;
     int32 subSysNum;
-    void* hWnd;
-    void* hInstance;
+    void* hWnd = NULL;
+    void* hInstance = NULL;
 
     if (!multiMonitor)
     {

@@ -535,6 +535,7 @@ bool CCollision::TestSphereTriangle(const CColSphere& sphere, const CollisionVec
                 fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
             break;
         case 0:
+        default:
             return false;
     }
 
@@ -702,6 +703,8 @@ bool CCollision::ProcessSphereTriangle(const CColSphere& sphere, const Collision
                 vecFinalPoint = vec1;
             }
             break;
+        default: // a degenerate triangle
+            return false;
     }
 
     float fFinalDistanceSqr = CMaths::Sqr(fFinalDistance);
@@ -1168,6 +1171,7 @@ bool CCollision::TestLineTriangle(const CColLine& line, const CollisionVector* a
                 fInterB = vecInter.y;
                 break;
             case COLTRIANGLE_AXIS_NEGZ:
+            default:
                 fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
                 fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
                 fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
@@ -1267,6 +1271,7 @@ bool CCollision::ProcessLineTriangle(const CColLine& line, const CollisionVector
                 fInterB = vecInter.y;
                 break;
             case COLTRIANGLE_AXIS_NEGZ:
+            default:
                 fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
                 fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
                 fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
@@ -3073,11 +3078,11 @@ bool CCollision::SphereCastVsCaches(CColSphere* pA, CVector* pVel, int32 numTest
     CColSphere sphOrigA = sphA;
     CColSphere sphOrigB = sphB;
 
-    CollisionVector* pVertices;
-    CColTrianglePlane* pPlanes;
-    CColTriangle* pTriangles;
+    CollisionVector* pVertices = NULL;
+    CColTrianglePlane* pPlanes = NULL;
+    CColTriangle* pTriangles = NULL;
     CColModel* pColModel;
-    CCollisionData* pColData;
+    CCollisionData* pColData = NULL;
     CMatrix* pMat;
     CEntity* pNewEntity;
 

@@ -545,6 +545,7 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
         case CHECKPOINT_TORUSTHROUGH:
         case CHECKPOINT_TORUS_UPDOWN:
         case CHECKPOINT_TORUS_DOWN:
+        default:
             red = COLMISSIONTORUS.red;
             green = COLMISSIONTORUS.green;
             blue = COLMISSIONTORUS.blue;

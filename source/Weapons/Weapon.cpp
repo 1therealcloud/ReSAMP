@@ -1807,7 +1807,7 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
 void CWeapon::DoDoomAiming(CEntity* pEntity, CVector* pShotOrigin, CVector* pShotTarget)
 {
     CEntity* ppResults[MAX_AUTO_AIM_TARGETS];
-    int16 nNum, i, BestOne;
+    int16 nNum, i, BestOne = 0;
     float BestDist, Dist;
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
@@ -1865,7 +1865,7 @@ void CWeapon::DoDoomAiming(CEntity* pEntity, CVector* pShotOrigin, CVector* pSho
 void CWeapon::DoTankDoomAiming(CEntity* pTankEntity, CEntity* pDriverEntity, CVector* pShotOrigin, CVector* pShotTarget)
 {
     CEntity* ppResults[MAX_AUTO_AIM_TARGETS];
-    int16 nNum, i, BestOne;
+    int16 nNum, i, BestOne = 0;
     float BestDist, Dist;
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
@@ -1923,7 +1923,7 @@ void CWeapon::DoTankDoomAiming(CEntity* pTankEntity, CEntity* pDriverEntity, CVe
 void CWeapon::DoDriveByAutoAiming(CEntity* pEntity, CVehicle* pVehicle, CVector* pShotOrigin, CVector* pShotTarget, bool bDoVehicles)
 {
     CEntity* ppResults[2 * MAX_AUTO_AIM_TARGETS];
-    int16 nNum, nNumPeds = 0, nNumVehicles = 0, i, BestOne;
+    int16 nNum, nNumPeds = 0, nNumVehicles = 0, i, BestOne = 0;
     float BestDist, Dist;
     float fAutoAimAngle, fDistanceLimit, ShotLength, LengthToTarget;
 

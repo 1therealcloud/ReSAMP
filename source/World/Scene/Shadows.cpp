@@ -1205,7 +1205,7 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
     for (i = 0; i < NumSect; i++)
     {
         bool bDoThisSegment = true;
-        int32 StartTri, EndTri;
+        int32 StartTri = 0, EndTri = 0;
         if (pColData->m_useColModelSections)
         {
             const CColModelSection& section = pColData->GetColModelSection(i);

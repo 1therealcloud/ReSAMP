@@ -173,6 +173,7 @@ CVector CVehicleAnimGroup::ComputeAnimDoorOffsets(const int offsetType)
                 animID = ANIM_VEH_JACKED_LHS;
                 break;
             case ANIM_OFFSET_JACKED_RHS:
+            default:
                 animID = ANIM_VEH_JACKED_RHS;
                 break;
         }

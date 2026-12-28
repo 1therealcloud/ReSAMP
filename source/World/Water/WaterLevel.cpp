@@ -324,7 +324,6 @@ void CWaterLevel::MarkQuadsAndPolysToBeRendered(int32 BlockX, int32 BlockY, bool
     int32 Index;
     bool bWaterInInterior;
 
-    // anything else than the four kinds walks the list from wherever Index is, as in the original
     switch (Value >> QUADSTRIS_TYPE_SHIFT)
     {
         case QUADSTRIS_EMPTY:
@@ -350,6 +349,7 @@ void CWaterLevel::MarkQuadsAndPolysToBeRendered(int32 BlockX, int32 BlockY, bool
             }
             return;
         case QUADSTRIS_INDEX:
+        default:
             Index = Value & QUADSTRIS_INDEX_MASK;
             break;
     }
@@ -687,7 +687,6 @@ bool CWaterLevel::GetWaterLevelNoWaves(float x, float y, float z, float* pWaterZ
     uint16 Value = m_QuadsAndTrianglesInEachBlock[BlockX][BlockY];
     int32 Index;
 
-    // as in MarkQuadsAndPolysToBeRendered, anything else than the four kinds would walk the list from wherever Index is
     switch (Value >> QUADSTRIS_TYPE_SHIFT)
     {
         case QUADSTRIS_EMPTY:
@@ -701,6 +700,7 @@ bool CWaterLevel::GetWaterLevelNoWaves(float x, float y, float z, float* pWaterZ
                 return true;
             return false;
         case QUADSTRIS_INDEX:
+        default:
             Index = Value & QUADSTRIS_INDEX_MASK;
             break;
     }
@@ -1582,7 +1582,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
     }
 
     // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
-    float BaseTextureU, BaseTextureV;
+    float BaseTextureU = 0.0f, BaseTextureV = 0.0f;
 
     switch (WaterLayer)
     {
@@ -1611,7 +1611,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
             const float DistToCam = (CamPos - CVector(CalculatedCoorsX, CalculatedCoorsY, 0.0f)).Magnitude2D();
             const float Amplitude = FindWaveMultiplierFromDistToCam(DistToCam);
 
-            float Shading, HighLight;
+            float Shading, HighLight = 0.0f;
 
             switch (WaterLayer)
             {
@@ -1698,9 +1698,9 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(int32 X1, int32 Y1, CRenPar P
     const int32 FirstVertex = TempBufferVerticesStored;
 
     // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
-    float BaseTextureU, BaseTextureV;
-    float DiffTexture, HeightOffset;
-    uint8 Alpha;
+    float BaseTextureU = 0.0f, BaseTextureV = 0.0f;
+    float DiffTexture = 0.0f, HeightOffset = 0.0f;
+    uint8 Alpha = 0;
 
     switch (WaterLayer)
     {
@@ -1849,7 +1849,7 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
     const float DeltaSmallWavesYDir_2 = (P2.GetSmallWaves() - P4.GetSmallWaves()) * invYSizeInPolys;
 
     // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
-    float BaseTextureU, BaseTextureV;
+    float BaseTextureU = 0.0f, BaseTextureV = 0.0f;
 
     switch (WaterLayer)
     {
@@ -1972,9 +1972,9 @@ void CWaterLevel::RenderFlatWaterRectangle(int32 MinX, int32 MaxX, int32 Y1, int
 void CWaterLevel::RenderFlatWaterRectangle_OneLayer(int32 MinX, int32 MaxX, int32 Y1, int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4, int32 WaterLayer)
 {
     // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
-    float BaseTextureU, BaseTextureV;
-    float HeightOffset, DiffTexture;
-    uint8 Alpha;
+    float BaseTextureU = 0.0f, BaseTextureV = 0.0f;
+    float HeightOffset = 0.0f, DiffTexture = 0.0f;
+    uint8 Alpha = 0;
 
     if (TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE - 6 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE - 4)
     {

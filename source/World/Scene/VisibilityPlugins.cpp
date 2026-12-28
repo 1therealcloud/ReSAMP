@@ -558,7 +558,7 @@ float CVisibilityPlugins::GetDotProductWithCameraVector(rw::Matrix* pMatrix, rw:
     {
         if (atomicId & VEHICLE_ATOMIC_REARDOOR)
             dotProduct2 = -rw::dot(result, *(&pCarMatrix->up));
-        else if (atomicId & VEHICLE_ATOMIC_FRONTDOOR)
+        else
             dotProduct2 = rw::dot(result, *(&pCarMatrix->up));
 
         if (dotProduct < 0.0f && dotProduct2 < 0.0f)
