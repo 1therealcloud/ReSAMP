@@ -22,7 +22,7 @@
 // raknet wakes the thread for what has come, but a broken packet ends its reading early: the rest is taken after this
 static const std::chrono::milliseconds POLL_TIME(50);
 // how long raknet's thread waits with nothing to send and nothing coming, its timers are checked then
-static const int RAKNET_SLEEP_MS = 2;
+static const int RAKNET_SLEEP_MS = 10;
 
 static void OnLagChanged(CConVarBase& variable);
 // what goes out waits in raknet, what has come waits in the queue here: the server sees only the first half in the ping
