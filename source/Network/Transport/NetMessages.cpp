@@ -55,7 +55,7 @@ static bool ReadText(RakNet::BitStream& bs, std::string& text, int nMost = 255)
 static std::string ReadPackedText(RakNet::BitStream& bs, int nSize)
 {
     std::vector<char> aText(nSize + 1);
-    StringCompressor::Instance()->DecodeString(aText.data(), nSize, &bs, 0);
+    StringCompressor::Instance()->DecodeString(aText.data(), nSize, &bs);
     return aText.data();
 }
 
