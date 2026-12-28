@@ -654,58 +654,32 @@ void Fx_c::TriggerGunshot(CEntity* pEntity, CVector& pos, CVector& dir, bool bDo
         return;
     }
 
-    rw::V3d offset;
-    rw::Matrix* pMatrix;
-    rw::Matrix* pAimMat = NULL;
+    // along the shot, moving with who fires
+    rw::Matrix offsetMat;
+    CreateMatFromVec(&offsetMat, &pos, &dir);
 
-    if (pEntity)
+    rw::Matrix* pParentMat = pEntity ? pEntity->GetRwMatrix() : NULL;
+    if (pParentMat)
     {
-        offset = pos - pEntity->GetPosition();
-        offset = Multiply3x3(offset, pEntity->GetMatrix());
-        pMatrix = pEntity->GetRwMatrix();
-    }
-    else
-    {
-        pAimMat = g_fxMan.FxRwMatrixCreate();
-        CreateMatFromVec(pAimMat, &pos, &dir);
-        offset.x = offset.y = offset.z = 0.0f;
-        pMatrix = pAimMat;
+        const rw::Matrix worldMat = offsetMat;
+        rw::Matrix invertedMat;
+        rw::Matrix::invert(&invertedMat, pParentMat);
+        rw::Matrix::mult(&offsetMat, &worldMat, &invertedMat);
     }
 
-    FxSystem_c* fxSysPtr;
-
-    if (pMatrix)
+    if (bDoFlash)
     {
-        if (bDoFlash)
+        FxSystem_c* pFlash = g_fxMan.CreateFxSystem("gunflash", &offsetMat, pParentMat, false);
+        if (pFlash)
         {
-            fxSysPtr = g_fxMan.CreateFxSystem("gunflash", &offset, pMatrix, false);
-            if (fxSysPtr)
-            {
-                if (pEntity == NULL)
-                {
-                    fxSysPtr->CopyParentMatrix();
-                }
-
-                fxSysPtr->PlayAndKill();
-            }
-        }
-
-        fxSysPtr = g_fxMan.CreateFxSystem("gunsmoke", &offset, pMatrix, false);
-        if (fxSysPtr)
-        {
-            if (pEntity == NULL)
-            {
-                fxSysPtr->CopyParentMatrix();
-            }
-
-            fxSysPtr->PlayAndKill();
+            pFlash->SetLocalParticles(true);
+            pFlash->PlayAndKill();
         }
     }
 
-    if (pAimMat)
-    {
-        g_fxMan.FxRwMatrixDestroy(pAimMat);
-    }
+    FxSystem_c* pSmoke = g_fxMan.CreateFxSystem("gunsmoke", &offsetMat, pParentMat, false);
+    if (pSmoke)
+        pSmoke->PlayAndKill();
 }
 
 void Fx_c::TriggerTankFire(CVector& pos, CVector& dir)

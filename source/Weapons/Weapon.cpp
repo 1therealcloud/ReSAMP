@@ -776,7 +776,8 @@ bool CWeapon::FireInstantHit(CEntity* pEntity, CVector* pStartPosn, CVector* pBa
 
         // ray traced lights: the flash lasts its time at any frame rate, the country rifle's too
         if (AreRtLightsEnabled() && (fGunShellSize > 0.0f || m_eWeaponType == WEAPONTYPE_COUNTRYRIFLE))
-            RtShadowsAddMuzzleFlash(vecShotGunBarrel);
+            RtShadowsAddMuzzleFlash(vecShotGunBarrel,
+                                    pThisPed && pThisPed->m_nPedFlags.bInVehicle && pThisPed->m_pMyVehicle ? pThisPed->m_pMyVehicle->m_vecMoveSpeed : CVector(0.0f, 0.0f, 0.0f));
 
         if (fGunShellSize > 0.0f)
         {
@@ -1771,11 +1772,13 @@ bool CWeapon::FireInstantHitFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsR
 
     DoDriveByAutoAiming(pVehicle->pDriver, pVehicle, &vecShotOrigin, &vecShotVector, false);
 
-    // the muzzle's flash and smoke along the shot: DoGunFlash needs the weapon's "gunflash" frame, the drive by guns'
-    // models have none, so the driver's shots had no flash
+    // the vehicle hasn't moved yet this frame, the shot's origin is where it will be
+    CVector vecFxPos = vecShotOrigin - pVehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
     CVector vecFxDir = vecShotVector - vecShotOrigin;
     vecFxDir.Normalise();
-    g_fx.TriggerGunshot(NULL, vecShotOrigin, vecFxDir, true);
+    // some mods' weapons have no flash of their own
+    const bool bDoFlash = !pVehicle->pDriver || !pVehicle->pDriver->m_pWeaponFlashFrame;
+    g_fx.TriggerGunshot(pVehicle, vecFxPos, vecFxDir, bDoFlash);
 
     CWeapon::FireInstantHitFromCar2(vecShotOrigin, vecShotVector, pVehicle, pVehicle->pDriver);
 
@@ -1789,7 +1792,7 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
     CColPoint colPoint;
 
     if (AreRtLightsEnabled())
-        RtShadowsAddMuzzleFlash(vecShotOrigin);
+        RtShadowsAddMuzzleFlash(vecShotOrigin, pVehicle->m_vecMoveSpeed);
     else
         CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, vecShotOrigin, CVector(0.0f, 0.0f, 0.0f), 3.0f, 0.25f, 0.22f, 0.0f, CPointLights::FOGEFF_OFF, false, NULL);
 

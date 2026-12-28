@@ -573,6 +573,8 @@ void FxEmitterBP_c::BeforeRender()
             rw::Matrix sysMat;
             prtPtr->m_fxSysPtr->GetCompositeMatrix(&sysMat);
             rw::V3d::transformPoints(&drawn.pos, &prtPtr->m_pos, 1, &sysMat);
+            // what is drawn along its way turns with the system
+            rw::V3d::transformVectors(&drawn.prt.m_vel, &prtPtr->m_vel, 1, &sysMat);
         }
         else
         {

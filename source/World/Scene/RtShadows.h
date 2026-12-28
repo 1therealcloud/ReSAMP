@@ -23,8 +23,10 @@ void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget,
 void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, float fClear, const CVector& vecHaze = CVector(0.0f, 0.0f, 0.0f));
 // a flash, a shot's or a camera's: a point light that fades out over nTime ms of game time, it lasts as long at any frame
 // rate where a point light lasted a frame. fClear as RtShadowsAddLight's
-void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime, float fClear = 0.0f);
-void RtShadowsAddMuzzleFlash(const CVector& vecPos);            // what a muzzle flashes with ray traced lights, a gun's and a big gun's (a tank's, a rocket launcher's)
+void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime, float fClear = 0.0f,
+                       const CVector& vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f));
+// what a muzzle flashes with ray traced lights, a gun's and a big gun's (a tank's, a rocket launcher's). it moves with who shoots
+void RtShadowsAddMuzzleFlash(const CVector& vecPos, const CVector& vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f));
 void RtShadowsAddBigMuzzleFlash(const CVector& vecPos);
 // an explosion's first flash, lighting far round it even by day: a big one's (a car's, a heli's, a rocket's) or a
 // small one's

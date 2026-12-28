@@ -183,6 +183,7 @@ static int32 s_nSpotLights;
 struct RtFlash
 {
     rw::vk::RtLight light;
+    CVector vecMoveSpeed;            // of who shoots
     uint32 nStart;
     uint32 nTime;
 };
@@ -252,7 +253,7 @@ void RtShadowsAddTailLight(const CVector& vecPos, const CVector& vecDir, bool bB
     AddSpotLight(vecPos, vecDir, RT_TAILLIGHT_OUT, RT_TAILLIGHT_RANGE, RT_TAILLIGHT_SPOT_COS, bBrake ? RT_BRAKELIGHT_COLOUR : RT_TAILLIGHT_COLOUR);
 }
 
-void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime, float fClear)
+void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fGreen, float fBlue, uint32 nTime, float fClear, const CVector& vecMoveSpeed)
 {
     if (!AreRtLightsEnabled() || nTime == 0)
         return;
@@ -271,6 +272,7 @@ void RtShadowsAddFlash(const CVector& vecPos, float fRange, float fRed, float fG
     flash.light.color[1] = fGreen;
     flash.light.color[2] = fBlue;
     flash.light.clear = fClear;
+    flash.vecMoveSpeed = vecMoveSpeed;
     flash.nStart = CTimer::GetTimeInMilliseconds();
     flash.nTime = nTime;
 }
@@ -291,9 +293,10 @@ void RtShadowsAddLight(const CVector& vecPos, float fRange, float fRed, float fG
     light.clear = fClear;
 }
 
-void RtShadowsAddMuzzleFlash(const CVector& vecPos)
+void RtShadowsAddMuzzleFlash(const CVector& vecPos, const CVector& vecMoveSpeed)
 {
-    RtShadowsAddFlash(vecPos, RT_MUZZLE_FLASH_RANGE, RT_MUZZLE_FLASH_COLOUR[0], RT_MUZZLE_FLASH_COLOUR[1], RT_MUZZLE_FLASH_COLOUR[2], RT_MUZZLE_FLASH_TIME, RT_MUZZLE_FLASH_CLEAR);
+    RtShadowsAddFlash(vecPos, RT_MUZZLE_FLASH_RANGE, RT_MUZZLE_FLASH_COLOUR[0], RT_MUZZLE_FLASH_COLOUR[1], RT_MUZZLE_FLASH_COLOUR[2], RT_MUZZLE_FLASH_TIME, RT_MUZZLE_FLASH_CLEAR,
+                      vecMoveSpeed);
 }
 
 void RtShadowsAddBigMuzzleFlash(const CVector& vecPos)
@@ -598,6 +601,8 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
         float fFade = 1.0f - (float)nAge / flash.nTime;
         rw::vk::RtLight& light = aAll[nLights++];
         light = flash.light;
+        CVector vecPos = CVector(flash.light.pos) + flash.vecMoveSpeed * (nAge * TIMER_STEPS_PER_SECOND / 1000.0f);
+        light.pos = *(rw::V3d*)&vecPos;
         for (int32 c = 0; c < 3; c++)
             light.color[c] *= fFade;
         s_aFlashes[nKept++] = flash;
