@@ -664,6 +664,7 @@ void CNetGame::ShutdownForGameModeRestart()
         CGame::currArea = 0;
         CStreaming::RemoveBuildingsNotInArea(0);
         pPed->SetAreaCode(0);
+        CEntryExitManager::PlayerPutOutside(pPed);
         CColStore::RequestCollision(CVector(pPed->GetPosition().x, pPed->GetPosition().y, 0.0f), 0);
         pPed->ClearWeapons();
         pPed->NetKill();
