@@ -6,6 +6,7 @@
 #include "CrashWindow.h"
 
 #include <BugTrap.h>
+#include <crtdbg.h>
 #include <dbghelp.h>
 
 #include <algorithm>
@@ -42,6 +43,10 @@ void InitCrashWindow()
         *name = L'\0';
 #if defined(BUGTRAP_STATIC)
     DllMain(GetBugTrapModule(), DLL_PROCESS_ATTACH, NULL);
+#endif
+#if defined(_DEBUG)
+    // in debug it has the whole heap checked at each allocation, and the runtime is the game's too: loading took minutes
+    _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF);
 #endif
     // it takes the unhandled exceptions as it starts, the report is ours
     BT_UninstallSehFilter();
