@@ -19,7 +19,7 @@
 #include <string.h>
 #include <utility>
 
-// raknet wakes the thread for what has come, but a broken packet ends its reading early: the rest is taken after this
+// raknet wakes the thread for what has come, this is only in case a wake is missed
 static const std::chrono::milliseconds POLL_TIME(50);
 // how long raknet's thread waits with nothing to send and nothing coming, its timers are checked then
 static const int RAKNET_SLEEP_MS = 10;
