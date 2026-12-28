@@ -5,6 +5,7 @@
 #include "../../Peds/Ped.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
+#include "../../Peds/PlayerPed.h"
 #include "../../Peds/Tasks/TaskJumpFall.h"
 #include "../../Renderer/Color.h"
 #include "../../Renderer/RwStuff/Handy.h"
@@ -1048,7 +1049,7 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* pPhysical)
 {
     bool isPlayer = false;
     if (pPhysical->GetIsTypePed())
-        isPlayer = ((CPed*)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;
+        isPlayer = pPhysical == FindPlayerPed(); // not by the type, sa-mp's other players have the player's too
 
     if (g_fx.GetFxQuality() == FX_QUALITY_VERY_HIGH || (g_fx.GetFxQuality() == FX_QUALITY_HIGH && isPlayer))
     {
@@ -1065,7 +1066,7 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* pPhysical)
     bool shadowsAllowed = true;
     bool isPlayer = false;
     if (pPhysical->GetIsTypePed())
-        isPlayer = ((CPed*)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;
+        isPlayer = pPhysical == FindPlayerPed();
 
     if (!isPlayer)
     {

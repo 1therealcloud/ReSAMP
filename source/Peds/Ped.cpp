@@ -2887,7 +2887,7 @@ void CPed::PreRenderAfterTest()
                 enteringCar = true;
         }
 
-        bool shouldUseRealTimeShadow = g_fx.GetFxQuality() == FX_QUALITY_VERY_HIGH || (g_fx.GetFxQuality() == FX_QUALITY_HIGH && GetPedType() == PEDTYPE_PLAYER1);
+        bool shouldUseRealTimeShadow = g_fx.GetFxQuality() == FX_QUALITY_VERY_HIGH || (g_fx.GetFxQuality() == FX_QUALITY_HIGH && this == FindPlayerPed());
         bool realTimeShadowFailed = false;
 
         if (shouldUseRealTimeShadow)
