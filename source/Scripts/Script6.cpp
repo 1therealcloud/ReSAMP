@@ -532,7 +532,8 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
             strncpy(CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextLabel, TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
             CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert1 = ScriptParams[0];
             CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert2 = -1;
-            CTheScripts::NumberOfIntroTextLinesThisFrame++;
+            if (CTheScripts::NumberOfIntroTextLinesThisFrame < NUM_INTRO_TEXT_LINES)
+                CTheScripts::NumberOfIntroTextLinesThisFrame++;
             return 0;
         case COMMAND_DISPLAY_TEXT_WITH_2_NUMBERS:
             CollectParameters(2);
@@ -544,7 +545,8 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
             strncpy(CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextLabel, TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
             CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert1 = ScriptParams[0];
             CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert2 = ScriptParams[1];
-            CTheScripts::NumberOfIntroTextLinesThisFrame++;
+            if (CTheScripts::NumberOfIntroTextLinesThisFrame < NUM_INTRO_TEXT_LINES)
+                CTheScripts::NumberOfIntroTextLinesThisFrame++;
             return 0;
         case COMMAND_FAIL_CURRENT_MISSION:
             CTheScripts::FailCurrentMission = 2;

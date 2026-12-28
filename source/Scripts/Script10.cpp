@@ -681,7 +681,8 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
             CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectColour =
                 CRGBA(ScriptParams[6], ScriptParams[7], ScriptParams[8], ScriptParams[9]);
             CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].pTitle[0] = '\0';
-            CTheScripts::NumberOfIntroRectanglesThisFrame++;
+            if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
+                CTheScripts::NumberOfIntroRectanglesThisFrame++;
             return 0;
         case COMMAND_TASK_USE_ATTRACTOR:
         {

@@ -1,3 +1,4 @@
+#include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Matrix.h"
@@ -54,9 +55,10 @@ int32 CTheScripts::AddScriptEffectSystem(FxSystem_c* pNewFXSystem)
         Index++;
     }
 
-    // no handle to stop it by, it'd play forever
-    if (Index == NUM_SCRIPT_EFFECT_SYSTEMS)
+    if (Index >= NUM_SCRIPT_EFFECT_SYSTEMS)
     {
+        CFileMgr::LogError("scripts have more than %d effects, the new one isn't made", NUM_SCRIPT_EFFECT_SYSTEMS);
+        // nobody could stop it any more
         pNewFXSystem->Kill();
         return -1;
     }
@@ -90,8 +92,11 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
         Index++;
     }
 
-    if (Index == NUM_SCRIPT_SEARCHLIGHTS)
+    if (Index >= NUM_SCRIPT_SEARCHLIGHTS)
+    {
+        CFileMgr::LogError("scripts have more than %d search lights, the new one isn't made", NUM_SCRIPT_SEARCHLIGHTS);
         return -1;
+    }
 
     ScriptSearchLightArray[Index].bUsed = TRUE;
     ScriptSearchLightArray[Index].bClipIfColliding = FALSE;
@@ -519,8 +524,11 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
         Index++;
     }
 
-    if (Index == NUM_SCRIPT_CHECKPOINTS)
+    if (Index >= NUM_SCRIPT_CHECKPOINTS)
+    {
+        CFileMgr::LogError("scripts have more than %d checkpoints, the new one isn't made", NUM_SCRIPT_CHECKPOINTS);
         return -1;
+    }
 
     ScriptCheckpointArray[Index].bUsed = TRUE;
 

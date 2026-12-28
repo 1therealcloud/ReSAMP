@@ -499,13 +499,15 @@ public:
     static uint32 OnAMissionFlag;
     static UsedObjects UsedObjectArray[NUM_USED_OBJECTS];
     static script_sphere_struct ScriptSphereArray[NUM_SCRIPT_SPHERES];
-    static intro_text_line IntroTextLines[NUM_INTRO_TEXT_LINES];
+    // the texts and rectangles have one place more than are drawn: when the others are taken, the commands write to it
+    // and the count stays
+    static intro_text_line IntroTextLines[NUM_INTRO_TEXT_LINES + 1];
     static uint16 NumberOfIntroTextLinesThisFrame;
     static uint8 UseTextCommands;
     static bool bUseMessageFormatting;
     static uint16 MessageCentre;
     static uint16 MessageWidth;
-    static intro_script_rectangle IntroRectangles[NUM_INTRO_RECTANGLES];
+    static intro_script_rectangle IntroRectangles[NUM_INTRO_RECTANGLES + 1];
     static uint16 NumberOfIntroRectanglesThisFrame;
     static CSprite2d ScriptSprites[NUM_SCRIPT_SPRITES];
     static building_swap_struct BuildingSwapArray[NUM_BUILDING_SWAPS];
@@ -553,6 +555,7 @@ public:
     static void Shutdown();
     static void WipeLocalVariableMemoryForMissionScript();
     static void Process();
+    static void ClearIntroTextsAndRectangles();
     static CRunningScript* StartNewScript(uint8* pStartPC);
     static CRunningScript* StartNewScript(uint8* pStartPC, uint16 ScriptIndex);
     static uint16 GetScriptIndexFromPointer(CRunningScript* pScript);
