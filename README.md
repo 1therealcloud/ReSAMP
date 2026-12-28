@@ -3,7 +3,7 @@
 ![](docs/images/samp.svg)
 
 ReSAMP is a project that builds GTA San Andreas from source with the SA-MP 0.3.7-R5 client built directly into the engine: no hooks, no address patches, no loaders.\
-It ships as a single native executable for Windows (x64), Linux (x64) and macOS (arm64), rendering through librw on Vulkan 1.3
+It ships as a single native executable for Windows (x64), Linux (x64) and macOS (arm64), rendering through librw on Vulkan 1.1+
 
 The single-player game was cut out, and sa-mp's client was ported into
 the engine in its place.
@@ -25,7 +25,7 @@ their scripts run as they are, with the opcodes and functions that touch the ori
 
 - Single player removed entirely.
 - Windows, Linux and macOS, 64-bit builds only.
-- Vulkan 1.3 instead of Direct3D 9, on librw (through MoltenVK on macOS).
+- Vulkan 1.1 or newer instead of Direct3D 9, on librw (through MoltenVK on macOS).
 - Threads: a render thread draws a frame while the game does the next one, the network, the sound and the streaming have their own,\
   and the rest of a frame's work is shared between workers.
 - The GPU culls and draws the map, what's hidden behind something isn't drawn.
