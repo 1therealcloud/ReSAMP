@@ -20,3 +20,8 @@ BEGIN
 END
 
 100 ICON "gta_sa.ico"
+
+#if defined(BUGTRAP_STATIC)
+// here and not a file of its own: each file's pictures are numbered from 1, the game's icon was taken for the bug's
+#include "bugtrap.rc"
+#endif
