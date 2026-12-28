@@ -59,7 +59,7 @@
 #include "Transport/NetClient.h"
 #include "Transport/NetSend.h"
 
-#include <GetTime.h>
+#include <NetworkTypes.h>
 #include <RakNetStatistics.h>
 #include <tracy/Tracy.hpp>
 

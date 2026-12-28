@@ -36,7 +36,7 @@
 #include "Transport/NetClient.h"
 #include "Transport/NetSend.h"
 
-#include <GetTime.h>
+#include <NetworkTypes.h>
 
 #include <string.h>
 
