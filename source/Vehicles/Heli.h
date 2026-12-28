@@ -82,6 +82,8 @@ public:
     virtual void Fix();
     virtual void SetupDamageAfterLoad();
     virtual void ProcessFlyingCarStuff();
+    // every frame and not only in its control: a remote one has no turn in most frames, the trees under it jumped back
+    void RegisterWind();
     static void InitHelis();
     static void UpdateHelis();
     static void AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, uint32 UniqueID, bool clipIfColliding,

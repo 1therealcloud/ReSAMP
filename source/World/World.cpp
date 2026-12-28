@@ -1736,6 +1736,10 @@ void CWorld::Process()
                 pPed->UpdateRwFrame();
             }
         }
+        else if (pEntity->GetIsTypeVehicle() && ((CVehicle*)pEntity)->GetVehicleType() == VEHICLE_TYPE_HELI)
+        {
+            ((CHeli*)pEntity)->RegisterWind();
+        }
     }
 
     CMessages::Process();

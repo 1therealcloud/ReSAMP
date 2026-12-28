@@ -336,9 +336,6 @@ void CHeli::ProcessFlyingCarStuff()
                     }
                 }
             }
-
-            if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS) && m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED * 0.05f)
-                CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, CMaths::Min(1.0f, m_aWheelAngularVelocity[1] / HELI_ROTOR_FLYING_SPEED));
         }
 
         if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN && m_aWheelAngularVelocity[1] < HELI_ROTOR_WOOOP_MAX &&
@@ -534,6 +531,12 @@ void CHeli::InitHelis()
     }
 
     NumberOfSearchLights = 0;
+}
+
+void CHeli::RegisterWind()
+{
+    if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS) && m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED * 0.1f && m_aCarNodes[HELI_STATIC_ROTOR])
+        CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, CMaths::Min(1.0f, m_aWheelAngularVelocity[1] / HELI_ROTOR_FLYING_SPEED));
 }
 
 void CHeli::UpdateHelis()
