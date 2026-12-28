@@ -354,7 +354,8 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
                 else
                     loop++;
             }
-            pPed->m_motionAnimGroup = (AssocGroupId)loop;
+            if (bFound)
+                pPed->m_motionAnimGroup = (AssocGroupId)loop;
             return 0;
         }
         case COMMAND_REQUEST_MODEL:

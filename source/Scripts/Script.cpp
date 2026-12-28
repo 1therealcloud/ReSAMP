@@ -79,13 +79,13 @@ CScriptResourceManager CTheScripts::ScriptResourceManager;
 uint32 CTheScripts::OnAMissionFlag;
 UsedObjects CTheScripts::UsedObjectArray[NUM_USED_OBJECTS];
 script_sphere_struct CTheScripts::ScriptSphereArray[NUM_SCRIPT_SPHERES];
-intro_text_line CTheScripts::IntroTextLines[NUM_INTRO_TEXT_LINES];
+intro_text_line CTheScripts::IntroTextLines[NUM_INTRO_TEXT_LINES + 1];
 uint16 CTheScripts::NumberOfIntroTextLinesThisFrame;
 uint8 CTheScripts::UseTextCommands;
 bool CTheScripts::bUseMessageFormatting;
 uint16 CTheScripts::MessageCentre;
 uint16 CTheScripts::MessageWidth;
-intro_script_rectangle CTheScripts::IntroRectangles[NUM_INTRO_RECTANGLES];
+intro_script_rectangle CTheScripts::IntroRectangles[NUM_INTRO_RECTANGLES + 1];
 uint16 CTheScripts::NumberOfIntroRectanglesThisFrame;
 CSprite2d CTheScripts::ScriptSprites[NUM_SCRIPT_SPRITES];
 building_swap_struct CTheScripts::BuildingSwapArray[NUM_BUILDING_SWAPS];
@@ -1979,10 +1979,22 @@ int8 CRunningScript::ProcessCommands0To99(int32 CurrCommand)
         }
         case COMMAND_GOSUB:
             CollectParameters(1);
+            if (StackDepth >= MAX_STACK_DEPTH)
+            {
+                CLog::Print("! script %.8s: more than %d gosubs inside each other, the script ends", ScriptName, MAX_STACK_DEPTH);
+                PCPointer = CTheScripts::GetMainScriptAddress(0);
+                return 0;
+            }
             PCStack[StackDepth++] = PCPointer;
             UpdatePC(ScriptParams[0]);
             return 0;
         case COMMAND_RETURN:
+            if (StackDepth == 0)
+            {
+                CLog::Print("! script %.8s: a return without a gosub, the script ends", ScriptName);
+                PCPointer = CTheScripts::GetMainScriptAddress(0);
+                return 0;
+            }
             PCPointer = PCStack[--StackDepth];
             return 0;
         case COMMAND_LINE:
@@ -3255,11 +3267,50 @@ void CRunningScript::ProcessCommands(void* pScript)
         ;
 }
 
+void CTheScripts::ClearIntroTextsAndRectangles()
+{
+    uint16 loop, loop2;
+
+    for (loop = 0; loop < NUM_INTRO_TEXT_LINES; loop++)
+    {
+        IntroTextLines[loop].ScriptTextXScale = INTRO_TEXT_X_SCALE;
+        IntroTextLines[loop].ScriptTextYScale = INTRO_TEXT_Y_SCALE;
+        IntroTextLines[loop].ScriptTextColor = CRGBA(225, 225, 225, 255);
+        IntroTextLines[loop].ScriptTextJustify = FALSE;
+        IntroTextLines[loop].ScriptTextRightJustify = FALSE;
+        IntroTextLines[loop].ScriptTextCentre = FALSE;
+        IntroTextLines[loop].ScriptTextBackgrnd = FALSE;
+        IntroTextLines[loop].ScriptTextBackgrndOnlyText = FALSE;
+        IntroTextLines[loop].ScriptTextWrapX = INTRO_TEXT_WRAP_X;
+        IntroTextLines[loop].ScriptTextCentreSize = INTRO_TEXT_CENTRE_SIZE;
+        IntroTextLines[loop].ScriptTextBackgrndColor = CRGBA(128, 128, 128, 128);
+        IntroTextLines[loop].ScriptTextProportional = TRUE;
+        IntroTextLines[loop].ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
+        IntroTextLines[loop].ScriptTextDropShadow = 2;
+        IntroTextLines[loop].ScriptTextEdge = 0;
+        IntroTextLines[loop].ScriptTextBeforeFade = FALSE;
+        IntroTextLines[loop].ScriptTextFontStyle = FO_FONT_STYLE_STANDARD;
+        IntroTextLines[loop].ScriptTextAtX = 0.0f;
+        IntroTextLines[loop].ScriptTextAtY = 0.0f;
+        for (loop2 = 0; loop2 < SCRIPT_TEXT_LABEL_LENGTH; loop2++)
+            IntroTextLines[loop].ScriptTextLabel[loop2] = 0;
+        IntroTextLines[loop].NumberToInsert1 = -1;
+        IntroTextLines[loop].NumberToInsert2 = -1;
+    }
+    NumberOfIntroTextLinesThisFrame = 0;
+
+    for (loop = 0; loop < NUM_INTRO_RECTANGLES; loop++)
+    {
+        IntroRectangles[loop].eWindowType = WINDOW_NONE;
+        IntroRectangles[loop].ScriptRectBeforeFade = FALSE;
+    }
+    NumberOfIntroRectanglesThisFrame = 0;
+}
+
 void CTheScripts::Process()
 {
     CRunningScript *pCurrent, *pNextOne;
     uint32 TimeStep;
-    uint16 loop, loop2;
 
     {
         CPed* pPlayerPed = FindPlayerPed();
@@ -3289,40 +3340,7 @@ void CTheScripts::Process()
 
     if (UseTextCommands)
     {
-        for (loop = 0; loop < NUM_INTRO_TEXT_LINES; loop++)
-        {
-            IntroTextLines[loop].ScriptTextXScale = INTRO_TEXT_X_SCALE;
-            IntroTextLines[loop].ScriptTextYScale = INTRO_TEXT_Y_SCALE;
-            IntroTextLines[loop].ScriptTextColor = CRGBA(225, 225, 225, 255);
-            IntroTextLines[loop].ScriptTextJustify = FALSE;
-            IntroTextLines[loop].ScriptTextRightJustify = FALSE;
-            IntroTextLines[loop].ScriptTextCentre = FALSE;
-            IntroTextLines[loop].ScriptTextBackgrnd = FALSE;
-            IntroTextLines[loop].ScriptTextBackgrndOnlyText = FALSE;
-            IntroTextLines[loop].ScriptTextWrapX = INTRO_TEXT_WRAP_X;
-            IntroTextLines[loop].ScriptTextCentreSize = INTRO_TEXT_CENTRE_SIZE;
-            IntroTextLines[loop].ScriptTextBackgrndColor = CRGBA(128, 128, 128, 128);
-            IntroTextLines[loop].ScriptTextProportional = TRUE;
-            IntroTextLines[loop].ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
-            IntroTextLines[loop].ScriptTextDropShadow = 2;
-            IntroTextLines[loop].ScriptTextEdge = 0;
-            IntroTextLines[loop].ScriptTextBeforeFade = FALSE;
-            IntroTextLines[loop].ScriptTextFontStyle = FO_FONT_STYLE_STANDARD;
-            IntroTextLines[loop].ScriptTextAtX = 0.0f;
-            IntroTextLines[loop].ScriptTextAtY = 0.0f;
-            for (loop2 = 0; loop2 < SCRIPT_TEXT_LABEL_LENGTH; loop2++)
-                IntroTextLines[loop].ScriptTextLabel[loop2] = 0;
-            IntroTextLines[loop].NumberToInsert1 = -1;
-            IntroTextLines[loop].NumberToInsert2 = -1;
-        }
-        NumberOfIntroTextLinesThisFrame = 0;
-
-        for (loop = 0; loop < NUM_INTRO_RECTANGLES; loop++)
-        {
-            IntroRectangles[loop].eWindowType = WINDOW_NONE;
-            IntroRectangles[loop].ScriptRectBeforeFade = FALSE;
-        }
-        NumberOfIntroRectanglesThisFrame = 0;
+        ClearIntroTextsAndRectangles();
 
         if (UseTextCommands == 1)
             UseTextCommands = 0;

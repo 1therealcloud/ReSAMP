@@ -43,6 +43,9 @@ struct tScmFunction
     bool bSavedCmpFlag;
     uint16 SavedAndOrState;
     bool bSavedNot;
+    // the caller's gosubs: a function can return from inside its own
+    uint8* aSavedStack[SCRIPT_STACK_DEPTH];
+    uint16 savedStackDepth;
     // the literal strings passed, and what was mapped for the arguments
     std::vector<std::unique_ptr<std::string>> strings;
     std::vector<uint32> mapped;
@@ -501,6 +504,8 @@ static int8 CmdCallScmFunction(CScript* pScript)
     pFunction->bSavedCmpFlag = pScript->condition;
     pFunction->SavedAndOrState = pScript->andOr;
     pFunction->bSavedNot = pScript->negated;
+    memcpy(pFunction->aSavedStack, pScript->stack, sizeof(pFunction->aSavedStack));
+    pFunction->savedStackDepth = pScript->stackDepth;
 
     int32 aArguments[CLEO_CALL_ARGS] = {};
     for (int32 i = 0; i < numParams && i < CLEO_CALL_ARGS; i++)
@@ -588,6 +593,8 @@ static int8 CmdReturnFromScmFunction(CScript* pScript)
         pScript->condition = bResult;
         pScript->andOr = andOr;
     }
+    memcpy(pScript->stack, pFunction->aSavedStack, sizeof(pFunction->aSavedStack));
+    pScript->stackDepth = pFunction->savedStackDepth;
     pScript->pc = pFunction->pReturn;
 
     if (numReturns > 0)

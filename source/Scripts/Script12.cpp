@@ -1240,7 +1240,8 @@ int8 CRunningScript::ProcessCommands2300To2399(int32 CurrCommand)
                 CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].nAlignment = FO_LEFT;
                 CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].nSwirl = nSwirl;
 
-                CTheScripts::NumberOfIntroRectanglesThisFrame++;
+                if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
+                    CTheScripts::NumberOfIntroRectanglesThisFrame++;
             }
             return 0;
         case COMMAND_CLEAR_ALL_QUEUED_DIALOGUE:

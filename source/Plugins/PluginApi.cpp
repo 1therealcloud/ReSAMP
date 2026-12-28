@@ -20,6 +20,8 @@
 #include <SDL3/SDL.h>
 #include <deque>
 
+#include <algorithm>
+#include <iterator>
 #include <map>
 #include <string.h>
 #include <string>
@@ -267,7 +269,11 @@ struct SCallback
 {
     CRunningScript* pScript;
     const bool* pDone;
+    uint16 stackDepth;
 };
+
+// 0AA1, the cleo plugin's
+#define CLEO_RETURN_IF_FALSE 0x0AA1
 
 static void RunCallbackCommands(void* data)
 {
@@ -278,6 +284,14 @@ static void RunCallbackCommands(void* data)
         {
             CLog::Print("! script %.8s: a callback didn't return, cut off", callback.pScript->ScriptName);
             return;
+        }
+        // a return outside the callback's own gosubs ends the callback, not the script
+        if (callback.pScript->StackDepth <= callback.stackDepth)
+        {
+            uint8* pPC = callback.pScript->PCPointer;
+            const int32 command = CTheScripts::ReadInt16FromScript(pPC) & COMMAND_ID_MASK;
+            if (command == COMMAND_RETURN || (command == CLEO_RETURN_IF_FALSE && !callback.pScript->CmpFlag))
+                return;
         }
         // a wait, or the script's end
         if (callback.pScript->ProcessOneCommand())
@@ -406,7 +420,7 @@ public:
         int16 command = CRunningScript::LastCommand;
 
         m_callbackDepth++;
-        SCallback callback = {pScript, done};
+        SCallback callback = {pScript, done, stackDepth};
         pScript->UpdatePC(label);
         pScript->AndOrState = 0;
         pScript->NotForLatestExpression = false;
@@ -876,6 +890,10 @@ IReSAMP* GetPluginApi()
 // they go back after that
 static std::vector<intro_text_line> s_introTexts;
 static std::vector<intro_script_rectangle> s_introRectangles;
+// the last frame's, put aside while the plugins run: with them in the lists the plugins had room for less every other
+// frame
+static intro_text_line s_lastTexts[NUM_INTRO_TEXT_LINES + 1];
+static intro_script_rectangle s_lastRectangles[NUM_INTRO_RECTANGLES + 1];
 static uint16 s_nNumTexts;
 static uint16 s_nNumRectangles;
 
@@ -884,12 +902,17 @@ void PluginApiBeginFrame()
     s_bScriptsStarted = true;
     s_nNumTexts = CTheScripts::NumberOfIntroTextLinesThisFrame;
     s_nNumRectangles = CTheScripts::NumberOfIntroRectanglesThisFrame;
+    std::copy(std::begin(CTheScripts::IntroTextLines), std::end(CTheScripts::IntroTextLines), s_lastTexts);
+    std::copy(std::begin(CTheScripts::IntroRectangles), std::end(CTheScripts::IntroRectangles), s_lastRectangles);
+    CTheScripts::ClearIntroTextsAndRectangles();
 }
 
 void PluginApiEndFrame()
 {
-    s_introTexts.assign(CTheScripts::IntroTextLines + s_nNumTexts, CTheScripts::IntroTextLines + CTheScripts::NumberOfIntroTextLinesThisFrame);
-    s_introRectangles.assign(CTheScripts::IntroRectangles + s_nNumRectangles, CTheScripts::IntroRectangles + CTheScripts::NumberOfIntroRectanglesThisFrame);
+    s_introTexts.assign(CTheScripts::IntroTextLines, CTheScripts::IntroTextLines + CTheScripts::NumberOfIntroTextLinesThisFrame);
+    s_introRectangles.assign(CTheScripts::IntroRectangles, CTheScripts::IntroRectangles + CTheScripts::NumberOfIntroRectanglesThisFrame);
+    std::copy(std::begin(s_lastTexts), std::end(s_lastTexts), CTheScripts::IntroTextLines);
+    std::copy(std::begin(s_lastRectangles), std::end(s_lastRectangles), CTheScripts::IntroRectangles);
     CTheScripts::NumberOfIntroTextLinesThisFrame = s_nNumTexts;
     CTheScripts::NumberOfIntroRectanglesThisFrame = s_nNumRectangles;
 }
@@ -902,6 +925,9 @@ void PluginApiSubmitDraws()
     for (const intro_script_rectangle& rectangle : s_introRectangles)
         if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
             CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame++] = rectangle;
+    // with 03f0 off the lists aren't cleared any more, and its last clear came before these: one more
+    if (CTheScripts::UseTextCommands == 0 && (!s_introTexts.empty() || !s_introRectangles.empty()))
+        CTheScripts::UseTextCommands = 1;
     s_introTexts.clear();
     s_introRectangles.clear();
 }

@@ -3,6 +3,7 @@
 #include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColModel.h"
+#include "../Core/FileMgr.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Matrix.h"
 #include "../Core/Timer.h"
@@ -385,7 +386,8 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
             strncpy(CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextLabel, TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
             CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert1 = -1;
             CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert2 = -1;
-            CTheScripts::NumberOfIntroTextLinesThisFrame++;
+            if (CTheScripts::NumberOfIntroTextLinesThisFrame < NUM_INTRO_TEXT_LINES)
+                CTheScripts::NumberOfIntroTextLinesThisFrame++;
             return 0;
         case COMMAND_SET_TEXT_SCALE:
             CollectParameters(2);
@@ -983,6 +985,13 @@ int32 CTheScripts::AddScriptSphere(uint32 SphereId, CVector CentreCoords, float 
 
     while (Index < NUM_SCRIPT_SPHERES && ScriptSphereArray[Index].bUsed)
         Index++;
+
+    if (Index >= NUM_SCRIPT_SPHERES)
+    {
+        CFileMgr::LogError("scripts have more than %d spheres, the new one isn't made", NUM_SCRIPT_SPHERES);
+        return -1;
+    }
+
     ScriptSphereArray[Index].bUsed = TRUE;
     ScriptSphereArray[Index].UniqueId = SphereId + Index;
     ScriptSphereArray[Index].Centre = CentreCoords;
@@ -1116,7 +1125,8 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectColour =
                 CRGBA(ScriptParams[5], ScriptParams[6], ScriptParams[7], ScriptParams[8]);
             CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].pTitle[0] = '\0';
-            CTheScripts::NumberOfIntroRectanglesThisFrame++;
+            if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
+                CTheScripts::NumberOfIntroRectanglesThisFrame++;
             return 0;
         case COMMAND_DRAW_RECT:
             CollectParameters(8);
@@ -1134,7 +1144,8 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
             CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectColour =
                 CRGBA(ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7]);
             CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].pTitle[0] = '\0';
-            CTheScripts::NumberOfIntroRectanglesThisFrame++;
+            if (CTheScripts::NumberOfIntroRectanglesThisFrame < NUM_INTRO_RECTANGLES)
+                CTheScripts::NumberOfIntroRectanglesThisFrame++;
             return 0;
         case COMMAND_LOAD_SPRITE:
             CollectParameters(1);

@@ -71,8 +71,11 @@ void CRunningScript::DoDeatharrestCheck()
             while (StackDepth > 1)
                 StackDepth--;
 
-            StackDepth--;
-            PCPointer = PCStack[StackDepth];
+            // not inside a gosub: the mission's script ends
+            if (StackDepth == 1)
+                PCPointer = PCStack[--StackDepth];
+            else
+                PCPointer = CTheScripts::GetMainScriptAddress(0);
 
             CMessages::ClearSmallMessagesOnly();
 
