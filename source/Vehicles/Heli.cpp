@@ -329,7 +329,8 @@ void CHeli::ProcessFlyingCarStuff()
                     else if (GetModelIndex() == MODEL_HUNTER)
                         fRotorImpactMult = 0.5f;
 
-                    if (GetStatus() == STATUS_PLAYER)
+                    // it hits as many times a second as at 30 fps
+                    if (GetStatus() == STATUS_PLAYER && CTimer::GetTicks30())
                     {
                         DoBladeCollision(matRotor.GetTranslate(), GetMatrix(), -3, fRotorRadius, fRotorImpactMult);
                     }

@@ -235,10 +235,8 @@ bool cBuoyancy::CalcBuoyancyForce(CPhysical* pPhysical, CVector* pCentreOfBuoyan
         pBuoyancyForce->y = 0.0f;
         pBuoyancyForce->z = VolumeUnderWater * BuoyancyConstant * CTimer::GetTimeStep();
 
-        float fDrag = pPhysical->m_vecMoveSpeed.z * pPhysical->m_fMass;
-        // a ped's against the force per 30 fps frame, else it loses its buoyancy early at a high frame rate and rises slowly
-        if (pPhysical->GetIsTypePed())
-            fDrag *= CTimer::GetTimeStepRatio30();
+        // against the force per 30 fps frame, else the buoyancy is lost early at a high frame rate and it rises slowly
+        float fDrag = pPhysical->m_vecMoveSpeed.z * pPhysical->m_fMass * CTimer::GetTimeStepRatio30();
         if (fDrag > pBuoyancyForce->z * 4.0f)
         {
             pBuoyancyForce->z = CMaths::Max(0.0f, pBuoyancyForce->z - fDrag);

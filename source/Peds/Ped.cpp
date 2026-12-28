@@ -935,7 +935,8 @@ void CPed::CalculateNewVelocity()
 
             {
                 float fAngle = CMaths::ASin(MIN(1.0f, MAX(-1.0f, fGroundNormalFwd)));
-                m_ik.SetSlopeAngle(fAngle * (1.0f - PED_SLOPE_PITCH_RATE) + PED_SLOPE_PITCH_RATE * m_ik.GetSlopeAngle());
+                const float fPitchRate = CMaths::Pow(PED_SLOPE_PITCH_RATE, CTimer::GetTimeStepRatio30());
+                m_ik.SetSlopeAngle(fAngle * (1.0f - fPitchRate) + fPitchRate * m_ik.GetSlopeAngle());
             }
         }
         else
@@ -1351,13 +1352,11 @@ void CPed::ProcessControl()
     {
         if (m_nPhysicalFlags.bIsInWater && GetPlayerData()->m_waterCoverPerc > 50)
         {
-            if (GetPlayerData()->m_wetness < 100)
-                GetPlayerData()->m_wetness++;
+            GetPlayerData()->m_wetness = MIN(100, GetPlayerData()->m_wetness + (int32)CTimer::GetTicks30());
         }
         else
         {
-            if (GetPlayerData()->m_wetness > 0)
-                GetPlayerData()->m_wetness--;
+            GetPlayerData()->m_wetness = MAX(0, GetPlayerData()->m_wetness - (int32)CTimer::GetTicks30());
         }
     }
 
@@ -1414,8 +1413,7 @@ void CPed::ProcessControl()
 
     if ((m_nPedFlags.bPedIsBleeding || BleedingFrames) && !m_nPedFlags.bInVehicle)
     {
-        if (BleedingFrames)
-            BleedingFrames--;
+        BleedingFrames -= MIN((uint32)BleedingFrames, CTimer::GetTicks30());
 
         if (CTimer::IsTick30Period(4) && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)
         {
@@ -1658,7 +1656,7 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
                     GetPedIntelligence()->AddEvent(event, false);
                 }
             }
-            else if (!GetWasStanding() && pAnim && vecLandSpeed.z < -0.016f * CTimer::GetTimeStep() && m_pMyVehicle != pEntity)
+            else if (!GetWasStanding() && pAnim && vecLandSpeed.z < -0.016f * TIMER_STEP_AT_30FPS && m_pMyVehicle != pEntity)
             {
                 CEventDamage event(pEntity, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FALL, PED_SPHERE_CHEST, 2, false, false);
                 if (event.AffectsPed(this))
@@ -3136,7 +3134,7 @@ void CPed::PreRenderAfterTest()
         g_fx.AddBlood(pos, vel, 16, m_lightingFromCollision);
     }
 
-    if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f && !m_nPedFlags.bInVehicle && CGame::currArea == AREA_MAIN_MAP && GetPosition().z < 900.0f &&
+    if (CTimer::GetTicks30() && CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f && !m_nPedFlags.bInVehicle && CGame::currArea == AREA_MAIN_MAP && GetPosition().z < 900.0f &&
         !CCullZones::CamNoRain())
     {
         const float CAM_DISTANCE_NOT_VISIBLE = 25.0f;
@@ -3200,7 +3198,7 @@ void CPed::PreRenderAfterTest()
         }
     }
 
-    if (GetPlayerData() && GetPlayerData()->m_wetness > 0 && GetPlayerData()->m_waterCoverPerc < 30)
+    if (CTimer::GetTicks30() && GetPlayerData() && GetPlayerData()->m_wetness > 0 && GetPlayerData()->m_waterCoverPerc < 30)
     {
         FxPrtMult_c fxMultsDrip(1.0f, 1.0f, 1.0f, 0.2f, 0.15f, 0.0f, 0.1f);
 

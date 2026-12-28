@@ -1607,7 +1607,7 @@ bool CWeapon::FireM16_1stPerson(CPed* pEntity)
         TheCamera.Cams[TheCamera.ActiveCam].Alpha += ((CGeneral::GetRandomNumber() & 127) - 64) * fCameraShakeMult;
 
         uint8 nFreq = 130 + MIN(1.0, MAX(0.0, (20.0 - pWeaponInfo->GetWeaponFiringRate()) / 80.0)) * 80.0;
-        uint16 nLength = CTimer::GetTimeStep() * 20000.0f / nFreq;
+        uint16 nLength = TIMER_STEP_AT_30FPS * 20000.0f / nFreq;
         CPad::GetPad(0)->StartShake(nLength, nFreq, 0);
     }
 

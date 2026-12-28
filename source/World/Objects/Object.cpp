@@ -593,7 +593,7 @@ void CObject::PreRender()
         if (m_nObjectFlags.bFadeOut)
         {
             int32 alpha = CVisibilityPlugins::GetClumpAlpha((rw::Clump*)GetRwObject());
-            alpha -= OBJECT_FADE_OUT_STEP;
+            alpha -= OBJECT_FADE_OUT_STEP * (int32)CTimer::GetTicks30();
             if (alpha < 0)
                 alpha = 0;
 

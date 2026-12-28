@@ -2884,7 +2884,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
                                           BuoyancyForce.z > m_fMass * 0.01f * PHYSICAL_GRAVITY * CTimer::GetTimeStep() &&
                                           BuoyancyForce.z < m_fMass * SEAPLANE_H_BUOY_LIMIT * PHYSICAL_GRAVITY * CTimer::GetTimeStep())))
         {
-            ApplyTurnForce(GetMatrix().GetForward() * (GetMatrix().GetForward().z * SEAPLANE_H_TURN_MULT * BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
+            ApplyTurnForce(GetMatrix().GetForward() * (GetMatrix().GetForward().z * SEAPLANE_H_TURN_MULT * BuoyancyForce.z * m_fTurnMass * TIMER_STEP_AT_30FPS),
                            GetMatrix().GetUp());
             bBoatInWater = false;
             float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);

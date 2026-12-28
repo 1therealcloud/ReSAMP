@@ -234,27 +234,28 @@ void CWeaponEffects::Render()
                         CSprite::RenderOneXLUSprite_Triangle(triPts[0].x, triPts[0].y, triPts[1].x, triPts[1].y, triPts[2].x, triPts[2].y, ScreenCoords.z, gCrossHair[C].m_red,
                                                              gCrossHair[C].m_green, gCrossHair[C].m_blue, 255, 1.0f, gCrossHair[C].m_alpha);
                     }
+                    const float fRatio30 = CTimer::GetTimeStepRatio30();
                     if (gCrossHair[C].clearTargetTimer > 0 && gCrossHair[C].clearTargetTimer != (uint32)-1)
                     {
-                        gCrossHair[C].m_fRotate += 0.75f;
-                        increment[C] += 2.0f;
-                        gCrossHair[C].m_fScale *= 0.9f;
+                        gCrossHair[C].m_fRotate += 0.75f * fRatio30;
+                        increment[C] += 2.0f * fRatio30;
+                        gCrossHair[C].m_fScale *= CMaths::Pow(0.9f, fRatio30);
                     }
                     else
-                        gCrossHair[C].m_fRotate += 0.05f;
+                        gCrossHair[C].m_fRotate += 0.05f * fRatio30;
                     if (gCrossHair[C].m_fRotate > TWOPI)
                         gCrossHair[C].m_fRotate = 0.0f;
                     if (gCrossHair[C].clearTargetTimer == 0)
                     {
                         if (increFlag[C])
                         {
-                            increment[C] += 2.0f * gCrossHair[C].m_fScale;
+                            increment[C] += 2.0f * gCrossHair[C].m_fScale * fRatio30;
                             if (increment[C] > gCrossHair[C].m_fScale * 20.0f)
                                 increFlag[C] = false;
                         }
                         else
                         {
-                            increment[C] -= 2.0f;
+                            increment[C] -= 2.0f * fRatio30;
                             if (increment[C] < 0.0f)
                                 increFlag[C] = true;
                         }

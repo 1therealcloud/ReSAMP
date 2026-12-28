@@ -960,7 +960,7 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent* pEvent, CTask* pTaskActiv
     const int iPedHitDir = CPedGeometryAnalyser::ComputePedHitSide(*m_pPed, vVel);
     m_pTaskEventResponse = new CTaskComplexFallAndGetUp(iPedHitDir, 0);
 
-    m_pPed->ApplyMoveForce(CVector(0.0f, 0.0f, 2.0f * CTimer::GetTimeStep()));
+    m_pPed->ApplyMoveForce(CVector(0.0f, 0.0f, 2.0f * TIMER_STEP_AT_30FPS));
 
     m_pPed->m_vecMoveSpeed.x = (m_pPed->m_vecMoveSpeed.x + (vVel.x * 0.6f)) * 0.5f;
     m_pPed->m_vecMoveSpeed.y = (m_pPed->m_vecMoveSpeed.y + (vVel.y * 0.6f)) * 0.5f;

@@ -833,7 +833,7 @@ void CAERadioTrackManager::UpdateRadioVolumes()
             }
             else if (m_fDialogueRadioDuckingVolume < 0.0f)
             {
-                m_fDialogueRadioDuckingVolume = MIN(m_fDialogueRadioDuckingVolume + m_fDialogueRadioDuckingReleaseStep, 0.0f);
+                m_fDialogueRadioDuckingVolume = MIN(m_fDialogueRadioDuckingVolume + m_fDialogueRadioDuckingReleaseStep * CTimer::GetTimeStepRatio30(), 0.0f);
                 fRadioVolume = m_fDialogueRadioDuckingVolume - 4.0f;
             }
         }

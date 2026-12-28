@@ -150,7 +150,7 @@ void CBirds::Update()
     int32 Type, Bird;
 
     if (CGame::currArea == AREA_MAIN_MAP && NumberOfBirds < MAX_NUM_BIRDS && CClock::ms_nGameClockHours < BIRDS_CREATION_END_HOUR &&
-        CClock::ms_nGameClockHours > BIRDS_CREATION_START_HOUR && (CTimer::m_FrameCounter & BIRDS_CREATION_FRAME_MASK) == 6)
+        CClock::ms_nGameClockHours > BIRDS_CREATION_START_HOUR && CTimer::IsTick30Period(BIRDS_CREATION_FRAME_MASK + 1, 6))
     {
         int32 NumBirdsToBeCreated, Random, Random2;
         float Range, HeightOffset, Angle;

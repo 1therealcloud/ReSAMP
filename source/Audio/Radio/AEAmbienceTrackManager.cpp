@@ -401,13 +401,13 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
         else if (m_RequestedSettings.TrackID != NewAmbienceTrackID)
         {
             if (m_fAmbienceVolume > -40.0f)
-                m_fAmbienceVolume -= 0.4f;
+                m_fAmbienceVolume -= 0.4f * CTimer::GetTimeStepRatio30();
             else
                 StopAmbienceTrack();
         }
         else
         {
-            m_fAmbienceVolume = MIN(m_fAmbienceVolume + 1.0f, fMaxAudioZoneVolume);
+            m_fAmbienceVolume = MIN(m_fAmbienceVolume + 1.0f * CTimer::GetTimeStepRatio30(), fMaxAudioZoneVolume);
         }
     }
     else
@@ -443,26 +443,26 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
             else if (m_RequestedSettings.TrackID != AUDIO_TRACK_AMBIENCE_WATER)
             {
                 if (m_fAmbienceVolume > -40.0f)
-                    m_fAmbienceVolume -= 0.4f;
+                    m_fAmbienceVolume -= 0.4f * CTimer::GetTimeStepRatio30();
                 else
                     StopAmbienceTrack();
             }
             else if (fWaterAmbienceVolume > m_fAmbienceVolume)
             {
-                m_fAmbienceVolume = MIN(m_fAmbienceVolume + 1.0f, fWaterAmbienceVolume);
+                m_fAmbienceVolume = MIN(m_fAmbienceVolume + 1.0f * CTimer::GetTimeStepRatio30(), fWaterAmbienceVolume);
             }
             else if (fWaterAmbienceVolume < m_fAmbienceVolume)
             {
-                m_fAmbienceVolume = MAX(m_fAmbienceVolume - 1.0f, fWaterAmbienceVolume);
+                m_fAmbienceVolume = MAX(m_fAmbienceVolume - 1.0f * CTimer::GetTimeStepRatio30(), fWaterAmbienceVolume);
             }
 
             if (fWaterAmbienceFrequencyScalingFactor > m_fAmbienceFrequencyScalingFactor)
             {
-                m_fAmbienceFrequencyScalingFactor = MIN(m_fAmbienceFrequencyScalingFactor + 0.25f, fWaterAmbienceFrequencyScalingFactor);
+                m_fAmbienceFrequencyScalingFactor = MIN(m_fAmbienceFrequencyScalingFactor + 0.25f * CTimer::GetTimeStepRatio30(), fWaterAmbienceFrequencyScalingFactor);
             }
             else if (fWaterAmbienceFrequencyScalingFactor < m_fAmbienceFrequencyScalingFactor)
             {
-                m_fAmbienceFrequencyScalingFactor = MAX(m_fAmbienceFrequencyScalingFactor - 0.25f, fWaterAmbienceFrequencyScalingFactor);
+                m_fAmbienceFrequencyScalingFactor = MAX(m_fAmbienceFrequencyScalingFactor - 0.25f * CTimer::GetTimeStepRatio30(), fWaterAmbienceFrequencyScalingFactor);
             }
         }
         else if (IsAmbienceTrackActive())
@@ -476,7 +476,7 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
             else
             {
                 if (bFadeOut && m_fAmbienceVolume > -40.0f)
-                    m_fAmbienceVolume -= 0.4f;
+                    m_fAmbienceVolume -= 0.4f * CTimer::GetTimeStepRatio30();
                 else
                 {
                     StopAmbienceTrack();

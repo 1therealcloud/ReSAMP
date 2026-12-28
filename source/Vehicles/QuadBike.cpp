@@ -241,7 +241,7 @@ bool CQuadBike::ProcessAI(uint32& nProcContFlags)
                 // silentpatch: only with steer with mouse on, the camera mouse spun it
                 if (CVehicle::m_bEnableMouseSteering && !HasRemoteDriver() && CMaths::Abs(fStickX) < 0.05f)
                 {
-                    fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * QUAD_INAIR_MOUSE_MULT));
+                    fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * QUAD_INAIR_MOUSE_MULT / MAX(0.01f, CTimer::GetTimeStepRatio30())));
                 }
 
                 if (GetIsHandbrakeOn())

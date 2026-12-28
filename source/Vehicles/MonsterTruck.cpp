@@ -272,7 +272,7 @@ void CMonsterTruck::ProcessSuspension()
             static const float MONSTER_TRUCK_WHEEL_FORCE_MULT = -0.05f;
             static const float MONSTER_TRUCK_WHEEL_DAMAGE_MULT = 0.05f;
 
-            if (m_aWheelRatios[i] < 0.5f)
+            if (m_aWheelRatios[i] < 0.5f && CTimer::GetTicks30())
             {
                 float fDamage = (1.0f - m_aWheelRatios[i]) * m_fMass * MONSTER_TRUCK_WHEEL_DAMAGE_MULT;
                 ((CVehicle*)m_aGroundPhysicalPtrs[i])
@@ -286,7 +286,8 @@ void CMonsterTruck::ProcessSuspension()
                 vecForce.x *= 0.25f;
                 vecForce.y *= 0.25f;
 
-                m_aGroundPhysicalPtrs[i]->ApplyForce(vecForce * MONSTER_TRUCK_WHEEL_FORCE_MULT * (1.0f - m_aWheelRatios[i]) * m_aGroundPhysicalPtrs[i]->m_fMass,
+                m_aGroundPhysicalPtrs[i]->ApplyForce(vecForce * CTimer::GetTimeStepRatio30() * MONSTER_TRUCK_WHEEL_FORCE_MULT * (1.0f - m_aWheelRatios[i]) *
+                                                         m_aGroundPhysicalPtrs[i]->m_fMass,
                                                      m_aWheelColPoints[i].GetPosition() - m_aGroundPhysicalPtrs[i]->GetPosition(), true);
             }
         }

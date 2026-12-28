@@ -75,6 +75,7 @@ public:
     uint16 m_nOldSuspensionHydraulics;
     uint32 m_nBusDoorTimer;
     uint32 m_nBusDoorStart;
+    float m_fMovingStepCarry;            // TakeMovingStep's
     float m_fSuspensionLength[MAX_WHEELS];
     float m_fLineLength[MAX_WHEELS];
     float m_fHeightAboveRoad;
@@ -290,6 +291,7 @@ public:
     void DoHeliDustEffect(float power, float radiusMult);
     void HydraulicControl();
     bool UpdateMovingCollision(float fScriptControl);
+    int16 TakeMovingStep(float fStepPerTimeStep);
     void ProcessBuoyancy();
     void TankControl();
     void ProcessHarvester();

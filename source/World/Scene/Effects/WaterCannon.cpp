@@ -306,11 +306,12 @@ void CWaterCannon::PushPeds()
 
                             pPed->ApplyMoveForce(CVector(0.0f, 0.0f, CTimer::GetTimeStep()));
 
-                            float fPush = WATER_CANNON_PUSH_FRACTION * (WATER_CANNON_SPEED_FRACTION * aSpeed[Point].x - pPed->m_vecMoveSpeed.x);
+                            const float fPushFraction = 1.0f - CMaths::Pow(1.0f - WATER_CANNON_PUSH_FRACTION, CTimer::GetTimeStepRatio30());
+                            float fPush = fPushFraction * (WATER_CANNON_SPEED_FRACTION * aSpeed[Point].x - pPed->m_vecMoveSpeed.x);
                             if (fPush * aSpeed[Point].x > 0.0f)
                                 pPed->m_vecMoveSpeed.x += fPush;
 
-                            fPush = WATER_CANNON_PUSH_FRACTION * (WATER_CANNON_SPEED_FRACTION * aSpeed[Point].y - pPed->m_vecMoveSpeed.y);
+                            fPush = fPushFraction * (WATER_CANNON_SPEED_FRACTION * aSpeed[Point].y - pPed->m_vecMoveSpeed.y);
                             if (fPush * aSpeed[Point].y > 0.0f)
                                 pPed->m_vecMoveSpeed.y += fPush;
 
@@ -320,8 +321,11 @@ void CWaterCannon::PushPeds()
 
                             FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.6f, 0.75f, 0.0f, 0.2f);
 
-                            g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel1, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
-                            g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel2, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+                            if (CTimer::GetTicks30())
+                            {
+                                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel1, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+                                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel2, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+                            }
 
                             Point = NUM_WATERCANNON_POINTS;            // pushed once: stop
                         }

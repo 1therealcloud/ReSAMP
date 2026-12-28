@@ -337,6 +337,7 @@ CAutomobile::CAutomobile(int nModelIndex, uint8 CreatedBy, uint8 DoSuspensionLin
     fPrevSpeed = 0.0f;
     m_nSuspensionHydraulics = 0;
     m_nOldSuspensionHydraulics = 0;
+    m_fMovingStepCarry = 0.0f;
 
     for (int32 i = 0; i < MAX_WHEELS; i++)
     {
@@ -892,22 +893,15 @@ void CAutomobile::HydraulicControl()
 
 // the moving parts' step is truncated to whole units each frame, so they move slower at high fps and not at
 // all at very high fps: a 30 fps frame's whole step, shared out over the frame's share of it with the fraction carried,
-// as at 30 fps. Only the player's car reads the pad, so one carry does
-static int16 GetMovingCollisionStep(CAutomobile* pCar, float fStepPerTimeStep)
+// as at 30 fps
+int16 CAutomobile::TakeMovingStep(float fStepPerTimeStep)
 {
-    static CAutomobile* pCarryCar = NULL;
-    static float fCarry = 0.0f;
     if (CTimer::GetTimeStep() >= TIMER_STEP_AT_30FPS)
         return (int16)(CTimer::GetTimeStep() * fStepPerTimeStep);
 
-    if (pCarryCar != pCar)
-    {
-        pCarryCar = pCar;
-        fCarry = 0.0f;
-    }
-    fCarry += (int16)(TIMER_STEP_AT_30FPS * fStepPerTimeStep) * CTimer::GetTimeStepRatio30();
-    int16 nStep = (int16)fCarry;
-    fCarry -= nStep;
+    m_fMovingStepCarry += (int16)(TIMER_STEP_AT_30FPS * fStepPerTimeStep) * CTimer::GetTimeStepRatio30();
+    int16 nStep = (int16)m_fMovingStepCarry;
+    m_fMovingStepCarry -= nStep;
     return nStep;
 }
 
@@ -951,12 +945,12 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
             {
                 m_nSuspensionHydraulics =
                     CMaths::Min((float)DEFAULT_COLLISION_EXTENDLIMIT,
-                                (float)(m_nSuspensionHydraulics - GetMovingCollisionStep(this, (2 * pPad->GetCarGunUpDown()) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
+                                (float)(m_nSuspensionHydraulics - TakeMovingStep((2 * pPad->GetCarGunUpDown()) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
             }
             else if (m_nSuspensionHydraulics > 0)
             {
-                m_nSuspensionHydraulics = CMaths::Max(
-                    0.0f, (float)(m_nSuspensionHydraulics - GetMovingCollisionStep(this, (pPad->GetCarGunUpDown() + 100) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
+                m_nSuspensionHydraulics =
+                    CMaths::Max(0.0f, (float)(m_nSuspensionHydraulics - TakeMovingStep((pPad->GetCarGunUpDown() + 100) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
             }
         }
         return false;
@@ -990,7 +984,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
             if (GetModelIndex() == MODEL_FORKLIFT)
                 fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
 
-            m_nSuspensionHydraulics = MAX(0, m_nSuspensionHydraulics + GetMovingCollisionStep(this, pPad->GetCarGunUpDown() * fMoveRate / PAD_STICK_RANGE));
+            m_nSuspensionHydraulics = MAX(0, m_nSuspensionHydraulics + TakeMovingStep(pPad->GetCarGunUpDown() * fMoveRate / PAD_STICK_RANGE));
             if (m_nSuspensionHydraulics > DEFAULT_COLLISION_EXTENDLIMIT)
                 m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT;
         }
@@ -1430,7 +1424,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
                 else if (GetModelIndex() != MODEL_RCBARON && GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN && GetModelIndex() != MODEL_RCBANDIT &&
                          GetModelIndex() != MODEL_RCTIGER)
                 {
-                    if (CGeneral::GetRandomNumberInRange(0, 250) < 3)
+                    if (CTimer::GetTicks30() && CGeneral::GetRandomNumberInRange(0, 250) < 3)
                     {
                         CExplosion::AddExplosion(this, pEntityThatSetUsOnFire, EXP_TYPE_ROCKET, GetPosition(), 0, true, -1.0f, false);
                     }
@@ -2971,7 +2965,7 @@ void CAutomobile::ProcessControl()
         static const float HYDRAULIC_Y_ROTATION_SPEED_DAMPING = 5.0f;
         if (bDoDamping)
         {
-            float fYRotationResistance = CMaths::Pow(HYDRAULIC_Y_ROTATION_DAMPING, CTimer::GetTimeStep());
+            float fYRotationResistance = CMaths::Pow(HYDRAULIC_Y_ROTATION_DAMPING, TIMER_STEP_AT_30FPS);
             float fYRotationSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
             float fYRotationDampForce = fYRotationResistance / (1.0f + HYDRAULIC_Y_ROTATION_SPEED_DAMPING * fYRotationSpeed * fYRotationSpeed);
             fYRotationDampForce = CMaths::Pow(fYRotationDampForce, CTimer::GetTimeStep());
@@ -3192,8 +3186,10 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
                 // the mouse, silentpatch: only with steer with mouse on, the camera mouse spun it
                 if (CVehicle::m_bEnableMouseSteering && !HasRemoteDriver() && CMaths::Abs(fStickX) < 0.05f && CMaths::Abs(fStickY) < 0.05f)
                 {
-                    fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * CAR_INAIR_MOUSE_MULT));
-                    fStickY = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().y * CAR_INAIR_MOUSE_MULT));
+                    // moved in a frame, as a 30 fps frame's
+                    const float fMouseMult = CAR_INAIR_MOUSE_MULT / MAX(0.01f, CTimer::GetTimeStepRatio30());
+                    fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * fMouseMult));
+                    fStickY = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().y * fMouseMult));
                 }
 
                 if (pPad->GetHandBrake())
@@ -3555,7 +3551,8 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 
             if (DoorID == BONNET && (Door[BONNET].m_nDirn & DOOR_DIRN_MASK) == DOOR_DIRN_POS_Y)
             {
-                Door[BONNET].m_fAngVel += DotProduct(m_vecMoveSpeed, BONNET_DRAG_MULT * (0.1f + CMaths::Sin(Door[BONNET].m_fAngle)) * GetMatrix().GetForward());
+                Door[BONNET].m_fAngVel +=
+                    CTimer::GetTimeStepRatio30() * DotProduct(m_vecMoveSpeed, BONNET_DRAG_MULT * (0.1f + CMaths::Sin(Door[BONNET].m_fAngle)) * GetMatrix().GetForward());
             }
 
             CVector vecDoorOffset = Multiply3x3(GetMatrix(), posn);
@@ -4821,10 +4818,11 @@ void CAutomobile::ProcessControlInputs(CPad* pPad)
         static const float HB_REARSTEER_TURN_FRAC = 0.9f;
         static const float HB_REARSTEER_RETURN_FRAC = 0.9f;
 
+        const float fTurnFrac = CMaths::Pow(HB_REARSTEER_TURN_FRAC, CTimer::GetTimeStepRatio30());
         if (GetIsHandbrakeOn())
-            Set2ndSteerAngle(HB_REARSTEER_TURN_FRAC * Get2ndSteerAngle() - (1.0f - HB_REARSTEER_TURN_FRAC) * GetSteerAngle());
+            Set2ndSteerAngle(fTurnFrac * Get2ndSteerAngle() - (1.0f - fTurnFrac) * GetSteerAngle());
         else
-            Set2ndSteerAngle(HB_REARSTEER_RETURN_FRAC * Get2ndSteerAngle());
+            Set2ndSteerAngle(CMaths::Pow(HB_REARSTEER_RETURN_FRAC, CTimer::GetTimeStepRatio30()) * Get2ndSteerAngle());
     }
 
     if (m_nVehicleFlags.bComedyControls)
@@ -5954,12 +5952,11 @@ void CAutomobile::TowTruckControl()
 
             if (pPad->GetCarGunUpDown() > 0.0f)
             {
-                m_nSuspensionHydraulics = MAX(nMinHeight, m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() * TOWTRUCK_HOIST_SPEED_UP)));
+                m_nSuspensionHydraulics = MAX(nMinHeight, m_nSuspensionHydraulics - TakeMovingStep(pPad->GetCarGunUpDown() * TOWTRUCK_HOIST_SPEED_UP));
             }
             else if (m_nSuspensionHydraulics < TOWTRUCK_HOIST_DOWN_LIMIT)
             {
-                m_nSuspensionHydraulics =
-                    MIN(TOWTRUCK_HOIST_DOWN_LIMIT, m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() * TOWTRUCK_HOIST_SPEED_DOWN)));
+                m_nSuspensionHydraulics = MIN(TOWTRUCK_HOIST_DOWN_LIMIT, m_nSuspensionHydraulics - TakeMovingStep(pPad->GetCarGunUpDown() * TOWTRUCK_HOIST_SPEED_DOWN));
             }
         }
 

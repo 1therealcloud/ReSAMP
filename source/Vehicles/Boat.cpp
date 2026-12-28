@@ -730,10 +730,12 @@ static const float BOAT_MOUSE_STEER_RETURN_RATE = 0.985f;
 
 void CBoat::ProcessControlInputs(CPad* pPad)
 {
-    m_fBrakePedal += (pPad->GetBrake() / 255.0f - m_fBrakePedal) * 0.1f;
+    const float fBrake = pPad->GetBrake() / 255.0f;
+    m_fBrakePedal += (fBrake - m_fBrakePedal) * (1.0f - CMaths::Pow(0.9f, CTimer::GetTimeStepRatio30()));
     m_fBrakePedal = MIN(MAX(m_fBrakePedal, 0.0f), 1.0f);
 
-    if (m_fBrakePedal < 0.05f)
+    // half a press gets past 0.05 in one frame at 30 fps, at more it takes a few
+    if (m_fBrakePedal < 0.05f && fBrake < 0.5f)
     {
         m_fBrakePedal = 0.0f;
         m_fGasPedal = pPad->GetAccelerate() / 255.0f;

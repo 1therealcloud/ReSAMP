@@ -95,8 +95,10 @@ bool CPedStuckChecker::TestPedStuck(CPed* pPed, CEventGroup* pEventGroup)
             m_nStuckCounter++;
         }
 
-        if ((m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 4.0f) && vecMoveDelta.MagnitudeSqr() < m_nStuckCounter * 0.01f) ||
-            (pPed->m_nNoOfCollisionRecords > 1 && m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) && CMaths::Abs(vecMoveDelta.z) < m_nStuckCounter * 0.004f))
+        // the distances are per 30 fps frame: per ours, a ped that has only started to fall was stuck
+        const float fStuckFrames30 = m_nStuckCounter * CTimer::GetTimeStepRatio30();
+        if ((m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 4.0f) && vecMoveDelta.MagnitudeSqr() < fStuckFrames30 * 0.01f) ||
+            (pPed->m_nNoOfCollisionRecords > 1 && m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) && CMaths::Abs(vecMoveDelta.z) < fStuckFrames30 * 0.004f))
         {
             if (!((3 + pPed->RandomSeed + pPed->GetTickFrame()) & 7))
             {
@@ -131,7 +133,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* pPed, CEventGroup* pEventGroup)
             }
         }
         else if (pPed->m_nNoOfCollisionRecords == 1 && pPed->m_aCollisionRecordPtrs[0] && pPed->m_aCollisionRecordPtrs[0]->GetIsTypeBuilding() &&
-                 m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) && CMaths::Abs(vecMoveDelta.z) < m_nStuckCounter * 0.004f)
+                 m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) && CMaths::Abs(vecMoveDelta.z) < fStuckFrames30 * 0.004f)
         {
             vecCheckDelta.x = -vecMoveDelta.y;
             vecCheckDelta.y = vecMoveDelta.x;

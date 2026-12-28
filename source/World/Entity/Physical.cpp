@@ -1318,7 +1318,7 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint& colPoint)
 
             ApplyFrictionForce(vecForce, vecOffset);
 
-            if (fSpeedAlongSurface > 0.1f)
+            if (fSpeedAlongSurface > 0.1f && CTimer::GetTicks30())
             {
                 if (g_surfaceInfos.GetFrictionEffect(colPoint.GetSurfaceTypeB()) != FRICTION_FX_NONE)
                 {

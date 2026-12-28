@@ -1919,6 +1919,7 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 void CCheckpoints::Update()
 {
     CVector playerPos = FindPlayerCoors();
+    const float fRatio30 = CTimer::GetTimeStepRatio30();
 
     for (int32 i = 0; i < MAX_NUM_CHECKPOINTS; i++)
     {
@@ -1933,9 +1934,9 @@ void CCheckpoints::Update()
             else
                 m_aCheckPtArray[i].m_multiSize = -0.1f;
 
-            m_aCheckPtArray[i].m_pointDir.x += m_aCheckPtArray[i].m_multiSize;
-            m_aCheckPtArray[i].m_pointDir.y += m_aCheckPtArray[i].m_multiSize;
-            m_aCheckPtArray[i].m_pointDir.z += m_aCheckPtArray[i].m_multiSize;
+            m_aCheckPtArray[i].m_pointDir.x += m_aCheckPtArray[i].m_multiSize * fRatio30;
+            m_aCheckPtArray[i].m_pointDir.y += m_aCheckPtArray[i].m_multiSize * fRatio30;
+            m_aCheckPtArray[i].m_pointDir.z += m_aCheckPtArray[i].m_multiSize * fRatio30;
             m_aCheckPtArray[i].m_pointDir.Normalise();
         }
 
@@ -1946,9 +1947,9 @@ void CCheckpoints::Update()
             if (m_aCheckPtArray[i].m_multiSize < 0.0f && !m_aCheckPtArray[i].m_rotFlag)
                 m_aCheckPtArray[i].m_rotFlag = true;
             if (m_aCheckPtArray[i].m_rotFlag)
-                m_aCheckPtArray[i].m_multiSize += 0.01f;
+                m_aCheckPtArray[i].m_multiSize += 0.01f * fRatio30;
             else
-                m_aCheckPtArray[i].m_multiSize -= 0.01f;
+                m_aCheckPtArray[i].m_multiSize -= 0.01f * fRatio30;
 
             if (m_aCheckPtArray[i].m_multiSize < 0.0f)
                 m_aCheckPtArray[i].m_nType = CHECKPOINT_FREE;
@@ -1973,11 +1974,11 @@ void CCheckpoints::Update()
                 if (m_aCheckPtArray[i].m_multiSize < -0.2f && !m_aCheckPtArray[i].m_rotFlag)
                     m_aCheckPtArray[i].m_rotFlag = true;
                 if (m_aCheckPtArray[i].m_rotFlag)
-                    m_aCheckPtArray[i].m_multiSize += 0.02f;
+                    m_aCheckPtArray[i].m_multiSize += 0.02f * fRatio30;
                 else
-                    m_aCheckPtArray[i].m_multiSize -= 0.02f;
+                    m_aCheckPtArray[i].m_multiSize -= 0.02f * fRatio30;
 
-                m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize;
+                m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize * fRatio30;
             }
         }
         if (m_aCheckPtArray[i].m_nType == 8)
@@ -1996,7 +1997,7 @@ void CCheckpoints::Update()
             }
 
             if (m_aCheckPtArray[i].m_pos.z > (playerPos.z - 0.75f))
-                m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize;
+                m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize * fRatio30;
         }
     }
 }

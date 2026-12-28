@@ -345,7 +345,7 @@ void CPlane::ProcessControlInputs(CPad* pPad)
     if (GetModelIndex() == MODEL_HYDRA && CMaths::Abs(pPad->GetCarGunUpDown()) > 10.0f)
     {
         m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
-        m_nSuspensionHydraulics = MAX(0, m_nSuspensionHydraulics + (int16)(CTimer::GetTimeStep() * pPad->GetCarGunUpDown() * HARRIER_NOZZLE_ROTATERATE / PAD_STICK_RANGE));
+        m_nSuspensionHydraulics = MAX(0, m_nSuspensionHydraulics + TakeMovingStep(pPad->GetCarGunUpDown() * HARRIER_NOZZLE_ROTATERATE / PAD_STICK_RANGE));
 
         if (m_nSuspensionHydraulics > HARRIER_NOZZLE_ROTATE_LIMIT)
             m_nSuspensionHydraulics = HARRIER_NOZZLE_ROTATE_LIMIT;
@@ -421,7 +421,7 @@ void CPlane::ProcessFlyingCarStuff()
 
     CVector vecSmokePosn;
     m_nDamageControlWaveCounter +=
-        (uint32)(CTimer::GetTimeElapsedInMilliseconds() * CGeneral::GetRandomNumberInRange(1.0f - PLANE_DAMAGE_WAVE_COUNTER_VAR, 1.0 + PLANE_DAMAGE_WAVE_COUNTER_VAR));
+        (uint32)(CTimer::GetTimeElapsedInMilliseconds() * CGeneral::GetRandomNumberInRange(1.0f - PLANE_DAMAGE_WAVE_COUNTER_VAR, 1.0 + PLANE_DAMAGE_WAVE_COUNTER_VAR) + 0.5f);
     float fDamageControlSpeed = MIN(1.0f, m_vecMoveSpeed.Magnitude() * 3.0f);
 
     float fApplyYawControl = m_fYawControl;
@@ -472,7 +472,7 @@ void CPlane::ProcessFlyingCarStuff()
 
                         if (m_fThrottleControl > 0.0f)
                         {
-                            m_fThrottleControl += PLANE_THROTTLE_DAMAGE_MULT * nDamageLevel * nDamageLevel * CTimer::GetTimeStep() *
+                            m_fThrottleControl += PLANE_THROTTLE_DAMAGE_MULT * nDamageLevel * nDamageLevel * TIMER_STEP_AT_30FPS *
                                                   CGeneral::GetRandomNumberInRange(1.0f - PLANE_THROTTLE_DAMAGE_VAR, 1.0f + PLANE_THROTTLE_DAMAGE_VAR) *
                                                   (CMaths::Sin(m_nDamageControlWaveCounter * TWOPI / PLANE_THROTTLE_WAVE_PERIOD) - 1.0f);
                         }

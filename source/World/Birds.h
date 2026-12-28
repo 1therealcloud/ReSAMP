@@ -39,7 +39,7 @@ public:
 #define BIRD_RANGE_SEAGULL 45.0f
 #define BIRD_RANGE_VULTURE 80.0f
 #define BIRD_RANGE_PIGEON 40.0f
-// a flock at most once every BIRDS_CREATION_FRAME_MASK + 1 frames
+// a flock at most once every BIRDS_CREATION_FRAME_MASK + 1 frames at 30 fps
 #define BIRDS_CREATION_FRAME_MASK 511
 #define BIRDS_CREATION_START_HOUR 5
 #define BIRDS_CREATION_END_HOUR 22
