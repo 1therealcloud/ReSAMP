@@ -156,6 +156,7 @@ class CDebugVar
 {
 public:
     constexpr CDebugVar(const char*, T, const char*, int32 = 0, CConVarBase::ChangeProc = NULL) {}
+    constexpr CDebugVar(const char*, T, T, T, const char*, int32 = 0, CConVarBase::ChangeProc = NULL) {}
 
     constexpr T Get() const
     {

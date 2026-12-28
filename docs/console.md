@@ -76,6 +76,8 @@ The names' beginnings tell what they are about:
 | `dbg_overlay` | frame times, memory, pools, culling |
 | `dbg_draw_collision` | the collision around as lines, Debug and Mixed only |
 | `dbg_draw_sync` | where the players' last sync packets have them, in pink: a ped's collision spheres, a box for the vehicle one drives. Debug and Mixed only |
+| `dbg_net_lag` | milliseconds of lag added, half of them each way. The ping grows only by the half on the way out. Debug and Mixed only |
+| `dbg_net_loss` | how many percent of the sync packets are lost, each way. Debug and Mixed only |
 
 The other graphics' and sound's are the ones of the F11 menu.
 

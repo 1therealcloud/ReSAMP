@@ -1,5 +1,10 @@
 #include "NetClient.h"
 
+#include "../../Core/Console.h"
+#include "../../Core/General.h"
+#include "../../Core/Timer.h"
+#include "Synchronization.h"
+
 #include <BitStream.h>
 #include <RakClientInterface.h>
 #include <RakNetworkFactory.h>
@@ -17,6 +22,11 @@
 // how long the thread sleeps with a connection up and nothing to send: raknet has no word for what has come
 static const std::chrono::milliseconds POLL_TIME(1);
 static const int RAKNET_SLEEP_MS = 2;
+
+static void OnLagChanged(CConVarBase& variable);
+// what goes out waits in raknet, what has come waits in the queue here: the server sees only the first half in the ping
+static CDebugVar<int32> s_lag("dbg_net_lag", 0, 0, 2000, "Milliseconds of lag added, half of them each way", 0, OnLagChanged);
+static CDebugVar<float> s_loss("dbg_net_loss", 0.0f, 0.0f, 100.0f, "Percent of the sync packets lost each way");
 
 struct SOutgoing
 {
@@ -55,6 +65,29 @@ static NetHookHandler s_pHook;
 // set while the handler runs, per kind
 static bool s_abInHook[NUM_NETHOOKS];
 static std::deque<std::unique_ptr<CNetMessage>> s_aEmulated;
+
+// with the client locked
+static void ApplyLag()
+{
+    s_pClient->ApplyNetworkSimulator(0.0, (unsigned short)(s_lag.Get() / 2), 0);
+}
+
+static void OnLagChanged(CConVarBase&)
+{
+    std::lock_guard<std::mutex> lock(s_clientLock);
+    if (s_pClient)
+        ApplyLag();
+}
+
+static bool IsLost()
+{
+    return s_loss.Get() > 0.0f && CGeneral::GetRandomNumberInRange(0.0f, 100.0f) < s_loss.Get();
+}
+
+static bool IsSync(const CNetMessage& message)
+{
+    return !message.bCall && (message.nId == ID_NET_AIM_SYNC || (message.nId >= ID_NET_BULLET_SYNC && message.nId <= ID_NET_SPECTATOR_SYNC) || message.nId == ID_NET_VEHICLE_SYNC);
+}
 
 static bool CallHook(int type, tNetHookData* pData)
 {
@@ -172,6 +205,7 @@ void CNetClient::Start(const char* szPassword)
             s_pClient->RegisterAsRemoteProcedureCall(&nId, s_aCallHandlers[i]);
     }
     s_pClient->SetPassword(szPassword);
+    ApplyLag();
     s_bStop = false;
     s_thread = std::thread(ThreadMain);
 }
@@ -281,8 +315,14 @@ std::unique_ptr<CNetMessage> CNetClient::Receive()
             std::lock_guard<std::mutex> lock(s_queueLock);
             if (s_aIncoming.empty())
                 return nullptr;
+            uint32 nLag = (uint32)(s_lag.Get() - s_lag.Get() / 2);
+            if (nLag && TickCount() - s_aIncoming.front()->nCame < nLag)
+                return nullptr;
             pMessage = std::move(s_aIncoming.front());
             s_aIncoming.pop_front();
+            pMessage->nCame += nLag;
+            if (IsSync(*pMessage) && IsLost())
+                continue;
         }
         if (pMessage->bCall || ::PassHook(pMessage, NETHOOK_INCOMING_PACKET))
             return pMessage;
@@ -311,6 +351,8 @@ bool CNetClient::SendPacket(RakNet::BitStream& bs, PacketPriority priority, Pack
     tNetHookData data = {&bs, bs.GetData()[0], priority, reliability, nChannel, false};
     if (!CallHook(NETHOOK_OUTGOING_PACKET, &data) || !s_bActive || data.pBitStream->GetNumberOfBytesUsed() == 0)
         return false;
+    if ((data.reliability == UNRELIABLE || data.reliability == UNRELIABLE_SEQUENCED) && IsLost())
+        return true;
     PutOut(MakeOutgoing(SOutgoing::PACKET, data));
     return true;
 }
