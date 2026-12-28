@@ -2188,7 +2188,8 @@ void CPhysical::ProcessControl()
 
 // a ped's push on a vehicle or an object. a walking ped's speed is set again each frame, so its push repeats every frame: per
 // second as at 30 fps. but the tyres of a standing car take all of its speed away each frame, so it always gets at least as
-// fast as a push at 30 fps makes a standing one. that part doesn't tilt it, the tyres don't take the roll away
+// fast as a push at 30 fps makes a standing one. that part acts at the height where it's taken away again, on the ground
+// under the tyres: from higher up the two tilt the car, the more the higher the frame rate
 static void ApplyPedPush(CPhysical* pPhysical, const CVector& vecForce, const CVector& vecOffset, const CVector& vecCOM, float fSpeed, float fPushedSpeed,
                          float fStandingPushedSpeed)
 {
@@ -2199,7 +2200,10 @@ static void ApplyPedPush(CPhysical* pPhysical, const CVector& vecForce, const CV
     if (fExtra > 0.0f)
     {
         const CVector vecUp = pPhysical->GetMatrix().GetUp();
-        pPhysical->ApplyForce(vecForce * fExtra, vecOffset - vecUp * DotProduct(vecOffset - vecCOM, vecUp), true);
+        float fHeight = DotProduct(vecCOM, vecUp);
+        if (vecUp.z > 0.5f && pPhysical->GetIsTypeVehicle() && ((CVehicle*)pPhysical)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+            fHeight = -((CVehicle*)pPhysical)->GetHeightAboveRoad();
+        pPhysical->ApplyForce(vecForce * fExtra, vecOffset - vecUp * (DotProduct(vecOffset, vecUp) - fHeight), true);
     }
 }
 
