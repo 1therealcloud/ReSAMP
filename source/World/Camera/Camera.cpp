@@ -126,6 +126,8 @@ static const int HELI_CAM_DIST_TOO_CLOSE_FIVE = 2;
 static const float CAM_UNDERWATER_FADE_ABOVE = 0.6f;
 // and is whole this far under it
 static const float CAM_UNDERWATER_FADE_BELOW = 0.1f;
+// what the follow cameras divide by at least, 5000 fps
+static const float CAM_MIN_TIME_STEP = 0.01f;
 float TiltTopSpeed[5] = {0.035f, 0.035f, 0.001f, 0.005f, 0.035f};
 float TiltSpeedStep[5] = {0.016f, 0.016f, 0.0002f, 0.0014f, 0.016f};
 float TiltOverShoot[5] = {1.05f, 1.05f, 0.0f, 0.0f, 1.0f};
@@ -8326,7 +8328,8 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     else if (fTargetBeta < Beta - PI)
         fTargetBeta += TWOPI;
 
-    float fCamControlBetaSpeed = (fTargetBeta - Beta) / MAX(1.0f, CTimer::GetTimeStep());
+    // by the frame's own step, as the car's camera below
+    float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(CAM_MIN_TIME_STEP, CTimer::GetTimeStep());
 
     float fTargetAlpha = CMaths::ASin(CLAMP(Front.z, -1.0f, 1.0f));
     static float HEADING_TOWARD_PLAYER_FOR_ALPHA = HALFPI;
@@ -8499,14 +8502,16 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     static float gAlphaTol = 0.0001f;
     static float gOldBeta = -9999.0f;
     static float gBetaTol = 0.0001f;
+    // what's too small to turn by is a 30 fps frame's, at a high frame rate the camera stopped short of its place
+    const float fTolStep = MIN(1.0f, CTimer::GetTimeStepRatio30());
 
     float dA = gOldAlpha - Alpha;
-    if (CMaths::Abs(dA) < gAlphaTol)
+    if (CMaths::Abs(dA) < gAlphaTol * fTolStep)
         Alpha = gOldAlpha;
     gOldAlpha = Alpha;
 
     float dB = gOldBeta - Beta;
-    if (CMaths::Abs(dB) < gBetaTol)
+    if (CMaths::Abs(dB) < gBetaTol * fTolStep)
         Beta = gOldBeta;
     gOldBeta = Beta;
 
@@ -8786,7 +8791,9 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
     else if (fTargetBeta < Beta - PI)
         fTargetBeta += TWOPI;
 
-    float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(1.0f, CTimer::GetTimeStep());
+    // by the frame's own step: the original divides by at least 1, so above 50 fps the camera swung round behind a turning
+    // car slower the higher the frame rate
+    float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(CAM_MIN_TIME_STEP, CTimer::GetTimeStep());
 
     float fTargetAlpha = CMaths::ASin(CLAMP(Front.z, -1.0f, 1.0f));
 
@@ -9031,14 +9038,16 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
     static float gAlphaTol = 0.0001f;
     static float gOldBeta = -9999.0f;
     static float gBetaTol = 0.0001f;
+    // what's too small to turn by is a 30 fps frame's, at a high frame rate the camera stopped short of its place
+    const float fTolStep = MIN(1.0f, CTimer::GetTimeStepRatio30());
 
     float dA = gOldAlpha - Alpha;
-    if (CMaths::Abs(dA) < gAlphaTol)
+    if (CMaths::Abs(dA) < gAlphaTol * fTolStep)
         Alpha = gOldAlpha;
     gOldAlpha = Alpha;
 
     float dB = gOldBeta - Beta;
-    if (CMaths::Abs(dB) < gBetaTol)
+    if (CMaths::Abs(dB) < gBetaTol * fTolStep)
         Beta = gOldBeta;
     gOldBeta = Beta;
 
