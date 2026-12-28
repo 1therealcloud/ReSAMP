@@ -131,7 +131,12 @@ static void SendOut(const SOutgoing& out)
 {
     if (out.kind == SOutgoing::CONNECT)
     {
-        s_pClient->Connect((const char*)out.aData.data(), out.nPort, 0, 0, RAKNET_SLEEP_MS);
+        if (!s_pClient->Connect((const char*)out.aData.data(), out.nPort, 0, 0, RAKNET_SLEEP_MS))
+        {
+            // raknet reports only a server that's silent, not a name that isn't found
+            const uint8 nId = ID_CONNECTION_ATTEMPT_FAILED;
+            Put(CNetMessage::Read(nId, false, &nId, 8));
+        }
         return;
     }
     RakNet::BitStream bs((unsigned char*)out.aData.data(), (unsigned int)out.aData.size(), false);
