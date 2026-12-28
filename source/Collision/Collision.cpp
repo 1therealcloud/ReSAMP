@@ -2498,7 +2498,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector* pPos, CVect
                     if (delta < pedCylWidthSqr)
                     {
                         float distanceToPed = GetNearestDistanceOfPedSphereToCameraNearClip(pPed);
-                        if (distanceToPed <= 0.0f)
+                        if (distanceToPed <= 0.0f && gNumEntitiesSetInvisible < MAX_MADE_INVISIBLE_ENTITIES)
                         {
                             gpMadeInvisibleEntities[gNumEntitiesSetInvisible] = pPed;
                             pPed->RegisterReference(&gpMadeInvisibleEntities[gNumEntitiesSetInvisible]);
@@ -2508,7 +2508,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector* pPos, CVect
                             if (pTaskHold && pTaskHold->GetEntityBeingHeld())
                             {
                                 CEntity* pHeld = pTaskHold->GetEntityBeingHeld();
-                                if (pHeld->GetIsVisible())
+                                if (pHeld->GetIsVisible() && gNumEntitiesSetInvisible < MAX_MADE_INVISIBLE_ENTITIES)
                                 {
                                     pHeld->SetIsVisible(false);
                                     gpMadeInvisibleEntities[gNumEntitiesSetInvisible] = pHeld;

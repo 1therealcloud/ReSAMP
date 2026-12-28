@@ -1526,7 +1526,8 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask* pTask, int32 CurrC
     if (pEvent)
     {
         const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, (const CEventScriptCommand*)pEvent);
+        if (iVacantSlot >= 0)
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, (const CEventScriptCommand*)pEvent);
     }
 }
 

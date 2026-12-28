@@ -781,7 +781,8 @@ int32 CRadar::SetCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColou
 {
     uint32 Index = 0;
 
-    while (ms_RadarTrace[Index].bTrackingBlip && Index < NUM_RADAR_TRACES)
+    // the limit first: read before it, the compiler takes the index as in range and leaves the limit out
+    while (Index < NUM_RADAR_TRACES && ms_RadarTrace[Index].bTrackingBlip)
         Index++;
 
     if (Index < NUM_RADAR_TRACES)
@@ -823,7 +824,8 @@ int32 CRadar::SetEntityBlip(eBlipType BlpType, int32 IndexInPool, uint32 nColour
 {
     uint32 Index = 0;
 
-    while (ms_RadarTrace[Index].bTrackingBlip && Index < NUM_RADAR_TRACES)
+    // the limit first: read before it, the compiler takes the index as in range and leaves the limit out
+    while (Index < NUM_RADAR_TRACES && ms_RadarTrace[Index].bTrackingBlip)
         Index++;
 
     if (Index < NUM_RADAR_TRACES)

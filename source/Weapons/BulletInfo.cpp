@@ -45,7 +45,8 @@ bool CBulletInfo::AddBullet(CEntity* pEntBulletOwner, eWeaponType BulletType, CV
 {
     int32 i = 0;
 
-    while (gaBulletInfo[i].m_bBulletActive && i < MAX_BULLETS)
+    // the limit first: read before it, the compiler takes the index as in range and leaves the limit out
+    while (i < MAX_BULLETS && gaBulletInfo[i].m_bBulletActive)
     {
         i++;
     }

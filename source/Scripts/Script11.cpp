@@ -129,7 +129,8 @@ void CRunningScript::PlayAnimScriptCommand(int32 CurrCommand)
         }
         pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(pTask);
         const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTask);
+        if (iVacantSlot >= 0)
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTask);
         return;
     }
 

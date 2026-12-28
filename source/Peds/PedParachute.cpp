@@ -136,7 +136,8 @@ static void GiveParachuteTask(CPed* pPed, CTask* pTask, int32 command)
     if (pEvent)
     {
         const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, command, (const CEventScriptCommand*)pEvent);
+        if (iVacantSlot >= 0)
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, command, (const CEventScriptCommand*)pEvent);
     }
 }
 
