@@ -140,17 +140,30 @@ static int OnCrtReport(int type, char*, int*)
 }
 
 // assert's, in place of the crt's: its window goes through the report hook too
-extern "C" void __cdecl _wassert(const wchar_t* message, const wchar_t* file, unsigned line)
+static void __cdecl OnAssert(const wchar_t* message, const wchar_t* file, unsigned line)
 {
     if (_CrtDbgReportW(_CRT_ASSERT, file, (int)line, NULL, L"%ls", message) == 1)
         __debugbreak();
 }
 #elif defined(MIXED_BUILD)
 // librw's assert, a report as ASSERT's in place of the crt's window
-extern "C" void __cdecl _wassert(const wchar_t* message, const wchar_t* file, unsigned line)
+static void __cdecl OnAssert(const wchar_t* message, const wchar_t* file, unsigned line)
 {
     FatalError("assert failed: %ls, %ls:%u", message, file, line);
 }
+#endif
+
+#if defined(DEBUG_BUILD) || defined(MIXED_BUILD)
+#if defined(_DLL)
+// the runtime is a dll with its own: it's called through this pointer, which the linker would drop as unused
+#pragma comment(linker, "/include:__imp__wassert")
+extern "C" void(__cdecl* __imp__wassert)(const wchar_t*, const wchar_t*, unsigned) = OnAssert;
+#else
+extern "C" void __cdecl _wassert(const wchar_t* message, const wchar_t* file, unsigned line)
+{
+    OnAssert(message, file, line);
+}
+#endif
 #endif
 #endif
 

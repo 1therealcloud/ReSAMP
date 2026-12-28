@@ -76,7 +76,7 @@ add_custom_command(OUTPUT ${LUAJIT_VM}
 	VERBATIM)
 
 file(GLOB LUAJIT_CORE_SOURCES ${LUAJIT_SRC}/lj_*.c)
-add_library(luajit STATIC ${LUAJIT_CORE_SOURCES} ${LUAJIT_LIB_PATHS} ${LUAJIT_SRC}/lib_aux.c ${LUAJIT_SRC}/lib_init.c ${LUAJIT_VM} ${LUAJIT_HEADERS}
+add_library(luajit ${library_type} ${LUAJIT_CORE_SOURCES} ${LUAJIT_LIB_PATHS} ${LUAJIT_SRC}/lib_aux.c ${LUAJIT_SRC}/lib_init.c ${LUAJIT_VM} ${LUAJIT_HEADERS}
 	${LUAJIT_GEN}/lj_folddef.h ${LUAJIT_GEN}/luajit.h)
 target_include_directories(luajit PUBLIC ${LUAJIT_GEN} ${LUAJIT_SRC})
 target_compile_definitions(luajit PUBLIC LUAJIT_DISABLE_GC64)
@@ -84,6 +84,9 @@ target_compile_definitions(luajit PUBLIC LUAJIT_DISABLE_GC64)
 set_target_properties(luajit PROPERTIES POSITION_INDEPENDENT_CODE ON)
 if(WIN32)
 	target_compile_definitions(luajit PRIVATE _CRT_SECURE_NO_DEPRECATE)
+	if(GTA_SHARED_LIBS)
+		target_compile_definitions(luajit PRIVATE LUA_BUILD_AS_DLL)
+	endif()
 else()
 	enable_language(ASM)
 	# gcc and clang always emit unwind tables, so luajit unwinds through c++ frames with them

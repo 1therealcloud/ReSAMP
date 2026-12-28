@@ -19,8 +19,20 @@
 
 static wchar_t s_exeFolder[MAX_PATH];
 
+#if defined(BUGTRAP_STATIC)
 // bugtrap's, it's a dll by its sources: its start is there
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, PVOID reserved);
+#endif
+
+// where bugtrap's resources are
+static HMODULE GetBugTrapModule()
+{
+#if defined(BUGTRAP_STATIC)
+    return GetModuleHandleW(NULL);
+#else
+    return GetModuleHandleW(L"BugTrap.dll");
+#endif
+}
 
 void InitCrashWindow()
 {
@@ -28,7 +40,9 @@ void InitCrashWindow()
     wchar_t* name = length && length < MAX_PATH ? wcsrchr(s_exeFolder, L'\\') : NULL;
     if (name)
         *name = L'\0';
-    DllMain(GetModuleHandleW(NULL), DLL_PROCESS_ATTACH, NULL);
+#if defined(BUGTRAP_STATIC)
+    DllMain(GetBugTrapModule(), DLL_PROCESS_ATTACH, NULL);
+#endif
     // it takes the unhandled exceptions as it starts, the report is ours
     BT_UninstallSehFilter();
 }
@@ -80,7 +94,7 @@ static void ShowBugIcon()
     {
         int width = GetSystemMetrics(size == ICON_BIG ? SM_CXICON : SM_CXSMICON);
         int height = GetSystemMetrics(size == ICON_BIG ? SM_CYICON : SM_CYSMICON);
-        SendMessageW(window, WM_SETICON, size, (LPARAM)LoadImageW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(105), IMAGE_ICON, width, height, LR_DEFAULTCOLOR)); // IDI_BUG
+        SendMessageW(window, WM_SETICON, size, (LPARAM)LoadImageW(GetBugTrapModule(), MAKEINTRESOURCEW(105), IMAGE_ICON, width, height, LR_DEFAULTCOLOR)); // IDI_BUG
     }
     SetActiveWindow(window);
 }

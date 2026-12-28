@@ -1,16 +1,23 @@
 # bugtrap, openxray's fork: windows' crash window with the stack, the minidump and the report to save. It's made to be a
-# dll, inside the exe source/Core/Platform/CrashWindow.cpp starts it
+# dll, a static one is started by source/Core/Platform/CrashWindow.cpp
 set(BUGTRAP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/BugTrap)
 file(GLOB BUGTRAP_SOURCES ${BUGTRAP_DIR}/source/Client/*.cpp ${BUGTRAP_DIR}/source/zlib/src/*.c)
 # .net's
 list(FILTER BUGTRAP_SOURCES EXCLUDE REGEX "/(AssemblyInfo|BugTrapNet|NetThunks|SymEngineNet)\\.cpp$")
-add_library(BugTrap STATIC EXCLUDE_FROM_ALL ${BUGTRAP_SOURCES})
+add_library(BugTrap ${library_type} EXCLUDE_FROM_ALL ${BUGTRAP_SOURCES})
 target_include_directories(BugTrap PUBLIC ${BUGTRAP_DIR}/include PRIVATE ${BUGTRAP_DIR}/source/zlib/include)
-# its header knows only dllexport and dllimport
-target_compile_definitions(BugTrap PUBLIC BUGTRAP_EXPORTS PRIVATE UNICODE _UNICODE _CRT_NONSTDC_NO_WARNINGS _CRT_SECURE_NO_WARNINGS)
+target_compile_definitions(BugTrap PRIVATE BUGTRAP_EXPORTS UNICODE _UNICODE _CRT_NONSTDC_NO_WARNINGS _CRT_SECURE_NO_WARNINGS)
 # its debug build turns the crt's heap checks on for the whole program
 target_compile_options(BugTrap PRIVATE $<$<CONFIG:Debug>:/U_DEBUG>)
 target_link_libraries(BugTrap PUBLIC ws2_32 comctl32 shlwapi version wininet)
+
+if(GTA_SHARED_LIBS)
+	target_sources(BugTrap PRIVATE ${BUGTRAP_DIR}/source/Client/BugTrap.rc)
+	return()
+endif()
+
+# its header knows only dllexport and dllimport
+target_compile_definitions(BugTrap INTERFACE BUGTRAP_EXPORTS BUGTRAP_STATIC)
 
 # its dialogs go into the exe's resources, its version isn't the game's
 set(BUGTRAP_RC ${CMAKE_CURRENT_BINARY_DIR}/bugtrap.rc)

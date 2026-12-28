@@ -3,6 +3,8 @@
 #include "../../Core/_types.h"
 #include "RenderEnv.h"
 
+// zstd's own, its dll doesn't export it
+#define XXH_INLINE_ALL
 #include <common/xxhash.h>
 #include <mutex>
 #include <unordered_map>

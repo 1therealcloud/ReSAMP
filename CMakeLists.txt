@@ -30,7 +30,17 @@ else()
 	message(FATAL_ERROR "the game is 64-bit only, build it with -A x64")
 endif()
 
+# windows only: sdl, openal, curl and the others are dlls next to the game. elsewhere most are the system's anyway
+option(GTA_SHARED_LIBS "the libraries as dlls (windows)" OFF)
+if(NOT WIN32)
+	set(GTA_SHARED_LIBS OFF)
+endif()
+
 set(GTA_OUT_DIR ${GTA_ARCH}-vulkan)
+if(GTA_SHARED_LIBS)
+	# apart from the usual build, the import libraries have the static ones' names
+	string(APPEND GTA_OUT_DIR -shared)
+endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/build/binaries/${GTA_OUT_DIR}/$<CONFIG>)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/build/libraries/${GTA_OUT_DIR}/$<CONFIG>)
@@ -38,6 +48,10 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/build/libraries/${GTA_OUT
 # the symbols are made in all three, in a file of their own. x64 is for avx2 cpus
 if(MSVC)
 	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+	if(GTA_SHARED_LIBS)
+		# one runtime for all of them: iconv's errno and lua's FILE* go from one dll to another
+		string(APPEND CMAKE_MSVC_RUNTIME_LIBRARY DLL)
+	endif()
 	if(NOT CMAKE_MSVC_DEBUG_INFORMATION_FORMAT)
 		set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT ProgramDatabase)
 	endif()

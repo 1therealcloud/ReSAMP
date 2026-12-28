@@ -115,6 +115,10 @@ measuring, `Debug` is for the debugger. x64 builds need a CPU with AVX2.
 The executable goes to `build/binaries/<arch>-vulkan/<config>/`. `GTA_GAME_DIR` and `GTA_DEBUG_ARGS` set the debugger's working folder and
 command line; `-DGTA_TRACY=ON` builds with the Tracy profiler.
 
+On Windows the `windows-x64-shared` preset (`-DGTA_SHARED_LIBS=ON`) makes the libraries DLLs next to the executable: SDL3, OpenAL32, libcurl,
+freetype, libogg, libvorbis, libvorbisfile, RakNet, zstd, iconv, luajit and BugTrap. It goes to `build/binaries/x64-vulkan-shared/<config>/`,
+and needs the Visual C++ 2022 runtime installed. librw, imgui and Tracy stay in the executable.
+
 On macOS (12 or newer) Xcode's command line tools, CMake and Ninja are enough. The game needs `libMoltenVK.dylib` (from
 [MoltenVK's releases](https://github.com/KhronosGroup/MoltenVK/releases)) next to the executable, or an installed Vulkan SDK.
 
