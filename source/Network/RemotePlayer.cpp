@@ -831,11 +831,11 @@ void CRemotePlayer::ProcessSpecialActions(uint8 byteSpecialAction)
         else
             pPed->DropStuff();
     }
-    // entering/exiting keep cuffed and carry
+    // entering/exiting keep cuffed and carry, a crouch hides the cuffs of the one who's sending
     bool bKeep = byteSpecialAction == SPECIAL_ACTION_ENTER_VEHICLE || byteSpecialAction == SPECIAL_ACTION_EXIT_VEHICLE;
     if (byteSpecialAction == SPECIAL_ACTION_CUFFED)
         pPed->SetCuffed(true);
-    else if (!bKeep)
+    else if (!bKeep && byteSpecialAction != SPECIAL_ACTION_DUCK)
         pPed->SetCuffed(false);
     if (byteSpecialAction == SPECIAL_ACTION_CARRY)
         pPed->SetCarrying(true);

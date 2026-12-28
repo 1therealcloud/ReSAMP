@@ -1953,9 +1953,8 @@ void CPed::ApplyPackedAnimation(uint32 dwPacked)
     bool bLockX = ((dwFlags >> 1) & 1) != 0;
     bool bLockY = ((dwFlags >> 2) & 1) != 0;
     bool bFreeze = ((dwFlags >> 3) & 1) != 0;
-    uint32 dwDirection = (dwFlags >> 4) & 3;
-    int iTime = dwDirection == 2 ? 1 : (dwDirection == 1 ? -1 : 0);
-    ApplyAnimation(szLibrary, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
+    // a timed anim's time isn't in there, it plays until the sync ends it
+    ApplyAnimation(szLibrary, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, -1);
     if (!memcmp(szLibrary, "PARACHUTE", 10))
         ProcessParachuteEvent(szName);
 }

@@ -299,6 +299,9 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     GetOutOfCarTimer = 0;
     OverrideLights = NO_CAR_LIGHT_OVERRIDE;
     m_cHorn = 0;
+    m_nHornDownTime = 0;
+    m_nHornFrame = 0;
+    m_bHornWasDown = false;
 
     m_GunsCycleIndex = 0;
     m_OrdnanceCycleIndex = 0;
@@ -5645,26 +5648,24 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
         // hold of 3 frames sounds the horn), too short to tap in at high fps: the same in time, as at 30 fps
         static const uint32 SIREN_TAP_MAX_TIME = 117;            // 3.5 frames at 30 fps
         static const uint32 SIREN_HORN_MIN_TIME = 50;            // 1.5 frames at 30 fps
-        static uint32 nHornDownTime = 0;
-        static uint32 nLastFrame = 0;
-        static bool bHornWasDown = false;
-        if (nLastFrame + 1 != GetTickFrame())
-            bHornWasDown = false;
-        nLastFrame = GetTickFrame();
+        if (m_nHornFrame + 1 != GetTickFrame())
+            m_bHornWasDown = false;
+        m_nHornFrame = GetTickFrame();
 
-        bool bHornDown = Pads[0].GetHorn();
-        uint32 nHornHeldTime = CTimer::GetTimeInMilliseconds() - nHornDownTime;
-        if (bHornDown && !bHornWasDown)
+        bool bHornDown = GetDriverPad()->GetHorn();
+        uint32 nHornHeldTime = CTimer::GetTimeInMilliseconds() - m_nHornDownTime;
+        if (bHornDown && !m_bHornWasDown)
         {
-            nHornDownTime = CTimer::GetTimeInMilliseconds();
+            m_nHornDownTime = CTimer::GetTimeInMilliseconds();
             nHornHeldTime = 0;
         }
-        bool bReleased = !bHornDown && bHornWasDown;
-        bHornWasDown = bHornDown;
+        bool bReleased = !bHornDown && m_bHornWasDown;
+        m_bHornWasDown = bHornDown;
 
         if (bReleased)
         {
-            if (nHornHeldTime < SIREN_TAP_MAX_TIME)
+            // a remote driver's siren comes with their sync
+            if (nHornHeldTime < SIREN_TAP_MAX_TIME && !HasRemoteDriver())
             {
                 m_cHorn = 0;
                 if (m_nVehicleFlags.bSirenOrAlarm)
@@ -5684,7 +5685,7 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
     else if (bHornAvailable)
     {
         if (!IsAlarmActivated())
-            m_cHorn = Pads[0].GetHorn() != false;
+            m_cHorn = GetDriverPad()->GetHorn() != false;
     }
 }
 

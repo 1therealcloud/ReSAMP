@@ -670,7 +670,7 @@ static void Apply(const SAttachTrailer& call)
     CNetVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
     CVehicle* pTrailer = pVehiclePool->GetAt(call.nTrailer);
     CVehicle* pTractor = pVehiclePool->GetAt(call.nVehicle);
-    if (!pTrailer || !pTractor)
+    if (!pTrailer || !pTractor || pTrailer == pTractor)
         return;
     pVehiclePool->GetSlot(call.nVehicle)->wTrailerID = call.nTrailer;
     pTrailer->SetTowLink(pTractor, true);

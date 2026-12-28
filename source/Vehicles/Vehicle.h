@@ -324,6 +324,9 @@ public:
     uint8 m_nRainHitCount;
     uint8 m_SelectedWeapon;
     uint32 m_cHorn;
+    uint32 m_nHornDownTime;
+    uint32 m_nHornFrame;            // the last one ProcessSirenAndHorn ran in
+    bool m_bHornWasDown;
     uint8 ComedyControlsState;
     CStoredCollPoly StoredCollPolys[2];
     uint8 m_storedCollisionLighting[4];

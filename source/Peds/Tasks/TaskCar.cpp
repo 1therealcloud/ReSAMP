@@ -591,7 +591,8 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* pPed)
                     m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_HELI)
                 {
                     // pedal to the floor: leave the door swinging rather than close it
-                    if (Pads[0].GetAccelerate() >= ENTER_CAR_FULL_PEDAL || Pads[0].GetBrake() >= ENTER_CAR_FULL_PEDAL)
+                    CPad* pPad = pPed->IsPlayer() ? ((CPlayerPed*)pPed)->GetPadFromPlayer() : NULL;
+                    if (pPad && (pPad->GetAccelerate() >= ENTER_CAR_FULL_PEDAL || pPad->GetBrake() >= ENTER_CAR_FULL_PEDAL))
                     {
                         if (((CAutomobile*)m_pTargetVehicle)->Damage.GetDoorStatus(m_iTargetDoor) == DT_DOOR_INTACT ||
                             ((CAutomobile*)m_pTargetVehicle)->Damage.GetDoorStatus(m_iTargetDoor) == DT_DOOR_BASHED)

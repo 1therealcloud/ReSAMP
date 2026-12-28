@@ -6307,7 +6307,7 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(cVehicleParams& VehicleParam
     float fPitchOnHill;
 
     CVector vUp(0.0f, 0.0f, 1.0f);
-    CPad* pPad = CPad::GetPad(0);
+    CPad* pPad = VehicleParams.pVehicle->GetDriverPad();
 
     if (m_DummySlot == -1)
     {
@@ -6508,7 +6508,7 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams& VehiclePara
 {
     static float fTrainBrakeVolume[4][2] = {{0.0f, 0.0f}, {0.001f, 0.0f}, {0.1f, 1.0f}, {1.0001f, 1.0f}};
 
-    CPad* pPad = CPad::GetPad(0);
+    CPad* pPad = VehicleParams.pVehicle->GetDriverPad();
 
     CTrain* pTrain = (CTrain*)VehicleParams.pVehicle;
 
@@ -6886,7 +6886,7 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(cVehicleParams& vp)
     CPlane* pPlane;
     int16 Gas = 0;
     int16 Brake = 0;
-    CPad* pPad = CPad::GetPad(0);
+    CPad* pPad = vp.pVehicle->GetDriverPad();
 
     if (m_DummySlot == -1)
     {

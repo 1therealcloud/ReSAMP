@@ -325,6 +325,9 @@ void CVehicle::ApplyTireStatus(uint8 byteTires)
 {
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
+        // a retracted gear's wheels are missing ones, else they'd be solid again
+        if (GetVehicleType() == VEHICLE_TYPE_PLANE && ((CPlane*)this)->m_fLGearAngle != 0.0f)
+            return;
         CAutomobile* pCar = (CAutomobile*)this;
         // sa-mp tyre bits are rear right first
         pCar->Damage.m_Wheel[3] = byteTires & 1;
