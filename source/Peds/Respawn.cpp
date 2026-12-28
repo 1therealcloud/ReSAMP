@@ -152,6 +152,18 @@ void CRespawn::Update()
     }
 
     CWeaponEffects::ClearCrossHairs();
+
+    // sa-mp: a server that spawns the player itself before the restart (an injured system) is done, the restart would put
+    // the ped at the spawn point on top of that, without weapons. what's left of it is what the spawn doesn't reset
+    if (pPed->m_nHealth > 0.0f && pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD)
+    {
+        pPed->m_nTimeOfDeath = 0;
+        pPed->m_nPedFlags.bDoBloodyFootprints = false;
+        pPed->m_nPhysicalFlags.bRenderScorched = false;
+        pPlayer->PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
+        return;
+    }
+
     if (CTimer::GetTimeInMilliseconds() - s_timeOfDeath <= RESPAWN_WAIT)
     {
         PreloadPoint();
