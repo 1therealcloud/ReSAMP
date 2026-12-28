@@ -41,6 +41,7 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 #include "../Pickups.h"
 #include "../Scene/Coronas.h"
 #include "../Scene/Effects/Fx.h"
+#include "../Scene/Effects/FxManager.h"
 #include "../Scene/Effects/SpecialFX.h"
 #include "../Scene/GpuScene.h"
 #include "../Scene/PointLights.h"
@@ -436,6 +437,10 @@ void CEntity::DeleteRwObject()
     ASSERT_NOT_IN_JOB();
     if (m_pRwObject)
     {
+        // a shot's smoke or an explosion on it outlives it
+        if (!GetIsTypeBuilding() && !GetIsTypeDummy())
+            g_fxMan.DetachFxSystems(GetRwMatrix());
+
         if (m_pRwObject->type == rw::Atomic::ID)
         {
             rw::Atomic* pAtomic = (rw::Atomic*)m_pRwObject;

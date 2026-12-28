@@ -297,6 +297,19 @@ void FxManager_c::DestroyAllFxSystems()
     }
 }
 
+void FxManager_c::DetachFxSystems(const rw::Matrix* pParentMat)
+{
+    for (FxSystem_c* pSystem = (FxSystem_c*)m_fxSystemList.GetHead(); pSystem; pSystem = (FxSystem_c*)m_fxSystemList.GetNext(pSystem))
+    {
+        if (pSystem->m_parentMat != pParentMat)
+            continue;
+        rw::Matrix worldMat;
+        pSystem->GetCompositeMatrix(&worldMat);
+        pSystem->m_offsetMat = worldMat;
+        pSystem->m_parentMat = NULL;
+    }
+}
+
 FxSystemBP_c* FxManager_c::FindFxSystemBP(const char* name)
 {
     uint32 hashKey = CKeyGen::GetUppercaseKey(name);

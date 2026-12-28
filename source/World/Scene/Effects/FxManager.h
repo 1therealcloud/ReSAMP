@@ -46,6 +46,8 @@ public:
     FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation);
     void DestroyFxSystem(FxSystem_c* fxSysPtr);
     void DestroyAllFxSystems();
+    // before the matrix goes: the systems on it stay where they are
+    void DetachFxSystems(const rw::Matrix* pParentMat);
     FxSystemBP_c* FindFxSystemBP(const char* name);
     void SetWindData(rw::V3d* dir, float* strength);
     FxFrustumInfo_c* GetFrustumInfo();
