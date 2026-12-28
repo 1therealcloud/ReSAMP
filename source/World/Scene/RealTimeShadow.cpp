@@ -2,6 +2,7 @@
 
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
+#include "../../GUI/Menu/ExtraSettings.h"
 #include "../../Peds/Ped.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
@@ -1046,6 +1047,9 @@ void CRealTimeShadowManager::ReInit()
 
 void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* pPhysical)
 {
+    if (CExtraSettings::Get(EXTRA_SETTING_SOFT_SHADOWS) == 0)
+        return;
+
     bool isPlayer = false;
     if (pPhysical->GetIsTypePed())
         isPlayer = ((CPed*)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;

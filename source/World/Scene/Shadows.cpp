@@ -10,6 +10,7 @@
 #include "../../Core/Templates/PtrList.h"
 #include "../../Core/Threading/JobManager.h"
 #include "../../Core/Timer.h"
+#include "../../GUI/Menu/ExtraSettings.h"
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
@@ -364,7 +365,7 @@ static bool IsStencilShadowOnGround(CVehicle* pVehicle, VEH_SHD_TYPE VehicleShad
 void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleShadowType)
 {
     // the soft one stays where there's no stencil shadow
-    if (AreRtShadowsEnabled() || IsStencilShadowOnGround(pVehicle, VehicleShadowType))
+    if (AreRtShadowsEnabled() || CExtraSettings::Get(EXTRA_SETTING_SOFT_SHADOWS) == 0 || IsStencilShadowOnGround(pVehicle, VehicleShadowType))
         return;
 
     rw::Texture* pShadowTexture = gpShadowCarTex;
@@ -634,6 +635,9 @@ float MAX_DISTANCE_PED_SHADOWS_SQR = MAX_DISTANCE_PED_SHADOWS * MAX_DISTANCE_PED
 void CShadows::StoreShadowForPedObject(CEntity* pPed, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX, float ShadowFrontY, float ShadowSideX,
                                        float ShadowSideY)
 {
+    if (CExtraSettings::Get(EXTRA_SETTING_SOFT_SHADOWS) == 0)
+        return;
+
     CVector ShadowPos;
     ((CPed*)pPed)->GetBonePosition(ShadowPos, BONETAG_ROOT, false);
     float DistSqr = (ShadowPos.x - TheCamera.GetPosition().x) * (ShadowPos.x - TheCamera.GetPosition().x) +
@@ -712,7 +716,7 @@ void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacemen
 
 void CShadows::StoreShadowForPole(CEntity* pPole, float OffsetX, float OffsetY, float ShiftUp, float Length, float Width, uint32 Number)
 {
-    if (AreRtShadowsEnabled() || HasStencilShadow(pPole))
+    if (AreRtShadowsEnabled() || CExtraSettings::Get(EXTRA_SETTING_SOFT_SHADOWS) == 0 || HasStencilShadow(pPole))
         return;
 
     if (CTimeCycle::GetPoleShadowStrength() == 0)
@@ -1935,7 +1939,7 @@ void CShadows::RenderExtraPlayerShadows()
 {
     ZoneScopedN("CShadows::RenderExtraPlayerShadows");
     // ray traced lights cast the car's real shadow
-    if (CTimeCycle::GetLightShadowStrength() == 0 || AreRtLightsEnabled())
+    if (CTimeCycle::GetLightShadowStrength() == 0 || AreRtLightsEnabled() || CExtraSettings::Get(EXTRA_SETTING_SOFT_SHADOWS) == 0)
         return;
 
     CVehicle* pVeh = FindPlayerVehicle();

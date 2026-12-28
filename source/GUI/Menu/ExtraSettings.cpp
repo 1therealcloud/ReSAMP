@@ -51,6 +51,8 @@ static CConVarList s_aSettings[] = {
     {"r_tessellation", false, "Rounder cars and people up close", CVAR_SAVE, OnSettingChanged},
     {"r_texture_variation", true, "Ground textures without visible repeats", CVAR_SAVE, OnSettingChanged},
     {"r_vegetation_wind", true, "Trees and plants sway in the wind", CVAR_SAVE, OnSettingChanged},
+    {"r_soft_shadows", true, "Soft shadows under people, lamp posts and cars, where there's no volumetric one", CVAR_SAVE, OnSettingChanged},
+    {"r_volumetric_shadows", true, "Volumetric shadows of cars, trees and lamp posts, with medium effects quality or higher", CVAR_SAVE, OnSettingChanged},
     {"r_speed_blur", true, "The view blurs when driving fast", CVAR_SAVE, OnSettingChanged},
     {"r_nitro_blur", true, "The view blurs when the nitro fires", CVAR_SAVE, OnSettingChanged},
     {"snd_reverb", false, "Rooms, tunnels and streets reverberate", CVAR_SAVE, OnSettingChanged},

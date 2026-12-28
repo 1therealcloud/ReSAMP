@@ -5,6 +5,7 @@
 #include "../../Core/Maths/Vector.h"
 #include "../../Core/MemoryMgr.h"
 #include "../../Core/Templates/PtrList.h"
+#include "../../GUI/Menu/ExtraSettings.h"
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
@@ -120,10 +121,10 @@ inline bool IsStencilShadowCasterHidden(CEntity* pEntity)
     return false;
 }
 
-// medium effects quality or better
+// medium effects quality or better, and their setting on
 bool AreStencilShadowsEnabled()
 {
-    return g_fx.GetFxQuality() >= FX_QUALITY_MEDIUM;
+    return g_fx.GetFxQuality() >= FX_QUALITY_MEDIUM && CExtraSettings::Get(EXTRA_SETTING_STENCIL_SHADOWS) != 0;
 }
 #if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
 static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreStencilShadowsEnabled;
