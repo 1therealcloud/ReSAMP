@@ -48,7 +48,6 @@ void CIniFile::ParseLine(Line& line)
         return;
     }
 
-    // a comment ends the key's line
     size_t end = text.find_first_of(";#", start);
     if (end == std::string::npos)
         end = text.size();
@@ -99,7 +98,6 @@ bool CIniFile::Load(const char* pPath)
         m_bBom = true;
         start = 3;
     }
-    // the file's own line ends are kept
     size_t firstNewLine = data.find('\n', start);
     if (firstNewLine != std::string::npos && (firstNewLine == 0 || data[firstNewLine - 1] != '\r'))
         m_pNewLine = "\n";

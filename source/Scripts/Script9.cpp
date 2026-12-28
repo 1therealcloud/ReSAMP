@@ -1798,7 +1798,6 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
             *(float*)&ScriptParams[0] = pVehicle->GetMass();
             StoreParameters(1);
             return 0;
-            // [CASES 1651-1699 END]
     }
     return -1;
 }
@@ -1998,7 +1997,6 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
 
             pPlayer = &CWorld::Players[ScriptParams[0]];
 
-            // PC reads the player's ped in each branch
             if (ScriptParams[1])
             {
                 pPlayer->pPed->SetDisablePlayerSprint(true);

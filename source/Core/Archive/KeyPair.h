@@ -9,8 +9,7 @@
 
 #include "../_types.h"
 
-// the largest modulus a key can hold, in bytes
-#define KEYPAIR_MAX_MODULUS_SIZE 512
+#define KEYPAIR_MAX_MODULUS_SIZE 512            // the largest modulus a key can hold, in bytes
 
 class CKeyPair
 {

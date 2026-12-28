@@ -35,7 +35,7 @@ public:
     char* GetTextPointer(const char* szSuffix);
 
 private:
-    uint8 m_byteCurrentMenu; // MAX_MENUS when none
-    bool m_bPendingClose;    // a row was picked or the menu quit, it hides next frame
-    int m_iEngineMenu;       // CMenuSystem panel id, -1 when none
+    uint8 m_byteCurrentMenu;            // MAX_MENUS when none
+    bool m_bPendingClose;               // a row was picked or the menu quit, it hides next frame
+    int m_iEngineMenu;                  // CMenuSystem panel id, -1 when none
 };

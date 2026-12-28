@@ -49,7 +49,6 @@ rw::Atomic* CPlantMgr::PC_PlantModelsTab2[NUM_PLANT_MODELS_PER_SET] = {NULL};
 rw::Atomic* CPlantMgr::PC_PlantModelsTab3[NUM_PLANT_MODELS_PER_SET] = {NULL};
 rw::Atomic** CPlantMgr::PC_PlantModelSlotTab[NUM_PLANT_SLOTS] = {NULL};
 
-// SAFE_DESTROY_ATOMIC and SAFE_DESTROY_TEXTURE
 static void SafeDestroyAtomic(rw::Atomic*& pAtomic)
 {
     if (pAtomic)
@@ -194,7 +193,6 @@ float CPlantMgr::CalculateWindBending()
 
 static bool _IsLocTriVisible(CPlantLocTri* pLocTri)
 {
-    // the camera's test, then the mirror's when one is active
     return g_view.IsSphereVisible(pLocTri->m_Center, pLocTri->m_SphereRadius);
 }
 
@@ -697,7 +695,6 @@ bool CPlantMgr::SetPlantFriendlyFlagInAtomicMI(CAtomicModelInfo* pModelInfo)
     {
         CColTriangle* pColTri = &pColData->m_pTriangleArray[i];
 
-        // sa-mp: only the plant surfaces, the procedural objects' ones are cut
         if (g_surfaceInfos.CreatesPlants(pColTri->m_nSurfaceType))
         {
             pModelInfo->SetIsPlantFriendly(true);

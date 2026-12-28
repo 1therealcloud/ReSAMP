@@ -20,7 +20,7 @@
 // the version and the character size, two uint16s
 #define GXT_HEADER_SIZE 4
 #define CUSTOM_TEXT_KEY_LENGTH 7
-#define GXT_TABL_ENTRY_SIZE 12 // a table's 8 byte name and 32-bit offset
+#define GXT_TABL_ENTRY_SIZE 12            // a table's 8 byte name and 32-bit offset
 
 struct ChunkHeader
 {

@@ -231,7 +231,6 @@ void CClouds::Render()
         }
     }
 
-    // the cloud layer or the skybox instead of the low clouds
     const float Cloudness =
         IsCloudLayerEnabled() || IsRealSkyboxEnabled() ? 0.0f : 1.0f - MAX(g_view.weather.ExtraSunnyness, MAX(g_view.weather.Foggyness, g_view.weather.CloudCoverage));
     const uint8 CloudRed = g_view.colours.m_nLowCloudsRed * Cloudness;
@@ -723,7 +722,6 @@ void CClouds::VolumetricCloudsInit()
 
     int32 n = 0;
 
-    // quad facing y
     ms_vc.quadNormal[0].x = 0.0f;
     ms_vc.quadNormal[0].y = 1.0f;
     ms_vc.quadNormal[0].z = 0.0f;
@@ -770,7 +768,6 @@ void CClouds::VolumetricCloudsInit()
     ms_vc.modelV[n] = 1.0f;
     n++;
 
-    // quad facing z
     ms_vc.quadNormal[1].x = 0.0f;
     ms_vc.quadNormal[1].y = 0.0f;
     ms_vc.quadNormal[1].z = 1.0f;
@@ -817,7 +814,6 @@ void CClouds::VolumetricCloudsInit()
     ms_vc.modelV[n] = 1.0f;
     n++;
 
-    // quad facing x
     ms_vc.quadNormal[2].x = 1.0f;
     ms_vc.quadNormal[2].y = 0.0f;
     ms_vc.quadNormal[2].z = 0.0f;

@@ -25,7 +25,6 @@ enum eBeachToy
     BEACHTOY_BEACHTOWEL_ANY,
 };
 
-// the water's texture layers (the _OneLayer renderers' WaterLayer)
 enum
 {
     WATERLAYER_MAIN,
@@ -134,28 +133,22 @@ enum
     QUADSTRIS_TRI,
     QUADSTRIS_INDEX,
 };
-// an entry's type above this bit, and its index below it
 #define QUADSTRIS_TYPE_SHIFT 14
 #define QUADSTRIS_INDEX_MASK 0x3fff
 
-// the water's grid: NUM_WATER_BLOCKS_X x NUM_WATER_BLOCKS_Y blocks of WATER_BLOCK_SIZE units each way, from
-// -WATER_WORLD_EDGE to WATER_WORLD_EDGE (the vertices are clamped to it; the float form the code writes is World.h's
-// WORLD_HALF_SIZE)
+// blocks of WATER_BLOCK_SIZE units each way
 #define NUM_WATER_BLOCKS_X 12
 #define NUM_WATER_BLOCKS_Y 12
 #define WATER_BLOCK_SIZE 500
 #define WATER_BLOCK_SIZE_F 500.0f
-#define WATER_WORLD_EDGE 3000 // WORLD_HALF_SIZE (World.h) as an integer
-// CWaterLevel's arrays: the water.dat triangles, quads and their vertices, the blocks' shared list of quads and
-// triangles, the blocks outside the world drawn this frame, and the water fog's patches
+#define WATER_WORLD_EDGE 3000            // WORLD_HALF_SIZE (World.h) as an integer
 #define NUM_WATER_TRIANGLES 6
 #define NUM_WATER_QUADS 301
 #define NUM_WATER_VERTICES 1021
 #define WATER_QUADSTRIS_LIST_SIZE 700
 #define MAX_WATER_BLOCKS_OUTSIDE_WORLD 70
 #define MAX_WATER_FOG 70
-// the sea bed is drawn this far below 0 (water above World.h's WORLD_INTERIOR_MIN_Z is an interior's)
-#define WATER_SEABED_DEPTH 70.0f
+#define WATER_SEABED_DEPTH 70.0f            // below 0
 
 class CWaterLevel
 {
@@ -252,5 +245,4 @@ public:
     }
 };
 
-// defined in WaterLevel.cpp (C linkage): gpWaterTex's raster, which the boats draw with
 extern "C" rw::Raster* gpWaterRaster;

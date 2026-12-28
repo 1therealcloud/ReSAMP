@@ -11,24 +11,16 @@ struct ImFont;
 class CImGuiMenu
 {
 public:
-    // once the window and the device are there; the menu stays off if it can't start
-    static void Init(SDL_Window* pWindow);
-    // a font of the system's, NULL (the menu's own) if there's none
-    static ImFont* AddFont(const char* faceName, int weight);
-    // before the device goes
+    static void Init(SDL_Window* pWindow);                               // once the window and the device are there; the menu stays off if it can't start
+    static ImFont* AddFont(const char* faceName, int weight);            // a font of the system's, NULL (the menu's own) if there's none
     static void Shutdown();
 
-    // the menu or the console
     static bool IsOpen();
-    // the menu
     static void SetOpen(bool bOpen);
     static void ToggleConsole();
 
-    // a menu text field has the focus or the console is open, the keyboard is theirs
-    static bool WantsTextInput();
+    static bool WantsTextInput();            // a menu text field has the focus or the console is open, the keyboard is theirs
 
-    // an event of the pump, true if the menu took it. the window's own events go to it and on to the game
-    static bool ProcessEvent(const SDL_Event& event);
-    // the menu's frame, built before the game's frame is shown, which draws it
+    static bool ProcessEvent(const SDL_Event& event);            // an event of the pump, true if the menu took it. the window's own events go to it and on to the game
     static void Frame();
 };

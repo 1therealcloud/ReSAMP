@@ -726,7 +726,6 @@ void CPlayerInfo::Process(int32 PlayerNumber)
 
         if (pPed->m_nPedFlags.bInVehicle)
         {
-            // leave the vehicle
             if (pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED && pPed->m_pMyVehicle->GetStatus() != STATUS_TRAIN_MOVING &&
                 pPed->m_pMyVehicle->m_eDoorLockState != CARLOCK_LOCKED_PLAYER_INSIDE)
             {

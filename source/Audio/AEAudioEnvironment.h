@@ -6,15 +6,13 @@
 
 class CPlaceable;
 
-// where it's heard from, taken of the game for the sound thread
 struct tAEListener
 {
     CVector vCamera;
-    CVector vMike; // a bit in front of the camera, or behind the first person's
+    CVector vMike;            // a bit in front of the camera, or behind the first person's
     CVector vRight, vForward, vUp;
 };
 
-// what the mixer's reverb becomes
 struct tAEReverbChange
 {
     enum
@@ -37,10 +35,8 @@ public:
     static void GetPositionRelativeToCamera(CVector* pRelativePosition, CVector* pOriginalPosition);
     static void GetPositionRelativeToCamera(CVector* pRelativePosition, CPlaceable* pPlaceableObject);
     static float GetDistanceAttenuation(float fDistance);
-    // how long a sound takes to come from that far, in ms
-    static int32 GetSoundDelay(float fDistance);
-    // the high frequencies the air leaves of a sound from that far
-    static float GetAirAbsorption(float fDistance);
+    static int32 GetSoundDelay(float fDistance);               // how long a sound takes to come from that far, in ms
+    static float GetAirAbsorption(float fDistance);            // the high frequencies the air leaves of a sound from that far
     static float GetDirectionalMikeAttenuation(const CVector& RelativePosition);
     // the reverb by the listener's surroundings, eased towards what rays around the camera hit, a few cast a frame.
     // Returns true when it changed, once they've all been cast again

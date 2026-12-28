@@ -127,7 +127,6 @@ static rw::Stream* RpGeometry2dEffectStreamRead(rw::Stream* pStream, int32 len, 
 
     if (num > 0)
     {
-        // the geometry's effects: their count, then the effects themselves (RpGeometryGet2dEffect)
         void* pBuffer = CMemoryMgr::Malloc(num * sizeof(C2dEffect) + sizeof(uint32), 0);
         C2dEffect* pEffects = (C2dEffect*)((uint8*)pBuffer + sizeof(uint32));
 

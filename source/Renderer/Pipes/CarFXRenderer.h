@@ -2,8 +2,7 @@
 
 #include "../../Core/_types.h"
 
-// the dirt levels, from clean to the full grunge texture
-#define NUM_DIRT_TEXTURES 16
+#define NUM_DIRT_TEXTURES 16            // the dirt levels, from clean to the full grunge texture
 
 class CCarFXRenderer
 {

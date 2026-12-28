@@ -904,7 +904,7 @@ void CPedIntelligence::RestartDefaultTask()
 {
     if (m_pPed->IsPlayer())
         AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
-    else // sa-mp: every other ped is a mission char
+    else            // sa-mp: every other ped is a mission char
         AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
 }
 
@@ -995,7 +995,6 @@ void CPedIntelligence::ProcessAfterPreRender()
     {
         if (pWeapon->m_pWeaponFxSys)
         {
-            // the molotov's effect follows the hand
             rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pPed->GetRwObject());
             int32 boneId = pHierarchy->getIndex(BONETAG_R_HAND);
             rw::Matrix* pPedHandMat = &pHierarchy->matrices[boneId];

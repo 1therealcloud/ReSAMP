@@ -41,8 +41,7 @@ enum ePedType
     PEDTYPE_LAST_PEDTYPE,
 };
 
-// the gangs, PEDTYPE_GANG1 to PEDTYPE_GANG10
-#define NUM_GANGS 10
+#define NUM_GANGS 10            // the gangs, PEDTYPE_GANG1 to PEDTYPE_GANG10
 
 enum ePedStats
 {
@@ -215,8 +214,7 @@ public:
     {
         return m_flags & (1 << type);
     }
-    // was CPedType's: peds.ide's ped type names
-    static ePedType FindPedType(char* pString);
+    static ePedType FindPedType(char* pString);            // was CPedType's: peds.ide's ped type names
     static bool IsFemaleType(const int32 PedTypeIndex)
     {
         return PedTypeIndex == PEDTYPE_PROSTITUTE || PedTypeIndex == PEDTYPE_CIVFEMALE;

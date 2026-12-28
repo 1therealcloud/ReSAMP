@@ -8,7 +8,7 @@ void Interior_c::FurnishBedroom()
 
     SetTilesStatus(m_box->m_door - 1, 0, 2, 2, TILE_DOORWAY, false);
 
-    int32 wallId = -1, pos = -1, w, d; // -1: the bed didn't fit, no tables then
+    int32 wallId = -1, pos = -1, w, d;            // -1: the bed didn't fit, no tables then
     PlaceFurnitureOnWall(IT_BEDROOM, BEDROOM_BEDS, -1, 0.0f, 1, -1, -1, 0, &wallId, &pos, NULL, NULL, NULL, NULL);
 
     if (pos > 0)

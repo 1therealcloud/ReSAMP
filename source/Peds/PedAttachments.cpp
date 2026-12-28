@@ -21,8 +21,8 @@
 struct NetPedAttachment
 {
     NET_ATTACHED_OBJECT info;
-    NetObject* pNet; // the object, with the material colours for ObjectMaterial.cpp
-    int32 iPedRef;   // sa-mp keeps accessories on the ped, they die with it
+    NetObject* pNet;            // the object, with the material colours for ObjectMaterial.cpp
+    int32 iPedRef;              // sa-mp keeps accessories on the ped, they die with it
 };
 
 static NetPedAttachment* s_pAttachments[MAX_PLAYERS][MAX_PLAYER_ATTACHED_OBJECTS];
@@ -79,7 +79,6 @@ void RemoveAllAttachedObjects()
     s_iHighestPlayer = -1;
 }
 
-// as sa-mp's CPed::AddAccessory
 void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo)
 {
     if (wPlayerID >= MAX_PLAYERS || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)

@@ -309,8 +309,6 @@ void CPed::ProcessDancing(const CControllerState& pad)
     ApplyAnimation(s_szDanceLibs[iStyle], s_szDanceMoves[iTable][iMove], 4.0f, false, false, false, false, 0);
 }
 
-// ---- bone pose overrides (cuffed / carry) ----
-
 // sa-mp's tables of bone quaternions (bone id, x, y, z, w), raw bits kept as sa-mp has them
 static const uint32 s_dwCuffedPose[9][5] = {
     {0x00000009, 0xbf2b14fd, 0x3e38cda7, 0xbf38b8e1, 0xbc4c0bdd}, {0x0000000a, 0x3d2bd2b7, 0x3f07455a, 0x3d9ce0fc, 0x3f583090},
@@ -350,7 +348,6 @@ static void ApplyPoseTable(CPed* pPed, const uint32 (*pTable)[5], int iCount)
     }
 }
 
-// sa-mp's CPed::ApplySecondaryPose (carry)
 static void ApplyCarryPose(CPed* pPed)
 {
     ApplyPoseTable(pPed, s_dwCarryPose, 12);
@@ -365,7 +362,6 @@ static void RotateBone(CPed* pPed, int iBone, int iAxis, float fAngle)
         QuatRotate(pQuat, &axes[iAxis], fAngle, rw::COMBINEPOSTCONCAT);
 }
 
-// sa-mp's CPed::ApplyDancePose (cuffed)
 static void ApplyCuffedPose(CPed* pPed)
 {
     ApplyPoseTable(pPed, s_dwCuffedPose, 9);
@@ -403,7 +399,6 @@ static void ApplyCuffedPose(CPed* pPed)
     pPed->UpdateRpHAnim();
 }
 
-// sa-mp's CPed::ProcessAnimationPose
 static void ProcessPedPose(CPed* pPed)
 {
     PedSpecialState* s = GetState(pPed);
@@ -415,7 +410,6 @@ static void ProcessPedPose(CPed* pPed)
         ApplyCarryPose(pPed);
 }
 
-// sa-mp's CPlayerPool::ProcessPlayerPosesAndAccessories, the poses of every player ped
 void ProcessPedPoses()
 {
     if (!(pNetGame && pNetGame->GetPlayerPool()))
@@ -430,8 +424,6 @@ void ProcessPedPoses()
             ProcessPedPose(pPed);
     }
 }
-
-// ---- parachute canopy ----
 
 static void PlayChuteAnim(CObject* pObj, const char* szAnim, float fBlend, bool bLoop)
 {
@@ -474,7 +466,6 @@ static bool OpenParachute(CPed* pPed)
         return true;
     if (!LoadModel(3131))
         return false;
-    // COMMAND_CREATE_OBJECT
     CBaseModelInfo* pModel = CModelInfo::GetModelInfo(3131);
     pModel->SetAlpha(255);
     CObject* pObject = CObject::Create(3131, false);
@@ -788,7 +779,7 @@ void CPed::SetWeaponSkillLevel(int iSkill, uint16 wValue)
         return;
     if (this == GetLocalPed())
     {
-        CStats::StatTypesFloat[WEAPONTYPE_PISTOL_SKILL + iSkill] = (float)wValue; // sa-mp writes the stat directly
+        CStats::StatTypesFloat[WEAPONTYPE_PISTOL_SKILL + iSkill] = (float)wValue;            // sa-mp writes the stat directly
         return;
     }
     PedSpecialState* s = GetState(this);

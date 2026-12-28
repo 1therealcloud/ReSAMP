@@ -28,7 +28,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// the radio channel's streams (the hardware client's channel)
 enum eRadioStreams
 {
     RADIO_STREAM_FULL,
@@ -136,7 +135,7 @@ bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
 
     m_RequestedSettings.StationID = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
     m_RequestedSettings.BassSetting = BASS_NORMAL;
-    m_RequestedSettings.TrackFlags = 2; // not looped (STREAM_FLAG_LOOP)
+    m_RequestedSettings.TrackFlags = 2;            // not looped (STREAM_FLAG_LOOP)
     for (i2 = 0; i2 < 5; i2++)
     {
         m_RequestedSettings.MusicTrackIndices[i2] = -1;
@@ -183,7 +182,7 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
     ZoneScopedN("CAERadioTrackManager::Service");
 
     int8 TrackIndex;
-    static int OldPlayTime = -1; // written and never read
+    static int OldPlayTime = -1;
 
     OldPlayTime = m_ActiveSettings.PlayTime;
     m_ActiveSettings.PlayTime = TrackPlayTime;
@@ -302,7 +301,6 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
                 m_ActiveSettings.PlayingTrackMusicTrackIndex = m_ActiveSettings.PreviousMusicTrackIndex;
             }
 
-            // the user track skip button stops the MP3 player and starts it again on its next track
             if (m_ActiveSettings.StationID == RS_MP3 && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER || userTracksStuff.GetPlayMode() == AE_PLAY_MODE_RADIO) &&
                 CPad::GetPad(0)->UserTrackSkipButtonJustPressed())
             {
@@ -747,7 +745,6 @@ void CAERadioTrackManager::DisplayRadioStationName()
 
         if (CTimer::GetTimeInMilliseconds() < m_nStationNameDisplayEndTimeMs)
         {
-            // the station the pending retunes land on
             if (m_RequestedSettings.StationID != RS_POLICE_BAND)
             {
                 CurrentStationID = GetRetunedStation(m_RequestedSettings.StationID, m_nRetunesPending);
@@ -809,7 +806,7 @@ void CAERadioTrackManager::UpdateRadioVolumes()
             {
                 for (int i = 0; i < 2; i++)
                 {
-                    if (!AudioEngine.IsMissionAudioSampleFinished(i) && AudioEngine.GetMissionAudioEvent(i) != 0xffff) // 0xffff: none loaded
+                    if (!AudioEngine.IsMissionAudioSampleFinished(i) && AudioEngine.GetMissionAudioEvent(i) != 0xffff)            // 0xffff: none loaded
                     {
                         pvMissionAudioPosition = AudioEngine.GetMissionAudioPosition(i);
                         if (!pvMissionAudioPosition)
@@ -1488,13 +1485,11 @@ int32 CAERadioTrackManager::ChooseDJBanterIndex(int8 Station)
     uint8 CurrentGameHours;
     int32 DJBanterIndex = -1;
 
-    // no riots in multiplayer
     if (Station == RS_POLICE_BAND)
         return ChooseDJBanterIndexFromList(RS_POLICE_BAND, gRadioDJBanterGN);
 
     if (CAEAudioUtility::ResolveProbability(0.6f) && CGame::currArea == AREA_MAIN_MAP)
     {
-        // Then weather banter (rain, sun, fog), banter for the time of day, and general banter
         CurrentGameHours = CClock::GetGameClockHours();
 
         if (CWeather::ForecastWeather(WEATHER_RAINY_COUNTRYSIDE, 3) || CWeather::ForecastWeather(WEATHER_RAINY_SF, 3))

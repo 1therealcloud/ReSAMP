@@ -30,7 +30,6 @@ CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 static uint16 WaterCannonIndexList[NUM_WATERCANNON_QUADS * 6];
 static rw::RWDEVICE::Im3DVertex WaterCannonVertices[NUM_WATERCANNON_QUADS * 4];
 
-// a cannon's jet as it's drawn, by BeforeRender: from the cannon on, up to what it hits
 struct SDrawnJet
 {
     struct
@@ -324,7 +323,7 @@ void CWaterCannon::PushPeds()
                             g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel1, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
                             g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel2, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
 
-                            Point = NUM_WATERCANNON_POINTS; // pushed once: stop
+                            Point = NUM_WATERCANNON_POINTS;            // pushed once: stop
                         }
                     }
                 }

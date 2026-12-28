@@ -1,4 +1,3 @@
-// what linux and macos share
 #include "../Charset.h"
 #include "../_crt_extensions.h"
 #include "platform.h"
@@ -129,7 +128,6 @@ bool GetWorkingDirectory(char* buffer, size_t size)
 bool MakeDirectory(const char* path)
 {
     char resolved[MAX_RESOLVED_PATH];
-    // sdl's makes the parents as well
     return SDL_CreateDirectory(ResolveGamePath(path, resolved, sizeof(resolved)));
 }
 
@@ -273,7 +271,7 @@ static std::string ResolveCase(const std::string& path)
             std::string absoluteDir = absolute ? dir : base + "/" + dir;
             std::string found = FindEntry(dir, absoluteDir, part);
             if (found.empty())
-                matching = false; // the rest is made, or isn't there: as written
+                matching = false;            // the rest is made, or isn't there: as written
             else
                 part = found;
         }
@@ -351,7 +349,6 @@ void GetLanguageIds(uint16_t* system, uint16_t* user, uint16_t* keyboard)
     *system = *user = *keyboard = LocaleLanguageId();
 }
 
-// a file's last write in nanoseconds
 static uint64_t GetWriteTime(const struct stat& info)
 {
 #if defined(PLATFORM_MACOS)
@@ -455,8 +452,6 @@ bool ReserveAddressSpace(uintptr_t address, size_t size)
     return false;
 }
 
-// the crash report
-
 static char s_crashPath[GAME_MAX_PATH];
 static CrashReportProc s_crashProc;
 // a stack overflow leaves none for the handler
@@ -469,7 +464,7 @@ static const struct
 } s_crashSignals[] = {
     {SIGSEGV, "SIGSEGV"}, {SIGBUS, "SIGBUS"}, {SIGILL, "SIGILL"}, {SIGFPE, "SIGFPE"}, {SIGABRT, "SIGABRT"},
 #if defined(PLATFORM_MACOS)
-    {SIGTRAP, "SIGTRAP"}, // clang's trap on arm64
+    {SIGTRAP, "SIGTRAP"},            // clang's trap on arm64
 #endif
 };
 

@@ -2,7 +2,6 @@
 
 class CVector;
 
-// 3d text label renderer used by the label pool, chat bubbles and debug labels
 class CLabel
 {
 public:

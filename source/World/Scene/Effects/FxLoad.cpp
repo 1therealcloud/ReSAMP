@@ -9,7 +9,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// the line buffer, ReadLine's maxLen
 #define FX_LINE_LENGTH 256
 
 bool FxSystemBP_c::Load(const char* filename, FILE* fileId, int32 version)

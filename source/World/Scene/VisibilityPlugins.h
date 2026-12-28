@@ -49,33 +49,26 @@ public:
     static void RenderAtomic(void* pObj, float dist);
     static void RenderBlurredAtomic(void* pObj, float dist);
     static void RenderAlphaAtomics();
-    // whose lists the thread fills or draws
     static void SetSceneSet(int32 set);
     static int32 GetSceneSet();
     // empties a scene list, on the main thread. its draws start with the render states here, and are lit by pWorld's
     // lights, the current one's without it
     static void OpenSceneList(int32 list, rw::World* pWorld = NULL);
-    // what the thread draws goes in the list between them, the peds' weapons in one beside it
-    static void BeginSceneList(int32 list);
+    static void BeginSceneList(int32 list);            // what the thread draws goes in the list between them, the peds' weapons in one beside it
     static void EndSceneList();
-    // of the one the thread has begun
     static int32 GetSceneListLength();
     static void DrawSceneList(int32 list, const SDrawRange& range);
-    // the glass of the boats the thread has put in its list, after them
-    static void CollectBoatAlphaAtomics();
-    // all the lists', after all that's sorted
-    static void RenderBoatAlphaAtomics();
+    static void CollectBoatAlphaAtomics();            // the glass of the boats the thread has put in its list, after them
+    static void RenderBoatAlphaAtomics();             // all the lists', after all that's sorted
     // a boat drawn on its own (a model preview), whose atomics can't wait in the boat list for the fading entities
     static void RenderClumpBoatAlphaAtomics(rw::Clump* pClump);
     // optimisation: the sorted list in two halves by how long they take to draw, for two workers. the far one, half 0, is
     // drawn after nWithFar peds. without it all is in the far one
     static void SplitFadingEntities(int32 nWithFar);
-    // a half in the list of the job of its number, then its draws: the vehicles' solid ones and the rest
-    static void CollectFadingEntities(int32 half);
+    static void CollectFadingEntities(int32 half);            // a half in the list of the job of its number, then its draws: the vehicles' solid ones and the rest
     static void RenderFadingVehiclesSolid(int32 half);
     static void RenderFadingEntities(int32 half);
-    // the opaque meshes of the sorted buildings and objects that aren't fading, with the rest of the world
-    static void CollectSortedEntitiesOpaqueMeshes();
+    static void CollectSortedEntitiesOpaqueMeshes();            // the opaque meshes of the sorted buildings and objects that aren't fading, with the rest of the world
     static void CollectFadingUnderwaterEntities();
     static void CollectReallyDrawLastObjects();
     static void RenderReallyDrawLastObjects();
@@ -100,8 +93,7 @@ public:
     static void SetAtomicFlag(rw::Atomic* pAtomic, uint16 flag);
     static void ClearAtomicFlag(rw::Atomic* pAtomic, uint16 flag);
     static int32 GetAtomicId(rw::Atomic* pAtomic);
-    // drawn with in place of its materials' alpha, those are shared. -1 for theirs
-    static void SetAtomicAlpha(rw::Atomic* pAtomic, int32 alpha);
+    static void SetAtomicAlpha(rw::Atomic* pAtomic, int32 alpha);            // drawn with in place of its materials' alpha, those are shared. -1 for theirs
     static void SetFrameHierarchyId(rw::Frame* pFrame, intptr_t value);
     static intptr_t GetFrameHierarchyId(rw::Frame* pFrame);
     static void SetClumpModelInfo(rw::Clump* pClump, CClumpModelInfo* pModelInfo);
@@ -131,13 +123,10 @@ public:
     static void SetAtomicRenderCallback(rw::Atomic* pAtomic, rw::Atomic::RenderCB renderCB);
     static void SetRenderWareCamera(rw::Camera* pCamera);
     static float GetDistanceSquaredFromCamera(rw::V3d* pVec);
-    // the weapons of a scene list's peds
     static void RenderSceneListWeapons(int32 list);
-    // of all the lists, until the reset
-    static void RenderWeaponPedsForPC();
+    static void RenderWeaponPedsForPC();            // of all the lists, until the reset
     static void ResetWeaponPedsForPC();
-    // a ped drawn now, its weapon is drawn by the DrawWeaponsOfPeds after it
-    static void AddWeaponPedForPC(CPed* pPed);
+    static void AddWeaponPedForPC(CPed* pPed);            // a ped drawn now, its weapon is drawn by the DrawWeaponsOfPeds after it
     static void DrawWeaponsOfPeds();
 
 private:

@@ -143,7 +143,7 @@ bool CNetVehiclePool::New(const NEW_VEHICLE* pNewVehicle)
     if (!IsTrainPartModel(iModel))
     {
         bool bLoaded = false;
-        for (int i = 0; i < 16 && !bLoaded; i++) // one try can stop before it, the request list is long
+        for (int i = 0; i < 16 && !bLoaded; i++)            // one try can stop before it, the request list is long
             bLoaded = LoadModel(iModel);
         if (!bLoaded)
             return false;
@@ -344,7 +344,6 @@ void CNetVehiclePool::Process()
         pVehicle->m_nPhysicalFlags.bIgnoresExplosions = bInvulnerable;
         pVehicle->m_nPhysicalFlags.bNotDamagedByCollisions = bInvulnerable;
         pVehicle->m_nPhysicalFlags.bNotDamagedByMelee = bInvulnerable;
-        // 053f SET_CAN_BURST_CAR_TYRES
         pVehicle->m_nVehicleFlags.bTyresDontBurst = bInvulnerable;
 
         if (pVehicle->m_nHealth <= 0.0f)
@@ -371,7 +370,6 @@ void CNetVehiclePool::Process()
             iUnoccupiedSent++;
         }
 
-        // engine and lights
         bool bEngine, bLights;
         if (bManual)
         {
@@ -407,7 +405,6 @@ void CNetVehiclePool::Process()
     }
 }
 
-// as sa-mp's siren override: a vehicle added with a siren gets one whatever its model
 bool CNetVehiclePool::VehicleHasSiren(const CVehicle* pVehicle)
 {
     if (!pNetGame || !pNetGame->GetVehiclePool())
@@ -428,7 +425,6 @@ void CNetVehiclePool::DetachTowed(CVehicle* pTowed)
     s_bDetachingTowed = false;
 }
 
-// sa-mp: a towed car keeps its link while the tow truck is a server vehicle with a remote driver
 bool CNetVehiclePool::BlockBreakTowLink(CVehicle* pTowed)
 {
     if (!pNetGame || !pNetGame->GetVehiclePool() || s_bDetachingTowed || !(pTowed->m_nHealth > 0.0f))
@@ -441,7 +437,6 @@ bool CNetVehiclePool::BlockBreakTowLink(CVehicle* pTowed)
     return pTractor && pTractor->pDriver != (CPed*)GetLocalPed();
 }
 
-// as sa-mp's collision filters: with /DisableVehicleCollisions two vehicles that both have a driver pass through each other
 bool CNetVehiclePool::BlockVehicleCollision(CEntity* pThis, CEntity* pOther)
 {
     if (!pNetGame || !pNetGame->m_bDisableVehicleCollisions || !pThis || !pOther)
@@ -453,7 +448,6 @@ bool CNetVehiclePool::BlockVehicleCollision(CEntity* pThis, CEntity* pOther)
     return ((CVehicle*)pThis)->pDriver && ((CVehicle*)pOther)->pDriver;
 }
 
-// as sa-mp's vehicle damage filter: only the vehicle the local player drives, only from a teammate
 bool CNetVehiclePool::BlockVehicleDamage(CVehicle* pVehicle, CEntity* pInflictor)
 {
     if (!pNetGame || !pInflictor || !pNetGame->GetSettings()->bVehicleFriendlyFire)

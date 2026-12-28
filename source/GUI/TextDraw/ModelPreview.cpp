@@ -71,7 +71,6 @@ static void ReleaseModel(int model)
         CStreaming::SetMissionDoesntRequireModel(model);
 }
 
-// samp's CEntity helpers
 static void EntityTeleport(CEntity* entity, float x, float y, float z)
 {
     entity->Teleport(CVector(x, y, z), false);
@@ -114,7 +113,6 @@ static void EntityRotate(CEntity* entity, const CVector* rotation)
         matrix.rotate(&g_previewAxes[1], rotation->y, rw::COMBINEPRECONCAT);
     if (rotation->z != 0.0f)
         matrix.rotate(&g_previewAxes[2], rotation->z, rw::COMBINEPRECONCAT);
-    // ApplyMatrix
     entity->Remove();
     entity->GetMatrix().UpdateMatrix(&matrix);
     entity->UpdateRwMatrix();
@@ -144,7 +142,6 @@ static void SetPreviewRenderStates()
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
 }
 
-// samp's CVehicle constructor at a position, heading 0
 static CVehicle* CreatePreviewVehicle(int model, float x, float y, float z)
 {
     CVehicle* vehicle = nullptr;
@@ -206,7 +203,6 @@ static int CountLoadedVehicleModels()
     return count;
 }
 
-// samp's CVehicle destructor
 static void DestroyPreviewVehicle(CVehicle* vehicle)
 {
     int model = vehicle->GetModelIndex();
@@ -360,7 +356,6 @@ rw::Texture* CModelPreview::RenderObject(int model, uint32 background, const CVe
     {
         requested = TRUE;
         RequestAndLoadModel(model);
-        // samp sleeps until it is in
         if (!IsModelAvailable(model))
             return result;
     }

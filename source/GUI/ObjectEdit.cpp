@@ -137,8 +137,6 @@ static void GuiDrawLine(float x0, float y0, float x1, float y1, float width, uin
     GuiDrawTriangle(x0 + nx, y0 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny, argb);
 }
 
-// CObjectSelection
-
 CObjectSelection::CObjectSelection() : m_bEnabled(FALSE), m_wObjectId(INVALID_OBJECT_ID) {}
 
 void CObjectSelection::Enable(bool enable)
@@ -229,8 +227,6 @@ void CObjectSelection::Process()
     m_wObjectId = id;
     DrawLabels();
 }
-
-// CObjectEdit
 
 CObjectEdit::CObjectEdit() :
     m_nButtonW(0), m_nButtonH(0), m_nTarget(OBJECT_EDIT_NONE), m_nMode(0), m_bEditing(FALSE), m_bControlsVisible(FALSE), m_wObjectId(INVALID_OBJECT_ID), m_iAttachedSlot(0),
@@ -345,7 +341,6 @@ bool CObjectEdit::RenderAxes(const CMatrix& matrix, float axisSize)
     return TRUE;
 }
 
-// background square glyph with the control glyph over it, centred on x, y
 void CObjectEdit::DrawButton(int control, float x, float y)
 {
     uint32 background = 0x99222222, foreground = 0xff999999;
@@ -389,7 +384,6 @@ void CObjectEdit::DrawButton(int control, float x, float y)
     rect.bottom = rect.top + m_nButtonH;
 }
 
-// samp's RenderControlsForObject
 bool CObjectEdit::RenderControls(const CMatrix& matrix, float axisSize)
 {
     CreateFonts();

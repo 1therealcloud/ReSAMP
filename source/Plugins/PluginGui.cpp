@@ -1,4 +1,3 @@
-// the plugins' side of sa-mp's screen, and windows and fonts of their own
 #include "../GUI/DXUT/DXUTGui.h"
 #include "../GUI/DXUT/FontRender.h"
 #include "../GUI/DXUT/GuiBase.h"

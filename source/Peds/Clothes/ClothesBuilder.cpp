@@ -68,7 +68,6 @@ static rw::Texture* CopyClothesTexture(int32 txd, const char* pName)
     return pTexture;
 }
 
-// the clothes txd's texture drawn over the body texture
 static void PutOnClothes(rw::Texture* pDest, uint32 key)
 {
     int32 txd = LoadClothesTxd(key);

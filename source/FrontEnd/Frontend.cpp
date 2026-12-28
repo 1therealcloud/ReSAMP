@@ -56,7 +56,6 @@ bool gbModelViewer;
 CMousePointerStateHelper MousePointerStateHelper;
 CMenuManager FrontEndMenuManager;
 
-// the sprites' texture and mask names
 const char* FrontEndFilenames[SPRITEI_MAX_NUM][2] = {
     {"arrow", "arrowA"},
     {"radio_playback", ""},
@@ -396,7 +395,6 @@ void CMenuManager::DrawBackground()
     CRect BackGroundBox;
     if (backgroundToDraw)
     {
-        // one case per background, in the enum's order
         switch (backgroundToDraw)
         {
             case SPRITEI_MENU_BACKGROUND2:
@@ -890,7 +888,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     {
                         rw::VideoMode videoMode;
                         rw::Engine::getVideoModeInfo(&videoMode, mode);
-                        StrPrintf(PrintString, "%dx%d", videoMode.width, videoMode.height); // the modes are all 32 bit
+                        StrPrintf(PrintString, "%dx%d", videoMode.width, videoMode.height);            // the modes are all 32 bit
                     }
                     else
                     {
@@ -1294,7 +1292,7 @@ void CMenuManager::PrintMap()
 
     if (status || !InOptionsMenu)
     {
-        NetDrawGangZones(true); // sa-mp: gang zones on the full map
+        NetDrawGangZones(true);            // sa-mp: gang zones on the full map
         if (!CTheScripts::HideAllFrontEndMapBlips && !CRadar::ms_bPlayerIsOffTheMap)
             CRadar::DrawBlips();
     }
@@ -1354,7 +1352,6 @@ void CMenuManager::PrintMap()
                     do
                     {
                         CRadar::DrawLegend(x_position, y_position, CRadar::MapLegendList[i]);
-                        // two columns
                         if (i == halfy)
                         {
                             x_position = ScreenCentreX(350.0f);
@@ -1543,7 +1540,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 if (isCurrentModeFullscreen())
                 {
                     DIReleaseMouse();
-                    DInput_InitMouseDevice(!GuiCursorVisible()); // sa-mp: not under the gui cursor
+                    DInput_InitMouseDevice(!GuiCursorVisible());            // sa-mp: not under the gui cursor
                 }
                 SaveSettings();
                 pControlEdit = NULL;
@@ -1856,7 +1853,6 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
 
                 if (m_field30 < 0)
                 {
-                    // the waypoint
                     if (CPad::GetPad(CurrentPadInUse)->ButtonCircleJustDown() ||
                         (CPad::GetPad(CurrentPadInUse)->GetRightMouseButtonJustDown() && !CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn()) ||
                         (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['T'] && !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['T']) ||
@@ -1879,7 +1875,6 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                         }
                     }
 
-                    // zooming out
                     if (((CPad::GetPad(CurrentPadInUse)->NewState.LeftShoulder2 && !CPad::GetPad(CurrentPadInUse)->NewState.RightShoulder2) ||
                          CPad::GetPad(CurrentPadInUse)->GetMsWheelForward() || CPad::GetPad(CurrentPadInUse)->NewKeyState.kPGUP) &&
                         (MapTicks || CPad::GetPad(CurrentPadInUse)->GetMsWheelForward()))
@@ -1932,7 +1927,6 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                         }
                     }
 
-                    // zooming in
                     if (((CPad::GetPad(CurrentPadInUse)->NewState.RightShoulder2 && !CPad::GetPad(CurrentPadInUse)->NewState.LeftShoulder2) ||
                          CPad::GetPad(CurrentPadInUse)->GetMsWheelBackward() || CPad::GetPad(CurrentPadInUse)->NewKeyState.kPGDN) &&
                         (MapTicks || CPad::GetPad(CurrentPadInUse)->GetMsWheelBackward()))
@@ -2288,7 +2282,7 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
             break;
         case SCR_CONTROLLER_CONFIG_PC:
             m_ControlMethod = 0;
-            MousePointerStateHelper.SetUpAndDownInverted(true); // true is the menu's off
+            MousePointerStateHelper.SetUpAndDownInverted(true);            // true is the menu's off
             CVehicle::m_bEnableMouseSteering = false;
             CCamera::m_fMouseAccelHorzntl = MOUSE_ACCEL_DEFAULT;
             CCamera::m_bUseMouse3rdPerson = true;

@@ -17,7 +17,6 @@
 #include <string.h>
 #include <vector>
 
-// a model COLFILE's reader takes, the biggest
 #define COLFILE_MAX_MODEL_SIZE 32768
 
 static uint32 GetNumOfShadTriangleVerts(const CCollisionData& cCol)
@@ -90,7 +89,6 @@ static bool LoadModelVer2(uint8* pData, uint32 size, uint32 modelSize, CColModel
     if (size < modelSize)
         return false;
 
-    // what the version doesn't have stays 0
     tColModelFile file;
     memset((void*)&file, 0, sizeof(file));
     memcpy((void*)&file, pData, modelSize);
@@ -138,7 +136,6 @@ static bool LoadModelVer2(uint8* pData, uint32 size, uint32 modelSize, CColModel
 // "COLL": counts followed by uncompressed records
 static void LoadModelVer1(uint8* p, CColModel& colModel)
 {
-    // the file's sphere, box and triangle records
     typedef struct
     {
         float radius;
@@ -170,7 +167,6 @@ static void LoadModelVer1(uint8* p, CColModel& colModel)
 
     int32 i;
 
-    // as in LoadBoundingBox
     colModel.GetBoundSphere().m_fRadius = *(float*)p;
     p += sizeof(float);
     colModel.GetBoundSphere().m_vecCentre = *(CVector*)p;
@@ -305,7 +301,6 @@ static bool SetRecordHeader(tColRecord& record)
     return true;
 }
 
-// the buffer's next record, and moves past it
 static bool ReadRecord(uint8*& pBuffer, uint32& size, tColRecord& record)
 {
     if (size < sizeof(tColHeader))
@@ -324,7 +319,6 @@ static bool ReadRecord(uint8*& pBuffer, uint32& size, tColRecord& record)
     return true;
 }
 
-// the model with the record's id, when the name is its own
 static CBaseModelInfo* GetModelById(const SColRecord& record)
 {
     if (record.modelId >= NUM_MODEL_INFOS)

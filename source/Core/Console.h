@@ -10,17 +10,15 @@
 
 enum eConVarFlags
 {
-    CVAR_SAVE = 1 << 0,    // kept in console.cfg
-    CVAR_RESTART = 1 << 1, // takes effect on the next start
-    CVAR_OPTION = 1 << 2,  // a bool with a checkbox in the options window
+    CVAR_SAVE = 1 << 0,               // kept in console.cfg
+    CVAR_RESTART = 1 << 1,            // takes effect on the next start
+    CVAR_OPTION = 1 << 2,             // a bool with a checkbox in the options window
 };
 
-// a variable of any type, all of them are in a list by name
 class CConVarBase
 {
 public:
-    // after a change, not for a file's value
-    typedef void (*ChangeProc)(CConVarBase& variable);
+    typedef void (*ChangeProc)(CConVarBase& variable);            // after a change, not for a file's value
 
     CConVarBase(const CConVarBase&) = delete;
     CConVarBase& operator=(const CConVarBase&) = delete;
@@ -47,17 +45,12 @@ public:
 
     virtual std::string GetText() const = 0;
     virtual std::string GetDefaultText() const = 0;
-    // "0.1 to 4", empty without
-    virtual std::string GetLimitsText() const = 0;
-    // false if the text's no value of its type
-    virtual bool SetText(const char* pText) = 0;
-    // a file's value, one that's no value of its type leaves it as it is
-    virtual void LoadText(const char* pText) = 0;
+    virtual std::string GetLimitsText() const = 0;            // "0.1 to 4", empty without
+    virtual bool SetText(const char* pText) = 0;              // false if the text's no value of its type
+    virtual void LoadText(const char* pText) = 0;             // a file's value, one that's no value of its type leaves it as it is
     virtual void Reset() = 0;
-    // between 0 and 1, off and on
-    virtual void Toggle() = 0;
-    // off or on, its name alone switches it
-    virtual bool IsSwitch() const = 0;
+    virtual void Toggle() = 0;                    // between 0 and 1, off and on
+    virtual bool IsSwitch() const = 0;            // off or on, its name alone switches it
 
 protected:
     CConVarBase(const char* pName, const char* pDescription, int32 flags, ChangeProc pChangeProc);
@@ -78,7 +71,6 @@ class CConVar : public CConVarBase
 {
 public:
     CConVar(const char* pName, T defaultValue, const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL);
-    // a value past the limits becomes the limit
     CConVar(const char* pName, T defaultValue, T min, T max, const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL);
 
     T Get() const
@@ -135,8 +127,7 @@ public:
     CConVarList(const char* pName, int32 defaultValue, const char* const (&aNames)[N], const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL) :
         CConVar<int32>(pName, defaultValue, 0, N - 1, pDescription, flags, pChangeProc), m_pNames(aNames), m_numNames(N)
     {}
-    // off or on, as a bool one
-    CConVarList(const char* pName, bool bDefault, const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL);
+    CConVarList(const char* pName, bool bDefault, const char* pDescription, int32 flags = 0, ChangeProc pChangeProc = NULL);            // off or on, as a bool one
 
     int32 GetNumNames() const
     {
@@ -191,26 +182,18 @@ struct ConsoleCompletion
     eConsoleCompletion type;
 };
 
-// a command's handler, params is what follows its name and the space
-typedef void (*ConsoleCommandProc)(const char* params);
-// a line that's no command's, true if it took it
-typedef bool (*ConsoleUnknownCommandProc)(const char* line);
-// one proc for many commands (sampfuncs' script commands)
+typedef void (*ConsoleCommandProc)(const char* params);                 // a command's handler, params is what follows its name and the space
+typedef bool (*ConsoleUnknownCommandProc)(const char* line);            // a line that's no command's, true if it took it
 typedef void (*ConsoleNamedCommandProc)(const char* name, const char* params);
-// a hold command's, name is without its sign: down for "+name", up for "-name"
-typedef void (*ConsoleHoldCommandProc)(const char* name, bool bDown);
-// adds its lines to console.cfg
-typedef void (*ConsoleConfigProc)(std::vector<std::string>& lines);
+typedef void (*ConsoleHoldCommandProc)(const char* name, bool bDown);            // a hold command's, name is without its sign: down for "+name", up for "-name"
+typedef void (*ConsoleConfigProc)(std::vector<std::string>& lines);              // adds its lines to console.cfg
 
 class CConsole
 {
 public:
-    // the commands and the log's lines from here on. The .cfg files are in this folder
-    static void Init(const char* pFolder);
-    // std::cout, std::cerr and the debug output print here, std::cin reads what's typed
-    static void HookStreams();
-    // the streams back, console.cfg saved
-    static void Shutdown();
+    static void Init(const char* pFolder);            // the commands and the log's lines from here on. The .cfg files are in this folder
+    static void HookStreams();                        // std::cout, std::cerr and the debug output print here, std::cin reads what's typed
+    static void Shutdown();                           // the streams back, console.cfg saved
 
     // console.cfg: the commands that bring the aliases, the variables and what else is added here back at the next start.
     // The game writes it over at a change, but not before it ran
@@ -218,8 +201,7 @@ public:
     static void LoadConfig();
     static bool IsLoadingConfig();
     static void SaveConfig();
-    // a few changes saved at once, at the end
-    static void HoldSaving(bool bHold);
+    static void HoldSaving(bool bHold);            // a few changes saved at once, at the end
 
     // the printed lines are numbered from the start, the oldest go with time: adds those from this number on, with their
     // {RRGGBB} tags, and gives the number of the oldest one there is
@@ -231,27 +213,18 @@ public:
     static void AddNamedCommand(const char* name, const char* description, ConsoleNamedCommandProc proc);
     // "+name" and "-name", what a bind holds while its key is down
     static void AddHoldCommand(const char* name, const char* description, ConsoleHoldCommandProc proc);
-    // false for a built in one or none
-    static bool RemoveCommand(const char* name);
-    // a variable's name is taken too, and an alias's
-    static bool HasCommand(const char* name);
+    static bool RemoveCommand(const char* name);            // false for a built in one or none
+    static bool HasCommand(const char* name);               // a variable's name is taken too, and an alias's
     static void SetCommandDescription(const char* name, const char* description);
     static void SetUnknownCommandHandler(ConsoleUnknownCommandProc proc);
     static void FindCompletions(const char* text, std::vector<ConsoleCompletion>& completions);
 
-    // a line, or a few with ';' between them. "//" and '#' begin a comment
-    static void Execute(const char* text);
-    // the lines Execute would run
-    static void Split(const char* text, std::vector<std::string>& lines);
-    // a line's first word
+    static void Execute(const char* text);                                           // a line, or a few with ';' between them. "//" and '#' begin a comment
+    static void Split(const char* text, std::vector<std::string>& lines);            // the lines Execute would run
     static std::string GetLineName(const std::string& line);
-    // the text without the quotes around it, and with them
-    static std::string Unquote(const std::string& text);
+    static std::string Unquote(const std::string& text);            // the text without the quotes around it, and with them
     static std::string Quote(const std::string& text);
-    // a file's lines, its name is from Init's folder, with or without .cfg. False if there's none
-    static bool ExecuteFile(const char* name);
-    // a line the user typed: std::cin's if a thread waits on it, else executed and kept in the history
-    static void Submit(const char* text);
-    // the submitted lines, the oldest first
+    static bool ExecuteFile(const char* name);            // a file's lines, its name is from Init's folder, with or without .cfg. False if there's none
+    static void Submit(const char* text);                 // a line the user typed: std::cin's if a thread waits on it, else executed and kept in the history
     static const std::vector<std::string>& GetHistory();
 };

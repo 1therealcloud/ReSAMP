@@ -30,8 +30,6 @@ bool CAEStreamThread::Initialise(CAEStreamingChannel* pStreamingChannel, const t
     m_activeTrackID = pStreamingChannel->GetActiveTrackID();
     m_trackLengthMs = pStreamingChannel->GetLength();
 
-    // the original created the thread suspended here, std::thread starts it in Start
-
     m_pStreamingChannel = pStreamingChannel;
     m_callbacks = callbacks;
 

@@ -75,7 +75,6 @@ CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
 {
     m_eWeaponType = WeaponType;
     m_eState = WEAPONSTATE_READY;
-    // stored, then clamped in place, as in Initialise
     m_nAmmoTotal = nAmmoTotal;
     m_nAmmoTotal = MIN(WEAPON_MAX_AMMO, m_nAmmoTotal);
     // a negative amount (sa-mp's GivePlayerWeapon) leaves the weapon empty instead of jammed
@@ -118,7 +117,6 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed* pOwnerP
 {
     m_eWeaponType = WeaponType;
     m_eState = WEAPONSTATE_READY;
-    // stored, then clamped in place
     m_nAmmoTotal = nAmmoTotal;
     m_nAmmoTotal = MIN(WEAPON_MAX_AMMO, m_nAmmoTotal);
     // a negative amount (sa-mp's GivePlayerWeapon) leaves the weapon empty instead of jammed
@@ -168,8 +166,8 @@ struct tAreaEffectShotGate
     float fCredit;
 };
 #define AREA_EFFECT_SHOT_GATES 16
-#define AREA_EFFECT_BURST_GAP_MS 200 // a longer pause starts a new burst, which shoots at once
-#define AREA_EFFECT_FX_HOLD_MS 66    // two 30 fps frames, how long the spray outlives its last shot
+#define AREA_EFFECT_BURST_GAP_MS 200            // a longer pause starts a new burst, which shoots at once
+#define AREA_EFFECT_FX_HOLD_MS 66               // two 30 fps frames, how long the spray outlives its last shot
 
 // ray traced lights: a camera's flash, how far it lights, how bright and how long it fades over
 static const float RT_CAMERA_FLASH_RANGE = 10.0f;
@@ -220,7 +218,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
     // the default case returned it unset
     bool bWeaponFired = false;
     bool bUseTimer = true;
-    bool bTakeAmmo = true; // see IsAreaEffectShotDue
+    bool bTakeAmmo = true;            // see IsAreaEffectShotDue
     CVector offset(0.0f, 0.0f, 0.6f);
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
     CPed* pThisPed = NULL;
@@ -1488,7 +1486,6 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
     }
 
     vecShotVelocity.Normalise();
-    // a stand-in for code that was there; that it's this statement is a guess (the player's bullet speed and everyone else's)
     if (bFiredByPlayer)
         vecShotVelocity *= SNIPER_BULLET_SPEED;
     else
@@ -1506,7 +1503,7 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
     {
         CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 
-        if (!pNetGame) // sa-mp: no sniper camera shake
+        if (!pNetGame)            // sa-mp: no sniper camera shake
             CamShakeNoPos(&TheCamera, 0.2f);
     }
 
@@ -1861,7 +1858,6 @@ void CWeapon::DoDoomAiming(CEntity* pEntity, CVector* pShotOrigin, CVector* pSho
     }
 }
 
-// vecShot is kept for the second Magnitude
 void CWeapon::DoTankDoomAiming(CEntity* pTankEntity, CEntity* pDriverEntity, CVector* pShotOrigin, CVector* pShotTarget)
 {
     CEntity* ppResults[MAX_AUTO_AIM_TARGETS];

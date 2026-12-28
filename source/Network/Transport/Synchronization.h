@@ -7,8 +7,7 @@
 
 // wire layouts must stay byte-identical to sa-mp 0.3.7
 
-// CVector is three packed floats inside every sync record
-VALIDATE_SIZE(CVector, 12);
+VALIDATE_SIZE(CVector, 12);            // CVector is three packed floats inside every sync record
 
 // a nan or inf from the network is never valid, whatever packet or rpc it came in
 inline bool IsFinite(float f)
@@ -54,7 +53,6 @@ enum
     ID_NET_SPECTATOR_SYNC = 212,
 };
 
-// player states
 enum
 {
     PLAYER_STATE_NONE = 0,
@@ -69,7 +67,6 @@ enum
     PLAYER_STATE_SPECTATING = 9,
 };
 
-// special actions
 enum
 {
     SPECIAL_ACTION_NONE = 0,
@@ -100,11 +97,11 @@ struct ONFOOT_SYNC_DATA
     CVector vecPos;
     CGameQuaternion quat;
     uint8_t byteHealth, byteArmour;
-    uint8_t byteCurrentWeapon; // low 6 bits weapon, high 2 bits key bits
+    uint8_t byteCurrentWeapon;            // low 6 bits weapon, high 2 bits key bits
     uint8_t byteSpecialAction;
     CVector vecMoveSpeed, vecSurfOffsets;
     uint16_t wSurfInfo;
-    uint32_t iCurrentAnimationID; // low word anim id, high word flags
+    uint32_t iCurrentAnimationID;            // low word anim id, high word flags
 };
 
 struct INCAR_SYNC_DATA
@@ -117,7 +114,7 @@ struct INCAR_SYNC_DATA
     uint8_t byteCurrentWeapon;
     uint8_t byteSirenOn, byteLandingGearState;
     uint16_t TrailerID;
-    uint32_t fTrainSpeed; // float bits for trains, bike lean / hydra thrust otherwise
+    uint32_t fTrainSpeed;            // float bits for trains, bike lean / hydra thrust otherwise
 };
 
 // sa-mp packs zoom and weapon state by hand (zoom & 0x3f, weapon << 6), no bitfields on the wire
@@ -130,7 +127,7 @@ struct AIM_SYNC_DATA
     CVector vecAimf1;
     CVector vecAimPos;
     float fAimZ;
-    uint8_t byteZoomWeaponState; // bits 0-5 camera extended zoom, bits 6-7 weapon state
+    uint8_t byteZoomWeaponState;            // bits 0-5 camera extended zoom, bits 6-7 weapon state
     uint8_t aspect_ratio;
 
     uint8_t GetCamExtZoom() const
@@ -167,7 +164,7 @@ struct TRAILER_SYNC_DATA
 struct PASSENGER_SYNC_DATA
 {
     uint16_t VehicleID;
-    uint8_t byteSeatFlags; // bits 0-5 seat, bit 6 drive-by, bit 7 cuffed
+    uint8_t byteSeatFlags;            // bits 0-5 seat, bit 6 drive-by, bit 7 cuffed
     uint8_t byteCurrentWeapon, bytePlayerHealth, bytePlayerArmour;
     uint16_t lrAnalog, udAnalog, wKeys;
     CVector vecPos;
@@ -212,7 +209,6 @@ struct SPECTATOR_SYNC_DATA
     CVector vecPos;
 };
 
-// bullet hit types
 enum
 {
     BULLET_HIT_TYPE_NONE = 0,

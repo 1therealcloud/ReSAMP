@@ -18,7 +18,7 @@ struct StoredLabel
     CVector position;
     uint32 color;
     bool shadow;
-    int text; // where it begins in s_storedText
+    int text;            // where it begins in s_storedText
 };
 static std::vector<StoredLabel> s_stored;
 static std::vector<char> s_storedText;

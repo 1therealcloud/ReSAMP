@@ -157,7 +157,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 CurrCommand)
             return 0;
         case COMMAND_CLEAR_MISSION_AUDIO:
             CollectParameters(1);
-            AudioEngine.ClearMissionAudio(ScriptParams[0] - 1); // the script counts mission audio slots from 1
+            AudioEngine.ClearMissionAudio(ScriptParams[0] - 1);            // the script counts mission audio slots from 1
             return 0;
         case COMMAND_SET_FREE_HEALTH_CARE:
         {
@@ -664,8 +664,6 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
             CollectParameters(2);
             pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
             PedType = (ePedType)ScriptParams[1];
-            // Android has CEntityScanner::MAX_NUM_ENTITIES here; the getter (PedIntelligence.cpp's form) brings out this
-            // file's copy of it (4893f0), right after GetNearbyPeds' as in the header
             const uint32 N = pPed->GetPedIntelligence()->GetMaxNumPedsInRange();
             CEntity** ppNearbyEntities = pPed->GetPedIntelligence()->GetNearbyPeds();
             LatestCmpFlagResult = FALSE;

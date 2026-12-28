@@ -211,7 +211,7 @@ void CObjectData::SetObjectData(int32 nModelIndex, CObject& obj)
     else
     {
         obj.m_pObjectInfo = &ms_aObjectInfo[0];
-        obj.m_fMass = OBJECT_INFINITE_MASS; // not SetMass
+        obj.m_fMass = OBJECT_INFINITE_MASS;            // not SetMass
         obj.SetTurnMass(OBJECT_INFINITE_MASS);
         // the original leaves these as they are in its pool's slot. such an object still hits others when it's attached to
         // something that moves, and garbage throws them away at any speed

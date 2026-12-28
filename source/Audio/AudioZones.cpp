@@ -1,12 +1,11 @@
 #include "AudioZones.h"
 
 #include "../Core/Timer.h"
-
-#include <string.h>
-// for MIN_HORIZONTAL_ACCEL
 #include "../World/Camera/Camera.h"
 
 #include <tracy/Tracy.hpp>
+
+#include <string.h>
 
 CAudioSphere CAudioZones::m_aSpheres[3];
 CAudioBox CAudioZones::m_aBoxes[158];

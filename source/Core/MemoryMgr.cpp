@@ -124,7 +124,6 @@ void operator delete(void* pMem) noexcept
     CMemoryMgr::Free(pMem);
 }
 
-// for the types aligned past 16 bytes
 void* operator new(size_t size, std::align_val_t align)
 {
     void* pMem = CMemoryMgr::MallocAlign(size, (size_t)align, 0);

@@ -61,7 +61,6 @@ public:
     int8 CurrentOptionInUse;
 };
 
-// CSelectableMenu::type's values (CMenuSystem::CreateNewMenu's type)
 enum
 {
     MENU_TYPE_STANDARD,

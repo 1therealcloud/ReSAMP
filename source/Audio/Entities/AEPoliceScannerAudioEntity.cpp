@@ -16,7 +16,6 @@
 
 #include <tracy/Tracy.hpp>
 
-// the delays and volumes
 static const int AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE = 10000;
 static const int AE_PS_WAIT_A_WEE_WHILE_GAP = 2000;
 static const int AE_PS_CALL_IT_QUITS_GAP = 5000;

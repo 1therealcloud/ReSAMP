@@ -14,33 +14,27 @@ class CIniFile
 public:
     typedef std::vector<std::pair<std::string, std::string>> KeyList;
 
-    // false if the file can't be read, leaving the ini empty
-    bool Load(const char* pPath);
+    bool Load(const char* pPath);            // false if the file can't be read, leaving the ini empty
     bool Save(const char* pPath) const;
 
-    // the value of a section's first such key, NULL if there's none
-    const std::string* Get(const char* pSection, const char* pKey) const;
+    const std::string* Get(const char* pSection, const char* pKey) const;            // the value of a section's first such key, NULL if there's none
     // the number the value starts with, false if there's none: value stays as it was, the default
     bool Get(const char* pSection, const char* pKey, int32& value) const;
     bool Get(const char* pSection, const char* pKey, float& value) const;
-    // a section's keys and values in order, those of every section of that name
-    void GetKeys(const char* pSection, KeyList& keys) const;
-    // the section names in order, each once
+    void GetKeys(const char* pSection, KeyList& keys) const;            // a section's keys and values in order, those of every section of that name
     void GetSections(std::vector<std::string>& sections) const;
 
     // the first such key gets the value, else "key = value" goes at the end of the section (made if there's none)
     void Set(const char* pSection, const char* pKey, const char* pValue);
     void Set(const char* pSection, const char* pKey, int32 value);
     void Set(const char* pSection, const char* pKey, float value, int32 decimals = 2);
-    // a line of the key alone, at the end of the section, if it doesn't have the key
-    void AddKey(const char* pSection, const char* pKey);
-    // takes out the section's lines of that key
-    void Remove(const char* pSection, const char* pKey);
+    void AddKey(const char* pSection, const char* pKey);            // a line of the key alone, at the end of the section, if it doesn't have the key
+    void Remove(const char* pSection, const char* pKey);            // takes out the section's lines of that key
 
 private:
     enum eLineType
     {
-        LINE_OTHER, // blank, a comment or what doesn't parse
+        LINE_OTHER,            // blank, a comment or what doesn't parse
         LINE_SECTION,
         LINE_KEY,
     };
@@ -49,9 +43,9 @@ private:
     {
         std::string text;
         eLineType type;
-        std::string name;  // the section's or the key's
-        std::string value; // a key's, trimmed
-        size_t valueStart; // where the value is in text, for a key with '='
+        std::string name;
+        std::string value;
+        size_t valueStart;            // where the value is in text, for a key with '='
         size_t valueEnd;
         bool hasValue;
     };

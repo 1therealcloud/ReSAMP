@@ -115,12 +115,12 @@ static const int32 RT_MAX_FLASHES = 64;
 // how much more the air scatters in each weather, the hazier the more (stalker's sun_shafts_intensity). past the
 // table, sa-mp's own ones, as in the clear ones
 static const float RT_SCATTER_WEATHER[] = {
-    1.0f, 1.0f, 1.8f, 1.8f, 0.6f, // la: extra sunny, sunny, extra sunny smog, sunny smog, cloudy
-    1.0f, 1.0f, 0.6f, 0.4f, 2.0f, // sf: sunny, extra sunny, cloudy, rainy, foggy
-    0.9f, 0.9f, 0.6f,             // vegas: sunny, extra sunny, cloudy
-    1.0f, 1.0f, 0.6f, 0.4f,       // countryside: extra sunny, sunny, cloudy, rainy
-    1.2f, 1.2f, 2.0f,             // desert: extra sunny, sunny, sandstorm
-    0.0f,                         // underwater
+    1.0f, 1.0f, 1.8f, 1.8f, 0.6f,            // la: extra sunny, sunny, extra sunny smog, sunny smog, cloudy
+    1.0f, 1.0f, 0.6f, 0.4f, 2.0f,            // sf: sunny, extra sunny, cloudy, rainy, foggy
+    0.9f, 0.9f, 0.6f,                        // vegas: sunny, extra sunny, cloudy
+    1.0f, 1.0f, 0.6f, 0.4f,                  // countryside: extra sunny, sunny, cloudy, rainy
+    1.2f, 1.2f, 2.0f,                        // desert: extra sunny, sunny, sandstorm
+    0.0f,                                    // underwater
 };
 // a muzzle's flash: its range, colour and how long it fades over, a big gun's
 static const float RT_MUZZLE_FLASH_RANGE = 7.0f;
@@ -174,13 +174,10 @@ static const float RT_LIGHT_HAZE_DARK_HIGH = 0.7f;
 static const int32 RT_LIGHT_HAZE_MAX = 12;
 static const float RT_LIGHT_HAZE_RANGE = 80.0f;
 
-// this frame has a sun that casts shadows, ambient occlusion, lights
 static bool s_bSun;
 static bool s_bAo;
 static bool s_bLights;
-// and reflections
 static bool s_bReflections;
-// the vehicles' lights and the searchlights stored for the next build
 static rw::vk::RtLight s_aSpotLights[RT_MAX_SPOT_LIGHTS];
 static int32 s_nSpotLights;
 struct RtFlash
@@ -191,9 +188,7 @@ struct RtFlash
 };
 static RtFlash s_aFlashes[RT_MAX_FLASHES];
 static int32 s_nFlashes;
-// how far from the camera the casters are added
 static float s_fCasterRange;
-// where the casters are added from
 static rw::V3d s_camPos;
 // optimisation: casters whose shadows can't reach the view aren't added. how far they go, in the camera's space
 static CVector s_vecShadowView;
@@ -372,7 +367,6 @@ void RtShadowsAddSearchLight(const CVector& vecSource, const CVector& vecTarget,
 }
 
 #ifdef TRACY_ENABLE
-// the atomics added this frame, and the ones of them swaying with the wind
 static int32 s_nCasters;
 static int32 s_nWindCasters;
 static int32 s_nCulledCasters;
@@ -586,7 +580,6 @@ static void AddList(CPtrList& list, const CVector& vecCamPos)
 // where CClouds::Render draws the moon, from the camera
 static const CVector RT_SHADOW_TO_MOON(0.0f, -100.0f, 15.0f);
 
-// the frame's point lights and the stored headlights, the nearest to the camera
 static int32 GatherLights(rw::vk::RtLight* pLights)
 {
     ZoneScopedN("RtGatherLights");
@@ -594,7 +587,6 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
     static rw::vk::RtLight aAll[NUM_POINTLIGHTS_RT + RT_MAX_SPOT_LIGHTS + RT_MAX_FLASHES];
     for (int32 i = 0; i < s_nSpotLights; i++)
         aAll[nLights++] = s_aSpotLights[i];
-    // the flashes fading out, the faded ones go
     uint32 nNow = g_view.time;
     int32 nKept = 0;
     for (int32 i = 0; i < s_nFlashes; i++)
@@ -629,7 +621,6 @@ static int32 GatherLights(rw::vk::RtLight* pLights)
         light.color[2] = pl.Blue;
         light.clear = 0.0f;
     }
-    // the nearest, their range taken off
     static float aDist[NUM_POINTLIGHTS_RT + RT_MAX_SPOT_LIGHTS + RT_MAX_FLASHES];
     const CVector& vecCam = g_view.GetCamPosition();
     for (int32 i = 0; i < nLights; i++)

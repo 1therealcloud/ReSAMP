@@ -7,40 +7,26 @@
 #include "Game.h"
 #include "Sector.h"
 
-// a world coordinate in sectors and in LOD sectors
 #define WORLD_TO_SECTOR(x) (((x) / 50.0f) + 60.0f)
 #define WORLD_TO_LOD_SECTOR(x) (((x) / 200.0f) + 15.0f)
-// the sector a world coordinate is in, before clamping
-#define SECTOR_FROM_COORD(x) CMaths::Floor((x) / 50.0f + 60.0f)
-// the sector grids' sizes: 120 x 120 sectors of 50 units, 30 x 30 LOD sectors of 200, and the 16 x 16 repeating ones
+#define SECTOR_FROM_COORD(x) CMaths::Floor((x) / 50.0f + 60.0f)            // before clamping
+// sectors of 50 units, LOD sectors of 200
 #define NUM_SECTORS_X 120
 #define NUM_SECTORS_Y 120
 #define NUM_LOD_SECTORS_X 30
 #define NUM_LOD_SECTORS_Y 30
 #define NUM_REPEAT_SECTORS_X 16
 #define NUM_REPEAT_SECTORS_Y 16
-// the map's half width: the sector grid covers -3000 to 3000 on both axes (CEntity::Add and Remove clip to it), and so
-// do the collision and entry-exit quad trees, the water blocks, the radar's tiles and a bullet's
-// flight
-#define WORLD_HALF_SIZE 3000.0f
-// the height above which a place is an interior's (the interiors are built high above the map): the player, a car
-// generator, a water quad or the camera up there is inside one
-#define WORLD_INTERIOR_MIN_Z 950.0f
-// the size of CWorld::Players
-#define WORLD_MAX_PLAYERS 210 // sa-mp: remote players use slots 2..209
-// CWorld::Process: the extra collision passes for the moving entities not yet in a safe position, before the ones
-// still stuck are marked so
-#define WORLD_NUM_COLLISION_PASSES 2 // 4 in the original, the last two settle almost nothing in crowds
-// ManageObjectsAndDummies's batches of the object and dummy pools (one a frame)
-#define WORLD_NUM_MANAGE_BATCHES 32
-// FindGroundZForCoord, FindGroundZFor3DCoord, FindRoofZFor3DCoord and FindLowestZForCoord: the vertical line tests'
-// top and bottom, and the height they give when the line hits nothing
+#define WORLD_HALF_SIZE 3000.0f                // the map covers -3000 to 3000 on both axes
+#define WORLD_INTERIOR_MIN_Z 950.0f            // above this a place is an interior's
+#define WORLD_MAX_PLAYERS 210                  // sa-mp: remote players use slots 2..209
+// before the ones still stuck are marked so
+#define WORLD_NUM_COLLISION_PASSES 2            // 4 in the original, the last two settle almost nothing in crowds
+#define WORLD_NUM_MANAGE_BATCHES 32             // one a frame
 #define WORLD_LINE_TEST_TOP_Z 1000.0f
 #define WORLD_LINE_TEST_BOTTOM_Z (-1000.0f)
 #define WORLD_DEFAULT_GROUND_Z 20.0f
-// RemoveFallenPeds and RemoveFallenCars: below this an entity has fallen through the world; a ped with no path node to
-// go back to is put back at the second height
-#define WORLD_FALLEN_Z (-100.0f)
+#define WORLD_FALLEN_Z (-100.0f)            // below this an entity has fallen through the world
 #define WORLD_FALLEN_PED_RESET_Z (-95.0f)
 
 class CBox;
@@ -55,8 +41,7 @@ class CPtrList;
 class CPtrListDoubleLink;
 class CStoredCollPoly;
 
-// a z coordinate at or below this asks for the ground's
-#define SCRIPT_FIND_GROUND_Z (-100.0f)
+#define SCRIPT_FIND_GROUND_Z (-100.0f)            // a z coordinate at or below this asks for the ground's
 
 class CWorld
 {
@@ -120,8 +105,7 @@ public:
                                          bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static bool ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr, bool bSeeThroughStuff,
                                              bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff, float fSpread, bool bPeds);
-    // a line may be tested in a job while nothing in the world changes, but not against peds
-    static void BeginLineTest();
+    static void BeginLineTest();            // a line may be tested in a job while nothing in the world changes, but not against peds
     static bool IsFirstMet(CEntity* pEntity);
     static bool bDoingCarCollisions;
     static CSector ms_aSectors[NUM_SECTORS_X * NUM_SECTORS_Y];
@@ -181,8 +165,7 @@ public:
                                           bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static void ProcessPedsAfterPreRender();
     static void Remove(CEntity* pEntity);
-    // what Remove and Add around a move do, for what moves every frame
-    static void UpdateMoved(CPhysical* pPhysical);
+    static void UpdateMoved(CPhysical* pPhysical);            // what Remove and Add around a move do, for what moves every frame
     static void SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit);
@@ -217,5 +200,4 @@ public:
     static CPtrListSingleLink ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
 };
 
-// World.cpp's, with C linkage
 extern "C" CColPoint gaTempSphereColPoints[32];

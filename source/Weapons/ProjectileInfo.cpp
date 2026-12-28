@@ -432,8 +432,6 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo* pProjInfo, CProjectile* 
     delete pProj;
 }
 
-// updates every active projectile: the elasticity damping, the teargas, the rockets' smoke trail, the timeout and each
-// type's own movement and collision tests (the heat seeker is a projectile type of its own with flare decoys)
 void CProjectileInfo::Update()
 {
     for (int32 i = 0; i < MAX_PROJECTILES; i++)
@@ -460,8 +458,6 @@ void CProjectileInfo::Update()
 
             {
                 CVector vecTestPos = pProj->GetPosition();
-
-                // sa-mp: no teargas choking, it only choked random peds
 
                 if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET || pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET_HS)
                 {
@@ -528,7 +524,6 @@ void CProjectileInfo::Update()
                 }
                 else
                 {
-                    // tests rocket, flare, molotov and bomb, heat seeker, satchel
                     if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET)
                     {
                         pProj->m_vecMoveSpeed += CTimer::GetTimeStep() * PROJECTILE_ROCKET_ACCEL * pProj->GetMatrix().GetForward();
@@ -735,7 +730,6 @@ bool CProjectileInfo::IsProjectileInRange(float MinX, float MaxX, float MinY, fl
 
         if (pProjInfo->m_bProjectileActive)
         {
-            // the types one by one, from the last: 19, 20, 18, 17, 16
             if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET || pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET_HS || pProjInfo->m_eProjectileType == WEAPONTYPE_MOLOTOV ||
                 pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS || pProjInfo->m_eProjectileType == WEAPONTYPE_GRENADE)
             {

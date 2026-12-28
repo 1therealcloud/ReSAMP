@@ -17,7 +17,6 @@
 
 #include <string.h>
 
-// stat indices
 #define STAT_FAT 21
 #define STAT_MUSCLE 23
 

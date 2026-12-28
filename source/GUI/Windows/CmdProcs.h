@@ -1,7 +1,5 @@
 #pragma once
 
-// client-side /commands handled without the server
-
 void cmdQuit(char* params);
 void cmdSavePos(char* params);
 void cmdRawSave(char* params);
@@ -17,12 +15,9 @@ void cmdAudioMsg(char* params);
 void cmdDebugLabels(char* params);
 void cmdCameraTargetLabels(char* params);
 
-// toggles samp keeps for its renderers
 extern bool g_bShowVehicleInfo;
 extern bool g_bCameraTargetLabels;
 
-// /dl vehicle info and /ctd camera target labels, drawn with the world space gui
-void ClientDrawDebugLabels();
+void ClientDrawDebugLabels();            // /dl vehicle info and /ctd camera target labels, drawn with the world space gui
 
-// registers the commands above, plain text goes to NetSendChat and unknown commands to NetSendCommand
-void SetupCommands();
+void SetupCommands();            // registers the commands above, plain text goes to NetSendChat and unknown commands to NetSendCommand

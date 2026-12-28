@@ -5,17 +5,11 @@
 #include "FxInfo.h"
 #include "FxSystem.h"
 
-// FxPrimBP_c::m_type, the kind of primitive (and of particle FxManager_c::GetParticle hands out): only emitters exist
-#define FX_PRIM_EMITTER 0
+#define FX_PRIM_EMITTER 0            // only emitters exist
 
-// the blend functions a primitive's m_srcBlendId and m_dstBlendId index (g_blendFunctions)
 #define FX_NUM_BLEND_FUNCTIONS 11
-// a primitive's matrix (m_matVals_i16): its 12 values (right, up, at, pos) as signed 16-bit fractions of
-// FX_MATRIX_SCALE
-#define FX_NUM_MATRIX_VALUES 12
+#define FX_NUM_MATRIX_VALUES 12            // right, up, at, pos, as signed 16-bit fractions of FX_MATRIX_SCALE
 #define FX_MATRIX_SCALE 32767.0f
-// FxSystemBP_c::Load's texture names: up to FX_MAX_PRIMS primitives with FX_NUM_PRIM_TEXTURES each
-// (m_texturePtr to m_texturePtr4)
 #define FX_MAX_PRIMS 8
 #define FX_NUM_PRIM_TEXTURES 4
 
@@ -30,12 +24,9 @@ class Particle_c : public ListItem_c
 
 class FxPrimBP_c
 {
-    // FxManager_c::DestroyFxSystem takes the particles out of m_particleList
     friend class FxManager_c;
-    // FxSystem_c::Init instances it, and the bounding box goes through its particles
     friend class FxSystemBP_c;
     friend class FxSystem_c;
-    // an emitter makes its particles from its blueprint
     friend class FxEmitter_c;
 
 protected:

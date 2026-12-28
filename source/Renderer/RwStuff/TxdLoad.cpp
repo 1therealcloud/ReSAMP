@@ -15,11 +15,10 @@ typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
 
 struct _rwStreamTexDictionary
 {
-    uint16 numTextures; // 0x0
-    uint16 deviceId;    // 0x2
+    uint16 numTextures;
+    uint16 deviceId;
 };
 
-// whether anisotropic filtering is supported
 bool anisotropySupported = false;
 
 // the rasters of the loaded txds by their files' pixels: many txds have the same texture, it's in memory once
@@ -208,7 +207,6 @@ static void CopyPixelsFlipped(uint8* pDst, uint32 dstStride, const uint8* pSrc, 
     }
 }
 
-// a pc native texture's struct
 struct SNativeTexture
 {
     uint32 platform;
@@ -216,13 +214,13 @@ struct SNativeTexture
     char name[32];
     char mask[32];
     uint32 format;
-    uint32 d3dFormat; // has alpha with d3d8
+    uint32 d3dFormat;            // has alpha with d3d8
     uint16 width;
     uint16 height;
     uint8 depth;
     uint8 numLevels;
     uint8 type;
-    uint8 flags; // the dxt compression with d3d8
+    uint8 flags;            // the dxt compression with d3d8
 };
 VALIDATE_SIZE(SNativeTexture, 0x58);
 

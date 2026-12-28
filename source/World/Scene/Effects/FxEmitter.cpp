@@ -25,7 +25,6 @@
 #include <string.h>
 #include <vector>
 
-// a LOD distance stored as fixed point
 #define FX_DIV64(x) ((x) / FX_LOD_SCALE)
 
 // a particle smaller than this at a distance of 1 is drawn with its texture's empty corners
@@ -49,9 +48,7 @@ namespace rwsoft = rw::vk;
 
 static rwsoft::Shader* s_pSoftShader;
 static bool s_bSoftShaderTried;
-// what's behind the particles: rw::vk::sceneDistance's raster
 static rw::Texture* s_pSoftDistance;
-// it could be made, where they were drawn last. a list needs to know before it's drawn
 static std::atomic<bool> s_bSoftDistanceMade;
 
 // the soft particles' shader and what's behind them for what's drawn until FxSoftEnd, false where they stay hard
@@ -363,7 +360,6 @@ struct FxBatchedQuad_t
 // a prim's list can't hold more than all the particles there are
 static FxBatchedQuad_t s_batchedQuads[FX_NUM_EMITTER_PARTICLES];
 
-// one draw per texture, the quads as FxEmitterBP_c::Render adds them
 static void RenderBatchedQuads(int32 numQuads)
 {
     rw::Raster* rasters[FX_NUM_PRIM_TEXTURES];
@@ -504,11 +500,10 @@ int32 FxEmitterBP_c::Update(float deltaTime)
     return numParticles;
 }
 
-// the particles as they're drawn, copied by BeforeRender: each prim's in a row
 struct FxDrawnPrt_t
 {
     FxEmitterPrt_c prt;
-    rw::V3d pos; // in the world
+    rw::V3d pos;            // in the world
     float systemTime;
     float systemLength;
 };

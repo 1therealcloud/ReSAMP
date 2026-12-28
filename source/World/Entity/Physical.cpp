@@ -267,7 +267,6 @@ void CPhysical::RemoveAndAdd()
         }
     }
 
-    // the loop walks pInfoNode and the copy to delete is pOldInfoNode
     pInfoNode = pOldInfoNode;
     while (pInfoNode)
     {
@@ -643,7 +642,6 @@ bool CPhysical::ApplyCollision(CEntity* pEntity, CColPoint& colPoint, float& fIm
     }
 }
 
-// the non-wheel arm only zeroes the impulse and the test below returns false
 bool CPhysical::ApplySoftCollision(CEntity* pEntity, CColPoint& colPoint, float& fImpulseMagnitude)
 {
     if (m_nPhysicalFlags.bPedPhysics)
@@ -1692,7 +1690,7 @@ bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
             }
         }
 
-        pList++; // dead: the switch above sets pList again for the next list
+        pList++;            // dead: the switch above sets pList again for the next list
     }
 
     if (nNumNormals > 0)
@@ -1745,7 +1743,7 @@ int32 CPhysical::TestEntity(CEntity* pEntity, CColPoint* aColPoints)
 
 int32 CPhysical::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 {
-    if (CNetVehiclePool::BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
+    if (CNetVehiclePool::BlockVehicleCollision(this, pEntity))            // sa-mp: /DisableVehicleCollisions
         return 0;
 
     int32 nNoOfCollisions =
@@ -2207,8 +2205,6 @@ static void ApplyPedPush(CPhysical* pPhysical, const CVector& vecForce, const CV
     }
 }
 
-// MassMultB starts at 1.0f (the door arm stores nothing), an infinite-mass static object returns first, and the
-// object's impulse is worked out per GetHasHitWall() as in ApplySoftCollision(CEntity *)
 bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float& fImpulseMagnitudeA, float& fImpulseMagnitudeB)
 {
     CVector vecOffsetA;
@@ -2729,7 +2725,6 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
     return false;
 }
 
-// TurnMassA and TurnMassB hold the cross product's term of each mass
 bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, float& fImpulseMagnitudeA, float& fImpulseMagnitudeB)
 {
     CVector vecOffsetA;
@@ -3168,7 +3163,6 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
     return false;
 }
 
-// piece A is tested twice in the last soft-collision test
 bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
 {
     ZoneScopedN("CPhysical::ProcessCollisionSectorList");
@@ -3709,7 +3703,7 @@ bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
             }
         }
 
-        pList++; // dead: the switch above sets pList again for the next list
+        pList++;            // dead: the switch above sets pList again for the next list
     }
 
     return bReturnTrueAtEnd;
@@ -3960,7 +3954,6 @@ bool CPhysical::TestCollision(bool bApplySpeed)
     return bResult;
 }
 
-// the ped test checks bTestForBlockedPositions before bIsStanding
 void CPhysical::ProcessCollision()
 {
     ZoneScopedN("CPhysical::ProcessCollision");

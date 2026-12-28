@@ -167,7 +167,6 @@ static bool SaveScreen(const char* path, int index, bool photo)
     }
     if (!bStart)
         return true;
-    // the last writer has ended or is about to
     if (s_writer.thread.joinable())
         s_writer.thread.join();
     s_writer.thread = CThread::Start("Screenshots", THREADPRIORITY_LOW, WriteScreenshots);

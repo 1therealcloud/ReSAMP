@@ -121,7 +121,6 @@ void CCustomCarPlateMgr::Shutdown()
         CTxdStore::RemoveTxd(vehicleTxdSlot);
 }
 
-// returns the character's cell in the charset, which the caller scales
 static void getCharPXPY(uint8 letter, int32* PX, int32* PY)
 {
     int32 px, py;
@@ -312,7 +311,6 @@ static void getCharPXPY(uint8 letter, int32* PX, int32* PY)
     *PY = py;
 }
 
-// no palette, doesn't set rwRASTERDECALZ, and the charset raster stays locked from Initialise
 static bool drawPlateTextEE(char* TheText, rw::Raster* pCharsetRaster, uint16* pPalette1555, rw::Raster* pPlateRaster)
 {
     uint8* pDestRaster = pPlateRaster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);

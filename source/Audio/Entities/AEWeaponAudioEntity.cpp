@@ -233,7 +233,6 @@ void CAEWeaponAudioEntity::Reset()
     m_pLastGunFirePhysical = NULL;
 }
 
-// the guns loud enough to turn the music down
 static bool IsLoudGun(eWeaponType WeaponType)
 {
     return (WeaponType >= WEAPONTYPE_PISTOL && WeaponType <= WEAPONTYPE_SNIPERRIFLE && WeaponType != WEAPONTYPE_PISTOL_SILENCED) || WeaponType == WEAPONTYPE_MINIGUN;

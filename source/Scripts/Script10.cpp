@@ -1355,7 +1355,6 @@ int8 CRunningScript::ProcessCommands1900To1999(int32 CurrCommand)
                 pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
             if (pTrailer)
             {
-                // PC calls it from two branches, on whether a cab was given
                 if (pVehicle)
                     pTrailer->BreakTowLink();
                 else

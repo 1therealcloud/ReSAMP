@@ -21,7 +21,6 @@
 static bool s_bLoaded;
 static bool s_bFpsLimitLoaded;
 
-// a variable whose value is one of the game's
 template <typename V, typename T>
 class CMenuVar : public V
 {
@@ -55,7 +54,6 @@ typedef CMenuVar<CConVar<int32>, int32> MenuInt;
 typedef CMenuVar<CConVar<float>, float> MenuFloat;
 typedef CMenuVar<CConVarList, int32> MenuList;
 
-// a field's get and set
 #define FIELD(T, field) []() -> T { return (T)(field); }, [](T value) { field = static_cast<decltype(field)>(value); }
 
 static CMenuManager& s_menu = FrontEndMenuManager;
@@ -65,8 +63,6 @@ static float Round(float value)
 {
     return roundf(value * 100.0f) / 100.0f;
 }
-
-// sound
 
 static void ApplyVolumes(CConVarBase&)
 {
@@ -105,8 +101,6 @@ static MenuList s_station(FIELD(int32, s_menu.m_PrefsRadioStation), "snd_radio_s
 static MenuList s_tracksMode(FIELD(int32, s_menu.m_PrefsPlayMode), "snd_tracks_mode", 0, aPlayModes, "How your own tracks play", CVAR_SAVE);
 static MenuBool s_tracksAutoscan(FIELD(bool, s_menu.m_PrefsAutoMediaScan), "snd_tracks_autoscan", false, "Looks for your own tracks at the start", CVAR_SAVE);
 static MenuInt s_tracksLast(FIELD(int32, s_menu.m_PrefsLastUserTrackID), "snd_tracks_last", 0, 0, INT32_MAX, "Your own track that played last", CVAR_SAVE);
-
-// the screen
 
 static void ApplyBrightness(CConVarBase&)
 {
@@ -170,8 +164,6 @@ static void SetFpsMax(int32 value)
 
 static MenuInt s_fpsMax(GetFpsMax, SetFpsMax, "cl_fps_max", 0, 0, 1000, "The most frames a second, from 20, 0 for no limit", CVAR_SAVE);
 
-// the client
-
 static const char* const aRadarModes[] = {"full", "blips", "off"};
 // LANGUAGE's order after auto, the system's
 static const char* const aLanguages[] = {"auto", "english", "french", "german", "italian", "spanish"};
@@ -198,8 +190,6 @@ void CMenuSettings::SetLanguage(int32 language)
 {
     s_language.Set(language + 1);
 }
-
-// the mouse and the joypad
 
 static void ApplyControlMethod(CConVarBase&)
 {

@@ -665,7 +665,6 @@ void CAutomobile::HydraulicControl()
     }
     else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics < ACTIVE_COUNTER + 1 && fPrevSpeed < MAX_LOWER_SPEED)
     {
-        // as above
         m_nSuspensionHydraulics -= MIN((int32)m_nSuspensionHydraulics, (int32)CTimer::GetTicks30());
         if (m_nSuspensionHydraulics == 0)
             m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_OFF, 0.0f);
@@ -1325,7 +1324,7 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector& DamagePosition, fl
 
         for (int32 i = 0; i < numParticles; i++)
         {
-            CVector pos2; // unused
+            CVector pos2;            // unused
             g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
         }
 
@@ -1346,7 +1345,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
 
     if (m_nHealth < VEHICLE_HEALTH_ON_FIRE && GetStatus() != STATUS_WRECKED && !m_nVehicleFlags.bIsDrowning)
     {
-        int32 triggerFire = 0; // 1: start the small "fire_car" effect, 2: the bigger "fire_large"
+        int32 triggerFire = 0;            // 1: start the small "fire_car" effect, 2: the bigger "fire_large"
 
         if (m_fxSysEngFire == NULL && GetVehicleType() != VEHICLE_TYPE_PLANE && GetVehicleType() != VEHICLE_TYPE_HELI)
             triggerFire = 1;
@@ -1734,7 +1733,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
                 fImpulse *= 7.0f;
         }
 
-        if (m_nModelIndex == MODEL_RCRAIDER || m_nModelIndex == MODEL_RCGOBLIN || m_nModelIndex == MODEL_RCTIGER) // rcraider, rcgoblin, rctiger
+        if (m_nModelIndex == MODEL_RCRAIDER || m_nModelIndex == MODEL_RCGOBLIN || m_nModelIndex == MODEL_RCTIGER)
         {
             fImpulse *= 30.0f;
         }
@@ -2254,7 +2253,7 @@ void CAutomobile::ProcessBuoyancy()
         ApplyMoveForce(BuoyancyForce);
         ApplyTurnForce(BuoyancyForce, CentreOfBuoyancy);
 
-        CVector vecOldMoveSpeed; // unused
+        CVector vecOldMoveSpeed;            // unused
 
         if ((GetModelIndex() == MODEL_SEASPAR || GetModelIndex() == MODEL_LEVIATHN) && fBuoyancyFraction < 3.0f && (GetMatrix().GetUp().z > -0.5f || fBuoyancyFraction < 0.6f))
         {
@@ -2375,9 +2374,7 @@ void CAutomobile::ProcessBuoyancy()
             {
                 vecWheelPos = m_aWheelColPoints[i].GetPosition() + 0.3f * GetMatrix().GetUp() - GetPosition();
                 vecWheelSpeed = GetSpeed(vecWheelPos);
-                // the rest of the loop body (splash particles) left no code
                 {
-                    // stand-in for the dropped splash code, kept for the stack frame's layout
                     CVector vecSplash(0.0f, 0.0f, 0.0f);
                 }
             }
@@ -2508,7 +2505,7 @@ void CAutomobile::ProcessControl()
             if (m_nNoOfStaticFrames > 10 || bForceStatic)
             {
                 if (!bForceStatic || m_nNoOfStaticFrames > 10)
-                    m_nNoOfStaticFrames = 10 + 1; // capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
+                    m_nNoOfStaticFrames = 10 + 1;            // capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
 
                 bSkipPhysics = true;
                 m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
@@ -2731,7 +2728,7 @@ void CAutomobile::ProcessControl()
                 else
                 {
                     bOkToChange = true;
-                    m_nBusDoorTimer = GEARCHANGE_INTERVAL; // the bus door timer doubles as the gear change timer
+                    m_nBusDoorTimer = GEARCHANGE_INTERVAL;            // the bus door timer doubles as the gear change timer
                 }
             }
 
@@ -3819,7 +3816,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         if (!(nOptionFlags & WHEELMATRIX_NO_HOVER_TILT))
             matrix.RotateY(fRhsWheel * -HALFPI);
 
-        if (!(nOptionFlags & WHEELMATRIX_NO_HOVER_SPRAY) && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
+        if (!(nOptionFlags & WHEELMATRIX_NO_HOVER_SPRAY) && CTimer::GetTicks30())            // see FxWheelEmitTimeStep
         {
             FxPrtMult_c fxMultsWater(1.0f, 1.0f, 1.0f, 0.2f, 0.5f, 0.0f, 0.05f);
 
@@ -4524,7 +4521,7 @@ void CAutomobile::Render()
 
 int32 CAutomobile::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 {
-    if (CNetVehiclePool::BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
+    if (CNetVehiclePool::BlockVehicleCollision(this, pEntity))            // sa-mp: /DisableVehicleCollisions
         return 0;
 
     m_nVehicleFlags.bVehicleColProcessed = true;
@@ -4993,7 +4990,7 @@ void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 
-    CVector Temp; // unused
+    CVector Temp;            // unused
 
     KillPedsInVehicle();
     KillPedsGettingInVehicle();
@@ -5079,7 +5076,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
     }
 
-    CVector Temp = GetPosition(); // unused
+    CVector Temp = GetPosition();            // unused
 
     KillPedsInVehicle();
 
@@ -5632,7 +5629,7 @@ void CAutomobile::ProcessAutoBusDoors()
 
 void CAutomobile::TankControl()
 {
-    if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_RHINO && CWorld::Players[0].PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING) // rhino
+    if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_RHINO && CWorld::Players[0].PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING)
     {
         if (pDriver && pDriver->IsPlayer())
         {
@@ -6021,7 +6018,7 @@ bool CAutomobile::GetTowHitchPos(CVector& vecResult, bool bGenericPosOk, CVehicl
 
 bool CAutomobile::GetTowBarPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh)
 {
-    if (GetModelIndex() == MODEL_TOWTRUCK || GetModelIndex() == MODEL_TRACTOR) // towtruck, tractor
+    if (GetModelIndex() == MODEL_TOWTRUCK || GetModelIndex() == MODEL_TRACTOR)
     {
         float fOffsetY = TOWTRUCK_OFFSET_Y;
         if (GetModelIndex() == MODEL_TRACTOR)
@@ -6124,7 +6121,7 @@ bool CAutomobile::SetTowLink(CVehicle* pTractor, bool bWarpPosition)
 
 bool CAutomobile::BreakTowLink()
 {
-    if (CNetVehiclePool::BlockBreakTowLink(this)) // sa-mp
+    if (CNetVehiclePool::BlockBreakTowLink(this))            // sa-mp
         return false;
     if (m_pTowingVehicle)
     {
@@ -6172,7 +6169,6 @@ void CAutomobile::PlaceOnRoadProperly()
     float CarLengthFront = pColData->m_pLineArray[FRONT_LEFT_WHEEL].m_vecStart.y;
     float CarLengthRear = -pColData->m_pLineArray[REAR_RIGHT_WHEEL].m_vecStart.y;
 
-    // front wheels
     VecAlongLength = GetMatrix().GetForward();
 
     RearPoint.x = GetPosition().x - CarLengthRear * VecAlongLength.x;
@@ -6220,7 +6216,6 @@ void CAutomobile::PlaceOnRoadProperly()
         StoredCollPolys[0].lighting = TestColPoint.GetLightingB();
     }
 
-    // rear wheels
     RearPoint.z = GetPosition().z;
 
     bHeightFound = false;
@@ -6263,7 +6258,6 @@ void CAutomobile::PlaceOnRoadProperly()
     FrontPoint.z += GetHeightAboveRoad();
     RearPoint.z += GetRearHeightAboveRoad();
 
-    // set the matrix
     GetMatrix().GetRight().x = (FrontPoint.y - RearPoint.y) / (CarLengthFront + CarLengthRear);
     GetMatrix().GetRight().y = -(FrontPoint.x - RearPoint.x) / (CarLengthFront + CarLengthRear);
     GetMatrix().GetRight().z = 0.0f;

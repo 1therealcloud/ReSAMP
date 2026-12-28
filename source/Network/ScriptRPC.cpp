@@ -80,8 +80,6 @@ static void SetMaterials(uint16 nObject, const std::vector<SObjectMaterial>& mat
     }
 }
 
-// ---- player ----
-
 static void Apply(const SSetPlayerName& call)
 {
     // sa-mp renames a remote only on status 1 but always takes the local name
@@ -142,7 +140,6 @@ static void Apply(const SSetPlayerWorldBounds& call)
 
 static void Apply(const SGivePlayerMoney& call)
 {
-    // as COMMAND_ADD_SCORE
     CWorld::Players[0].Score += call.nAmount;
 }
 
@@ -202,7 +199,6 @@ static void Apply(const SSetPlayerDrunkLevel& call)
 
 static void Apply(const SSetPlayerDrunkVisuals& call)
 {
-    // as COMMAND_SET_PLAYER_DRUNKENNESS
     CWorld::Players[0].PlayerPedData.m_nDrunkenness = (uint8)call.nVisuals;
     CWorld::Players[0].PlayerPedData.m_bFadeDrunkenness = false;
     if (call.nVisuals == 0)
@@ -329,7 +325,6 @@ static void Apply(const SSetPlayerWidescreen& call)
 {
     if (pChatWindow)
         pChatWindow->AddDebugMessage("Widescreen = %i", (int)call.bOn);
-    // as COMMAND_SWITCH_WIDESCREEN
     if (call.bOn)
         TheCamera.SetWideScreenOn();
     else
@@ -438,8 +433,6 @@ static void Apply(const SDeathMessage& call)
     pDeathWindow->AddMessage(szKiller, szVictim, nKillerColor, nVictimColor, call.nWeapon);
 }
 
-// ---- camera ----
-
 static void Apply(const SSetPlayerCameraPosition& call)
 {
     // as sa-mp's CCamera::Set: stop, detach, then COMMAND_SET_FIXED_CAMERA_POSITION
@@ -485,8 +478,6 @@ static void Apply(const SInterpolateCamera& call)
     else
         ScriptCameraTrackVector(call.vecFrom, call.vecTo, call.nTime, nMode);
 }
-
-// ---- objects ----
 
 static void Apply(const SCreateObject& call)
 {
@@ -554,8 +545,6 @@ static void Apply(const SAttachObjectToPlayer& call)
     pObject->AttachEntityToEntity(pPed, call.vecOffset, CVector(DEGTORAD(call.vecRot.x), DEGTORAD(call.vecRot.y), DEGTORAD(call.vecRot.z)));
 }
 
-// ---- actors ----
-
 static void Apply(const SSetActorAnimation& call)
 {
     const SAnimation& anim = call.animation;
@@ -581,8 +570,6 @@ static void Apply(const SSetActorHealth& call)
 {
     pNetGame->GetActorPool()->SetHealth(call.nActor, call.fHealth);
 }
-
-// ---- world ----
 
 static void Apply(const SSetPlayerMapIcon& call)
 {
@@ -622,8 +609,6 @@ static void Apply(const SUnknown125&) {}
 
 static void Apply(const SDestroyWeaponPickupEx&) {}
 
-// ---- vehicles ----
-
 static void Apply(const SMoveVehicleComponent& call)
 {
     // as COMMAND_REMOVE_VEHICLE_MOD: the component is an upgrade model id, not an upgrade slot
@@ -655,7 +640,6 @@ static void Apply(const SSetVehicleZAngle& call)
     CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(call.nVehicle);
     if (!pVehicle)
         return;
-    // as COMMAND_SET_CAR_HEADING
     float fAngle = call.fAngle;
     if (fAngle < 0.0f)
         fAngle += 360.0f;
@@ -737,8 +721,6 @@ static void Apply(const SRemovePlayerFromVehicle&)
         pPed->ExitVehicle();
 }
 
-// ---- spectating ----
-
 static void Apply(const STogglePlayerSpectating& call)
 {
     LocalPlayer()->ToggleSpectating(call.bToggle != 0);
@@ -762,8 +744,6 @@ static void Apply(const SSpectateVehicle& call)
     pLocal->m_byteSpectateMode = GetSpectateMode(call.nMode, 3);
     pLocal->SpectateVehicle(call.nVehicle);
 }
-
-// ---- hud / gui ----
 
 static void Apply(const SDisplayGametext& call)
 {
@@ -835,8 +815,6 @@ static void Apply(const SClickTextDraw& call)
         pTextDrawSelection->Disable();
 }
 
-// ---- gang zones ----
-
 static void Apply(const SGangZoneCreate& call)
 {
     pNetGame->GetGangZonePool()->New(call.nZone, call.fMinX, call.fMinY, call.fMaxX, call.fMaxY, call.nColor);
@@ -856,8 +834,6 @@ static void Apply(const SGangZoneStopFlash& call)
 {
     pNetGame->GetGangZonePool()->StopFlash(call.nZone);
 }
-
-// ---- registration ----
 
 static const SCallHandler s_aScriptCalls[] = {
     HandleCall<SSetPlayerName>(),

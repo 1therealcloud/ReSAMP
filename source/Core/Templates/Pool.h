@@ -8,10 +8,10 @@
 // a slot's flag byte: the top bit says it's free, the low seven count its reuses, and a handle (GetIndex) is the slot's
 // index above that byte
 #define POOL_FLAG_IS_FREE 0x80
-#define POOL_FLAG_IS_FREE_SHIFT 7 // the free bit's number
+#define POOL_FLAG_IS_FREE_SHIFT 7            // the free bit's number
 #define POOL_FLAG_REFERENCE_MASK 0x7f
-#define POOL_INDEX_SHIFT 8         // a handle's slot index is above its flag byte
-#define POOL_INDEX_FLAGS_MASK 0xff // a handle's flag byte
+#define POOL_INDEX_SHIFT 8
+#define POOL_INDEX_FLAGS_MASK 0xff
 
 template <typename T, typename S>
 class CPool
@@ -43,13 +43,10 @@ public:
         return m_nSize - GetNoOfUsedSpaces();
     }
     void Flush();
-    // NULL when the pool is full
     T* New();
-    // the slot of a handle
     T* New(int32 index);
     void Delete(T* pT);
-    // a handle's item, NULL if its slot is another one's by now or the handle is no handle at all
-    T* GetAt(int32 index);
+    T* GetAt(int32 index);            // a handle's item, NULL if its slot is another one's by now or the handle is no handle at all
     void SetNotFreeAt(int32 index);
     int32 GetIndex(T* pT);
     int32 GetJustIndex(T* pT);

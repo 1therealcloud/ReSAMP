@@ -50,9 +50,9 @@ struct CWatchStamp
 // what came since the last burst was taken
 struct CWatchBurst
 {
-    bool bNew;     // something that counts came in the last wait
-    bool bChanged; // a mod's file or folder, or too many changes to tell
-    bool bConfig;  // the profiles are read again
+    bool bNew;                // something that counts came in the last wait
+    bool bChanged;            // a mod's file or folder, or too many changes to tell
+    bool bConfig;             // the profiles are read again
     // the modloader.ini and .profiles ones, which may be the mod loader's own writes
     std::vector<std::string> configPaths;
 };
@@ -94,9 +94,6 @@ static std::string ToLowerPath(const char* pPath)
         c = (char)SDL_tolower((unsigned char)c);
     return lowered;
 }
-
-//------------------------------------
-// the watcher
 
 // the files the refresh takes: the mods' (no hidden ones, as CModFiles), every modloader.ini, and the .profiles
 // folders with their top level .ini files. The log and .data (the settings, the merged files) stay out, the mod
@@ -286,9 +283,6 @@ void CModLoader::IgnoreOwnChanges()
     s_ownWrites.swap(stamps);
 }
 
-//------------------------------------
-// the refresh
-
 void CModLoader::Rescan()
 {
     if (IsPresent())
@@ -458,7 +452,6 @@ void CModLoader::Refresh(bool bConfig)
         Log("Reloaded the gxt");
     }
 
-    // std.data
     std::vector<std::string> changedData;
     GetChangedStamps(dataBefore, dataAfter, changedData);
     std::sort(changedData.begin(), changedData.end());

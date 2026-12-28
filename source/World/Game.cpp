@@ -22,7 +22,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/NetGame.h" // sa-mp
+#include "../Network/NetGame.h"
 #include "../Peds/Clothes/Clothes.h"
 #include "../Peds/IK/BoneNode.h"
 #include "../Peds/IK/IKChain.h"
@@ -302,7 +302,7 @@ bool CGame::CanSeeWaterFromCurrArea()
 
 bool CGame::Shutdown()
 {
-    NetGameShutdown(); // sa-mp
+    NetGameShutdown();
 
     g_breakMan.Exit();
     g_interiorMan.Exit();
@@ -445,9 +445,6 @@ bool CGame::InitialiseRenderWare()
     m_pWorkingMatrix1 = rw::Matrix::create();
     m_pWorkingMatrix2 = rw::Matrix::create();
 
-    // vulkan loses no device, so the original's d3d9 restore callback (which reinits the real time shadows,
-    // the mirrors and sa-mp's device objects) has nothing to chain to
-
     return true;
 }
 
@@ -574,7 +571,6 @@ bool CGame::InitialiseCoreDataAfterRW()
         CLog::Print("! init: bone node manager failed");
         return false;
     }
-    // returns true only when the ik chain manager fails to initialise
     if (!g_ikChainMan.Init())
     {
         CLog::Print("! init: ik chain manager failed");

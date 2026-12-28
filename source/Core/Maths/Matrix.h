@@ -8,10 +8,10 @@ class CQuaternion;
 class CMatrix
 {
 public:
-    float xx, yx, zx, pad1; // right
-    float xy, yy, zy, pad2; // forward
-    float xz, yz, zz, pad3; // up
-    float tx, ty, tz, pad4; // translation
+    float xx, yx, zx, pad1;            // right
+    float xy, yy, zy, pad2;            // forward
+    float xz, yz, zz, pad3;            // up
+    float tx, ty, tz, pad4;            // translation
     rw::Matrix* m_pRwMat;
     uint32 m_owner;
 
@@ -21,8 +21,7 @@ public:
         m_owner = false;
     }
     CMatrix(const CMatrix&);
-    // the default lets ProcessCommands1900To1999 pass an RwMatrix * to SetMatrix
-    CMatrix(rw::Matrix*, bool = false);
+    CMatrix(rw::Matrix*, bool = false);            // the default lets ProcessCommands1900To1999 pass an RwMatrix * to SetMatrix
     explicit CMatrix(float s)
     {
         m_pRwMat = NULL;

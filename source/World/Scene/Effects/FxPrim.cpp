@@ -7,7 +7,6 @@ rw::BlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS] = {
     rw::BLENDDESTALPHA, rw::BLENDINVDESTALPHA, rw::BLENDDESTCOLOR, rw::BLENDINVDESTCOLOR, rw::BLENDSRCALPHASAT,
 };
 
-// a matrix entry stored as a signed 16-bit fraction
 #define FX_DIV32767(x) ((x) / FX_MATRIX_SCALE)
 
 FxPrimBP_c::FxPrimBP_c()

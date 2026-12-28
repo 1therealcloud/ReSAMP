@@ -8,9 +8,7 @@ class CEntity;
 class CQuadTreeNode;
 class CVector;
 
-// an IPL's name (IplDef's name), the 0 included
-#define IPLDEF_NAME_LENGTH 18
-// the IPL pool's size
+#define IPLDEF_NAME_LENGTH 18            // with the 0
 #define MAX_IPLDEFS 256
 
 typedef struct

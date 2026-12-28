@@ -3,13 +3,10 @@
 #include "../../../Core/Maths/Vector.h"
 #include "../../../Core/_types.h"
 
-// the skidmark slots (CSkidmarks::aSkidmarks) and a skidmark's points
 #define NUM_SKIDMARKS 32
 #define NUM_SKIDMARK_POINTS 16
 
-// how long a skidmark that's no longer laid takes to start fading and to go, in ms, by its points: a short one (fewer
-// than SKIDMARK_SHORT_POINTS), a medium one (fewer than SKIDMARK_MEDIUM_POINTS) and a long one, also used for a full
-// one or one whose blood changed
+// in ms, by how many points a skidmark has
 #define SKIDMARK_SHORT_POINTS 4
 #define SKIDMARK_MEDIUM_POINTS 9
 #define SKIDMARK_SHORT_FADE_TIME 2500
@@ -18,9 +15,7 @@
 #define SKIDMARK_MEDIUM_REMOVE_TIME 10000
 #define SKIDMARK_LONG_FADE_TIME 10000
 #define SKIDMARK_LONG_REMOVE_TIME 20000
-// RegisterOne adds a point at most this often (ms)
-#define SKIDMARK_POINT_INTERVAL 100
-// Render draws a skidmark this far above its points, and repeats the texture's V this often per point
+#define SKIDMARK_POINT_INTERVAL 100            // ms
 #define SKIDMARK_HEIGHT_ABOVE_GROUND 0.1f
 #define SKIDMARK_V_PER_POINT 5.01f
 
@@ -47,7 +42,6 @@ public:
     uint8 Status;
     bool bUpdatedThisFrame;
 
-    // Status's values: an active skidmark is still being laid; an inactive one fades out and is removed
     enum
     {
         EMPTY,

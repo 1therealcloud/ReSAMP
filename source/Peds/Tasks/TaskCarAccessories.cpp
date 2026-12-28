@@ -1441,7 +1441,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(CPed* pPed)
     CCarEnterExit::RemoveGetInAnims(*pPed);
     CCarEnterExit::AddInCarAnim(*m_pTargetVehicle, pPed, true);
     // sa-mp: keep the weapon in the vehicle (no RemoveWeaponWhenEnteringVehicle)
-    if (m_pTargetVehicle->m_nVehicleFlags.bIsBus && m_pTargetVehicle->GetModelIndex() != MODEL_BUS) // the bus model
+    if (m_pTargetVehicle->m_nVehicleFlags.bIsBus && m_pTargetVehicle->GetModelIndex() != MODEL_BUS)            // the bus model
         pPed->m_nPedFlags.bRenderPedInCar = false;
     else
         pPed->m_nPedFlags.bRenderPedInCar = true;
@@ -1981,7 +1981,6 @@ bool CTaskSimpleCarSlowDragPedOut::ProcessPed(CPed* pPed)
             }
             if (pTargetPed)
             {
-                // sa-mp: no jacking speech
             }
         }
     }
@@ -2380,7 +2379,6 @@ bool CTaskComplexCarSlowBeDraggedOutAndStandUp::MakeAbortable(CPed* pPed, const 
 
 CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask(const int iSubTaskType, CPed* pPed)
 {
-    // the group as an AssocGroupId, as in CTaskSimpleCarSlowDragPedOut::ProcessPed
     CTask* pSubTask = NULL;
     switch (iSubTaskType)
     {
@@ -2553,7 +2551,6 @@ bool CTaskSimpleBikeJacked::ProcessPed(CPed* pPed)
         {
             if (m_pDraggingPed)
             {
-                // sa-mp: no jacking speech
             }
             m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_pTargetVehicle->GetRideAnimData()->m_animGroup, ANIM_BIKE_HIT, 8.0f);
             m_pAnim->SetFinishCallback(FinishAnimBikeHitCB, this);

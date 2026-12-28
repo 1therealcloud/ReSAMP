@@ -97,7 +97,6 @@ CVector aStdBonePosisions[303] = {
     CVector(0.1f, 0.0f, 0.5f),   CVector(-0.1f, 0.0f, 0.5f),
 };
 
-// tweak values
 static const float PED_SLOPE_PITCH_RATE = 0.75f;
 // unread: both returning rates read PED_SLOPE_RETURN_RATE
 extern const float PED_SLOPE_PITCH_RATE_SLOW;
@@ -3398,7 +3397,6 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift
             bSkipCol = true;
             m_nPhysicalFlags.bSkipLineCol = true;
         }
-        // 342: a model index
         else if (pObject->GetModelIndex() == MODEL_GRENADE && pObject->GetMatrix().GetTranslate().z < GetMatrix().GetTranslate().z)
         {
             bSkipCol = true;
@@ -3414,7 +3412,6 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift
             bForceBuildingCol = true;
         }
     }
-    // 441, 564, 594: model indices
     else if (pPhysical->GetModelIndex() == MODEL_RCBANDIT || pPhysical->GetModelIndex() == MODEL_RCTIGER || pPhysical->GetModelIndex() == MODEL_RCCAM)
     {
         bSkipCol = true;
@@ -3608,7 +3605,6 @@ void CPed::SetPedPositionInCar()
         ((CBike*)m_pMyVehicle)->CalculateLeanMatrix();
         Matrix = ((CBike*)m_pMyVehicle)->m_LeanMatrix;
     }
-    // 532: a model index; car node 1
     else if (m_pMyVehicle->GetModelIndex() == MODEL_COMBINE)
     {
         float fChassisZPos = 0.0f;
@@ -3755,7 +3751,6 @@ CEntity* CPed::AttachPedToEntity(CEntity* pEnt, CVector vecPos, uint16 nHeading,
         {
             SetWeaponCamMode(CCam::MODE_CAMERA);
         }
-        // 338: a model index
         else if (pEnt->GetModelIndex() == MODEL_POOLCUE && !CWeaponInfo::GetWeaponInfo(nWeaponType, WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
         {
             SetWeaponCamMode(CCam::MODE_AIMWEAPON_ATTACHED);

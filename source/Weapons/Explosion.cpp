@@ -237,7 +237,7 @@ void CExplosion::Update()
         // vehicle explosions throw up to three jets of burning fuel for their first 200 ms (AddExplosion picks them)
         if ((pExplosion->m_eExplosionType == EXP_TYPE_CAR || pExplosion->m_eExplosionType == EXP_TYPE_CAR_QUICK || pExplosion->m_eExplosionType == EXP_TYPE_BOAT ||
              pExplosion->m_eExplosionType == EXP_TYPE_HELI) &&
-            pExplosion->m_fuelTime <= 200 && CTimer::GetTicks30()) // jets once per 30 Hz tick, at any frame rate as at 30 fps
+            pExplosion->m_fuelTime <= 200 && CTimer::GetTicks30())            // jets once per 30 Hz tick, at any frame rate as at 30 fps
         {
             for (int32 i = 0; i < NUM_EXPLOSION_FUEL_JETS; i++)
             {

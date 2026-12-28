@@ -1,4 +1,3 @@
-// the audio output on openal soft in DirectSound's place (AEAudioMixer.h)
 #include "AEAudioMixer.h"
 
 #include "../../Core/FileMgr.h"
@@ -461,7 +460,6 @@ bool CAEAudioMixer::Initialise(uint32 sampleRate)
     alDistanceModel(AL_NONE);
     alDopplerFactor(0.0f);
 
-    // silent until the game sets its reverb
     alGetError();
     alGenEffects(1, &m_nReverbEffect);
     alGenAuxiliaryEffectSlots(1, &m_nReverbSlot);
@@ -614,7 +612,6 @@ void CAEAudioMixer::SetReverb(const tAEReverb& reverb)
     alAuxiliaryEffectSlotf(m_nEchoSlot, AL_EFFECTSLOT_GAIN, m_bMuted ? 0.0f : m_fEchoGain);
 }
 
-// the game's underwater room level, -12 db
 void CAEAudioMixer::SetUnderwaterReverb()
 {
     if (!m_nReverbSlot)

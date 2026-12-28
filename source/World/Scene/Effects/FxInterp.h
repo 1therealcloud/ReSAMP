@@ -2,11 +2,8 @@
 
 #include "../../../Core/_types.h"
 
-// a time or key stored as 8.8 fixed point
 #define FX_DIV256(x) ((x) / 256.0f)
-// the fixed-point scales the effects' files are loaded into: times, FxInterpInfoU255_c's keys, a system's cull distance
-// and FxSystem_c's const time are in 256ths (FX_DIV256 reads them back); FxInterpInfo32_c's keys in 1000ths and
-// FxInterpInfo255_c's in 128ths
+// the files' fixed point: times and most keys are in 256ths
 #define FX_FIXED_SCALE 256.0f
 #define FX_KEY32_SCALE 1000.0f
 #define FX_KEY255_SCALE 128.0f

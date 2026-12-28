@@ -3,7 +3,6 @@
 #include "../../Core/_types.h"
 #include "CustomPipelinesCommon.h"
 
-// the pipeline's ID (GetPipelineID) and its plugin's
 #define CUSTOM_BUILDING_DN_PIPE_ID 0x53F20098
 #define rwID_EXTRAVERTCOLOURPLUGIN 0x253F2F9
 
@@ -20,7 +19,6 @@ class CCustomBuildingDNPipeline
     static float m_fDNBalanceParam;
     static uint32 m_AtmDNWorkingIndex;
     static rw::bool32 m_bCameraChange;
-    // steps m_bCameraChange and sets m_AtmDNWorkingIndex
     friend void UpdateDNWorkingIndex(uint32 index);
     friend void nvc(rw::Atomic* pAtomic, rw::bool32 bForce);
 
@@ -58,9 +56,7 @@ public:
     static float GetFxEnvShininess(rw::Material* pMaterial);
 };
 
-// steps m_bCameraChange (& 0xF) and sets m_AtmDNWorkingIndex to its argument
-void UpdateDNWorkingIndex(uint32 index);
+void UpdateDNWorkingIndex(uint32 index);            // steps m_bCameraChange (& 0xF) and sets m_AtmDNWorkingIndex to its argument
 
-// the night vertex colour switch for an atomic and for a clump's atomics
-void nvc(rw::Atomic* pAtomic, rw::bool32 bForce);
+void nvc(rw::Atomic* pAtomic, rw::bool32 bForce);            // the night vertex colour switch for an atomic and for a clump's atomics
 void nvcClump(rw::Clump* pClump, rw::bool32 bForce);

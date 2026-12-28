@@ -19,7 +19,6 @@
 bool CModFiles::ms_bActive;
 bool CModFiles::ms_bHasTexts;
 
-// every mod's files in load order
 static std::vector<std::unique_ptr<CModFile>> s_files;
 static std::vector<const CModFile*> s_streamFiles;
 // file name -> the replacing file's path, the last mod's
@@ -127,9 +126,6 @@ SDL_IOStream* CModFiles::OpenStream(const std::string& absPath)
     return IsPacked(absPath) ? ZstdIOFromFile(absPath.c_str()) : SDL_IOFromFile(absPath.c_str(), "rb");
 }
 
-//------------------------------------
-// classification
-
 // the files std.fx loads by name, wherever they are
 static const char* const s_fxFiles[] = {
     "loadscs.txd", "hud.txd",    "fonts.txd",    "pcbtns.txd",   "fronten1.txd", "fronten2.txd", "fronten_pc.txd", "vehicle.txd",  "particle.txd", "effectspc.txd",
@@ -178,7 +174,6 @@ static eModFileType ClassifyFile(const CModFile& file)
     if (strcmp(ext, "img") == 0)
         return MODFILE_ARCHIVE;
 
-    // the folder the file is in
     std::string folder;
     if (file.nameOffset != 0)
     {
@@ -261,9 +256,6 @@ static eModFileType Classify(const CModFile& file)
         return MODFILE_IGNORED;
     return type;
 }
-
-//------------------------------------
-// the index
 
 static void AddFile(const CMod& mod, const std::string& relPath, const std::string& absPath, const DirectoryEntry& entry)
 {
@@ -594,9 +586,6 @@ void CModFiles::RegisterOverride(const char* gamePath, const char* realPath)
     UpdateState();
     SDL_UnlockRWLock(s_pLock);
 }
-
-//------------------------------------
-// lookups
 
 template <class T>
 static const char* FindIn(const T& map, const char* key)

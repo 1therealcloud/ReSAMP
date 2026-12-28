@@ -20,7 +20,6 @@ static char s_title[64];
 static SDL_Window* s_pWindow;
 // what the code said before it raised the error, empty for a fault
 static char s_reason[512];
-// the same for the log
 static char s_reasonUtf8[1024];
 
 static void SDLCALL MinimizeWindow(void*)

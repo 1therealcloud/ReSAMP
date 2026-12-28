@@ -21,8 +21,7 @@ public:
     {
         return GetRandomNumber();
     }
-    // the game expects msvc's 15-bit rand, glibc's goes to 2^31 and overran the ranges
-    static constexpr int32 RANDOM_MAX = 0x7fff;
+    static constexpr int32 RANDOM_MAX = 0x7fff;            // the game expects msvc's 15-bit rand, glibc's goes to 2^31 and overran the ranges
     static int32 GetRandomNumber()
     {
         // each thread has its own row, a job's would depend on which one ran it

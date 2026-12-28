@@ -10,9 +10,9 @@ public:
     // what went through here, a pool is one block. without the gpu's memory and what the c libraries take themselves
     struct Stats
     {
-        int64 used;       // bytes
-        int64 blocks;     // not freed yet
-        uint64 allocated; // blocks since the start
+        int64 used;            // bytes
+        int64 blocks;
+        uint64 allocated;            // blocks since the start
     };
 
     static void* Malloc(size_t size, uint32);

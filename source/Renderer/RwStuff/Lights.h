@@ -2,8 +2,7 @@
 
 #include "../../Core/_types.h"
 
-// the jobs that draw the scene's parts
-#define NUM_SCENE_PART_JOBS 2
+#define NUM_SCENE_PART_JOBS 2            // the jobs that draw the scene's parts
 
 // the thread's: a part of the frame's draws on a worker has lights of its own (LightsBeginPart)
 extern thread_local rw::Light* pAmbient;

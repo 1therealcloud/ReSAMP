@@ -4,12 +4,9 @@
 
 class CPed;
 
-// the heat haze's particles (hpX, hpY and hpS: a scanned rectangle each)
 #define NUM_HEAT_HAZE_PARTICLES 180
-// the grain texture's width and height (Initialise fills it with random bytes)
 #define GRAIN_RASTER_SIZE 256
-// infrared vision: a dead ped's heat goes from red to blue over this many ms
-#define INFRARED_DEATH_FADE_TIME 10000.0f
+#define INFRARED_DEATH_FADE_TIME 10000.0f            // how long a dead ped's heat goes from red to blue, in ms
 
 class CPostEffects
 {
@@ -66,7 +63,6 @@ public:
     static void ScriptNightVisionSwitch(bool n);
     static void ScriptInfraredVisionSwitch(bool n);
     static void ScriptHeatHazeFXSwitch(bool n);
-    // once a frame, before anything is drawn: which effects there are and the player's speed
     static void BeforeRender();
     static void Render();
     static void ColourFilter(rw::RGBA col1, rw::RGBA col2);
@@ -86,8 +82,7 @@ public:
     static void DrawQuadSetDefaultUVs();
     static rw::Raster* RasterCreatePostEffects(rw::Rect rect);
 
-    // set back to true every frame
-    static bool m_bSpeedFXUserFlagCurrentFrame;
+    static bool m_bSpeedFXUserFlagCurrentFrame;            // set back to true every frame
     static void SpeedFXDisableForThisFrame()
     {
         m_bSpeedFXUserFlagCurrentFrame = false;
@@ -96,7 +91,6 @@ public:
 
 private:
     static rw::Raster* pRasterFrontBuffer;
-    // the grain texture Initialise makes and Close destroys
     static rw::Raster* m_pGrainRaster;
     static bool m_bRainEnable;
 };

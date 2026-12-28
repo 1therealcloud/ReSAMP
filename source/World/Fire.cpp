@@ -37,8 +37,7 @@
 
 CFireManager gFireManager;
 
-// ray traced lights: a fire's light, how far over the flames, how much further than the original's it reaches, how
-// much further each strength on from 1 and its colour
+// ray traced lights: a fire's light, its height is over the flames
 static const float RT_FIRE_LIGHT_HEIGHT = 1.0f;
 static const float RT_FIRE_LIGHT_RANGE_SCALE = 1.4f;
 static const float RT_FIRE_LIGHT_RANGE_PER_STRENGTH = 0.5f;
@@ -353,7 +352,7 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
 
                 m_Fires[FireIndex].m_Strength -= (fStrength / FIRE_WATER_EXTINGUISH_STEPS) * CTimer::GetTimeStep();
 
-                if (CTimer::GetTicks30()) // see FxWheelEmitTimeStep
+                if (CTimer::GetTicks30())            // see FxWheelEmitTimeStep
                 {
                     rw::V3d pos = m_Fires[FireIndex].m_vLocation;
                     pos.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.01f;
@@ -693,7 +692,6 @@ void CFire::ProcessFire()
         }
     }
 
-    // rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
         if (m_nNumGenerationsAllowed > 0 && (CGeneral::GetRandomNumber() & 127) == 0)
@@ -718,7 +716,6 @@ void CFire::ProcessFire()
         }
     }
 
-    // rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
     for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
         if (m_Strength <= 2.0f && m_nNumGenerationsAllowed && (CGeneral::GetRandomNumber() & 15) == 0)

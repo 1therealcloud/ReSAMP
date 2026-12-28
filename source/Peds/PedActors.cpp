@@ -8,7 +8,6 @@
 #include "PedIntelligence.h"
 #include "Tasks/TaskBasic.h"
 
-// sa-mp's CActor ctor: COMMAND_CREATE_CHAR and the script setup that follows it
 CPed* CPed::CreateScriptActor(int iSkin, const CVector& vecPos, float fRotation)
 {
     // COMMAND_CREATE_CHAR, pedtype 5 one unit below the requested position
@@ -32,7 +31,6 @@ CPed* CPed::CreateScriptActor(int iSkin, const CVector& vecPos, float fRotation)
     return pPed;
 }
 
-// sa-mp's CActor dtor
 void CPed::DestroyScriptActor(CPed* pPed)
 {
     CWorld::Remove(pPed);
@@ -50,7 +48,6 @@ void CPed::SetActorProofs(bool bInvulnerable)
     m_nPhysicalFlags.bNotDamagedByMelee = bInvulnerable;
 }
 
-// CActor::SetHealth, kills through COMMAND_EXPLODE_CHAR_HEAD at <= 0
 void CPed::SetActorHealth(float fHealth)
 {
     m_nHealth = fHealth;
@@ -75,7 +72,6 @@ void CPed::NetKill()
 
 void CPed::SetActorRotation(float fAngle)
 {
-    // as sa-mp's CActor::SetRotation: only the desired heading, the ped turns to it; outside 0..360 is 0
     float fRad;
     if (fAngle > 360.0f || fAngle < 0.0f)
         fRad = 0.0f;

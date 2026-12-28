@@ -11,8 +11,7 @@ enum
     CARPLATEMGR_PLATEDESIGN_NUM,
 };
 
-// a plate's text (CreatePlateTexture's raster is one row of them) and platecharset's characters: 8 x 16 pixels of 32
-// bits, 32 bytes a row
+// a character is 8 x 16 pixels of 32 bits
 #define CARPLATE_NUM_CHARS 8
 #define CARPLATE_CHAR_WIDTH 8
 #define CARPLATE_CHAR_HEIGHT 16

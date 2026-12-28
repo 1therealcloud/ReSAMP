@@ -145,7 +145,6 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
             m_pBoxArray[i] = cCol.m_pBoxArray[i];
     }
 
-    // the planes are the old triangles'
     CCollision::RemoveTrianglePlanes(this);
     if (cCol.m_nNoOfTriangles == 0)
     {
@@ -245,7 +244,6 @@ CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
     return *this;
 }
 
-// the pointer aligned slot after the planes: the tree's
 static CColTriangleBvh** TreeSlot(CColTrianglePlane* aPlanes, int32 nTriangles)
 {
     uintptr_t ptr = (uintptr_t)&aPlanes[nTriangles];
@@ -261,7 +259,6 @@ void CCollisionData::CalculateTrianglePlanes()
     if (m_pTrianglePlaneArray)
         return;
 
-    // room for the tree's pointer after the planes, at a pointer's boundary
     CColTrianglePlane* aPlanes = (CColTrianglePlane*)CMemoryMgr::Malloc(m_nNoOfTriangles * sizeof(CColTrianglePlane) + 2 * sizeof(void*), 0);
 
     for (int32 i = 0; i < m_nNoOfTriangles; i++)
@@ -462,7 +459,6 @@ void CColModel::RemoveTrianglePlanes()
         m_pColData->RemoveTrianglePlanes();
 }
 
-// the third bit starts set
 CColModel::CColModel() : m_pColData(NULL), m_level(0), m_hasCollisionVolumes(false), m_useSingleAlloc(false)
 {
     m_deleteUncompressed = true;

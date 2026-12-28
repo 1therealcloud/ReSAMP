@@ -19,7 +19,6 @@ CEventGroup::~CEventGroup()
     Flush();
 }
 
-// delete every event
 void CEventGroup::Flush()
 {
     int i;

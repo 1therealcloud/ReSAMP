@@ -7,8 +7,6 @@
 
 class CEntity;
 
-// the special effects' arrays: the bullet traces, the motion blur streaks and each streak's points, the user's 3d
-// markers and direction arrows (the script's), the 3d markers and the checkpoints
 #define MAX_NUM_BULLET_TRACES 16
 #define MAX_NUM_MOTIONBLUR_STREAKS 4
 #define MOTIONBLUR_STREAK_POINTS 3
@@ -16,20 +14,15 @@ class CEntity;
 #define MAX_NUM_DIRECTION_ARROWS 5
 #define MAX_NUM_3DMARKERS 32
 #define MAX_NUM_CHECKPOINTS 32
-// the m_nType of a free 3d marker and of a free checkpoint
 #define MARKER3D_FREE 257
 #define CHECKPOINT_FREE 257
-// C3dMarker::m_roofHeight when there's no roof over the marker
-#define MARKER3D_NO_ROOF_HEIGHT 65535.0f
-// the usual pulse fraction of a new 3d marker or checkpoint
+#define MARKER3D_NO_ROOF_HEIGHT 65535.0f            // no roof over the marker
 #define MARKER3D_DEFAULT_PULSE_FRACTION 0.25f
-// C3dMarkers::BeforeRender: a marker's greatest camera range to be drawn (a torus's always is). PlaceMarker: an arrow or cone
-// shrinks from the far to the near camera range, and a marker fades within this of its size
-#define MARKER3D_RENDER_RANGE 150.0f
+#define MARKER3D_RENDER_RANGE 150.0f            // a marker's greatest camera range to be drawn, a torus's always is
 #define MARKER3D_SHRINK_FAR_RANGE 25.0f
 #define MARKER3D_SHRINK_NEAR_RANGE 5.0f
 #define MARKER3D_FADE_RANGE 12.0f
-// CBrightLights: a light is registered within the far distance of the camera, and drawn fully bright within the near
+// registered within the far distance of the camera, fully bright within the near
 #define BRIGHTLIGHT_FULL_DIST 45.0f
 #define BRIGHTLIGHT_MAX_DIST 60.0f
 
@@ -93,7 +86,6 @@ public:
     uint8 Red;
     uint8 Green;
     uint8 Blue;
-    // Type's values
     enum
     {
         NONE,
@@ -179,7 +171,6 @@ static const rw::RGBA COLMISSIONMARKER = {255, 0, 0, 255};
 static const rw::RGBA COLMISSIONTUBE = {255, 0, 0, 32};
 static const rw::RGBA COLMISSIONTORUS = {255, 0, 0, 255};
 
-// C3dMarker::m_nType's values (and C3dMarkers::m_pRpClumpArray's slots); a free marker has type 257
 enum
 {
     MARKER3D_ARROW,
@@ -281,7 +272,6 @@ public:
     static void User3dMarkerDelete(int32 n);
 };
 
-// CCheckpoint::m_nType's values; a free checkpoint has type 257
 enum
 {
     CHECKPOINT_TUBE,
@@ -337,8 +327,6 @@ public:
     static void Init();
     static void Shutdown();
     static void Update();
-    // once a frame, before anything is drawn: copies what's drawn, frees the markers not used any more and puts the
-    // checkpoints'
     static void BeforeRender();
     static void Render();
 };
@@ -346,7 +334,6 @@ public:
 class CMirrors
 {
 public:
-    // TypeOfMirror's values
     enum
     {
         MIRTYPE_NONE,

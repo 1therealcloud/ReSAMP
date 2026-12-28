@@ -173,7 +173,6 @@ void Interior_c::CalcMatrix(rw::V3d* pos)
     m_mat.rotate(&rotAxis, m_box->m_rot, rw::COMBINEREPLACE);
     m_mat.translate(pos, rw::COMBINEPOSTCONCAT);
 
-    // m_mat is passed as both matrices
     rw::Matrix::mult(&m_mat, &m_mat, m_pInteriorGroup->GetEntity()->GetRwMatrix());
 }
 

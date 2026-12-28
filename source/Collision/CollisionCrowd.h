@@ -7,9 +7,7 @@ class CPhysical;
 class CCollisionCrowd
 {
 public:
-    // around the collision passes in CWorld::Process, after CCollisionGrid::Begin
     static void Begin();
     static void End();
-    // the ped's contacts with the others of the crowd are solved here
     static bool IsIn(CPhysical* pPhysical);
 };

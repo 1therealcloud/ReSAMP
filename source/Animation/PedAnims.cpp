@@ -1960,7 +1960,6 @@ void CPed::ApplyPackedAnimation(uint32 dwPacked)
         ProcessParachuteEvent(szName);
 }
 
-// anims whose block isn't loaded yet, played once it is
 struct PendingAnimation
 {
     CPed* pPed;

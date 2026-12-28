@@ -21,6 +21,5 @@ private:
 public:
     void SetKey(const uint8* pbKey, uint8 bytXORKey);
 
-    // whole 8 byte blocks only. the key goes on changing from call to call
-    void DecryptData(uint32 dwLength, uint8* pbData);
+    void DecryptData(uint32 dwLength, uint8* pbData);            // whole 8 byte blocks only. the key goes on changing from call to call
 };

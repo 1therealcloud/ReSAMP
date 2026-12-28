@@ -22,18 +22,16 @@ enum
     SHAD_TYPE_SCRIPT_OIL,
 };
 
-// CShadows' arrays: the shadows stored to be rendered this frame, the static shadows, the permanent ones (oil, blood)
-// and the polygon bunches the static shadows are cut into, with each bunch's greatest number of points
 #define MAX_STORED_SHADOWS 48
 #define MAX_STATIC_SHADOWS 48
 #define MAX_PERMANENT_SHADOWS 48
 #define MAX_POLYBUNCHES 360
 #define MAX_POLYBUNCH_POINTS 7
-// ShadowIndexList: a fan of 8 triangles over a polygon bunch's points, 3 indices each
+// a fan over a polygon bunch's points, 3 indices each
 #define NUM_SHADOW_FAN_TRIANGLES 8
 #define SHADOW_INDEX_LIST_SIZE 24
 
-// the shadow texture numbers the script passes to the short StoreShadowToBeRendered
+// the scripts' numbers
 #define SHADOWTEX_CAR 1
 #define SHADOWTEX_PED 2
 #define SHADOWTEX_EXPLOSION 3
@@ -41,24 +39,18 @@ enum
 #define SHADOWTEX_HEADLIGHTS 5
 #define SHADOWTEX_BLOODPOOL 6
 
-// the usual shadow depth (how far down a shadow is cast) and StoreStaticShadow's usual distance it's drawn up to
-#define SHADOW_DEFAULT_DEPTH 15.0f
+#define SHADOW_DEFAULT_DEPTH 15.0f            // how far down a shadow is cast
 #define STATIC_SHADOW_DEFAULT_DRAW_DIST 40.0f
 
-// StoreShadowForVehicle: the shadow's depth, the greatest distance from the camera of a plane's or heli's, a huge
-// plane's and any other vehicle's shadow, and a flying player's depth
-#define VEHICLE_SHADOW_DEPTH 4.5f
+#define VEHICLE_SHADOW_DEPTH 4.5f            // how far down it's cast
 #define VEHICLE_SHADOW_FLYING_DIST 144.0f
 #define VEHICLE_SHADOW_HUGEPLANE_DIST 288.0f
 #define VEHICLE_SHADOW_DIST 18.0f
 #define VEHICLE_SHADOW_PLAYER_FLYING_DEPTH 50.0f
-// StoreCarLightShadow's greatest distance from the camera
-#define CAR_LIGHT_SHADOW_DIST 27.0f
+#define CAR_LIGHT_SHADOW_DIST 27.0f            // from the camera
 
-// UpdateStaticShadows: a tree's static shadow lasts this long (ms) without an update
-#define TREE_SHADOW_KEEP_TIME 5000
-// UpdatePermanentShadows: burnt-out oil stays this long (ms), and its fire spreads to oil this near
-#define OIL_DONE_BURNING_TIME 2000
+#define TREE_SHADOW_KEEP_TIME 5000            // ms, without an update
+#define OIL_DONE_BURNING_TIME 2000            // ms
 #define OIL_FIRE_SPREAD_DIST 3.0f
 
 struct CStoredShadow
@@ -175,7 +167,6 @@ public:
                                     float ShadowSideY);
     static void StoreShadowForPole(CEntity* pPole, float OffsetX, float OffsetY, float ShiftUp, float Length, float Width, uint32 Number);
     static void SetRenderModeForShadowType(uint8 ShadowType);
-    // once a frame, before anything is drawn: puts what's stored on the world's polygons, the drawing has a copy
     static void BeforeRender();
     static void RenderStoredShadows();
     static void RenderStaticShadows();

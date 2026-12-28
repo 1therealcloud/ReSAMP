@@ -30,15 +30,12 @@ class CRpcQueue
 public:
     static void SetHandler(const SCallHandler& handler);
     static bool HasHandler(uint8 nId);
-    // runs it, now or when its turn comes
-    static void Add(std::unique_ptr<CNetMessage> pCall);
-    // there and then, past the plugins' hook
-    static void RunNow(const CNetMessage& call);
+    static void Add(std::unique_ptr<CNetMessage> pCall);            // runs it, now or when its turn comes
+    static void RunNow(const CNetMessage& call);                    // there and then, past the plugins' hook
     // the sync of a player or vehicle whose call still waits is kept for it: a player that stops or pauses then sends no
     // other. false if it's not to wait, it's taken otherwise
     static bool KeepSync(std::unique_ptr<CNetMessage>& pPacket);
-    // once a frame, before what's new is received
-    static void Process();
+    static void Process();            // once a frame, before what's new is received
     // all that wait, now: the connection's gone and nothing comes after them
     static void Flush();
     static void Clear();

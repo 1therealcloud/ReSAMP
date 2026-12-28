@@ -463,7 +463,7 @@ bool SAttachObjectToPlayer::Read(RakNet::BitStream& bs)
 
 bool SInitMenu::Read(RakNet::BitStream& bs)
 {
-    uint32 bColumns = 0; // read as 4 bytes
+    uint32 bColumns = 0;            // read as 4 bytes
     ReadAll(bs, nMenu, bColumns);
     ReadChars(bs, title, 32);
     ReadAll(bs, fX, fY, fColumn1Width);

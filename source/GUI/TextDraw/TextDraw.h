@@ -10,7 +10,7 @@
 // wire layout of RPC_ShowTextDraw
 struct TextDrawTransmit
 {
-    uint8 flags; // 1 box, 2 left, 4 right, 8 center, 16 proportional
+    uint8 flags;            // 1 box, 2 left, 4 right, 8 center, 16 proportional
     float letterWidth, letterHeight;
     uint32 letterColor;
     float lineWidth, lineHeight;

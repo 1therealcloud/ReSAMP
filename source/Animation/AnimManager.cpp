@@ -561,13 +561,12 @@ typedef struct
 } IFFBlockHeader;
 
 // the old format's INFO block: the animation count (an int32), then the block's name
-#define IFF_INFO_BLOCK_MAX_SIZE 256 // LoadAnimFile's buffer for it
+#define IFF_INFO_BLOCK_MAX_SIZE 256
 
 #define ROUNDSIZE(size)                                                                                                                                                            \
     if ((size) & 3)                                                                                                                                                                \
     (size) += 4 - ((size) & 3)
 
-// finds the block or adds it, NULL once all the blocks are taken
 CAnimBlock* CAnimManager::AddAnimBlock(const char* pName)
 {
     CAnimBlock* pAnimBlock = GetAnimationBlock(pName);

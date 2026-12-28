@@ -96,7 +96,6 @@ void LogStartup(int argc, char** argv)
     CLog::Print("gta_sa %s build %d, %s %d %d (%s %d-bit, Vulkan)", config, GetBuildNumber(), aMonthNames[BUILD_MONTH - 1], BUILD_DAY, BUILD_YEAR, system, (int)sizeof(void*) * 8);
     CLog::Print("commit[%s] branch[%s]", BUILD_COMMIT, BUILD_BRANCH);
 
-    // the server's password stays out of the log
     std::string commandLine;
     for (int32 i = 1; i < argc; i++)
     {
@@ -108,7 +107,6 @@ void LogStartup(int argc, char** argv)
     CLog::Print("command line: %s", commandLine.c_str());
     CLog::Print("");
 
-    // the log is utf-8, the paths are in the system's charset
     char path[GAME_MAX_PATH * UTF8_MAX_CHAR + 1];
     SystemToUtf8(CFileMgr::GetRootDirectory(), path, sizeof(path));
     CLog::Print("* game folder: %s", path);

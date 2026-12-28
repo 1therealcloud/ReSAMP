@@ -1,5 +1,5 @@
 #include "HandlingMgr.h"
-// for MIN_HORIZONTAL_ACCEL
+
 #include "../Core/FileMgr.h"
 #include "../Core/Maths/Maths.h"
 #include "../ModLoader/DataMerge.h"

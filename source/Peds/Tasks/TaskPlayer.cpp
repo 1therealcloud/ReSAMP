@@ -44,7 +44,6 @@ const float FIGHTER_NOLOCK_BREAKFIGHT_COUNTER = 2000.0f;
 static const float SWIM_AI_TARGET_RANGE = 1.0f;
 static const float SWIM_PLAYER_TARGET_RANGE = 0.5f;
 
-// tweak values
 static const float SWIM_HEADING_RATE = -0.03f;
 static const float SWIM_PITCH_RATE = 0.02f;
 static const float SWIM_ROLL_RATE = 0.04f;
@@ -63,12 +62,10 @@ static const float SWIM_DIVE_GO_VERT = 0.001f;
 static const float SWIM_JUMP_LAUNCH_FORCE = 8.0f;
 static const float SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM = 0.25f;
 
-// swim heights and resistance tweaks
 static const float SWIM_IDLE_HEIGHT_BELOW_WATER = 0.55f;
 static const float SWIM_BREAST_HEIGHT_BELOW_WATER = 0.4f;
 static const float SWIM_CRAWL_HEIGHT_BELOW_WATER = 0.2f;
 static const float SWIM_UWATER_FLOAT_UP = 0.01f;
-// used by CTaskSimpleSwim::ProcessSwimmingResistance
 static const float SWIM_WATER_RESISTANCE_BASE = 0.9f;
 static const float SWIM_BUOYANCY_BOB_SPEED_LIMIT = 0.1f;
 static const float SWIM_BUOYANCY_BOB_RATE = 0.02f;
@@ -80,7 +77,7 @@ static const float SWIM_SURFACE_UWATER_HEIGHT = 0.65f;
 static const float SWIM_HEAD_ABOVE_ROOT = 0.6f;
 
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() :
-    CTaskSimple(), m_nPlayerIdlesAnimBlock(-1), // the player idle anims are never loaded
+    CTaskSimple(), m_nPlayerIdlesAnimBlock(-1),            // the player idle anims are never loaded
     m_fControlSprint(0.0f)
 {
     m_nLastFrameProcessed = CTimer::m_FrameCounter;
@@ -567,7 +564,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed* pPlayerPed)
     float maxAccel = CTimer::GetTimeStep() * PLAYER_MOVE_BLEND_ACCEL;
     uint32 nBreakOutCommand = 0;
 
-    // mouse aiming
     if (pPlayerPed->m_pEntLockOnTarget || (CCamera::m_bUseMouse3rdPerson && pPad->GetTarget()))
     {
         moveBlendRatio = vec2dStickVector.Magnitude();
@@ -718,7 +714,6 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed* pPlayerPed)
 
 void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed* pPlayerPed)
 {
-    // blend delta for standing up
     static const float fStandUpBlendDelta = 4.0f;
     CTaskSimpleDuck* pDuckTask = (CTaskSimpleDuck*)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryDuck();
     if (pDuckTask == NULL)
@@ -1603,7 +1598,6 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
             break;
     }
 
-    // water resistance
     float fResistance = CMaths::Pow(SWIM_WATER_RESISTANCE_BASE, CTimer::GetTimeStep());
     pPed->m_vecMoveSpeed = fResistance * pPed->m_vecMoveSpeed + (1.0f - fResistance) * vecNewSpeed;
     CVector vecNewPos = pPed->GetPosition() + pPed->m_vecMoveSpeed * CTimer::GetTimeStep();

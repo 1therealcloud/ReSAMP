@@ -64,7 +64,7 @@ CRemotePlayer::CRemotePlayer()
     m_byteState = PLAYER_STATE_NONE;
     m_byteUpdateFromNetwork = 0;
     m_byteSeatID = 0;
-    m_byteTeam = 255; // no team
+    m_byteTeam = 255;            // no team
     m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_bIsNPC = false;
     m_bShowNameTag = true;
@@ -135,7 +135,6 @@ CVehicle* CRemotePlayer::GetVehicle()
     return pNetGame->GetVehiclePool()->GetAt(m_VehicleID);
 }
 
-// sa-mp's SetKeys(0, 0, 0)
 void CRemotePlayer::ClearSyncedKeys()
 {
     m_ofSync.lrAnalog = m_ofSync.udAnalog = m_ofSync.wKeys = 0;
@@ -726,7 +725,7 @@ void CRemotePlayer::UpdateTrainDriverMatrixAndSpeed(CVector* vecPos, CVector* ve
     CVector vecCur = m_pCurrentVehicle->GetPosition();
     bool bMoved = fabsf(vecPos->x - vecCur.x) > 10.0f || fabsf(vecPos->y - vecCur.y) > 10.0f;
     if (bMoved)
-        CTrain::SetNewTrainPosition((CTrain*)m_pCurrentVehicle, *vecPos); // sa-mp: moved along its track
+        CTrain::SetNewTrainPosition((CTrain*)m_pCurrentVehicle, *vecPos);            // sa-mp: moved along its track
     m_pCurrentVehicle->SetMoveSpeed(*vecMoveSpeed);
     if (fSpeed >= -100.0f && fSpeed <= 100.0f && m_pCurrentVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN)
     {
@@ -746,7 +745,6 @@ void CRemotePlayer::UpdateTrainDriverMatrixAndSpeed(CVector* vecPos, CVector* ve
     }
 }
 
-// siren, landing gear, hydra nozzles, bike lean, health and trailer detach from the driver sync
 void CRemotePlayer::ApplyVehicleExtras(CVehicle* pVehicle, float fExtra)
 {
     int iModel = pVehicle->GetModelIndex();
@@ -1010,7 +1008,6 @@ void CRemotePlayer::StoreTrailerSyncData(const TRAILER_SYNC_DATA* pData)
         return;
     if (!IsTrailerVehicleModel(pTrailer->GetModelIndex()) && pTractor->GetModelIndex() != 525)
         return;
-    // COMMAND_ATTACH_TRAILER_TO_CAB
     if (pTractor->m_pVehicleBeingTowed != pTrailer)
         pTrailer->SetTowLink(pTractor, true);
 
@@ -1093,8 +1090,7 @@ void CRemotePlayer::StoreUnoccupiedSyncData(const UNOCCUPIED_SYNC_DATA* pData)
         pNet->bRemoteUnoccupiedSync = true;
 }
 
-// sa-mp's UpdateBullet: arm the weapon and fire it from the synced origin at the synced hit for the effects
-// sa-mp's CRemotePlayer::UpdateBullet: the shot is fired here toward what it hit there (Weapons/PedShots.cpp)
+// the shot is fired here toward what it hit there (Weapons/PedShots.cpp)
 void CRemotePlayer::StoreBulletSyncData(const BULLET_SYNC_DATA* pData)
 {
     if (!m_pPlayerPed || !pNetGame)

@@ -6,8 +6,7 @@
 class CTextDraw;
 struct TextDrawTransmit;
 
-// ids 0..2047 global, 2048..2303 per-player
-#define MAX_TEXT_DRAWS_TOTAL (MAX_TEXT_DRAWS + MAX_PLAYER_TEXT_DRAWS)
+#define MAX_TEXT_DRAWS_TOTAL (MAX_TEXT_DRAWS + MAX_PLAYER_TEXT_DRAWS)            // ids 0..2047 global, 2048..2303 per-player
 
 class CTextDrawPool : public CNetPool<CTextDraw*, MAX_TEXT_DRAWS_TOTAL>
 {

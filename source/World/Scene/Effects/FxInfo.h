@@ -8,14 +8,13 @@
 
 class FxInfo_c;
 
-// the room GetValue's key values have (an info's keys have up to 9 attributes)
 #define FX_INFO_MAX_ATTRIBS 16
 
-// FxInfo_c::m_type values. The high bits are the group: 0x1000 emission, 0x2000 movement, 0x4000 and up render
+// the high bits are the group: 0x1000 emission, 0x2000 movement, 0x4000 and up render
 #define FX_INFO_EMISSION_GROUP 0x1000
 #define FX_INFO_MOVEMENT_GROUP 0x2000
-#define FX_INFO_RENDER_GROUP 0x4000  // the first render group (0x8000 is the other)
-#define FX_INFO_RENDER_GROUP2 0x8000 // the other render group (smoke)
+#define FX_INFO_RENDER_GROUP 0x4000             // the first render group (0x8000 is the other)
+#define FX_INFO_RENDER_GROUP2 0x8000            // the other render group (smoke)
 #define FX_INFO_RENDER_GROUPS 0xC000
 #define FX_INFO_EMRATE_DATA 0x1001
 #define FX_INFO_EMSIZE_DATA 0x1004
@@ -74,15 +73,14 @@ typedef struct
     bool hasUnderwaterInfo;
 } MovementInfo_t;
 
-// RenderInfo_t::colId, how colour2 varies a particle's colour
+// how colour2 varies a particle's colour
 #define FX_COLOUR_PLAIN 0
-#define FX_COLOUR_RANGE 1  // FxInfoColourRange_c: a random blend towards colour2
-#define FX_COLOUR_BRIGHT 2 // FxInfoColourBright_c: a random brightness change of up to colour2.alpha
+#define FX_COLOUR_RANGE 1             // FxInfoColourRange_c: a random blend towards colour2
+#define FX_COLOUR_BRIGHT 2            // FxInfoColourBright_c: a random brightness change of up to colour2.alpha
 
-// RenderInfo_t::trailId
 #define FX_TRAIL_NONE 0
 #define FX_TRAIL 1
-#define FX_TRAIL_CAMERA_RELATIVE 2 // the trail's previous point follows the camera's movement
+#define FX_TRAIL_CAMERA_RELATIVE 2            // the trail's previous point follows the camera's movement
 
 typedef struct
 {
@@ -115,7 +113,6 @@ typedef struct
 
 class FxInfo_c
 {
-    // FxInfoManager_c's Process*Info and FxEmitterBP_c::IsFxInfoPresent pick the infos by type
     friend class FxInfoManager_c;
     friend class FxEmitterBP_c;
 
@@ -129,7 +126,6 @@ protected:
 
 class FxInfoManager_c
 {
-    // FxEmitterBP_c::IsFxInfoPresent walks the infos
     friend class FxEmitterBP_c;
 
     int32 m_numFxInfos;

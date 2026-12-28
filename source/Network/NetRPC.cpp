@@ -40,7 +40,6 @@
 
 #include <string.h>
 
-// the server's statistics
 static RakNetStatisticsStruct s_srvNetStats;
 static uint32 s_srvNetStatsSerial;
 static uint32 s_srvNetStatsTick;
@@ -221,7 +220,6 @@ static void Apply(const SWorldVehicleRemove& call)
     }
 }
 
-// sa-mp's GameProcessIncomingEvent
 static void Apply(const SScmEvent& call)
 {
     CNetVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
@@ -232,15 +230,15 @@ static void Apply(const SScmEvent& call)
     CVehicle* pVehicle = pVehiclePool->GetAt((uint16)call.nVehicle);
     switch (call.nEvent)
     {
-        case 1: // paintjob, cars only
+        case 1:            // paintjob, cars only
             if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && (uint8)call.nParam1 <= 3)
                 pVehicle->SetRemap((uint8)call.nParam1);
             break;
-        case 2: // component
+        case 2:            // component
             if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && LoadVehicleUpgrade((uint16)call.nParam1))
                 pVehicle->AddVehicleUpgrade((uint16)call.nParam1);
             break;
-        case 3: // colours, kept so the vehicle pool reapplies them
+        case 3:            // colours, kept so the vehicle pool reapplies them
             if (pVehicle)
             {
                 pVehicle->m_colour1 = (uint8)call.nParam1;
@@ -253,7 +251,7 @@ static void Apply(const SScmEvent& call)
                 }
             }
             break;
-        case 4: // the driver entered (param 1) or left a mod shop, moves us along when we're their passenger
+        case 4:            // the driver entered (param 1) or left a mod shop, moves us along when we're their passenger
         {
             if (call.nPlayer > MAX_PLAYERS)
                 break;
@@ -318,13 +316,13 @@ void NetCarModEvent(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 
 // are hashed from images built in that layout
 #if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Winvalid-offsetof" // ccolmodel has a constructor, its layout is still the plain one
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"            // ccolmodel has a constructor, its layout is still the plain one
 #endif
-VALIDATE_OFFSET(CColModel, m_level, 0x28); // as in gta_sa
+VALIDATE_OFFSET(CColModel, m_level, 0x28);            // as in gta_sa
 #if defined(COMPILER_GCC) || defined(COMPILER_CLANG)
 #pragma GCC diagnostic pop
 #endif
-VALIDATE_SIZE(CPhysical::CPhysicalFlags, 4); // one dword
+VALIDATE_SIZE(CPhysical::CPhysicalFlags, 4);            // one dword
 
 // bitfield order is the compiler's choice and can't be checked at compile time before c++20: msvc puts
 // bExtraHeavy in bit 0 and bCarriedByRope in bit 31, which is what the server gets for type 2
@@ -364,7 +362,7 @@ static void Apply(const SClientCheck& call)
 
     switch (call.nType)
     {
-        case 0x46: // model info
+        case 0x46:            // model info
             if (dwArg < NUM_MODEL_INFOS)
             {
                 CBaseModelInfo* pInfo = CModelInfo::GetModelInfo((int)dwArg);
@@ -377,7 +375,7 @@ static void Apply(const SClientCheck& call)
             }
             CNetSend::ClientCheck(0x46, dwArg, byteResult);
             break;
-        case 2: // physical flags of the ped or the driven vehicle
+        case 2:            // physical flags of the ped or the driven vehicle
         {
             ASSERT(PhysicalFlagsLayoutIsOriginal());
             CPlayerPed* pPed = GetLocalPed();
@@ -397,7 +395,7 @@ static void Apply(const SClientCheck& call)
             CNetSend::ClientCheck(2, dwArg, byteResult);
             break;
         }
-        case 0x47: // collision model
+        case 0x47:            // collision model
             if (dwArg < NUM_MODEL_INFOS && CModelInfo::GetModelInfo((int)dwArg))
             {
                 if (LoadModel((int)dwArg))
@@ -416,7 +414,7 @@ static void Apply(const SClientCheck& call)
             }
             CNetSend::ClientCheck(0x47, dwArg, byteResult);
             break;
-        case 5: // gta_sa.exe memory: our image is not the original's, so this only hashes what is mapped there
+        case 5:            // gta_sa.exe memory: our image is not the original's, so this only hashes what is mapped there
         {
             if (dwArg < 0x400000 || dwArg > 0x856E00)
                 return;
@@ -426,7 +424,7 @@ static void Apply(const SClientCheck& call)
             CNetSend::ClientCheck(5, dwArg, byteResult);
             break;
         }
-        case 0x45: // samp.dll memory
+        case 0x45:            // samp.dll memory
             if (dwArg > 800000)
                 return;
             // there is no samp.dll image to hash, so the answer is unreadable memory's (0); hashing our own

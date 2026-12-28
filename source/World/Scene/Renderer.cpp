@@ -57,13 +57,9 @@ struct EntityInfo
     float dist;
 };
 
-// the LODs in view, sorted out by ProcessLodRenderLists once the scan is done
 #define MAX_LOD_RENDER_LIST 4000
-// a model fades over a fixed distance
 #define LOD_FADE_LENGTH 20.0f
-// a LOD sector's lower edge in world units
 #define LOD_SECTOR_TO_WORLD(n) (((n) - 15) * 200.0f)
-// WORLD_TO_SECTOR and WORLD_TO_LOD_SECTOR, the frustum triangles' conversions, are in World.h.
 
 CVector CRenderer::ms_vecCameraPosition;
 static CEntity** gpEntityList;
@@ -89,20 +85,16 @@ bool CRenderer::ms_bRenderOutsideTunnels;
 bool CRenderer::ms_bRenderTunnels;
 float CRenderer::ms_lodDistScale = 1.2f;
 float CRenderer::ms_lowLodDistScale = 1.0f;
-// the low LOD scale's range, as heights and a scale
 static const float gfLowLodScaleMinHeight = 80.0f;
 static const float gfLowLodScaleMaxHeight = 250.0f;
 static const float gfLowLodScaleMax = 2.2f;
 static const float TEST_BASE_LIGHTING_VAL = 0.05f;
-// the peds CollectEverythingBarRoads leaves for CollectDeferredPeds
 static CEntity* s_aDeferredPedPtrs[MAX_VISIBLE_ENTITY_PTRS];
-// the buildings and objects whose blended meshes are drawn after all that's solid
 static CEntity* s_aAlphaDeferredPtrs[MAX_VISIBLE_ENTITY_PTRS];
 static CEntity* s_aLodAlphaDeferredPtrs[MAX_VISIBLE_LOD_PTRS];
 static int32 s_nNoOfDeferredPeds;
 static int32 s_nNoOfAlphaDeferred;
 static int32 s_nNoOfLodAlphaDeferred;
-// the passes' draws in the main thread's list, the deferred peds' in the first job's
 static SDrawRange s_sortedOpaqueDraws;
 static SDrawRange s_roadDraws;
 static SDrawRange s_barRoadsDraws;
@@ -112,7 +104,6 @@ static SDrawRange s_alphaDraws;
 static SDrawRange s_aDeferredPedDraws[NUM_SCENE_SETS];
 static SDrawRange s_underwaterDraws;
 static SDrawRange s_firstPersonDraws;
-// the visible entities' and lods' distances from the camera, as they were added
 static float s_aVisibleEntityDists[MAX_VISIBLE_ENTITY_PTRS];
 static float s_aVisibleLodDists[MAX_VISIBLE_LOD_PTRS];
 
@@ -343,7 +334,6 @@ void CRenderer::RenderFadingInUnderwaterEntities()
     if (s_underwaterDraws.first == s_underwaterDraws.last)
         return;
     CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_underwaterDraws);
-    // as they leave it
     rw::SetRenderState(rw::ALPHATESTREF, GetSortedAlphaRef());
 }
 
@@ -373,16 +363,13 @@ static rw::Atomic* GetPrefetchAtomic(CEntity* pEntity)
 // the one 7 ahead its second and so on, each link's pointer read from what the step before fetched
 void CRenderer::PrefetchRenderData(CEntity* const* apEntities, int32 i, int32 n)
 {
-    // the entity
     if (i + 8 < n && apEntities[i + 8])
         Prefetch(apEntities[i + 8], 3);
-    // its atomic or clump
     if (i + 7 < n && apEntities[i + 7])
     {
         if (void* pObject = apEntities[i + 7]->GetRwObject())
             Prefetch(pObject, 3);
     }
-    // its model info, geometry and frame
     if (i + 6 < n && apEntities[i + 6])
     {
         CEntity* pEntity = apEntities[i + 6];
@@ -393,7 +380,6 @@ void CRenderer::PrefetchRenderData(CEntity* const* apEntities, int32 i, int32 n)
             Prefetch(pAtomic->getFrame(), 4);
         }
     }
-    // the instance data and meshes
     if (i + 5 < n && apEntities[i + 5])
     {
         rw::Atomic* pAtomic = GetPrefetchAtomic(apEntities[i + 5]);
@@ -403,7 +389,6 @@ void CRenderer::PrefetchRenderData(CEntity* const* apEntities, int32 i, int32 n)
             Prefetch(pAtomic->geometry->meshHeader);
         }
     }
-    // the rest is the meshes', up to a few
     rwpipe::InstanceDataHeader* apHeaders[3] = {};
     for (int32 k = 0; k < 3; k++)
     {
@@ -415,14 +400,11 @@ void CRenderer::PrefetchRenderData(CEntity* const* apEntities, int32 i, int32 n)
             apHeaders[k] = (rwpipe::InstanceDataHeader*)pGeometry->instData;
     }
     const uint32 MAX_MESHES = 8;
-    // the mesh list
     if (apHeaders[0] && apHeaders[0]->inst)
         Prefetch(apHeaders[0]->inst, 2);
-    // the materials
     if (apHeaders[1] && apHeaders[1]->inst)
         for (uint32 m = 0; m < apHeaders[1]->numMeshes && m < MAX_MESHES; m++)
             Prefetch(apHeaders[1]->inst[m].material);
-    // the textures, then their rasters
     if (apHeaders[2] && apHeaders[2]->inst)
         for (uint32 m = 0; m < apHeaders[2]->numMeshes && m < MAX_MESHES; m++)
         {
@@ -471,7 +453,6 @@ static bool s_bSorted[MAX_VISIBLE_ENTITY_PTRS];
 static bool s_bInSortedList[MAX_VISIBLE_ENTITY_PTRS];
 static bool s_bSortedListsMade;
 
-// whether the entity is drawn with what's sorted, put in its list
 bool CRenderer::PutInSortedList(CEntity* pEntity)
 {
     if (pEntity->GetIsTypeVehicle() || (pEntity->GetIsTypePed() && CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pEntity->GetRwObject()) != 255))
@@ -759,7 +740,6 @@ void CRenderer::CollectFirstPersonVehicle()
     if (m_pFirstPersonVehicle)
     {
         SetEntityStates();
-        // as the effects leave them
         rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
         rw::SetRenderState(rw::GSALPHATEST, FALSE);
         rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
@@ -784,7 +764,6 @@ void CRenderer::RenderFirstPersonVehicle()
         return;
     CVisibilityPlugins::DrawSceneList(SCENE_LIST_MAIN, s_firstPersonDraws);
 
-    // as it leaves them
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
@@ -1589,7 +1568,6 @@ void CRenderer::ScanBigBuildingList(int32 BlockX, int32 BlockY)
         for (; pNode; pNode = pNode->GetNextPtr())
         {
             CEntity* pEntity = (CEntity*)pNode->GetPtr();
-            // optimisation: as ScanSectorList's
             if (CPtrNode* pNext = pNode->GetNextPtr())
             {
                 Prefetch(pNext->GetPtr(), 2);
@@ -1643,7 +1621,6 @@ void CRenderer::ScanPtrList_RequestModels(CPtrList& ptrList)
     {
         CEntity* pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
-        // optimisation: as ScanSectorList's
         if (pNode)
         {
             Prefetch(pNode->GetPtr(), 2);

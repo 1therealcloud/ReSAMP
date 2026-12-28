@@ -616,7 +616,6 @@ void CNetGame::SpawnScreen()
         else
             pPed->TeleportTo(CVector(1133.0504f, -2038.4034f, 69.1f));
     }
-    // as COMMAND_SET_FIXED_CAMERA_POSITION and COMMAND_POINT_CAMERA_AT_POINT
     TheCamera.SetCamPositionForFixedMode(CVector(1093.0f, -2036.0f, 90.0f), CVector(0.0f, 0.0f, 0.0f));
     TheCamera.TakeControlNoEntity(CVector(384.0f, -1557.0f, 20.0f), 2, 1);
     CWeather::ForceWeatherNow(1);
@@ -720,7 +719,6 @@ void CNetGame::ResetActorPool()
     RESET_POOL(m_pActorPool, CActorPool);
 }
 
-// as COMMAND_REMOVE_BLIP
 void CNetGame::ResetMapIcons()
 {
     for (int i = 0; i < MAX_MAP_ICONS; i++)
@@ -762,7 +760,6 @@ void CNetGame::SetMapIcon(uint8 byteIndex, float fX, float fY, float fZ, uint8 b
     CRadar::SetBlipSprite(iBlip, byteIcon);
     if (byteIcon == 0)
     {
-        // as COMMAND_CHANGE_BLIP_COLOUR and COMMAND_CHANGE_BLIP_SCALE (0165, 0168)
         CRadar::ChangeBlipColour(iBlip, dwColor);
         CRadar::ChangeBlipScale(iBlip, dwColor < 1004 ? 2 : 3);
     }
@@ -792,8 +789,6 @@ float DistanceToCamera(CEntity* pEntity)
     return (pEntity->GetPosition() - TheCamera.GetPosition()).Magnitude();
 }
 
-// gui input box entry points
-
 void NetSendChat(const char* szText)
 {
     if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer())
@@ -814,8 +809,6 @@ void NetSendRcon(const char* szCommand)
     Utf8ToServer(szCommand, szServerCommand, sizeof(szServerCommand));
     CNetSend::Rcon(szServerCommand);
 }
-
-// gui callbacks, each sends its rpc
 
 static void GuiDialogResponse(uint16 wDialogID, uint8 byteButton, uint16 wListItem, const char* szInput)
 {
@@ -1262,7 +1255,7 @@ void NetPlaySound(int iSound, const CVector& vecPos)
     else if (iSound < 1000)
         AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(iSound);
     else if (iSound < 2000)
-        AudioEngine.ReportMissionAudioEvent((uint16)iSound, vecSound); // opcode 018c
+        AudioEngine.ReportMissionAudioEvent((uint16)iSound, vecSound);            // opcode 018c
     else
     {
         // opcodes 040d, 03cf, 03d7

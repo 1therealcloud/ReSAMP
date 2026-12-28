@@ -20,15 +20,13 @@
 #include "../World/Scene/Effects/FxManager.h"
 #include "../World/Scene/Effects/FxSystem.h"
 #include "../World/Scene/VisibilityPlugins.h"
+#include "../World/Water/WaterLevel.h"
 #include "../World/World.h"
 #include "Heli.h"
 #include "Planes.h"
 
 #include <stdio.h>
 #include <string.h>
-
-// gpWaterRaster, the water's raster
-#include "../World/Water/WaterLevel.h"
 
 // Beyond this distance from the player an abandoned or wrecked boat stops dead
 static const float SECOND_LOD_DISTANCE = 150.0f;
@@ -301,7 +299,6 @@ void CBoat::GetComponentWorldPosition(int32 component, CVector& posn)
     posn = pMatrix->pos;
 }
 
-// the fire's offsets are 1 lower, with 1 added after
 void CBoat::ProcessControl()
 {
     m_VehicleAudioEntity.Service();
@@ -728,13 +725,10 @@ void CBoat::Render()
 }
 
 static const float BOAT_STEER_SMOOTH_RATE = 0.2f;
-// mouse steering tuning
 static const float BOAT_MOUSE_STEER_MULT = -0.0035f;
 static const float BOAT_MOUSE_STEER_RETURN_LIMIT = 0.5f;
 static const float BOAT_MOUSE_STEER_RETURN_RATE = 0.985f;
 
-// steers with the mouse, as CAutomobile::ProcessControlInputs does; the steering angle goes with the square of
-// fSteer
 void CBoat::ProcessControlInputs(CPad* pPad)
 {
     m_fBrakePedal += (pPad->GetBrake() / 255.0f - m_fBrakePedal) * 0.1f;

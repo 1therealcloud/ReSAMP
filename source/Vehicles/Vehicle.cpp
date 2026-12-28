@@ -782,7 +782,6 @@ void CVehicle::SetModelIndex(uint32 index)
 
     m_nMaxPassengers = CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(index);
 
-    // the RC vehicles (rcbandit, rcbaron, rcraider, rcgoblin, rctiger)
     switch (GetModelIndex())
     {
         case MODEL_RCBANDIT:
@@ -2054,7 +2053,6 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
             fRudderForceMag = (fAngleOfAttack * 3.5 + 0.5) * 0.05 * fRudderForceMag * m_fMass * CTimer::GetTimeStep();
             if (GetStatus() == STATUS_PLAYER && fRudderForceMag > CTimer::GetTimeStep() * PHYSICAL_GRAVITY * m_fMass && HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
-                // capped at 90% of gravity
                 fRudderForceMag = 0.9 * PHYSICAL_GRAVITY * CTimer::GetTimeStep() * m_fMass;
             vecRudderForce = fRudderForceMag * GetMatrix().GetUp();
             vecRudderArm = 2.0f * GetMatrix().GetUp() + vecCOM;
@@ -3136,7 +3134,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
         if (pBoat)
             pBoat->m_fxBuoyancyForce = BuoyancyForce / fStep30;
         else if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-            ((CAutomobile*)this)->GunElevation = BuoyancyForce.Magnitude() / fStep30; // the Vortex keeps it in GunElevation
+            ((CAutomobile*)this)->GunElevation = BuoyancyForce.Magnitude() / fStep30;            // the Vortex keeps it in GunElevation
 
         if (bWaveTick)
             fPrevVolume = fVolumeUnderWater;
@@ -3201,7 +3199,7 @@ void CVehicle::DoBoatSplashes(float fForceMag)
         camToBoat.z = 0.0f;
         float distToBoat = camToBoat.Magnitude();
 
-        if (distToBoat < 80.0f && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
+        if (distToBoat < 80.0f && CTimer::GetTicks30())            // see FxWheelEmitTimeStep
         {
             fForceMag *= CMaths::Sqrt(fMoveSpeed) * BOAT_SPLASH_FORCE_MULT;
 
@@ -3521,17 +3519,17 @@ void CVehicle::AddExhaustParticles()
         ((CBike*)this)->CalculateLeanMatrix();
         matrix = ((CBike*)this)->m_LeanMatrix;
 
-        if (GetModelIndex() == MODEL_FCR900) // FCR-900
+        if (GetModelIndex() == MODEL_FCR900)
         {
             if (m_comp1 == 1 || m_comp1 == 2)
                 bDoubleExhausts = true;
         }
-        else if (GetModelIndex() == MODEL_NRG500) // NRG-500
+        else if (GetModelIndex() == MODEL_NRG500)
         {
             if (m_comp1 == 0 || m_comp1 == 1)
                 exhaustPos2 = pModelInfo->GetPosnOnVehicle(VEHICLE_MISC_C_POSN);
         }
-        else if (GetModelIndex() == MODEL_BF400) // BF-400
+        else if (GetModelIndex() == MODEL_BF400)
         {
             if (m_comp1 == 2)
                 bDoubleExhausts = true;
@@ -4583,7 +4581,7 @@ void CVehicle::AddReplacementUpgrade(int32 modelId, int32 component)
             pMatrix->update();
         }
     }
-    else if (component == CAR_BUMPFRONT || component == CAR_BUMPREAR) // the number plates
+    else if (component == CAR_BUMPFRONT || component == CAR_BUMPREAR)            // the number plates
     {
         CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
         CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade((rw::Clump*)m_pRwObject, pVehicleModelInfo->GetCustomPlateMaterial(), pVehicleModelInfo->GetUsedCarPlateDesign());
@@ -4902,7 +4900,7 @@ void CVehicle::ProcessWeapons()
             {
                 if (GetStatus() != STATUS_PLAYER)
                 {
-                    pTarget = NULL; // sa-mp: nothing aims for an ai
+                    pTarget = NULL;            // sa-mp: nothing aims for an ai
                 }
                 if (pTarget)
                 {
@@ -5368,7 +5366,6 @@ void CVehicle::FirePlaneGuns()
         bool bDualCannons;
         int iShakeFreq;
 
-        // each case sets all three here
         switch (GetModelIndex())
         {
             case MODEL_HUNTER:
@@ -5377,10 +5374,10 @@ void CVehicle::FirePlaneGuns()
                 iShakeFreq = 160;
                 iWeaponType = WEAPONTYPE_MINIGUN;
                 break;
-            case MODEL_SEASPAR: // Sea Sparrow
-            case MODEL_RCBARON: // RC Baron
+            case MODEL_SEASPAR:
+            case MODEL_RCBARON:
             case MODEL_MAVERICK:
-            case MODEL_POLMAV: // Police Maverick
+            case MODEL_POLMAV:
                 iWeaponType = WEAPONTYPE_M4;
                 bDualCannons = false;
                 iShakeFreq = 92;
@@ -5642,8 +5639,8 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
     {
         // the original reads the pad's 5-frame horn history (a tap of up to 3 frames toggles the siren, a
         // hold of 3 frames sounds the horn), too short to tap in at high fps: the same in time, as at 30 fps
-        static const uint32 SIREN_TAP_MAX_TIME = 117; // 3.5 frames at 30 fps
-        static const uint32 SIREN_HORN_MIN_TIME = 50; // 1.5 frames at 30 fps
+        static const uint32 SIREN_TAP_MAX_TIME = 117;            // 3.5 frames at 30 fps
+        static const uint32 SIREN_HORN_MIN_TIME = 50;            // 1.5 frames at 30 fps
         static uint32 nHornDownTime = 0;
         static uint32 nLastFrame = 0;
         static bool bHornWasDown = false;
@@ -6196,7 +6193,7 @@ void CVehicle::ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nAnimGroupId, ui
             DoorId = REAR_RIGHT_DOOR;
             break;
         default:
-            return; // the windscreen has no door to move
+            return;            // the windscreen has no door to move
     }
 
     if (IsDoorMissing(DoorId))

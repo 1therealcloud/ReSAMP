@@ -20,15 +20,11 @@ struct CRegisteredPointLight
 };
 
 #define NUM_POINTLIGHTS 32
-// with ray traced lights: the street lamps of a dense area fill the original's, the nearest of all go to the build
-#define NUM_POINTLIGHTS_RT 256
-#define NUM_CACHED_MAP_READS 32 // ProcessVerticalLineUsingCache's ring of ground heights
+#define NUM_POINTLIGHTS_RT 256             // with ray traced lights: the street lamps of a dense area fill the original's, the nearest of all go to the build
+#define NUM_CACHED_MAP_READS 32            // ProcessVerticalLineUsingCache's ring of ground heights
 
-// AddLight: a light is kept only within its range plus this of the camera
-#define POINTLIGHT_CAMERA_MARGIN 15.0f
-// RenderFogEffect: the fog's radius around a FOGEFF_ON and a FOGEFF_ALWAYS light (whose foggyness is fixed), how far a
-// directional light's fog reaches, the grids the fog's sprites are placed on (a directional light's and the others'),
-// and the camera distances the sprites are drawn within (full up to the nearer)
+#define POINTLIGHT_CAMERA_MARGIN 15.0f            // a light is kept within its range plus this of the camera
+// the fog's radius around a FOGEFF_ON light and a FOGEFF_ALWAYS one
 #define POINTLIGHT_FOG_RADIUS 9.0f
 #define POINTLIGHT_FOG_ALWAYS_RADIUS 3.0f
 #define POINTLIGHT_FOG_ALWAYS_FOGGYNESS 0.4f
@@ -37,13 +33,11 @@ struct CRegisteredPointLight
 #define POINTLIGHT_FOG_GRID 2
 #define POINTLIGHT_FOG_CAMERA_DIST 15.0f
 #define POINTLIGHT_FOG_FULL_CAMERA_DIST 7.5f
-// ProcessVerticalLineUsingCache: how far below the point the ground is looked for
-#define POINTLIGHT_GROUND_TEST_DEPTH 20.0f
+#define POINTLIGHT_GROUND_TEST_DEPTH 20.0f            // how far below the point the ground is looked for
 
 class CPointLights
 {
 public:
-    // light types and fog effects (CRegisteredPointLight's Type and FogEffect)
     enum
     {
         PLTYPE_POINTLIGHT,
@@ -73,7 +67,6 @@ public:
                          CEntity* pArgCastingEntity);
     static float GenerateLightsAffectingObject(const CVector* pCoors, float* pPointLightsTotal, CEntity* pEntity);
     static void RemoveLightsAffectingObject();
-    // once a frame, before anything is drawn: where the fog around the lights meets the ground
     static void BeforeRender();
     static void RenderFogEffect();
     static bool ProcessVerticalLineUsingCache(CVector Coors, float* pResult);

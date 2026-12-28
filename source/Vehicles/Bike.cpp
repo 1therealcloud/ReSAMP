@@ -259,7 +259,6 @@ void CBike::SetModelIndex(uint32 index)
     CVehicle::SetModelIndex(index);
     SetupModelNodes();
 
-    // the wheels' heights are read from this model
     CCollisionData* pColData = CModelInfo::GetModelInfo(index)->GetColModel().GetCollisionData();
     if (pColData->m_pLineArray)
         pColData->m_pLineArray[0].m_vecStart.z = BIKE_LINE_NOT_SET_UP;
@@ -759,8 +758,8 @@ void CBike::ProcessControl()
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     uint32 nBikePCFlags = 0;
     int32 i;
-    const float fMinGroundNormalZ = 0.35f;          // a contact normal's z above this is ground
-    const float fSideStandSteerAngle = 0.34906587f; // 20 degrees
+    const float fMinGroundNormalZ = 0.35f;                     // a contact normal's z above this is ground
+    const float fSideStandSteerAngle = 0.34906587f;            // 20 degrees
     const float fStillSpeed = 0.01f;
     // a frame's gravity is below a fixed limit at a high frame rate, a bike in the air would hang there (as the cars')
     const float fStoppedSpeed = 0.005f * CTimer::GetTimeStepRatio30();
@@ -866,7 +865,6 @@ void CBike::ProcessControl()
     }
 
     bool bSkipPhysics = false;
-    // always true here: see above
     if (!bSkipPhysics && !GetIsStuck() && (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED) && !m_nBikeFlags.bGettingPickedUp)
     {
         bool bForceStatic = false;
@@ -903,7 +901,8 @@ void CBike::ProcessControl()
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES || bForceStatic)
             {
                 if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
-                    m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES + 1; // capped one past the limit, the counter grows by 30fps ticks and a frame with none has to stay static
+                    // the counter grows by 30fps ticks, a frame with none has to stay static
+                    m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES + 1;
 
                 bSkipPhysics = true;
 
@@ -1838,7 +1837,6 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
             }
             SetSteerAngle(0.0f);
             SetGasPedal(0.0f);
-            // the alarm sounds on with no one on it, as a car's
             if (!IsAlarmActivated())
                 m_cHorn = 0;
             nProcContFlags += 2;
@@ -1849,7 +1847,6 @@ bool CBike::ProcessAI(uint32& nProcContFlags)
             SetIsHandbrakeOn(true);
             SetSteerAngle(0.0f);
             SetGasPedal(0.0f);
-            // the alarm sounds on with no one on it, as a car's
             if (!IsAlarmActivated())
                 m_cHorn = 0;
             m_nBikeFlags.bWheelieForCamera = false;
@@ -2209,7 +2206,7 @@ void CBike::Render()
 
 int32 CBike::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 {
-    if (CNetVehiclePool::BlockVehicleCollision(this, pEntity)) // sa-mp: /DisableVehicleCollisions
+    if (CNetVehiclePool::BlockVehicleCollision(this, pEntity))            // sa-mp: /DisableVehicleCollisions
         return 0;
 
     m_nVehicleFlags.bVehicleColProcessed = true;

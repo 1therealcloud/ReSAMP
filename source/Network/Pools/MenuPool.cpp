@@ -154,7 +154,6 @@ void CMenuPool::HideMenu(uint8 byteMenuID)
 {
     if (!GetSlotState(byteMenuID) || m_byteCurrentMenu == MAX_MENUS)
         return;
-    // COMMAND_DELETE_MENU
     if (m_iEngineMenu >= 0)
         CMenuSystem::SwitchOffMenu(m_iEngineMenu);
     m_iEngineMenu = -1;
@@ -171,7 +170,6 @@ void CMenuPool::Process()
     CPad* pPad = CPad::GetPad(0);
     if (pPad->ButtonCrossJustDown())
     {
-        // CMenu::GetActiveRow, COMMAND_GET_MENU_ITEM_SELECTED for an interactive menu
         uint8 row = 0xFF;
         if (pMenu && pMenu->interaction.bMenu && m_iEngineMenu >= 0)
             row = (uint8)CMenuSystem::CheckForSelected(m_iEngineMenu);

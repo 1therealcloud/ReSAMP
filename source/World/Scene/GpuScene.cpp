@@ -33,9 +33,7 @@
 extern thread_local int32 NumExtraDirLightsInWorld;
 
 #define GPU_SCENE_MAX_CANDIDATES rw::vk::SCENE_CANDIDATES
-// the lit objects' light sets without point lights, by their light multiplier
 #define GPU_SCENE_LIGHT_CACHE 64
-// as CRenderer::SetupVehiclePedLights'
 static const float GPU_SCENE_BASE_LIGHTING = 0.05f;
 // what the gpu saw in its last dispatches is what's on screen, a new candidate is until it can tell
 #define GPU_SCENE_SEEN_DISPATCHES 2
@@ -77,14 +75,12 @@ struct tGpuSceneParams
     uint32 sets[4];
 };
 
-// a candidate's lights: the world's as the buildings are drawn with, or a lit object's own
 enum
 {
     GPU_LIGHTS_WORLD,
     GPU_LIGHTS_OBJECT,
 };
 
-// what an instance was last set to
 struct tGpuSlot
 {
     float rows[12];
@@ -115,7 +111,6 @@ struct tGpuCandidate
     bool bSeen;
 };
 
-// a model info's scene model this frame, for the atomics of its geometry
 struct tGpuModel
 {
     const rw::Geometry* pGeometry;
@@ -130,7 +125,6 @@ struct tGpuModel
     bool bRoad;
 };
 
-// what a dispatch tested an entity with
 struct tGpuTestSphere
 {
     CVector vecCentre;
@@ -179,7 +173,6 @@ static uint32 s_nLastTestDispatch;
 // the frame's answer, the last dispatch the gpu finished. NULL if there's none to go by
 static const uint32* s_pTestFeedback;
 static uint32 s_nTestDone;
-// how far the camera's gone since the answer's depth
 static float s_fTestCameraMove;
 // seconds
 static float s_fTestDelay;
@@ -203,7 +196,6 @@ static void SetRows(float* pRows, const rw::Matrix* m)
     pRows[11] = m->pos.z;
 }
 
-// whether the entity's matrix is what SetRows made the rows
 static bool IsMatrixAtRows(const CMatrix& m, const float* pRows)
 {
     const CVector& r = m.GetRight();
@@ -249,7 +241,6 @@ static tGpuTestSlot* GetTestSlot(CEntity* pEntity, int32* pRef)
             slot = NUM_PEDS + NUM_VEHICLES + NUM_OBJECTS + CPools::GetBuildingPool().GetJustIndex((CBuilding*)pEntity) % GPU_TEST_SHARED_SLOTS;
             break;
         case ENTITY_TYPE_DUMMY:
-            // not a building's
             *pRef = ~CPools::GetDummyPool().GetIndex((CDummy*)pEntity);
             slot = NUM_PEDS + NUM_VEHICLES + NUM_OBJECTS + CPools::GetDummyPool().GetJustIndex((CDummy*)pEntity) % GPU_TEST_SHARED_SLOTS;
             break;
@@ -421,7 +412,6 @@ void CGpuScene::EndScan()
         return;
     tGpuSceneParams& p = s_params;
     memset(&p, 0, sizeof(p));
-    // as CCamera::IsSphereVisible's
     SetRows(p.mainRows, (const rw::Matrix*)&TheCamera.GetInverseMatrix());
     SetRows(p.mirrorRows, (const rw::Matrix*)&TheCamera.GetMirrorInverseMatrix());
     p.frustum[0] = TheCamera.GetLeftFrustumNormal().x;
@@ -455,7 +445,6 @@ void CGpuScene::EndScan()
     }
 }
 
-// the object's model with the server's materials
 static int32 GetOwnModel(tGpuSlot* pSlot, CObject* pObject)
 {
     // optimisation: checked every few frames as the others
@@ -543,7 +532,6 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
     }
     if (bMaterials ? pModel->bSpecial : pModel->model < 0)
         return false;
-    // as CGlass::IsObjectGlass
     if (pModel->bGlass && pEntity->GetIsTypeObject())
         return false;
 
@@ -603,7 +591,6 @@ bool CGpuScene::IsCandidate(CEntity* pEntity)
             pLtm = pAtomic->getFrame()->getLTM();
             SetRows(rows, pLtm);
         }
-        // the bounds the gpu tests, in model space
         const CBoundingBox& bounds = CModelInfo::GetBoundingBox(mi);
         const CVector& vecOffset = bounds.GetBoundOffset();
         const CVector& vecMin = bounds.GetBoundBoxMin();
@@ -644,7 +631,6 @@ bool CGpuScene::Add(CEntity* pEntity)
     // fading, the sorted list's
     if (pEntity->m_nFlags.bDistanceFade || pEntity->m_nFlags.bDrawLast)
         return false;
-    // once a frame
     pEntity->m_gpuFrame = 0;
     const tGpuSlot* pSlot = &s_aSlots[pEntity->m_gpuSlot];
     tGpuCandidate* c = &s_aCandidates[s_nCandidates++];
@@ -684,7 +670,6 @@ void CGpuScene::PreRender()
         rw::Atomic* pAtomic = (rw::Atomic*)pEntity->GetRwObject();
         if (pAtomic && !rw::vk::isInstanced(pAtomic->geometry))
             pAtomic->getPipeline()->instance(pAtomic);
-        // the streaming keeps what's drawn
         pEntity->RenderedOnGpu();
     }
 }
@@ -699,7 +684,6 @@ void CGpuScene::Dispatch()
     int32 worldSet = -1, unlitSet = -1;
     if (bOk)
     {
-        // as RenderRoads and RemoveLighting leave them
         DeActivateDirectional();
         SetAmbientColours();
         // the lights are the world's: a camera outside it (the real time shadows') left none current
@@ -720,7 +704,6 @@ void CGpuScene::Dispatch()
             int32 set = worldSet;
             if (c->lights == GPU_LIGHTS_OBJECT)
             {
-                // as CObject::SetupLighting's
                 if (!bDirectional)
                 {
                     ActivateDirectional();

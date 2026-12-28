@@ -62,7 +62,6 @@ uint32 CCoronas::MoonSize = 3;
 
 rw::Texture* gpCoronaTexture[NUM_CORONA_TEXTURES];
 CRegisteredCorona CCoronas::aCoronas[MAX_NUM_CORONAS];
-// this frame's, copied by BeforeRender for the drawing
 static std::vector<CRegisteredCorona> s_aDrawnCoronas;
 
 CFlareDefinition SunFlareDef[MAX_NUM_FLARE_DEFINITIONS] = {
@@ -353,7 +352,7 @@ void CCoronas::Render()
                             float SizeY = corona.Size * ScaleY * FogEffect;
                             CSprite::RenderOneXLUSprite_Rotate_Aspect(ShinyDudeScreen.x, ShinyDudeScreen.y, ShinyDudeScreen.z, corona.Size * ScaleX, SizeY, corona.Red / FogEffect,
                                                                       corona.Green / FogEffect, corona.Blue / FogEffect, Intensity16, RecipZ, 20.0f * RecipZ,
-                                                                      255); // silentpatch: rotation as on ps2
+                                                                      255);            // silentpatch: rotation as on ps2
                         }
                     }
 
@@ -806,7 +805,6 @@ void CCoronas::DoSunAndMoon()
     {
         if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > -0.1f)
         {
-            // dimmed behind the volumetric clouds
             const uint8 SunAlpha = (uint8)(255.0f * CloudLayerSunVisibility());
             RegisterCorona(SPECIALCORONA_SUNCORE, NULL, CTimeCycle::GetSunCoreRed(), CTimeCycle::GetSunCoreGreen(), CTimeCycle::GetSunCoreBlue(), SunAlpha, SunOffset,
                            CTimeCycle::GetSunSize() * SUN_CORE_SIZE_MULT, SUN_CORONA_RANGE, CORONATYPE_SHINYSTAR, FLARETYPE_NONE, CORREFL_NONE, LOSCHECK_OFF, TRAIL_OFF, 0.0f,

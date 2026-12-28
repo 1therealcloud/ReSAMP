@@ -19,7 +19,6 @@ class CPointRoute;
 class CTask;
 class CVehicle;
 
-// CPools::Initialise's pool sizes
 #define NUM_PTRNODE_SINGLES 300000
 #define NUM_PTRNODE_DOUBLES 210000
 #define NUM_ENTRYINFONODES 50000
@@ -34,15 +33,14 @@ class CVehicle;
 #define NUM_POINTROUTES 64
 #define NUM_PEDINTELLIGENCES NUM_PEDS
 
-// the slots sized by hand, in bytes: each is its pool's largest class's size at least (Pools.cpp checks them)
+// in bytes, the pool's largest class's size at least (Pools.cpp checks them)
 #define TASK_POOL_SLOT_SIZE 168
 #define EVENT_POOL_SLOT_SIZE 88
-#define VEHICLE_POOL_SLOT_SIZE 3144 // CPlane
+#define VEHICLE_POOL_SLOT_SIZE 3144            // CPlane
 
 typedef class CPool<CEntryInfoNode, CEntryInfoNode> CEntryInfoNodePool;
 
-// sa-mp: players and actors (civilians) are the only peds, so the slot is a player's, not a cop's
-typedef class CPool<CPed, CRemotePlayerPed> CPedPool;
+typedef class CPool<CPed, CRemotePlayerPed> CPedPool;            // sa-mp: players and actors (civilians) are the only peds, so the slot is a player's, not a cop's
 
 // each pool's second argument is its largest class. The vehicle slot is sized by hand: CPlane as the argument would need its
 // header in every unit that reads the pool

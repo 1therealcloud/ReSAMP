@@ -122,27 +122,21 @@ public:
     JoyState m_OldJoyState = {};
     JoyState m_NewJoyState = {};
 
-    // the actions' commands
     void Init();
     // the original's settings file has the keys after its version. They become binds while there are no saved ones, false
     // if they aren't there
     bool LoadSettings(FILE* pFile);
-    // the binds' keys, for the original's settings
-    // the actions' keys as they were at first, what else the keys do stays
-    void ReinitControls();
+    void ReinitControls();            // the actions' keys as they were at first, what else the keys do stays
 
     void AffectPad(bool bKeyboard);
     void AffectPadFromJoyInMenus(int32 padNumber);
 
-    // the name in "~k~~PED_DUCK~", NULL for an action without one
-    const char* GetActionName(int32 action);
+    const char* GetActionName(int32 action);            // the name in "~k~~PED_DUCK~", NULL for an action without one
     void GetGxtStringOfCommandKeys(int32 action, char* pString, uint16 maximumLength);
-    // the action's keys in the menu's words, NULL past the last one
-    char* GetSettingText(int32 action, int32 index);
+    char* GetSettingText(int32 action, int32 index);            // the action's keys in the menu's words, NULL past the last one
     bool IsBoundTo(int32 action, int32 key);
     void ClearSettings(int32 action);
-    // the menu's: the other actions of the same place (on foot, in a car) lose the key
-    void AddSetting(int32 action, int32 key);
+    void AddSetting(int32 action, int32 key);            // the menu's: the other actions of the same place (on foot, in a car) lose the key
 
     eJOY_BUTTONS GetJoyButtonJustDown();
 };

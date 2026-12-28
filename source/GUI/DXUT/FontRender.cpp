@@ -13,7 +13,6 @@
 
 CFonts* pDefaultFont;
 
-// decoded text of the current DrawText: code points and, with colour tags, each one's colour
 static std::vector<uint32> s_fontCodes;
 static std::vector<uint32> s_fontColors;
 
@@ -353,7 +352,6 @@ void CGuiFont::Flush()
         uint8* pixels = page.raster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
         if (pixels)
         {
-            // premultiplied white: the coverage in every channel
             int stride = page.raster->stride;
             for (int y = 0; y < PAGE_SIZE; y++)
             {
@@ -568,8 +566,6 @@ void CGuiFont::DrawQuads(const std::vector<GlyphQuad>& quads, int x, int y)
         Flush();
 }
 
-// CFonts
-
 CFonts::CFonts() : m_pFont(nullptr), m_pLittleFont(nullptr), m_pShadow(nullptr), m_pLittleShadow(nullptr), m_pLicensePlateFont(nullptr), m_nFontHeight(0), m_nLittleFontHeight(0)
 {
     Reset();
@@ -639,7 +635,6 @@ void CFonts::DrawText(const char* text, RECT rect, uint32 color, bool shadow)
         return;
     if (shadow)
     {
-        // the four offsets go out in one flush
         m_pShadow->BeginBatch();
         --rect.top;
         m_pShadow->DrawTextPlain(text, -1, &rect, DT_NOCLIP, 0xff000000);

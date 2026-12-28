@@ -60,8 +60,7 @@ class FxSystem_c;
 #define NUM_CARDS_IN_STACK 312
 #define NUM_SCRIPT_EFFECT_SYSTEMS 32
 #define NUM_SCRIPT_SEARCHLIGHTS 8
-// the searchlights' cone ids (CHeli::StoreSearchLightCone's UniqueID), one per ScriptSearchLightArray entry
-#define SCRIPT_SEARCHLIGHT_ID_OFFSET 534
+#define SCRIPT_SEARCHLIGHT_ID_OFFSET 534            // the searchlights' cone ids (CHeli::StoreSearchLightCone's UniqueID), one per ScriptSearchLightArray entry
 #define NUM_SCRIPT_CHECKPOINTS 20
 #define NUM_SCRIPT_SEQUENCE_TASKS 64
 #define NUM_SWITCH_JUMP_TABLE_ENTRIES 75
@@ -226,8 +225,7 @@ public:
     bool DoneDeatharrest;
     int32 EndOfScriptedCutscenePC;
     bool ThisMustBeTheOnlyMissionRunning;
-    // a cleo custom script (CCustomScript), not one of ScriptsArray's
-    bool IsCustomScript;
+    bool IsCustomScript;            // a cleo custom script (CCustomScript), not one of ScriptsArray's
     uint16 GetIndexOfGlobalVariable();
     int32* GetPointerToScriptVariable(uint8 VariableScope);
     void UpdatePC(int32 NewPCValue);
@@ -235,8 +233,7 @@ public:
     bool Process();
     int8 ProcessOneCommand();
     static void ProcessCommands(void* pScript);
-    // the command being run, for a crash's message
-    static int16 LastCommand;
+    static int16 LastCommand;            // the command being run, for a crash's message
     int8 ProcessCommands0To99(int32 CurrCommand);
     int8 ProcessCommands100To199(int32 CurrCommand);
     int8 ProcessCommands200To299(int32 CurrCommand);
@@ -296,8 +293,7 @@ public:
     void SetCharCoordinates(CPed* pPed, float NewX, float NewY, float NewZ, bool bWarpGang, bool bOffset);
     void GetCorrectPedModelIndexForEmergencyServiceType(int32 PedType, int32* pPedModelIndex);
     void ScriptTaskPickUpObject(int32 CurrCommand);
-    // a command whose system is gone: its arguments are read, the console told once
-    void CommandNotSupported(int32 CurrCommand);
+    void CommandNotSupported(int32 CurrCommand);            // a command whose system is gone: its arguments are read, the console told once
 };
 
 struct UsedObjects
@@ -447,7 +443,7 @@ struct script_unique_thing_struct
 #define SCRIPT_THING_SEARCHLIGHT 2
 #define SCRIPT_THING_CHECKPOINT 3
 #define SCRIPT_THING_SEQUENCE_TASK 4
-#define SCRIPT_THING_FIRE 5 // gFireManager.m_Fires
+#define SCRIPT_THING_FIRE 5            // gFireManager.m_Fires
 #define SCRIPT_THING_2D_EFFECT 6
 #define SCRIPT_THING_DECISION_MAKER 7
 #define SCRIPT_THING_PED_GROUP 8
@@ -560,8 +556,7 @@ public:
     static CRunningScript* StartNewScript(uint8* pStartPC);
     static CRunningScript* StartNewScript(uint8* pStartPC, uint16 ScriptIndex);
     static uint16 GetScriptIndexFromPointer(CRunningScript* pScript);
-    // no main.scm: any address in it ends the script that goes there
-    static uint8* GetMainScriptAddress(int32 Offset);
+    static uint8* GetMainScriptAddress(int32 Offset);            // no main.scm: any address in it ends the script that goes there
     static void Save();
     static void Load();
     static void HighlightImportantArea(uintptr_t AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);

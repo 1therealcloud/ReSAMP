@@ -1,4 +1,3 @@
-// the plugins' peds
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/RwStuff/Handy.h"

@@ -8,7 +8,7 @@
 
 enum eThreadPriority
 {
-    THREADPRIORITY_LOW, // for what nobody waits for, the frame's threads go first
+    THREADPRIORITY_LOW,            // for what nobody waits for, the frame's threads go first
     THREADPRIORITY_NORMAL,
 };
 

@@ -372,8 +372,8 @@ bool CPedDamageResponseCalculator::IsBleedingWeapon(CPed* pVictim)
 CEventDamage::CEventDamage(CEntity* pInflictor, const uint32 nTime, const eWeaponType eWeaponUsed, const ePedPieceTypes eHitZone, const uint8 iPedHitDir,
                            const bool bJumpedOutOfMovingCar, const bool bDamagedInVehicle) :
     CEventEditableResponse(), m_pInflictor(pInflictor), m_nDamageTime(nTime), m_eWeaponUsed(eWeaponUsed), m_eHitZone(eHitZone), m_iPedHitDir(iPedHitDir),
-    m_bJumpedOutOfMovingCar(bJumpedOutOfMovingCar), m_bFallDown(false), m_bAnimAdded(false), m_nAnimGroup(ANIM_STD_PED), m_nAnimId(ANIM_STD_NUM), // no damage anim chosen yet
-    m_fAnimBlendSpeed(8.0f), m_fAnimPlaySpeed(1.0f), m_bWitnessedInVehicle(bDamagedInVehicle), m_bStealthMode(false)
+    m_bJumpedOutOfMovingCar(bJumpedOutOfMovingCar), m_bFallDown(false), m_bAnimAdded(false), m_nAnimGroup(ANIM_STD_PED), m_nAnimId(ANIM_STD_NUM), m_fAnimBlendSpeed(8.0f),
+    m_fAnimPlaySpeed(1.0f), m_bWitnessedInVehicle(bDamagedInVehicle), m_bStealthMode(false)
 {
     if (m_pInflictor)
         REGISTER_REFERENCE(m_pInflictor, &m_pInflictor);

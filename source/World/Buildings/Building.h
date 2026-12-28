@@ -5,7 +5,6 @@
 
 #include <stddef.h>
 
-// no members of its own
 class CBuilding : public CEntity
 {
 public:
@@ -27,5 +26,4 @@ public:
     virtual void PreRender();
 };
 
-// building.cpp's
 bool IsBuildingPointerValid(CBuilding* pBuilding);

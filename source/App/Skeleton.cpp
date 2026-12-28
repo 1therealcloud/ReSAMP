@@ -129,7 +129,6 @@ RsEventStatus RsEventHandler(RsEvent event, void* param)
     return AppEventHandler(event, param);
 }
 
-// renderware's fopen
 static void* RwFileOpen(const char* path, const char* mode)
 {
     // sa-mp: samp.saa's file first (vehicle.txd, loadscs.txd), as its hooked CreateFileA served rw's fopen
@@ -140,7 +139,6 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
 {
     rw::EngineOpenParams openParams;
 
-    // librw has no resource arena, the original asked for 4 mb
     if (!rw::Engine::init(&memFuncs))
     {
         CLog::Print("! renderware: engine init failed: %s", rw::getErrorText());

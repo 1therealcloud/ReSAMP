@@ -50,7 +50,7 @@ struct tMixSettings
     float fStreamVolume;
     float fStreamFrequency;
     int16 nStreamFlags;
-    bool bStreamVolume = false, bStreamFrequency = false, bStreamFlags = false; // set since they were last given
+    bool bStreamVolume = false, bStreamFrequency = false, bStreamFlags = false;            // set since they were last given
 };
 
 // 64 channels, playing through the mixer (AEAudioMixer.h). EAX's reverb is the mixer's effect slot.
@@ -76,7 +76,7 @@ private:
     float m_fRequestedChannelVolumeList[64];
     float m_fLinearChannelVolumeList[64];
     float m_fRequestedChannelFrequencyScalingFactors[64];
-    tMixSettings m_settings; // the game's
+    tMixSettings m_settings;
     tMixSettings m_given;
     // the radio, the ambience and the scripts' streams under the player's shots
     std::atomic<float> m_fStreamDucking;
@@ -102,8 +102,7 @@ public:
     void ServiceMixer();
     void ServiceChannels(uint64 nChannels);
     void ServiceBanks();
-    // what the game set so far is what the sound thread goes by next, which has to be waiting
-    void GiveSettings();
+    void GiveSettings();            // what the game set so far is what the sound thread goes by next, which has to be waiting
     void Terminate();
     uint16 GetNumAvailableChannels();
     int16 AllocateChannels(uint16 NumChannels);
@@ -113,7 +112,6 @@ public:
     void SetEffectsFaderScalingFactor(float fScalingFactor);
     void SetStreamFaderScalingFactor(float fScalingFactor);
     void SetNonStreamFaderScalingFactor(float fScalingFactor);
-    // turns the streams down for a moment
     void DuckStreams();
     float GetStreamDucking()
     {
@@ -146,16 +144,13 @@ public:
     void SetChannelVolume(int16 ClientHandle, uint16 Channel, float fVolume, bool bInvertPhase);
     void SetChannelPosition(int16 ClientHandle, uint16 Channel, CVector* pPosition, bool bForceFront);
     void SetChannelFrequencyScalingFactor(int16 ClientHandle, uint16 Channel, float fScalingFactor);
-    // the channel's low pass, for occlusion and under water (CAESoundBuffer::SetLowPass)
     void SetChannelLowPass(int16 ClientHandle, uint16 Channel, float gain, float gainHF);
-    // the sound's size in metres (CAESoundBuffer::SetRadius)
     void SetChannelRadius(int16 ClientHandle, uint16 Channel, float radius);
     void RequestVirtualChannelSoundInfo(uint16 VirtualChannel, uint16 SoundID, uint16 BankSlotID);
     void PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack, bool bUserNextTrack);
     void StopTrack();
     void StartTrackPlayback();
     void SetBassSetting(int8 bassSetting, float fScalingFactor);
-    // the stream's, by the game: they come with GiveSettings
     void SetStreamVolume(float fVolume);
     void SetStreamFrequencyScalingFactor(float fScalingFactor);
     void SetStreamFlags(int16 flags);

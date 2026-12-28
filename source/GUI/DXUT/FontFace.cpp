@@ -30,8 +30,6 @@
 #endif
 #endif
 
-// freetype
-
 static FT_Library s_fontLibrary;
 
 static FT_Library FontLibrary()
@@ -115,8 +113,6 @@ static FT_Face FontOpenFace(const char* path, int index)
         return nullptr;
     return face;
 }
-
-// font lookup by gdi face name
 
 struct FontFaceInfo
 {
@@ -575,8 +571,6 @@ bool FontFindFile(const char* faceName, int weight, std::string& path, int& inde
     return true;
 }
 
-// CFontFace
-
 static int FontMulDiv(int a, int b, int c)
 {
     if (!c)
@@ -633,7 +627,6 @@ static bool FontReadVdmx(FT_Face face, int height, int& ppem, int& yMax, int& yM
             int entryMax = (int16_t)FontBe16(entry + 2), entryMin = (int16_t)FontBe16(entry + 4);
             if (entryMax - entryMin < height)
                 continue;
-            // the largest size whose cell still fits the height
             if (entryMax - entryMin > height)
             {
                 if (i == 0)
@@ -739,7 +732,6 @@ bool CFontFace::Create(int height, int width, int weight, bool symbolCharset, bo
         winAscent = unitsPerEm;
         winDescent = 0;
     }
-    // gdi's default for a zero height
     if (height == 0)
         height = 16;
 

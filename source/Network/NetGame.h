@@ -25,14 +25,13 @@ enum eNetGameState
     GAMESTATE_RESTARTING = 11,
 };
 
-// server settings received with InitGame
 struct NETGAME_SETTINGS
 {
     bool bUseCJWalk;
-    float fWorldBoundaries[4]; // max x, min x, max y, min y
+    float fWorldBoundaries[4];            // max x, min x, max y, min y
     float fGravity;
     bool bDisableEnterExits;
-    uint32 bVehicleFriendlyFire; // read as 4 bytes
+    uint32 bVehicleFriendlyFire;            // read as 4 bytes
     bool bHoldTime;
     float fNameTagDrawDistance;
     bool bManualVehicleEngineAndLight;
@@ -115,8 +114,7 @@ public:
         return m_iPort;
     }
     void Reconnect(const char* szHostOrIp, int iPort);
-    // stays off the server until Reconnect
-    void Disconnect();
+    void Disconnect();            // stays off the server until Reconnect
     void SetPassword(const char* szPass);
     void SetHostName(const char* szName);
     bool GetLanMode()
@@ -152,15 +150,11 @@ public:
 
     uint32 GetTime();
 
-    // what the players send, as it comes or once what it's for is there (CRpcQueue)
-    void ProcessSync(const CNetMessage& packet);
+    void ProcessSync(const CNetMessage& packet);            // what the players send, as it comes or once what it's for is there (CRpcQueue)
 
-    // shared settings toggled by rpcs
     bool m_bDisableVehicleCollisions;
-    // sa-mp's CGame::SetMaxStats: the skill stats stay as set at startup, also offline
-    static bool ms_bStatsLocked;
-    // PlayerPlaySound 1 silences the wind and city noise as an interior would, until sound 0
-    static bool ms_bOutdoorAmbienceDisabled;
+    static bool ms_bStatsLocked;                        // sa-mp's CGame::SetMaxStats: the skill stats stay as set at startup, also offline
+    static bool ms_bOutdoorAmbienceDisabled;            // PlayerPlaySound 1 silences the wind and city noise as an interior would, until sound 0
     bool m_bZoneNames;
     int m_iSpawnsAvailable;
     bool m_bUpdateCameraTarget;
@@ -191,33 +185,27 @@ private:
     int m_iGameState;
     uint32 m_dwLastConnectAttempt;
     uint32 m_dwLastScoreUpdate;
-    // utf-8
-    char m_szHostName[256 * 4 + 1];
+    char m_szHostName[256 * 4 + 1];            // utf-8
     char m_szHostOrIp[256];
     int m_iPort;
     bool m_bLanMode;
     bool m_bShowNameTagStatus;
-    int m_iMapIcons[MAX_MAP_ICONS]; // radar blip handles, 0 when unused
+    int m_iMapIcons[MAX_MAP_ICONS];            // radar blip handles, 0 when unused
 };
 
 extern CNetGame* pNetGame;
 
-// nick, connect, disconnect and reconnect of the console
 void NetInitCommands();
 
-// startup and per frame entry points called by the engine
 void NetGameStartup();
-// -c -h -p -n [-z] on the command line
-bool NetIsNetworkLaunch();
-// false (after telling the user) when a file the client loads from the game folder is missing
-bool NetCheckClientFiles();
+bool NetIsNetworkLaunch();             // -c -h -p -n [-z] on the command line
+bool NetCheckClientFiles();            // false (after telling the user) when a file the client loads from the game folder is missing
 void NetGameProcess();
 void NetGameProcessFrame();
 void NetGameProcessPedsAfterPreRender();
 void NetGameShutdown();
 
-// raknet statistics text for the gui's net stats window
-bool NetGetStatsHeader(char* buffer, int size);
+bool NetGetStatsHeader(char* buffer, int size);            // raknet statistics text for the gui's net stats window
 void NetGetStatisticsString(char* buffer, int size);
 // the server's raknet statistics (SrvNetStats) for the gui's server stats window: asked for, then the last
 // ones with how many came since the start and the tick the last came at
@@ -225,13 +213,10 @@ struct RakNetStatisticsStruct;
 bool NetRequestServerStats();
 const RakNetStatisticsStruct& NetGetServerStats(uint32* serial, uint32* tick);
 
-// sa-mp's FindInRay camera distance
-float DistanceToCamera(CEntity* pEntity);
+float DistanceToCamera(CEntity* pEntity);            // sa-mp's FindInRay camera distance
 
-// chat entry points used by the gui input box
 void NetSendChat(const char* szText);
 void NetSendCommand(const char* szCommand);
 void NetSendRcon(const char* szCommand);
 
-// sa-mp's CAudio::Play: ambience tracks, one-off sounds and the mission audio slot by sound id
-void NetPlaySound(int iSound, const CVector& vecPos);
+void NetPlaySound(int iSound, const CVector& vecPos);            // sa-mp's CAudio::Play: ambience tracks, one-off sounds and the mission audio slot by sound id

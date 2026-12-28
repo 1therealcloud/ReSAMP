@@ -1,6 +1,6 @@
 #pragma once
 
-// the console's dbg_draw_ variables: what the game knows of the world, as lines in it. A release build has none
+// the console's dbg_draw_ variables
 class CDebugDraw
 {
 public:

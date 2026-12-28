@@ -51,7 +51,6 @@ static bool s_bStop;
 static std::atomic<bool> s_bActive;
 static std::atomic<bool> s_bConnected;
 
-// the game's own
 static NetHookHandler s_pHook;
 // set while the handler runs, per kind
 static bool s_abInHook[NUM_NETHOOKS];

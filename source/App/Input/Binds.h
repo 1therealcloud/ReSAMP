@@ -28,23 +28,16 @@ struct KeyBind
 class CBinds
 {
 public:
-    // the bind commands, before console.cfg runs
     static void Init();
-    // false until the first save: the keys are in the original game's settings then
-    static bool HasSaved();
+    static bool HasSaved();            // false until the first save: the keys are in the original game's settings then
     static void Save();
 
-    // the oldest first
     static const std::vector<KeyBind>& GetAll();
-    // another one after each change
-    static uint32 GetVersion();
+    static uint32 GetVersion();            // another one after each change
     static const std::string* Get(int32 key);
-    // an empty text unbinds it
-    static void Set(int32 key, const std::string& text);
-    // a command into the key's text or out of it, what else the key does stays
-    static void AddCommand(int32 key, const char* pCommand);
+    static void Set(int32 key, const std::string& text);                // an empty text unbinds it
+    static void AddCommand(int32 key, const char* pCommand);            // a command into the key's text or out of it, what else the key does stays
     static void RemoveCommand(int32 key, const char* pCommand);
-    // the default keys of the game's actions and of sa-mp's windows
     static void AddGameDefaults(bool bJoyOnly = false);
     static void AddClientDefaults();
 
@@ -57,15 +50,11 @@ public:
         return key >= BIND_KEY_JOY;
     }
     static std::string GetKeyName(int32 key);
-    // the keys that run it, empty without
     static std::vector<int32> GetKeysOf(const char* pCommand);
-    // BIND_KEY_NONE if there's no such key
-    static int32 FindKey(const char* pName);
+    static int32 FindKey(const char* pName);            // BIND_KEY_NONE if there's no such key
     static int32 GetKeyOf(const SDL_KeyboardEvent& event);
 
-    // it has toggleconsole, or it's ` and no key has
-    static bool IsConsoleKey(int32 key);
-    // the press of one that opens the console, ahead of sa-mp's gui
+    static bool IsConsoleKey(int32 key);            // it has toggleconsole, or it's ` and no key has
     static void RunConsoleKey(int32 key);
 
     // bTaken: sa-mp's gui used the press. A repeated one runs only if the first couldn't, and only what's held
@@ -73,11 +62,8 @@ public:
     static void KeyUp(int32 key);
     // once a frame, before the pad is filled: the mouse's and the joypad's buttons, bWheel if the wheel's move is a new one
     static void Update(const CMouseControllerState& mouse, bool bWheel, const JoyState& joy);
-    // the focus went
     static void ReleaseAll();
 
-    // the key whose bind runs, BIND_KEY_NONE for a typed line
-    static int32 GetCurrentKey();
-    // it runs because its key went up
+    static int32 GetCurrentKey();            // the key whose bind runs, BIND_KEY_NONE for a typed line
     static bool IsReleasing();
 };

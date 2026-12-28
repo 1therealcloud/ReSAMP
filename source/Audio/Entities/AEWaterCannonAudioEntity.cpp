@@ -1,5 +1,6 @@
 #include "AEWaterCannonAudioEntity.h"
 
+#include "../../World/Camera/Camera.h"
 #include "../../World/Scene/Effects/WaterCannon.h"
 #include "../AESoundManager.h"
 #include "../Hardware/AEAudioHardware.h"
@@ -7,10 +8,7 @@
 #include "../SoundBankSlots.h"
 #include "../SoundBanks.h"
 #include "../Sounds.h"
-// for MIN_HORIZONTAL_ACCEL
-#include "../../World/Camera/Camera.h"
 
-// the sounds' settings
 static const float AE_WATER_CANNON_SQUIRT_1_VOLUME = 6.0f;
 static const float AE_WATER_CANNON_SQUIRT_1_FREQUENCY = 1.78f;
 static const float AE_WATER_CANNON_SQUIRT_1_ROLL_OFF = 2.0f;

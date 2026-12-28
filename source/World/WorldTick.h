@@ -12,33 +12,21 @@ class CPhysical;
 
 struct STick
 {
-    // how far what its last turn left is behind the frame. all 0 while it's processed every frame
-    float fStep = 0.0f;
-    // the turn it has this frame, 0 when it has none or goes by the frame's time step
-    float fTurnStep = 0.0f;
-    // since the last turn, as CTimer has it for a frame
-    uint32 nMs = 0;
+    float fStep = 0.0f;                // how far what its last turn left is behind the frame. all 0 while it's processed every frame
+    float fTurnStep = 0.0f;            // the turn it has this frame, 0 when it has none or goes by the frame's time step
+    uint32 nMs = 0;                    // since the last turn, as CTimer has it for a frame
     uint32 nTicks30 = 0;
     uint32 nFramesWaited = 0;
-    // ever, so what's done once in some frames is done once in as many turns
-    uint32 nFramesSkipped = 0;
-    // between its turns, 0 when it's processed every frame
-    float fPeriod = 0.0f;
-    // it isn't processed this frame
-    bool bWaits = false;
-    // its matrix has the shown place and not its own
-    bool bShown = false;
-    // it has no turns behind it to be shown between
-    bool bNew = false;
-    // how it's shown has changed, the difference goes over some frames
-    bool bSmooth = false;
-    // the time between its last two turns
-    float fLastStep = 0.0f;
+    uint32 nFramesSkipped = 0;            // ever, so what's done once in some frames is done once in as many turns
+    float fPeriod = 0.0f;                 // between its turns, 0 when it's processed every frame
+    bool bWaits = false;                  // it isn't processed this frame
+    bool bShown = false;                  // its matrix has the shown place and not its own
+    bool bNew = false;                    // it has no turns behind it to be shown between
+    bool bSmooth = false;                 // how it's shown has changed, the difference goes over some frames
+    float fLastStep = 0.0f;               // the time between its last two turns
     CVector vecError = CVector(0.0f, 0.0f, 0.0f);
-    // it had a turn and may wait after it, for one in a vehicle: it's shown where the vehicle is
-    bool bHadTurn = false;
-    // the frame it was begun in, those inside a vehicle may come before it
-    uint32 nBegunFrame = 0;
+    bool bHadTurn = false;             // it had a turn and may wait after it, for one in a vehicle: it's shown where the vehicle is
+    uint32 nBegunFrame = 0;            // the frame it was begun in, those inside a vehicle may come before it
     // it goes by its sync alone, without collision and gravity: a ped on foot that's far away, with a look at the ground
     // and the walls on its way, a vehicle that's far away and out of sight for a while. vecOffset is where a vehicle was
     // from its sync's place then, aWheelRatios how its wheels stood
@@ -47,11 +35,9 @@ struct STick
     // it's out of sight and can't get to us soon: it has a turn only for a packet with something new, the last one came at
     // nPacketTime, and only goes on at its speed till then. an actor has none
     bool bRests = false;
-    // this turn is the last of its rest
-    bool bWakes = false;
+    bool bWakes = false;            // this turn is the last of its rest
     uint32 nPacketTime = 0;
-    // how long a ped still has its collision after there was something for it
-    float fCollides = 0.0f;
+    float fCollides = 0.0f;            // how long a ped still has its collision after there was something for it
     CVector vecOffset = CVector(0.0f, 0.0f, 0.0f);
     float aWheelRatios[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 };
@@ -59,20 +45,15 @@ struct STick
 class CWorldTick
 {
 public:
-    // CWorld::Process's start, each moving entity before its animation, and all of them after the collision passes
-    static void BeginFrame();
+    static void BeginFrame();            // CWorld::Process's start, each moving entity before its animation, and all of them after the collision passes
     static void Begin(CEntity* pEntity);
     static void End();
     static bool Waits(CEntity* pEntity);
-    // after everything's control: puts those that are led where their sync has them, in place of their collision
-    static void Lead();
+    static void Lead();            // after everything's control: puts those that are led where their sync has them, in place of their collision
     static bool IsLed(CEntity* pEntity);
-    // off the moving list it's nobody's turn
-    static void Forget(CPhysical* pPhysical);
-    // the time step it's processed with this frame
+    static void Forget(CPhysical* pPhysical);            // off the moving list it's nobody's turn
     static float GetStep(const CPhysical* pPhysical);
-    // that to the time step of what's being processed now
-    static float GetStepShare(const CPhysical* pPhysical);
+    static float GetStepShare(const CPhysical* pPhysical);            // that to the time step of what's being processed now
     // how far behind the frame its sync's place is looked for, less than 0 is ahead: what's shown is where it is now
     static float GetLateMs(const CPhysical* pPhysical);
 };

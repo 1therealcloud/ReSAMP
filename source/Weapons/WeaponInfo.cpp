@@ -167,7 +167,7 @@ void CWeaponInfo::LoadWeaponData()
                     WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + NUM_WEAPON_TYPES_WITH_SKILL;
                 else if (nSkillLevel == WEAPONSKILL_SPECIAL)
                     WeaponTypeSlot = WeaponType + WEAPONTYPE_LAST_WEAPONTYPE - WEAPONTYPE_PISTOL + 2 * NUM_WEAPON_TYPES_WITH_SKILL;
-                else // no such skill level
+                else            // no such skill level
                     continue;
             }
             else

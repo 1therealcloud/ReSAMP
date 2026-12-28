@@ -1,5 +1,3 @@
-// the user track player: scans "User Tracks" in My Documents into sa-ufiles.dat (the paths) and sa-utrax.dat (where
-// each one is in it), and makes a decoder for one
 #include "../../FrontEnd/Frontend.h"
 
 #include <thread>
@@ -45,7 +43,6 @@ tUserTrackFileType audioFileTypes[4] = {
 
 #include <tracy/Tracy.hpp>
 
-// a file in the user files folder
 static void GetUserFilePath(char* pPath, size_t size, const char* pName)
 {
     snprintf(pPath, size, "%s" PATH_SEPARATOR_STRING "%s", CFileMgr::GetUserDirectory(), pName);
@@ -133,7 +130,7 @@ char* CUserTracksStuff::GetTrackPath(int32 TrackID)
     char path[512];
     GetUserFilePath(path, sizeof(path), "sa-ufiles.dat");
     FILE* file = CFileMgr::OpenFile(path, "rb", true);
-    if (!file) // as in readSaUtraxDat
+    if (!file)
         return NULL;
 
     char* pPath = new char[info.m_nPathLength + 1];
@@ -197,7 +194,6 @@ int32 CUserTracksStuff::getAudioFileTypeByName(const char* pName)
     return USER_TRACK_NONE;
 }
 
-// the next track by the play mode, or -1
 int32 CUserTracksStuff::GetNextTrackID()
 {
     if (m_nNumTracks == 0)
@@ -386,14 +382,12 @@ int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*
     return numTracks;
 }
 
-// startUtraxThread's thread: the scan of My Documents' "User Tracks"
 static void writeUtraxThread(void* pParam)
 {
     CUserTracksStuff* pUserTracks = (CUserTracksStuff*)pParam;
     int32 offset = 0;
 
 #if defined(PLATFORM_WINDOWS)
-    // for the shell links' com objects
     CoInitialize(NULL);
 #endif
     std::vector<tUserTrackInfo*> tracks;

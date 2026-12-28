@@ -20,11 +20,8 @@
 
 static const char* const CONSOLE_CONFIG_NAME = "console.cfg";
 
-// the oldest lines go past this many
 static const size_t CONSOLE_MAX_LINES = 2000;
-// aliases in aliases, this deep
 static const int CONSOLE_MAX_ALIAS_DEPTH = 8;
-// files run from files, this deep
 static const int CONSOLE_MAX_FILE_DEPTH = 8;
 static const size_t CONSOLE_MAX_HISTORY = 50;
 
@@ -52,18 +49,14 @@ static bool s_bConfigLoaded;
 static bool s_bLoadingConfig;
 static bool s_bHoldSaving;
 
-// the log's lines, from any thread
 static std::mutex s_mutex;
 static std::deque<std::string> s_lines;
-// the oldest one's number
 static uint64 s_firstLine;
 
 static std::vector<Command> s_commands;
 static std::vector<ConsoleAlias> s_aliases;
 static std::vector<std::string> s_history;
 static ConsoleUnknownCommandProc s_pUnknownCommandProc;
-
-// the variables
 
 // set before any static's constructor runs
 static CConVarBase* s_pFirstVariable;
@@ -299,9 +292,6 @@ bool CConVarList::TextToValue(const char* pText, int32& value) const
     return true;
 }
 
-// the output
-
-// the log's listener
 static void AddLine(const char* text)
 {
     std::lock_guard<std::mutex> lock(s_mutex);
@@ -388,7 +378,6 @@ private:
 class CInputBuffer : public std::streambuf
 {
 public:
-    // the lines go to it, not to the commands
     bool IsWaiting()
     {
         std::lock_guard<std::mutex> lock(m_mutex);
@@ -490,8 +479,6 @@ static void UnhookStreams()
     s_pCin = NULL;
 }
 
-// the commands
-
 static Command* FindCommand(const char* name)
 {
     for (Command& command : s_commands)
@@ -559,7 +546,6 @@ static std::string* FindAlias(const char* name)
     return NULL;
 }
 
-// an alias can't have one of these
 static bool IsNameTaken(const char* name)
 {
     return FindCommand(name) || FindReleased(name) || CConVarBase::Find(name);
@@ -884,7 +870,6 @@ static void ExecuteAlias(const char* name, const std::string& text, const std::s
     s_depth--;
 }
 
-// a trimmed line
 static void ExecuteLine(const std::string& line)
 {
     if (line.empty())
@@ -1034,8 +1019,6 @@ const std::vector<std::string>& CConsole::GetHistory()
     return s_history;
 }
 
-// console.cfg
-
 void CConsole::AddConfigProc(ConsoleConfigProc proc)
 {
     s_configProcs.push_back(proc);
@@ -1090,8 +1073,6 @@ void CConsole::SaveConfig()
     fclose(file);
     s_saved = data;
 }
-
-// the console
 
 void CConsole::Init(const char* pFolder)
 {

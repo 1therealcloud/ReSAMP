@@ -302,7 +302,6 @@ void ClientConfigInitialise()
     snprintf(path, sizeof(path), "%s\\sa-mp.cfg", s_dataDirectory);
     g_pConfig = new CConfig(path);
 
-    // gui keys samp reads straight from the config
     g_guiSettings.fontSize = g_pConfig->GetIntValue("fontsize");
     g_guiSettings.fontWeight = g_pConfig->GetIntValue("fontweight");
     const char* face = g_pConfig->GetStringValue("fontface");

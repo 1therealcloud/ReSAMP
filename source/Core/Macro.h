@@ -1,4 +1,3 @@
-// the game's macros, base.h brings them to every file
 #pragma once
 
 #include "Platform/common.h"
@@ -6,13 +5,13 @@
 #include <stddef.h>
 #if defined(COMPILER_MSVC)
 #include <sal.h>
+
 #include <stdio.h>
 #endif
 
 #define _STR(x) #x
 #define STR(x) _STR(x)
-// "file(line) : " format, so vs makes it clickable in output
-#define FILE_LINE __FILE__ "(" STR(__LINE__) ") : "
+#define FILE_LINE __FILE__ "(" STR(__LINE__) ") : "            // "file(line) : " format, so vs makes it clickable in output
 
 // usage: #pragma todo("text")
 #define todo(msg) message(FILE_LINE "TODO: " msg)

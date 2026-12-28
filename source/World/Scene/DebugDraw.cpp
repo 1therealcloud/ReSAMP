@@ -19,7 +19,6 @@ static const rw::RGBA COLOUR_BOX = {0x40, 0xff, 0x40, 0xff};
 static const rw::RGBA COLOUR_SPHERE = {0x40, 0xa0, 0xff, 0xff};
 static const rw::RGBA COLOUR_LINE = {0xff, 0x30, 0x30, 0xff};
 
-// how far from the camera the collision is drawn
 static const float COLLISION_DIST = 40.0f;
 // the vertices are moved this much of the way to the camera: they stay where they are on the screen, but in front of the
 // surface that's in the same place
@@ -43,7 +42,6 @@ static void Flush()
     s_indices.clear();
 }
 
-// the first of numVertices that are added next
 static uint16 BeginVertices(size_t numVertices)
 {
     if (s_vertices.size() + numVertices > MAX_BATCH_VERTICES)
@@ -81,7 +79,6 @@ static void DrawBox(const CEntity& entity, const CBox& box)
     }
 }
 
-// a circle around each axis
 static void DrawSphere(const CEntity& entity, const CSphere& sphere)
 {
     int32 first = BeginVertices(3 * NUM_CIRCLE_POINTS);

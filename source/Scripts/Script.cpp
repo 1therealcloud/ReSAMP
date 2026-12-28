@@ -853,7 +853,7 @@ void CRunningScript::ReadParametersForNewlyStartedScript(CRunningScript* pNewScr
 uint16 CRunningScript::GetIndexOfGlobalVariable()
 {
     int8 ArgType;
-    uint16 VarIndex = 0; // not a global: none
+    uint16 VarIndex = 0;            // not a global: none
     uint16 ArrayBaseAddress;
     int32 ArrayIndex;
 

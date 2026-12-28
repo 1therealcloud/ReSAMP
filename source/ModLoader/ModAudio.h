@@ -8,12 +8,10 @@
 
 class CModAudio : public CAEModFiles
 {
-    // the modloader folder is there, so the bank loader reads through here (the waves a refresh adds too)
-    bool m_bBankFiles = false;
+    bool m_bBankFiles = false;            // the modloader folder is there, so the bank loader reads through here (the waves a refresh adds too)
 
 public:
-    // finds the mods' audio files; CModLoader::Init calls it, before the audio starts
-    void Init();
+    void Init();            // finds the mods' audio files; CModLoader::Init calls it, before the audio starts
     // CModLoader's refresh: the mods' audio files again. The waves' banks are built and loaded again, the rest takes
     // a restart (the stream packs the next track)
     void Rescan();

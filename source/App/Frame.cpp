@@ -1,4 +1,3 @@
-// the frame: its order, from the game's step to the present, and the app's events
 #include "Frame.h"
 
 #include "../Audio/AudioEngine.h"
@@ -87,7 +86,6 @@ static void Terminate3D(void* param)
 {
     CGame::ShutdownRenderWare();
 
-    // no gamma ramp restore, brightness is a curve over the frame and the desktop's ramp is never changed
     RsRwTerminate();
 }
 
@@ -112,10 +110,8 @@ static bool IsSceneSeen()
     return !FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN;
 }
 
-// the input, the world, the network, the plugins and the sound
 static void ProcessGame(bool bDrawn)
 {
-    // nvidia reflex: the frame's markers, the device marks its submit and present
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_START);
 
     CTimer::Update();
@@ -128,7 +124,6 @@ static void ProcessGame(bool bDrawn)
 
     CPointLights::InitForFrame();
 
-    // the pads take the pumped input first thing
     rw::vk::reflexMarker(rw::vk::REFLEX_INPUT_SAMPLE);
     CGame::Process();
 
@@ -149,13 +144,11 @@ static void ProcessGame(bool bDrawn)
     rw::vk::reflexMarker(rw::vk::REFLEX_SIMULATION_END);
 }
 
-// an eAntialiasingMode, msaa when it's off
 static int32 GetAntialiasing()
 {
     return FrontEndMenuManager.m_PrefsAntiAliasingLevel > 0 ? FrontEndMenuManager.m_PrefsAntiAliasingMode : ANTIALIASING_MSAA;
 }
 
-// what the frame draws is found and copied, nothing is drawn yet
 static void BuildScene()
 {
     CRenderer::ConstructRenderList();
@@ -175,12 +168,10 @@ static void BuildScene()
     CGpuScene::Dispatch();
     COcclusion::CaptureDepth();
 
-    // the objects are collected with what it changes
     ObjectMaterialsPreRender();
     rw::vk::trackMotion(GetAntialiasing() == ANTIALIASING_TAA);
     StartSceneCollect();
 
-    // what asks the world where to draw, splashes or makes a sound
     CCoronas::BeforeRender();
     CWaterCannons::BeforeRender();
     CShadows::BeforeRender();
@@ -236,7 +227,6 @@ static void RenderScenePasses()
 
     TheCamera.RenderMotionBlur();
 
-    // the hud's text stays as it is
     if (antialiasing == ANTIALIASING_CMAA2)
         rw::vk::later([quality] { rw::vk::cmaa(quality); });
     else if (antialiasing == ANTIALIASING_TAA)
@@ -254,7 +244,6 @@ static void RenderMenuBackground()
     RsCameraBeginUpdate(Scene.camera);
 }
 
-// the menu, the fade and the gui, over the scene
 static void RenderOverlays()
 {
     drawMenu();
@@ -267,9 +256,7 @@ static void RenderOverlays()
     // the gui changes the world
     WaitForSceneBuild();
 
-    // samp: the gui overlay of its d3d9 present hook, over the fade
     GuiRender();
-    // over it, the plugins draw too
     CPluginManager::Present();
     // samp's cursor is d3d9's hardware one, over all that's drawn: the plugins' windows too
     GuiRenderCursor();
@@ -312,13 +299,11 @@ static void BuildFrame()
     Scene.camera->endUpdate();
     rw::vk::endFrameList(s_pFrameList);
 
-    // the imgui menu's frame, the show draws it over this one
     CImGuiMenu::Frame();
     if (!IsScreenshotRequested())
         ClientProcessScreenshot();
 }
 
-// on the render thread, or on the game's when it waits for the picture
 static void DrawFrame(bool bScreenshot)
 {
     ZoneScopedN("DrawFrame");
@@ -329,7 +314,6 @@ static void DrawFrame(bool bScreenshot)
     const uint64 drawn = SDL_GetTicksNS();
     if (bScreenshot)
         ClientProcessScreenshot();
-    // no vsync, the frame limiter caps by time
     Scene.camera->showRaster(0);
     rw::vk::setDrawThread(FALSE);
     FrameMark;
@@ -371,7 +355,6 @@ void WaitForDrawing()
 
 static void GiveFrame()
 {
-    // it's read back between the drawing and the present
     if (IsScreenshotRequested())
     {
         DrawFrame(true);
@@ -385,7 +368,6 @@ static void GiveFrame()
         s_pRenderThread = SDL_CreateThread(RenderMain, "Render", NULL);
         rw::vk::setDrawWait(WaitForDrawing);
     }
-    // the system gave no thread
     if (!s_pRenderThread)
     {
         DrawFrame(false);
@@ -414,7 +396,6 @@ void StopDrawing()
     SDL_DestroySemaphore(s_pFrameDrawn);
 }
 
-// a frame: the game, while the last one is drawn, then what is drawn of it
 void Idle(void* param)
 {
     ZoneScopedN("Idle");
@@ -436,7 +417,6 @@ void Idle(void* param)
     }
     const uint64 waited = SDL_GetTicksNS();
 
-    // from here the frame is built and recorded, the present thread submits it
     rw::vk::reflexMarker(rw::vk::REFLEX_RENDERSUBMIT_START);
 
     // before the build's own, the overlay shows the last frame's

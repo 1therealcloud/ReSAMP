@@ -20,8 +20,7 @@ public:
     void Destroy(int iPickup);
     void DestroyDropped(uint16 wFromPlayer);
 
-    // engine notification, CPickups slot index that the local player collected
-    void PickedUp(int iEnginePickupIndex);
+    void PickedUp(int iEnginePickupIndex);            // engine notification, CPickups slot index that the local player collected
 
     int GetHandle(int iPickup)
     {
@@ -32,8 +31,8 @@ private:
     int GetNumberFromEnginePickupIndex(int iEnginePickupIndex);
     void SendWeaponNotification(int iPickup);
 
-    int m_dwHnd[MAX_PICKUPS];     // engine pickup handles, 0 when unused
-    int m_iCooldown[MAX_PICKUPS]; // Process calls until the pickup's reported again
+    int m_dwHnd[MAX_PICKUPS];                // engine pickup handles, 0 when unused
+    int m_iCooldown[MAX_PICKUPS];            // Process calls until the pickup's reported again
     DROPPED_WEAPON m_droppedWeapon[MAX_PICKUPS];
     PICKUP m_Pickups[MAX_PICKUPS];
 };

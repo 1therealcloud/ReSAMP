@@ -37,7 +37,6 @@ struct CGridSphere
 struct CGrid
 {
     std::vector<CGridSphere> aSpheres;
-    // the pool's index of each
     std::vector<int32> aIndices;
     CGridEntry* pEntries;
     bool bVehicles;
@@ -97,11 +96,9 @@ static uint32 s_nFrame;
 static const uint32 OBJECT_BOUNDS_FRAMES = 8;
 static uint32 s_nBoundsGeneration;
 
-// what's known of a building around a ped or a vehicle
 struct SBuildingNear
 {
     CEntity* pBuilding = nullptr;
-    // of the buildings it was found out with, 0 when it wasn't
     uint32 nStamp = 0;
     CVector vecCentre;
     float fRadius = 0.0f;
@@ -129,7 +126,6 @@ static void AddEntity(CGrid& grid, CPhysical* pPhysical, int32 index)
     grid.aIndices.push_back(index);
 }
 
-// the last one takes its place
 static void RemoveEntity(CGrid& grid, int32 index)
 {
     int32 nPlace = grid.pEntries[index].nPlace;
@@ -302,7 +298,6 @@ int32 CCollisionGrid::FindInList(CPhysical* pThis, const CVector& centre, float 
         gnFoundStamp = 1;
     }
 
-    // the crowd has solved its own contacts
     bool bCrowd = !bVehicles && CCollisionCrowd::IsIn(pThis);
     for (size_t i = 0; i < grid.aSpheres.size(); i++)
     {

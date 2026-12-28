@@ -11,7 +11,6 @@
 #include <math.h>
 #include <string.h>
 
-// the geometry's day and night colour tables
 #define DNGEOMEXTENSION(_geometry) ((CDNGeomExtension*)((uint8*)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))
 #define DNGEOMNIGHTCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pNightColTable)
 #define DNGEOMDAYCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pDayColTable)

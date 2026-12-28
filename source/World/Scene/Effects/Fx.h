@@ -16,16 +16,13 @@ enum FxQuality_e
     FX_QUALITY_VERY_HIGH,
 };
 
-// Fx_c's distances from the camera: no effect is made beyond FX_CULL_DIST, or beyond FX_FAR_CULL_DIST for sparks and
-// bullet impacts (sparks at half the rate beyond FX_SPARKS_HALF_RATE_DIST). A wheel's effects are made every fourth
-// frame beyond FX_WHEEL_FAR_DIST and every other one beyond FX_WHEEL_NEAR_DIST (or for another vehicle than the
-// player's)
+// no effect is made beyond FX_CULL_DIST, sparks and bullet impacts beyond FX_FAR_CULL_DIST
 #define FX_CULL_DIST 25.0f
 #define FX_FAR_CULL_DIST 150.0f
 #define FX_SPARKS_HALF_RATE_DIST 15.0f
 #define FX_WHEEL_FAR_DIST 20.0f
 #define FX_WHEEL_NEAR_DIST 8.0f
-// AddBlood's pools of blood: how long (in ms, plus up to 4095) a small and a big one stay
+// ms, plus up to 4095
 #define FX_BLOOD_POOL_SMALL_TIME 2000
 #define FX_BLOOD_POOL_BIG_TIME 8000
 
@@ -68,7 +65,6 @@ public:
     bool Init();
     void Exit();
     void Update(rw::Camera* camPtr, float deltaTime);
-    // once a frame, before anything is drawn: the drawing has a copy of the particles
     void BeforeRender();
     void Render(rw::Camera* camPtr, bool doHeatHaze);
     void Reset();
@@ -86,8 +82,7 @@ public:
     void AddWheelMud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult);
     void AddWheelSand(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult);
     void AddWheelDust(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult);
-    // the clods of grass, gravel and mud
-    void AddWheelDirt(CVehicle* pVeh, CVector pos, float red, float green, float blue, float lightMult);
+    void AddWheelDirt(CVehicle* pVeh, CVector pos, float red, float green, float blue, float lightMult);            // the clods of grass, gravel and mud
     // the clouds of sand and dust
     void AddWheelCloud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float red, float green, float blue, float lifeScale, float lightMult);
     void TriggerWaterHydrant(CVector& pos);
@@ -108,8 +103,6 @@ private:
     void ExitEntitySystems();
 };
 
-// the time step what the wheels emit is spread over, on frames with a 30 Hz tick
-float FxWheelEmitTimeStep();
+float FxWheelEmitTimeStep();            // the time step what the wheels emit is spread over, on frames with a 30 Hz tick
 
-// defined in Fx.cpp
 extern Fx_c g_fx;

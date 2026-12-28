@@ -767,7 +767,7 @@ void CVehicleModelInfo::LoadVehicleColours()
             if (!pModelInfo)
                 continue;
 
-            num = num - 1; // the values after the name, two colours per variation
+            num = num - 1;            // the values after the name, two colours per variation
             num = num > 0 ? num / 2 : 0;
             if (num > MAX_POSSIBLE_VEHICLE_COLOURS)
                 num = MAX_POSSIBLE_VEHICLE_COLOURS;
@@ -792,7 +792,7 @@ void CVehicleModelInfo::LoadVehicleColours()
             if (!pModelInfo)
                 continue;
 
-            num = num - 1; // the values after the name, four colours per variation
+            num = num - 1;            // the values after the name, four colours per variation
             num = num > 0 ? num / 4 : 0;
             if (num > MAX_POSSIBLE_VEHICLE_COLOURS)
                 num = MAX_POSSIBLE_VEHICLE_COLOURS;
@@ -1544,7 +1544,6 @@ void CVehicleModelInfo::PreprocessHierarchy()
     }
 }
 
-// Takes a txd's name and slot: a txd named after a vehicle with digits on the end is one of its remaps. LoadCdDirectory calls it.
 void AddVehicleRemapTxd(const char* pName, int32 txdIndex)
 {
     char modelName[24];

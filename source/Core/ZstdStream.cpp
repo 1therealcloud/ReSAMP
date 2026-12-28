@@ -24,7 +24,7 @@ static constexpr char STREAM_PROPERTY[] = "resamp.zstd";
 
 struct ZstdFrame
 {
-    uint64 posn; // in the unpacked data
+    uint64 posn;            // in the unpacked data
     uint64 packedPosn;
     uint32 size;
     uint32 packedSize;
@@ -43,12 +43,11 @@ struct ZstdStream
     Sint64 posn;
 };
 
-// a thread's own, for all the streams
 struct ZstdUnpacker
 {
     ZSTD_DCtx* pContext;
     std::vector<uint8> packed;
-    std::vector<uint8> unpacked; // a frame that's read in part
+    std::vector<uint8> unpacked;
 
     ZstdUnpacker() : pContext(ZSTD_createDCtx()) {}
     ~ZstdUnpacker()
@@ -128,7 +127,6 @@ static bool ReadPacked(ZstdStream* pStream, const ZstdFrame& first, const ZstdFr
     return bRead;
 }
 
-// pPacked is where the frame is in the thread's buffer
 static bool Unpack(ZstdStream* pStream, const ZstdFrame& frame, const uint8* pPacked, void* pDest)
 {
     // the frame's checksum is checked too

@@ -30,9 +30,8 @@
 #include "TaskGoTo.h"
 #include "TaskManager.h"
 
-// named float constants of this file
 static const float DEFAULT_PICKUP_SLIDE_SPEED = 0.1f;
-#define PICKUP_SLIDE_TIME_STEP 2.0f // 25 fps frame in time steps
+#define PICKUP_SLIDE_TIME_STEP 2.0f            // 25 fps frame in time steps
 #define PICKUP_LONG_SIDE_RATIO 2.0f
 #define PICKUP_UPRIGHT_MIN_UP_Z 0.9f
 #define PICKUP_GOTO_TARGET_RADIUS 0.2f

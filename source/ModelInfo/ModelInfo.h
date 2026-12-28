@@ -2,7 +2,7 @@
 
 #include "../Core/Templates/Store.h"
 #include "../Core/_types.h"
-#include "BaseModelInfo.h" // GetColModel's and GetBoundingBox's bodies in the class need CBaseModelInfo
+#include "BaseModelInfo.h"            // GetColModel's and GetBoundingBox's bodies in the class need CBaseModelInfo
 
 class C2dEffect;
 class CAtomicModelInfo;
@@ -30,8 +30,7 @@ class CWeaponModelInfo;
 
 #define NUM_MODEL_INFOS 20000
 
-// the model info stores' sizes (ModelInfo.cpp)
-#define NUM_ATOMIC_MODEL_INFOS 20000 // SA-MP custom model capacity
+#define NUM_ATOMIC_MODEL_INFOS 20000            // SA-MP custom model capacity
 #define NUM_DAMAGE_ATOMIC_MODEL_INFOS 70
 #define NUM_LOD_ATOMIC_MODEL_INFOS 1
 #define NUM_TIME_MODEL_INFOS 169
@@ -39,11 +38,10 @@ class CWeaponModelInfo;
 #define NUM_WEAPON_MODEL_INFOS 51
 #define NUM_CLUMP_MODEL_INFOS 92
 #define NUM_VEHICLE_MODEL_INFOS 212
-#define NUM_PED_MODEL_INFOS 20000 // SA-MP custom ped model capacity
-#define NUM_2DEFFECTS 100         // the 2d effects the models' own effects come from (ms_2dEffectStore)
+#define NUM_PED_MODEL_INFOS 20000            // SA-MP custom ped model capacity
+#define NUM_2DEFFECTS 100                    // the 2d effects the models' own effects come from (ms_2dEffectStore)
 
-// initialise's LOD distance for the car parts and body parts above
-#define CAR_PART_LOD_DISTANCE 80.0f
+#define CAR_PART_LOD_DISTANCE 80.0f            // initialise's LOD distance for the car parts and body parts above
 
 class CModelInfo
 {
@@ -52,7 +50,7 @@ class CModelInfo
 
 public:
     static void Initialise();
-    static CBaseModelInfo* GetModelInfo(int32 nModelIndex); // defined after the class
+    static CBaseModelInfo* GetModelInfo(int32 nModelIndex);            // defined after the class
     static void ResetModelInfoSearch()
     {
         ms_lastPositionSearched = 0;
@@ -73,8 +71,7 @@ public:
     {
         ms_modelInfoPtrs[index] = pModelInfo;
     }
-    // VehicleType is a VEHICLE_TYPE_
-    static bool IsVehicleOfType(int32 index, int32 VehicleType);
+    static bool IsVehicleOfType(int32 index, int32 VehicleType);            // VehicleType is a VEHICLE_TYPE_
     static void ShutDown();
     static CColModel& GetColModel(int32 i)
     {

@@ -112,7 +112,7 @@ void CFileLoader::SetModelClump(rw::Clump* pClump, uint32 index)
     CClumpModelInfo* pModelInfo = (CClumpModelInfo*)CModelInfo::GetModelInfo(index);
     pModelInfo->SetClump(pClump);
 
-    // model 508, the Journey in vehicles.ide (model ids stay numbers for now)
+    // 508 is the Journey
     if (index == 508 && pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
         ((CVehicleModelInfo*)pModelInfo)->SetNumberOfDoors(2);
 }
@@ -295,7 +295,6 @@ void CFileLoader::LoadAtomicFile(const char* pFilename)
     rw::Stream* pStream;
     rw::Clump* pClump;
 
-    // mod loader: a mod's file of that name
     pStream = StreamOpenFileRead(CModStreaming::FindLevelFile(pFilename));
     if (pStream == NULL)
         return;
@@ -321,7 +320,6 @@ void CFileLoader::LoadClumpFile(const char* pFilename)
     rw::Stream* pStream;
     rw::Clump* pClump;
 
-    // mod loader: a mod's file of that name
     pStream = StreamOpenFileRead(CModStreaming::FindLevelFile(pFilename));
     if (pStream == NULL)
         return;
@@ -459,7 +457,7 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
 
 void SetBaseModelInfoFlags(CBaseModelInfo* pModelInfo, uint32 flags)
 {
-    pModelInfo->SetDrawLast(flags & 0xc); // 4 draws last; 8, additive, draws last too
+    pModelInfo->SetDrawLast(flags & 0xc);            // 4 draws last; 8, additive, draws last too
     pModelInfo->SetDrawAdditive(flags & 8);
     pModelInfo->SetDontWriteZBuffer(flags & 0x40);
     pModelInfo->SetDontCastShadowsOn(flags & 0x80);
@@ -518,7 +516,7 @@ int32 CFileLoader::LoadObject(const char* pLine)
     }
 
     CAtomicModelInfo* pModelInfo;
-    if (flags & 0x1000) // a damageable object: a second atomic for its damaged state
+    if (flags & 0x1000)            // a damageable object: a second atomic for its damaged state
         pModelInfo = CModelInfo::AddDamageAtomicModel(modelIndex);
     else
         pModelInfo = CModelInfo::AddAtomicModel(modelIndex);
@@ -1377,7 +1375,6 @@ void CFileLoader::LoadEntryExit(const char* pLine)
     int32 numRandomPeds = 2;
     int32 openTime = 0;
     int32 shutTime = ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME;
-    // dead stores
     posX = posY = posZ = normX = normY = normZ = 0.0f;
 
     sscanf(pLine, "%f %f %f %f %f %f %f %f %f %f %f %d %d %31s %d %d %d %d", &px, &py, &pz, &prot, &wx, &wy, &wz, &spawnx, &spawny, &spawnz, &spawnrot, &areacode, &flags, cTemp,
@@ -1410,7 +1407,7 @@ void CFileLoader::LoadEntryExit(const char* pLine)
         pEE->SetFlag(EEFLAG_CARS_ALLOWED);
     if (flags & EEFLAG_BIKES_ALLOWED)
         pEE->SetFlag(EEFLAG_BIKES_ALLOWED);
-    if (flags & 0x80) // a bit nothing else tests
+    if (flags & 0x80)
         pEE->SetFlag(0x80);
 }
 
@@ -1517,7 +1514,6 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
         }
         else if (!strncmp("SPLASH", pLine, 6))
         {
-            // the PC version shows no splash screen here
         }
     }
 

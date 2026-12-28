@@ -16,7 +16,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// autocomplete's rows
 static const int CONSOLE_MAX_SUGGESTIONS = 10;
 
 // sampfuncs' colours, argb
@@ -98,14 +97,14 @@ struct ColourRun
     uint32 start;
     uint32 end;
     ImU32 colour;
-    bool bColumn; // after a tab
+    bool bColumn;            // after a tab
 };
 
 struct Line
 {
-    std::string text; // without the colour tags
+    std::string text;            // without the colour tags
     std::vector<ColourRun> runs;
-    float width; // at s_fMeasuredSize, < 0 until measured
+    float width;            // at s_fMeasuredSize, < 0 until measured
 };
 
 // the window's place and size at CONSOLE_BASE_FONT_SIZE, they grow with the font as the rest
@@ -116,7 +115,6 @@ static CConVar<int32> s_aRect[4] = {
     {"con_height", 500, 100, 10000, "Console window's height", CVAR_SAVE},
 };
 
-// the console's lines, as they're drawn
 static std::deque<Line> s_lines;
 // the oldest one's number in the console
 static uint64 s_firstLine;
@@ -182,8 +180,6 @@ static bool ParseColourTag(const char* text, const char* end, ImU32& colour)
     colour = Argb(0xff000000 | value);
     return true;
 }
-
-// the output
 
 static void AddLine(const char* text)
 {
@@ -287,8 +283,6 @@ static void CmdChatCommands(const char* params)
         CLog::Print("/%s", name);
 }
 
-// the window
-
 // where the user left it, once and not at each step of a drag
 static void StoreRect()
 {
@@ -340,8 +334,6 @@ void CConsoleWindow::SetOpen(bool bOpen)
         StoreRect();
     }
 }
-
-// drawing
 
 static void DrawColouredText(ImDrawList* drawList, ImVec2 pos, const char* text)
 {
@@ -398,7 +390,6 @@ static void DrawOutput(ImVec2 pos, ImVec2 size, float k)
     float fontSize = ImGui::GetFontSize();
     float lineHeight = fontSize;
 
-    // the frame, the child inside it
     float frame = SDL_max(1.0f, SDL_roundf(k));
     ImGui::GetWindowDrawList()->AddRectFilled(pos, ImVec2(pos.x + size.x, pos.y + size.y), Argb(COLOUR_FIELD_FRAME));
     pos = ImVec2(pos.x + frame, pos.y + frame);
@@ -592,7 +583,6 @@ static int InputCallback(ImGuiInputTextCallbackData* data)
 {
     switch (data->EventFlag)
     {
-        // tab takes the first suggestion
         case ImGuiInputTextFlags_CallbackCompletion:
             if (!s_suggestions.empty())
                 ReplaceInput(data, s_suggestions[0].pText);
@@ -717,7 +707,6 @@ static void DrawSuggestions(ImVec2 pos, float k)
             drawList->AddRectFilled(rowPos, ImVec2(rowPos.x + width, rowPos.y + rowHeight), Argb(rowColour));
             drawList->AddText(ImVec2(rowPos.x + CONSOLE_TEXT_PADDING * k, rowPos.y + SDL_roundf((rowHeight - ImGui::GetFontSize()) * 0.5f)),
                               SuggestionColour(s_suggestions[i].type), s_suggestions[i].pText);
-            // a variable's value at the right
             if (s_suggestions[i].type == COMPLETION_VARIABLE)
             {
                 std::string value = CConVarBase::Find(s_suggestions[i].pText)->GetText();
@@ -870,8 +859,6 @@ static void DrawWindow(float k)
         s_lastPos = pos;
         s_lastSize = size;
 
-        // the title
-        // sampfuncs' smaller bold consolas
         ImGui::PushFont(s_pTitleFont, 0.0f);
         DrawColouredText(drawList, ImVec2(pos.x + padding + 2.0f * k, pos.y + SDL_roundf((titleHeight + padding - ImGui::GetFontSize()) * 0.5f)), CONSOLE_TITLE);
         ImGui::PopFont();
@@ -890,12 +877,10 @@ static void DrawWindow(float k)
         consolePos = pos;
         consoleSize = size;
 
-        // the output
         ImVec2 outputPos(pos.x + padding, pos.y + titleHeight + padding);
         ImVec2 outputSize(size.x - 2.0f * padding, size.y - 2.0f * padding - titleHeight - gap - inputHeight);
         DrawOutput(outputPos, outputSize, k);
 
-        // the input: the prompt, the field and submit in one frame
         ImVec2 inputPos(pos.x + padding, pos.y + size.y - padding - inputHeight);
         float frame = SDL_max(1.0f, SDL_roundf(k));
         drawList->AddRectFilled(inputPos, ImVec2(inputPos.x + size.x - 2.0f * padding, inputPos.y + inputHeight), Argb(COLOUR_FIELD_FRAME));

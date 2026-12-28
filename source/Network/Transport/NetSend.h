@@ -15,7 +15,6 @@ struct SWeaponSlot
 class CNetSend
 {
 public:
-    // packets
     static bool PlayerSync(const ONFOOT_SYNC_DATA& sync);
     static bool VehicleSync(const INCAR_SYNC_DATA& sync);
     static bool TrailerSync(const TRAILER_SYNC_DATA& sync);
@@ -29,7 +28,6 @@ public:
     static bool AuthKey(const char* szKey);
     static bool Rcon(const char* szCommand);
 
-    // calls
     static bool ClientJoin(const char* szName, uint32 nChallenge, const char* szGpci);
     static bool Chat(const char* szText);
     static bool Command(const char* szCommand);

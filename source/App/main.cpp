@@ -1,5 +1,3 @@
-// the game's start, its main loop and what renderware's skeleton asks of the platform
-// windows' types and messages, which the gui takes (windows.h itself on windows)
 #include "../GUI/WinTypes.h"
 
 #include <SDL3/SDL.h>
@@ -81,11 +79,8 @@ rw::bool32 RsCameraBeginUpdate(rw::Camera* pCamera)
 void RsCameraShowRaster(rw::Camera* camera)
 {
     ZoneScopedN("RsCameraShowRaster");
-    // sa-mp takes the f8 screenshot at the start of Present
     ClientProcessScreenshot();
-    // the imgui menu's frame, the show draws it over this one
     CImGuiMenu::Frame();
-    // no vsync, the frame limiter caps by time
     camera->showRaster(0);
 }
 
@@ -146,7 +141,6 @@ static void ShowRunningCopy()
 
 void isAnisotropySupported()
 {
-    // the vulkan device always filters anisotropically
     anisotropySupported = TRUE;
 }
 
@@ -169,7 +163,6 @@ static int SDLCALL ListDisplayModes(void*)
 }
 #endif
 
-// the window size and frame limit before the video mode changes them
 #define RS_DEFAULT_SCREEN_WIDTH 640
 #define RS_DEFAULT_SCREEN_HEIGHT 480
 #define RS_DEFAULT_MAX_FPS 30
@@ -190,11 +183,10 @@ rw::bool32 RsInitialize()
     PsGlobal.m_field24 = NULL;
     RsGlobal.ps = &PsGlobal;
 
-    // the window, input and timers are sdl's (the original's were win32 and directinput)
     SDL_SetMainReady();
 #if defined(PLATFORM_WINDOWS)
     // the window class keeps the original's name (ShowRunningCopy finds the other copy by it) and its icon
-    SDL_RegisterApp(AppClassName, 0, NULL); // sdl takes the exe's module for NULL
+    SDL_RegisterApp(AppClassName, 0, NULL);            // sdl takes the exe's module for NULL
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, "100");
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON_SMALL, "100");
 #endif
@@ -230,7 +222,6 @@ rw::bool32 RsInitialize()
     // mod loader: before the game loads anything, its files can come from the mods
     CModLoader::Init();
     ArchiveSetFileReplace(CModFiles::ResolveOpen);
-    // makes the folders
     CFileMgr::GetUserDirectory();
     InitialiseLanguage();
 
@@ -238,8 +229,6 @@ rw::bool32 RsInitialize()
 
     FrontEndMenuManager.LoadSettings();
     CExtraSettings::Init();
-
-    // no directsound check for a sound card (WIN_NSC), the audio's own start reports its failure
 
     TheText.Unload();
 
@@ -249,7 +238,6 @@ rw::bool32 RsInitialize()
 #if defined(PLATFORM_WINDOWS)
 static STICKYKEYS s_savedStickyKeys;
 
-// the screen saver, the monitor's power saving and the sticky keys hotkey off while the game runs
 static void DisableSystemSettings()
 {
     STICKYKEYS stickyKeys;
@@ -278,7 +266,6 @@ static void RestoreSystemSettings()
 }
 #endif
 
-// 0 or from sa-mp's lowest
 class CFpsVar : public CConVar<int32>
 {
 public:
@@ -336,7 +323,6 @@ static int StartFailed()
 #if defined(PLATFORM_WINDOWS)
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
 #else
-// WinMain off windows (main is below): no instance, the command line is main's arguments
 static int GameMain(void* instance)
 #endif
 {
@@ -380,7 +366,6 @@ static int GameMain(void* instance)
         if (strcmp(argv[i], "-w") == 0)
             gbStartWindowed = TRUE;
     }
-    // sampfuncs' window mode
     if (IsWindowModeOption())
         gbStartWindowed = TRUE;
 
@@ -414,7 +399,6 @@ static int GameMain(void* instance)
 
     PSGLOBAL(m_field4) = instance;
 
-    // the first start with binds
     if (!CBinds::HasSaved())
     {
         if (CBinds::GetAll().empty())
@@ -438,7 +422,6 @@ static int GameMain(void* instance)
 #endif
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
     {
-        // the driver's reason from librw, empty when the failure came after the device started
         const char* reason = rw::getErrorText();
         CLog::Print("! renderer failed to start (Vulkan 1.3): %s", *reason ? reason : "unknown error");
         char message[1024];
@@ -455,7 +438,6 @@ static int GameMain(void* instance)
 
     CImGuiMenu::Init(gWindow);
 
-    // WS_POPUP's
     if (!bMultipleMonitors || PSGLOBAL(fullScreen))
     {
         SDL_SetWindowBordered(gWindow, false);
@@ -500,7 +482,6 @@ static int GameMain(void* instance)
     GammaTable.init();
     CPluginManager::Initialise();
 
-    // boot goes straight from engine init to the world, no frontend or restart
     while (!RsGlobal.quit)
     {
         if (bStartWindowed && bRWInitialised && Scene.camera)
@@ -508,7 +489,6 @@ static int GameMain(void* instance)
             bStartWindowed = FALSE;
             if (!IsWindowedMode())
                 ToggleWindowedMode();
-            // no windowed mode to go to: the fullscreen start the toggle skipped
             if (!IsWindowedMode())
             {
                 ApplyVideoMode(GcurSelVM);
@@ -531,12 +511,10 @@ static int GameMain(void* instance)
             switch (gGameState)
             {
                 case GS_START_UP:
-                    // sa-mp: remove startup movies and logo playback
                     gGameState = GS_INIT_ONCE;
                     break;
 
                 case GS_INIT_ONCE:
-                    // sa-mp: no loading title during startup
                     CLog::Print("* init: essentials");
                     if (!CGame::InitialiseEssentialsAfterRW())
                     {
@@ -566,7 +544,6 @@ static int GameMain(void* instance)
                     CLog::Print("* init: done");
                     gGameState = GS_PLAYING_GAME;
                     AudioEngine.InitialisePostLoading();
-                    // once, the scripts' and the plugins' commands are there too
                     if (!s_bAutoexec && CConsole::ExecuteFile("autoexec.cfg"))
                         CLog::Print("* autoexec.cfg ran");
                     s_bAutoexec = true;
@@ -582,7 +559,6 @@ static int GameMain(void* instance)
 
                     if (bRWInitialised)
                     {
-                        // the menu frame limiter, reflex's sleep caps instead when it paced the frame
                         float fps = bReflexPaced ? 0.0f : GetFrameLimit();
                         float period = fps > 0.0f ? 1000.0f / fps : 0.0f;
                         if (period <= ms)
@@ -603,7 +579,6 @@ static int GameMain(void* instance)
                             }
                             gMouseCentred = FALSE;
                         }
-                        // wait out the rest of the period instead of spinning the last ms
                         else
                             SDL_DelayPrecise((uint64_t)((period - ms) * 1000000.0f));
                     }
@@ -657,7 +632,7 @@ static int GameMain(void* instance)
 #if defined(PLATFORM_WINDOWS)
     RestoreSystemSettings();
 #endif
-    CModLoader::Shutdown(); // mod loader
+    CModLoader::Shutdown();
     SDL_Quit();
 #if defined(PLATFORM_WINDOWS)
     SDL_UnregisterApp();

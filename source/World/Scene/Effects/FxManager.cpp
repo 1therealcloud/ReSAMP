@@ -1,5 +1,10 @@
 #include "FxManager.h"
 
+#include "../../../Core/KeyGen.h"
+#include "../../../Core/Maths/Maths.h"
+#include "../../../Core/Threading/JobManager.h"
+#include "../../../Renderer/Pipes/CustomBuildingRenderer.h"
+#include "../../../Renderer/RwStuff/TxdStore.h"
 #include "Fx.h"
 #include "FxEmitter.h"
 
@@ -7,12 +12,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-// for MIN_HORIZONTAL_ACCEL
-#include "../../../Core/KeyGen.h"
-#include "../../../Core/Maths/Maths.h"
-#include "../../../Core/Threading/JobManager.h"
-#include "../../../Renderer/Pipes/CustomBuildingRenderer.h"
-#include "../../../Renderer/RwStuff/TxdStore.h"
 
 FxManager_c g_fxMan;
 

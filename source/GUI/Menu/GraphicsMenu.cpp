@@ -1,4 +1,3 @@
-// The imgui menu's graphics, audio and misc settings window
 #include "GraphicsMenu.h"
 
 #include "../../Core/Console.h"
@@ -9,14 +8,11 @@
 
 #include <stdio.h>
 
-// the most values a setting's list has
 static const int32 GRAPHICS_MENU_MAX_VALUES = 5;
 // the window's width in the font's heights, and its tallest as a share of the screen: it's as tall as its rows
 static const float GRAPHICS_MENU_WIDTH = 24.0f;
 static const float GRAPHICS_MENU_MAX_HEIGHT = 0.9f;
-// where it first is, from the screen's top left, in the font's heights
 static const float GRAPHICS_MENU_OFFSET = 2.0f;
-// the share of a row the value column takes
 static const float GRAPHICS_MENU_VALUE_WIDTH = 0.4f;
 
 static const char* const GRAPHICS_MENU_NO_RAY_QUERIES = "Not available: needs a GPU with Vulkan ray queries.";
@@ -184,7 +180,6 @@ static const char* GetValueUnavailable(int32 setting, int32 value)
     return "Not available: needs Ray Tracing on.";
 }
 
-// the row's tooltip, over its name and its value
 static void RowTooltip(const sGraphicsSetting& setting, bool bAvailable, int32 missing)
 {
     if (!ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
@@ -267,7 +262,6 @@ static void DrawSetting(const sGraphicsSetting& setting)
     ImGui::PopID();
 }
 
-// a fine tuning slider, disabled where it does nothing
 struct sGraphicsMultiplier
 {
     int32 multiplier;

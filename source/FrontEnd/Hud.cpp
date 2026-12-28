@@ -119,10 +119,9 @@ static struct
     bool bWideScreen;
     bool bFading;
     bool bDarkScreen;
-    bool bEnterExit; // on the way through a door
+    bool bEnterExit;            // on the way through a door
     bool bRadar;
 
-    // the player in focus
     float fHealth;
     float fMaxHealth;
     float fMaxHealthLimit;
@@ -143,16 +142,14 @@ static struct
 
     bool bFirstPersonCrossHair;
     bool bExtraCrossHair;
-    float fAimRadius; // of the third person's crosshair
+    float fAimRadius;            // of the third person's crosshair
 
-    // his vehicle
-    bool bInPlane;    // not the Vortex
-    bool bInAircraft; // nor there
-    bool bNoAreaName; // any plane or helicopter
+    bool bInPlane;               // not the Vortex
+    bool bInAircraft;            // nor there
+    bool bNoAreaName;            // any plane or helicopter
     float fRoll;
 } s_drawn;
 
-// the hud's sprites and their masks
 static sFilename WeaponFilenames[] = {
     {"fist", "fistm"}, {"siteM16", "siteM16m"}, {"siterocket", "siterocketm"}, {"radardisc", "radardiscA"}, {"radarRingPlane", "radarRingPlaneA"}, {"SkipIcon", "SkipIconA"},
 };
@@ -617,7 +614,6 @@ bool CHud::IsRadarDrawn()
     return s_drawn.bRadar;
 }
 
-// the crosshair the camera's mode and the player's weapon ask for
 static void TakeCrossHair(CPlayerPed* pPlayerPed)
 {
     const int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
@@ -657,7 +653,6 @@ static void TakePlayer(CPlayerPed* pPlayerPed)
     s_drawn.fMaxArmour = info.MaxArmour;
     s_drawn.fBreath = pPlayerPed->GetPlayerData()->m_fBreath;
     s_drawn.fMaxBreath = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
-    // swimming or in a sinking vehicle
     s_drawn.bUnderwater =
         pPlayerPed->GetPedIntelligence()->GetTaskSwim() || (pPlayerPed->m_nPedFlags.bInVehicle && pPlayerPed->m_pMyVehicle &&
                                                             pPlayerPed->m_pMyVehicle->m_nPhysicalFlags.bIsInWater && pPlayerPed->m_pMyVehicle->m_nVehicleFlags.bIsDrowning);
@@ -1389,7 +1384,6 @@ void CHud::DrawOddJobMessage(bool bBeforeFade)
                 break;
             case 3:
             {
-                // the slide at any frame rate as at 30 fps
                 float MoveAmount = OddJob2XOffset * (1.0f - CMaths::Pow(0.8f, s_drawn.fTimeStepRatio30));
                 if (MoveAmount < 30.0f * s_drawn.fTimeStepRatio30)
                     MoveAmount = 30.0f * s_drawn.fTimeStepRatio30;
@@ -1575,7 +1569,7 @@ void CHud::DrawWanted()
     char TempString[20];
     char GxtTempString[20];
 
-    TempString[0] = ']'; // the font's star
+    TempString[0] = ']';            // the font's star
     TempString[1] = '\0';
     AsciiToGxtChar(TempString, GxtTempString);
 
@@ -1902,7 +1896,6 @@ void CHud::DrawPlayerInfo()
             PrintBreath(RsGlobal.screenWidth - HUD_SCALE_X(HUD_BREATH_X), GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_BREATH_Y), 6));
     }
 
-    // the money, shown for a while after it changes
     if (m_LastDisplayScore != s_drawn.nDisplayScore)
     {
         alpha = DrawFadeState(DS_DISPLAY_SCORE, true);
@@ -1941,7 +1934,6 @@ void CHud::DrawPlayerInfo()
         CFont::SetEdge(0);
     }
 
-    // the weapon and its ammo, shown for a while after it changes
     if (m_LastWeapon != s_drawn.weaponType)
     {
         alpha = DrawFadeState(DS_WEAPON, true);

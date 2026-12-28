@@ -63,8 +63,6 @@ CPermanentShadow CShadows::aPermanentShadows[MAX_PERMANENT_SHADOWS];
 
 static uint16 ShadowIndexList[SHADOW_INDEX_LIST_SIZE];
 
-// the shadows' polygons as they're drawn, by BeforeRender: a batch for each type and texture in a row, cut where the
-// temporary buffers would be full
 struct SShadowPolys
 {
     struct SBatch
@@ -82,7 +80,6 @@ struct SShadowPolys
 
     void Clear();
     void StartBatch(uint8 Type, rw::Texture* pTex);
-    // room for a polygon, its indices are given from 0
     void StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, uint16** ppIndex, rw::RWDEVICE::Im3DVertex** ppVertex);
     void StopStoring(int32 IndicesStored, int32 VerticesStored);
     void Render();
@@ -768,9 +765,6 @@ void CShadows::SetRenderModeForShadowType(uint8 ShadowType)
     }
 }
 
-// one corner of a quad on the water: U and V are worked out first, each with its own copy of the corner's offset from
-// the shadow's centre
-
 #define WATER_SHADOW_VERTEX(N, VX, VY)                                                                                                                                             \
     {                                                                                                                                                                              \
         float U = float(DotProduct(CVector((float)(VX), (float)(VY), 0.0f) - asShadowsStored[ShadowNum].Coors,                                                                     \
@@ -879,7 +873,6 @@ void CShadows::CastStoredShadows()
                     asShadowsStored[ShadowNum].ForwardX * asShadowsStored[ShadowNum].ForwardX + asShadowsStored[ShadowNum].ForwardY * asShadowsStored[ShadowNum].ForwardY;
                 float SideSqr = asShadowsStored[ShadowNum].SideX * asShadowsStored[ShadowNum].SideX + asShadowsStored[ShadowNum].SideY * asShadowsStored[ShadowNum].SideY;
 
-                // it's drawn as the group before it
                 const SShadowPolys::SBatch& batch = s_StoredShadowPolys.Batches.back();
                 s_StoredShadowPolys.StartBatch(batch.Type, batch.pTex);
 
@@ -1158,10 +1151,9 @@ void CShadows::CastShadowEntityXY(CEntity* pEntity, float XMin, float YMin, floa
     int32 i, PointsOnToList, PointsOnFromList;
     float DeltaX, DeltaY, Distance, OldDistance, Interp;
     int16 InOrOut, ToList, FromList;
-    // InOrOut's values
     enum
     {
-        INOROUT_FIRST, // the polygon's first point
+        INOROUT_FIRST,            // the polygon's first point
         INOROUT_IN,
         INOROUT_OUT,
     };
@@ -1629,9 +1621,6 @@ static CVector* IntersectEntityRenderTriangleCB(CVector* collTriangle, CVector* 
     return collTriangle;
 }
 
-// tilts the shadow camera's matrix by -45 degrees about x first, scales x and y by 0.9 of the view window and z by 0.8
-// of it, translates by 0.5 in x only, and tests a sphere of 2 placed 1.1 times the shadow's forward vector back from
-// the clump's centre and 0.5 down
 void CShadows::CastShadowEntityXYZ(CEntity* pEntity, CVector* pShadowPos, float ForwardX, float ForwardY, float SideX, float SideY, int16 Brightness, uint8 Red, uint8 Green,
                                    uint8 Blue, float ShadowDepth, float TextureScale, CPolyBunch** ppBunch, CRealTimeShadow* pRealTimeShadow, uint8* lightingMult)
 {
@@ -2052,7 +2041,6 @@ void CShadows::RenderIndicatorShadow(uintptr_t ID, uint8 Type, rw::Texture* pTex
     float DistX, DistY, Dist, ColourMult;
     uint8 Red, Green, Blue;
 
-    // a dead block: never runs
     if (0)
     {
         DistX = pCoors->x - TheCamera.GetPosition().x;

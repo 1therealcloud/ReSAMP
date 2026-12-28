@@ -38,7 +38,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-// sized for the screen (HeatHazeFXInit)
 static int32 m_HeatHazeFXScanSizeX;
 static int32 m_HeatHazeFXScanSizeY;
 static int32 m_HeatHazeFXRenderSizeX;
@@ -92,7 +91,6 @@ static const fxSpeedSettings FX_SPEED_VARS[7] = {
     {0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0}, {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
 };
 
-// the speed SpeedFX runs at this frame, 0 for none: a car's nos boost or the player vehicle's speed
 static float GetSpeedFXSpeedForThisFrame()
 {
     if (!CPostEffects::m_bSpeedFXUserFlagCurrentFrame)
@@ -436,15 +434,14 @@ void CPostEffects::ScriptHeatHazeFXSwitch(bool n)
     m_bHeatHazeFX = n;
 }
 
-// the effects this frame draws, as the game asked for them by BeforeRender
 static struct
 {
     bool bNightVision;
     bool bInfraredVision;
     bool bHeatHazeFX;
     bool bRainEnable;
-    float fSpeed; // SpeedFX's
-    bool bPhoto;  // the frame a photo is taken of, it's kept if the menu says so
+    float fSpeed;
+    bool bPhoto;            // the frame a photo is taken of, it's kept if the menu says so
     bool bSavePhoto;
 } s_drawnFx;
 
@@ -1147,7 +1144,6 @@ void CPostEffects::ColourFilter(rw::RGBA col1, rw::RGBA col2)
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 }
 
-// m_pGrainRaster, refilled with noise, tiled over the screen
 void CPostEffects::Grain(int32 strengthMask)
 {
     static int32 grainSeed;

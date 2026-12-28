@@ -10,15 +10,13 @@
 
 #include <math.h>
 
-// matching buildings and dummies are taken out of the world and kept in a list
-// until the next gmx or disconnect; ipl entities streamed in later are checked before they are added
-// sa-mp 0.3.7 allows 1000 removals per player
+// out of the world until the next gmx or disconnect, sa-mp 0.3.7 allows 1000 removals per player
 #define MAX_REMOVED_BUILDINGS 1000
 #define MAX_REMOVED_ENTITIES 8192
 
 struct RemovedBuilding
 {
-    int iModel; // -1 is every model
+    int iModel;            // -1 is every model
     CVector vecPos;
     float fRadius;
 };

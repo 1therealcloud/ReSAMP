@@ -190,7 +190,6 @@ int32 CAEAudioEnvironment::GetSoundDelay(float fDistance)
 
 float CAEAudioEnvironment::GetAirAbsorption(float fDistance)
 {
-    // a share a metre
     const float GAIN_HF = 0.99f;
     return CMaths::Pow(GAIN_HF, fDistance);
 }
@@ -229,7 +228,6 @@ float CAEAudioEnvironment::GetDirectionalMikeAttenuation(const CVector& Relative
 // a wall farther than this sends back an echo heard apart from the sound, 70 ms after it
 #define ECHO_MIN_DISTANCE 12.0f
 #define ECHO_GAIN 0.3f
-// the echo effect's longest delays
 #define ECHO_MAX_DELAY 0.207f
 #define ECHO_MAX_LR_DELAY 0.404f
 
@@ -242,7 +240,6 @@ static float s_aRayDecayHFs[REVERB_RAYS];
 static int32 s_nNextRay;
 static float s_fRaysDue;
 
-// a fibonacci sphere's
 static CVector GetRayDirection(int32 ray)
 {
     float z = 1.0f - (ray + 0.5f) * 2.0f / REVERB_RAYS;
@@ -277,7 +274,6 @@ bool CAEAudioEnvironment::ProbeReverb()
 
         uint32 surface = colPoint.GetSurfaceTypeB();
         s_aRayDistances[ray] = (colPoint.GetPosition() - origin).Magnitude();
-        // sabine's absorption coefficients
         if (g_surfaceInfos.IsAudioGrass(surface) || g_surfaceInfos.IsAudioLongGrass(surface) || g_surfaceInfos.IsAudioSand(surface) || g_surfaceInfos.IsAudioGravel(surface))
         {
             s_aRayAbsorptions[ray] = 0.4f;
@@ -302,7 +298,6 @@ bool CAEAudioEnvironment::ProbeReverb()
     float distance = 0.0f, nearest = REVERB_RAY_LENGTH, absorption = 0.0f, decayHF = 0.0f, farDistance = 0.0f, farNearest = REVERB_RAY_LENGTH;
     for (int32 ray = 0; ray < REVERB_RAYS; ray++)
     {
-        // walls and a ceiling enclose, the ground doesn't
         bool side = GetRayDirection(ray).z > -0.3f;
         sides += side;
         if (s_aRayDistances[ray] < 0.0f)
@@ -343,7 +338,6 @@ bool CAEAudioEnvironment::ProbeReverb()
     return true;
 }
 
-// the settings the reverb was last set with
 static bool s_bReverbOn, s_bEchoOn, s_bUnderwaterReverb;
 
 tAEReverbChange CAEAudioEnvironment::UpdateMixer()

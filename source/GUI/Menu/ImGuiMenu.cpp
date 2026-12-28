@@ -1,4 +1,3 @@
-// The imgui menu: dear imgui's context, its sdl3 input and its renderer on librw's device
 #include "ImGuiMenu.h"
 
 #include "../../App/Input/Binds.h"
@@ -26,12 +25,9 @@ static const float IMGUI_MENU_STYLE_FONT_SIZE = 13.0f;
 static const float IMGUI_MENU_FONT_SCALE = 1.0f / 1.5f;
 
 static bool s_bInitialised;
-// the graphics menu, the console is CConsoleWindow's
 static bool s_bOpen;
-// the text the console's key types is dropped
 static bool s_bDropText;
 static SDL_Scancode s_consoleScancode;
-// a frame was built since the last draw
 static bool s_bFrameReady;
 // the last frame's drawing is the overlay's alone, CImGuiMenu::Frame can show it again
 static bool s_bOverlayDrawn;
@@ -42,9 +38,7 @@ static ImDrawData s_crosshairData;
 static bool s_bKeyTaken[SDL_SCANCODE_COUNT];
 // buttons whose press went to sa-mp's cursor, their release goes there too
 static SDL_MouseButtonFlags s_passedButtons;
-// the font's height the style was sized for
 static float s_fScale;
-// the swapchain's format the pipeline was made for
 static VkFormat s_colorFormat;
 
 // optimisation: the overlay alone (without the menu) is drawn into its own image when it changes, every frame puts
@@ -56,7 +50,7 @@ struct OverlayCache
     VkImageView view;
     VkDescriptorSet set;
     uint32 width, height;
-    uint64 retired; // the frame it was replaced in, frames in flight may still read it
+    uint64 retired;            // the frame it was replaced in, frames in flight may still read it
 };
 // a size change replaces it, the old ones go some frames later
 static const int32 OVERLAY_CACHE_RETIRED = 3;
@@ -464,7 +458,6 @@ static void BuildCrosshair()
     s_crosshairData.Valid = true;
 }
 
-// before the context goes
 static void DestroyCrosshair()
 {
     s_crosshairData.Clear();
@@ -541,7 +534,6 @@ bool CImGuiMenu::IsOpen()
     return s_bOpen || CConsoleWindow::IsOpen();
 }
 
-// nothing held or pressed carries over
 static void ResetInput()
 {
     s_bFrameReady = false;
@@ -616,7 +608,6 @@ static bool ProcessKey(const SDL_Event& event)
 
     if (scancode == IMGUI_MENU_KEY)
     {
-        // not over the pause menu
         if (!key.repeat && !FrontEndMenuManager.IsField5cSet())
             CImGuiMenu::SetOpen(!s_bOpen);
         s_bKeyTaken[scancode] = true;
@@ -713,7 +704,6 @@ bool CImGuiMenu::ProcessEvent(const SDL_Event& event)
             return ProcessKey(event);
 
         case SDL_EVENT_TEXT_INPUT:
-            // the console's key's
             if (s_bDropText)
             {
                 s_bDropText = false;
@@ -734,7 +724,6 @@ bool CImGuiMenu::ProcessEvent(const SDL_Event& event)
             return ProcessMouse(event);
 
         default:
-            // the focus and the mouse leaving the window
             if (IsOpen())
                 ImGui_ImplSDL3_ProcessEvent(&event);
             return false;
@@ -771,7 +760,6 @@ void CImGuiMenu::Frame()
 
     ZoneScopedN("ImGuiMenu frame");
 
-    // a new swapchain of another format needs another pipeline
     rw::vk::OverlayInfo info;
     rw::vk::getOverlayInfo(&info);
     if ((VkFormat)info.colorFormat != s_colorFormat)
@@ -780,7 +768,6 @@ void CImGuiMenu::Frame()
         ShutdownRenderer();
         if (!InitRenderer())
         {
-            // the menu's off from here
             rw::vk::setOverlayCallback(NULL);
             rw::vk::setOverlayPrepareCallback(NULL);
             DestroyCrosshair();

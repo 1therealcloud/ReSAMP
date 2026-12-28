@@ -51,8 +51,7 @@ public:
     void ReApplyMoveAnims();
     void ProcessAnimGroups();
     void ProcessWeaponSwitch(CPad* pPad);
-    // puts the weapon in the hands once it's chosen and nothing is fired or reloaded
-    void ProcessChosenWeapon();
+    void ProcessChosenWeapon();            // puts the weapon in the hands once it's chosen and nothing is fired or reloaded
     void ProcessMinigun(CPad* pPad);
     void ProcessWaterCover();
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
@@ -70,7 +69,6 @@ public:
     }
 
 protected:
-    // a player is the local one or a remote one
     CPlayerPed(int32 nPlayerInfoIndex);
 };
 
@@ -89,7 +87,7 @@ public:
     // its synced keys and aim (CRemotePlayer::UpdatePedControl)
     CPad m_Pad;
     SPlayerAim m_aim;
-    bool m_bTired; // it holds sprint and only runs
+    bool m_bTired;            // it holds sprint and only runs
 
     CRemotePlayerPed(int32 nPlayerInfoIndex);
     virtual void ProcessControl();

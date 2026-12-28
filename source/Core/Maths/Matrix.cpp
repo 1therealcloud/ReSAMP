@@ -343,7 +343,6 @@ void CMatrix::RotateZ(float a)
 
 void CMatrix::Rotate(float ax, float ay, float az)
 {
-    // the rotation in mat, the product in tmp, then stored
     float cax = CMaths::Cos(ax);
     float sax = CMaths::Sin(ax);
     float cay = CMaths::Cos(ay);

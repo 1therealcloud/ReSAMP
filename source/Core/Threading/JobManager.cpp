@@ -22,7 +22,6 @@
 #define PIECES_PER_THREAD 8
 // how long a worker looks for a job before it sleeps: a frame's jobs come close together, and waking takes about as long
 #define IDLE_SPIN_NS 30000
-// pauses between two looks
 #define SPIN_PAUSES 16
 // looks without a job after which one who waits lets others have its core
 #define WAIT_LOOKS_BEFORE_YIELD 256

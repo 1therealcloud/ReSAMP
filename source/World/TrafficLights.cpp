@@ -1,7 +1,5 @@
 #include "TrafficLights.h"
 
-#include "PathFind.h"
-// for MIN_HORIZONTAL_ACCEL
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelIds.h"
@@ -10,6 +8,7 @@
 #include "2dEffect.h"
 #include "Camera/Camera.h"
 #include "Entity/Entity.h"
+#include "PathFind.h"
 #include "Scene/Coronas.h"
 #include "Scene/Effects/SpecialFX.h"
 #include "Scene/PointLights.h"

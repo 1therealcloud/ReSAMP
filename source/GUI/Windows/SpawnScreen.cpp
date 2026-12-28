@@ -5,7 +5,6 @@
 
 CSpawnScreen* pSpawnScreen;
 
-// samp's control ids on the spawn dialog
 enum
 {
     ID_SPAWN = 4,

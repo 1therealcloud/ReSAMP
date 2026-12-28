@@ -34,7 +34,7 @@ bool CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
     m_nAmbienceStatus = AMBIENCE_STOPPED;
     m_fAmbienceVolume = AE_VOLUME_SILENT;
     m_fAmbienceFrequencyScalingFactor = 1.0f;
-    m_RequestedSettings.TrackFlags = 3; // looped (STREAM_FLAG_LOOP), and bit 1 as the radio's
+    m_RequestedSettings.TrackFlags = 3;            // looped (STREAM_FLAG_LOOP), and bit 1 as the radio's
     m_RequestedSettings.TrackID = -1;
     m_RequestedSettings.PlayingTrackID = -1;
     return true;
@@ -345,7 +345,7 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
                     m_nAmbienceRadioStation = RS_TALK;
                     break;
                 case AZ_RADIO:
-                    m_nAmbienceRadioStation = RS_CLASSIC_HIP_HOP; // sa-mp: no favourite station stat, its empty list gave this
+                    m_nAmbienceRadioStation = RS_CLASSIC_HIP_HOP;            // sa-mp: no favourite station stat, its empty list gave this
                     break;
             }
         }

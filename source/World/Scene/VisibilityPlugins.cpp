@@ -28,7 +28,6 @@
 #include <new>
 #include <vector>
 
-// the file's own square macro
 #define SQR(x) ((x) * (x))
 
 #define rwID_VISIBILITYATOMIC 0x0253F200
@@ -41,12 +40,12 @@ struct AtomicVisibilityPlugin
 {
     int16 m_modelId;
     uint16 m_flags;
-    int16 m_alpha; // of all its materials, -1 for their own
+    int16 m_alpha;            // of all its materials, -1 for their own
 };
 
 struct FrameVisibilityPlugin
 {
-    intptr_t m_hierarchyId; // a CClumpModelInfo *
+    intptr_t m_hierarchyId;            // a CClumpModelInfo *
 };
 
 struct ClumpVisibilityPlugin
@@ -112,7 +111,6 @@ static SSceneList& GetSceneList()
 // the near half's first of the sorted entities, NULL when all are the far one's
 static CLink<CVisibilityPlugins::AlphaObjectInfo>* s_pNearFadingEntities;
 
-// the thread's vehicle's
 static thread_local float gVehicleDistanceFromCamera;
 static thread_local float gAngleWithHorizontal;
 
@@ -1085,7 +1083,6 @@ void CVisibilityPlugins::CollectBoatAlphaAtomics()
     if (atomics.GetFirst()->GetNext() == atomics.GetLast())
         return;
 
-    // as what's sorted leaves them
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::ALPHATESTREF, g_view.area == AREA_MAIN_MAP ? 100 : 0);
@@ -1207,7 +1204,6 @@ void CVisibilityPlugins::RenderEntity(void* pObj, float dist)
 static void RenderEntityAlphaMeshes(void* pObj, float dist);
 static void RenderEntityNothing(void* pObj, float dist);
 
-// the lists' entities fetched ahead, up to this many
 static const int32 MAX_PREFETCH_ENTITIES = 256;
 
 // the entity an info's render function draws, NULL for an atomic's
@@ -1255,7 +1251,6 @@ void CVisibilityPlugins::CollectSortedEntitiesOpaqueMeshes()
     // shader and blend change each. an atomic's, as RenderEverythingBarRoads' blended meshes after the rest. a mirror's
     // render of the lists before has set the render functions already
     CLink<AlphaObjectInfo>* pLink;
-    // optimisation: the entities' render data fetched ahead, as the opaque list's
     CEntity* apEntities[MAX_PREFETCH_ENTITIES];
     int32 n = 0;
     for (pLink = m_alphaEntityList.GetFirst()->GetNext(); pLink != m_alphaEntityList.GetLast() && n < MAX_PREFETCH_ENTITIES; pLink = pLink->GetNext())
@@ -1338,7 +1333,6 @@ void CVisibilityPlugins::CollectFadingEntities(int32 half)
     CLink<AlphaObjectInfo>* pEnd = half == 0 ? pNear : m_alphaEntityList.GetFirst();
     CLink<AlphaObjectInfo>* pLink;
 
-    // optimisation: the entities' render data fetched ahead, as the opaque list's
     CEntity* apEntities[MAX_PREFETCH_ENTITIES];
     int32 n = 0;
     for (pLink = pFrom; pLink != pEnd && n < MAX_PREFETCH_ENTITIES; pLink = pLink->GetPrevious())

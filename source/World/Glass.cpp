@@ -692,8 +692,6 @@ void CGlass::CarWindscreenShatters(CVehicle* pVehicle, bool bExplosion)
 void CGlass::Render()
 {
     CRenderZone zone("CGlass::Render");
-    // the temporary buffers in three parts: the highlights from vertex 0 (index 0), the shattered panes from vertex
-    // 1024 (index 2048) and the reflections from vertex 1536 (index 3072)
     TempBufferVerticesStoredHiLight = 0;
     TempBufferIndicesStoredHiLight = 0;
     TempBufferVerticesStoredShattered = GLASS_SHATTERED_FIRST_VERTEX;

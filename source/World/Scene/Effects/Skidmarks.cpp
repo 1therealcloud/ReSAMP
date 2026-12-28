@@ -20,7 +20,7 @@ rw::RGBA SKID_COLOR_MUD = {45, 31, 4, 255};
 rw::RGBA SKID_COLOR_BLOOD = {32, 0, 0, 255};
 
 static rw::Texture* gpSkidTex;
-static uint16 SkidmarkIndexList[NUM_SKIDMARK_POINTS * 6]; // two triangles per point
+static uint16 SkidmarkIndexList[NUM_SKIDMARK_POINTS * 6];            // two triangles per point
 
 void CSkidmarks::Init()
 {
@@ -107,7 +107,6 @@ void CSkidmarks::Update()
     }
 }
 
-// the cases are bloody, muddy, sandy, default; the alpha is stored back into the int16 Brightness before packing
 void CSkidmarks::Render()
 {
     CRenderZone zone("CSkidmarks::Render");
@@ -183,7 +182,6 @@ void CSkidmarks::Render()
                 vert->setU(0.0f);
                 vert->setV(Point * SKIDMARK_V_PER_POINT);
 
-                // vert moves on to the second vertex
                 vert = &TempVertexBuffer.m_3d[Point * 2 + 1];
                 vert->setColor(skidColor.red, skidColor.green, skidColor.blue, Brightness);
                 vert->setX(pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point]);

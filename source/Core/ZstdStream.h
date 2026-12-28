@@ -13,9 +13,7 @@ struct ZstdStream;
 // NULL if it can't be opened (nothing is logged for a file that isn't there)
 SDL_IOStream* ZstdIOFromFile(const char* path);
 
-// what's behind ZstdIOFromFile's stream, to read it from many threads at once. NULL for any other stream
-ZstdStream* ZstdFromIO(SDL_IOStream* pStream);
+ZstdStream* ZstdFromIO(SDL_IOStream* pStream);            // what's behind ZstdIOFromFile's stream, to read it from many threads at once. NULL for any other stream
 // where the frame with posn in it ends: a read is best shared out there. The stream's size past its end
 uint64 ZstdGetFrameEnd(const ZstdStream* pStream, uint64 posn);
-// the stream's own position isn't touched. false if it couldn't be read whole
-bool ZstdReadAt(ZstdStream* pStream, uint64 posn, void* pDest, size_t size);
+bool ZstdReadAt(ZstdStream* pStream, uint64 posn, void* pDest, size_t size);            // the stream's own position isn't touched. false if it couldn't be read whole

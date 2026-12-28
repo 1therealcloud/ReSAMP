@@ -72,7 +72,6 @@ static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
 
-// a 3d marker as it's drawn
 struct SDrawnMarker
 {
     CMatrix Matrix;
@@ -80,14 +79,12 @@ struct SDrawnMarker
     rw::RGBA Colour;
     float fBrightness;
 };
-// an end checkpoint's flag
 struct SDrawnFlag
 {
     CVector Coors;
     float fSize;
     rw::RGBA Colour;
 };
-// what this frame draws, copied by CSpecialFX::BeforeRender
 static std::vector<CBulletTrace> s_aDrawnBulletTraces;
 static std::vector<CRegisteredMotionBlurStreak> s_aDrawnStreaks;
 static std::vector<CBrightLight> s_aDrawnBrightLights;
@@ -475,7 +472,6 @@ void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, int32 WeaponType, C
     ASSERT_NOT_IN_JOB();
     if (pFiredByEntity == FindPlayerPed() || (FindPlayerVehicle() && FindPlayerVehicle() == pFiredByEntity))
     {
-        // the first-person aiming camera modes
         if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
             TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
@@ -898,7 +894,6 @@ void CBrightLights::Render()
                 for (Index = 0; Index < 12; Index++)
                     TempBufferRenderIndexList[TempBufferIndicesStored + Index] = TempBufferVerticesStored + TrafficLightIndices[Index];
 
-                // the index count first
                 TempBufferIndicesStored += 12;
                 TempBufferVerticesStored += 6;
                 break;
@@ -1009,7 +1004,7 @@ void CShinyTexts::Render()
 
         switch (text.Type)
         {
-            case 1: // CShinyText::HANDMAN
+            case 1:            // CShinyText::HANDMAN
                 if (pCurrentTex != gpHandManTex)
                 {
                     RenderOutGeometryBuffer();
@@ -1117,7 +1112,6 @@ void CShinyTexts::RegisterOne(CVector Coors1, CVector Coors2, CVector Coors3, CV
     }
 }
 
-// the model a marker's drawn with
 static int32 GetMarkerModel(uint16 nType)
 {
     switch (nType)
@@ -1399,7 +1393,6 @@ void C3dMarkers::Update()
     }
 }
 
-// the markers not used since the last frame go
 void C3dMarkers::BeforeRender()
 {
     NumActiveMarkers = 0;
@@ -1778,7 +1771,6 @@ C3dMarker* C3dMarkers::PlaceMarkerSet(uintptr_t nIdentifier, uint16 nType, CVect
     return pMarker;
 }
 
-// puts its marker and arrow for the next frame, and its flag for this one
 void CCheckpoint::BeforeRender()
 {
     switch (m_nType)

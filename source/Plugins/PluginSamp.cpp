@@ -1,4 +1,3 @@
-// the plugins' sa-mp client: its bit streams, players and sends
 #include "../Animation/PedAnims.h"
 #include "../Core/Charset.h"
 #include "../Core/_stl_extensions.h"
@@ -56,8 +55,6 @@ std::string PluginApiFromUtf8(const char* text)
     out.resize(strlen(out.c_str()));
     return out;
 }
-
-// the bit streams: a handle is an address of its own in the scripts' memory
 
 struct SBitStream
 {
@@ -117,8 +114,6 @@ static bool OnNetHook(int type, tNetHookData* pData)
     FreeBitStream(handle);
     return bResult;
 }
-
-// the chat commands, their names in the server's charset
 
 struct SChatCommand
 {

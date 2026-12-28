@@ -1,4 +1,3 @@
 #pragma once
 
-// the calls of the server script's natives (SetPlayerPos, CreateObject, ...)
-void RegisterScriptRPCs();
+void RegisterScriptRPCs();            // the calls of the server script's natives (SetPlayerPos, CreateObject, ...)

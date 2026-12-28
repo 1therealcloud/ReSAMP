@@ -17,8 +17,7 @@ struct SStreamedFile
     {
         ATOMIC,
         CLUMP,
-        // clumps put together in one (CClumpModelInfo::GetHasComplexHierarchy)
-        HIERARCHY,
+        HIERARCHY,            // clumps put together in one (CClumpModelInfo::GetHasComplexHierarchy)
         TXD,
         COL
     };
@@ -31,11 +30,9 @@ struct SStreamedFile
     rw::TexDictionary* pTextures;
     bool bVehicleTextures;
 
-    // what's read. false if it couldn't be
-    bool bRead;
+    bool bRead;            // what's read. false if it couldn't be
     rw::Clump* pClump;
-    // a vehicle's, it's in the same file
-    std::optional<CColModel> collision;
+    std::optional<CColModel> collision;            // a vehicle's, it's in the same file
     rw::TexDictionary* pTxd;
     std::vector<SColRecord> aCols;
 
@@ -47,23 +44,18 @@ private:
     std::atomic<bool> m_bDone;
 };
 
-// reads the streaming's files in the order they're given
 class CStreamingThread
 {
 public:
     static void Start();
-    // reads what it was given first
-    static void Stop();
+    static void Stop();            // reads what it was given first
 
-    // there and then without the thread
-    static void Give(SStreamedFile& file);
+    static void Give(SStreamedFile& file);            // there and then without the thread
     static bool IsDone(const SStreamedFile& file)
     {
         return file.m_bDone.load(std::memory_order_acquire);
     }
     static void Wait(const SStreamedFile& file);
-    // but gives up at that time of SDL_GetTicksNS: false then
-    static bool WaitFor(const SStreamedFile& file, uint64 nUntilNs);
-    // the thread's
-    static void SetDone(SStreamedFile& file);
+    static bool WaitFor(const SStreamedFile& file, uint64 nUntilNs);            // but gives up at that time of SDL_GetTicksNS: false then
+    static void SetDone(SStreamedFile& file);                                   // the thread's
 };

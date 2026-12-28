@@ -25,7 +25,6 @@ inline rw::Stream* StreamOpenFileRead(const char* path)
     return pStream;
 }
 
-// rw's RwStreamClose for a stream from StreamOpenFileRead
 inline void StreamClose(rw::Stream* pStream)
 {
     // ~Stream only reaches the base close, the file has to be closed here
@@ -34,7 +33,6 @@ inline void StreamClose(rw::Stream* pStream)
     delete pStream;
 }
 
-// rw's RwFrameOrthoNormalize
 inline void FrameOrthoNormalize(rw::Frame* pFrame)
 {
     MatrixOrthoNormalize(&pFrame->matrix, &pFrame->matrix);
@@ -67,7 +65,6 @@ inline rw::Texture* TextureCopyAs8888(rw::Texture* pSrc)
     return pDest;
 }
 
-// replaces a texture's raster with its 32-bit copy
 inline void TextureMake8888(rw::Texture* pTexture)
 {
     rw::Raster* pRaster = pTexture->raster;

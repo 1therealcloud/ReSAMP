@@ -60,8 +60,6 @@ inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 
 #include <float.h>
 
-// RenderWare's UV animation and MatFX plugins
-
 uint32 CEntity::ms_nBoundsGeneration = 1;
 
 CEntity::CEntity()
@@ -666,7 +664,7 @@ void CEntity::PreRender()
                     UpdateRwFrame();
                 }
             }
-            else if (m_nModelIndex == MODEL_MISSILE) // the missile
+            else if (m_nModelIndex == MODEL_MISSILE)
             {
                 CVector TempCoors = GetPosition();
                 float I = GetFlicker(this);
@@ -711,7 +709,7 @@ void CEntity::PreRender()
             }
             else
             {
-                if (m_nModelIndex == MODEL_GRENADE) // the grenade
+                if (m_nModelIndex == MODEL_GRENADE)
                 {
                     CVector PointLeft, PointRight;
                     PointLeft = GetPosition() - TheCamera.GetMatrix().GetRight() * 0.07f;
@@ -719,7 +717,7 @@ void CEntity::PreRender()
                     if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
                         CMotionBlurStreaks::RegisterStreak((intptr_t)this, 100, 100, 100, 255, PointLeft, PointRight);
                 }
-                else if (m_nModelIndex == MODEL_MOLOTOV) // the molotov
+                else if (m_nModelIndex == MODEL_MOLOTOV)
                 {
                     CVector PointLeft, PointRight;
                     PointLeft = GetPosition() - TheCamera.GetMatrix().GetRight() * 0.07f;

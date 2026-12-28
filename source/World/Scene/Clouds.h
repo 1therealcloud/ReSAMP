@@ -4,16 +4,13 @@
 #include "../../Core/_types.h"
 #include "../../Renderer/Color.h"
 
-// defined in Clouds.cpp
 extern rw::Texture* gpMoonMask;
 
 #define NUM_VOLUMETRIC_CLOUDS 180
-#define NUM_VOLUMETRIC_CLOUD_VERTICES 18 // three crossed quads, two triangles (six vertices) each
-#define NUM_MOVING_FOG 350               // MovingFogInit clears 350 bytes of bUsed
-#define NUM_MOVING_FOG_VERTICES 6        // a quad, two triangles
+#define NUM_VOLUMETRIC_CLOUD_VERTICES 18            // three crossed quads, two triangles (six vertices) each
+#define NUM_MOVING_FOG 350
+#define NUM_MOVING_FOG_VERTICES 6            // a quad, two triangles
 
-// CClouds::Render's sky: the low clouds round the horizon, the star positions (NUM_STARS stars cycle through them),
-// the rainbow's bands, and RenderBottomFromHeight's table of random values, its bottom clouds and its fluffy clouds
 #define NUM_LOW_CLOUDS 12
 #define NUM_STAR_POSITIONS 9
 #define NUM_STARS 11
@@ -21,13 +18,9 @@ extern rw::Texture* gpMoonMask;
 #define NUM_CLOUD_RANDOM_VALUES 80
 #define NUM_BOTTOM_CLOUDS 28
 #define NUM_FLUFFY_CLOUDS 30
-// the moon's phases go round once every this many game days
-#define MOON_CYCLE_DAYS 31.0f
+#define MOON_CYCLE_DAYS 31.0f            // the moon's phases go round once every this many game days
 
-// the volumetric clouds: drawn no further than VOLUMETRIC_CLOUD_MAX_DIST (or the far clip plane), faded over the last
-// VOLUMETRIC_CLOUD_FADE_DIST, made VOLUMETRIC_CLOUD_CREATE_AHEAD beyond that, faded out at VOLUMETRIC_CLOUD_FADER_SPEED
-// per time step below VOLUMETRIC_CLOUD_SWITCH_HEIGHT (with m_bVolumetricCloudHeightSwitch), and each made with an alpha
-// from VOLUMETRIC_CLOUD_MIN_ALPHA to VOLUMETRIC_CLOUD_MAX_ALPHA
+// made VOLUMETRIC_CLOUD_CREATE_AHEAD beyond VOLUMETRIC_CLOUD_MAX_DIST, faded out below VOLUMETRIC_CLOUD_SWITCH_HEIGHT
 #define VOLUMETRIC_CLOUD_MAX_DIST 600.0f
 #define VOLUMETRIC_CLOUD_FADE_DIST 100.0f
 #define VOLUMETRIC_CLOUD_CREATE_AHEAD 200.0f
@@ -36,8 +29,7 @@ extern rw::Texture* gpMoonMask;
 #define VOLUMETRIC_CLOUD_MIN_ALPHA 36
 #define VOLUMETRIC_CLOUD_MAX_ALPHA 128
 
-// the moving fog: its wind (x and y), how far round the camera a patch is made (MOVING_FOG_SPREAD across,
-// MOVING_FOG_SPREAD_Z up and down), and how many time steps it takes to fade in or out
+// a patch is made MOVING_FOG_SPREAD across and MOVING_FOG_SPREAD_Z up and down from the camera
 #define MOVING_FOG_WIND 0.06f
 #define MOVING_FOG_SPREAD 58.0f
 #define MOVING_FOG_SPREAD_Z 5.0f

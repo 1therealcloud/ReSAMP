@@ -14,16 +14,14 @@
 #define ABS(a) (((a) < 0) ? (-(a)) : (a))
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
-// x held between lo and hi
 #define CLAMP(x, lo, hi) MAX(lo, MIN(hi, x))
 
-#define SIN_TABLE_SIZE 256 // one entry per 256th of a turn
+#define SIN_TABLE_SIZE 256            // one entry per 256th of a turn
 
 class CMaths
 {
 public:
-    // public so that Sprite2d.cpp's and WaterLevel.cpp's own table lookups can read it
-    static float ms_SinTable[SIN_TABLE_SIZE];
+    static float ms_SinTable[SIN_TABLE_SIZE];            // public so that Sprite2d.cpp's and WaterLevel.cpp's own table lookups can read it
 
     static void InitMathsTables();
 
@@ -93,10 +91,8 @@ public:
     }
     static float SmoothStep(float fEdge0, float fEdge1, float fValue);
 
-    // degrees. sa-mp's GameNormalizeAngle: one 360 step towards -180..180, 180 stays (LimitAngle makes it -180)
-    static float NormalizeAngle(float fAngle);
-    // sa-mp's CObject::GetAngleDifference
-    static float GetAngleDifference(float fFrom, float fTo);
+    static float NormalizeAngle(float fAngle);                          // degrees. sa-mp's GameNormalizeAngle: one 360 step towards -180..180, 180 stays (LimitAngle makes it -180)
+    static float GetAngleDifference(float fFrom, float fTo);            // sa-mp's CObject::GetAngleDifference
     static float GetAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2);
     static float GetRadianAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2);
     static float LimitAngle(float fLimitAngle);

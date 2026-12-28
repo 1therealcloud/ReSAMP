@@ -29,14 +29,14 @@ CControllerConfigManager ControlsManager;
 enum eActionPlace
 {
     PLACE_FOOT = 1 << 0,
-    PLACE_AIMING = 1 << 1, // the first person cameras
+    PLACE_AIMING = 1 << 1,            // the first person cameras
     PLACE_CAR = 1 << 2,
 };
 
 struct ControllerAction
 {
     int32 action;
-    const char* pName; // in "~k~~PED_DUCK~"
+    const char* pName;            // in "~k~~PED_DUCK~"
     // without the '+', NULL for an action the pc never had
     const char* pCommand;
     const char* pDescription;
@@ -123,8 +123,6 @@ static eControllerType GetKeyType(int32 key)
 {
     return CBinds::IsJoy(key) ? JOY_STICK : CBinds::IsMouse(key) ? MOUSE : KEYBOARD;
 }
-
-// the actions that are held
 
 struct HeldAction
 {
@@ -343,8 +341,6 @@ eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustDown()
     return NO_JOYBUTTONS;
 }
 
-// the actions' keys
-
 // each action's keys, the keyboard's, the mouse's and the joypad's in turn
 static const std::vector<int32>& GetKeys(int32 action)
 {
@@ -432,7 +428,6 @@ void CControllerConfigManager::ReinitControls()
     CBinds::Save();
 }
 
-// the original's settings: the keyboard's keys, the second ones, the mouse's and the joypad's
 static const int32 NUM_SETTING_COLUMNS = 4;
 static const int32 s_aColumnKeyBase[NUM_SETTING_COLUMNS] = {0, 0, BIND_KEY_MOUSE, BIND_KEY_JOY};
 
@@ -440,7 +435,7 @@ struct SavedSetting
 {
     int32 action;
     int32 key;
-    int32 order; // its place in the menu's row
+    int32 order;            // its place in the menu's row
 };
 static_assert(NUM_OF_CONTROLLER_ACTIONS == 59 && sizeof(SavedSetting) == 12, "gta_sa.set");
 
@@ -479,8 +474,6 @@ bool CControllerConfigManager::LoadSettings(FILE* pFile)
         CBinds::AddGameDefaults(true);
     return true;
 }
-
-// the keys' names
 
 static char* GetKeyText(int32 key)
 {

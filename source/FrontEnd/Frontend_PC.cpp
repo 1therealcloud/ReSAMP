@@ -1,6 +1,5 @@
 #include "Frontend.h"
 #include "Menus.h"
-// gta_sa.set's version, the first thing in it
 const int32 SETTINGS_FILE_VERSION = 6;
 
 #include "../App/App.h"
@@ -40,7 +39,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include <string.h>
 #include <time.h>
 
-// the redefine screens' rows
 struct ControlsRow
 {
     const char* pLabel;
@@ -283,9 +281,7 @@ void CMenuManager::ImportSettings()
                 if (Check1 == SETTINGS_CHECK1 && Check2 == SETTINGS_CHECK2 && Check3 == SETTINGS_CHECK3)
                 {
                     g_fx.SetFxQuality((FxQuality_e)std::clamp<int32>(FxQuality, FX_QUALITY_LOW, FX_QUALITY_VERY_HIGH));
-                    // it had the samples there
                     SetAntialiasingChoice(m_PrefsAntiAliasingDisp >= 4 ? 2 : m_PrefsAntiAliasingDisp >= 2 ? 1 : 0);
-                    // they have names in the console
                     m_PrefsRadioStation = std::clamp<int8>(m_PrefsRadioStation, RS_POLICE_BAND, RS_OFF);
                     m_PrefsPlayMode = std::clamp<int8>(m_PrefsPlayMode, AE_PLAY_MODE_RADIO, AE_PLAY_MODE_SEQUENTIAL);
                     m_field24 = std::clamp<int32>(m_field24, RADAR_MODE_MAP_AND_BLIPS, RADAR_MODE_OFF);
@@ -404,7 +400,6 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             SaveSettings();
             break;
         case MENUOPT_RESOLUTION:
-            // locked in windowed mode
             if (IsWindowedMode())
                 break;
             if (!EnterMenuOption)
@@ -545,7 +540,6 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
         case MENUOPT_LANGUAGE_ENGLISH:
             CMenuSettings::SetLanguage(LANGUAGE_ENGLISH);
             break;
-        // mod loader: its menu's entries
         case MENUOPT_ML_MODS:
             if (CModLoaderMenu::OpenModsPage())
                 SwitchToNewScreen(SCR_ML_MODS);
@@ -1321,7 +1315,7 @@ void CMenuManager::UserInput()
     if (LeftRight)
     {
         if (CurrentScreen == SCR_AUDIO || CurrentScreen == SCR_AUDIO_MP3 || CurrentScreen == SCR_DISPLAY || CurrentScreen == SCR_DISPLAY_ADVANCED ||
-            CurrentScreen == SCR_CONTROLLER_CONFIG_PC || CurrentScreen == SCR_CONTROLLER_MOUSESETTINGS || CurrentScreen == SCR_ML_MAIN || CurrentScreen == SCR_ML_MOD) // mod loader
+            CurrentScreen == SCR_CONTROLLER_CONFIG_PC || CurrentScreen == SCR_CONTROLLER_MOUSESETTINGS || CurrentScreen == SCR_ML_MAIN || CurrentScreen == SCR_ML_MOD)
         {
             switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
             {
@@ -1337,7 +1331,7 @@ void CMenuManager::UserInput()
                 case MENUOPT_DEFAULT:
                 case MENUOPT_SLIDER_LOD:
                 case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
-                case MENUOPT_ML_REFRESH: // mod loader: its buttons
+                case MENUOPT_ML_REFRESH:            // mod loader: its buttons
                 case MENUOPT_ML_MODS:
                     break;
                 default:

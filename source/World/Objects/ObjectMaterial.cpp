@@ -128,7 +128,7 @@ static void CreateBlankTexture(NetObjectMaterial* pMat)
     pMat->pTexture->setFilter(rw::Texture::LINEAR);
 }
 
-// sa-mp's ConstructMaterialText, the text texture takes the blank one's place
+// the text texture takes the blank one's place
 static void CreateTextTexture(NetObjectMaterial* pMat)
 {
     int w, h;
@@ -198,7 +198,6 @@ void ObjectMaterialsPreRender()
     }
 }
 
-// the object's overrides for one atomic's materials
 static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
 {
     NetObject* pNet = (NetObject*)data;

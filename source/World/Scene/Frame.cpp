@@ -71,13 +71,11 @@
 #include <atomic>
 #include <tracy/Tracy.hpp>
 
-// RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
-// the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom
+// in 640x448 units from the screen's centre
 #define SCOPE_CLEAR_HALF_WIDTH 210.0f
 #define SNIPER_SCOPE_CLEAR_HALF_HEIGHT 210.0f
 #define ROCKET_SCOPE_CLEAR_TOP 180.0f
 #define ROCKET_SCOPE_CLEAR_BOTTOM 170.0f
-// DoFade: the fade rectangle's overlap past each screen edge
 #define FADE_RECT_MARGIN 5
 
 bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha)
@@ -152,7 +150,6 @@ bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, 
     return true;
 }
 
-// the alpha the dual pass's solid part starts at
 static const int32 DUAL_PASS_ALPHA_REF = 128;
 
 static void RenderSky()
@@ -172,7 +169,6 @@ static void RenderSky()
     }
 }
 
-// the sky polys and what's over them, behind the solid world drawn before
 static void RenderSkyBehindWorld()
 {
     // the alpha test as the frame starts, the world's would drop the clouds' faint parts
@@ -203,7 +199,6 @@ static void RenderSkyBehindWorld()
 enum
 {
     SCENE_PART_PEDS,
-    // the vehicles' solid meshes, then what's sorted
     SCENE_PART_FAR_SOLID,
     SCENE_PART_NEAR_SOLID,
     SCENE_PART_FAR,
@@ -281,7 +276,6 @@ static void RecordParts(int32 job, int32 set)
     CVisibilityPlugins::SetSceneSet(oldSet);
 }
 
-// the entities of a job's parts, in its list
 static void CollectParts(int32 job)
 {
     CVisibilityPlugins::BeginSceneList(job);
@@ -393,7 +387,6 @@ static SWorkerList s_radarList;
 static void StartFxList()
 {
     StartWorkerList(s_fxList, [] {
-        // as they are after the scene
         rw::SetRenderState(rw::GSALPHATEST, FALSE);
         rw::SetRenderState(rw::FOGENABLE, FALSE);
         rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
@@ -411,7 +404,6 @@ static void RenderFx()
         g_fx.Render(TheCamera.m_pRwCamera, false);
         return;
     }
-    // as they leave them
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
     rw::SetRenderState(rw::ALPHATESTREF, 0);
@@ -423,7 +415,6 @@ static void StartRadarList()
     if (!CHud::IsRadarDrawn() || FrontEndMenuManager.m_field5c)
         return;
     StartWorkerList(s_radarList, [] {
-        // as Render2dStuff has them
         rw::SetRenderState(rw::ZTESTENABLE, FALSE);
         rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
         rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
@@ -470,7 +461,6 @@ void RenderWeaponPeds()
         if (s_apParts[SCENE_PART_WEAPONS])
         {
             rw::vk::putPart(s_apParts[SCENE_PART_WEAPONS]);
-            // of what's drawn without a part
             CVisibilityPlugins::RenderSceneListWeapons(SCENE_LIST_MAIN);
         }
         else
@@ -493,7 +483,6 @@ static bool OpenParts()
     return true;
 }
 
-// the workers record the parts from the lists while the rest is drawn around them
 static void StartParts(int32 set)
 {
     CRenderer::PrepareRastersOfParts();
@@ -508,7 +497,6 @@ static void StartParts(int32 set)
         CJobManager::RunJobLater(s_partGroup, [i, set] { RecordParts(i, set); });
 }
 
-// all that the scene draws of the game's entities is put in lists here, but for what the parts' jobs still do of theirs
 static void CollectScene(bool bOnWorker, bool bDeferPeds)
 {
     ZoneScopedN("CollectScene");
@@ -611,7 +599,6 @@ void RenderScene(bool bOnWorker)
 
     for (int32 i = SCENE_PART_FAR_SOLID; i <= SCENE_PART_NEAR; i++)
         RenderOrPutPart(i);
-    // as they leave it
     DeActivateDirectional();
     SetAmbientColours();
     rw::SetRenderState(rw::FOGENABLE, TRUE);
@@ -619,7 +606,6 @@ void RenderScene(bool bOnWorker)
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     rw::SetRenderState(rw::ALPHATESTREF, g_view.area == AREA_MAIN_MAP ? 100 : 0);
 
-    // the workers' boats
     if (CRenderer::HasSortedBoats())
         WaitForSceneCollect();
     CVisibilityPlugins::RenderBoatAlphaAtomics();

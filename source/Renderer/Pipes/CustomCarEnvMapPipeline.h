@@ -6,7 +6,6 @@
 
 #include <string.h>
 
-// the pipeline's ID (GetPipelineID) and its plugins'
 #define CUSTOM_CAR_ENVMAP_PIPE_ID 0x53F2009A
 #define rwID_CUSTOMENVMAPMATPLUGIN 0x253F2FC
 #define rwID_CUSTOMENVMAPATMPLUGIN 0x253F2F4
@@ -19,10 +18,9 @@ struct CustomEnvMapPipeMaterialDiskData
     float fEnvTransSclX;
     float fEnvTransSclY;
     float fShininess;
-    // the file's layout has a 32-bit pointer here, so the record stays 24 bytes on 64-bit
-    uint32 pEnvTexture;
+    uint32 pEnvTexture;            // the file's layout has a 32-bit pointer here, so the record stays 24 bytes on 64-bit
 };
-VALIDATE_SIZE(CustomEnvMapPipeMaterialDiskData, 24); // env map plugin record as in the files
+VALIDATE_SIZE(CustomEnvMapPipeMaterialDiskData, 24);            // env map plugin record as in the files
 
 struct CustomEnvMapPipeMaterialData
 {
@@ -165,7 +163,5 @@ public:
     static void SetDirtLevel(uint32 dirtLevel);
 };
 
-// the material's slot in the env map plugin
 #define ENVMAPPIPEDATAPTRPTR(_material) ((CustomEnvMapPipeMaterialData**)((uint8*)(_material) + CCustomCarEnvMapPipeline::ms_envMapPluginOffset))
-// the material's data itself
 #define ENVMAPPIPEDATAPTR(_material) (*ENVMAPPIPEDATAPTRPTR(_material))

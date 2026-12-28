@@ -1,13 +1,9 @@
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../Collision/ColPoint.h"
-#include "Ped.h"
-#include "Tasks/TaskAttack.h"
-
-// for KillPedWithCar
 #include "../Audio/GameAudioEvents.h"
 #include "../Audio/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
+#include "../Collision/ColPoint.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
@@ -19,8 +15,10 @@
 #include "../World/Scene/VisibilityPlugins.h"
 #include "Events/Events.h"
 #include "Input/Pad.h"
+#include "Ped.h"
 #include "PedIntelligence.h"
 #include "Player.h"
+#include "Tasks/TaskAttack.h"
 
 rw::Clump* pNastyClump;
 // nothing reads these two arrays

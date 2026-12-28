@@ -105,7 +105,6 @@ int GetWeaponModel(int iWeapon)
     return s_Models[iWeapon];
 }
 
-// upgrade models REMOVE_VEHICLE_MOD can take
 bool IsValidUpgradeModel(int iModel)
 {
     return iModel >= 1000 && iModel <= 1193 && IsModelOfType(iModel, MI_TYPE_ATOMIC);
@@ -122,7 +121,6 @@ bool IsTrailerVehicleModel(int iModel)
            iModel == MODEL_TUGSTAIR || iModel == MODEL_FARMTR1 || iModel == MODEL_UTILTR1;
 }
 
-// sa-mp's CVehicle::IsTrainPart, engines and carriages
 bool IsTrainPartModel(int iModel)
 {
     return IsTrainVehicleModel(iModel) || iModel == MODEL_FREIFLAT || iModel == MODEL_STREAKC;
@@ -133,7 +131,6 @@ bool IsRCVehicleModel(int iModel)
     return iModel == MODEL_RCBANDIT || iModel == MODEL_RCBARON || iModel == MODEL_RCRAIDER || iModel == MODEL_RCGOBLIN || iModel == MODEL_RCTIGER || iModel == MODEL_RCCAM;
 }
 
-// sa-mp's CVehicle::HasTurret
 bool HasTurretModel(int iModel)
 {
     return iModel == MODEL_RHINO || iModel == MODEL_RCTIGER || iModel == MODEL_FIRETRUK || iModel == MODEL_SWATVAN;

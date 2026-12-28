@@ -8,7 +8,6 @@
 
 #include <string.h>
 
-// the only bit of the track flags this code tests
 #define STREAM_FLAG_LOOP 0x1
 
 // the DirectSound buffer is the mixer's here (AEAudioMixer.h)

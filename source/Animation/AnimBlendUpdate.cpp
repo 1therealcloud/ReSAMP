@@ -246,7 +246,6 @@ bool RpAnimBlendClumpUpdateAnimations(rw::Clump* pClump)
     }
     animBlendUpdateData.apAnimBlendNodeArrays[index] = NULL;
 
-    // the velocity is the last update's
     float* pVelocity = pAnimBlendClump->GetVelocityPtr();
     float velocity[2] = {0.0f, 0.0f};
     if (pVelocity)

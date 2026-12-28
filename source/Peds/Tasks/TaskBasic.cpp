@@ -233,7 +233,6 @@ CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* pPed)
 {
     pPed->SetPedState(PED_DIE);
     CTask* pFirstSubTask;
-    // sa-mp: the second-hand damage events the other occupants got were never accepted, so none is sent
 
     if (!pPed->m_nPedFlags.bForceDieInCar && m_eMeansOfDeath != WEAPONTYPE_EXPLOSION && pPed->m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE &&
         pPed->m_pMyVehicle->GetVehicleType() != VEHICLE_TYPE_HELI)
@@ -1197,7 +1196,7 @@ CTaskComplexUseMobilePhone::~CTaskComplexUseMobilePhone() {}
 
 void CTaskComplexUseMobilePhone::RemovePhoneModel(CPed* pPed)
 {
-    if (CStreaming::HasModelLoaded(330)) // sa-mp: the phone model may not be loaded
+    if (CStreaming::HasModelLoaded(330))            // sa-mp: the phone model may not be loaded
         pPed->RemoveWeaponModel(330);
     pPed->SetCurrentWeapon(pPed->m_eStoredWeapon);
     pPed->m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
@@ -1318,7 +1317,7 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* pPed)
         {
             if (pStartAnim->GetCurrentTime() >= PHONE_IN_MODEL_ANIM_TIME)
             {
-                if (CStreaming::HasModelLoaded(330)) // sa-mp: the phone model may not be loaded
+                if (CStreaming::HasModelLoaded(330))            // sa-mp: the phone model may not be loaded
                     pPed->AddWeaponModel(330);
             }
         }

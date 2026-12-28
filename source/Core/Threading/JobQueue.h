@@ -4,8 +4,7 @@
 
 #include <atomic>
 
-// jobs a thread can have waiting, a power of two. One more is run at once
-#define JOB_QUEUE_SIZE 256
+#define JOB_QUEUE_SIZE 256            // jobs a thread can have waiting, a power of two. One more is run at once
 static_assert((JOB_QUEUE_SIZE & (JOB_QUEUE_SIZE - 1)) == 0, "JOB_QUEUE_SIZE has to be a power of two");
 
 // a thread's jobs, chase and lev's deque: its thread adds and takes at the bottom without a lock, the others take at the
@@ -19,16 +18,13 @@ struct CJobQueue
     struct SSlot
     {
         SJob job;
-        // from the job's coming until who took it has its copy
-        std::atomic<bool> bUsed{false};
+        std::atomic<bool> bUsed{false};            // from the job's coming until who took it has its copy
     };
 
-    // on cache lines of their own, the thieves write the first and the thread the second
-    alignas(64) std::atomic<int64> m_nTop{0};
+    alignas(64) std::atomic<int64> m_nTop{0};            // on cache lines of their own, the thieves write the first and the thread the second
     alignas(64) std::atomic<int64> m_nBottom{0};
     alignas(64) SSlot m_aSlots[JOB_QUEUE_SIZE];
 
-    // the thread's own
     bool Push(const SJob& job)
     {
         int64 nBottom = m_nBottom.load(std::memory_order_relaxed);
@@ -44,7 +40,6 @@ struct CJobQueue
         return true;
     }
 
-    // the thread's own
     bool Pop(SJob& job)
     {
         int64 nBottom = m_nBottom.load(std::memory_order_relaxed) - 1;

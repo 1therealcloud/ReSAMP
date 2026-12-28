@@ -63,9 +63,7 @@ private:
     bool m_bFiltered;
     bool m_bTextureValid;
     uint32 m_nUpdateTime;
-    // CRealTimeShadowManager::Update hands out the cameras
     friend class CRealTimeShadowManager;
-    // CShadows::RenderStoredShadows reads the world bounding sphere's radius directly
     friend class CShadows;
 
 public:
@@ -86,24 +84,20 @@ public:
     CShadowCamera* GetShadowCamera();
 };
 
-// CRealTimeShadowManager's shadows
 #define MAX_NUM_REALTIME_SHADOWS 16
-// CShadowCamera::Create's sizes, as powers of two: a shadow's camera (128 x 128) and the resample and image-processing
-// cameras (64 x 64); and each shadow's blur passes
+// powers of two
 #define REALTIME_SHADOW_CAMERA_RES 7
 #define REALTIME_SHADOW_RESAMPLE_RES 6
 #define REALTIME_SHADOW_BLUR_PASSES 4
-// CRealTimeShadowManager::Update: a shadow fades in and out by this much a frame, up to the most
-#define REALTIME_SHADOW_FADE_STEP 3
+#define REALTIME_SHADOW_FADE_STEP 3            // a frame
 #define REALTIME_SHADOW_FADE_MAX 100
-// CRealTimeShadow::Update draws the texture again after this many milliseconds at the soonest
-#define REALTIME_SHADOW_UPDATE_TIME 4
+#define REALTIME_SHADOW_UPDATE_TIME 4            // ms
 
 class CRealTimeShadowManager
 {
 public:
     bool m_initialised;
-    bool m_needReinit; // Update calls ReInit when it's set
+    bool m_needReinit;
     CRealTimeShadow* m_pRealTimeShadows[MAX_NUM_REALTIME_SHADOWS];
     CShadowCamera m_IPCameraMB;
     CShadowCamera m_IPCameraGradient;
@@ -118,6 +112,5 @@ public:
     void ReturnRealTimeShadow(CRealTimeShadow* pRealTimeShadow);
 };
 
-// defined in RealTimeShadow.cpp
 extern CRealTimeShadowManager g_realTimeShadowMan;
 rw::bool32 Im2DRenderQuad(float x1, float y1, float x2, float y2, float z, float recipCamZ, float uvOffset);

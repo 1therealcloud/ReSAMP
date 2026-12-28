@@ -1,7 +1,5 @@
-#include "Entities/AEFrontendAudioEntity.h"
+#include "AudioEngine.h"
 
-#include <new>
-// for MIN_HORIZONTAL_ACCEL
 #include "../App/App.h"
 #include "../Core/Exceptions.h"
 #include "../Core/FileMgr.h"
@@ -12,11 +10,11 @@
 #include "../Peds/Player.h"
 #include "../World/Entity/Physical.h"
 #include "AESoundManager.h"
-#include "AudioEngine.h"
 #include "Entities/AECollisionAudioEntity.h"
 #include "Entities/AEDoorAudioEntity.h"
 #include "Entities/AEExplosionAudioEntity.h"
 #include "Entities/AEFireAudioEntity.h"
+#include "Entities/AEFrontendAudioEntity.h"
 #include "Entities/AEGlobalWeaponAudioEntity.h"
 #include "Entities/AEPedAudioEntity.h"
 #include "Entities/AEPedSpeechAudioEntity.h"
@@ -39,6 +37,7 @@
 
 #include <tracy/Tracy.hpp>
 
+#include <new>
 #include <stdio.h>
 #include <string.h>
 
@@ -485,7 +484,6 @@ bool CAudioEngine::Initialise()
     FILE* hFile = NULL;
     int BytesRead = 0;
 
-    // the hardware's stream thread asks for the time already
     CAEAudioUtility::StaticInitialise();
 
     if (FrontEndMenuManager.m_PrefsAutoMediaScan)

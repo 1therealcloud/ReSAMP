@@ -50,7 +50,6 @@
 // downloaded ahead of the decoder while the pcm ring is full
 #define STREAM_BUFFER_BYTES (256 * 1024)
 #define PLAYLIST_MAX_BYTES (64 * 1024)
-// a playlist may point at another
 #define PLAYLIST_MAX_DEPTH 3
 // the icy header of a shoutcast v1 reply, which curl takes as an http/0.9 body
 #define ICY_HEADER_MAX_BYTES (16 * 1024)
@@ -62,9 +61,7 @@
 #define PREBUFFER_BUFFERS 10
 #define DECODE_FRAMES 2048
 #define DECODER_MAX_CHANNELS 8
-// characters of the title and of the station
 #define STREAM_TEXT_CHARS 256
-// a cleo stream's pcm decoded ahead of the game's thread
 #define NET_SOURCE_AHEAD_FRAMES (96 * 1024)
 // the least an mp3 read waits for: dr_mp3 asks for 64 kB at once, seconds of a live stream
 #define MP3_MIN_READ 4096
@@ -77,7 +74,6 @@ static char s_szURL[257];
 static CVector s_vecPos;
 static float s_fRadius = 50.0f;
 static bool s_bUsePos;
-// what the stream says it plays, in utf-8, written by the worker
 static std::mutex s_TextMutex;
 static char s_szTitle[STREAM_TEXT_CHARS * UTF8_MAX_CHAR + 1];
 static char s_szStation[STREAM_TEXT_CHARS * UTF8_MAX_CHAR + 1];
@@ -135,7 +131,6 @@ struct CStreamControl
     }
 };
 
-// sa-mp's stream
 static CStreamControl s_Control;
 
 // the http download, on the worker thread: curl's multi interface, pumped while the decoder waits for data
@@ -146,13 +141,13 @@ class CStreamConnection
     CURLM* m_pMulti;
     std::vector<uint8> m_Data;
     size_t m_nReadPos;
-    uint64 m_nConsumed; // bytes read by the decoder, its stream position
+    uint64 m_nConsumed;
     uint64 m_nReceived;
     bool m_bDone;
     std::chrono::steady_clock::time_point m_StartTime;
     std::string m_ContentType;
     // a shoutcast v1 reply's "ICY 200 OK" header, in the body
-    int m_nIcyState; // 0 deciding, 1 in the icy header, 2 audio
+    int m_nIcyState;            // 0 deciding, 1 in the icy header, 2 audio
     std::string m_IcyHeader;
     // icy metadata blocks interleaved with the audio, taken out of it
     curl_slist* m_pHeaders;
@@ -178,7 +173,6 @@ class CStreamConnection
         m_Meta.clear();
     }
 
-    // sa-mp's stream, the only one whose title and station are shown
     bool IsShown()
     {
         return &m_Control == &s_Control;
@@ -199,7 +193,6 @@ class CStreamConnection
         ServerToUtf8(title.c_str(), s_szTitle, sizeof(s_szTitle));
     }
 
-    // a header line, "name: value"
     void ParseHeader(const std::string& line)
     {
         size_t colon = line.find(':');
@@ -315,7 +308,6 @@ class CStreamConnection
             std::string line = Trim(header.substr(pos, eol - pos));
             if (bStatus)
             {
-                // "ICY 200 OK"
                 if (atoi(line.c_str() + 4) != 200)
                     return false;
                 bStatus = false;
@@ -343,7 +335,6 @@ class CStreamConnection
         CStreamConnection* pConn = (CStreamConnection*)pUser;
         size_t bytes = size * count;
         std::string line = Trim(std::string(pData, bytes));
-        // each response of a redirect starts over
         if (line.compare(0, 5, "HTTP/") == 0)
         {
             pConn->m_ContentType.clear();
@@ -448,7 +439,6 @@ public:
         Reset();
     }
 
-    // runs the transfer for up to timeoutMs, woken early by data or a stop
     void Pump(int timeoutMs)
     {
         if (m_bDone)
@@ -503,7 +493,6 @@ public:
         return m_nConsumed;
     }
 
-    // ogg's comments, utf-8 already
     void SetTitle(const char* szArtist, const char* szTitle)
     {
         if (!IsShown())
@@ -538,7 +527,6 @@ public:
         return n;
     }
 
-    // forward only, by reading
     bool Skip(uint64 numBytes)
     {
         uint8 discard[4096];
@@ -552,7 +540,6 @@ public:
         return true;
     }
 
-    // keeps the download flowing while the decoder waits for room in the pcm ring
     void Idle(int timeoutMs)
     {
         if (GetBuffered() < STREAM_BUFFER_BYTES)
@@ -619,11 +606,9 @@ public:
     uint32 m_nSampleRate = 0;
 
     virtual ~CStreamDecoder() {}
-    // 0 at the stream's end
     virtual uint32 Read(float* pOut, uint32 numFrames) = 0;
 };
 
-// mpeg 1/2/2.5 layers 1 to 3
 class CMp3Decoder : public CStreamDecoder
 {
     drmp3 m_Mp3;
@@ -708,7 +693,6 @@ class CVorbisDecoder : public CStreamDecoder
     OggVorbis_File m_File;
     bool m_bInitialised = false;
     CStreamConnection* m_pConn = nullptr;
-    // the chain's link whose comments were read
     int m_nLink = 0;
 
     void ReadComments()
@@ -746,7 +730,6 @@ public:
             float** ppPCM;
             int bitstream;
             long frames = ov_read_float(&m_File, &ppPCM, numFrames, &bitstream);
-            // a gap in the data, skipped
             if (frames == OV_HOLE)
                 continue;
             if (frames <= 0)
@@ -824,7 +807,6 @@ static eStreamFormat DetectFormat(CStreamConnection& conn)
         return STREAM_FORMAT_NONE;
 
     size_t start = 0;
-    // a playlist's utf-8 bom
     if (size >= 3 && pData[0] == 0xEF && pData[1] == 0xBB && pData[2] == 0xBF)
         start = 3;
 
@@ -965,7 +947,6 @@ class CStreamOutput
     ALuint m_nSource = 0;
     ALuint m_aBuffers[QUEUE_BUFFERS] = {};
     std::vector<ALuint> m_FreeBuffers;
-    // the frames short of a buffer
     std::vector<float> m_Pending;
     uint32 m_nSampleRate = 0;
 
@@ -1050,7 +1031,6 @@ public:
     // blocks while the queue is full; false on a stop
     bool Write(const float* pFrames, uint32 numFrames, uint32 channels, uint32 sampleRate, CStreamConnection& conn)
     {
-        // a queue's buffers share their rate, the old one's play out first
         if (sampleRate != m_nSampleRate)
         {
             if (m_nSampleRate && !Drain(conn))
@@ -1087,7 +1067,6 @@ public:
     }
 };
 
-// connects through any playlist, null if nothing plays
 static CStreamDecoder* Connect(std::string url, CStreamConnection& conn, CStreamControl& control)
 {
     for (int depth = 0; depth <= PLAYLIST_MAX_DEPTH && !control.m_bStopRequested; depth++)
@@ -1111,7 +1090,6 @@ static CStreamDecoder* Connect(std::string url, CStreamConnection& conn, CStream
     return nullptr;
 }
 
-// decodes into the mixer until the stream ends or a stop
 static void Worker(std::string url)
 {
     {
@@ -1201,7 +1179,6 @@ public:
     std::deque<SNetPcmChunk> m_Chunks;
     uint32 m_nQueuedFrames = 0;
     std::atomic<bool> m_bWorkerDone{false};
-    // the game's thread and the worker
     std::atomic<int> m_nRefs{2};
 
     void Release()
@@ -1333,7 +1310,6 @@ void AudioStreamProcess()
     // sa-mp's volumes on bass' 0..10000 stream volume: 7000 at full radio, 8000 at a positional stream's centre
     float fRadioVolume = GetRadioVolume();
     float fGain = 0.0f;
-    // sa-mp's GetForegroundWindow() == the game's window
     if (!GuiIsMenuVisible() && IsForeground())
     {
         if (s_bUsePos)

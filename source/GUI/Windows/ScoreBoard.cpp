@@ -242,7 +242,6 @@ void CScoreBoard::Draw()
     RECT total = {(LONG)((m_fWidth - size.cx) + m_fX), host.top, (LONG)(m_fX + m_fWidth), host.bottom};
     pDefaultFont->DrawLittleText(counter, total, DT_NOCLIP | DT_SINGLELINE, 0xffbebebe, true);
 
-    // column titles above the list
     LONG left = (LONG)(m_fScale * 10.0f + m_fX);
     LONG right = (LONG)(m_fScale * 56.0f + m_fX);
     LONG header = (LONG)m_fHeaderHeight;

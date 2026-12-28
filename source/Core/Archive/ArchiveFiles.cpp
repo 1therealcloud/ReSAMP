@@ -122,7 +122,6 @@ FILE* ArchiveFOpen(const char* path, const char* mode)
 
 SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode)
 {
-    // a mod's file wins over the archive's and the disk's
     if (const char* modPath = GetReplacement(path, mode))
         path = modPath;
     else if (ArchiveIsReadMode(mode))

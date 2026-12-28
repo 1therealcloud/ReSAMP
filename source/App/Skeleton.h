@@ -39,17 +39,16 @@ struct RsInputDevice
 struct RsGlobalType
 {
     const char* appName;
-    int32 screenWidth; // set by RsSetScreenSize
+    int32 screenWidth;
     int32 screenHeight;
     int32 maxFPS;
     rw::bool32 quit;
-    void* ps; // the platform's globals (psGlobalType)
+    void* ps;
     RsInputDevice keyboard;
 };
 
 extern RsGlobalType RsGlobal;
 
-// the low level renderer's copy too
 void RsSetScreenSize(int32 width, int32 height);
 // the camera's rasters and view window for the rect, the window's own size without one, and the screen's size with it
 void CameraSize(rw::Camera* camera, rw::Rect* rect, float viewWindow, float aspectRatio);
@@ -121,7 +120,6 @@ struct RsKeyStatus
 };
 
 RsEventStatus RsEventHandler(RsEvent event, void* param);
-// defined in Frame.cpp
 RsEventStatus AppEventHandler(RsEvent event, void* param);
 
 rw::bool32 RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);
@@ -130,16 +128,12 @@ RsEventStatus RsKeyboardEventHandler(RsEvent event, void* param);
 rw::bool32 RsRwInitialize(void* displayID);
 void RsRwTerminate();
 
-// main.cpp
 rw::bool32 RsInitialize();
 rw::bool32 RsCameraBeginUpdate(rw::Camera* camera);
 void RsCameraShowRaster(rw::Camera* camera);
 rw::Image* RsGrabScreen(rw::Camera* camera);
 
-// Window.cpp
 rw::bool32 RsSelectDevice();
 
-// Input.cpp
 void RsMouseSetPos(rw::V2d* pos);
-// sa-mp: its cursor modes turn RsMouseSetPos into a ret (0x6194a0)
-extern bool gbMouseSetPosDisabled;
+extern bool gbMouseSetPosDisabled;            // sa-mp: its cursor modes turn RsMouseSetPos into a ret (0x6194a0)

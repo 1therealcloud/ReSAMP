@@ -8,9 +8,9 @@
 
 #include <tracy/Tracy.hpp>
 
-#define PICKUP_WEAPON_TYPE 4      // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
-#define PICKUP_NOTIFY_COOLDOWN 15 // sa-mp: Process calls (each 7th frame) before a pickup the player's on is reported again
-#define PICKUP_VEHICLE_TYPE 14    // PICKUP_FLOATINGPACKAGE_FLOATING, sa-mp's vehicle only pickup
+#define PICKUP_WEAPON_TYPE 4                 // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
+#define PICKUP_NOTIFY_COOLDOWN 15            // sa-mp: Process calls (each 7th frame) before a pickup the player's on is reported again
+#define PICKUP_VEHICLE_TYPE 14               // PICKUP_FLOATINGPACKAGE_FLOATING, sa-mp's vehicle only pickup
 
 CPickupPool::CPickupPool()
 {
@@ -43,7 +43,6 @@ void CPickupPool::New(const PICKUP* pPickup, int iPickup)
     if (!LoadModel(iModel))
         return;
 
-    // COMMAND_CREATE_PICKUP
     memcpy(&m_Pickups[iPickup], pPickup, sizeof(PICKUP));
     m_dwHnd[iPickup] = CPickups::GenerateNewOne(CVector(pPickup->fX, pPickup->fY, pPickup->fZ), iModel, (uint8)pPickup->iType, 0, 0, false, NULL);
     m_iCooldown[iPickup] = 0;
@@ -55,7 +54,6 @@ void CPickupPool::Destroy(int iPickup)
 {
     if (iPickup < 0 || iPickup >= MAX_PICKUPS || !m_dwHnd[iPickup])
         return;
-    // COMMAND_REMOVE_PICKUP
     CPickups::RemovePickUp(m_dwHnd[iPickup]);
     m_dwHnd[iPickup] = 0;
     m_iCooldown[iPickup] = 0;
@@ -117,7 +115,6 @@ void CPickupPool::Process()
                 CNetSend::PickedUpPickup(i, true);
             continue;
         }
-        // COMMAND_HAS_PICKUP_BEEN_COLLECTED
         if (m_droppedWeapon[i].bDroppedWeapon && CPickups::IsPickUpPickedUp(m_dwHnd[i]))
         {
             SendWeaponNotification(i);

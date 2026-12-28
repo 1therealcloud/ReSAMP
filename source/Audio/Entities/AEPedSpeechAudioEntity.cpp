@@ -139,7 +139,7 @@ int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalS
         if (CTimer::GetTimeInMilliseconds() < GetNextPlayTime(GlobalSpeechContext))
             return -1;
 
-        FreeSlot = 5; // the player's own slot, after the peds' five
+        FreeSlot = 5;            // the player's own slot, after the peds' five
     }
     else
     {
@@ -184,7 +184,6 @@ int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, int16 GlobalS
 
 void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
-    // unused, as in the original
     CVector RelativePositionNoOrientation;
     CMatrix CameraMatrix;
 

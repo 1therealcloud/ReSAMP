@@ -12,15 +12,13 @@
 
 #include <math.h>
 
-// the layer's height and thickness
 static const float CLOUD_BOTTOM = 800.0f;
 static const float CLOUD_THICKNESS = 700.0f;
-// how much of the sky they cover: in extra sunny, sunny, cloudy and rainy or foggy weather
 static const float CLOUD_COVERAGE_EXTRA_SUNNY = 0.25f;
 static const float CLOUD_COVERAGE_SUNNY = 0.45f;
 static const float CLOUD_COVERAGE_CLOUDY = 0.75f;
 static const float CLOUD_COVERAGE_RAIN = 0.95f;
-// their drift, units per second: still air's, and per unit of the wind's
+// units per second
 static const float CLOUD_DRIFT_CALM = 6.0f;
 static const float CLOUD_DRIFT_WIND = 25.0f;
 // the drift wraps where the clouds' noise repeats, a growing float would lose the frame's step and jerk them about.
@@ -28,7 +26,6 @@ static const float CLOUD_DRIFT_WIND = 25.0f;
 static const float CLOUD_DRIFT_WRAP = 6000.0f;
 // how much their shadow darkens the ground in full sun, gone in overcast weather, where the sky lights it evenly
 static const float CLOUD_SHADOW = 0.4f;
-// the sun's light on them, and the moon's
 static const float CLOUD_SUN_LIGHT = 1.6f;
 static const float CLOUD_MOON_LIGHT = 0.12f;
 // how far below the horizon the sun still lights them
@@ -60,7 +57,6 @@ void CloudLayerRender()
     CRenderZone zone("CloudLayerRender");
 
     float fSeconds = g_view.timeStep / 50.0f * CExtraSettings::GetMultiplier(EXTRA_MULT_CLOUD_SPEED);
-    // the still air's drift north east, the wind's along it
     s_fDriftX += (CLOUD_DRIFT_CALM * 0.7f + g_view.weather.WindDir.x * CLOUD_DRIFT_WIND) * fSeconds;
     s_fDriftY += (CLOUD_DRIFT_CALM * 0.7f + g_view.weather.WindDir.y * CLOUD_DRIFT_WIND) * fSeconds;
     s_fDriftX = fmodf(s_fDriftX, CLOUD_DRIFT_WRAP);
@@ -111,7 +107,6 @@ void CloudLayerRender()
             rw::vk::cloudsRender(bHigh);
         s_fDrawnSunVisibility = rw::vk::cloudsTransmittance(dir);
     });
-    // the last frame's
     s_fSunVisibility = s_fDrawnSunVisibility;
 }
 

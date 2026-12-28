@@ -58,7 +58,7 @@ static TweakFloat BOMB_TAIL_FORCEMULT = -0.05f;
 static TweakFloat BOMB_TAIL_DAMPMULT = 0.2f;
 static TweakFloat OBJECT_AUTO_ATTACH_SPEED = 0.0001f;
 static TweakFloat OBJECT_AUTO_ATTACH_ROTSPEED = 0.0001f;
-static TweakFloat DOOR_MIN_OPEN_ANGLE = 0.5235988f; // PI / 6
+static TweakFloat DOOR_MIN_OPEN_ANGLE = 0.5235988f;            // PI / 6
 
 float CObject::fDistToNearestTree = 999999.9f;
 uint16 CObject::nNoTempObjects;
@@ -655,7 +655,7 @@ void CObject::Render()
         rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
     }
 
-    bool bNetMaterials = ObjectMaterialRenderBegin(this); // sa-mp: object materials
+    bool bNetMaterials = ObjectMaterialRenderBegin(this);
     CEntity::Render();
     if (bNetMaterials)
         ObjectMaterialRenderEnd(this);
@@ -972,7 +972,7 @@ void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, 
 
     LastDamagedWeaponType = WeaponUsed;
 
-    bool nForceSwitch = false; // always false
+    bool nForceSwitch = false;
     int32 fxSystemHitType = 0;
 
     if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > OBJECT_DAMAGE_IMPULSE || nForceSwitch || m_fHealth == 0.0f)
@@ -1369,7 +1369,7 @@ void CObject::CleanUpThisObject(CObject* pObj)
         if (pObj->ObjectCreatedBy == MISSION_OBJECT || pObj->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
         {
             pObj->ObjectCreatedBy = TEMP_OBJECT;
-            pObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000000; // about five and a half hours
+            pObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000000;            // about five and a half hours
             pObj->m_nParentModelIndex = -1;
             pObj->m_nObjectFlags.bParentIsACar = FALSE;
             nNoTempObjects++;

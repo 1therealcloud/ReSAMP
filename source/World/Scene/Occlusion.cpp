@@ -53,7 +53,6 @@ void COcclusion::CaptureDepth()
         return;
     s_nLastCapture = now;
 
-    // as DoRWStuffStartOfFrame_Horizon's
     rw::V2d viewWindow;
     viewWindow.x = CMaths::Tan(g_view.fov * (PI / 360.0f));
     viewWindow.y = viewWindow.x / g_view.aspectRatio;

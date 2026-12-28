@@ -1,4 +1,3 @@
-// the front end's menu screens
 #include "Menus.h"
 
 sMenuScreen aScreens[] = {

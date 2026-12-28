@@ -11,8 +11,7 @@ class CRemotePlayerPed;
 class CRemotePlayer
 {
 public:
-    // the remote player owning pPed, null when none or not connected
-    static CRemotePlayer* FindFromPed(CPed* pPed);
+    static CRemotePlayer* FindFromPed(CPed* pPed);            // the remote player owning pPed, null when none or not connected
 
     CRemotePlayer();
     ~CRemotePlayer();
@@ -30,7 +29,6 @@ public:
     void StoreUnoccupiedSyncData(const UNOCCUPIED_SYNC_DATA* pData);
     void StoreBulletSyncData(const BULLET_SYNC_DATA* pData);
 
-    // markers (packet 208)
     void ShowGlobalMarker(short sX, short sY, short sZ);
     void HideGlobalMarker();
     bool GetGlobalMarkerPos(CVector* pPos)
@@ -39,7 +37,6 @@ public:
         return m_bShowGlobalMarker;
     }
 
-    // lifetime
     bool Spawn(uint8 byteTeam, int iSkin, CVector* vecPos, float fRotation, uint32 dwColor, uint8 byteFightingStyle);
     void Remove();
     void HandleDeath();
@@ -108,17 +105,13 @@ public:
     {
         m_bScriptedAnimation = bOn;
     }
-    // sa-mp's GetStatus() == 2: no sync for 1.5s (3s standing still or as a passenger), not while getting in or out
-    bool IsPaused();
-    // on foot, not riding anything and not getting in or out: its ped goes where the sync says and nothing else moves it
-    bool WalksBySync();
+    bool IsPaused();               // sa-mp's GetStatus() == 2: no sync for 1.5s (3s standing still or as a passenger), not while getting in or out
+    bool WalksBySync();            // on foot, not riding anything and not getting in or out: its ped goes where the sync says and nothing else moves it
     // where its sync has one on foot now: on from the last packet for a moment, when none come it stays, then it's back
     // where the last one had it. false when it isn't on foot
     bool GetWalkedPlace(uint32 nNow, CVector& vecPos, CVector& vecSpeed);
-    // it holds nothing but what it walks or runs with
-    bool OnlyWalks();
-    // it holds fire or aims, on foot or in a vehicle
-    bool HoldsFire();
+    bool OnlyWalks();            // it holds nothing but what it walks or runs with
+    bool HoldsFire();            // it holds fire or aims, on foot or in a vehicle
     // when its last packet came, and whether it has something new for a ped or a vehicle that did what the one before had
     uint32 GetPacketTime() const
     {
@@ -130,8 +123,8 @@ public:
     {
         CVector vecPos;
         CVector vecSpeed;
-        CMatrix mat;      // only the rotation
-        float fTurnSpeed; // around the vertical
+        CMatrix mat;                 // only the rotation
+        float fTurnSpeed;            // around the vertical
     };
     bool GetDrivenPlace(SDrivenPlace& place);
     float GetReportedHealth()
@@ -154,8 +147,7 @@ public:
         return m_vecPositionInaccuracy;
     }
 
-    // its synced keys, once a turn, and aim given to its ped: before the ped, the vehicle it drives or its shot
-    void UpdatePedControl();
+    void UpdatePedControl();            // its synced keys, once a turn, and aim given to its ped: before the ped, the vehicle it drives or its shot
 
     ONFOOT_SYNC_DATA m_ofSync;
     INCAR_SYNC_DATA m_icSync;
@@ -167,8 +159,7 @@ private:
     void UpdateOnFootPositionAndSpeed(CVector* vecPos, CVector* vecMoveSpeed);
     void UpdateOnFootTargetPosition(bool bUpdate);
     void ClearSyncedKeys();
-    // no keys while the state doesn't match the ped
-    uint16 GetSyncedKeys();
+    uint16 GetSyncedKeys();            // no keys while the state doesn't match the ped
     void UpdatePedKeys(CRemotePlayerPed* pPed);
     void UpdatePedAim(CRemotePlayerPed* pPed);
     void UpdatePedTired(CRemotePlayerPed* pPed, bool bSprint);
@@ -190,7 +181,7 @@ private:
 
     uint16 m_wPlayerID;
     CPlayerPed* m_pPlayerPed;
-    int m_iGameSlot; // CWorld::Players slot, 2..209
+    int m_iGameSlot;            // CWorld::Players slot, 2..209
     CVehicle* m_pCurrentVehicle;
     uint16 m_VehicleID;
     uint8 m_byteState;
@@ -211,30 +202,26 @@ private:
     uint32 m_dwLastHeadUpdate;
     uint32 m_dwWaitForEntryExitAnims;
     uint32 m_dwPlayerColor;
-    uint8 m_byteStatus;    // sa-mp's status, 2 paused
-    bool m_bRemovedForRC;  // the ped is out of the world while driving an rc vehicle
-    uint16 m_wLastKeys;    // applied last
-    uint16 m_wPressedKeys; // seen since, a press may be over before its ped's turn (CWorldTick)
-    uint32 m_nKeysFrame;   // the keys were given to the ped in
-    float m_fSprint;       // where its synced speed is from its run's to its sprint's with sprint held, smoothed
-    bool m_bShotLHand;     // twin weapons' synced shots take turns between the hands, the last from the left
+    uint8 m_byteStatus;               // sa-mp's status, 2 paused
+    bool m_bRemovedForRC;             // the ped is out of the world while driving an rc vehicle
+    uint16 m_wLastKeys;               // applied last
+    uint16 m_wPressedKeys;            // seen since, a press may be over before its ped's turn (CWorldTick)
+    uint32 m_nKeysFrame;              // the keys were given to the ped in
+    float m_fSprint;                  // where its synced speed is from its run's to its sprint's with sprint held, smoothed
+    bool m_bShotLHand;                // twin weapons' synced shots take turns between the hands, the last from the left
 
     CVector m_vecOnFootTargetPos;
     CVector m_vecOnFootTargetSpeed;
-    // the part of its ped's speed that brings it to where it walks
-    CVector m_vecOnFootSpeedFromError;
+    CVector m_vecOnFootSpeedFromError;            // the part of its ped's speed that brings it to where it walks
     CGameQuaternion m_InCarQuaternion;
-    // the last packet came so much later than its player's clock had it, in milliseconds
-    float m_fLate;
+    float m_fLate;            // the last packet came so much later than its player's clock had it, in milliseconds
     float m_fUsualLate;
-    // around the vertical. m_vecInCarTurnFrom was its direction in m_dwInCarTurnTick
-    float m_fInCarTurnSpeed;
+    float m_fInCarTurnSpeed;            // around the vertical. m_vecInCarTurnFrom was its direction in m_dwInCarTurnTick
     CVector m_vecInCarTurnFrom;
     uint32 m_dwInCarTurnTick;
-    uint32 m_dwInCarTouchTick; // its vehicle last touched us or ours, 0 when it didn't
+    uint32 m_dwInCarTouchTick;            // its vehicle last touched us or ours, 0 when it didn't
     CVector m_vecPositionInaccuracy;
 
-    // radar marker for streamed out players
     bool m_bShowGlobalMarker;
     short m_sGlobalMarkerPos[3];
     int m_iGlobalMarker;

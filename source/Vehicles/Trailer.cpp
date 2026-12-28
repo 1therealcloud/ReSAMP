@@ -14,7 +14,6 @@
 #include "../World/World.h"
 #include "HandlingMgr.h"
 
-// this file's own copy of BILLS_EXTENSION_LIMIT
 const float TRAILER_BILLS_EXTENSION_LIMIT = 1.0f;
 const float TRAILER_SUPPORT_RETRACTION_RATE = 0.002f;
 const float TRAILER_SUPPORT_EXTENSION_RATE = 0.002f;
@@ -645,7 +644,6 @@ int32 CTrailer::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
                 }
             }
 
-            // the support lines are 4 and 5
             for (int i = 0; i < NUM_TRAILER_SUPPORTS; i++)
             {
                 if (aWheelRatios[i + TRAILER_SUPPORT_LINE_LEFT] < TRAILER_BILLS_EXTENSION_LIMIT && aWheelRatios[i + TRAILER_SUPPORT_LINE_LEFT] < m_aSupportRatios[i])

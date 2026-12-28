@@ -83,7 +83,6 @@ public:
     static void SwitchAudioZone(char* pName, bool bNewActive);
 };
 
-// the audio zones' sounds (m_Sound of the spheres and boxes)
 enum
 {
     AZ_DESERT,

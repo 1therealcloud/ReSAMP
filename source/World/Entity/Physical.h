@@ -12,15 +12,10 @@ class CPtrNodeDoubleLink;
 class CRealTimeShadow;
 class CRepeatSector;
 
-// gravity: the speed it takes off an entity each 50 fps step (and, times the mass, its force on hanging physics and
-// the soft collisions' push)
-#define PHYSICAL_GRAVITY_DEFAULT 0.008f
-// runtime value (sa-mp's SetGravity changes it)
-extern float PHYSICAL_GRAVITY;
-// the frames an object or a bike has to stay still before it goes static (m_nNoOfStaticFrames' cap)
-#define PHYSICAL_MAX_STATIC_FRAMES 10
-// the entities an entity that uses collision records remembers hitting (m_aCollisionRecordPtrs)
-#define PHYSICAL_MAX_COLLISION_RECORDS 6
+#define PHYSICAL_GRAVITY_DEFAULT 0.008f             // the speed it takes off an entity each 50 fps step
+extern float PHYSICAL_GRAVITY;                      // runtime value (sa-mp's SetGravity changes it)
+#define PHYSICAL_MAX_STATIC_FRAMES 10               // the frames an object or a bike has to stay still before it goes static (m_nNoOfStaticFrames' cap)
+#define PHYSICAL_MAX_COLLISION_RECORDS 6            // what an entity remembers hitting (m_aCollisionRecordPtrs)
 // the longest time step ApplySpringCollision, ApplySpringCollisionAlt, ApplySpringDampening and
 // ApplySpringDampeningOld work with
 #define PHYSICAL_SPRING_MAX_TIMESTEP 3.0f
@@ -33,8 +28,7 @@ public:
         return m_fTurnMass;
     }
     uint32 m_LastCollisionTime;
-    // sa-mp: the id its net pool (vehicles, objects, actors) gave it, 0xffff when none did
-    uint16 m_wNetPoolID;
+    uint16 m_wNetPoolID;            // sa-mp: the id its net pool (vehicles, objects, actors) gave it, 0xffff when none did
     struct CPhysicalFlags
     {
         uint32 bExtraHeavy : 1;
@@ -100,8 +94,7 @@ public:
     bool m_bHitOtherThanCrowd;
     bool m_bWedged;
     STick m_tick;
-    // CTimer::m_FrameCounter without the frames it waited, for what's done once in some frames
-    uint32 GetTickFrame() const;
+    uint32 GetTickFrame() const;            // CTimer::m_FrameCounter without the frames it waited, for what's done once in some frames
     float m_fTrueDistanceTravelled;
     float m_fDamageImpulseMagnitude;
     CEntity* m_pDamageEntity;
@@ -132,12 +125,10 @@ public:
     virtual void ProcessControl();
     virtual void ProcessCollision();
     virtual void ProcessShift();
-    // what's in a wall loses its speed there, its shift does that
-    void DampShiftSpeed();
+    void DampShiftSpeed();            // what's in a wall loses its speed there, its shift does that
     virtual bool TestCollision(bool bApplySpeed);
     virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
-    // the same, by what's kept of the buildings near
-    int32 TestEntity(CEntity* pEntity, CColPoint* aColPoints);
+    int32 TestEntity(CEntity* pEntity, CColPoint* aColPoints);            // the same, by what's kept of the buildings near
     void AddToMovingList();
     void RemoveFromMovingList();
     CMatrix& GetMatrix()

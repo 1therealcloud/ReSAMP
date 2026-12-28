@@ -21,7 +21,6 @@
 
 #define VEHICLE_CREATE_LIFT 0.25f
 
-// was CCarCtrl's: a new vehicle of the model's class
 CVehicle* CVehicle::GetNewVehicleDependingOnCarModel(int32 CarModel, uint8 CreatedBy)
 {
     CVehicle* pNewVehicle;
@@ -64,7 +63,7 @@ CVehicle* CVehicle::GetNewVehicleDependingOnCarModel(int32 CarModel, uint8 Creat
     return pNewVehicle;
 }
 
-// was CCarCtrl's: every sa-mp vehicle is made here, locked and abandoned
+// every sa-mp vehicle is made here, locked and abandoned
 CVehicle* CVehicle::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup)
 {
     CBoat* pNewBoat;
@@ -157,7 +156,6 @@ CVehicle* CVehicle::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bo
     }
 }
 
-// was CCarCtrl's
 void CVehicle::SetCoordsOfScriptCar(float NewX, float NewY, float NewZ, bool bClearCarOrientation, bool bAddOffset)
 {
     if (NewZ <= SCRIPT_FIND_GROUND_Z)
@@ -202,19 +200,16 @@ void CVehicle::SetCoordsOfScriptCar(float NewX, float NewY, float NewZ, bool bCl
     DriverlessControl.TempAction = CDriverlessControl::TEMPACT_NONE;
 }
 
-// sa-mp's CVehicle ctor: COMMAND_CREATE_CAR and the script setup that follows it
 CVehicle* CVehicle::CreateScriptVehicle(int iModel, const CVector& vecPos, float fRotation)
 {
     CVector pos = vecPos;
     CVehicle* pVehicle = CreateCarForScript(iModel, pos, false);
     if (pVehicle)
     {
-        // set_car_heading
         pVehicle->SetHeading(fRotation * 3.14159265f / 180.0f);
         pVehicle->UpdateRwMatrix();
         pVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
         pVehicle->nBodyDirtLevel = 0.0f;
-        // set_petrol_tank_weakpoint 0, set_car_hydraulics 0, set_can_burst_car_tyres 0
         pVehicle->m_nVehicleFlags.bPetrolTankIsWeakPoint = false;
         pVehicle->hFlagsLocal &= ~HF_HYDRAULICS_INSTALLED;
         pVehicle->m_nVehicleFlags.bTyresDontBurst = true;
@@ -290,7 +285,6 @@ void CVehicle::DestroyScriptVehicle(CVehicle* pVehicle)
     }
     else if (iModel != 569 && iModel != 570)
     {
-        // delete_car
         CWorld::Remove(pVehicle);
         CWorld::RemoveReferencesToDeletedObject(pVehicle);
         delete pVehicle;

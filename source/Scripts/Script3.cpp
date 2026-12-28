@@ -730,7 +730,6 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
             }
             else
             {
-                // temp_float's zero, as in case 704 (libGTASA's DW_AT_const_value 0 for temp_float)
                 temp_float = 0.0f;
                 ScriptParams[0] = *(int32*)&temp_float;
                 ScriptParams[1] = *(int32*)&temp_float;

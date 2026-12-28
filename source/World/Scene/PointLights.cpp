@@ -83,7 +83,6 @@ void CPointLights::AddLight(uint8 Type, CVector Coors, CVector Dir, float Range,
     }
 }
 
-// no MultNorm, the total takes a third of each colour, and the falloff is flat up to half the range
 float CPointLights::GenerateLightsAffectingObject(const CVector* pCoors, float* pPointLightsTotal, CEntity* pEntity)
 {
     float Range, DeltaX, DeltaY, DeltaZ, Distance, Multiplier;
@@ -167,7 +166,6 @@ void CPointLights::RemoveLightsAffectingObject()
     RemoveExtraDirectionalLights(Scene.world);
 }
 
-// the fog's sprites around the lights, by BeforeRender
 struct SFogSprite
 {
     CVector Coors;

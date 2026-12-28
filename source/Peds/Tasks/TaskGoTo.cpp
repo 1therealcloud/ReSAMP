@@ -187,7 +187,6 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* pPed)
                 }
                 else
                 {
-                    // starts false and is set where every test passes
                     bool bCanSprint = false;
                     if (!CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD)->IsWeaponFlagSet(WEAPONINFO_HEAVY) &&
                         !(pPed->GetPedIntelligence()->GetTaskHold(false) && pPed->GetPedIntelligence()->GetTaskHold(false)->GetIsAnimPlaying()))
@@ -1150,7 +1149,6 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject* pDoor) :
         REGISTER_REFERENCE(m_pDoor, (CEntity**)&m_pDoor);
 }
 
-// the door offsets
 static const float offsetFromDoorHinge = 0.75f;
 static const float offsetBeforeOpen = -0.5f;
 static const float offsetGoingIn = 2.0f;
@@ -1200,7 +1198,7 @@ CTask* CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed* pPed)
         CVector forward = m_pDoor->GetMatrix().GetForward();
         bool bGoingIn;
         bGoingIn = DotProduct(forward, posn - pPed->GetPosition()) > 0.0f;
-        CVector vec; // unused
+        CVector vec;            // unused
         posn += right * offsetFromDoorHinge;
         if (bGoingIn)
         {

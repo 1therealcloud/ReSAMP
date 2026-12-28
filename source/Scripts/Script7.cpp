@@ -761,7 +761,7 @@ int8 CRunningScript::ProcessCommands1300To1399(int32 CurrCommand)
             UpdateCompareFlag(LatestCmpFlagResult);
             return 0;
         case COMMAND_GET_RADIO_CHANNEL:
-            ScriptParams[0] = AudioEngine.GetCurrentRadioStationID() - 1; // the script's channels have no police band
+            ScriptParams[0] = AudioEngine.GetCurrentRadioStationID() - 1;            // the script's channels have no police band
             StoreParameters(1);
             return 0;
         case COMMAND_IS_CHAR_DROWNING_IN_WATER:
@@ -1003,7 +1003,6 @@ int8 CRunningScript::ProcessCommands1300To1399(int32 CurrCommand)
             LatestCmpFlagResult = false;
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
             {
-                // model 430 is the police boat (Predator)
                 if (pPed->m_pMyVehicle->IsLawEnforcementVehicle() && pPed->m_pMyVehicle->GetModelIndex() != MODEL_PREDATOR)
                     LatestCmpFlagResult = true;
             }

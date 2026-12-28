@@ -6,12 +6,8 @@
 class CMenuSettings
 {
 public:
-    // console.cfg had some of them
-    static bool HasLoaded();
-    // cl_fps_max has a limit from console.cfg, sa-mp.cfg's isn't used then
-    static bool HasFpsLimit();
-    // the start's: all of them at once, after they are loaded
+    static bool HasLoaded();              // console.cfg had some of them
+    static bool HasFpsLimit();            // cl_fps_max has a limit from console.cfg, sa-mp.cfg's isn't used then
     static void Apply();
-    // cl_language, a LANGUAGE
     static void SetLanguage(int32 language);
 };

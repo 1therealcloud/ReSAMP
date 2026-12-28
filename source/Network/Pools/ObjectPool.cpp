@@ -91,7 +91,6 @@ void CNetObjectPool::SetPosition(uint16 wObjectID, CVector vecPos)
     NetObject* pNet = GetSlot(wObjectID);
     if (!pNet || !pNet->pObject)
         return;
-    // COMMAND_SET_OBJECT_COORDINATES
     pNet->pObject->Teleport(vecPos, false);
     // a move still running goes on to its target from here
     if (pNet->bIsMoving)
@@ -113,7 +112,6 @@ void CNetObjectPool::SetRotation(uint16 wObjectID, CVector vecRot)
     CVehicle::WakeOnObject(pNet->pObject);
 }
 
-// as sa-mp's CObject::Stop
 static void StopMotion(NetObject* pNet)
 {
     if (CObject* pObject = pNet->pObject)
@@ -121,7 +119,6 @@ static void StopMotion(NetObject* pNet)
     pNet->bIsMoving = false;
 }
 
-// as sa-mp's CObject::Move
 void CNetObjectPool::MoveObject(uint16 wObjectID, CVector vecTarget, float fSpeed, CVector vecTargetRot)
 {
     NetObject* pNet = GetSlot(wObjectID);
@@ -338,7 +335,6 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject)
     pObject->ApplyScriptMatrix(mat);
 }
 
-// as sa-mp's CObjectPool::Process and CObject::Process
 void CNetObjectPool::Process()
 {
     for (int i = 0; i <= GetLastId(); i++)

@@ -41,7 +41,6 @@ typedef struct
 } BreakInfo_tSerialize;
 VALIDATE_SIZE(BreakInfo_tSerialize, 0x34);
 
-// the breakable plugin's ID
 #define rwID_BREAKABLEPLUGIN 0x253F2FD
 
 BreakManager_c g_breakMan;
@@ -646,7 +645,7 @@ void BreakObject_c::Update(float timeStep)
         Exit();
     }
 
-    m_age += CTimer::GetTicks30(); // 30 Hz ticks, as the timers above
+    m_age += CTimer::GetTicks30();            // 30 Hz ticks, as the timers above
 }
 
 void BreakObject_c::Render(bool renderAlphas)

@@ -9,13 +9,10 @@ class CPhysical;
 class CPtrList;
 struct EntityInfo;
 
-// the render lists' sizes (ms_aVisibleEntityPtrs, ms_aVisibleLodPtrs and ms_aInVisibleEntityPtrs, the off-screen
-// entities whose pre-render effects still run)
 #define MAX_VISIBLE_ENTITY_PTRS 4000
 #define MAX_VISIBLE_LOD_PTRS 2000
 #define MAX_INVISIBLE_ENTITY_PTRS 150
-// what the peds leave in the stencil buffer
-#define STENCIL_PED_MARK 0x80
+#define STENCIL_PED_MARK 0x80            // what the peds leave in the stencil buffer
 
 class CRenderer
 {
@@ -30,22 +27,19 @@ protected:
     static float ms_lodDistScale;
 
 public:
-    // the last render list's culling: the entities tested against the frustum and the depth, and what each culled
     struct CullStats
     {
         int32 numScanned;
         int32 numTested;
         int32 numFrustum;
         int32 numBehindDepth;
-        // the render list by type, the lods apart, and what went to the sorted list to fade
         int32 numBuildings;
         int32 numLods;
         int32 numObjects;
         int32 numPeds;
         int32 numVehicles;
         int32 numFading;
-        // left to the gpu to cull
-        int32 numGpu;
+        int32 numGpu;            // left to the gpu to cull
     };
     static const CullStats& GetCullStats()
     {
@@ -70,8 +64,7 @@ protected:
     static CEntity* ms_aInVisibleEntityPtrs[MAX_INVISIBLE_ENTITY_PTRS];
     static bool m_loadingPriority;
     static CullStats ms_cullStats;
-    // off the screen or behind an occluder, counted. bGpu: CGpuScene's candidates aren't
-    static bool IsEntityCulled(CEntity* pEntity, bool bGpu = true);
+    static bool IsEntityCulled(CEntity* pEntity, bool bGpu = true);            // off the screen or behind an occluder, counted. bGpu: CGpuScene's candidates aren't
     static bool ms_bInTheSky;
     static CEntity* m_pFirstPersonVehicle;
     static float ms_lowLodDistScale;
@@ -92,51 +85,38 @@ public:
     }
     static void ConstructRenderList();
     static void PreRender();
-    // the camera's zShift for the lods
     static constexpr float LOD_Z_SHIFT = -100.0f;
 
     // the scene's start, on the main thread: the visible vehicles and faded peds in the sorted lists, the peds left for
     // CollectDeferredPeds with bDeferPeds (after the wet surfaces' pass, they don't get wet), and what of them only the
     // main thread can do once a frame
     static void SortMovingEntities(bool bDeferPeds);
-    // after it, before the parts are opened: what their jobs put in their lists made ready
-    static void PrepareParts();
+    static void PrepareParts();            // after it, before the parts are opened: what their jobs put in their lists made ready
     static void PrepareRastersOfParts();
-    // shares it between the two of them
     static void SplitParts();
-    // whether there's a boat among what they sort, with glass to wait for
-    static bool HasSortedBoats();
+    static bool HasSortedBoats();            // whether there's a boat among what they sort, with glass to wait for
 
-    // each pass' entities put in the list the thread has begun. the sorted ones' opaque meshes come before the halves
-    static void CollectSortedOpaqueMeshes();
+    static void CollectSortedOpaqueMeshes();            // each pass' entities put in the list the thread has begun. the sorted ones' opaque meshes come before the halves
     static void CollectRoads();
     static void CollectEverythingBarRoads();
-    // the buildings' and objects' blended meshes CollectEverythingBarRoads left
     static void CollectDeferredAlpha();
     static void CollectDeferredPeds();
-    // what's sorted, its far half (0) and its near one (1), as SplitFadingEntities has them
-    static void CollectFadingInEntities(int32 half);
+    static void CollectFadingInEntities(int32 half);            // what's sorted, its far half (0) and its near one (1), as SplitFadingEntities has them
     static void CollectFadingInUnderwaterEntities();
     static void CollectFirstPersonVehicle();
 
-    // and drawn from there
     static void RenderRoads();
     static void RenderEverythingBarRoads();
-    // after the sky
-    static void RenderDeferredAlpha();
+    static void RenderDeferredAlpha();            // after the sky
     static void RenderDeferredPeds();
-    // the vehicles' solid meshes and then the rest
     static void RenderFadingInVehiclesSolid(int32 half);
     static void RenderFadingInEntities(int32 half);
     static void RenderFadingInUnderwaterEntities();
     static void RenderFirstPersonVehicle();
-    // an entity drawn at once, or put in the list the thread has begun
     static void RenderOneRoad(CEntity* pEntity);
     static void RenderOneNonRoad(CEntity* pEntity);
-    // fetches the render data of the entities after the i'th ahead, NULL ones are skipped
-    static void PrefetchRenderData(CEntity* const* apEntities, int32 i, int32 n);
-    // a CGpuScene candidate the cpu draws after all
-    static void AddGpuFallback(CEntity* pEntity, bool bLod);
+    static void PrefetchRenderData(CEntity* const* apEntities, int32 i, int32 n);            // NULL ones are skipped
+    static void AddGpuFallback(CEntity* pEntity, bool bLod);                                 // a CGpuScene candidate the cpu draws after all
     static bool SetupVehiclePedLights(CPhysical* pEntity);
     static void RemoveVehiclePedLights(CPhysical* pEntity, bool ResetColours);
     static void RequestObjectsInDirection(const CVector& posn, float heading, int32 flags);

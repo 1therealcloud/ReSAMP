@@ -25,7 +25,7 @@
 
 #include <tracy/Tracy.hpp>
 
-#define RESPAWN_WAIT 3000 // ms from the death
+#define RESPAWN_WAIT 3000            // ms from the death
 #define RESPAWN_CLEAR_AREA_RANGE 4000.0f
 
 static CVector s_point;

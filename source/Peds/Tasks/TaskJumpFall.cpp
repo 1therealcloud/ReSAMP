@@ -2336,7 +2336,7 @@ CEntity* CTaskSimpleClimb::ScanToGrabSectorList(CPtrList& list, CPed* pPed, CVec
                             {
                                 if (pEntity->GetIsTypeVehicle() && nNoOfSpheres > -1)
                                     pEntity->GetColModel().GetCollisionData()->m_nNoOfSpheres = nNoOfSpheres;
-                                return (CEntity*)1; // something is in the way: a sentinel, not an entity
+                                return (CEntity*)1;            // something is in the way: a sentinel, not an entity
                             }
                         }
                     }

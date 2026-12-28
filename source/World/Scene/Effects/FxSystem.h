@@ -52,7 +52,6 @@ public:
     float GetDistToPlane(FxPlane_c* plane);
 };
 
-// FxFrustumInfo_c's planes: the camera's four side planes (RwCamera's frustumPlanes from the third)
 #define FX_NUM_FRUSTUM_PLANES 4
 
 class FxFrustumInfo_c
@@ -63,27 +62,24 @@ public:
     int32 IsCollision(FxSphere_c* sphere);
 };
 
-// FxSystemBP_c::m_playMode, what a system does at the end of its length
-#define FX_PLAY_ONCE 0      // stops (and is never culled by distance)
-#define FX_PLAY_ONCE_HOLD 1 // stays on its last frame
-#define FX_PLAY_LOOP 2      // starts again, after a random interval if the blueprint has one
-#define FX_PLAY_IN_RANGE 3  // stops, and plays again when the camera comes back within its cull distance
+// what a system does at the end of its length
+#define FX_PLAY_ONCE 0                 // stops (and is never culled by distance)
+#define FX_PLAY_ONCE_HOLD 1            // stays on its last frame
+#define FX_PLAY_LOOP 2                 // starts again, after a random interval if the blueprint has one
+#define FX_PLAY_IN_RANGE 3             // stops, and plays again when the camera comes back within its cull distance
 
-// FxSystem_c::m_playStatus and m_killStatus
 #define FX_PLAYING 0
 #define FX_STOPPED 1
 #define FX_PAUSED 2
 #define FX_NOT_KILLED 0
-#define FX_KILL_WHEN_DONE 1 // PlayAndKill: killed once it stops
-#define FX_KILL 2           // to be killed: the next update marks it killed
-#define FX_KILLED 3         // the manager deletes it (an emitter's live particles set it back to FX_KILL)
+#define FX_KILL_WHEN_DONE 1            // PlayAndKill: killed once it stops
+#define FX_KILL 2                      // to be killed: the next update marks it killed
+#define FX_KILLED 3                    // the manager deletes it (an emitter's live particles set it back to FX_KILL)
 
 class FxSystemBP_c : public ListItem_c
 {
-    // FxManager_c updates, renders and frees the blueprints; FxSystem_c reads its blueprint
     friend class FxManager_c;
     friend class FxSystem_c;
-    // the particles' lifetimes go by the blueprint's length
     friend class FxEmitterBP_c;
     friend class FxEmitter_c;
 
@@ -113,31 +109,24 @@ public:
     void SetBoundingSphere(rw::V3d* center, float radius);
 };
 
-// FxSystem_c's rate and time multipliers (m_rateMult_ui16, m_timeMult_ui16) are in 1000ths
+// 1000ths
 #define FX_MULT_ONE 1000
 #define FX_MULT_SCALE 1000.0f
-// AddParticle: a particle is dropped this percent of the time at low and at medium quality, and the systems are made
-// with these rate multipliers there
+// a particle is dropped this percent of the time
 #define FX_LOW_QUALITY_SKIP_PERCENT 50
 #define FX_MEDIUM_QUALITY_SKIP_PERCENT 25
 #define FX_LOW_QUALITY_RATE 0.5f
 #define FX_MEDIUM_QUALITY_RATE 0.75f
-// AddParticle's arguments as most callers pass them: no z rotation (any negative zRot), and a light multiplier over
-// the usual limit, so the particle is at full brightness
-#define FX_NO_ZROT -1.0f
+#define FX_NO_ZROT -1.0f            // any negative zRot is none
 #define FX_LIGHT_MULT_FULL 1.2f
 #define FX_LIGHT_MULT_LIMIT 0.6f
-// GetBoundingBox's starting extents, before the particles grow it
 #define FX_BOUNDING_BOX_EXTENT 999999.0f
 
 class FxSystem_c : public ListItem_c
 {
-    // FxManager_c creates, updates and destroys the systems
     friend class FxManager_c;
-    // particles are created from, and timed by, their system
     friend class FxEmitterBP_c;
     friend class FxEmitter_c;
-    // entity systems drop their parent matrix when the entity goes
     friend class Fx_c;
 
     FxSystemBP_c* m_bpPtr;

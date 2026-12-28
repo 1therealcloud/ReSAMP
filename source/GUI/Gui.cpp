@@ -32,7 +32,6 @@
 
 static bool s_initialised;
 static int s_fontScreenWidth;
-// the screen the windows were placed on
 static int s_layoutWidth, s_layoutHeight;
 
 CDXUTDialogResourceManager* g_pDialogResources;
@@ -109,7 +108,6 @@ static CDXUTDialog* GuiCreateDialog(PCALLBACKDXUTGUIEVENT callback, int width, i
     return dialog;
 }
 
-// samp's ClientRefreshGuiFonts
 static void GuiRefreshDialogFonts()
 {
     CDXUTDialog* dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog};
@@ -158,7 +156,6 @@ void GuiInitialise()
     // samp makes it once for the process and never frees it
     if (!g_modelPreview)
         g_modelPreview = new CModelPreview;
-    // samp's ClientInitializeDialogResources and ClientInitializeGui
     g_pDialogResources = new CDXUTDialogResourceManager;
     g_pDialogResources->OnCreateDevice();
     g_pScoreboardDialog = GuiCreateDialog(GuiScoreboardEvent, 640, 480, 0x960a0a0a, true, false);
@@ -228,7 +225,6 @@ void GuiShutdown()
     s_initialised = false;
 }
 
-// the windows' places on the screen, which the size of the game's window changes
 static void GuiUpdateLayout()
 {
     s_layoutWidth = GuiScreenWidth();
@@ -260,7 +256,6 @@ void GuiRecreateFonts()
 
 // the windows' commands. There are no windows before the first scene, and most are sa-mp's
 
-// held
 static bool s_bNetStats, s_bServerNetStats;
 
 static void CmdChatOpen(const char* params)
@@ -652,7 +647,6 @@ void GuiRenderCursor()
 // a press outside the chat input or the scoreboard closes it on the release
 static bool s_inputOutsideClick, s_scoreboardOutsideClick;
 
-// samp's ClientHandleCharacter
 static void GuiHandleCharacter(WPARAM character)
 {
     if (pCmdWindow->IsActive())
@@ -672,7 +666,6 @@ static void GuiHandleCharacter(WPARAM character)
     }
 }
 
-// samp's ClientHandleKeyRelease
 static void GuiHandleKeyRelease(WPARAM key)
 {
     switch (key)
@@ -703,9 +696,7 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
         return false;
     bool menu = GuiIsMenuVisible();
 
-    // the gui builds its frame mouse from the window's mouse messages
     GuiMouseMessage(message, wparam, lparam);
-    // the dxut dialogs lay out in gui coordinates
     LPARAM dialogLparam = lparam;
     if (message >= WM_MOUSEFIRST && message <= WM_MOUSELAST)
     {
@@ -719,7 +710,6 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
     // samp's CInput and CDialog MsgProc both run the ime's static MsgProc, here once
     CDXUTIMEEditBox::StaticMsgProc(message, wparam, lparam);
 
-    // the chat input while open, else the scoreboard's list
     if (pCmdWindow->IsActive() && !menu)
     {
         if (pCmdWindow->MsgProc(message, wparam, dialogLparam))

@@ -19,10 +19,8 @@
 
 #include <stdlib.h>
 
-// how far back along this frame's move the i-th of n particles goes, as AddSparks and AddWheelCloud write it
 #define FxStepBackFraction(i, n) (1.0f - (float)(i) / (float)(n))
 
-// a random value from lo to hi in steps of 1/10000
 #define FxRandomRange(lo, hi) ((lo) + ((rand() % 10000) * 0.0001f) * ((hi) - (lo)))
 
 Fx_c g_fx;
@@ -405,7 +403,7 @@ void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, bool
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
 
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
+    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30())            // see FxWheelEmitTimeStep
     {
         if (distSqr > FX_WHEEL_FAR_DIST * FX_WHEEL_FAR_DIST)
         {
@@ -480,7 +478,7 @@ void Fx_c::AddWheelDirt(CVehicle* pVeh, CVector pos, float red, float green, flo
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
 
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
+    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30())
     {
         if (distSqr > FX_WHEEL_FAR_DIST * FX_WHEEL_FAR_DIST)
         {
@@ -539,7 +537,7 @@ void Fx_c::AddWheelCloud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, floa
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
 
-    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30()) // see FxWheelEmitTimeStep
+    if (distSqr <= FX_CULL_DIST * FX_CULL_DIST && CTimer::GetTicks30())
     {
         if (GetFxQuality() >= FX_QUALITY_MEDIUM)
         {

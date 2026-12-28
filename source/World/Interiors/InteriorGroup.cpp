@@ -97,7 +97,7 @@ void InteriorGroup_c::ReferenceAnims()
             blockIndex = CAnimManager::GetAnimationBlockIndex("int_shop");
         else if (m_groupType == 2)
             blockIndex = CAnimManager::GetAnimationBlockIndex("int_office");
-        else // no peds, no anims
+        else            // no peds, no anims
             return;
 
         CAnimBlock* pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
@@ -124,7 +124,7 @@ void InteriorGroup_c::DereferenceAnims()
             blockIndex = CAnimManager::GetAnimationBlockIndex("int_shop");
         else if (m_groupType == 2)
             blockIndex = CAnimManager::GetAnimationBlockIndex("int_office");
-        else // no peds, no anims
+        else            // no peds, no anims
             return;
 
         CAnimManager::RemoveAnimBlockRef(blockIndex);

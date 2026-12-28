@@ -156,15 +156,12 @@ static const DefaultBind s_aClientDefaults[] = {
     {"+netstats", {"f5"}},   {"+netstats_server", {"f10"}}, {"toggleconsole", {"grave"}},
 };
 
-// a key that's down
 struct HeldKey
 {
     int32 key;
-    // its bind ran
     bool bRan;
     // it runs once the game takes keys again
     bool bPending;
-    // the '+' commands it ran
     std::vector<std::string> aHolds;
 };
 
@@ -232,8 +229,6 @@ int32 CBinds::GetKeyOf(const SDL_KeyboardEvent& event)
     RsKeyCodes key;
     return gtaTranslateKey(&key, event.scancode, event.key) ? key : BIND_KEY_NONE;
 }
-
-// the binds
 
 static KeyBind* FindBind(int32 key)
 {
@@ -319,7 +314,6 @@ std::vector<int32> CBinds::GetKeysOf(const char* pCommand)
     return keys;
 }
 
-// the layouts where a letter's place has another one
 static const char* GetLayoutKey(const char* pName)
 {
     static const char* const aFrench[][2] = {{"a", "q"}, {"q", "a"}, {"w", "z"}, {"z", "w"}};
@@ -394,9 +388,6 @@ static void WriteConfig(std::vector<std::string>& lines)
         lines.push_back("bind " + CBinds::GetKeyName(bind.key) + " " + CConsole::Quote(bind.text));
 }
 
-// the commands
-
-// the keys that never come here: esc and the menu's own
 static bool IsFixedKey(int32 key)
 {
     return key == rsESC || key == rsF11;
@@ -448,7 +439,6 @@ static void CmdBind(const char* params)
     CConsole::Split(text.c_str(), lines);
     for (const std::string& command : lines)
     {
-        // the scripts' and the plugins' come later
         if (CConsole::IsLoadingConfig())
             break;
         std::string commandName = CConsole::GetLineName(command);
@@ -499,8 +489,6 @@ void CBinds::Init()
     CConsole::AddCommand("bind_defaults", "all the binds as they were at first", CmdBindDefaults, true);
     CConsole::AddConfigProc(WriteConfig);
 }
-
-// the keys that are down
 
 int32 CBinds::GetCurrentKey()
 {

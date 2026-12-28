@@ -29,18 +29,18 @@ static_assert(sizeof(ONFOOT_SYNC_DATA) == 68 && sizeof(INCAR_SYNC_DATA) == 63, "
 
 struct SRecTrack
 {
-    std::string name; // the player's
+    std::string name;            // the player's
     std::string file;
     eRecType type;
     uint16 nVehicle;
-    int32 nModel; // the vehicle's, a .rec doesn't have it
+    int32 nModel;            // the vehicle's, a .rec doesn't have it
     uint32 nRecords;
-    std::vector<uint8> data; // not in the file yet
+    std::vector<uint8> data;            // not in the file yet
 };
 
 static bool s_bOn;
 static uint32 s_nStart;
-static int32 s_nNumber; // the folder's name
+static int32 s_nNumber;            // the folder's name
 static std::string s_directory;
 static std::map<uint16, SRecTrack> s_tracks;
 static std::string s_list;

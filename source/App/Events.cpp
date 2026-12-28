@@ -1,5 +1,3 @@
-// the window's events, which were MainWndProc's messages
-// windows' types and messages, which the gui takes (windows.h itself on windows)
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
 #include "../Audio/Hardware/AEAudioHardware.h"
@@ -24,10 +22,8 @@
 
 #include <string.h>
 
-// inside a drag of the window's border or title bar
 rw::bool32 gInSizeMove;
 
-// pumps the window's events
 void MessageLoop()
 {
     ProcessEvents();
@@ -36,9 +32,7 @@ void MessageLoop()
 // the window's events, which were MainWndProc's messages. sa-mp's gui still takes windows' messages, so the
 // events it wants are handed to it as those (from sdl's events)
 
-// the window was resized inside a drag of its frame
 static rw::bool32 s_resizedInSizeMove;
-// inside ProcessEvents' pump
 static rw::bool32 s_inPump;
 
 static bool GuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
@@ -54,7 +48,6 @@ static bool SendGuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
     return GuiWndProc((HWND)PSGLOBAL(m_field0), message, wParam, lParam);
 }
 
-// the MK_ flags of a mouse message
 static WPARAM MouseMessageFlags()
 {
     SDL_MouseButtonFlags buttons = SDL_GetMouseState(NULL, NULL);
@@ -83,7 +76,6 @@ static LPARAM PointParam(float x, float y)
     return MAKELPARAM((short)x, (short)y);
 }
 
-// the client size into the camera, as WM_SIZE did
 static void WindowSized(int width, int height)
 {
     rw::Rect rect;
@@ -121,11 +113,9 @@ static void WindowFocused(bool focused)
     s_appInactive = !focused;
     if (!focused)
     {
-        // sa-mp: windowed lets go of the mouse
         if (IsWindowedMode())
         {
             ReleaseMouse();
-            // the normal arrow over an unfocused window (WM_SETCURSOR's)
             SDL_ShowCursor();
         }
 #if !defined(PLATFORM_WINDOWS)
@@ -137,7 +127,6 @@ static void WindowFocused(bool focused)
             SDL_MinimizeWindow(gWindow);
         }
 #endif
-        // every sound goes silent while unfocused
         AEAudioMixer.SetMuted(true);
         // fullscreen stops the loop, so its sounds pause where they are. windowed runs on, and the next frame's
         // RescaleChannelVolumes would resume them, so it is only muted
@@ -158,7 +147,6 @@ static void WindowFocused(bool focused)
             gSoundsPaused = FALSE;
         }
         AEAudioMixer.SetMuted(false);
-        // the imgui menu keeps its cursor
         if (!CImGuiMenu::IsOpen())
             SDL_HideCursor();
         ForegroundApp = TRUE;
@@ -213,7 +201,6 @@ static eKeyTaker KeyToGui(const SDL_KeyboardEvent& key)
     bool system = (alt && !ctrl) || vk == VK_F10;
     UINT message = key.down ? (system ? WM_SYSKEYDOWN : WM_KEYDOWN) : (system ? WM_SYSKEYUP : WM_KEYUP);
 
-    // the plugins see it first, as in SendGuiMessage
     eKeyTaker taker = CPluginManager::WindowMessage(message, vk, lParam) ? KEY_TAKEN_BY_PLUGIN : GuiMessage(message, vk, lParam) ? KEY_TAKEN_BY_GUI : KEY_NOT_TAKEN;
 
     // the characters text input doesn't give: enter, escape, backspace, tab and ctrl's letters. TranslateMessage made
@@ -240,8 +227,6 @@ static eKeyTaker KeyToGui(const SDL_KeyboardEvent& key)
     return taker;
 }
 
-// the keys' binds
-
 // what a key that's down was as it went down, the layout may change meanwhile
 static int32 s_aKeyOfScancode[SDL_SCANCODE_COUNT];
 // the press opened an input, its own character mustn't get there
@@ -261,7 +246,6 @@ static void KeyToBinds(const SDL_KeyboardEvent& key, eKeyTaker taker)
         s_aKeyOfScancode[key.scancode] = BIND_KEY_NONE;
         return;
     }
-    // alt+tab's
     if (taker == KEY_TAKEN_BY_PLUGIN || (key.scancode == SDL_SCANCODE_TAB && (key.mod & SDL_KMOD_ALT)))
         return;
 
@@ -299,14 +283,12 @@ static void HandleKey(const SDL_KeyboardEvent& key)
             NoteKeyPressed(VK_RMENU);
     }
 
-    // sa-mp: alt+enter switches between fullscreen and windowed, ahead of everything else
     if (key.down && !key.repeat && key.scancode == SDL_SCANCODE_RETURN && (key.mod & SDL_KMOD_ALT))
     {
         ToggleWindowedMode();
         return;
     }
 
-    // samp: chat, dialogs and other gui elements take keyboard input first
     s_bDropText = false;
     eKeyTaker taker = KeyToGui(key);
     KeyToBinds(key, taker);
@@ -322,7 +304,6 @@ static void HandleKey(const SDL_KeyboardEvent& key)
             s_deferredKeyUps[s_deferredKeyUpCount++] = ck;
         else
         {
-            // pressed again in the pump, so the waiting release is dropped and the key stays held
             if (key.down)
             {
                 unsigned int kept = 0;
@@ -387,7 +368,6 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
     switch (button.button)
     {
         case SDL_BUTTON_LEFT:
-            // the second press of a double click, as a window class with CS_DBLCLKS sends it
             message = button.down ? (button.clicks == 2 ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN) : WM_LBUTTONUP;
             if (button.down)
                 NoteKeyPressed(VK_LBUTTON);
@@ -427,7 +407,6 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
     if (button.down)
     {
         gMouseButtonsPressed |= SDL_BUTTON_MASK(button.button);
-        // a click in the client area takes the mouse
         if (gAwaitClientClick && IsCursorInClientArea())
         {
             gAwaitClientClick = FALSE;
@@ -486,7 +465,6 @@ static void HandleMouseWheel(const SDL_MouseWheelEvent& wheel)
     float y = wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -wheel.y : wheel.y;
     short delta = (short)(y * WHEEL_DELTA);
 
-    // WM_MOUSEWHEEL's point is on the screen
     float x = 0.0f, cursorY = 0.0f;
     SDL_GetGlobalMouseState(&x, &cursorY);
     WPARAM wParam = MAKEWPARAM(MouseMessageFlags(), delta);
@@ -498,7 +476,6 @@ static void HandleMouseWheel(const SDL_MouseWheelEvent& wheel)
     GuiMessage(WM_MOUSEWHEEL, wParam, point);
 }
 
-// the imgui menu was open after the last pump
 static bool s_menuWasOpen;
 
 // the imgui menu opened or closed: like sa-mp's scoreboard (cursor mode 3) the game keeps the keyboard, not the mouse.
@@ -516,7 +493,6 @@ static void MenuToggled()
         gMouseButtonsHeldOver = 0;
     else
     {
-        // non-relative movement continues from where the menu left the cursor
         gMouseButtonsHeldOver = SDL_GetMouseState(&gCursorX, &gCursorY);
     }
 
@@ -532,7 +508,6 @@ static void MenuToggled()
 
 static void HandleEvent(const SDL_Event& event)
 {
-    // the imgui menu's key, and while it's open the keyboard and the mouse, go to it ahead of sa-mp's gui and the game
     if (CImGuiMenu::ProcessEvent(event))
         return;
 
@@ -540,7 +515,6 @@ static void HandleEvent(const SDL_Event& event)
     {
         case SDL_EVENT_QUIT:
         case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-            // WM_CLOSE's
             SaveWindowedRect();
             ReleaseMouse();
             diRelease();
@@ -548,7 +522,6 @@ static void HandleEvent(const SDL_Event& event)
             break;
 
         case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-            // sized in a drag it was already taken by the watch
             if (!gInSizeMove)
                 WindowSized(event.window.data1, event.window.data2);
             break;
@@ -625,7 +598,6 @@ static void HandleEvent(const SDL_Event& event)
             break;
 
         case SDL_EVENT_GAMEPAD_ADDED:
-            // a pad plugged in while the game runs is taken too, directinput's were only enumerated at start
             if (OpenPad(event.gdevice.which))
             {
                 FillPadInfo();
@@ -658,7 +630,6 @@ static void SizeMoveStarted()
 }
 
 #if defined(PLATFORM_WINDOWS)
-// windows runs a drag of the window's frame in a modal loop of its own
 bool SDLCALL SizeMoveHook(void* userdata, MSG* msg)
 {
     if (msg->message == WM_ENTERSIZEMOVE)
@@ -699,12 +670,9 @@ void ProcessEvents()
     }
     s_inPump = FALSE;
 
-    // its key, esc or its window's close button
     if (CImGuiMenu::IsOpen() != s_menuWasOpen)
         MenuToggled();
-    // sa-mp's key and mouse button tests follow the game's keyboard and mouse
     SetInputBlocked(CImGuiMenu::WantsTextInput(), CImGuiMenu::IsOpen());
-    // from the console's options, out of its frame as alt+enter's toggle is
     ApplyWindowOptions();
 
     if (s_focusLostTicks && SDL_GetTicks() - s_focusLostTicks >= 150)
@@ -714,7 +682,6 @@ void ProcessEvents()
             WindowFocused(false);
     }
 
-    // the drag ended (WM_EXITSIZEMOVE's)
     if (gInSizeMove)
     {
         gInSizeMove = FALSE;

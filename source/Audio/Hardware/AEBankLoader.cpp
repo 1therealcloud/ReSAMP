@@ -1,4 +1,3 @@
-// the bank loader (CAEBankLoader and CAEMP3BankLoader)
 #include "../../Core/CdStream.h"
 #include "../../Core/Exceptions.h"
 #include "../../Core/FileMgr.h"
@@ -316,7 +315,6 @@ void CAEBankLoader::readAudioStreams()
 
                     pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
                     pRequest->pData = (char*)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
-                    // a failed read leaves the header empty
                     memset(pRequest->pData, 0, sizeof(tBankHeader));
                     if (bModBanks)
                         g_pAEModFiles->ReadBank(pRequest->Bank, pRequest->Offset - m_pBankLookupData[pRequest->Bank].FileOffset, pRequest->pData,
@@ -430,7 +428,6 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings* pSettings, in
 {
     ZoneScopedN("CAEBankLoader::UpdateVirtualChannels");
 
-    // a dead debug block, folded away with no code
     bool bDebug = false;
     if (bDebug)
     {
@@ -522,7 +519,6 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings* pSettings, in
                                 LoopStartOffset, m_pBankSlotData[pSettings->BankSlotIDs[VirtualChannel]].Sounds[pSettings->SoundIDs[VirtualChannel]].Frequency, 1);
                         }
 
-                        // a dead store, overwritten below
                         pLoopTimes[VirtualChannel] = LoopStartOffset;
                         pSoundLengths[VirtualChannel] = SoundLength;
                         pLoopTimes[VirtualChannel] = LoopStartTime;
@@ -647,7 +643,6 @@ void CAEMP3BankLoader::LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID
         i++;
     }
 
-    // fix: with all of them waiting the original wrote over the oldest, being read maybe. Who needs it asks again
     if (field_24[field_668].Status)
         return;
 

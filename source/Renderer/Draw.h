@@ -77,8 +77,7 @@ public:
     {
         return ms_nScreenHeight;
     }
-    // the setting is eAspectRatioSetting's
-    static float CalculateAspectRatio(uint8 setting, bool bCameraWideScreen);
+    static float CalculateAspectRatio(uint8 setting, bool bCameraWideScreen);            // the setting is eAspectRatioSetting's
     static uint8 ValidateAspectRatioSetting(uint8 setting);
     static uint8 CycleAspectRatioSetting(uint8 setting, int8 direction);
     static const char* GetAspectRatioSettingName(uint8 setting);

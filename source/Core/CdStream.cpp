@@ -30,33 +30,32 @@
 struct CdStreamImage
 {
     SDL_IOStream* pStream;
-    ZstdStream* pZstd; // pStream's, if it's a compressed image
-    std::mutex lock;   // for pStream's position, a compressed image has its own
+    ZstdStream* pZstd;            // pStream's, if it's a compressed image
+    std::mutex lock;              // for pStream's position, a compressed image has its own
 };
 
 struct CdStreamReadInfo
 {
-    unsigned int size; // in sectors, 0 without a read
+    unsigned int size;            // in sectors, 0 without a read
     uint8* pBuffer;
     int image;
-    uint64 posn, end; // in the image, in bytes
-    uint64 next;      // where the part starts that no reader has taken
-    int numPieces;    // being read now
+    uint64 posn, end;            // in the image, in bytes
+    uint64 next;                 // where the part starts that no reader has taken
+    int numPieces;               // being read now
     unsigned int order;
-    std::atomic<int> status; // CDSTREAM_STATUS_READING or _QUEUED, 0 once size is
+    std::atomic<int> status;            // CDSTREAM_STATUS_READING or _QUEUED, 0 once size is
     int error;
 };
 
 static int gNumChannels;
 static CdStreamImage gImages[MAX_CDIMAGES];
 static SDL_Thread* gReaders[MAX_READERS];
-static bool streamingInitialized; // the reader threads run the reads
+static bool streamingInitialized;
 static int lastPosnRead = 0;
 
-// guards all below
 static std::mutex gLock;
-static std::condition_variable gWork; // there's something to take, or the readers are to stop
-static std::condition_variable gDone; // a read has ended
+static std::condition_variable gWork;
+static std::condition_variable gDone;
 static CdStreamReadInfo* gpReadInfo;
 static unsigned int gNumReads;
 static bool gStop;
@@ -105,7 +104,6 @@ static void ReadPiece(CdStreamReadInfo& info, std::unique_lock<std::mutex>& lock
     }
 }
 
-// the oldest read with something left to take
 static CdStreamReadInfo* FindRead()
 {
     CdStreamReadInfo* pOldest = NULL;

@@ -21,20 +21,19 @@ struct SFrameView
     CVector frustumTop;
     float camRoll;
     float camOrientation;
-    bool bMirror; // whether there's a mirror's view this frame
+    bool bMirror;            // whether there's a mirror's view this frame
 
-    CVector vecCamOld; // the last frame's
+    CVector vecCamOld;            // the last frame's
     CVector camFront;
     int16 camMode;
-    int32 camLooking;       // the camera's LOOKING_
-    int32 camLookDirection; // CCamera::GetLookDirection, forward in the modes that can't look around
-    bool bWideScreen;       // the script's borders
+    int32 camLooking;                  // the camera's LOOKING_
+    int32 camLookDirection;            // CCamera::GetLookDirection, forward in the modes that can't look around
+    bool bWideScreen;                  // the script's borders
     float fov = 45.0f;
     float nearClip;
     float farClip;
     float aspectRatio;
 
-    // CTimer's
     uint32 time;
     float timeStep;
     uint32 ticks30;
@@ -42,23 +41,20 @@ struct SFrameView
     uint32 frameCounter30;
     bool bCodePause;
 
-    // CClock's
     uint8 clockMonths;
     uint8 clockDays;
     uint8 clockHours;
     uint8 clockMinutes;
     float minutesSinceMidnight;
-    float dayNightBalance; // GetDayNightBalance
+    float dayNightBalance;
 
-    // CTimeCycle's, the fog is white in a lightning's flash
-    CColourSet colours;
+    CColourSet colours;            // the fog is white in a lightning's flash
     CRGBA belowHorizonGrey;
     CVector vecToSun;
     CVector vecDirnLightToSun;
     int32 fogReduction;
     bool bExtraColour;
 
-    // CWeather's, by its names
     struct
     {
         int16 OldWeatherType;
@@ -87,16 +83,15 @@ struct SFrameView
         bool LightningFlash;
     } weather;
 
-    // where the camera and the player are
     int32 area;
-    bool bWaterSeen; // the area's
+    bool bWaterSeen;
     bool bCamNoRain;
     bool bPlayerNoRain;
 
     bool bPlayer;
     int32 playerArea;
-    float playerLighting; // CPhysical::GetLightingFromCol
-    CVector vecPlayer;    // his vehicle's in one
+    float playerLighting;
+    CVector vecPlayer;            // his vehicle's in one
     bool bPlayerInVehicle;
     CVector playerVehicleFront;
     CVector vecPlayerVehicle;
@@ -109,7 +104,6 @@ struct SFrameView
     {
         return CTimer::GetAngleAt(time, fRadiansPerMs);
     }
-    // as CCamera's
     bool IsSphereVisible(const CVector& posn, float radius, const CMatrix& inverse) const
     {
         const CVector vecCentre = inverse * posn;
@@ -130,5 +124,4 @@ struct SFrameView
 inline SFrameView g_view;
 
 void TakeFrameView();
-// the camera's part again, when the mirror's pass begins and ends
-void TakeFrameViewCamera();
+void TakeFrameViewCamera();            // the camera's part again, when the mirror's pass begins and ends

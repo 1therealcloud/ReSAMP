@@ -34,7 +34,6 @@ static void SetMessage(CQueuedMessage& Message, char* pText, uint32 Duration, ui
     Message.pShortMessage = pShortText;
 }
 
-// NULL when the queue is full
 static CQueuedMessage* FindFreeMessage(CQueuedMessage* pQueue, int32 Size)
 {
     for (int32 i = 0; i < Size; i++)

@@ -309,7 +309,6 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
             }
             SetSteerAngle(0.0f);
             SetGasPedal(0.0f);
-            // the alarm sounds on with no one on it, as a car's
             if (!IsAlarmActivated())
                 m_cHorn = 0;
             nProcContFlags += 2;
@@ -321,7 +320,6 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
             SetIsHandbrakeOn(true);
             SetSteerAngle(0.0f);
             SetGasPedal(0.0f);
-            // the alarm sounds on with no one on it, as a car's
             if (!IsAlarmActivated())
                 m_cHorn = 0;
             m_nBikeFlags.bWheelieForCamera = false;

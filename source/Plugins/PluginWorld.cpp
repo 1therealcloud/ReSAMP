@@ -1,4 +1,3 @@
-// the plugins' entities and world
 #include "../Collision/ColPoint.h"
 #include "../Core/Maths/Quaternion.h"
 #include "../Core/Timer.h"
@@ -34,7 +33,6 @@ static_assert(ENTITY_TYPE_NOTHING == (int)RESAMP_ENTITY_NONE && ENTITY_TYPE_BUIL
               ENTITY_TYPE_NOTINPOOLS == (int)RESAMP_ENTITY_OTHER);
 static_assert(EXP_TYPE_GRENADE == (int)RESAMP_EXPLOSION_GRENADE && EXP_TYPE_TINY == (int)RESAMP_EXPLOSION_TINY);
 
-// what the plugins created
 static std::vector<std::pair<eReSAMPEntity, int32>> s_owned;
 
 bool PluginApiIsGameLoaded()

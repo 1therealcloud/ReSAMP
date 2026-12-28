@@ -34,9 +34,7 @@ static const float RT_WET_F0 = 0.02f;
 static thread_local uint32 s_nDirtLevel;
 static bool (*s_pHasNoExtraPasses)(rw::Atomic*);
 
-// a material's slot in the specular map plugin
 #define SPECMAPPIPEDATAPTRPTR(_material) ((CustomSpecMapPipeMaterialData**)((uint8*)(_material) + CCustomCarEnvMapPipeline::ms_specularMapPluginOffset))
-// the specular map plugin's data itself
 #define SPECMAPPIPEDATAPTR(_material) (*SPECMAPPIPEDATAPTRPTR(_material))
 
 int32 CCustomCarEnvMapPipeline::ms_envMapPluginOffset = -1;
@@ -207,7 +205,7 @@ enum
 {
     CAR_ITEM_LIGHTING_MULT,
     CAR_ITEM_DIRT_LEVEL,
-    CAR_ITEM_POS_X, // the clump's
+    CAR_ITEM_POS_X,            // the clump's
     CAR_ITEM_POS_Y,
     CAR_ITEM_ENVMAP2_OFFSET_X,
     CAR_ITEM_ENVMAP2_OFFSET_Y,

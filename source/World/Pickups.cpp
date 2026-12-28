@@ -277,7 +277,6 @@ eWeaponType CPickups::WeaponForModel(int32 MI)
         return WEAPONTYPE_LAST_WEAPONTYPE;
     if (MI == MODEL_ADRENALINE)
         return WEAPONTYPE_ARMOUR;
-    // the jetpack's model
     if (MI == MODEL_JETPACK)
         return WEAPONTYPE_LAST_WEAPONTYPE;
     if (MI != -1)
@@ -503,7 +502,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
 
                 if (bPickedUp)
                 {
-                    if (pNetGame && pNetGame->GetPickupPool()) // sa-mp: report pickup to server
+                    if (pNetGame && pNetGame->GetPickupPool())
                         pNetGame->GetPickupPool()->PickedUp((int32)(this - CPickups::aPickUps));
                     if (Type != PICKUP_COLLECTABLE1 && Type != PICKUP_MONEY && Type != PICKUP_MINE_INACTIVE && Type != PICKUP_MINE_ARMED && Type != PICKUP_NAUTICAL_MINE_INACTIVE &&
                         Type != PICKUP_FLOATINGPACKAGE && Type != PICKUP_FLOATINGPACKAGE_FLOATING && Type != PICKUP_ASSET_REVENUE && Type != PICKUP_PROPERTY_LOCKED &&
@@ -784,7 +783,7 @@ void CPickup::ExtractAmmoFromPickup(CPlayerPed* pPlayerPed)
 
 bool CPickup::IsPickUpCloseEnoughForObjects()
 {
-    return (TheCamera.GetPosition() - GetCoors()).Magnitude2D() < 10000.0f; // 100 in the original
+    return (TheCamera.GetPosition() - GetCoors()).Magnitude2D() < 10000.0f;            // 100 in the original
 }
 
 void CPickup::GetRidOfObjects()
@@ -808,7 +807,7 @@ bool CPickup::PickUpShouldBeInvisible()
 void CPickups::DoPickUpEffects(CEntity* pEntity)
 {
     CVector Coors;
-    int16 Index = WEAPONTYPE_LAST_WEAPONTYPE; // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
+    int16 Index = WEAPONTYPE_LAST_WEAPONTYPE;            // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
     bool bShine = false;
@@ -849,7 +848,7 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
     if (mi == MODEL_BODYARMOUR)
         Index = WEAPONTYPE_ARMOUR;
     else if (mi == MODEL_BIGDOLLAR)
-        Index = 53; // aWeaponDisplay's last slot
+        Index = 53;            // aWeaponDisplay's last slot
     else if (mi != MODEL_ADRENALINE && mi != MODEL_BRIBE && mi != MODEL_INFO && mi != MODEL_KILLFRENZY && mi != MODEL_HEALTH && mi != MODEL_BONUS && mi != MODEL_PROPERTY_LOCKED &&
              mi != MODEL_PROPERTY_FSALE && mi != MODEL_PICKUPSAVE && mi != MODEL_CLOTHESP)
         Index = WeaponForModel(mi);
@@ -1109,7 +1108,7 @@ void CPickups::CreateSomeMoney(CVector PickUpCoors, int32 Amount)
 
     Number = Amount / 20 + 1;
     Number = MIN(Number, 7);
-    Amount /= Number; // each pickup's share
+    Amount /= Number;
 
     for (i = 0; i < Number; i++)
     {

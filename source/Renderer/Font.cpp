@@ -560,7 +560,7 @@ void CFont::ProcessStringToDisplay(float x, float y, char* pCharacters)
 int16 CFont::ProcessCurrentString(bool PrintTheString, float x, float y, char* NewStringChars)
 {
     char* pNewStringChars = NewStringChars;
-    char NewTempChars[1024]; // sa-mp: long textdraws (original 256)
+    char NewTempChars[1024];            // sa-mp: long textdraws (original 256)
     bool FirstWord;
     int16 NumberSpaces = 0;
     float LastWordEndx;

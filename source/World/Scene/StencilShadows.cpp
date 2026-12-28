@@ -26,15 +26,14 @@
 
 #include <vector>
 
-// the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
 #define MAX_STENCIL_SHADOW_OBJECTS 64
 #define STENCIL_SHADOW_TYPE_BUILDING 1
 #define STENCIL_SHADOW_TYPE_VEHICLE 2
-// how far a volume is pushed away from the light: a plane's or heli's, any other vehicle's, and a building's
+// how far a volume is pushed away from the light
 #define STENCIL_SHADOW_FLYING_EXTRUDE 40.0f
 #define STENCIL_SHADOW_VEHICLE_EXTRUDE 5.0f
 #define STENCIL_SHADOW_BUILDING_EXTRUDE 60.0f
-// the distance from the centre the entities get their shadows within, and its square
+// the entities within this get their shadows
 #define STENCIL_SHADOW_RANGE 50.0f
 #define STENCIL_SHADOW_RANGE_SQR 2500.0f
 
@@ -96,7 +95,7 @@ struct CStencilShadowEdge
 
 struct tStencilShadowEdgePlace
 {
-    uint32 nShadow; // the shadow that wrote it, an older one's place is free
+    uint32 nShadow;            // the shadow that wrote it, an older one's place is free
     uint16 nEdge;
 };
 static tStencilShadowEdgePlace s_aEdgePlaces[STENCIL_SHADOW_EDGE_TABLE_SIZE];
@@ -106,7 +105,6 @@ CStencilShadowObject::CStencilShadowObject() {}
 
 CStencilShadowObject::~CStencilShadowObject() {}
 
-/* True for an object that's invisible, has exploded or has been shattered */
 inline bool IsStencilShadowCasterHidden(CEntity* pEntity)
 {
     if (pEntity->GetIsTypeObject())
@@ -131,7 +129,6 @@ static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreS
 
 bool InitUnknownRenderingSubsystem()
 {
-    // the original sets d3d9's stencil clear value to 0, gl's default
     pFreeStencilShadowObjects = aStencilShadowObjects;
     pStencilShadowObjects = NULL;
     for (int32 i = 0; i < MAX_STENCIL_SHADOW_OBJECTS; i++)
@@ -158,7 +155,6 @@ bool InitUnknownRenderingSubsystem()
     return true;
 }
 
-// a new shadow's edges, none yet
 static void BeginStencilShadowEdges()
 {
     s_nEdgeShadow++;
@@ -199,7 +195,6 @@ static void AddStencilShadowEdge(CStencilShadowEdge* pEdges, uint16* pNumEdges, 
     (*pNumEdges)++;
 }
 
-// how far the entity's volume is pushed away from the light
 static float GetStencilShadowExtrude(CEntity* pEntity)
 {
     if (!pEntity->GetIsTypeVehicle())
@@ -317,7 +312,6 @@ bool SetStencilShadowLightDirection(const CVector& vecDirection)
     return true;
 }
 
-/* The entity's shadow, if it has one */
 CStencilShadowObject* FindStencilShadowObject(CEntity* pEntity)
 {
     for (CStencilShadowObject* pObject = pStencilShadowObjects; pObject; pObject = pObject->m_pNext)
@@ -517,7 +511,7 @@ bool RenderStencilShadows()
     rw::SetRenderState(rw::STENCILPASS, rw::STENCILKEEP);
     CSprite2d::InitPerFrame();
 
-    CRGBA colour(0, 0, 0, 80); // samp: darker shadows
+    CRGBA colour(0, 0, 0, 80);            // samp: darker shadows
 
     colour.alpha = (colour.alpha * g_view.colours.m_nShadowStrength) >> 8;
     CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), colour);
@@ -760,7 +754,6 @@ bool CStencilShadows__ListEntities(const CVector& vecCentre, bool bCleanUpOnly)
 
 bool CStencilShadows__Process(const CVector& vecCentre)
 {
-    // only this function reads them
     static uint8 nStencilShadowSlot;
     static uint8 nStencilShadowFrame;
 

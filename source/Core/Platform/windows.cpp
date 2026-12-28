@@ -1,4 +1,3 @@
-// windows
 #include <windows.h>
 
 #include "../Charset.h"
@@ -68,7 +67,6 @@ int32_t GetNumPhysicalCores()
 
 void SetCurrentThreadName(const char* name)
 {
-    // windows 10's
     typedef HRESULT(WINAPI * SetThreadDescriptionProc)(HANDLE, PCWSTR);
     static SetThreadDescriptionProc proc = (SetThreadDescriptionProc)(void*)GetProcAddress(GetModuleHandleA("kernel32.dll"), "SetThreadDescription");
     WCHAR wide[64];
@@ -113,7 +111,6 @@ bool MakeDirectory(const char* path)
         return true;
     if (GetLastError() == ERROR_PATH_NOT_FOUND)
     {
-        // the parents first
         char parent[GAME_MAX_PATH];
         size_t length = StrCopy(parent, path);
         while (length > 0 && (parent[length - 1] == '\\' || parent[length - 1] == '/'))
@@ -264,10 +261,9 @@ bool GetFileInfo(const char* path, uint64_t* size, uint64_t* writeTime)
 struct DirectoryWatcher
 {
     HANDLE directory;
-    HANDLE stop; // manual reset: once set, every wait stops
+    HANDLE stop;            // manual reset: once set, every wait stops
     OVERLAPPED overlapped;
-    bool reading; // a ReadDirectoryChangesW is pending
-    // the folder's, to tell a folder's own changes
+    bool reading;
     wchar_t path[GAME_MAX_PATH * 2];
     size_t pathLength;
     // FILE_NOTIFY_INFORMATION records, dword aligned; 64 kb at most for a folder on the network
@@ -409,7 +405,6 @@ static char** s_argv;
 
 char** GetCommandLineArgs(int* argc)
 {
-    // built once from the wide command line, kept for the process's life
     if (!s_argv)
     {
         int count = 0;
@@ -474,18 +469,14 @@ bool IsMemoryReadable(const void* memory, size_t size)
     return !IsBadReadPtr(memory, size);
 }
 
-// the crash report
-
 static char s_crashPath[GAME_MAX_PATH];
 static LPTOP_LEVEL_EXCEPTION_FILTER s_previousFilter;
 static CrashReportProc s_crashProc;
-// the exception being reported, while s_crashProc runs
 static EXCEPTION_POINTERS* s_crashPointers;
 static bool s_bSymbols;
 
 // RaiseFatalError's, an application code (bit 29) no system exception has
 #define EXCEPTION_FATAL_ERROR 0xE0464154
-// msvc's throw
 #define EXCEPTION_CPP 0xE06D7363
 
 static const struct
@@ -734,7 +725,6 @@ void InstallCrashHandler(const char* path, CrashReportProc proc)
 void RaiseFatalError()
 {
     RaiseException(EXCEPTION_FATAL_ERROR, EXCEPTION_NONCONTINUABLE, 0, NULL);
-    // a debugger's continue on it
     TerminateProcess(GetCurrentProcess(), 3);
     for (;;)
         ;

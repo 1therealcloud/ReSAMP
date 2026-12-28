@@ -40,18 +40,17 @@
 
 #include <new>
 
-static const float PLANE_RETRACT_GEAR_RATE = 0.02f; // m_fLGearAngle's change per time step
+static const float PLANE_RETRACT_GEAR_RATE = 0.02f;            // m_fLGearAngle's change per time step
 static const float PLANE_MOUSE_CONTROL_MULT = 0.0015f;
 static const float PLANE_MOUSE_CONTROL_RETURN_LIMIT = 0.15f;
 static const float PLANE_MOUSE_CONTROL_RETURN_RATE = 0.99f;
-// the control surfaces' full deflections (degrees) and the flaps
+// the control surfaces' full deflections, in degrees
 static const float PLANE_RUDDER_ANGLE = 40.0f;
 static const float PLANE_ELEVATOR_ANGLE = 25.0f;
 static const float PLANE_AILERON_ANGLE = -30.0f;
 static const float PLANE_FLAPS_LENGTH_MULT = 0.5f;
 static const float PLANE_FLAPS_ANGLE_MULT = 0.3f;
 static const float PLANE_FLAPS_MOVE_FLAP_DIST = 0.03f;
-// how far each plane's undercarriage turns when retracted (radians)
 static const float MUSTANG_UNDERCARRIGE_ANGLE = 85.0f * PI / 180.0f;
 static const float HARRIER_UNDERCARRIGE_ANGLE = -90.0f * PI / 180.0f;
 static const float HARRIER_UNDERCARRIGE_ANGLE_F1 = -80.0f * PI / 180.0f;
@@ -836,7 +835,6 @@ static const float RT_HARRIER_LIGHT_RANGE = 22.0f;
 static const float RT_HARRIER_LIGHT_COLOUR[3] = {2.8f, 1.8f, 0.87f};
 static const float RT_HARRIER_LIGHT_IDLE = 0.3f;
 
-// the prop speed the blurred prop takes over at
 static const float PLANE_PROP_BLUR_SPEED = 0.31f;
 
 void CPlane::PreRender()

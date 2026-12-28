@@ -438,7 +438,6 @@ void CLocalPlayer::ApplySpecialAction(uint8 byteSpecialAction)
     m_byteSpecialAction = byteSpecialAction;
 }
 
-// per frame upkeep of the special actions (sa-mp's CLocalPlayer::Process)
 void CLocalPlayer::ProcessSpecialActions()
 {
     CPlayerPed* pPed = GetPed();
@@ -775,7 +774,6 @@ void CLocalPlayer::SendSpectatorData()
     SPECTATOR_SYNC_DATA spSync;
     memset(&spSync, 0, sizeof(spSync));
     spSync.wKeys = GetKeys(&spSync.lrAnalog, &spSync.udAnalog);
-    // the camera matrix position
     spSync.vecPos = TheCamera.GetPosition();
 
     CNetSend::SpectatorSync(spSync);
@@ -1026,7 +1024,6 @@ static uint16 FindVehicleInRay(float fMaxCameraDistance, const CVector& vecOrigi
 {
     CNetVehiclePool* pPool = pNetGame->GetVehiclePool();
     return FindEntityInRay(pPool->GetLastId(), INVALID_VEHICLE_ID, 1.0f, fMaxCameraDistance, vecOrigin, vecEnd, [pPool](uint16 wId) -> CEntity* {
-        // only empty vehicles
         CVehicle* pVehicle = pPool->GetAt(wId);
         return pVehicle && !pVehicle->pDriver ? pVehicle : nullptr;
     });
@@ -1324,7 +1321,6 @@ void CLocalPlayer::SelectNextClass()
         return;
     m_bClearedToSpawn = false;
     m_iSelectedClass = m_iSelectedClass >= iSpawns - 1 ? 0 : m_iSelectedClass + 1;
-    // opcode 018c
     NetPlaySound(1052, CVector(0.0f, 0.0f, 0.0f));
     RequestClass(m_iSelectedClass);
 }
@@ -1337,7 +1333,6 @@ void CLocalPlayer::SelectPrevClass()
         return;
     m_bClearedToSpawn = false;
     m_iSelectedClass = (m_iSelectedClass <= 0 ? iSpawns : m_iSelectedClass) - 1;
-    // opcode 018c
     NetPlaySound(1053, CVector(0.0f, 0.0f, 0.0f));
     RequestClass(m_iSelectedClass);
 }
@@ -1474,7 +1469,6 @@ void CLocalPlayer::ProcessSpectating()
         CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->GetAt((uint16)m_dwSpectateID);
         if (!pRemote || !pRemote->GetPlayerPed())
             return;
-        // opcode 0159
         TheCamera.TakeControl(pRemote->GetPlayerPed(), m_byteSpectateMode, 2, 1);
         m_bSpectateProcessed = true;
     }
@@ -1483,7 +1477,6 @@ void CLocalPlayer::ProcessSpectating()
         CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt((uint16)m_dwSpectateID);
         if (!pVehicle)
             return;
-        // opcode 0158
         TheCamera.TakeControl(pVehicle, m_byteSpectateMode, 2, 1);
         m_bSpectateProcessed = true;
     }
@@ -1756,7 +1749,6 @@ bool CLocalPlayer::Process()
 
     if (m_bIsActive && pPed)
     {
-        // death
         if ((!m_bIsWasted && pPed->GetPedState() == PED_DIE) || !(pPed->m_nHealth > 0.0f))
         {
             if (m_bIsSpectating && !m_bWantsAnotherClass)
@@ -1887,7 +1879,6 @@ bool CLocalPlayer::Process()
         }
         else if (pPed->GetPedState() == PED_DRIVING && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         {
-            // passenger
             m_pSurfingEntity = nullptr;
             if (m_bInRCMode)
             {
@@ -1920,7 +1911,6 @@ bool CLocalPlayer::Process()
         }
         else if (pPed->GetPedState() == PED_IDLE || pPed->GetPedState() == PED_SNIPER_MODE)
         {
-            // on foot
             if (m_bInRCMode)
             {
                 m_bInRCMode = false;
@@ -2039,7 +2029,6 @@ bool CLocalPlayer::OnPedDamage(CPed* pVictim, CEntity* pAttacker, int iWeapon, f
         return false;
     }
 
-    // we are the attacker
     uint16 wVictim = FindRemotePlayer(pVictim);
     if (wVictim != INVALID_PLAYER_ID)
     {

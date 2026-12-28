@@ -24,5 +24,4 @@ void ArchiveSetFileReplace(FileReplaceFunc pFunc);
 // the game's stdio open: the mod loader's file first, then the archive's, then the disk's (GameFOpen).
 // only a read opens from the archive
 FILE* ArchiveFOpen(const char* path, const char* mode);
-// the same for sdl's streams (the cd stream's images)
-SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode);
+SDL_IOStream* ArchiveIOFromFile(const char* path, const char* mode);            // the same for sdl's streams (the cd stream's images)

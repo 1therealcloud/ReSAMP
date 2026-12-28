@@ -192,7 +192,6 @@ static const float HELI_MOUSE_CONTROL_MULT = 0.0025f;
 static const float HELI_MOUSE_CONTROL_RETURN_LIMIT = 0.5f;
 static const float HELI_MOUSE_CONTROL_RETURN_RATE = 0.98f;
 
-// flies with the mouse, as CPlane::ProcessControlInputs does, and turns with the look buttons
 void CHeli::ProcessControlInputs(CPad* pPad)
 {
     m_fThrottleControl = (pPad->GetAccelerate() - pPad->GetBrake()) / 255.0f;
@@ -268,7 +267,6 @@ void CHeli::ProcessControlInputs(CPad* pPad)
         }
     }
 
-    // badly damaged: it sinks and spins
     if (m_nHealth < VEHICLE_HEALTH_ON_FIRE)
     {
         m_fThrottleControl = -0.1f;
@@ -537,7 +535,6 @@ void CHeli::InitHelis()
     NumberOfSearchLights = 0;
 }
 
-// random police/news helis removed, only the per-frame search light reset is left
 void CHeli::UpdateHelis()
 {
     ZoneScopedN("CHeli::UpdateHelis");
@@ -627,7 +624,6 @@ void CHeli::StoreSearchLightCone(int32 UniqueID, CVector position, CVector targe
         dotBrightness = 0.0f;
     dotBrightness = dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness;
 
-    // the corona is at the light itself
     CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (uint8)(dotBrightness * 255.0f), position, dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
                              CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
                              CORONA_DEFAULT_FADE_SPEED, false, false);
@@ -844,7 +840,7 @@ void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 
-    CVector Temp; // unused
+    CVector Temp;            // unused
 
     KillPedsInVehicle();
 

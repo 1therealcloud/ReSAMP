@@ -9,8 +9,6 @@
 
 #include "../_types.h"
 
-// samp.saa's layout, the reader's side only
-
 // SAA_FILE_ID := {'S', 'A', 'M', 'P'} ignoring first 3 bits of each char
 //	first 3 bits are 010 anyhow :)
 #define SAA_FILE_ID 0x83433
@@ -21,8 +19,7 @@
 
 #define SAA_MAX_FAKEDATA 120
 
-// the rsa signature at the file's end
-#define SAA_SIGNATURE_SIZE 128
+#define SAA_SIGNATURE_SIZE 128            // the rsa signature at the file's end
 
 // the bitfields are laid out lowest bit first, as msvc's and the itanium abi's both do on little endian
 struct SAA_ENTRY
@@ -32,8 +29,8 @@ struct SAA_ENTRY
     {
         struct
         {
-            uint32 dwPrevEntry : 8; // index to previous entry (link to itself if the entry is fake)
-            uint32 dwFileSize : 24; // 24bits = max filesize of 16mb
+            uint32 dwPrevEntry : 8;            // index to previous entry (link to itself if the entry is fake)
+            uint32 dwFileSize : 24;            // 24bits = max filesize of 16mb
         };
         uint32 dwDataBlock;
     };

@@ -24,7 +24,6 @@ static bool s_bSavedCollision[MAX_PLAYERS];
 
 // sa-mp's g_frameScaleNumerator, the sniper bullet goes its whole way in the frame it's fired
 static const float SHOT_FRAME_SCALE = 50.0f;
-// g_pedSpawnLift
 static const float SHOT_ORIGIN_LIFT = 0.15f;
 // the local player's shot's hand, as SetLocalShotHand set it
 static bool s_bLocalShotLHand;
@@ -134,7 +133,6 @@ void ShotLineBegin(const CVector& vecOrigin, CVector& vecTarget)
     vecTarget = vecPoint + (vecPoint - vecOrigin);
 }
 
-// GameRecordBulletHit + CPed::SetBulletData + CLocalPlayer::SendBullet
 static void RecordBulletHit(const CVector& vecOrigin, CColPoint& colPoint, CEntity* pHit)
 {
     if (!GetLocalPed())
@@ -177,7 +175,6 @@ bool ShotSniperBullet(CEntity* pOwner, int iWeaponType, const CVector& vecPos, c
 {
     if (!ShotHooksInstalled())
         return false;
-    // GameHookAdjustShotRayPoint
     CBulletInfo::AddBullet(pOwner, (eWeaponType)iWeaponType, vecPos, vecVelocity * SHOT_FRAME_SCALE);
     CBulletInfo::Update();
     return true;

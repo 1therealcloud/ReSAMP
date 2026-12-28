@@ -38,7 +38,6 @@ struct SCrowdPair
     int32 b;
     float nx;
     float ny;
-    // between the two circles, negative inside
     float gap;
 };
 
@@ -67,7 +66,7 @@ static bool CanBeInCrowd(CPed* pPed)
 
 static bool IsStandingBySync(const ONFOOT_SYNC_DATA& sync)
 {
-    const float STANDING_SPEED = 0.01f; // half a metre a second
+    const float STANDING_SPEED = 0.01f;            // half a metre a second
     return !sync.lrAnalog && !sync.udAnalog && sync.vecMoveSpeed.MagnitudeSqr() < STANDING_SPEED * STANDING_SPEED;
 }
 
@@ -189,7 +188,6 @@ void CCollisionCrowd::Begin()
         {
             const SCrowdPair& pair = s_aPairs[i];
             int32 a = pair.a, b = pair.b;
-            // the two may close the gap there is and no more, each gives way by its share
             float shares = s_share[a] + s_share[b];
             if (shares <= 0.0f)
                 continue;

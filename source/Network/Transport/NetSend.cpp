@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <string.h>
 
-// one after another
 template <class... T>
 static void WriteAll(RakNet::BitStream& bs, const T&... values)
 {

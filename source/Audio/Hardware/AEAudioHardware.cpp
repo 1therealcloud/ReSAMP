@@ -23,7 +23,6 @@ int16 CAEAudioHardware::AllocateChannels(uint16 NumChannels)
 {
     int ChannelsAllocated;
 
-    // an early return when there aren't enough channels
     if (NumChannels > m_nAvailableChannels || NumChannels < 1)
         return -1;
 
@@ -642,8 +641,6 @@ bool CAEAudioHardware::Initialise(const tStreamThreadCallbacks& callbacks)
 
     if (!m_pTrackLoader->Initialise())
         return false;
-
-    // no CoInitialize: sdl's video init already made this thread a single-threaded apartment
 
     if (!AEAudioMixer.Initialise(48000))
         FatalError("no sound device could be opened");

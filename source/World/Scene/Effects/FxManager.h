@@ -5,20 +5,17 @@
 #include "FxMem.h"
 #include "FxSystem.h"
 
-#define FX_NUM_TEMP_MATRICES 8        // FxRwMatrixCreate's matrices
-#define FX_NUM_EMITTER_PARTICLES 1000 // the particles all emitters share
-// a random float in [-1, 1), as the effects write it (needs rand from stdlib.h)
-#define FX_RAND_SIGNED() (((rand() % 10000) * 0.0002f) - 1.0f)
+#define FX_NUM_TEMP_MATRICES 8                                            // FxRwMatrixCreate's matrices
+#define FX_NUM_EMITTER_PARTICLES 1000                                     // the particles all emitters share
+#define FX_RAND_SIGNED() (((rand() % 10000) * 0.0002f) - 1.0f)            // in [-1, 1)
 
 class FxEmitterPrt_c;
 class Particle_c;
 
 class FxManager_c
 {
-    // the particles come from, and go back to, the manager
     friend class FxEmitterBP_c;
     friend class FxEmitter_c;
-    // the wind's direction and strength are the manager's
     friend class FxInfoWind_c;
 
     List_c m_fxSystemBPList;
@@ -30,8 +27,7 @@ class FxManager_c
     float* m_windStrength;
     FxFrustumInfo_c m_frustumInfo;
     int32 m_currTempMatrix;
-    // a stack: FxRwMatrixCreate takes the next, FxRwMatrixDestroy gives back the last
-    rw::Matrix* m_pFxMatrices[FX_NUM_TEMP_MATRICES];
+    rw::Matrix* m_pFxMatrices[FX_NUM_TEMP_MATRICES];            // a stack: FxRwMatrixCreate takes the next, FxRwMatrixDestroy gives back the last
 
 public:
     FxMemoryPool_c m_fxMemPool;

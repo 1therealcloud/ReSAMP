@@ -11,7 +11,6 @@ public:
     static void Init();
     static void Start();
     static void Stop();
-    // INVALID_PLAYER_ID is us
-    static void Add(uint16 nPlayer, const ONFOOT_SYNC_DATA& sync);
+    static void Add(uint16 nPlayer, const ONFOOT_SYNC_DATA& sync);            // INVALID_PLAYER_ID is us
     static void Add(uint16 nPlayer, const INCAR_SYNC_DATA& sync);
 };

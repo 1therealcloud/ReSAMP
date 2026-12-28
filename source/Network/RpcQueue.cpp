@@ -95,7 +95,6 @@ static void AddPedModel(std::vector<int32>& aModels, int32 nModel)
         aModels.push_back(nModel);
 }
 
-// the txds of the materials in ScrCreateObject and ScrSetObjectMaterial
 static void AddMaterialTxds(std::vector<int32>& aModels, const std::vector<SObjectMaterial>& materials)
 {
     for (const SObjectMaterial& material : materials)
@@ -129,7 +128,6 @@ static bool HasPed(uint16 nPlayer)
     return false;
 }
 
-// the models, txds and animations its handler would load
 static std::vector<int32> GetModels(const CNetMessage& call)
 {
     std::vector<int32> aModels;
@@ -292,7 +290,7 @@ void CRpcQueue::Add(std::unique_ptr<CNetMessage> pCall)
 {
     std::vector<int32> aModels = GetModels(*pCall);
     for (int32 nModel : aModels)
-        if (!CStreaming::HasModelLoaded(nModel)) // as their handlers ask for them, a txd is kept by who uses it
+        if (!CStreaming::HasModelLoaded(nModel))            // as their handlers ask for them, a txd is kept by who uses it
             CStreaming::RequestModel(nModel, nModel >= RESOURCE_ID_TXD && nModel < RESOURCE_ID_COL ? STRFLAG_FORCE_LOAD : STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
     if (s_aCalls.empty() ? !AreComing(aModels) && (aModels.empty() || CStreaming::HasFrameTime()) : CanPass(*pCall))
     {

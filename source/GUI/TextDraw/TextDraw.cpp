@@ -69,7 +69,6 @@ static rw::Texture* GameLoadDictionaryTexture(const char* dictionary, const char
         return nullptr;
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(index);
-    // a one-pointer sprite on the stack, its texture is handed out
     CSprite2d sprite;
     sprite.SetTexture(name);
     rw::Texture* texture = sprite.mpTexture;
@@ -291,7 +290,6 @@ void CTextDraw::DrawTexture()
     const uint8 highlighted = data.hovered;
     const float scaleX = (float)((double)RsGlobal.screenWidth * gfHudScaleX);
     const float scaleY = (float)((double)RsGlobal.screenHeight * gfHudScaleY);
-    // the sprite's rectangle: left, top edge, right, bottom edge
     const float left = data.format.x * scaleX;
     const float top = data.format.y * scaleY;
     const float right = (float)(((double)data.format.x + data.format.lineWidth) * scaleX);

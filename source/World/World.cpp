@@ -1407,7 +1407,7 @@ static bool IsParkedAway(CEntity* pEntity)
 // it away. the height doesn't count, the ground holds the ped and an npc's is often off
 static bool IsStandingBySync(CPed* pPed)
 {
-    const float STANDING_SPEED = 0.01f; // half a metre a second
+    const float STANDING_SPEED = 0.01f;            // half a metre a second
     const float LEFT_BEHIND = 0.5f;
     CRemotePlayer* pRemote = CRemotePlayer::FindFromPed(pPed);
     if (!pRemote)
@@ -2220,7 +2220,6 @@ void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list,
         {
             pEntity->SetScanCode(GetCurrentScanCode());
 
-            // The entity's bounding sphere, in the box's axes
             Sphere.m_vecCentre = pEntity->GetPosition();
             Sphere.m_fRadius = pEntity->GetBoundRadius();
             Sphere.m_vecCentre -= BoxCentre;
@@ -2241,7 +2240,6 @@ void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list,
     }
 }
 
-// Diff is unused
 void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults,
                                                            bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects)
 {
@@ -2267,7 +2265,7 @@ void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const
             }
             else if (EntitiesArePeds)
             {
-                IsAMissionEntity = TRUE; // sa-mp: every ped is a mission char
+                IsAMissionEntity = TRUE;            // sa-mp: every ped is a mission char
             }
             else
             {
@@ -2637,7 +2635,6 @@ CEntity* CWorld::TestSphereAgainstSectorList(CPtrList& list, CVector Coors, floa
     CCollisionData OurColData;
     CColSphere OurColSphere;
 
-    // The sphere as a col model of one sphere at Coors, for ProcessColModels
     OurColModel.GetBoundSphere().m_vecCentre = CVector(0.0f, 0.0f, 0.0f);
     OurColModel.GetBoundSphere().m_fRadius = Radius;
 
@@ -2747,7 +2744,6 @@ void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, boo
 
         if (pVehicle)
         {
-            // Stays: a boat the player's standing on
             if (pVehicle != FindPlayerPed()->m_pEntityStandingOn || pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
             {
                 vecPos = pVehicle->GetPosition();
@@ -2939,7 +2935,7 @@ bool CWorld::CameraToIgnoreThisObject(CEntity* pObject)
     {
         uint8 flagCollide = ((CObject*)pObject)->m_pObjectInfo->m_CamAvoidThis;
 
-        bool bPedMode = gCurCamColVars < CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE; // Camera.h's enum
+        bool bPedMode = gCurCamColVars < CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE;
 
         switch (flagCollide)
         {
@@ -3036,7 +3032,7 @@ void CWorld::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
                     {
                         switch (pCurrentEnt->GetType())
                         {
-                            case 2: // ENTITY_TYPE_VEHICLE
+                            case 2:            // ENTITY_TYPE_VEHICLE
                                 pVehicle = (CVehicle*)pCurrentEnt;
 
                                 if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
@@ -3357,7 +3353,6 @@ void CWorld::RemovePed(CPed* pPed)
     delete pPed;
 }
 
-// takes the ped out of its vehicle and deletes it
 void CWorld::RemoveThisPed(CPed* pPed)
 {
     if (pPed)
@@ -3514,8 +3509,6 @@ CEntity* CWorld::FindNearestObjectOfType(int32 ModelIndex, const CVector& Coors,
 
             if (bCheckBuildings)
             {
-                // the buildings' search is the one that passes the nearest distance so far as its range (the original
-                // pushes NearestDist here, Range in the other four)
                 FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapBuildingPtrList(), Coors, NearestDist, Dist2D, &pResult, &NearestDist);
             }
             if (bCheckVehicles)

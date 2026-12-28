@@ -25,7 +25,6 @@
 
 #include <tracy/Tracy.hpp>
 
-// the jetpack's tuning values: the thrust's frequencies run from 1.0 at its minimum to 0.93 at its maximum
 static const float AE_JETPACK_MASTER_VOLUME = 0.0f;
 static float AE_JETPACK_GAS_MIN_VOLUME = AE_VOLUME_SILENT;
 static const float AE_JETPACK_GAS_MAX_VOLUME = -17.0f;
@@ -50,7 +49,6 @@ static const float AE_GAS_INC = 6.0f;
 static const float AE_THRUST_DEC = 5.0f;
 static const float AE_THRUST_INC = 15.0f;
 
-// Service's other tuning values
 static const float AE_SHIRT_FLAP_SKYDIVE_FREQ = 0.5f;
 static const float AE_SHIRT_FLAP_SKYDIVE_VOLUME = 4.0f;
 static const float AE_SHIRT_FLAP_PARA_DECEL_VOLUME = -6.0f;
@@ -66,7 +64,6 @@ static const float AE_SHIRT_FLAP_PARACHUTE_MAX_FREQ = 1.6f;
 static float AE_SHIRT_FLAP_PARACHUTE_FREQ_RANGE = AE_SHIRT_FLAP_PARACHUTE_MAX_FREQ - AE_SHIRT_FLAP_PARACHUTE_MIN_FREQ;
 static const float AE_SHIRT_FLAP_INC = 5.0f;
 static const float AE_SHIRT_FLAP_DEC = 2.0f;
-// unread
 static const float AE_SHIRT_FLAP2_BIKE_MIN_FREQ = 0.8f;
 static const float AE_SHIRT_FLAP2_BIKE_MAX_FREQ = 1.2f;
 static const float AE_SHIRT_FLAP2_PARACHUTE_MIN_FREQ = 1.0f;
@@ -907,7 +904,6 @@ void CAEPedAudioEntity::HandlePedHit(tAudioEvent AudioEvent, CPhysical* pTargetP
         ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, AttackingSoundID, this, m_pParentPed->GetPosition(), fEventVolume + fAttackingVolumeOffset, 1.0f, 1.0f, 1.0f, 0,
                                 SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, fFrequencyVariance, 0);
         ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
-        // A delayed sound starts silent (frequency 0); UpdateParameters starts it at the time in its client variable
         if (PlayDelayMs > 0)
         {
             ScratchSound.SetFrequencyVariance(0.0f);
@@ -924,7 +920,6 @@ void CAEPedAudioEntity::HandlePedHit(tAudioEvent AudioEvent, CPhysical* pTargetP
         ScratchSound.Initialise(AttackedBankSlotID, AttackedSoundID, this, m_pParentPed->GetPosition(), fEventVolume + fAttackedVolumeOffset, 1.0f, 1.0f, 1.0f, 0,
                                 SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY, 0.0588f, 0);
         ScratchSound.RegisterWithPhysicalEntity(m_pParentPed);
-        // A delayed sound starts silent (frequency 0); UpdateParameters starts it at the time in its client variable
         if (PlayDelayMs > 0)
         {
             ScratchSound.SetFrequencyVariance(0.0f);
@@ -1114,7 +1109,6 @@ void CAEPedAudioEntity::TurnOnJetPack()
     ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES);
     m_pJetPackRoarSound = AESoundManager.RequestNewSound(&ScratchSound);
 
-    // the update needs all three, try again next frame
     if (!m_pJetPackThrustSound || !m_pJetPackGasSound || !m_pJetPackRoarSound)
         TurnOffJetPack();
 }

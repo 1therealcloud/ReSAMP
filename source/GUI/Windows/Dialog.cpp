@@ -329,7 +329,6 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
     return 1;
 }
 
-// the window's size by its text and the fonts, the list filled
 void CDialog::MeasureContent()
 {
     FontSize measured = pDefaultFont->GetLittleTextScreenSize(m_szText, DT_EXPANDTABS);
@@ -440,7 +439,6 @@ void CDialog::ResetFonts()
 {
     if (!m_bActive)
         return;
-    // the list is filled again
     int selection = m_pList->GetSelectedIndex(-1);
     MeasureContent();
     if (selection >= 0)

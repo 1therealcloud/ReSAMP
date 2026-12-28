@@ -17,7 +17,6 @@ char CFileMgr::ms_rootDirName[GAME_MAX_PATH];
 
 void CFileMgr::Initialise()
 {
-    // room for the separator
     GetWorkingDirectory(ms_rootDirName, sizeof(ms_rootDirName) - 1);
     StrCat(ms_rootDirName, "\\");
 }

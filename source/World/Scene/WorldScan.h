@@ -2,10 +2,7 @@
 
 #include "../../Core/_types.h"
 
-// ScanWorld's points: at most the frustum's five (the camera and its far plane's corners)
-#define MAX_WORLDSCAN_POINTS 5
-// ScanWorld's starts: the smallest angle difference so far, and the leftmost (from it) and rightmost (from minus it)
-// sector scanned
+#define MAX_WORLDSCAN_POINTS 5            // the camera and its far plane's corners
 #define WORLDSCAN_ANGLE_DIFF_INIT 99999.9f
 #define WORLDSCAN_EXTENT_INIT 9999
 

@@ -35,8 +35,7 @@ public:
     CJobGroup(const CJobGroup&) = delete;
     CJobGroup& operator=(const CJobGroup&) = delete;
 
-    // runs jobs until the group's are done, others' too: a thread_local of the caller's may be another job's by then
-    void Wait();
+    void Wait();            // runs jobs until the group's are done, others' too: a thread_local of the caller's may be another job's by then
     bool IsDone() const
     {
         return m_nPending.load(std::memory_order_acquire) == 0;
@@ -49,20 +48,15 @@ private:
 class CJobManager
 {
 public:
-    // the calling thread becomes the main one
     static void Initialise();
-    // no jobs may be left
     static void Shutdown();
 
-    // the main thread and the workers, 1 before Initialise
-    static int32 GetNumThreads();
+    static int32 GetNumThreads();            // the main thread and the workers, 1 before Initialise
     // 0 is the main thread, the workers follow, for something each has of its own. -1 on the other threads: what they
     // ask for they run themselves, at once
     static int32 GetThreadIndex();
-    // this thread is the render's: it gives jobs and waits for them as the main one does
-    static void AttachRenderThread();
-    // the thread runs a job now. the main one does too, while it waits for others
-    static bool IsInJob();
+    static void AttachRenderThread();            // this thread is the render's: it gives jobs and waits for them as the main one does
+    static bool IsInJob();                       // the thread runs a job now. the main one does too, while it waits for others
 
     // function() is run some time before the group's Wait returns. It's copied, so it holds references or little else
     template <class F>

@@ -12,12 +12,11 @@ class CEntity;
 // one material override of an object (SetObjectMaterial / SetObjectMaterialText)
 struct NetObjectMaterial
 {
-    uint8 byteType; // 0 none, 1 texture, 2 text
+    uint8 byteType;            // 0 none, 1 texture, 2 text
     int iModel;
     char szTxd[64];
     char szTexture[64];
     uint32 dwColor;
-    // text materials
     char* szText;
     uint8 byteMaterialSize;
     char szFont[64];
@@ -29,8 +28,7 @@ struct NetObjectMaterial
     // engine side: the txd texture (ref held, with its txd slot) or the rendered text texture
     rw::Texture* pTexture;
     int iTxdSlot;
-    // the text is in pTexture's raster
-    bool bTextDrawn;
+    bool bTextDrawn;            // the text is in pTexture's raster
 };
 
 // sa-mp side state for one networked object (what sa-mp's CObject wrapper held)
@@ -39,13 +37,12 @@ struct NetObject
     CObject* pObject;
     int iModel;
     float fDrawDistance;
-    // per-object copy of the model's object info, camera avoidance off for SetObjectNoCameraCol
-    CObjectInfo ObjectInfo;
+    CObjectInfo ObjectInfo;            // per-object copy of the model's object info, camera avoidance off for SetObjectNoCameraCol
     // MoveObject, as sa-mp's CObject motion state
     bool bIsMoving;
     bool bRotationEnabled;
     CVector vecTarget;
-    CVector vecTargetRot; // last euler rotation set (sa-mp's eulerRotation), degrees
+    CVector vecTargetRot;            // last euler rotation set (sa-mp's eulerRotation), degrees
     CGameQuaternion quatStart;
     CGameQuaternion quatTarget;
     CVector vecTargetEuler;
@@ -56,9 +53,7 @@ struct NetObject
     CVector vecStart;
     uint64 qwMoveStartCounter;
     float fMoveDistance;
-    // the distance the move began with, the rotation goes by how much of it is left
-    float fTurnDistance;
-    // attachments (CreateObject)
+    float fTurnDistance;            // the distance the move began with, the rotation goes by how much of it is left
     uint16 wAttachedVehicleID;
     uint16 wAttachedObjectID;
     CVector vecAttachOffset;

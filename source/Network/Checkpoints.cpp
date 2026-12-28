@@ -21,7 +21,7 @@
 struct NetCheckpoint
 {
     bool bEnabled;
-    bool bPlaced; // engine state matches the fields below
+    bool bPlaced;            // engine state matches the fields below
     CVector vecPos;
     CVector vecNext;
     float fSize;

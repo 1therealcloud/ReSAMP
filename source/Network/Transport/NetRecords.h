@@ -4,7 +4,7 @@
 
 // what a server and the game call things by, and the records they come in: as sa-mp 0.3.7 has them on the wire
 
-#define NETGAME_VERSION 4057 // 0.3.7
+#define NETGAME_VERSION 4057            // 0.3.7
 #define NETGAME_CLIENT_VERSION_STRING "0.3.7-R5"
 
 #define MAX_PLAYERS 1004
@@ -50,7 +50,7 @@ struct NEW_VEHICLE
     int32_t iVehicleType;
     CVector vecPos;
     float fRotation;
-    int8_t aColor1; // signed on every target, -1 is random
+    int8_t aColor1;            // signed on every target, -1 is random
     int8_t aColor2;
     float fHealth;
     uint8_t byteInterior;
@@ -65,7 +65,6 @@ struct NEW_VEHICLE
     int32_t cColor2;
 };
 
-// CreatePickup's
 struct PICKUP
 {
     int32_t iModel;
@@ -75,7 +74,6 @@ struct PICKUP
     float fZ;
 };
 
-// CreateActor's
 struct NEW_ACTOR
 {
     uint16_t wActorID;
@@ -86,15 +84,14 @@ struct NEW_ACTOR
     uint8_t bInvulnerable;
 };
 
-// one of a player's attached objects
 struct NET_ATTACHED_OBJECT
 {
     int32_t iModel;
-    int32_t iBone; // 1..18
+    int32_t iBone;            // 1..18
     CVector vecOffset;
-    CVector vecRot; // degrees
+    CVector vecRot;            // degrees
     CVector vecScale;
-    uint32_t dwMaterialColor1; // abgr, 0 is none
+    uint32_t dwMaterialColor1;            // abgr, 0 is none
     uint32_t dwMaterialColor2;
 };
 
@@ -113,7 +110,6 @@ struct MENU_INT
 #define TD_FLAG_CENTER 0x08
 #define TD_FLAG_PROPORTIONAL 0x10
 
-// ShowTextDraw's
 struct TEXT_DRAW_TRANSMIT
 {
     uint8_t byteFlags;
@@ -133,7 +129,7 @@ struct TEXT_DRAW_TRANSMIT
     int16_t wModelID;
     CVector vecRot;
     float fZoom;
-    int16_t wColor1; // -1 is the model's own colour
+    int16_t wColor1;            // -1 is the model's own colour
     int16_t wColor2;
 };
 

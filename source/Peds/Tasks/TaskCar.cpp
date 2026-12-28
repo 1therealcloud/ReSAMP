@@ -1729,7 +1729,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
     else
         m_nUpsideDownCounter = 0;
 
-    // 531: the tractor
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE ||
         m_pTargetVehicle->GetModelIndex() == MODEL_TRACTOR)
     {
@@ -1740,7 +1739,6 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
     {
         CPad* pPad = ((CPlayerPed*)pPed)->GetPadFromPlayer();
 
-        // 570: the Streak's carriage
         if (pPed->m_pMyVehicle->GetModelIndex() != MODEL_STREAKC && pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN &&
             !((CTrain*)pPed->m_pMyVehicle)->Door[FRONT_LEFT_DOOR].IsClosed())
         {
@@ -1759,7 +1757,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
                 {
                     if (!pPad || (pPad->GetAccelerate() == 0.0f && pPad->GetSteeringLeftRight() == 0.0f && pPad->GetBrake() == 0.0f))
                     {
-                        pPed->m_pMyVehicle->SetGettingOutFlags(1); // 1: CAR_DOOR_LF's bit
+                        pPed->m_pMyVehicle->SetGettingOutFlags(1);            // 1: CAR_DOOR_LF's bit
                         m_bSetGettingInFlag = true;
                         StartAnimDoorCloseRolling(pPed);
                         return false;

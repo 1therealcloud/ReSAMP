@@ -172,7 +172,6 @@ void CQuadBike::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
     }
 }
 
-// the mouse turns the quad in the air when it's on for the camera
 bool CQuadBike::ProcessAI(uint32& nProcContFlags)
 {
     if (GetStatus() != STATUS_PLAYER)

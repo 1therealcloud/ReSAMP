@@ -35,7 +35,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// the water block a world coordinate is in, from -3000 in blocks of 500
 #define WATER_BLOCK_COORD(a) (((a) / WATER_BLOCK_SIZE_F) + 6.0f)
 
 extern "C"
@@ -55,7 +54,6 @@ extern "C"
 
 static int32 AlphaMain = 160;
 
-// second and third layers' alphas (90 and 255)
 extern "C"
 {
     int32 AlphaSecond = 90;
@@ -64,7 +62,6 @@ extern "C"
     float CurrentTextureShiftV = 0.5f;
     float CurrentTextureShiftSecondU = 0.5f;
     float CurrentTextureShiftSecondV = 0.5f;
-    // the highlight layer's texture scale
     static const float TEXTURE_SCALE_HIGHLIGHT = 0.1f;
     float aUnusedWaterValues[32] = {0.3f,  0.12f, 0.87f, 0.39f, 0.84f, 0.23f, 0.03f, 0.94f, 0.34f, 0.76f, 0.55f, 0.92f, 0.27f, 0.45f, 0.92f, 0.5f,
                                     0.76f, 0.49f, 0.12f, 0.65f, 0.44f, 0.87f, 0.77f, 0.43f, 0.12f, 0.06f, 0.87f, 0.43f, 0.55f, 0.66f, 0.34f, 0.0f};
@@ -78,8 +75,6 @@ extern "C"
     float aAlphaFade[5] = {0.4f, 1.0f, 0.2f, 1.0f, 0.4f};
 }
 
-// the highlight's random range, the water's scroll speed, the texture address mode and the detailed sea bed's
-// distance
 extern "C"
 {
     static const float fHighLightRandomRange = 0.01f;
@@ -97,15 +92,13 @@ static float fWaterFogVolumeLeaveFadeWaitTimer;
 static float fWaterFogInsideFader;
 static bool gbPlayerIsInsideWaterFog;
 static int32 gWaterFogIndex;
-// debug flag: colours each quad by its index
 static bool bViewPolys;
 extern "C"
 {
-    // the wake texture's shifts; nothing writes them
+    // nothing writes them
     float TEXTURE_ADDWAKEV;
     float TEXTURE_ADDWAKEU;
 }
-// each texture's raster
 extern "C"
 {
     rw::Texture* gpWaterWakeTex;
@@ -162,7 +155,6 @@ extern "C"
     CVector VecForWaterNormalCalculation;
 }
 
-// keeps each texture's raster
 void CWaterLevel::WaterLevelInitialise()
 {
     FILE* FileID;
@@ -1099,8 +1091,6 @@ void CWaterLevel::RenderDetailedSeaBedSegment(int32 BlockX, int32 BlockY, float 
     }
 }
 
-// texture shifts and water colour
-
 // the water is drawn with skygfx extended's stochastic sampling, so its texture doesn't tile in squares
 // built from librw's im3d.vert and ../Renderer/shaders/vk/water.frag by ../Renderer/shaders/gen.py
 #include "../../Renderer/shaders/vk/spv/im3d_vert.spv.inc"
@@ -1424,7 +1414,7 @@ void CWaterLevel::ScanThroughBlocks()
 
 inline float FindWaveMultiplierFromDistToCam(float DistToCam)
 {
-    float Result = 1.0f; // full waves close to the camera, fading out over the last quarter of DETAILEDWATERDIST
+    float Result = 1.0f;            // full waves close to the camera, fading out over the last quarter of DETAILEDWATERDIST
 
     DistToCam /= DETAILEDWATERDIST;
 
@@ -1506,7 +1496,6 @@ void CWaterLevel::CalculateWavesOnlyForCoordinate(int32 X, int32 Y, float BigWav
     *pResultHeight += Mult * SmallWavesMult2 * SmallWavesAmpl * CMaths::SinTabel(ArgToSinus);
 }
 
-// draws the second layer too, and counts the vertices from 1
 void CWaterLevel::RenderHighDetailWaterTriangle(int32 X1, int32 Y1, CRenPar P1, int32 X2, int32 Y2, CRenPar P2, int32 X3, int32 Y3, CRenPar P3)
 {
     CVector CenterPos = CVector((X1 + X2 + X3) * 0.3333333f, (Y1 + Y2 + Y3) * 0.3333333f, P1.m_Z);
@@ -1675,7 +1664,6 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(int32 X1, int32 Y1, CRe
     MarkWaterLayer(FirstVertex, WaterLayer);
 }
 
-// draws the second layer too, and tests bSplitBigPolys first
 void CWaterLevel::RenderFlatWaterTriangle(int32 X1, int32 Y1, CRenPar P1, int32 X2, int32 Y2, CRenPar P2, int32 X3, int32 Y3, CRenPar P3)
 {
     if (bSplitBigPolys && X2 - X1 > 168)
@@ -1697,7 +1685,6 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(int32 X1, int32 Y1, CRenPar P
     }
     const int32 FirstVertex = TempBufferVerticesStored;
 
-    // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
     float BaseTextureU = 0.0f, BaseTextureV = 0.0f;
     float DiffTexture = 0.0f, HeightOffset = 0.0f;
     uint8 Alpha = 0;
@@ -1755,7 +1742,6 @@ void CWaterLevel::RenderFlatWaterTriangle_OneLayer(int32 X1, int32 Y1, CRenPar P
     MarkWaterLayer(FirstVertex, WaterLayer);
 }
 
-// draws the second layer too, counts the polys as triangles and splits at a whole number of polys
 void CWaterLevel::RenderHighDetailWaterRectangle(int32 MinX, int32 MaxX, int32 Y1, int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4)
 {
     CVector CenterPos((MinX + MaxX) * 0.5f, (Y1 + Y2) * 0.5f, P1.m_Z);
@@ -1848,7 +1834,6 @@ void CWaterLevel::RenderHighDetailWaterRectangle_OneLayer(int32 MinX, int32 MaxX
     const float DeltaSmallWavesXDir_2 = (P3.GetSmallWaves() - P4.GetSmallWaves()) * invXSizeInPolys;
     const float DeltaSmallWavesYDir_2 = (P2.GetSmallWaves() - P4.GetSmallWaves()) * invYSizeInPolys;
 
-    // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
     float BaseTextureU = 0.0f, BaseTextureV = 0.0f;
 
     switch (WaterLayer)
@@ -1971,7 +1956,6 @@ void CWaterLevel::RenderFlatWaterRectangle(int32 MinX, int32 MaxX, int32 Y1, int
 
 void CWaterLevel::RenderFlatWaterRectangle_OneLayer(int32 MinX, int32 MaxX, int32 Y1, int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4, int32 WaterLayer)
 {
-    // the uv follows the world coords, unwrapped, so the stochastic sampling runs on across the polys
     float BaseTextureU = 0.0f, BaseTextureV = 0.0f;
     float HeightOffset = 0.0f, DiffTexture = 0.0f;
     uint8 Alpha = 0;
@@ -2369,7 +2353,6 @@ void CWaterLevel::RenderBoatWakes()
             vec2dDirA = CVector2D(pBoat->GetMatrix().GetForward());
 
             fBoatWidth = pBoat->GetColModel().GetBoundBoxMax().x * 0.65f;
-            // 460 is the Skimmer's model index
             if (pBoat->GetModelIndex() == MODEL_SKIMMER)
             {
                 fBoatWidth *= 0.4f;

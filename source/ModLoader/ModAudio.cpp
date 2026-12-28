@@ -1,4 +1,3 @@
-// mod loader: std.bank and std.tracks, natively
 #include "ModAudio.h"
 
 #include "../Audio/AESoundManager.h"
@@ -29,7 +28,7 @@ struct tModAudioFile
 {
     std::string path;
     int32 priority;
-    std::string stamp; // its path, size and last write, to tell a change
+    std::string stamp;            // its path, size and last write, to tell a change
 };
 
 struct tModWave
@@ -66,9 +65,9 @@ static std::map<std::string, tModAudioFile> gModConfigFiles;
 // by lower case pack, bank in the pack (1 based) and sound (0 based)
 static std::map<std::tuple<std::string, uint32, uint32>, tModWave> gModWaves;
 
-static std::vector<std::string> gSfxPakNames; // lower case, PakFiles.dat's order
+static std::vector<std::string> gSfxPakNames;            // lower case, PakFiles.dat's order
 static std::vector<std::string> gSfxPakPaths;
-static std::map<int32, tModBank> gModBanks; // by bank
+static std::map<int32, tModBank> gModBanks;            // by bank
 // the banks' waves as they were built, by bank, to tell which a rescan changes
 static std::map<int32, std::string> gBankStamps;
 // BankLkup.dat's lookups before the mods' waves changed their sizes
@@ -87,7 +86,7 @@ static int16 gBankReadBank;
 static uint32 gBankReadOffset;
 static uint32 gBankReadSize;
 static char* gpBankReadDest;
-static std::vector<FILE*> gSfxPakFiles; // the reader's
+static std::vector<FILE*> gSfxPakFiles;            // the reader's
 
 // GetStreamPackPath's, by lower case name: the stream thread asks while a rescan changes them, the paths are kept
 // for good
@@ -97,7 +96,6 @@ static std::unordered_map<std::string, const char*> gStreamPakPaths;
 const char* const gDefaultSfxPaks[] = {"feet", "genrl", "pain_a", "script", "spc_ea", "spc_fa", "spc_ga", "spc_na", "spc_pa"};
 const char* const gDefaultStreamPaks[] = {"aa", "adverts", "ambience", "beats", "ch", "co", "cr", "cutscene", "ds", "hc", "mh", "mr", "nj", "re", "rg", "tk"};
 
-// the last part of a path, lower case
 static std::string GetLowerFilename(const char* pPath)
 {
     const char* pName = pPath;
@@ -233,7 +231,6 @@ static void AddModWave(const CMod& mod, const std::vector<std::string>& parts, c
 
 static void CollectModFile(const CMod& mod, const char* pRelPath, const char* pAbsPath, void*)
 {
-    // the path's parts, lower case
     std::vector<std::string> parts;
     const char* pStart = pRelPath;
     for (const char* p = pRelPath;; p++)

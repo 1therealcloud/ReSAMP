@@ -16,7 +16,6 @@
 
 rw::bool32 PluginAttach()
 {
-    // librw's core plugins, which rw 3.x has built in
     rw::registerMeshPlugin();
     rw::registerNativeDataPlugin();
     rw::registerAtomicRightsPlugin();

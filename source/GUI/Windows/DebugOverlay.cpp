@@ -141,13 +141,11 @@ static int Percent(int32 part, int32 total)
     return total ? (int)((int64)part * 100 / total) : 0;
 }
 
-// the frame's times, in ms
 struct DebugTimes
 {
     float update, build, draw, net, present, wait, gpu;
 };
 
-// the streaming counters and the frame's times over the last second
 struct DebugRates
 {
     uint64 time;
@@ -198,7 +196,6 @@ static void UpdateDebugRates()
 
 // m/s in a speed of units per frame at 50 frames a second
 static const float MS_PER_SPEED_UNIT = 50.0f;
-// how far the aim line looks
 static const float DEBUG_AIM_RANGE = 300.0f;
 
 // up to two decimals, without the trailing zeros
@@ -213,7 +210,6 @@ static const char* FormatFloat(char* text, size_t size, float value)
     return text;
 }
 
-// the entity at the middle of the screen and how far it is
 static CEntity* GetAimEntity(float* pDistance)
 {
     // the world comes with the pools

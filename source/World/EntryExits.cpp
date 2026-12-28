@@ -9,6 +9,7 @@
 #include "../Core/Templates/PtrList.h"
 #include "../Core/Templates/QuadTree.h"
 #include "../FrontEnd/Hud.h"
+#include "../FrontEnd/Text.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Clothes/Clothes.h"
 #include "../Peds/Events/Events.h"
@@ -20,6 +21,9 @@
 #include "../Peds/Tasks/Task.h"
 #include "../Peds/Tasks/TaskBasic.h"
 #include "../Peds/Tasks/TaskGoTo.h"
+#include "../Peds/Tasks/TaskSecondary.h"
+#include "../Vehicles/HandlingMgr.h"
+#include "../Vehicles/Vehicle.h"
 #include "Buildings/IplStore.h"
 #include "Camera/Camera.h"
 #include "Entity/Entity.h"
@@ -28,25 +32,19 @@
 #include "Garages.h"
 #include "Interiors/InteriorManager.h"
 #include "Objects/Object.h"
+#include "Scene/Effects/SpecialFX.h"
+#include "Scene/Renderer.h"
 #include "Shopping.h"
 #include "Streaming/Streaming.h"
+#include "Water/WaterLevel.h"
 #include "Weather/Clock.h"
 #include "Weather/TimeCycle.h"
 #include "World.h"
 
+#include <tracy/Tracy.hpp>
+
 #include <new>
 #include <string.h>
-
-// Maths.h's DEGTORAD
-#include "../FrontEnd/Text.h"
-#include "../Peds/Tasks/TaskSecondary.h"
-#include "../Vehicles/HandlingMgr.h"
-#include "../Vehicles/Vehicle.h"
-#include "Scene/Effects/SpecialFX.h"
-#include "Scene/Renderer.h"
-#include "Water/WaterLevel.h"
-
-#include <tracy/Tracy.hpp>
 
 CEntryExit* CEntryExit::ms_spawnPoint;
 CEntity* CEntryExit::ms_pDoor;
@@ -779,7 +777,6 @@ void CEntryExit::GetPositionRelativeToOutsideWorld(CVector& posn)
     }
 }
 
-// the i-th of eight angles round a circle, as all four of FindValidTeleportPoint's Cos and Sin calls take it
 #define EIGHTH_TURN_ANGLE(i) (((i) * PI * 2.0f) / 8.0f)
 
 bool IsTeleportPointValid(const CVector& initPosn, const CVector& posn)

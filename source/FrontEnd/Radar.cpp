@@ -46,7 +46,6 @@
 #include <vector>
 
 uint16 CRadar::MapLegendCounter;
-// slots in the txd store
 int32 gRadarTextures[RADAR_NUM_TILES * RADAR_NUM_TILES];
 
 // optimisation: the untextured blip shapes are gathered into one triangle list per pass of DrawBlips instead of a draw
@@ -188,11 +187,10 @@ int32 CRadar::airstrip_blip;
 uint8 CRadar::airstrip_location;
 CSprite2d CRadar::RadarBlipSprites[MAX_RADAR_SPRITE_BLIPS];
 
-// a blip that's shown, where its entity was
 struct SDrawnBlip
 {
     sRadarTrace trace;
-    CVector vecPosition; // outside
+    CVector vecPosition;            // outside
     float fHeading;
     float fSearchLightRadius;
     uint32 nColour;
@@ -201,9 +199,9 @@ struct SDrawnBlip
 // the game's part of what's drawn, copied by TakeDrawn
 static struct
 {
-    std::vector<SDrawnBlip> aBlips; // in ms_RadarTrace's order
+    std::vector<SDrawnBlip> aBlips;            // in ms_RadarTrace's order
     bool bOutside;
-    bool bMap; // the tiles, not only the blips
+    bool bMap;            // the tiles, not only the blips
     bool bOffTheMap;
     int32 nRadarZoom;
     bool bShowBlipOnAllLevels;
@@ -221,7 +219,7 @@ static struct
     bool bInVehicle;
     bool bInPlane;
     CVector vecVehicle;
-    float fHorizon; // the plane's pitch, degrees
+    float fHorizon;            // the plane's pitch, degrees
 } s_drawn;
 
 // the radar's size and position are given for a 640 x 448 screen (Skeleton.h's SCREEN_SCALE_X and SCREEN_SCALE_Y)
@@ -1057,7 +1055,7 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uin
 
 uint32 CRadar::GetRadarTraceColour(uint32 nColourIndex, bool bBrightness, bool bFriend)
 {
-    if (pNetGame) // sa-mp: player colour table
+    if (pNetGame)            // sa-mp: player colour table
         return NetGetPlayerColor(nColourIndex);
     switch (nColourIndex)
     {
@@ -1794,7 +1792,7 @@ void CRadar::DrawRadarMap()
 
     {
         ZoneScopedN("radar gang zones");
-        NetDrawGangZones(false); // sa-mp: gang zones under the blips
+        NetDrawGangZones(false);            // sa-mp: gang zones under the blips
     }
 
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);
@@ -2381,7 +2379,7 @@ void CRadar::DrawBlips()
                 {
                     case BLIPTYPE_COORDS:
                     case BLIPTYPE_CONTACT:
-                        if (trace.nBlipSprite != RADAR_SPRITE_WAYPOINT) // the waypoint, drawn last
+                        if (trace.nBlipSprite != RADAR_SPRITE_WAYPOINT)
                         {
                             if (DisplayThisBlip(trace.nBlipSprite, c))
                                 DrawCoordBlip(nBlip, Order);

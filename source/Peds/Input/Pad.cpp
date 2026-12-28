@@ -175,7 +175,7 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
     if (!PSGLOBAL(m_field1c))
     {
         bool bExclusive = false;
-        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !GuiCursorVisible()) // sa-mp: the gui cursor needs windows mouse messages
+        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !GuiCursorVisible())            // sa-mp: the gui cursor needs windows mouse messages
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
     }
@@ -206,7 +206,7 @@ bool CPad::UpdateMouse()
     if (!PsGlobal.m_field1c)
     {
         bool bExclusive = false;
-        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !GuiCursorVisible()) // sa-mp: the gui cursor needs windows mouse messages
+        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !GuiCursorVisible())            // sa-mp: the gui cursor needs windows mouse messages
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
         if (!PsGlobal.m_field1c)

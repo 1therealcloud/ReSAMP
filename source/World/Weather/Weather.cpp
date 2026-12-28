@@ -35,9 +35,8 @@
 
 #include <new>
 
-#define WEATHER_LIST_LENGTH 64 // a region's weather list: one entry per game hour, so a cycle of 64 hours
+#define WEATHER_LIST_LENGTH 64            // a region's weather list: one entry per game hour, so a cycle of 64 hours
 #define NUM_RAIN_STREAKS 32
-// the heat haze: the hours it's on and how much it fades a game minute
 #define HEAT_HAZE_HOUR_START 10
 #define HEAT_HAZE_HOUR_END 19
 #define HEAT_HAZE_FADE_SPEED 0.05f
@@ -151,7 +150,6 @@ static const float RAIN_LIT_SPOT_ABOVE = 1.8f;
 static const float RAIN_LIT_SPOT_BELOW = 0.4f;
 static const float RAIN_LIT_SPOT_FALL = 1.0f;
 
-// a light the streaks are lit by, this frame's
 struct CRainLight
 {
     CVector vecPos;
@@ -173,7 +171,6 @@ struct CRainLitStreak
 };
 static CRainLitStreak s_aRainLitStreaks[RAIN_LIT_NUM_STREAKS];
 
-// Each region's weather (WEATHER_* types) for each hour of the cycle
 int8 WeatherTypesListDefault[WEATHER_LIST_LENGTH] = {
     13, 13, 13, 13, 13, 13, 13, 13, 14, 15, 9, 9,  15, 14, 13, 14, 14, 13, 13, 13, 13, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13,
     13, 13, 14, 14, 14, 14, 14, 14, 15, 9,  9, 15, 16, 16, 16, 16, 15, 14, 14, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13,
@@ -206,7 +203,7 @@ void CWeather::Init()
     WeatherRegion = WEATHERREGION_DEFAULT;
     InterpolationValue = 0.0f;
     WeatherTypeInList = 0;
-    ForcedWeatherType = -1; // none: the region's list decides
+    ForcedWeatherType = -1;            // none: the region's list decides
     WhenToPlayLightningSound = 0;
 
     bScriptsForceRain = false;
@@ -935,7 +932,7 @@ void CWeather::AddRain()
     {
         if (StreamAfterRainTimer > 0)
         {
-            StreamAfterRainTimer -= CTimer::GetTicks30(); // 30 Hz ticks, at any frame rate as at 30 fps
+            StreamAfterRainTimer -= CTimer::GetTicks30();            // 30 Hz ticks, at any frame rate as at 30 fps
         }
         else
         {

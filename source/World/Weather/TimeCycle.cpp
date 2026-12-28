@@ -1,9 +1,12 @@
 #include "TimeCycle.h"
 
 #include "../../Core/Exceptions.h"
+#include "../../Core/FileMgr.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
+#include "../../ModLoader/DataMerge.h"
+#include "../../Vehicles/HandlingMgr.h"
 #include "../Camera/Camera.h"
 #include "../Scene/Coronas.h"
 #include "../Scene/PostEffects.h"
@@ -11,10 +14,6 @@
 #include "../ZoneCull.h"
 #include "Clock.h"
 #include "Weather.h"
-// for handling.cfg's units
-#include "../../Core/FileMgr.h"
-#include "../../ModLoader/DataMerge.h"
-#include "../../Vehicles/HandlingMgr.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -24,7 +23,7 @@
 float gfLaRiotsLightMult = 1.0f;
 
 CTimeCycleTables CTimeCycle::ms_Tables;
-VALIDATE_SIZE(CTimeCycleTables, 0x24a8); // the tables lie back to back, as the original's do
+VALIDATE_SIZE(CTimeCycleTables, 0x24a8);            // the tables lie back to back, as the original's do
 bool CTimeCycle::m_bExtraColourOn;
 int32 CTimeCycle::m_NumBoxes;
 CColourSet CTimeCycle::m_CurrentColours;
@@ -96,7 +95,6 @@ float CTimeCycle::m_BrightnessAddedToAmbientRed;
 float CTimeCycle::m_BrightnessAddedToAmbientGreen;
 float CTimeCycle::m_BrightnessAddedToAmbientBlue;
 
-// copies of the current weather types; nothing else reads them
 static int16 oldWeather = CWeather::OldWeatherType, newWeather = CWeather::NewWeatherType;
 
 static uint8 aTimeSamples[NUM_TIMECYCLE_HOURS + 1] = {0, 5, 6, 7, 12, 19, 20, 22, 24};
@@ -279,10 +277,8 @@ void CColourSet::Interpolate(CColourSet* pSet1, CColourSet* pSet2, float Mult1, 
     m_fWaterAlpha = InterpColorFloat(pSet1->m_fWaterAlpha, Mult1, pSet2->m_fWaterAlpha, Mult2);
 }
 
-// the values on a timecyc.dat line
 #define TIMECYC_LINE_VALUES 52
 
-// no colorcycle.dat part; the sun's direction is worked out from two angles
 void CTimeCycle::Initialise(bool bPalFile)
 {
     int32 nAmbR, nAmbG, nAmbB, nAmbR_Obj, nAmbG_Obj, nAmbB_Obj, nSkyTopR, nSkyTopG, nSkyTopB, nSkyBotR, nSkyBotG, nSkyBotB;
@@ -592,7 +588,6 @@ float CTimeCycle::GetAmbientBlue_BeforeBrightness()
     return m_CurrentColours.m_fAmbientBlue_BeforeBrightness * gfLaRiotsLightMult;
 }
 
-// the underwater colours' sky and ambient members are multiplied by DarknessMult, a constant 1.0f
 void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet* pResult)
 {
     float TimeInt, TimeInt2, WInt, WInt2;
@@ -736,7 +731,6 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet* pResult)
         float Inter = currentTCB->m_percentage * BoxStrength;
         float InterOld = 1.0f - Inter;
 
-        // each group's first channel interpolates the table's value first and the others the result's
         if (m_nSkyTopRed[extraSample][extraWeather] != -1)
         {
             pResult->m_nSkyTopRed = InterpColorInt(pResult->m_nSkyTopRed, InterOld, m_nSkyTopRed[extraSample][extraWeather], Inter);

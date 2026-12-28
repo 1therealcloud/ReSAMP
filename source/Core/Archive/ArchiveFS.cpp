@@ -22,7 +22,6 @@
 
 static_assert(SIGNER_HASH_SIZE == SHA1_LENGTH, "the signature is of a sha-1 digest");
 
-// a file takes whole blocks
 static uint32 RoundToBlock(uint32 dwSize)
 {
     return (dwSize + SAA_BLOCK_SIZE - 1) / SAA_BLOCK_SIZE * SAA_BLOCK_SIZE;
@@ -52,7 +51,6 @@ static uint32 HashString(const char* szString)
     uint32 b = a;
     uint32 c = 0x12345678; /* the previous hash value */
 
-    /*---------------------------------------- handle most of the key */
     while (len >= 12)
     {
         a += (k[0] + ((uint32)k[1] << 8) + ((uint32)k[2] << 16) + ((uint32)k[3] << 24));
@@ -63,7 +61,6 @@ static uint32 HashString(const char* szString)
         len -= 12;
     }
 
-    /*------------------------------------- handle the last 11 bytes */
     c += length;
     switch (len) /* all the case statements fall through */
     {
@@ -133,7 +130,6 @@ bool CArchiveFS::Load(const char* szFileName)
     if (m_Header.headerV2.dwSAMPID != SAA_FILE_ID || m_Header.headerV2.dwVersion != SAA_FILE_VERSION)
         return false;
 
-    // the header, the files' blocks, the entries and the signature
     fseek(m_pFile, 0, SEEK_END);
     uint32 dwFileSize = (uint32)ftell(m_pFile);
     if (dwFileSize < sizeof(m_Header) + sizeof(m_aEntries) + SAA_SIGNATURE_SIZE)
@@ -154,7 +150,6 @@ bool CArchiveFS::Load(const char* szFileName)
     return true;
 }
 
-// the signature is of everything between the header and itself
 bool CArchiveFS::VerifySignature(uint32 dwSignOffset)
 {
     CSHA1 sha1;
@@ -220,7 +215,6 @@ int32 CArchiveFS::GetFileIndex(uint32 dwFileHash) const
 {
     for (uint32 i = 0; i < SAA_MAX_ENTRIES; i++)
     {
-        // a fake entry links to itself
         if (m_aEntries[i].dwFileNameHash == dwFileHash)
             return GetEntry(i).dwPrevEntry != i ? (int32)i : FS_INVALID_FILE;
     }

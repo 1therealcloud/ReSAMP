@@ -4,19 +4,16 @@
 
 class FxSystem_c;
 
-// FxEmitterPrt_c's packed values: the multipliers and random values in 255ths (FX_PRT_MULT_ONE is 1), the brightness
-// in percent, and m_zRot's none
+// in 255ths, the brightness in percent
 #define FX_PRT_MULT_ONE 255
 #define FX_PRT_MULT_SCALE 255.0f
 #define FX_PRT_BRIGHTNESS_SCALE 100.0f
 #define FX_PRT_FULL_BRIGHTNESS 100
 #define FX_PRT_NO_ZROT 255
-// FxEmitterBP_c's LOD distances (m_lodStart_ui16, m_lodEnd_ui16) are in 64ths
-#define FX_LOD_SCALE 64.0f
+#define FX_LOD_SCALE 64.0f            // FxEmitterBP_c's LOD distances (m_lodStart_ui16, m_lodEnd_ui16) are in 64ths
 
 class FxEmitterPrt_c : public Particle_c
 {
-    // FxManager_c::DestroyFxSystem checks which system a particle belongs to
     friend class FxManager_c;
     friend class FxSystem_c;
     friend class FxEmitterBP_c;
@@ -37,8 +34,8 @@ class FxEmitterPrt_c : public Particle_c
     uint8 m_randR;
     uint8 m_randG;
     uint8 m_randB;
-    uint8 m_brightness; // percent (above 100: the system's brightness instead)
-    uint8 m_zRot;       // in 2-degree steps; 255: none (m_currRot runs free)
+    uint8 m_brightness;            // percent (above 100: the system's brightness instead)
+    uint8 m_zRot;                  // in 2-degree steps; 255: none (m_currRot runs free)
     bool m_localToSystem;
     float m_currRot;
 
@@ -48,16 +45,13 @@ public:
 
 class FxEmitterBP_c : public FxPrimBP_c
 {
-    // FxSystemBP_c::Load sets the flat and heat haze flags; FxEmitter_c reads the LOD distances
     friend class FxSystemBP_c;
     friend class FxEmitter_c;
 
     uint16 m_lodStart_ui16;
     uint16 m_lodEnd_ui16;
     bool m_hasHeatHazeFxInfo;
-    // smoke, dust, fire, steam or splashes facing the camera: soft particles (LoadTextures)
-    bool m_isSoft;
-    // its particles in the ones drawn (BeforeRender)
+    bool m_isSoft;            // smoke, dust, fire, steam or splashes facing the camera: soft particles (LoadTextures)
     int32 m_firstDrawn;
     int32 m_numDrawn;
 
@@ -69,7 +63,6 @@ public:
     virtual bool LoadTextures(FxName32_t* textureInfo, int32 version);
     virtual FxPrim_c* CreateInstance();
     virtual int32 Update(float deltaTime);
-    // copies its particles for the drawing and lets them smoke
     virtual void BeforeRender();
     static void ClearDrawn();
     virtual void Render(rw::Camera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze);
@@ -97,10 +90,8 @@ private:
                                    bool createLocal);
 };
 
-// defined in FxEmitter.cpp
 void RenderBegin(rw::Raster* pRaster, rw::Matrix* pMatrix, uint32 rwFlags);
 void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u1, float v1, float u2, float v2, float u3, float v3, int32 r1,
                   int32 g1, int32 b1, int32 a1, int32 r2, int32 g2, int32 b2, int32 a2, int32 r3, int32 g3, int32 b3, int32 a3);
 void RenderEnd();
-// finds what of the texture shows, before it's drawn
-void AddFxOutline(rw::Texture* pTexture);
+void AddFxOutline(rw::Texture* pTexture);            // finds what of the texture shows, before it's drawn

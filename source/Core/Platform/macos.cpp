@@ -1,4 +1,3 @@
-// the platform layer's macos only parts: mach, sysctl and fsevents
 #include "platform.h"
 
 #include <chrono>
@@ -50,13 +49,13 @@ void SetAppDefaults()
 struct DirectoryWatcher
 {
     FSEventStreamRef stream;
-    dispatch_queue_t queue; // the stream's callback runs there
-    std::string path;       // the real one, fsevents' paths start with it
+    dispatch_queue_t queue;            // the stream's callback runs there
+    std::string path;                  // the real one, fsevents' paths start with it
     std::mutex mutex;
     std::condition_variable changed;
-    std::vector<std::string> changes; // relative paths
-    bool lost;                        // there were too many to tell
-    bool gone;                        // the folder went
+    std::vector<std::string> changes;            // relative paths
+    bool lost;                                   // there were too many to tell
+    bool gone;
     bool stopped;
 };
 
@@ -82,7 +81,6 @@ static void OnFileEvents(ConstFSEventStreamRef stream, void* userdata, size_t co
             watcher->lost = any = true;
             continue;
         }
-        // a folder's own times
         if ((flags[i] & kFSEventStreamEventFlagItemIsDir) && !(flags[i] & EVENTS_ENTRY))
             continue;
 
@@ -97,7 +95,6 @@ static void OnFileEvents(ConstFSEventStreamRef stream, void* userdata, size_t co
         path += length;
         while (*path == '/')
             path++;
-        // the folder itself
         if (!*path)
             continue;
         watcher->changes.push_back(path);

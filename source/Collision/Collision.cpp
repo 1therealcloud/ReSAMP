@@ -52,7 +52,6 @@ public:
 };
 
 static bool gbTryDoubleSidedCollision;
-// set by CCam::Process_FollowCar_SA
 bool gTopSphereCastTest = false;
 int32 gNumEntitiesSetInvisible;
 int32 gNumColCacheEntries;
@@ -77,7 +76,6 @@ static const float DISK_NORM_DOTPROD_LIM = 0.77f;
 // how much further than their real size triangles are looked for, more than the packed planes' rounding can add
 static const float TRIANGLE_REACH_SLACK = 0.25f;
 
-// one component of a collision vertex, which is 1/128 of a unit here
 #define DECOMPRESS_COL_COORD(i) ((i) / COMPRESSED_TRANSLATION_SCALE)
 
 static const float gLimitPrecisionOfBinarySearch = 0.001f;
@@ -97,7 +95,6 @@ void CCollision::Shutdown()
     CColStore::Shutdown();
 }
 
-// optimisation: the triangles a tree found, for the test that asked
 static thread_local uint16 s_aNearTriangles[32768];
 
 void CCollision::CalculateTrianglePlanes(CColModel* pModel)
@@ -703,7 +700,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere& sphere, const Collision
                 vecFinalPoint = vec1;
             }
             break;
-        default: // a degenerate triangle
+        default:            // a degenerate triangle
             return false;
     }
 
@@ -926,7 +923,6 @@ bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPo
         CalculateColPointInsideBox(box, line.m_vecStart, colPoint);
         colPoint.SetSurfaceTypeA(0);
         colPoint.SetPieceTypeA(COLPOINT_PIECETYPE_DEFAULT);
-        // as in ProcessLineSphere
         colPoint.SetLightingA(0);
         colPoint.SetDataB(box.m_data);
         fCollisionRatio = 0.0f;
@@ -1054,7 +1050,6 @@ bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPo
         colPoint.SetDataB(box.m_data);
         colPoint.SetSurfaceTypeA(0);
         colPoint.SetPieceTypeA(COLPOINT_PIECETYPE_DEFAULT);
-        // as in ProcessLineSphere
         colPoint.SetLightingA(0);
         colPoint.SetDepth(0.0f);
         fCollisionRatio = fFinalRatio;
@@ -1299,7 +1294,6 @@ bool CCollision::ProcessLineTriangle(const CColLine& line, const CollisionVector
             colPoint.SetLightingB(triangle.m_nLighting);
             colPoint.SetSurfaceTypeA(0);
             colPoint.SetPieceTypeA(COLPOINT_PIECETYPE_DEFAULT);
-            // as in ProcessLineSphere
             colPoint.SetLightingA(0);
             colPoint.SetDepth(0.0f);
 
@@ -1417,7 +1411,6 @@ bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CC
 
     CalculateTrianglePlanes(pColData);
 
-    // optimisation: only the triangles the tree finds along the line, in the same order
     const CColTriangleBvh* pBvh = pColData->GetTriangleBvh();
     int32 nTriangles = pBvh ? pBvh->FindNearLine(lineTransform, s_aNearTriangles) : pColData->m_nNoOfTriangles;
     for (int32 k = 0; k < nTriangles; k++)
@@ -1491,7 +1484,6 @@ bool CCollision::ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, C
     CalculateTrianglePlanes(pColData);
     TempStoredPoly.bValidPolyStored = false;
 
-    // optimisation: only the triangles the tree finds along the line, in the same order
     const CColTriangleBvh* pBvh = pColData->GetTriangleBvh();
     int32 nTriangles = pBvh ? pBvh->FindNearLine(TempLine, s_aNearTriangles) : pColData->m_nNoOfTriangles;
     for (int32 k = 0; k < nTriangles; k++)
@@ -1665,13 +1657,11 @@ static CBox GetSphereBox(const CSphere& sphere)
     return box;
 }
 
-// as ProcessColModels looks for what's near a model
 bool CCollision::IsAnythingNear(CColModel& colModel, const CColSphere& sphere)
 {
     CCollisionData* pColData = colModel.GetCollisionData();
     if (!pColData || !TestSphereBox(sphere, colModel.GetBoundBox()))
         return false;
-    // a few disks aren't worth a look
     if (pColData->m_useDisksNotLines)
         return true;
     for (int32 i = 0; i < pColData->m_nNoOfSpheres; i++)
@@ -1698,7 +1688,6 @@ bool CCollision::IsAnythingNear(CColModel& colModel, const CColSphere& sphere)
     return false;
 }
 
-// around the chosen spheres
 static CBox GetReach(const CColSphere* aSpheres, const int32* aIndices, int32 nIndices)
 {
     CBox reach;
@@ -1878,7 +1867,6 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, const CColModelView& col
         }
         else if (pBvh)
         {
-            // optimisation: only the triangles the tree finds near the sphere, in the same order
             int32 nNear = pBvh->FindNearBox(boxNearA.m_vecMin, boxNearA.m_vecMax, s_aNearTriangles);
             for (int32 k = 0; k < nNear; k++)
             {
@@ -2174,7 +2162,6 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, const CColModelView& col
         {
             CalculateTrianglePlanes(pColDataA);
 
-            // optimisation: only the triangles the tree finds near B's chosen spheres, in the same order
             CBox boxNearB = GetSphereBox(sphereBoundB);
             ShrinkBox(boxNearB, GetReach(aSpheresB, aSphereIndicesB, nNoOfSphereIndicesB));
             const CColTriangleBvh* pBvhA = pColDataA->GetTriangleBvh();
@@ -2608,7 +2595,7 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere* pA, CColSphere* pB)
                 gbTryDoubleSidedCollision = false;
             }
 
-            if (bCollideVehicles && !(pNetGame && pNetGame->m_bDisableVehicleCollisions)) // sa-mp: camera ignores vehicles too
+            if (bCollideVehicles && !(pNetGame && pNetGame->m_bDisableVehicleCollisions))            // sa-mp: camera ignores vehicles too
             {
                 if (CheckCameraCollisionVehicles(X, Y, &bBox, &bSph, pA, pB, pPlayerVel))
                     bCollided = true;

@@ -268,7 +268,6 @@ bool CAESmoothFadeThread::Initialise()
 {
     InitialiseRequestSlots();
 
-    // the thread starts in Start
     m_bSmoothFadesDisabled = false;
     m_bInitialised = true;
     return true;

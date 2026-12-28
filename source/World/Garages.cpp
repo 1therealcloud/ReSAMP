@@ -382,7 +382,6 @@ void CGarage::Update(int32 MyIndex)
 
                         if (IsStaticPlayerCarEntirelyInside())
                         {
-                            // every vehicle is sprayable
                             if (CWorld::Players[CWorld::PlayerInFocus].Score >= RESPRAY_COST || CGarages::RespraysAreFree || !IsPlayerDrivingCar())
                             {
                                 SetState(GSTATE_CLOSING);
@@ -453,7 +452,6 @@ void CGarage::Update(int32 MyIndex)
                                         FindPlayerVehicle()->Fix();
                                     }
 
-                                    // upside down: turn it the right way up (the up and right vectors negated)
                                     if (FindPlayerVehicle()->GetMatrix().zz < 0.0f)
                                     {
                                         FindPlayerVehicle()->GetMatrix().xz = -FindPlayerVehicle()->GetMatrix().xz;
@@ -640,14 +638,13 @@ void CGarage::Update(int32 MyIndex)
                             if (FindPlayerVehicle() &&
                                 (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR || FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
                             {
-                                // bomb shops 1..3 fit bombs 1..3: timed, on ignition, remote
+                                // bomb 1 is timed, 2 goes off on ignition, 3 is remote
                                 FindPlayerVehicle()->BombOnBoard = Type - 1;
                                 FindPlayerVehicle()->pBombOwner = FindPlayerPed();
 
                                 if (Type == GARAGE_BOMBSHOP3)
                                     CGarages::GivePlayerDetonator();
                             }
-                            // no help box (removed from chud), nor the explosives stat
                         }
                         else
                         {
@@ -766,7 +763,6 @@ void CGarage::Update(int32 MyIndex)
         case GARAGE_POLICE_IMPOUND_LA:
         case GARAGE_POLICE_IMPOUND_SF:
         case GARAGE_POLICE_IMPOUND_LV:
-            // only the state: no cars are stored, restored or lined up
             switch (State)
             {
                 case GSTATE_OPEN:

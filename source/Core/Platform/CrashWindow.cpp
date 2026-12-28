@@ -1,4 +1,3 @@
-// bugtrap's crash window
 #define UNICODE
 #define _UNICODE
 #include <windows.h>
@@ -15,7 +14,6 @@
 #include <string>
 #include <vector>
 
-// how many reports stay in the folder
 #define MAX_SAVED_REPORTS 10
 
 static wchar_t s_exeFolder[MAX_PATH];
@@ -25,7 +23,6 @@ static wchar_t s_exeFolder[MAX_PATH];
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, PVOID reserved);
 #endif
 
-// where bugtrap's resources are
 static HMODULE GetBugTrapModule()
 {
 #if defined(BUGTRAP_STATIC)
@@ -78,7 +75,6 @@ static void HidePrivateData()
         FreeEnvironmentStringsW(environment);
     }
 
-    // the server's password
     wchar_t* password = wcsstr(GetCommandLineW(), L" -z ");
     if (!password)
         return;
@@ -99,7 +95,7 @@ static void ShowBugIcon()
     {
         int width = GetSystemMetrics(size == ICON_BIG ? SM_CXICON : SM_CXSMICON);
         int height = GetSystemMetrics(size == ICON_BIG ? SM_CYICON : SM_CYSMICON);
-        SendMessageW(window, WM_SETICON, size, (LPARAM)LoadImageW(GetBugTrapModule(), MAKEINTRESOURCEW(105), IMAGE_ICON, width, height, LR_DEFAULTCOLOR)); // IDI_BUG
+        SendMessageW(window, WM_SETICON, size, (LPARAM)LoadImageW(GetBugTrapModule(), MAKEINTRESOURCEW(105), IMAGE_ICON, width, height, LR_DEFAULTCOLOR));            // IDI_BUG
     }
     SetActiveWindow(window);
 }
@@ -188,7 +184,6 @@ bool ShowCrashWindow(EXCEPTION_POINTERS* pointers, const char* title, const char
     BT_SetFlags(BTF_DETAILEDMODE | BTF_SHOWADVANCEDUI);
     BT_SetDumpType(MiniDumpWithIndirectlyReferencedMemory | MiniDumpWithThreadInfo | MiniDumpWithUnloadedModules);
     BT_AddLogFile(wideLogPath);
-    // back here once it's closed
     BT_SetExitMode(BTEM_EXECUTEHANDLER);
 
     std::wstring message;

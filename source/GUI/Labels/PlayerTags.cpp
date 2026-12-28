@@ -26,7 +26,6 @@ static const float s_distanceHeight = 0.0475f;
 static const float s_heightLift = 0.2f;
 static const float s_fillScale = 0.38461539f;
 
-// what a player's tag keeps between frames
 struct PlayerTagCache
 {
     CRemotePlayer* remote;
@@ -64,7 +63,6 @@ int CPlayerTags::DrawHealthBar(const CVector* position, float health, float armo
     if (armour > 100.0f)
         armour = 100.0f;
 
-    // health sits under the armour bar when the player has armour
     float healthY = armour > 0.0f ? y + 8.0f : y;
     rects[0] = {x - 20.0f, healthY + 18.0f, 41.0f, 6.0f, 0xff000000};
     rects[1] = {x - 19.0f, healthY + 19.0f, 38.0f, 4.0f, 0xff4b0b14};
@@ -113,7 +111,6 @@ void CPlayerTags::DrawLabel(const CVector* position, const PlayerTagCache& label
     font->BeginBatch();
 }
 
-// a tagged player as found this frame, a copy for the drawing
 struct TaggedPlayer
 {
     int id;

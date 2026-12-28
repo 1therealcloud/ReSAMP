@@ -1,8 +1,8 @@
-#include "../../Core/Threading/JobManager.h"
-#include "../AESoundManager.h"
-// for MIN_HORIZONTAL_ACCEL
+#include "AEVehicleAudioEntity.h"
+
 #include "../../Collision/SurfaceTable.h"
 #include "../../Core/Maths/Maths.h"
+#include "../../Core/Threading/JobManager.h"
 #include "../../Core/Timer.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
@@ -22,6 +22,7 @@
 #include "../../World/Weather/Weather.h"
 #include "../../World/World.h"
 #include "../../World/ZoneCull.h"
+#include "../AESoundManager.h"
 #include "../AudioEngine.h"
 #include "../GameAudioEvents.h"
 #include "../Hardware/AEAudioHardware.h"
@@ -30,7 +31,6 @@
 #include "../SoundBankSlots.h"
 #include "../SoundBanks.h"
 #include "../Sounds.h"
-#include "AEVehicleAudioEntity.h"
 #include "AEWeatherAudioEntity.h"
 
 #include <tracy/Tracy.hpp>
@@ -364,7 +364,6 @@ static const tVehicleAudioSettings gVehicleAudioSettings[231] = {
     {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
 };
 
-// the file's tuning values; those worked out from others are set at startup
 static const float AE_VOLUME_TWEAK = 0.0f;
 static const float AE_FADE_OUT_IDLE_STEP = 0.05f;
 static const float AE_FADE_IN_IDLE_STEP = 0.1f;
@@ -384,7 +383,6 @@ static float AE_DUMMY_REV_FREQ_RANGE = AE_DUMMY_REV_MAX_FREQ - AE_DUMMY_REV_MIN_
 static const float AE_DUMMY_REV_MIN_VOL = -4.5f;
 static const float AE_DUMMY_REV_MAX_VOL = 0.0f;
 static float AE_DUMMY_REV_VOL_RANGE = AE_DUMMY_REV_MAX_VOL - AE_DUMMY_REV_MIN_VOL;
-// UpdateGasPedalAudio's steps
 static const float AE_CAR_ENGINE_IN_AIR_STEP_UP = 0.09f;
 static const float AE_CAR_ENGINE_IN_AIR_STEP_DOWN = 0.07f;
 static const float AE_DUMMY_ID_ROLL_OFF = 2.0f;
@@ -487,7 +485,6 @@ static const float AE_BIKE_ENGINE_FREQ_LEAN_FORWARD_INCREASE = 0.1f;
 static const float AE_MIN_WAVE_STRENGTH = 450.0f;
 static const float AE_MAX_WAVE_STRENGTH = 800.0f;
 static const uint32 AE_SPLASH_REPEAT_TIME = 1500;
-// GetVehicleDriveWheelSkidValue's factors, and a value nothing reads
 static const bool bDriveSkidOn = true;
 static const bool bNonDriveSkidOn = true;
 static const float fSkiddingFactor = 1.0f;
@@ -1169,7 +1166,6 @@ void CAEVehicleAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
     {
         int16 i;
 
-        // The sound has finished: forget it
         if (pSound == m_SurfaceSoundPtr)
         {
             m_SurfaceSoundPtr = NULL;
@@ -1237,7 +1233,6 @@ int16 CAEVehicleAudioEntity::RequestBankSlot(int16 BankId)
     int16 FreeSlot;
     int16 Slot;
 
-    // Is the bank already loaded in one of the dummy engine slots? If not, is there a slot nobody uses?
     FreeSlot = -1;
     for (i = 0; i < 10; i++)
     {
@@ -1258,7 +1253,6 @@ int16 CAEVehicleAudioEntity::RequestBankSlot(int16 BankId)
         return -1;
     }
 
-    // Take the unused slots in turn
     for (i = 0; i < 10; i++)
     {
         Slot = (s_NextDummyEngineSlot + i) % 10;
@@ -1321,7 +1315,6 @@ int16 CAEVehicleAudioEntity::DemandBankSlot(int16 BankId)
     FreeSlot = RequestBankSlot(BankId);
     if (FreeSlot == -1)
     {
-        // No free slot: take the one with the fewest users
         MinUsers = s_DummyEngineSlots[0].NumberOfUsers;
         MinUsersSlot = 0;
         for (i = 1; i < 10; i++)
@@ -1912,7 +1905,6 @@ void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(cVehicleParams& VehiclePar
 
     if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
     {
-        // Still loading, or another vehicle has taken the slot over
         if (DoesBankSlotContainThisBank(m_DummySlot, m_DummyEngineBank))
         {
             return;
@@ -2062,7 +2054,6 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams& vp)
         case VEHICLE_TYPE_CAR:
             vp.NumDriveWheelsOnGround = ((CAutomobile*)vp.pVehicle)->m_nDriveWheelsOnGround;
             vp.NumDriveWheelsOnGroundLastFrame = ((CAutomobile*)vp.pVehicle)->m_nDriveWheelsOnGroundLastFrame;
-            // the cast only because Automobile.h still declares m_aWheelState as uint32 (Planes.cpp stores 0 in it)
             vp.pWheelState = (tWheelState*)((CAutomobile*)vp.pVehicle)->m_aWheelState;
             vp.fPrevSpeed = ((CAutomobile*)vp.pVehicle)->fPrevSpeed;
             break;
@@ -4066,7 +4057,6 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams& VehicleParams
     {
         case VEHICLE_TYPE_CAR:
             NumContactWheels = ((CAutomobile*)VehicleParams.pVehicle)->nNoOfContactWheels;
-            // CAutomobile's wheel states are still declared as plain numbers
             pWheelState = (tWheelState*)((CAutomobile*)VehicleParams.pVehicle)->m_aWheelState;
             fGasPedalAudioRevs = ((CAutomobile*)VehicleParams.pVehicle)->m_fGasPedalAudioRevs;
             TotalWheels = 4;
@@ -4291,7 +4281,6 @@ void CAEVehicleAudioEntity::ProcessAircraft(cVehicleParams& vp)
 
     switch (vp.pVehicle->GetModelIndex())
     {
-        // shamal, hydra, at400, androm
         case MODEL_SHAMAL:
         case MODEL_HYDRA:
         case MODEL_AT400:
@@ -4990,7 +4979,6 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams& vp)
 
     xy_normalised = (xy + 1.0f) * 0.5f;
 
-    // a second clamp, as the original
     if (fSpinNorm > 1.0f)
         fSpinNorm = 1.0f;
 
@@ -5080,7 +5068,6 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams& vp)
     CVector PositionRelativeToCamera;
     float fDistanceFromCamera;
 
-    // the rotors don't freeze at their last sound while the slot holds another bank
     if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P))
     {
         for (int16 j = 0; j < AE_SOUND_ENGINE_MAX; j++)
@@ -5092,7 +5079,6 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams& vp)
         return;
 
     pAutomobile = (CAutomobile*)vp.pVehicle;
-    // the rotor speed lives in the second wheel's angular velocity
     fSpinNorm = pAutomobile->m_aWheelAngularVelocity[1] / 0.22f;
 
     fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
@@ -5110,7 +5096,6 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams& vp)
 
     xy_normalised = (xy + 1.0f) * 0.5f;
 
-    // a second clamp, as the original
     if (fSpinNorm > 1.0f)
         fSpinNorm = 1.0f;
 
@@ -5796,7 +5781,6 @@ void CAEVehicleAudioEntity::PlayBicycleSound(int16 SoundType, int16 SlotID, int1
     int16 RandomClang;
     int16 ClangSoundId;
     int16 ClangSoundStartPercent;
-    // the clang sounds, with the percentage they start at
     static int16 RandomClangValues[4][2] = {
         {SND_GENRL_COLLISIONS_BIKE_CRASH1, 38}, {SND_GENRL_COLLISIONS_BIKE_CRASH3, 25}, {SND_GENRL_COLLISIONS_BIKE_CRASH4, 25}, {SND_GENRL_COLLISIONS_BIKE_CRASH5, 50}};
 
@@ -6075,7 +6059,7 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(bool bHornOn, bool bSirenOn, bool bF
         if (m_SirenSoundPtr)
             return;
 
-        if (VehicleParams.pVehicle->GetModelIndex() == MODEL_MRWHOOP) // mrwhoop: the ice cream van's jingle
+        if (VehicleParams.pVehicle->GetModelIndex() == MODEL_MRWHOOP)            // mrwhoop: the ice cream van's jingle
         {
             if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_ICEVAN_P, SND_BANK_SLOT_PLAYER_ENGINE_P))
                 return;
@@ -6631,7 +6615,6 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams& VehicleParams)
             break;
         case MODEL_RCBANDIT:
         case MODEL_RCTIGER:
-            // both arms do the same, as in the original
             if (m_bPlayerDriven)
                 ProcessDummyRCCar(VehicleParams);
             else
@@ -6647,7 +6630,6 @@ void CAEVehicleAudioEntity::ProcessSpecialVehicle(cVehicleParams& VehicleParams)
             ProcessVehicleSkidding(VehicleParams);
             ProcessVehicleFlatTyre(VehicleParams);
             ProcessVehicleSirenAlarmHorn(VehicleParams);
-            // as for the RC cars above
             if (m_bPlayerDriven)
                 ProcessDummyGolfCart(VehicleParams);
             else
@@ -7199,7 +7181,6 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams& vp)
 
     pAutomobile = (CAutomobile*)vp.pVehicle;
 
-    // packer, dozer, dumper, cement truck, andromada and forklift
     nModelIndex = pAutomobile->GetModelIndex();
     if (nModelIndex != MODEL_PACKER && nModelIndex != MODEL_DOZER && nModelIndex != MODEL_DUMPER && nModelIndex != MODEL_CEMENT && nModelIndex != MODEL_ANDROM &&
         nModelIndex != MODEL_FORKLIFT)
@@ -7263,7 +7244,7 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams& vp)
                 fVolume = CAEAudioUtility::AudioLog10(m_fMovingPartSmoothedSpeed) * 20.0f + AE_MOVING_PART_DUMPER_DOWN_VOLUME;
             }
             break;
-        case MODEL_ANDROM: // andromada
+        case MODEL_ANDROM:
             nSlotID = SND_BANK_SLOT_VEHICLE_GEN;
             nBankID = SND_BANK_GENRL_VEHICLE_GEN;
             nSoundID = SND_GENRL_VEHICLE_GEN_LIFT_LOOP;

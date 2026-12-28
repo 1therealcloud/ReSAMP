@@ -1095,7 +1095,7 @@ int8 CRunningScript::ProcessCommands1500To1599(int32 CurrCommand)
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
             {
                 if (pPed->m_pMyVehicle->GetModelIndex() == MODEL_TAXI || pPed->m_pMyVehicle->GetModelIndex() == MODEL_CABBIE)
-                    LatestCmpFlagResult = TRUE; // the Taxi and the Cabbie
+                    LatestCmpFlagResult = TRUE;            // the Taxi and the Cabbie
             }
             UpdateCompareFlag(LatestCmpFlagResult);
             return 0;

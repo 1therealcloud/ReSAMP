@@ -49,7 +49,7 @@
 struct CModImageFile
 {
     std::string absPath;
-    uint64 offset; // in absPath, an archive entry's start
+    uint64 offset;            // in absPath, an archive entry's start
     uint32 sector;
     uint32 sectors;
     uint32 bytes;
@@ -105,9 +105,6 @@ static std::string GetFileStamp(const CModFile& file)
 {
     return file.absPath + "|" + std::to_string(file.offset) + "|" + std::to_string(file.size) + "|" + std::to_string(file.writeTime);
 }
-
-//------------------------------------
-// the image, an sdl stream over the files
 
 static void CloseReadFile()
 {
@@ -306,9 +303,6 @@ bool CModStreaming::OpenImage()
     s_imageIndex = slot;
     return true;
 }
-
-//------------------------------------
-// the entries
 
 // player.img's item names, to tell clothes from new models
 static std::unordered_set<std::string> s_playerItems;
@@ -609,9 +603,6 @@ void CModStreaming::LoadCdDirectory()
     LogTxdParents();
 }
 
-//------------------------------------
-// the refresh, std.stream's Refresher
-
 static bool IsTxd(int32 index)
 {
     return index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL;
@@ -729,7 +720,6 @@ static void ReloadResources(const std::set<int32>& changed)
     auto IsRefreshed = [&refresh](int32 index) { return index >= 0 && refresh.count(index) != 0; };
     auto IsTxdRefreshed = [&refresh](int32 slot) { return slot >= 0 && refresh.count(slot + RESOURCE_ID_TXD) != 0; };
 
-    // the entities made from them
     std::vector<CRefreshPed> peds;
     std::vector<CRefreshVehicle> vehicles;
     std::vector<CObject*> objects;
@@ -797,7 +787,6 @@ static void ReloadResources(const std::set<int32>& changed)
             Pin(index);
     }
 
-    // the entities let go of them
     for (CRefreshVehicle& vehicle : vehicles)
         vehicle.pVehicle->DeleteRwObjectForRefresh(vehicle.saved);
     for (CRefreshPed& ped : peds)
@@ -873,7 +862,6 @@ static void ReloadResources(const std::set<int32>& changed)
     if (numFailed != 0)
         CModLoader::Log("Warning: %d resources failed to load again", numFailed);
 
-    // the entities, made again
     for (CRefreshVehicle& vehicle : vehicles)
     {
         if (IsLoaded(vehicle.pVehicle->GetModelIndex()))

@@ -3,12 +3,11 @@
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Vector.h"
 #include "../Core/Timer.h"
+#include "../FrontEnd/Text.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Peds/Player.h"
-#include "Game.h"
-// for MIN_HORIZONTAL_ACCEL
-#include "../FrontEnd/Text.h"
 #include "Camera/Camera.h"
+#include "Game.h"
 
 #include <tracy/Tracy.hpp>
 

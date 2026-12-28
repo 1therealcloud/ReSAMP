@@ -2851,7 +2851,6 @@ bool CTaskSimpleBeHit::ProcessPed(CPed* pPed)
     }
     if (m_pAnim == NULL)
     {
-        // sa-mp: no gang ped's remark first, sa-mp has no gang peds
         pPed->Say(CONTEXT_GLOBAL_PAIN_LOW, 0, 1.0f, false, false, false);
         StartAnim(pPed);
     }
@@ -3421,7 +3420,7 @@ void CTaskSimpleStealthKill::ManageAnim(CPed* pPed)
     if (pAnimBlock == NULL || !pAnimBlock->m_loaded)
     {
         m_nWaitForAnimCounter += CTimer::GetTimeElapsedInMilliseconds();
-        if (m_nWaitForAnimCounter > STEALTH_KILL_ANIM_WAIT_TIME) // give up after 10 s without the anim block
+        if (m_nWaitForAnimCounter > STEALTH_KILL_ANIM_WAIT_TIME)            // give up after 10 s without the anim block
             m_bIsFinished = true;
         return;
     }

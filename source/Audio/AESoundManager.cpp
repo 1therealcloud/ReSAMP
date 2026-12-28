@@ -530,7 +530,6 @@ bool CAESoundManager::Initialise()
     m_bGiven = m_bStatesNew = m_bStops = false;
     m_pFrameGiven = SDL_CreateSemaphore(0);
     m_pFrameDone = SDL_CreateSemaphore(0);
-    // without it the game does its part itself
     m_pThread = SDL_CreateThread(ThreadMain, "Sound", this);
     if (!m_pThread)
         CLog::Print("! audio: the sound thread couldn't be created: %s", SDL_GetError());
@@ -628,7 +627,6 @@ static float GetOcclusion(CAESound* pSound)
     if (CWorld::ProcessLineOfSight(camPos, end, colPoint, pHit, true, false, false, true, false, true, false, false))
     {
         occlusion = GetSurfaceOcclusion(colPoint.GetSurfaceTypeB());
-        // a light one may have a wall behind it, which the way back meets first
         if (occlusion < 1.0f && CWorld::ProcessLineOfSight(end, camPos, colPoint, pHit, true, false, false, true, false, true, false, false))
             occlusion = CMaths::Max(occlusion, GetSurfaceOcclusion(colPoint.GetSurfaceTypeB()));
     }
@@ -849,7 +847,6 @@ void CAESoundManager::Service(bool bWait)
 
     for (i = 0; i < m_nSoundsInUseEnd; i++)
     {
-        // a sound on its way to the camera doesn't fade yet
         if (m_VirtuallyPlayingSoundList[i].GetCurrentlyInUse() && m_VirtuallyPlayingSoundList[i].GetDelay() == 0)
         {
             m_VirtuallyPlayingSoundList[i].UpdateParameters(m_VirtuallyPlayingSoundList[i].GetPlayTime());
@@ -881,7 +878,6 @@ void CAESoundManager::Service(bool bWait)
         WaitForChannels();
 }
 
-// what became of the sounds in the frame given last, and the time of the ones that aren't on a channel
 void CAESoundManager::TakeStates(int16 TimeElapsed)
 {
     for (int16 i = 0; i < m_nSoundsInUseEnd; i++)
@@ -982,7 +978,7 @@ void CAESoundManager::ServiceChannels()
     const int16 numVoices = (int16)m_frame.nVoices;
     const tAEVoice* aVoices = m_frame.aVoices;
     float afVolumes[MAX_VIRTUAL_SOUNDS];
-    CVector avPositions[MAX_VIRTUAL_SOUNDS]; // the listener's
+    CVector avPositions[MAX_VIRTUAL_SOUNDS];
     bool abOnChannel[MAX_VIRTUAL_SOUNDS] = {};
 
     if (m_frame.reverb.nKind == tAEReverbChange::UNDERWATER)
@@ -1008,7 +1004,6 @@ void CAESoundManager::ServiceChannels()
         }
     }
 
-    // the ones that have ended, were stopped or gave their place to another
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
     {
         m_PrioritisedSoundList[i] = -1;
@@ -1123,7 +1118,6 @@ void CAESoundManager::ServiceChannels()
     AEAudioHardware.ServiceChannels(~(channelsHeld << m_AudioHardwareHandle));
     AEAudioHardware.ServiceBanks();
 
-    // for the game's next frame
     AEAudioHardware.GetVirtualChannelSoundLengths(m_VirtualChannelSoundLengths);
     AEAudioHardware.GetVirtualChannelSoundLoopStartTimes(m_VirtualChannelSoundLoopStartTimes);
     for (i = 0; i < numVoices; i++)

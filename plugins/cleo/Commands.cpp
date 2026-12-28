@@ -22,8 +22,6 @@
 #define ANDOR_ANY_MIN 21
 #define ANDOR_ANY_MAX 28
 
-// handles
-
 static std::unordered_map<int32, FILE*> s_Files;
 static int32 s_nNextFile = 1;
 
@@ -35,7 +33,6 @@ struct tFileSearch
 static std::unordered_map<int32, tFileSearch> s_Searches;
 static int32 s_nNextSearch = 1;
 
-// cleo_call's frames, per script
 struct tScmFunction
 {
     uint8* pReturn;
@@ -196,7 +193,6 @@ static int8 CmdCreateCustomMission(CScript* pScript)
     SetCondition(pScript, pNew != NULL);
     if (pNew)
     {
-        // the mission's locals are the shared ones
         g_scripts->PassParams(pScript, pNew);
         memcpy(g_scripts->GetLocals(pNew), pNew->locals, SCRIPT_TIMERA * sizeof(int32));
     }
@@ -211,7 +207,6 @@ static int8 CmdCreateCustomMission(CScript* pScript)
 // 0A95=0,enable_thread_saving
 static int8 CmdEnableThreadSaving(CScript* pScript)
 {
-    // nothing is saved
     return 0;
 }
 
@@ -440,7 +435,6 @@ static int8 LoadAudioStreamCommon(CScript* pScript, bool b3D)
     const char* pPath = ReadStringArg(pScript);
     if (!pPath)
         pPath = "";
-    // a url goes as it is
     bool bURL = StrNICmp(pPath, "http://", 7) == 0 || StrNICmp(pPath, "https://", 8) == 0;
     int32 handle = g_resamp->GetAudio()->Load(bURL ? pPath : ResolvePath(pPath, resolved, sizeof(resolved)), b3D);
     WriteInt(pScript, handle);
@@ -537,7 +531,6 @@ static int8 CmdCallScmFunction(CScript* pScript)
         SkipArgs(pScript, numParams - CLEO_CALL_ARGS);
 
     pFunction->pReturn = pScript->pc;
-    // the arguments are the new scope's locals, the rest zeroed
     memcpy(pLocals, aArguments, sizeof(aArguments));
     pScript->condition = false;
     pScript->andOr = 0;
@@ -608,7 +601,6 @@ static int8 CmdSetCleoVariable(CScript* pScript)
     return 0;
 }
 
-// 0AB4=2,%2d% = var %1d%
 static int8 CmdGetCleoVariable(CScript* pScript)
 {
     uint32 index = ReadInt(pScript);
@@ -1111,7 +1103,6 @@ static int8 CmdRemoveDynamicGxtEntry(CScript* pScript)
     return 0;
 }
 
-// what the scripts cleo didn't start share
 static tCleoScript s_OtherScripts;
 
 // the next entity in the radius from the slot on, which goes past it. Those with any of the skipped flags aren't it
@@ -1198,7 +1189,6 @@ static int8 CmdFindFirstFile(CScript* pScript)
 {
     char pattern[MAX_STRING_ARG + 1];
     ReadStringArg(pScript, pattern, sizeof(pattern));
-    // the folder and the mask after its last separator
     char* pMask = pattern;
     for (char* p = pattern; *p; p++)
     {

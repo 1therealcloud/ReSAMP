@@ -12,7 +12,6 @@
 #define COL_PLUGIN_MIN_BUFFER 16384
 
 static thread_local std::optional<CColModel>* s_pCollision;
-// what RpClumpRegisterPlugin returns
 static int32 gPluginOffset;
 
 void* ClumpCollisionConstructor(void* pClump, int32 offset, int32 size)

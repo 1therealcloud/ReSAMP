@@ -37,7 +37,6 @@ static const char* const aSwapchainFormats[] = {"bgra8", "rgba8"};
 
 static void OnSettingChanged(CConVarBase& variable);
 
-// eExtraSetting's order
 static CConVarList s_aSettings[] = {
     {"cl_reflex", 0, aReflexModes, "NVIDIA Reflex, lower input latency", CVAR_SAVE, OnSettingChanged},
     {"r_raytracing", false, "Ray traced shadows from the sun and the moon", CVAR_SAVE, OnSettingChanged},
@@ -62,7 +61,6 @@ static CConVarList s_aSettings[] = {
 };
 static_assert(SDL_arraysize(s_aSettings) == NUM_EXTRA_SETTINGS, "settings");
 
-// eExtraMultiplier's order
 static CConVar<float> s_aMultipliers[] = {
     {"r_cloud_speed", 1.0f, 0.0f, 5.0f, "How fast the clouds move", CVAR_SAVE},
     {"r_cloud_coverage", 1.0f, 0.0f, 2.0f, "How much of the sky the volumetric clouds cover", CVAR_SAVE},

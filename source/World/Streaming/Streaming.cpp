@@ -103,7 +103,6 @@ CStreamingFile CStreaming::ms_files[STREAMING_MAX_IMAGES];
 CDirectory* CStreaming::ms_pExtraObjectsDir;
 CLinkList<CEntity*> CStreaming::ms_rwObjectInstances;
 CStreaming::DebugStats CStreaming::ms_debugStats;
-// a channel's file at the streaming's thread
 struct SLoadingFile
 {
     SStreamedFile file;
@@ -228,7 +227,6 @@ void CStreaming::InitImageList()
 
     gGta3ImageIndex = AddImageToList("MODELS\\GTA3.IMG", true);
     gGtaIntImageIndex = AddImageToList("MODELS\\GTA_INT.IMG", true);
-    // one that can't be opened takes no slot
     if (ms_files[1].m_name[0] == '\0')
         FatalError("models\\gta3.img or models\\gta_int.img is missing, the game has to be started from its folder");
 }
@@ -317,7 +315,7 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
         {
             if (CModelInfo::GetModelInfo(info.name, &index) == NULL)
             {
-                info.posn |= imgIndex << 24; // the image's index in the position's top byte
+                info.posn |= imgIndex << 24;            // the image's index in the position's top byte
                 ms_pExtraObjectsDir->AddItem(info);
                 prevModel = -1;
                 continue;
@@ -349,7 +347,7 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
         }
         else if (!StrNICmp(pDot + 1, "DAT", 3))
         {
-            if (sscanf(&info.name[5], "%d", &index) != 1) // the path region's number, after "nodes"
+            if (sscanf(&info.name[5], "%d", &index) != 1)            // the path region's number, after "nodes"
                 isValid = false;
             index += RESOURCE_ID_DAT;
         }
@@ -670,7 +668,7 @@ void CStreaming::Update()
     {
         if (!IsVeryBusy())
         {
-            StreamVehiclesAndPeds(); // sa-mp: no zone peds to stream, nothing spawns them
+            StreamVehiclesAndPeds();            // sa-mp: no zone peds to stream, nothing spawns them
         }
     }
 
@@ -2556,7 +2554,7 @@ bool CStreaming::IsTxdUsedByRequestedModels(int32 txd)
                 if (CModelInfo::GetModelInfo(index)->GetTexDictionary() == txd)
                     return true;
             }
-            else if (index < RESOURCE_ID_COL) // fix: the original tested i
+            else if (index < RESOURCE_ID_COL)
             {
                 if (CTxdStore::GetParentTxdSlot(index - RESOURCE_ID_TXD) == txd)
                     return true;
@@ -2570,7 +2568,7 @@ bool CStreaming::IsTxdUsedByRequestedModels(int32 txd)
                 if (CModelInfo::GetModelInfo(index)->GetTexDictionary() == txd)
                     return true;
             }
-            else if (index < RESOURCE_ID_COL) // fix: the original tested i
+            else if (index < RESOURCE_ID_COL)
             {
                 if (CTxdStore::GetParentTxdSlot(index - RESOURCE_ID_TXD) == txd)
                     return true;

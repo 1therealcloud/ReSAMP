@@ -20,21 +20,17 @@ class BitStream;
 
 struct CNetMessage
 {
-    // the call's, or the packet's
-    uint8 nId = 0;
+    uint8 nId = 0;            // the call's, or the packet's
     bool bCall = false;
-    // false for one whose numbers or lengths make no sense: only the plugins' hook sees it
-    bool bValid = false;
+    bool bValid = false;            // false for one whose numbers or lengths make no sense: only the plugins' hook sees it
     // TickCount() when it came, and the server's time of a packet that has one
     uint32 nCame = 0;
     uint32 nTime = 0;
-    // as it came, for the plugins' hook. a byte more than there is, which the readers may touch
-    std::vector<uint8> aData;
+    std::vector<uint8> aData;            // as it came, for the plugins' hook. a byte more than there is, which the readers may touch
     uint32 nBits = 0;
 
     virtual ~CNetMessage() = default;
 
-    // T is the struct of this id
     template <class T>
     const T& Get() const;
 
@@ -55,14 +51,11 @@ const T& CNetMessage::Get() const
     return static_cast<const TNetMessage<T>*>(this)->data;
 }
 
-// parts of the calls
-
-// a model's texture replaced, or a text drawn on it
 struct SObjectMaterial
 {
     bool bText = false;
     uint8 nIndex = 0;
-    uint32 nColor = 0; // the text's too
+    uint32 nColor = 0;            // the text's too
     uint16 nModel = 0;
     std::string txd, texture;
     uint8 nSize = 0, nFontSize = 0, bBold = 0, nAlign = 0;
@@ -108,8 +101,6 @@ struct SEmptyCall
         return true;
     }
 };
-
-// the server's calls
 
 struct SSetPlayerName
 {
@@ -165,7 +156,7 @@ struct SPlaySound
 struct SSetPlayerWorldBounds
 {
     static constexpr uint8 ID = RPC_ScrSetPlayerWorldBounds;
-    float aBounds[4] = {}; // max x, min x, max y, min y
+    float aBounds[4] = {};            // max x, min x, max y, min y
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -208,7 +199,7 @@ struct SSetVehicleParamsEx
 {
     static constexpr uint8 ID = RPC_ScrSetVehicleParamsEx;
     uint16 nVehicle = 0;
-    uint8 aParams[16] = {}; // engine, lights, alarm, doors, bonnet, boot, objective, the doors' and windows' own
+    uint8 aParams[16] = {};            // engine, lights, alarm, doors, bonnet, boot, objective, the doors' and windows' own
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -334,7 +325,7 @@ struct SPlayAudioStream
     std::string url;
     CVector vecPos = CVector(0.0f, 0.0f, 0.0f);
     float fRadius = 0.0f;
-    uint8 bUsePos = 0; // a whole byte on the wire (sa-mp's ReadBits 8), not a bool bit
+    uint8 bUsePos = 0;            // a whole byte on the wire (sa-mp's ReadBits 8), not a bool bit
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -624,7 +615,7 @@ struct SAttachCameraToObject
 struct SInterpolateCamera
 {
     static constexpr uint8 ID = RPC_ScrInterpolateCamera;
-    bool bMove = false; // else it's what the camera looks at
+    bool bMove = false;            // else it's what the camera looks at
     CVector vecFrom = CVector(0.0f, 0.0f, 0.0f), vecTo = CVector(0.0f, 0.0f, 0.0f);
     int32 nTime = 0;
     uint8 nMode = 0;
@@ -645,7 +636,7 @@ struct SSetObjectMaterial
 {
     static constexpr uint8 ID = RPC_ScrSetObjectMaterial;
     uint16 nObject = 0;
-    std::vector<SObjectMaterial> materials; // one, none if it's no use
+    std::vector<SObjectMaterial> materials;            // one, none if it's no use
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -858,7 +849,7 @@ struct SPlayCrimeReport
 {
     static constexpr uint8 ID = RPC_ScrPlayCrimeReport;
     uint16 nSuspect = 0;
-    uint32 bInVehicle = 0; // read as 4 bytes
+    uint32 bInVehicle = 0;            // read as 4 bytes
     int32 nVehicleModel = 0;
     uint32 nVehicleColor = 0, nCrime = 0;
     CVector vecPos = CVector(0.0f, 0.0f, 0.0f);
@@ -871,7 +862,7 @@ struct SSetPlayerAttachedObject
     static constexpr uint8 ID = RPC_ScrSetPlayerAttachedObject;
     uint16 nPlayer = 0;
     int32 nIndex = 0;
-    bool bCreate = false; // else it's taken off
+    bool bCreate = false;            // else it's taken off
     NET_ATTACHED_OBJECT object = {};
 
     bool Read(RakNet::BitStream& bs);
@@ -931,7 +922,7 @@ struct SSetNumberPlate
 struct STogglePlayerSpectating
 {
     static constexpr uint8 ID = RPC_ScrTogglePlayerSpectating;
-    uint32 bToggle = 0; // read as 4 bytes
+    uint32 bToggle = 0;            // read as 4 bytes
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -997,7 +988,7 @@ struct SShowTextDraw
     static constexpr uint8 ID = RPC_ScrShowTextDraw;
     uint16 nTextDraw = 0;
     TEXT_DRAW_TRANSMIT format = {};
-    uint16 nLength = 0; // one too long comes without its text
+    uint16 nLength = 0;            // one too long comes without its text
     std::string text;
 
     bool Read(RakNet::BitStream& bs);
@@ -1035,7 +1026,7 @@ struct SInitGame
 {
     static constexpr uint8 ID = RPC_ScrInitGame;
     bool bZoneNames = false, bUseCJWalk = false;
-    bool bAllowWeapons = false, bLimitGlobalChatRadius = false; // sent, but the client has no use for these
+    bool bAllowWeapons = false, bLimitGlobalChatRadius = false;            // sent, but the client has no use for these
     float fGlobalChatRadius = 0.0f;
     bool bStuntBonus = false;
     float fNameTagDrawDistance = 0.0f;
@@ -1052,7 +1043,7 @@ struct SInitGame
     int32 nOnfootSendRate = 0, nIncarSendRate = 0, nFiringSendRate = 0, nSendMultiplier = 0, nLagCompensation = 0;
     std::string hostName;
     uint8 aVehicleModels[212] = {};
-    uint32 bVehicleFriendlyFire = 0; // read as 4 bytes
+    uint32 bVehicleFriendlyFire = 0;            // read as 4 bytes
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -1134,7 +1125,7 @@ struct SSetWeather
 struct SSetPlayerSkin
 {
     static constexpr uint8 ID = RPC_ScrSetPlayerSkin;
-    uint32 nPlayer = 0; // sa-mp compares the whole dword with the local id
+    uint32 nPlayer = 0;            // sa-mp compares the whole dword with the local id
     int32 nModel = 0;
 
     bool Read(RakNet::BitStream& bs);
@@ -1328,8 +1319,6 @@ struct SSetActorHealth
 
     bool Read(RakNet::BitStream& bs);
 };
-
-// packets
 
 struct SAuthKey
 {

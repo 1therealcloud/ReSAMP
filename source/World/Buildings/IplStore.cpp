@@ -22,11 +22,9 @@
 #include "Building.h"
 #include "RemovedBuildings.h"
 
-#include <new>
-// the original defined dinput.h's GUIDs here; the input is sdl's, so they're gone
-
 #include <tracy/Tracy.hpp>
 
+#include <new>
 #include <string.h>
 
 // a binary IPL's header has 32-bit offsets where CIPLFileBinaryHeader has pointers, so it's read field by field
@@ -269,7 +267,6 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
                                 pEntity->SetLod(NULL);
                             }
 
-                            // RemoveBuildingForPlayer keeps a covered entity out of the world
                             if (CanAddIplEntity(pEntity))
                                 pEntity->Add();
                             IncludeEntity(index, pEntity);
@@ -285,7 +282,6 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
     return true;
 }
 
-// rect is unused
 bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
 {
     IplDef* pIplDef = ms_pPool->GetSlot(index);
@@ -349,7 +345,6 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
                 if (pModelInfo->GetLodDistanceUnscaled() > 150.0f)
                     pIplDef->largeIpl = true;
 
-                // RemoveBuildingForPlayer keeps a covered entity out of the world
                 if (CanAddIplEntity(pEntity))
                     pEntity->Add();
                 IncludeEntity(index, pEntity);
@@ -412,7 +407,6 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
                             if (pModelInfo->GetLodDistanceUnscaled() > 150.0f)
                                 pIplDef->largeIpl = true;
 
-                            // RemoveBuildingForPlayer keeps a covered entity out of the world
                             if (CanAddIplEntity(pEntity))
                                 pEntity->Add();
                             IncludeEntity(index, pEntity);

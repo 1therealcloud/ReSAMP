@@ -2,13 +2,10 @@
 
 #include "_types.h"
 
-// the time step is a 50th of a second (20 ms): a speed per step times this is per second
-#define TIMER_STEPS_PER_SECOND 50.0f
-// the time step of one frame at 30 fps, the rate the game's per-frame logic was tuned at
-#define TIMER_STEP_AT_30FPS (TIMER_STEPS_PER_SECOND / 30.0f)
+#define TIMER_STEPS_PER_SECOND 50.0f                                    // the time step is a 50th of a second (20 ms): a speed per step times this is per second
+#define TIMER_STEP_AT_30FPS (TIMER_STEPS_PER_SECOND / 30.0f)            // the time step of one frame at 30 fps, the rate the game's per-frame logic was tuned at
 
-// milliseconds, wrapping at 32 bits as GetTickCount does (the network code compares these by subtraction)
-uint32 TickCount();
+uint32 TickCount();            // milliseconds, wrapping at 32 bits as GetTickCount does (the network code compares these by subtraction)
 
 class CTimer
 {
@@ -121,7 +118,5 @@ public:
     static void EndUserPause();
 };
 
-// either pause
 #define TIMER_PAUSED (CTimer::m_UserPause || CTimer::m_CodePause)
-// neither pause
 #define TIMER_NOT_PAUSED (!CTimer::m_UserPause && !CTimer::m_CodePause)

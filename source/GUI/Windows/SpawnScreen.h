@@ -11,10 +11,8 @@ enum
     SPAWN_BUTTON_SPAWN = 2
 };
 
-// class selection input, handled by the local player's class selection in the netcode
-typedef void (*SpawnScreenButtonProc)(int button);
+typedef void (*SpawnScreenButtonProc)(int button);            // class selection input, handled by the local player's class selection in the netcode
 
-// samp's spawn dialog (gui.cpp's second dialog): 310x40, << >> Spawn
 class CSpawnScreen
 {
 public:
@@ -27,7 +25,6 @@ public:
 
     void ResetDialogControls(CDXUTDialog* dialog);
     void Show(bool show);
-    // its place on the screen
     void Recalc();
     bool IsVisible()
     {
@@ -40,7 +37,6 @@ public:
     {
         m_pButtonProc = proc;
     }
-    // samp's ClientGuiSpawnEvent
     void OnButton(int id);
 };
 

@@ -1,4 +1,3 @@
-// the platform layer's linux only parts: /proc and inotify
 #include "platform.h"
 
 #include <dirent.h>
@@ -45,12 +44,12 @@ bool DebuggerAttached()
 
 struct DirectoryWatcher
 {
-    int notify; // the inotify instance
-    int stop;   // an eventfd, readable once stopped
+    int notify;            // the inotify instance
+    int stop;              // an eventfd, readable once stopped
     std::string path;
     // the watched folders by their watch, with their paths in the folder ("" for itself)
     std::unordered_map<int, std::string> folders;
-    bool scanned; // the subfolders are watched from the first wait, on the waiting thread
+    bool scanned;            // the subfolders are watched from the first wait, on the waiting thread
 };
 
 static const uint32_t WATCH_EVENTS = IN_CREATE | IN_DELETE | IN_MODIFY | IN_ATTRIB | IN_MOVED_FROM | IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF | IN_ONLYDIR;
@@ -87,7 +86,6 @@ static void WatchFolder(DirectoryWatcher* watcher, const std::string& relPath, i
     closedir(dir);
 }
 
-// a folder moved away and its subfolders
 static void UnwatchFolder(DirectoryWatcher* watcher, const std::string& relPath)
 {
     for (auto it = watcher->folders.begin(); it != watcher->folders.end();)
@@ -189,7 +187,6 @@ eWatchResult WaitDirectoryWatcher(DirectoryWatcher* watcher, int32_t timeoutMs, 
             std::string relPath = it->second.empty() ? std::string(event->name) : it->second + "/" + event->name;
             if (event->mask & IN_ISDIR)
             {
-                // a folder's own times
                 if (event->mask & IN_ATTRIB)
                     continue;
                 if (event->mask & IN_MOVED_FROM)
@@ -251,7 +248,6 @@ int32_t GetNumPhysicalCores()
 
 void SetCurrentThreadName(const char* name)
 {
-    // a longer one is refused
     char text[16];
     snprintf(text, sizeof(text), "%s", name);
     pthread_setname_np(pthread_self(), text);

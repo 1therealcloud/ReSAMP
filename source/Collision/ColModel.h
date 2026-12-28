@@ -13,10 +13,8 @@ class CColTriangle;
 class CColTrianglePlane;
 class CColTriangleBvh;
 
-// the box, then the sphere
 class CBoundingBox
 {
-    // CWorld::ProcessLineOfSightSectorList grows and shrinks a col model's box and sphere directly
     friend class CWorld;
     CBox m_boxBound;
     CSphere m_sphereBound;
@@ -146,8 +144,7 @@ public:
     void GetShadTrianglePoint(CVector& pt, int32 index) const;
     void CalculateTrianglePlanes();
     void RemoveTrianglePlanes();
-    // optimisation: the triangles' tree, kept after the planes; null with no planes or few triangles
-    CColTriangleBvh* GetTriangleBvh();
+    CColTriangleBvh* GetTriangleBvh();            // optimisation: the triangles' tree, kept after the planes; null with no planes or few triangles
     // the count and the sections come right before the triangles here
     int32 GetNoOfColModelSections()
     {
@@ -159,15 +156,13 @@ public:
     }
 };
 
-// 0x30 bytes, the col model pool's stride
 class CColModel : public CBoundingBox
 {
 public:
-    uint16 m_level; // the col slot, there can be more than 255
+    uint16 m_level;            // the col slot, there can be more than 255
     uint8 m_hasCollisionVolumes : 1;
     uint8 m_useSingleAlloc : 1;
-    // the constructor sets it and the destructor frees the data only when it's set
-    uint8 m_deleteUncompressed : 1;
+    uint8 m_deleteUncompressed : 1;            // the constructor sets it and the destructor frees the data only when it's set
     CCollisionData* m_pColData;
     void SetLevel(uint16 level)
     {
@@ -183,7 +178,6 @@ public:
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
     CColModel& operator=(const CColModel& cCol);
-    // its bounds and its data, which the other has no more
     void Take(CColModel& other);
     void AllocateData();
     void AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, int32 numVertices, int32 numTriangles, bool bUseDisksNotLines);
@@ -205,8 +199,7 @@ class CColModelView : public CBoundingBox
 public:
     CCollisionData* m_pColData;
     int32 m_nNoOfTriangles;
-    // or disks
-    int32 m_nNoOfLines;
+    int32 m_nNoOfLines;            // or disks
     const CColLine* m_pLineArray;
 
     CColModelView(CColModel& colModel) : CBoundingBox(colModel), m_pColData(colModel.m_pColData), m_nNoOfTriangles(0), m_nNoOfLines(0), m_pLineArray(NULL)
