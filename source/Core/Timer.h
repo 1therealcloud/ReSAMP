@@ -74,6 +74,11 @@ public:
         uint32 counter = m_FrameCounter30 + period - offset;
         return counter / period != (counter - ms_nTicks30) / period;
     }
+    // what `now > last + ms` takes at 30 fps, where it's seen only once a frame: the first whole frame past it
+    static uint32 GetIntervalAt30(uint32 ms)
+    {
+        return (ms * 30 / 1000 + 1) * 1000 / 30;
+    }
     // the same in real time, running while paused as m_FrameCounter does, for presentation (hud and menu flashes)
     static uint32 ms_nRealTicks30;
     static uint32 m_RealFrameCounter30;

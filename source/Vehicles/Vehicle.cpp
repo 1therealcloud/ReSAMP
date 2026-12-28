@@ -5029,8 +5029,7 @@ uint32 CVehicle::GetPlaneGunsRateOfFire()
             iMillisecs = 100;
             break;
     }
-    iMillisecs = (int32)(iMillisecs / fMultiplier);
-    return iMillisecs;
+    return CTimer::GetIntervalAt30((uint32)(iMillisecs / fMultiplier));
 }
 
 CVector CVehicle::GetPlaneGunsPosition(int num)
@@ -5099,7 +5098,7 @@ uint32 CVehicle::GetPlaneOrdnanceRateOfFire(eOrdnanceType iType)
             iMillisecs = 350;
             break;
     }
-    return (int32)(iMillisecs / fMultiplier);
+    return CTimer::GetIntervalAt30((uint32)(iMillisecs / fMultiplier));
 }
 
 CVector CVehicle::GetPlaneOrdnancePosition(eOrdnanceType iType)
@@ -5360,7 +5359,8 @@ void CVehicle::DoPlaneGunFireFX(CWeapon* weapon, CVector& gunOffset, CVector& ws
 
 void CVehicle::FirePlaneGuns()
 {
-    if (GetPlaneNumGuns() != 0 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + GetPlaneGunsRateOfFire())
+    const uint32 nInterval = GetPlaneGunsRateOfFire();
+    if (GetPlaneNumGuns() != 0 && CTimer::GetTimeInMilliseconds() >= TimeOfLastShotFired + nInterval)
     {
         eWeaponType iWeaponType;
         bool bDualCannons;
@@ -5432,7 +5432,11 @@ void CVehicle::FirePlaneGuns()
 
         AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE_PLANE, iWeaponType, this);
 
-        TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
+        // a burst keeps its rate: the part of a frame a shot was late by counts for the next one
+        if (CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired < 2 * nInterval)
+            TimeOfLastShotFired += nInterval;
+        else
+            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds();
     }
 }
 
@@ -5440,7 +5444,7 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
 
-    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() >= iLastTime + GetPlaneOrdnanceRateOfFire(iType))
     {
         eWeaponType iWeaponType = WEAPONTYPE_ROCKETLAUNCHER;
         // bDualCannons doesn't start false
@@ -5540,7 +5544,7 @@ CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* pPreferredExi
 void CVehicle::FireHeatSeakingMissile(CEntity* pTarget, eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
-    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() >= iLastTime + GetPlaneOrdnanceRateOfFire(iType))
     {
         CVector vecFirePos = GetPosition();
         CVector vecOffset = GetPlaneOrdnancePosition(iType);
@@ -5567,7 +5571,7 @@ void CVehicle::FireHeatSeakingMissile(CEntity* pTarget, eOrdnanceType iType, boo
 void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
-    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() >= iLastTime + GetPlaneOrdnanceRateOfFire(iType))
     {
         CVector vecFirePos = GetPosition();
         CVector vecOffset = GetPlaneOrdnancePosition(iType);

@@ -2347,7 +2347,7 @@ void CVehicle::FireFixedMachineGuns()
 {
     CVector Temp, StartCoors, EndCoors;
 
-    if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + FIXED_MACHINE_GUN_FIRE_TIME)
+    if (CTimer::GetTimeInMilliseconds() >= TimeOfLastShotFired + CTimer::GetIntervalAt30(FIXED_MACHINE_GUN_FIRE_TIME))
     {
         float ForwardX, ForwardY, Length;
 
