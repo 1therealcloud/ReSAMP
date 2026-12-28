@@ -348,9 +348,6 @@ void CShadows::StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVecto
 #include "RtShadows.h"
 #include "StencilShadows.h"
 
-// a stencil shadow's volume ends 40 m from an aircraft along the light, that's at least this far down
-static const float STENCIL_SHADOW_FLYING_DEPTH = 24.0f;
-
 // the vehicle's stencil shadow is on the ground: an aircraft may be too high up for it
 static bool IsStencilShadowOnGround(CVehicle* pVehicle, VEH_SHD_TYPE VehicleShadowType)
 {
@@ -361,7 +358,7 @@ static bool IsStencilShadowOnGround(CVehicle* pVehicle, VEH_SHD_TYPE VehicleShad
     CColPoint colPoint;
     CEntity* pGround = NULL;
     const CVector& vecPos = pVehicle->GetPosition();
-    return CWorld::ProcessVerticalLine(vecPos, vecPos.z - STENCIL_SHADOW_FLYING_DEPTH, colPoint, pGround, true, false, false, false, true, false, NULL);
+    return CWorld::ProcessVerticalLine(vecPos, GetStencilShadowBottom(pVehicle), colPoint, pGround, true, false, false, false, true, false, NULL);
 }
 
 void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleShadowType)

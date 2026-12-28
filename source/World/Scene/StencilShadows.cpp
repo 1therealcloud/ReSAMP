@@ -336,6 +336,17 @@ bool HasStencilShadow(CEntity* pEntity)
     return pObject && pObject->m_nNumIndices > 0;
 }
 
+float GetStencilShadowBottom(CEntity* pEntity)
+{
+    float fBottom = pEntity->GetPosition().z;
+    if (const CStencilShadowObject* pObject = FindStencilShadowObject(pEntity))
+    {
+        for (int32 i = 0; i < pObject->m_nNumPoints * 2; i++)
+            fBottom = MIN(fBottom, pObject->m_pVertices[i].z);
+    }
+    return fBottom;
+}
+
 inline void MoveStencilShadowObject(CStencilShadowObject** ppFrom, CStencilShadowObject** ppTo, CStencilShadowObject* pObject);
 static void RenderStencilShadowVolumes(bool bFirstPass);
 
