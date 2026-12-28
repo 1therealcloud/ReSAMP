@@ -954,10 +954,27 @@ void CVehicleModelInfo::ConvertAnimFileIndex()
     m_animFileIndex = (char*)(intptr_t)index;
 }
 
+// parts misspelt in the stock models (dft30's wheel, uranus' lights, dumper's axles, the boats' radars and marquis' rudder)
+static void FixFrameNames(rw::Clump* pClump)
+{
+    static const char* const aNames[][2] = {
+        {"wheel_lm", "wheel_lm_dummy"},      {"tailights", "taillights"},       {"tailights2", "taillights2"},     {"transmision_f", "transmission_f"},
+        {"transmision_r", "transmission_r"}, {"boat_moving", "boat_moving_hi"}, {"boat_rudder", "boat_rudder_hi"},
+    };
+
+    for (const auto& name : aNames)
+    {
+        rw::Frame* pFrame = CClumpModelInfo::GetFrameFromName(pClump, name[0]);
+        if (pFrame && !CClumpModelInfo::GetFrameFromName(pClump, name[1]))
+            SetFrameNodeName(pFrame, name[1]);
+    }
+}
+
 void CVehicleModelInfo::SetClump(rw::Clump* pClump)
 {
     m_pStructure = new CVehicleStructure;
 
+    FixFrameNames(pClump);
     CClumpModelInfo::SetClump(pClump);
     SetAtomicRenderCallbacks();
     SetFrameIds(ms_vehicleDescs[m_vehicleType].pAssocArray);
