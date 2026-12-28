@@ -1545,8 +1545,8 @@ bool CStreaming::HandleMissingFile(int32 index)
 int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 {
     CStreamingInfo *pRequest, *pNextRequest;
-    uint32 nextPosnOnCd = -1;
-    uint32 firstPosnOnCd = -1;
+    uint32 nextPosnOnCd = (uint32)-1;
+    uint32 firstPosnOnCd = (uint32)-1;
     int32 firstOnCdIndex = -1;
     int32 nextOnCdIndex = -1;
     int32 index;
@@ -2702,7 +2702,7 @@ void CStreaming::RequestSpecialModel(int32 index, const char* pName, int32 flags
             pPed = CPools::GetPedPool().GetSlot(PoolIndex);
             if (pPed)
             {
-                if (pPed->GetModelIndex() == index)
+                if ((int32)pPed->GetModelIndex() == index)
                 {
                     if (pPed->IsPlayer() == false)
                     {
@@ -2720,7 +2720,7 @@ void CStreaming::RequestSpecialModel(int32 index, const char* pName, int32 flags
             pObj = CPools::GetObjectPool().GetSlot(PoolIndex);
             if (pObj)
             {
-                if (pObj->GetModelIndex() == index)
+                if ((int32)pObj->GetModelIndex() == index)
                 {
                     if (pObj->CanBeDeleted())
                     {
@@ -2781,7 +2781,7 @@ void CStreaming::RequestFile(int32 index, int32 posn, int32 size, int32 image, i
 
     if (ms_aInfoForModel[index].GetCdPosnAndSize(oldPosn, oldSize))
     {
-        if (oldPosn == posn && oldSize == size)
+        if (oldPosn == (uint32)posn && oldSize == (uint32)size)
         {
             RequestModel(index, flags);
             return;

@@ -245,7 +245,7 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
             NewZ = *(float*)&ScriptParams[2];
             if (NewZ <= SCRIPT_FIND_GROUND_Z)
                 NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-            float Radius = *(float*)&ScriptParams[3];
+            Radius = *(float*)&ScriptParams[3];
             ModelIndex = ScriptParams[4];
             if (ModelIndex < 0)
                 ModelIndex = CTheScripts::UsedObjectArray[-ModelIndex].Index;
@@ -392,9 +392,9 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
             const int iPedID = ScriptParams[0];
             const int iVehicleID = ScriptParams[1];
             pVehicle = CPools::GetVehiclePool().GetAt(iVehicleID);
-            CTaskSimpleCarSetPedInAsDriver* pTask = new CTaskSimpleCarSetPedInAsDriver(pVehicle, NULL);
-            pTask->SetIsWarpingPedIntoCar();
-            GivePedScriptedTask(iPedID, pTask, CurrCommand);
+            CTaskSimpleCarSetPedInAsDriver* pDriverTask = new CTaskSimpleCarSetPedInAsDriver(pVehicle, NULL);
+            pDriverTask->SetIsWarpingPedIntoCar();
+            GivePedScriptedTask(iPedID, pDriverTask, CurrCommand);
             return 0;
         }
         case COMMAND_TASK_WARP_CHAR_INTO_CAR_AS_PASSENGER:
@@ -407,9 +407,9 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
             const int iSeat = ScriptParams[2];
             if (iSeat >= 0)
                 iTargetDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, iSeat);
-            CTaskSimpleCarSetPedInAsPassenger* pTask = new CTaskSimpleCarSetPedInAsPassenger(pVehicle, iTargetDoor, NULL);
-            pTask->SetIsWarpingPedIntoCar();
-            GivePedScriptedTask(iPedID, pTask, CurrCommand);
+            CTaskSimpleCarSetPedInAsPassenger* pPassengerTask = new CTaskSimpleCarSetPedInAsPassenger(pVehicle, iTargetDoor, NULL);
+            pPassengerTask->SetIsWarpingPedIntoCar();
+            GivePedScriptedTask(iPedID, pPassengerTask, CurrCommand);
             return 0;
         }
         case COMMAND_SWITCH_COPS_ON_BIKES:
@@ -564,7 +564,6 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
         case COMMAND_GET_RANDOM_CAR_IN_SPHERE_NO_SAVE:
         {
             CollectParameters(5);
-            CVector CentreVec;
             CentreVec.x = *(float*)&ScriptParams[0];
             CentreVec.y = *(float*)&ScriptParams[1];
             CentreVec.z = *(float*)&ScriptParams[2];
@@ -581,7 +580,7 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
                     {
                         if (!pVehicle->GetIsLawEnforcer())
                         {
-                            if ((pVehicle->GetModelIndex() == ScriptParams[4] || ScriptParams[4] < 0) && pVehicle->CanBeDeleted())
+                            if (((int32)pVehicle->GetModelIndex() == ScriptParams[4] || ScriptParams[4] < 0) && pVehicle->CanBeDeleted())
                             {
                                 TempVec = pVehicle->GetPosition();
                                 VecDiff = TempVec - CentreVec;
@@ -903,7 +902,6 @@ int8 CRunningScript::ProcessCommands1900To1999(int32 CurrCommand)
     rw::Matrix* pRwMatrix;
     rw::Matrix temp_matrix;
 
-    bool bFoundBeatInfo = false;
     float MaxX;
     float MaxY;
     float MaxZ;
@@ -1223,9 +1221,9 @@ int8 CRunningScript::ProcessCommands1900To1999(int32 CurrCommand)
             const int iProgress2 = ScriptParams[3];
             if (iTaskID >= 0 && iTaskID < CTaskSequences::MAX_NUM_SEQUENCE_TASKS)
             {
-                CTaskComplexUseSequence* pTask = new CTaskComplexUseSequence(iTaskID);
-                pTask->SetProgress(iProgress1, iProgress2);
-                GivePedScriptedTask(iPedID, pTask, CurrCommand);
+                CTaskComplexUseSequence* pSequenceTask = new CTaskComplexUseSequence(iTaskID);
+                pSequenceTask->SetProgress(iProgress1, iProgress2);
+                GivePedScriptedTask(iPedID, pSequenceTask, CurrCommand);
             }
             return 0;
         }
@@ -1251,11 +1249,11 @@ int8 CRunningScript::ProcessCommands1900To1999(int32 CurrCommand)
 
             int iProgress1 = -1;
             int iProgress2 = -1;
-            const CTask* pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
-            if (CPedScriptedTaskRecord::GetStatus(pPed, COMMAND_PERFORM_SEQUENCE_TASK) != CPedScriptedTaskRecordData::EVENT_STAGE && pTask &&
-                pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SEQUENCE)
+            const CTask* pPrimaryTask = pPed->GetPedIntelligence()->GetTaskPrimary();
+            if (CPedScriptedTaskRecord::GetStatus(pPed, COMMAND_PERFORM_SEQUENCE_TASK) != CPedScriptedTaskRecordData::EVENT_STAGE && pPrimaryTask &&
+                pPrimaryTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SEQUENCE)
             {
-                const CTaskComplexUseSequence* pTaskSequence = (const CTaskComplexUseSequence*)pTask;
+                const CTaskComplexUseSequence* pTaskSequence = (const CTaskComplexUseSequence*)pPrimaryTask;
                 iProgress1 = pTaskSequence->GetProgress1();
 
                 const CTask* pSubTask = pTaskSequence->GetSubTask();

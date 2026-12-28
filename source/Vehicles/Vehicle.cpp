@@ -1021,8 +1021,8 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
 
     if (fStopSpeedAlongForward != 0.0f || fStopSpeedAlongRight != 0.0f)
     {
-        CVector vecSpeed = vecRight * fStopSpeedAlongRight + vecForward * fStopSpeedAlongForward;
-        CVector vecRotSpeed = vecSpeed;
+        CVector vecStopSpeed = vecRight * fStopSpeedAlongRight + vecForward * fStopSpeedAlongForward;
+        CVector vecRotSpeed = vecStopSpeed;
         bool bUseAltRotSpeed = false;
 
         if (pHandling->fSuspensionAntiDive > 0.0f)
@@ -1039,10 +1039,10 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
             }
         }
 
-        CVector vecNormalisedSpeed = vecSpeed;
+        CVector vecNormalisedSpeed = vecStopSpeed;
         CVector vecNormalisedRotSpeed = vecRotSpeed;
 
-        float fSpeedAlongNormal = vecSpeed.Magnitude();
+        float fSpeedAlongNormal = vecStopSpeed.Magnitude();
         float fRotSpeedAlongNormal = fSpeedAlongNormal;
         if (bUseAltRotSpeed)
             fRotSpeedAlongNormal = vecRotSpeed.Magnitude();
@@ -1217,11 +1217,11 @@ void CVehicle::ProcessBikeWheel(CVector& vecForward, CVector& vecRight, CVector&
 
     if (fStopSpeedAlongForward != 0.0f || fStopSpeedAlongRight != 0.0f)
     {
-        CVector vecSpeed = vecRight * fStopSpeedAlongRight + vecForward * fStopSpeedAlongForward;
-        CVector vecNormalisedSpeed = vecSpeed;
+        CVector vecStopSpeed = vecRight * fStopSpeedAlongRight + vecForward * fStopSpeedAlongForward;
+        CVector vecNormalisedSpeed = vecStopSpeed;
         vecNormalisedSpeed.Normalise();
 
-        float fSpeedAlongNormal = vecSpeed.Magnitude();
+        float fSpeedAlongNormal = vecStopSpeed.Magnitude();
 
         float fMass = m_fMass;
         float fMassRot = 1.0f / (1.0f / m_fMass + (CrossProduct(vecOffset, vecNormalisedSpeed).MagnitudeSqr() / m_fTurnMass));
@@ -1631,7 +1631,7 @@ bool CVehicle::IsPassenger(int iModelIndex) const
 
     for (i = 0; i < MAX_PASSENGERS; i++)
     {
-        if (pPassengers[i] && pPassengers[i]->GetModelIndex() == iModelIndex)
+        if (pPassengers[i] && (int32)pPassengers[i]->GetModelIndex() == iModelIndex)
             return true;
     }
     return false;
@@ -1658,7 +1658,7 @@ bool CVehicle::IsDriver(const CPed* pPed) const
 
 bool CVehicle::IsDriver(int iModelIndex) const
 {
-    if (pDriver && pDriver->GetModelIndex() == iModelIndex)
+    if (pDriver && (int32)pDriver->GetModelIndex() == iModelIndex)
         return true;
     return false;
 }
@@ -4324,7 +4324,7 @@ rw::Atomic* RemoveUpgradeCB(rw::Atomic* pAtomic, void* data)
     {
         CAtomicModelInfo* pUpgradeInfo = (CAtomicModelInfo*)CVisibilityPlugins::GetModelInfo(pAtomic);
         int32 upgrade = pUpgradeInfo->GetUpgradeId();
-        if ((uint32)(uintptr_t)data == upgrade && !pUpgradeInfo->GetIsReplacementUpgrade())
+        if ((int32)(intptr_t)data == upgrade && !pUpgradeInfo->GetIsReplacementUpgrade())
         {
             CBaseModelInfo* pModel = CVisibilityPlugins::GetModelInfo(pAtomic);
             rw::Frame* pFrame = pAtomic->getFrame();

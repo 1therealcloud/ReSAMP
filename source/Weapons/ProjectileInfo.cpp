@@ -466,12 +466,12 @@ void CProjectileInfo::Update()
                     float rocketSpeed = moveVec.Magnitude();
                     int32 numParticles = CTimer::GetTicks30() ? MAX(1, (int32)rocketSpeed) : 0;
 
-                    for (int32 i = 0; i < numParticles; i++)
+                    for (int32 j = 0; j < numParticles; j++)
                     {
                         fxMults.m_red = fxMults.m_green = fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.25f, 0.5f);
                         fxMults.m_life = CGeneral::GetRandomNumberInRange(0.08f, 0.12f);
 
-                        CVector pos = pProj->GetPosition() - moveVec * (1.0f - (float)i / numParticles);
+                        CVector pos = pProj->GetPosition() - moveVec * (1.0f - (float)j / numParticles);
 
                         CVector vecRand;
                         vecRand.x = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);

@@ -418,7 +418,7 @@ void CBike::SetupSuspensionLines()
     {
         float MIN_CLEARANCE_ON_MODEL = 0.25f;
         float fMinPos = MIN_CLEARANCE_ON_MODEL - m_fHeightAboveRoad;
-        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+        for (i = 0; i < pColData->m_nNoOfSpheres; i++)
         {
             if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius < fMinPos)
             {
@@ -1016,7 +1016,7 @@ void CBike::ProcessControl()
                 ((CPlayerPed*)pDriver)->ResetPlayerBreath();
             else
             {
-                for (int32 i = 0; i < m_nMaxPassengers; i++)
+                for (i = 0; i < m_nMaxPassengers; i++)
                 {
                     if (pPassengers[i] && pPassengers[i]->IsPlayer())
                         ((CPlayerPed*)pPassengers[i])->ResetPlayerBreath();
@@ -1026,7 +1026,7 @@ void CBike::ProcessControl()
 
         float ratio;
         {
-            for (uint16 i = 0; i < NUM_BIKE_WHEEL_LINES; i++)
+            for (i = 0; i < NUM_BIKE_WHEEL_LINES; i++)
             {
                 ratio = 1.0f - m_fSuspensionLength[i] / m_fLineLength[i];
                 m_aWheelRatios[i] = (m_aWheelRatios[i] - ratio) / (1.0f - ratio);
@@ -1079,7 +1079,6 @@ void CBike::ProcessControl()
                 aWheelOffsets[i] = Multiply3x3(GetMatrix(), pColData->GetLine(i).m_vecEnd);
         }
 
-        uint16 i;
         for (i = 0; i < NUM_BIKE_WHEEL_LINES; i++)
         {
             aWheelSpeeds[i] = GetSpeed(aWheelOffsets[i]);
@@ -1566,7 +1565,6 @@ void CBike::ProcessControl()
             rw::Matrix* pParentMat = GetRwMatrix();
             if (!m_fxSysEngFire && pParentMat)
             {
-                CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
                 CVector engineOffset = pModelInfo->GetPosnOnVehicle(VEHICLE_ENGINE_POSN);
                 m_fxSysEngFire = g_fxMan.CreateFxSystem("fire_bike", &engineOffset, pParentMat, false);
                 if (m_fxSysEngFire)
@@ -2550,8 +2548,8 @@ bool CBike::BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
                 pDriver->GetPedIntelligence()->AddEvent(event, false);
                 if (pPassengers[0])
                 {
-                    CEventKnockOffBike event(this, m_vecMoveSpeed, m_vecDamageNormal, 0.0f, 0.0f, WEAPONTYPE_RAMMEDBYCAR, 0, 0, NULL, false, false);
-                    pPassengers[0]->GetPedIntelligence()->AddEvent(event, false);
+                    CEventKnockOffBike passengerEvent(this, m_vecMoveSpeed, m_vecDamageNormal, 0.0f, 0.0f, WEAPONTYPE_RAMMEDBYCAR, 0, 0, NULL, false, false);
+                    pPassengers[0]->GetPedIntelligence()->AddEvent(passengerEvent, false);
                 }
             }
             else
@@ -2875,8 +2873,8 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
         pPed->GetPedIntelligence()->AddEvent(event, false);
         if (pVehicle->pPassengers[0] && pVehicle->pPassengers[0] != pPed)
         {
-            CEventKnockOffBike event(pVehicle, pVehicle->m_vecMoveSpeed, CVector(0.0f, 0.0f, 1.0f), 0.0f, 0.0f, WEAPONTYPE_FALL, 2, 0, NULL, false, false);
-            pVehicle->pPassengers[0]->GetPedIntelligence()->AddEvent(event, false);
+            CEventKnockOffBike passengerEvent(pVehicle, pVehicle->m_vecMoveSpeed, CVector(0.0f, 0.0f, 1.0f), 0.0f, 0.0f, WEAPONTYPE_FALL, 2, 0, NULL, false, false);
+            pVehicle->pPassengers[0]->GetPedIntelligence()->AddEvent(passengerEvent, false);
         }
     }
 
@@ -2899,8 +2897,8 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
             pPed->GetPedIntelligence()->AddEvent(event, false);
             if (pVehicle->pPassengers[0] && pVehicle->pPassengers[0] != pPed)
             {
-                CEventKnockOffBike event(pVehicle, pVehicle->m_vecMoveSpeed, CVector(0.0f, 0.0f, 1.0f), 0.0f, 0.0f, WEAPONTYPE_FALL, 2, 0, NULL, false, false);
-                pVehicle->pPassengers[0]->GetPedIntelligence()->AddEvent(event, false);
+                CEventKnockOffBike passengerEvent(pVehicle, pVehicle->m_vecMoveSpeed, CVector(0.0f, 0.0f, 1.0f), 0.0f, 0.0f, WEAPONTYPE_FALL, 2, 0, NULL, false, false);
+                pVehicle->pPassengers[0]->GetPedIntelligence()->AddEvent(passengerEvent, false);
             }
         }
         else if (pVehicle->GetGasPedal() < 0.0f && fForwardSpeed > 1.5 * pVehicle->pHandling->Transmission.m_fMaxReverseVelocity)

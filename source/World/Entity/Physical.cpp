@@ -270,12 +270,12 @@ void CPhysical::RemoveAndAdd()
     pInfoNode = pOldInfoNode;
     while (pInfoNode)
     {
-        CPtrListDoubleLink* pList = pInfoNode->GetListPtr();
-        CPtrNodeDoubleLink* pNode = pInfoNode->GetNodePtr();
+        pList = pInfoNode->GetListPtr();
+        pNode = pInfoNode->GetNodePtr();
         pNode->Remove(*pList);
         delete pNode;
 
-        CEntryInfoNode* pOldInfoNode = pInfoNode;
+        pOldInfoNode = pInfoNode;
         pInfoNode = pInfoNode->GetNextPtr();
         pOldInfoNode->Remove(m_listEntryInfo);
         delete pOldInfoNode;
@@ -1248,8 +1248,8 @@ bool CPhysical::ApplyCollisionAlt(CEntity* pEntity, CColPoint& colPoint, float& 
                 else
                     vecMoveInc += vecMoveForce;
 
-                CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
-                CVector vecTurnForce = CrossProduct(vecOffset - vecCOM, vecForce) / m_fTurnMass;
+                CVector vecTurnCOM = Multiply3x3(GetMatrix(), m_vecCOM);
+                CVector vecTurnForce = CrossProduct(vecOffset - vecTurnCOM, vecForce) / m_fTurnMass;
                 vecTurnInc += vecTurnForce;
             }
 
@@ -1553,8 +1553,6 @@ bool CPhysical::ApplyFriction(CPhysical* pPhysical, float fAdhesiveLimit, CColPo
         }
         return false;
     }
-
-    return false;
 }
 
 bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
@@ -3889,10 +3887,10 @@ void CPhysical::ProcessShift()
     {
         CWorld::AdvanceCurrentScanCode();
         bool bReturnLater = false;
-        int32 nLeft = SECTOR_FROM_COORD(rect.left);
-        int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
-        int32 nRight = SECTOR_FROM_COORD(rect.right);
-        int32 nTop = SECTOR_FROM_COORD(rect.top);
+        nLeft = SECTOR_FROM_COORD(rect.left);
+        nBottom = SECTOR_FROM_COORD(rect.bottom);
+        nRight = SECTOR_FROM_COORD(rect.right);
+        nTop = SECTOR_FROM_COORD(rect.top);
 
         for (int32 y = nBottom; y <= nTop; y++)
         {

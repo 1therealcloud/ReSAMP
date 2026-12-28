@@ -205,9 +205,6 @@ float CAEAudioEnvironment::GetDirectionalMikeAttenuation(const CVector& Relative
     RelativePositionNormalised.Normalise();
     fCosAngle = DotProduct(RelativePositionNormalised, vFront);
 
-    if (AE_COS_CONE_ANGLE == -1.0f)
-        return 0.0f;
-
     if (fCosAngle >= AE_COS_CONE_ANGLE)
         return 0.0f;
 

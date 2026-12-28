@@ -456,7 +456,7 @@ if(WIN32)
 	target_compile_definitions(gta_sa PRIVATE WIN32 _WINDOWS _WINSOCKAPI_)
 	target_link_libraries(gta_sa PRIVATE iconv winmm ws2_32 crypt32 secur32 bcrypt iphlpapi imm32 setupapi version cfgmgr32 psapi comctl32 dbghelp BugTrap)
 	if(MSVC)
-		target_compile_options(gta_sa PRIVATE /W3)
+		target_compile_options(gta_sa PRIVATE ${GTA_MSVC_WARNINGS})
 		# the symbols' name alone goes into the binary, not the path it was built at
 		target_link_options(gta_sa PRIVATE /PDBALTPATH:$<TARGET_PDB_FILE_NAME:gta_sa>)
 		# silentpatch's: the device dialog with the system's visual styles, common controls 6

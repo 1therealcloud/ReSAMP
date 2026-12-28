@@ -2154,7 +2154,7 @@ void CWorld::FindNearestObjectOfTypeSectorList(int32 ModelIndex, CPtrList& list,
         {
             pEntity->SetScanCode(GetCurrentScanCode());
 
-            if (pEntity->GetModelIndex() == ModelIndex || ModelIndex < 0)
+            if ((int32)pEntity->GetModelIndex() == ModelIndex || ModelIndex < 0)
             {
                 CVector Diff = Coors - pEntity->GetPosition();
 

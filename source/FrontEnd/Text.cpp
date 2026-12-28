@@ -59,11 +59,11 @@ char* GxtCharToAscii(const char* pInString)
             else if (*pU >= 0xa9 && *pU <= 0xcc)
                 aStr[I] = *pU + 0x50;
             else if (*pU == 0xcd)
-                aStr[I] = (char)0xd1;
+                aStr[I] = '\xd1';
             else if (*pU == 0xce)
-                aStr[I] = (char)0xf1;
+                aStr[I] = '\xf1';
             else if (*pU == 0xcf)
-                aStr[I] = (char)0xbf;
+                aStr[I] = '\xbf';
             else
                 aStr[I] = '#';
         }

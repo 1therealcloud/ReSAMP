@@ -327,7 +327,7 @@ int16_t AsyncKeyState(int vk)
 
     // sdl's state is the window's, GetAsyncKeyState's was the whole system's
     if (IsVirtualKeyDown(vk))
-        state |= (int16_t)0x8000;
+        state |= INT16_MIN;
     if (vk > 0 && vk < 256 && s_pressed[vk])
     {
         state |= 1;

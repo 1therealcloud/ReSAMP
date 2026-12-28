@@ -226,13 +226,13 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed& ped, co
         CColSphere sphere;
         ComputeEntityBoundingSphere(ped, entity, sphere);
 
-        CVector w = vTargetPos - vStartPos;
+        w = vTargetPos - vStartPos;
         w.z = 0.0f;
         if (w.Magnitude() == 0.0f)
             return 0;
 
         w.Normalise();
-        CVector v = vStartPos;
+        v = vStartPos;
         if (!sphere.IntersectRay(v, w, vPos1, vPos2))
             return 0;
     }
@@ -554,7 +554,6 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
             float ped_top = fHeight + 1.0f;
             CVector wld_min, wld_max;
             CVector sphere_min, sphere_max;
-            int i;
 
             for (i = 0; i < pColData->m_nNoOfBoxes; i++)
             {

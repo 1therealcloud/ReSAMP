@@ -962,7 +962,6 @@ bool CTaskSimpleIKChain::ProcessPed(CPed* pPed)
             return true;
         if (!CreateIKChain(pPed))
             return true;
-        int32 currTime = CTimer::GetTimeInMilliseconds();
         if (-1 == m_time)
             m_endTime = m_time;
         else

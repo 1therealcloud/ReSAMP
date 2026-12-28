@@ -2779,10 +2779,10 @@ void CWaterLevel::RenderWaterFog()
 
         for (int32 d = 0; d < volumeDensity; d++)
         {
-            for (int32 i = 0; i < 6; i++)
+            for (int32 j = 0; j < 6; j++)
             {
-                TempVertexBuffer.m_3d[n].setX(fx[i]);
-                TempVertexBuffer.m_3d[n].setY(fy[i]);
+                TempVertexBuffer.m_3d[n].setX(fx[j]);
+                TempVertexBuffer.m_3d[n].setY(fy[j]);
                 TempVertexBuffer.m_3d[n].setZ(z);
                 TempVertexBuffer.m_3d[n].setColor(m_WaterFogCol.red, m_WaterFogCol.green, m_WaterFogCol.blue, alpha);
                 n++;

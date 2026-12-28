@@ -76,7 +76,6 @@ public:
     static CEventPool* ms_pEventPool;
     static CPointRoutePool* ms_pPointRoutePool;
     static CPedIntelligencePool* ms_pPedIntelligencePool;
-    static void MakeSureSlotInObjectPoolIsEmpty(int32 Slot);
     static void Initialise();
     static void ShutDown();
     static CEntryInfoNodePool& GetEntryInfoNodePool()

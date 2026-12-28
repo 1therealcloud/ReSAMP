@@ -389,7 +389,7 @@ static int8 CmdStrTok(CScript* pScript)
     ReadPointerArg(pScript, &delimiters);
 
     uint32 token = 0;
-    size_t available;
+    size_t available = 0;
     char* p = address ? (char*)GetMemory(address, 1, &available, true) : NULL;
     s_nTokenAddress = 0;
     if (p && memchr(p, 0, available))

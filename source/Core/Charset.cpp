@@ -308,7 +308,7 @@ int Utf8Encode(uint32_t codepoint, char* out)
 uint32_t WideDecode(const wchar_t*& text, const wchar_t* end)
 {
     uint32_t c = (uint32_t)*text++;
-    if (sizeof(wchar_t) == 2)
+    if constexpr (sizeof(wchar_t) == 2)
     {
         c &= 0xffff;
         if (c >= 0xd800 && c <= 0xdbff && text < end && ((uint32_t)*text & 0xfc00) == 0xdc00)

@@ -250,7 +250,7 @@ bool cBuoyancy::CalcBuoyancyForce(CPhysical* pPhysical, CVector* pCentreOfBuoyan
     return false;
 }
 
-void cBuoyancy::FindWaterLevel(const CVector& ShipPos, CVector* pWaterLevelLocation, tWaterLevel* pWaterLevelStatus)
+void cBuoyancy::FindWaterLevel(const CVector& vecShipPos, CVector* pWaterLevelLocation, tWaterLevel* pWaterLevelStatus)
 {
     *pWaterLevelStatus = IN_WATER;
 
@@ -259,7 +259,7 @@ void cBuoyancy::FindWaterLevel(const CVector& ShipPos, CVector* pWaterLevelLocat
     vecGlobalPos.y += Pos.y;
 
     CWaterLevel::GetWaterLevel(vecGlobalPos.x, vecGlobalPos.y, Pos.z, &pWaterLevelLocation->z, true, NULL);
-    pWaterLevelLocation->z -= vecGlobalPos.z + ShipPos.z;
+    pWaterLevelLocation->z -= vecGlobalPos.z + vecShipPos.z;
 
     if (pWaterLevelLocation->z > MaxLimits.z)
     {
@@ -273,7 +273,7 @@ void cBuoyancy::FindWaterLevel(const CVector& ShipPos, CVector* pWaterLevelLocat
     }
 }
 
-void cBuoyancy::FindWaterLevelNorm(const CVector& ShipPos, CVector* pWaterLevelLocation, tWaterLevel* pWaterLevelStatus, CVector* pVecNormal)
+void cBuoyancy::FindWaterLevelNorm(const CVector& vecShipPos, CVector* pWaterLevelLocation, tWaterLevel* pWaterLevelStatus, CVector* pVecNormal)
 {
     *pWaterLevelStatus = IN_WATER;
 
@@ -282,7 +282,7 @@ void cBuoyancy::FindWaterLevelNorm(const CVector& ShipPos, CVector* pWaterLevelL
     vecGlobalPos.y += Pos.y;
 
     CWaterLevel::GetWaterLevel(vecGlobalPos.x, vecGlobalPos.y, Pos.z, &pWaterLevelLocation->z, true, pVecNormal);
-    pWaterLevelLocation->z -= vecGlobalPos.z + ShipPos.z;
+    pWaterLevelLocation->z -= vecGlobalPos.z + vecShipPos.z;
 
     if (pWaterLevelLocation->z > MaxLimits.z)
     {
@@ -336,27 +336,27 @@ void cBuoyancy::SimpleCalcBuoyancy(CPhysical* pPhysical)
 
     float zThresh = MinLimits.z + (MaxLimits.z - MinLimits.z) * 0.5f;
 
-    for (int32 x = 0; x < 2; x++)
+    for (int32 ix = 0; ix < 2; ix++)
     {
-        if (waterValues[x][0].z > zThresh && waterValues[x][0].z < MaxLimits.z && waterValues[x + 1][0].z > zThresh && waterValues[x + 1][0].z < MaxLimits.z)
+        if (waterValues[ix][0].z > zThresh && waterValues[ix][0].z < MaxLimits.z && waterValues[ix + 1][0].z > zThresh && waterValues[ix + 1][0].z < MaxLimits.z)
         {
-            AddSplashParticles(pPhysical, waterValues[x][0], waterValues[x + 1][0], CVector(0.0f, -1.0f, 0.0f), false);
+            AddSplashParticles(pPhysical, waterValues[ix][0], waterValues[ix + 1][0], CVector(0.0f, -1.0f, 0.0f), false);
         }
-        if (waterValues[x][2].z > zThresh && waterValues[x][2].z < MaxLimits.z && waterValues[x + 1][2].z > zThresh && waterValues[x + 1][2].z < MaxLimits.z)
+        if (waterValues[ix][2].z > zThresh && waterValues[ix][2].z < MaxLimits.z && waterValues[ix + 1][2].z > zThresh && waterValues[ix + 1][2].z < MaxLimits.z)
         {
-            AddSplashParticles(pPhysical, waterValues[x][2], waterValues[x + 1][2], CVector(0.0f, 1.0f, 0.0f), false);
+            AddSplashParticles(pPhysical, waterValues[ix][2], waterValues[ix + 1][2], CVector(0.0f, 1.0f, 0.0f), false);
         }
     }
 
-    for (int32 y = 0; y < 2; y++)
+    for (int32 iy = 0; iy < 2; iy++)
     {
-        if (waterValues[0][y].z > zThresh && waterValues[0][y].z < MaxLimits.z && waterValues[0][y + 1].z > zThresh && waterValues[0][y + 1].z < MaxLimits.z)
+        if (waterValues[0][iy].z > zThresh && waterValues[0][iy].z < MaxLimits.z && waterValues[0][iy + 1].z > zThresh && waterValues[0][iy + 1].z < MaxLimits.z)
         {
-            AddSplashParticles(pPhysical, waterValues[0][y], waterValues[0][y + 1], CVector(-1.0f, 0.0f, 0.0f), false);
+            AddSplashParticles(pPhysical, waterValues[0][iy], waterValues[0][iy + 1], CVector(-1.0f, 0.0f, 0.0f), false);
         }
-        if (waterValues[2][y].z > zThresh && waterValues[2][y].z < MaxLimits.z && waterValues[2][y + 1].z > zThresh && waterValues[2][y + 1].z < MaxLimits.z)
+        if (waterValues[2][iy].z > zThresh && waterValues[2][iy].z < MaxLimits.z && waterValues[2][iy + 1].z > zThresh && waterValues[2][iy + 1].z < MaxLimits.z)
         {
-            AddSplashParticles(pPhysical, waterValues[2][y], waterValues[2][y + 1], CVector(1.0f, 0.0f, 0.0f), false);
+            AddSplashParticles(pPhysical, waterValues[2][iy], waterValues[2][iy + 1], CVector(1.0f, 0.0f, 0.0f), false);
         }
     }
 }

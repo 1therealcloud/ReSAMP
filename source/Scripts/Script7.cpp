@@ -71,8 +71,6 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
     const float NodeSearchDist = PF_HUGE_DIST;
     const float CoronaRange = 150.0f;
     const float CoronaFadeSpeed = 15.0f;
-    const int32 StandStillTime = SCRIPT_STAND_STILL_FOREVER;
-    const float StandStillBlendDelta = 8.0f;
     int32 AmmoTotal;
     float temp_float;
 
@@ -797,7 +795,7 @@ int8 CRunningScript::ProcessCommands1300To1399(int32 CurrCommand)
                 {
                     if (pVehicle->GetVehicleAppearance() == APR_CAR || pVehicle->GetVehicleAppearance() == APR_BIKE)
                     {
-                        if ((pVehicle->GetModelIndex() == ScriptParams[4] || ScriptParams[4] < 0) && pVehicle->CanBeDeleted())
+                        if (((int32)pVehicle->GetModelIndex() == ScriptParams[4] || ScriptParams[4] < 0) && pVehicle->CanBeDeleted())
                         {
                             if (pVehicle->IsWithinArea(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3]))
                             {

@@ -150,7 +150,7 @@ void CMatrix::SetScale(float sx, float sy, float sz)
     tz = 0.0f;
 }
 
-void CMatrix::SetTranslate(float tx, float ty, float tz)
+void CMatrix::SetTranslate(float x, float y, float z)
 {
     xx = 1.0f;
     yx = 0.0f;
@@ -161,16 +161,16 @@ void CMatrix::SetTranslate(float tx, float ty, float tz)
     xz = 0.0f;
     yz = 0.0f;
     zz = 1.0f;
-    this->tx = tx;
-    this->ty = ty;
-    this->tz = tz;
+    tx = x;
+    ty = y;
+    tz = z;
 }
 
-void CMatrix::SetTranslateOnly(float tx, float ty, float tz)
+void CMatrix::SetTranslateOnly(float x, float y, float z)
 {
-    this->tx = tx;
-    this->ty = ty;
-    this->tz = tz;
+    tx = x;
+    ty = y;
+    tz = z;
 }
 
 void CMatrix::SetRotateXOnly(float a)
@@ -569,27 +569,27 @@ void CMatrix::SetRotate(const CQuaternion& q)
     float y2 = y + y;
     float z2 = z + z;
 
-    float xx = x * x2;
-    float xy = x * y2;
-    float xz = x * z2;
+    float fXX = x * x2;
+    float fXY = x * y2;
+    float fXZ = x * z2;
 
-    float yy = y * y2;
-    float yz = y * z2;
-    float zz = z * z2;
+    float fYY = y * y2;
+    float fYZ = y * z2;
+    float fZZ = z * z2;
 
-    float wx = w * x2;
-    float wy = w * y2;
-    float wz = w * z2;
+    float fWX = w * x2;
+    float fWY = w * y2;
+    float fWZ = w * z2;
 
-    GetRight().x = 1.0f - (yy + zz);
-    GetRight().y = xy + wz;
-    GetRight().z = xz - wy;
+    GetRight().x = 1.0f - (fYY + fZZ);
+    GetRight().y = fXY + fWZ;
+    GetRight().z = fXZ - fWY;
 
-    GetForward().x = xy - wz;
-    GetForward().y = 1.0f - (xx + zz);
-    GetForward().z = yz + wx;
+    GetForward().x = fXY - fWZ;
+    GetForward().y = 1.0f - (fXX + fZZ);
+    GetForward().z = fYZ + fWX;
 
-    GetUp().x = xz + wy;
-    GetUp().y = yz - wx;
-    GetUp().z = 1.0f - (xx + yy);
+    GetUp().x = fXZ + fWY;
+    GetUp().y = fYZ - fWX;
+    GetUp().z = 1.0f - (fXX + fYY);
 }

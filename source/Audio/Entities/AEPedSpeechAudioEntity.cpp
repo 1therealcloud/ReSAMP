@@ -378,15 +378,15 @@ bool CAEPedSpeechAudioEntity::GetSexFromModel(int32 iModel)
     return true;
 }
 
-int16 CAEPedSpeechAudioEntity::GetSpecificSpeechContext(int16 GlobalSpeechContext, int16 m_PedType)
+int16 CAEPedSpeechAudioEntity::GetSpecificSpeechContext(int16 GlobalSpeechContext, int16 PedType)
 {
     if (!IsGlobalContextPain(GlobalSpeechContext))
         return -1;
 
-    if (m_PedType < 0 || m_PedType >= PED_TYPE_SPECIAL)
+    if (PedType < 0 || PedType >= PED_TYPE_SPECIAL)
         return -1;
 
-    return gPainContexts[GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH].PainOfPedType[m_PedType];
+    return gPainContexts[GlobalSpeechContext - CONTEXT_GLOBAL_PAIN_COUGH].PainOfPedType[PedType];
 }
 
 bool CAEPedSpeechAudioEntity::IsGlobalContextPain(int16 GlobalSpeechContext)

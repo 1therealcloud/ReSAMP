@@ -122,7 +122,7 @@ void CClumpModelInfo::SetClump(rw::Clump* pClump)
         }
 
         rw::Atomic* pAtomic = GetFirstAtomic(pClump);
-        rw::Geometry* pGeom = pAtomic->geometry;
+        pGeom = pAtomic->geometry;
         pGeom->morphTargets[0].boundingSphere.radius *= MI_SKINNED_BOUND_SPHERE_SCALE;
 
         rw::HAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);

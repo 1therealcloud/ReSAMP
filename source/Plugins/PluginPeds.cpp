@@ -58,7 +58,7 @@ public:
         if (!pPed || !IsValidPedModel(skin))
             return false;
         pPed->SetSkin(skin);
-        return pPed->GetModelIndex() == skin;
+        return (int32)pPed->GetModelIndex() == skin;
     }
 
     float GetHealth(int32_t ped) override

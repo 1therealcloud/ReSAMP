@@ -1881,13 +1881,6 @@ void CTaskSimpleCarDrive::StopBopping()
     m_bopStartTime = -1;
 }
 
-// the toggle roll's chance per 30 fps frame, so bopping starts and stops as at 30 fps
-static bool RollHeadBopToggle30()
-{
-    const float fChance30 = (999 - CAR_DRIVE_BOP_TOGGLE_ROLL) / 1000.0f;
-    return CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 1.0f - CMaths::Pow(1.0f - fChance30, CTimer::GetTimeStepRatio30());
-}
-
 CTask* CTaskComplexLeaveAnyCar::CreateNextSubTask(CPed* pPed)
 {
     return NULL;

@@ -263,15 +263,15 @@ public:
     bool LookRight(bool bIsRight);
     void KeepTrackOfTheSpeed(const CVector& TheSource, const CVector& TheTargetToLookAt, const CVector& TheUpVector, const float& TrueAlpha, const float& TrueBeta,
                              const float& TheFOV);
-    void Process_Fixed(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    void Process_SpecialFixedForSyphon(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    void Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    bool Process_WheelCam(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    void Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    void Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bHeatSeeking);
-    void Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    void Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
-    void Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
+    void Process_Fixed(const CVector& ThisCamsTarget, float TargetOrientation);
+    void Process_SpecialFixedForSyphon(const CVector& ThisCamsTarget, float TargetOrientation);
+    void Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation);
+    bool Process_WheelCam(const CVector& ThisCamsTarget, float TargetOrientation);
+    void Process_1rstPersonPedOnPC(const CVector& ThisCamsTarget, float TargetOrientation);
+    void Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation, bool bHeatSeeking);
+    void Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientation);
+    void Process_FollowPedWithMouse(const CVector& ThisCamsTarget, float TargetOrientation);
+    void Process_M16_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation);
     void ProcessPedsDeadBaby();
     void Finalise_DW_CineyCams(CVector* pSrc, CVector* pDst, float roll, float fov, float nearClip, float degreeShake);
     bool Process_DW_HeliChaseCam(bool bCheckValid);
@@ -286,8 +286,8 @@ public:
                                       CVector* targetMotion, float* targetVel, CVector* targetAngMotion, float* targetAngVel, class CColSphere* sph);
     bool IsTimeToExitThisDWCineyCamMode(int32 camId, CVector* pSrc, CVector* pDst, float t, bool bLineOfSightCheck);
     void CacheLastSettingsDWCineyCam();
-    void Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bScriptSetAngles);
-    void Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bScriptSetAngles);
+    void Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrientation, bool bScriptSetAngles);
+    void Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrientation, bool bScriptSetAngles);
     bool Process_DW_DogFightCam(bool bCheckValid);
     bool Process_DW_FishCam(bool bCheckValid);
 };

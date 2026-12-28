@@ -131,6 +131,8 @@ if(WIN32 OR APPLE)
 endif()
 set(CMAKE_CXX_FLAGS_MIXED ${checked_flags})
 add_subdirectory(librw EXCLUDE_FROM_ALL)
+# no warnings of its headers in the game either
+set_target_properties(librw PROPERTIES SYSTEM ON)
 set(CMAKE_CXX_FLAGS_MIXED ${library_flags})
 
 set(RAKNET_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)

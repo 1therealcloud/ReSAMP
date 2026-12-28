@@ -281,8 +281,8 @@ void cHandlingDataMgr::LoadHandlingData()
             char* token;
 
             int index = -1;
-            int firstGroup;
-            int secondGroup;
+            int firstGroup = 0;
+            int secondGroup = 0;
             int flags;
             int specialFlags;
             float criticalAnimTimes[CVehicleAnimGroup::MAX_INOUT];

@@ -111,12 +111,12 @@ void CPlayerInfo::SetLastTargetVehicle(CVehicle* pTargetVehicle)
 }
 
 // no GetNearestCarDoor check here: FindClosestCarSectorList has made it
-void CPlayerInfo::EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle)
+void CPlayerInfo::EvaluateCarPosition(CEntity* pEntity, CPed* pForPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle)
 {
     float PedOrientation, CarOrientation, AngleDiff, Closeness;
 
-    PedOrientation = CMaths::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
-    CarOrientation = CMaths::GetATanOfXY(pEntity->GetPosition().x - pPed->GetPosition().x, pEntity->GetPosition().y - pPed->GetPosition().y);
+    PedOrientation = CMaths::GetATanOfXY(pForPed->GetMatrix().GetForward().x, pForPed->GetMatrix().GetForward().y);
+    CarOrientation = CMaths::GetATanOfXY(pEntity->GetPosition().x - pForPed->GetPosition().x, pEntity->GetPosition().y - pForPed->GetPosition().y);
     AngleDiff = PedOrientation - CarOrientation;
     while (AngleDiff > PI)
         AngleDiff -= TWOPI;
@@ -133,7 +133,7 @@ void CPlayerInfo::EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distan
     }
 }
 
-void CPlayerInfo::FindClosestCarSectorList(CPtrList& list, CPed* pPed, float MinX, float MinY, float MaxX, float MaxY, float* pCloseness, CVehicle** ppClosestVehicle)
+void CPlayerInfo::FindClosestCarSectorList(CPtrList& list, CPed* pForPed, float MinX, float MinY, float MaxX, float MaxY, float* pCloseness, CVehicle** ppClosestVehicle)
 {
     float Distance;
     CPtrNode* pNode = list.GetHeadPtr();
@@ -157,7 +157,7 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList& list, CPed* pPed, float Min
                     vecBoundCentre.z = vecBoundCentre.z - ((CVehicle*)pEntity)->GetHeightAboveRoad() + 1.0f;
 
                     CVector vDiff;
-                    vDiff.FromSubtract(pPed->GetPosition(), vecBoundCentre);
+                    vDiff.FromSubtract(pForPed->GetPosition(), vecBoundCentre);
 
                     float fHeightDiff = DotProduct(vDiff, CVector(0.0f, 0.0f, 1.0f));
 
@@ -166,36 +166,35 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList& list, CPed* pPed, float Min
                     {
                         int iDoor = 0;
                         CVector vDoorPos;
-                        if (CCarEnterExit::GetNearestCarDoor(*pPed, *(CVehicle*)pEntity, vDoorPos, iDoor))
+                        if (CCarEnterExit::GetNearestCarDoor(*pForPed, *(CVehicle*)pEntity, vDoorPos, iDoor))
                         {
-                            fHeightDiff = CMaths::Abs(pPed->GetPosition().z - vDoorPos.z);
+                            fHeightDiff = CMaths::Abs(pForPed->GetPosition().z - vDoorPos.z);
                             if (fHeightDiff < 1.0f)
                                 bIgnoreHeightCheck = true;
                         }
                     }
 
                     if (bIgnoreHeightCheck || CMaths::Abs(fHeightDiff) < 2.0f ||
-                        (((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && vecBoundCentre.z < pPed->GetPosition().z &&
-                         vecBoundCentre.z > pPed->GetPosition().z - 4.0f) ||
-                        (((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && pPed->m_pEntityStandingOn == pEntity))
+                        (((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && vecBoundCentre.z < pForPed->GetPosition().z &&
+                         vecBoundCentre.z > pForPed->GetPosition().z - 4.0f) ||
+                        (((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && pForPed->m_pEntityStandingOn == pEntity))
                     {
                         if (((CVehicle*)pEntity)->m_nVehicleFlags.bConsideredByPlayer)
                         {
                             int iDoor = 0;
                             CVector vDoorPos;
-                            if (CCarEnterExit::GetNearestCarDoor(*pPed, *(CVehicle*)pEntity, vDoorPos, iDoor))
+                            if (CCarEnterExit::GetNearestCarDoor(*pForPed, *(CVehicle*)pEntity, vDoorPos, iDoor))
                             {
-                                CVector vDiff;
-                                vDiff.FromSubtract(pPed->GetPosition(), pEntity->GetPosition());
+                                vDiff.FromSubtract(pForPed->GetPosition(), pEntity->GetPosition());
                                 vDiff.z = 0.0f;
                                 Distance = vDiff.Magnitude();
 
-                                if (Distance > 10.0f && CPedGeometryAnalyser::LiesInsideBoundingBox(*pPed, pPed->GetPosition(), *pEntity))
+                                if (Distance > 10.0f && CPedGeometryAnalyser::LiesInsideBoundingBox(*pForPed, pForPed->GetPosition(), *pEntity))
                                     Distance = 10.0f;
 
                                 if (Distance <= 10.0f)
                                 {
-                                    EvaluateCarPosition(pEntity, pPed, Distance, pCloseness, ppClosestVehicle);
+                                    EvaluateCarPosition(pEntity, pForPed, Distance, pCloseness, ppClosestVehicle);
                                 }
                             }
                         }

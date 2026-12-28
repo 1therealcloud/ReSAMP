@@ -725,11 +725,11 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* pEvent, CTask* pTaskActi
     if (pEvent->GetEventType() == CEventTypes::EVENT_KNOCK_OFF_BIKE)
     {
         pEventKnockOffBike = (CEventKnockOffBike*)pEvent;
-        CEventDamage event((CEntity*)pEventKnockOffBike->GetVehicle(), CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FALL, PED_SPHERE_CHEST, 2, true, false);
-        if (event.AffectsPed(m_pPed))
+        CEventDamage damageEvent((CEntity*)pEventKnockOffBike->GetVehicle(), CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FALL, PED_SPHERE_CHEST, 2, true, false);
+        if (damageEvent.AffectsPed(m_pPed))
         {
             CPedDamageResponseCalculator damageResponseCalculator(pEventKnockOffBike->GetVehicle(), pEventKnockOffBike->m_fPedDamage, WEAPONTYPE_FALL, PED_SPHERE_CHEST, true);
-            damageResponseCalculator.ComputeDamageResponse(m_pPed, event.GetDamageResponseData(), true);
+            damageResponseCalculator.ComputeDamageResponse(m_pPed, damageEvent.GetDamageResponseData(), true);
         }
     }
     else if (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)

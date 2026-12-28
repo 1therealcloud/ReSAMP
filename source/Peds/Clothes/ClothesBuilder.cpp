@@ -590,10 +590,10 @@ void CClothesBuilder::BuildBoneIndexConversionTable(uint8* pTable, rw::HAnimHier
         uint32 boneId = gBoneIndices[index][i];
         if (boneId == -1)
             break;
-        uint8 index = pSkinHier->getIndex(boneId);
-        if (index == 0xff)
-            index = 0;
-        pTable[i] = index;
+        uint8 bone = pSkinHier->getIndex(boneId);
+        if (bone == 0xff)
+            bone = 0;
+        pTable[i] = bone;
     }
 }
 

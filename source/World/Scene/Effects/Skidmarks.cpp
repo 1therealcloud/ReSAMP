@@ -312,7 +312,7 @@ void CSkidmarks::RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, f
     }
     else
     {
-        int32 C = 0;
+        C = 0;
 
         while (C < NUM_SKIDMARKS && aSkidmarks[C].Status != CActiveSkidmark::EMPTY)
         {

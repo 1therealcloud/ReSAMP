@@ -481,19 +481,19 @@ void CIplStore::IncludeEntity(int32 index, CEntity* pEntity)
 
     if (pEntity->GetIsTypeBuilding())
     {
-        int32 index = CPools::GetBuildingPool().GetJustIndex((CBuilding*)pEntity);
-        if (index < pIplDef->firstBuilding)
-            pIplDef->firstBuilding = index;
-        if (index > pIplDef->lastBuilding)
-            pIplDef->lastBuilding = index;
+        int32 poolIndex = CPools::GetBuildingPool().GetJustIndex((CBuilding*)pEntity);
+        if (poolIndex < pIplDef->firstBuilding)
+            pIplDef->firstBuilding = poolIndex;
+        if (poolIndex > pIplDef->lastBuilding)
+            pIplDef->lastBuilding = poolIndex;
     }
     else if (pEntity->GetIsTypeDummy())
     {
-        int32 index = CPools::GetDummyPool().GetJustIndex((CDummy*)pEntity);
-        if (index < pIplDef->firstDummy)
-            pIplDef->firstDummy = index;
-        if (index > pIplDef->lastDummy)
-            pIplDef->lastDummy = index;
+        int32 poolIndex = CPools::GetDummyPool().GetJustIndex((CDummy*)pEntity);
+        if (poolIndex < pIplDef->firstDummy)
+            pIplDef->firstDummy = poolIndex;
+        if (poolIndex > pIplDef->lastDummy)
+            pIplDef->lastDummy = poolIndex;
     }
 }
 
@@ -538,7 +538,7 @@ int32 CIplStore::SetupRelatedIpls(const char* pFilename, int32 index, CEntity** 
 
     ppEntityArrayToUpdate = ppLoadedBuildingsArray;
 
-    for (int32 i = 0; i < ms_pPool->GetSize(); i++)
+    for (i = 0; i < ms_pPool->GetSize(); i++)
     {
         IplDef* pIplDef = ms_pPool->GetSlot(i);
         if (pIplDef)

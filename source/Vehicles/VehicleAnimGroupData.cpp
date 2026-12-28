@@ -9,7 +9,7 @@ CVehicleAnimGroup CVehicleAnimGroupData::m_vehicleAnimGroups[NUM_VEHICLE_ANIM_GR
 
 int CVehicleAnimGroup::GetGroup(const int index)
 {
-    int compressedIndex;
+    int compressedIndex = 0;
     switch (index)
     {
         case ANIM_VEH_ALIGN_LHS:

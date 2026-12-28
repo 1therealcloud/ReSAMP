@@ -1967,13 +1967,8 @@ int8 CRunningScript::ProcessCommands0To99(int32 CurrCommand)
             return 1;
         case COMMAND_START_NEW_SCRIPT:
         {
-            CRunningScript* pNewOne;
-            int32 NewScriptStartIndex;
-
             CollectParameters(1);
-            if (ScriptParams[0] >= 0)
-                NewScriptStartIndex = ScriptParams[0];
-            pNewOne = CTheScripts::StartNewScript(CTheScripts::GetMainScriptAddress(NewScriptStartIndex));
+            CRunningScript* pNewOne = CTheScripts::StartNewScript(CTheScripts::GetMainScriptAddress(ScriptParams[0]));
             ReadParametersForNewlyStartedScript(pNewOne);
             return 0;
         }

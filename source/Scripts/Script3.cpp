@@ -657,7 +657,6 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
     CNodeAddress ResultNode;
     float GroundZ;
     bool FoundGround;
-    float WaterHeight = 0.0f;
     float XComp, YComp;
     float Length;
     float fResult;
@@ -971,7 +970,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
             CollectParameters(2);
             pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
             LatestCmpFlagResult = false;
-            if (pPed->GetModelIndex() == ScriptParams[1])
+            if ((int32)pPed->GetModelIndex() == ScriptParams[1])
                 LatestCmpFlagResult = true;
             UpdateCompareFlag(LatestCmpFlagResult);
             return 0;

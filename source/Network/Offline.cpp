@@ -96,7 +96,7 @@ static void CmdSkin(char* params)
         return;
     }
     pPed->SetSkin(iSkin);
-    if (pPed->GetModelIndex() == iSkin)
+    if ((int32)pPed->GetModelIndex() == iSkin)
         pChatWindow->AddInfoMessage("skin set to %d", iSkin);
     else
         pChatWindow->AddInfoMessage("skin %d couldn't be loaded", iSkin);

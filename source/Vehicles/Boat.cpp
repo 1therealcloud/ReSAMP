@@ -710,7 +710,6 @@ void CBoat::Render()
             KeepWaterOutVertices[3].setU(1.0f);
             KeepWaterOutVertices[3].setV(1.0f);
 
-            rw::Matrix TempMat;
             GetMatrix().UpdateRwMatrix(&TempMat);
             rw::im3d::Transform(KeepWaterOutVertices, 4, &TempMat, rw::im3d::VERTEXUV);
             {

@@ -73,7 +73,7 @@ void CWeaponEffects::MarkTarget(int32 Index, CVector vecTargetPos, uint8 red, ui
     gCrossHair[Index].m_blue = blue;
     gCrossHair[Index].m_alpha = alpha;
     gCrossHair[Index].m_fScale = fScale;
-    gCrossHair[Index].clearTargetTimer = -1;
+    gCrossHair[Index].clearTargetTimer = (uint32)-1;
     gCrossHair[Index].m_type = type;
 }
 

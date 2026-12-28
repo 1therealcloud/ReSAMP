@@ -294,10 +294,10 @@ bool CLocalPlayer::HasDataChanged(const void* pNew, void* pOld, int iSize)
 }
 
 // keep the old quaternion when it barely moved, as sa-mp does
-static void StabiliseQuat(CGameQuaternion* pNew, const CGameQuaternion* pOld)
+static void StabiliseQuat(CGameQuaternion* pNew, const CGameQuaternion& old)
 {
-    if (fabsf(pNew->w - pOld->w) < 0.00001f && fabsf(pNew->x - pOld->x) < 0.00001f && fabsf(pNew->y - pOld->y) < 0.00001f && fabsf(pNew->z - pOld->z) < 0.00001f)
-        *pNew = *pOld;
+    if (fabsf(pNew->w - old.w) < 0.00001f && fabsf(pNew->x - old.x) < 0.00001f && fabsf(pNew->y - old.y) < 0.00001f && fabsf(pNew->z - old.z) < 0.00001f)
+        *pNew = old;
 }
 
 int CLocalPlayer::GetOptimumOnFootSendRate()
@@ -476,8 +476,10 @@ void CLocalPlayer::SendOnFootFullSyncData()
 
     ofSync.wKeys = GetKeys(&ofSync.lrAnalog, &ofSync.udAnalog);
     ofSync.vecPos = pPed->GetPosition();
-    ofSync.quat.Set(pPed->GetMatrix());
-    StabiliseQuat(&ofSync.quat, &m_OnFootData.quat);
+    CGameQuaternion quat;
+    quat.Set(pPed->GetMatrix());
+    StabiliseQuat(&quat, m_OnFootData.quat);
+    ofSync.quat = quat;
     ofSync.byteHealth = PackFloat(pPed->m_nHealth);
     ofSync.byteArmour = PackFloat(pPed->m_nArmour);
     ofSync.byteCurrentWeapon = (uint8)(GetAim() << 6) | ((uint8)pPed->GetWeapon()->m_eWeaponType & 0x3F);
@@ -517,7 +519,7 @@ void CLocalPlayer::SendInCarFullSyncData()
     icSync.VehicleID = wVehicleID;
     icSync.wKeys = GetKeys(&icSync.lrAnalog, &icSync.udAnalog);
     icSync.quat.Set(pVehicle->GetMatrix());
-    StabiliseQuat(&icSync.quat, &m_InCarData.quat);
+    StabiliseQuat(&icSync.quat, m_InCarData.quat);
     icSync.vecPos = pVehicle->GetPosition();
     icSync.vecMoveSpeed = pVehicle->GetMoveSpeed();
     icSync.fCarHealth = pVehicle->m_nHealth;
@@ -1156,7 +1158,7 @@ bool CLocalPlayer::Spawn()
     pPed->SetSkin(m_SpawnInfo.iSkin);
     pPed->ClearWeapons();
     // sa-mp's CPed::ResetDamageEntity
-    pPed->LastDamagedWeaponType = (int8)255;
+    pPed->LastDamagedWeaponType = -1;
     pPed->pLastDamageEntity = nullptr;
     ApplySpecialAction(SPECIAL_ACTION_NONE);
     pPed->ResetSpecialState();

@@ -403,10 +403,10 @@ rw::Texture* CModelPreview::RenderObject(int model, uint32 background, const CVe
         Scene.world->removeLight(light);
     if (object->type == rw::Atomic::ID)
     {
-        rw::Frame* frame = ((rw::Atomic*)object)->getFrame();
+        rw::Frame* atomicFrame = ((rw::Atomic*)object)->getFrame();
         ((rw::Atomic*)object)->destroy();
-        if (frame)
-            frame->destroy();
+        if (atomicFrame)
+            atomicFrame->destroy();
     }
     else if (object->type == rw::Clump::ID)
         ((rw::Clump*)object)->destroy();

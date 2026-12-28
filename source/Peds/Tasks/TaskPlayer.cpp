@@ -571,7 +571,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed* pPlayerPed)
         {
             if (moveBlendRatio > 1.0f)
                 moveBlendRatio = 1.0f;
-            float fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - pPlayerPed->GetAim().fOrientation;
+            fStickAngle = CMaths::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - pPlayerPed->GetAim().fOrientation;
             fStickAngle = CMaths::LimitRadianAngle(fStickAngle);
             CVector vecDesiredDirection(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f);
             vec2dStickVector.x = moveBlendRatio * DotProduct(vecDesiredDirection, pPlayerPed->GetMatrix().GetRight());

@@ -73,13 +73,13 @@ void CExplosion::ClearAllExplosions()
         gaExplosion[i].m_bMakeSound = true;
         gaExplosion[i].m_fuelTime = 0;
 
-        for (int32 i = 0; i < NUM_EXPLOSION_FUEL_JETS; i++)
+        for (int32 j = 0; j < NUM_EXPLOSION_FUEL_JETS; j++)
         {
-            gaExplosion[i].m_fuelDir[i].x = 0.0f;
-            gaExplosion[i].m_fuelDir[i].y = 0.0f;
-            gaExplosion[i].m_fuelDir[i].z = 0.0f;
-            gaExplosion[i].m_fuelOffsetDist[i] = 0.0f;
-            gaExplosion[i].m_fuelSpeed[i] = 0.0f;
+            gaExplosion[j].m_fuelDir[j].x = 0.0f;
+            gaExplosion[j].m_fuelDir[j].y = 0.0f;
+            gaExplosion[j].m_fuelDir[j].z = 0.0f;
+            gaExplosion[j].m_fuelOffsetDist[j] = 0.0f;
+            gaExplosion[j].m_fuelSpeed[j] = 0.0f;
         }
     }
 }

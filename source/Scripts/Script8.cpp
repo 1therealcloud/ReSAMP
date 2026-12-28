@@ -697,7 +697,6 @@ int8 CRunningScript::ProcessCommands1400To1499(int32 CurrCommand)
         {
             CollectParameters(3);
             const int iPedID = ScriptParams[0];
-            const int iVehicleID = ScriptParams[1];
             int iTime = ScriptParams[2];
 
             if (iTime == SCRIPT_TIME_DEFAULT)
@@ -802,7 +801,7 @@ int8 CRunningScript::ProcessCommands1400To1499(int32 CurrCommand)
             else if (iTime == SCRIPT_TIME_FOREVER)
                 iTime = SCRIPT_LOOK_AT_FOREVER;
 
-            CTask* pTask = new CTaskSimpleLookAbout(iTime);
+            pTask = new CTaskSimpleLookAbout(iTime);
             GivePedScriptedTask(iPedID, pTask, CurrCommand);
             return 0;
         }
@@ -1287,7 +1286,7 @@ int8 CRunningScript::ProcessCommands1500To1599(int32 CurrCommand)
             const int iTaskID = CTheScripts::GetActualScriptThingIndex(ScriptParams[1], SCRIPT_THING_SEQUENCE_TASK);
             if (iTaskID >= 0 && iTaskID < CTaskSequences::MAX_NUM_SEQUENCE_TASKS)
             {
-                CTask* pTask = new CTaskComplexUseSequence(iTaskID);
+                pTask = new CTaskComplexUseSequence(iTaskID);
                 GivePedScriptedTask(iPedID, pTask, CurrCommand);
             }
             return 0;

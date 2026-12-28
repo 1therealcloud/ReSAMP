@@ -248,7 +248,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
                     {
                         if (!pVehicle->GetIsLawEnforcer())
                         {
-                            if ((pVehicle->GetModelIndex() == ScriptParams[4] || ScriptParams[4] < 0) && pVehicle->CanBeDeleted())
+                            if (((int32)pVehicle->GetModelIndex() == ScriptParams[4] || ScriptParams[4] < 0) && pVehicle->CanBeDeleted())
                             {
                                 if (pVehicle->IsWithinArea(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3]))
                                 {
@@ -1362,7 +1362,6 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
                 CEntity* pClosestObj;
                 float ClosestDist;
                 CVector ObjPos, DiffVector;
-                float Radius;
                 uint16 loop;
                 float ObjDistance;
 

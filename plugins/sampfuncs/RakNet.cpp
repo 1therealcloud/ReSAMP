@@ -522,7 +522,7 @@ static int8 CmdSendPacketBitStream(CScript* pScript)
 // 0BE0=1,raknet_hook_ret %1d%
 static int8 CmdHookReturn(CScript* pScript)
 {
-    EndCallback(pScript, ReadInt(pScript) ? CALLBACK_HOOK_TRUE : CALLBACK_HOOK_FALSE);
+    EndCallback(pScript, (int8)(ReadInt(pScript) ? CALLBACK_HOOK_TRUE : CALLBACK_HOOK_FALSE));
     return 0;
 }
 

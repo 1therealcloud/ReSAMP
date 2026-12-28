@@ -642,10 +642,10 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
             const int iPedID = ScriptParams[0];
             pPed = CPools::GetPedPool().GetAt(iPedID);
             int iProgress = -1;
-            const CTask* pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
-            if (CPedScriptedTaskRecord::GetStatus(pPed, COMMAND_PERFORM_SEQUENCE_TASK) != CPedScriptedTaskRecordData::EVENT_STAGE && pTask &&
-                pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SEQUENCE)
-                iProgress = ((const CTaskComplexUseSequence*)pTask)->GetProgress1();
+            const CTask* pPrimaryTask = pPed->GetPedIntelligence()->GetTaskPrimary();
+            if (CPedScriptedTaskRecord::GetStatus(pPed, COMMAND_PERFORM_SEQUENCE_TASK) != CPedScriptedTaskRecordData::EVENT_STAGE && pPrimaryTask &&
+                pPrimaryTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_USE_SEQUENCE)
+                iProgress = ((const CTaskComplexUseSequence*)pPrimaryTask)->GetProgress1();
             ScriptParams[0] = iProgress;
             StoreParameters(1);
             return 0;

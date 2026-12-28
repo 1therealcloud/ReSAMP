@@ -65,10 +65,10 @@ void CCustomRoadsignMgr::Shutdown()
 #define DESTROY_ROADSIGN_PARTS()                                                                                                                                                   \
     do                                                                                                                                                                             \
     {                                                                                                                                                                              \
-        for (int32 i = 0; i < 4; i++)                                                                                                                                              \
+        for (int32 part = 0; part < 4; part++)                                                                                                                                     \
         {                                                                                                                                                                          \
-            if (pMaterials[i])                                                                                                                                                     \
-                pMaterials[i]->destroy();                                                                                                                                          \
+            if (pMaterials[part])                                                                                                                                                  \
+                pMaterials[part]->destroy();                                                                                                                                       \
         }                                                                                                                                                                          \
         if (pGeometry)                                                                                                                                                             \
             pGeometry->destroy();                                                                                                                                                  \

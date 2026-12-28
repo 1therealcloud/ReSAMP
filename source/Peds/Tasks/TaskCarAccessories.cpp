@@ -285,7 +285,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* pPed)
                 }
                 else
                 {
-                    CVector vDiff = m_vTarget - vNewTarget;
+                    vDiff = m_vTarget - vNewTarget;
                     if (vDiff.MagnitudeSqr() > ms_fSmallDistSq)
                     {
                         m_vTarget = vNewTarget;

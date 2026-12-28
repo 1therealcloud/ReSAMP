@@ -313,7 +313,7 @@ CPed::CPed(uint32 pedType) : m_nPedType(pedType), m_nMaxHealth(100.0f), m_nHealt
 
     m_pLastEntryExit = NULL;
 
-    LastTalkSfx = -1;
+    LastTalkSfx = (uint32)-1;
 
     m_pPedIntelligence = new CPedIntelligence(this);
     m_pPlayerData = NULL;
@@ -1125,8 +1125,6 @@ void CPed::ProcessBuoyancy()
                 }
             }
         }
-
-        const float COLOR_SCALE = 0.5f;
 
         if (!m_nPhysicalFlags.bForceFullWaterCheck && m_vecMoveSpeed.z < -0.01f)
         {
@@ -3129,9 +3127,8 @@ void CPed::PreRenderAfterTest()
     // bleed from the neck four ticks in eight once the head is off
     if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2 && GetPedState() != PED_DEAD && !m_nPedFlags.bIsDyingStuck && CTimer::GetTicks30() && (CTimer::m_FrameCounter30 & 7) > 3)
     {
-        rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
-        int32 nBone = pHierarchy->getIndex(BONETAG_HEAD);
-        rw::Matrix* pMatrix = &pHierarchy->matrices[nBone];
+        nBone = pHierarchy->getIndex(BONETAG_HEAD);
+        pMatrix = &pHierarchy->matrices[nBone];
 
         CVector pos(pMatrix->pos);
         CVector vel = 0.6f * GetMatrix().GetUp();
@@ -3143,7 +3140,6 @@ void CPed::PreRenderAfterTest()
         !CCullZones::CamNoRain())
     {
         const float CAM_DISTANCE_NOT_VISIBLE = 25.0f;
-        const float CAM_DISTANCE_NOT_VISIBLE_SNIPER = 50.0f;
 
         float fCamDistance = (TheCamera.GetPosition() - GetPosition()).Magnitude();
 

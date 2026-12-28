@@ -456,7 +456,7 @@ void CAEStreamingChannel::Service()
     if (m_trackStatus != STREAM_STATUS_PLAYING && m_trackStatus != STREAM_STATUS_STARVED && m_trackStatus != STREAM_STATUS_PAUSED)
         return;
 
-    if (m_pCurrentStream->GetSampleRate() != m_originalFrequency)
+    if ((uint32)m_pCurrentStream->GetSampleRate() != m_originalFrequency)
         SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
 
     uint32 playPos = m_pSoundBuffer->GetCurrentPosition();

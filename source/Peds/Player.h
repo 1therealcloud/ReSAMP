@@ -124,8 +124,8 @@ public:
     CPlayerInfo();
     void Clear();
     void Process(int32 PlayerNumber);
-    void FindClosestCarSectorList(CPtrList& list, CPed* pPed, float MinX, float MinY, float MaxX, float MaxY, float* pCloseness, CVehicle** ppClosestVehicle);
-    void EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle);
+    void FindClosestCarSectorList(CPtrList& list, CPed* pForPed, float MinX, float MinY, float MaxX, float MaxY, float* pCloseness, CVehicle** ppClosestVehicle);
+    void EvaluateCarPosition(CEntity* pEntity, CPed* pForPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle);
     CVector GetSpeed();
     CVector GetPos();
     bool IsRestartingAfterDeath();

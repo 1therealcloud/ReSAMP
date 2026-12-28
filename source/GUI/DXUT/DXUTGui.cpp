@@ -1066,9 +1066,9 @@ void DXUTBlendColor::Blend(UINT iState, float fElapsedTime, float fRate)
     Current.a += s * (destColor.a - Current.a);
 }
 
-void CDXUTElement::SetTexture(UINT iTexture, RECT* prcTexture, D3DCOLOR defaultTextureColor)
+void CDXUTElement::SetTexture(UINT iNewTexture, RECT* prcTexture, D3DCOLOR defaultTextureColor)
 {
-    this->iTexture = iTexture;
+    iTexture = iNewTexture;
     if (prcTexture)
         rcTexture = *prcTexture;
     else
@@ -1076,10 +1076,10 @@ void CDXUTElement::SetTexture(UINT iTexture, RECT* prcTexture, D3DCOLOR defaultT
     TextureColor.Init(defaultTextureColor);
 }
 
-void CDXUTElement::SetFont(UINT iFont, D3DCOLOR defaultFontColor, uint32 dwTextFormat)
+void CDXUTElement::SetFont(UINT iNewFont, D3DCOLOR defaultFontColor, uint32 dwNewTextFormat)
 {
-    this->iFont = iFont;
-    this->dwTextFormat = dwTextFormat;
+    iFont = iNewFont;
+    dwTextFormat = dwNewTextFormat;
     FontColor.Init(defaultFontColor);
 }
 

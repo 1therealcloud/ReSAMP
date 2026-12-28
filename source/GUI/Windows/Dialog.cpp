@@ -226,7 +226,7 @@ bool CDialog::PopulateList(const char* text, SIZE* size)
             if (measured > widest)
                 widest = measured;
             totalHeight += GetFontHeight();
-            m_pList->AddItem(line, (void*)(INT_PTR)row, -1);
+            m_pList->AddItem(line, (void*)(INT_PTR)row, (uint32)-1);
             ++row;
         }
         if (!text)
@@ -299,7 +299,7 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
                     widths[col] = measured;
                 if (col == 0)
                 {
-                    m_pList->AddItem(cell, (void*)(INT_PTR)row, -1);
+                    m_pList->AddItem(cell, (void*)(INT_PTR)row, (uint32)-1);
                     added = true;
                     totalHeight += GetFontHeight();
                 }

@@ -69,7 +69,7 @@ public:
     bool Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 PlayerNum);
     void Remove();
     void GetRidOfObjects();
-    void GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex);
+    void GiveUsAPickUpObject(CObject** ppObject);
     void ExtractAmmoFromPickup(CPlayerPed* pPlayerPed);
     void SetCoors(CVector NewCoordinates)
     {

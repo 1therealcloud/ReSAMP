@@ -304,7 +304,7 @@ void CTrailer::ProcessSuspension()
     {
         uint8 tempWheelState[2];
 
-        for (int i = 0; i < NUM_TRAILER_SUPPORTS; i++)
+        for (i = 0; i < NUM_TRAILER_SUPPORTS; i++)
         {
             tempWheelState[i] = Damage.GetWheelStatus(i);
 
@@ -568,7 +568,7 @@ void CTrailer::ScanForTowLink()
 
         if (pVehicle != this && pVehicle->GetTowBarPos(vecTowBarPos, false, this))
         {
-            CVector vecDiff = vecTowHitchPos - vecTowBarPos;
+            vecDiff = vecTowHitchPos - vecTowBarPos;
 
             if (vecDiff.Magnitude2D() < RELINK_TRAILER_DIFF_LIMIT_XY && CMaths::Abs(vecDiff.z) < RELINK_TRAILER_DIFF_LIMIT_Z)
             {

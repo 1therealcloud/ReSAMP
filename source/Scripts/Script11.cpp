@@ -574,7 +574,7 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
             if (pPed->m_nHealth <= 0.0f)
             {
                 pPed->m_nHealth = 0.0f;
-                CTask* pTask = new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, ANIM_STD_KO_FRONT, 4.0f, 0.0f, false, false, 0, false);
+                pTask = new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, ANIM_STD_KO_FRONT, 4.0f, 0.0f, false, false, 0, false);
                 CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
                 pPed->GetPedIntelligence()->AddEvent(event, false);
             }
@@ -1043,7 +1043,7 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
             float ClosestDist;
             CVector ObjPos, DiffVector;
             float Radius;
-            uint16 loop;
+            uint16 entity;
             float ObjDistance;
 
             CollectParameters(6);
@@ -1065,14 +1065,14 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
             }
             CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, true, false, false, true,
                                              true);
-            for (loop = 0; loop < NumOfEntities; loop++)
+            for (entity = 0; entity < NumOfEntities; entity++)
             {
-                ObjPos = pEntityArray[loop]->GetPosition();
+                ObjPos = pEntityArray[entity]->GetPosition();
                 DiffVector = ObjPos - CVector(NewX, NewY, NewZ);
                 ObjDistance = DiffVector.Magnitude();
                 if (ObjDistance < ClosestDist)
                 {
-                    pClosestObj = pEntityArray[loop];
+                    pClosestObj = pEntityArray[entity];
                     ClosestDist = ObjDistance;
                 }
             }
@@ -1445,7 +1445,7 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
             while ((i--) && !LatestCmpFlagResult)
             {
                 pObject = ObjPool.GetSlot(i);
-                if (pObject && pObject->m_nObjectFlags.bHasBeenShattered && pObject->GetModelIndex() == ModelIndex)
+                if (pObject && pObject->m_nObjectFlags.bHasBeenShattered && (int32)pObject->GetModelIndex() == ModelIndex)
                 {
                     vecDiff = TempCoors - pObject->GetPosition();
                     if (vecDiff.Magnitude() <= fRadius)
@@ -1710,7 +1710,6 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
                 bRunInSequence = true;
             }
             CVector v(x, y, z);
-            CTask* pTask;
 
             pTask = new CTaskComplexSequence;
             ((CTaskComplexSequence*)pTask)
@@ -1803,7 +1802,6 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
             return 0;
         case COMMAND_GET_CAR_CHAR_IS_USING:
         {
-            CVehicle* pVehicle;
             CollectParameters(1);
             pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
             if (pPed->m_nPedFlags.bInVehicle)

@@ -28,8 +28,6 @@
 #define CAR_DRIVE_UPSIDE_DOWN_TIME 2000
 #define CAR_DRIVE_SMOKE_ODDS 60
 
-#define CAR_DRIVE_BOP_TOGGLE_ROLL 995            // a bop to the radio starts or stops when a roll out of 1000 is above it, each 30 fps frame
-
 class CPointRoute;
 class CTaskUtilityLineUpPedWithCar;
 class CEntity;

@@ -1126,7 +1126,6 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CA
     {
         if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE && pAnim && pAnim->GetAnimId() != ANIM_VEH_GETIN_WINDOW)
         {
-            float fBlendDelta;
             if (pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_RHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_LHS ||
                 pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_RHS)
                 fBlendDelta = 1.0f - fXBlend;

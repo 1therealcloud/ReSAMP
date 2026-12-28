@@ -98,6 +98,9 @@ set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT gta_sa)
 set(THIRDPARTY_DIR ${CMAKE_SOURCE_DIR}/third-party)
 set(GTA_SRC_DIR ${CMAKE_SOURCE_DIR}/source)
 
+# the game's and the plugins' warnings. off: unused parameters (a virtual or a callback has them all), nameless structs and unions, alignas' padding
+set(GTA_MSVC_WARNINGS /W4 /wd4100 /wd4201 /wd4324)
+
 add_subdirectory(third-party)
 add_subdirectory(source)
 add_subdirectory(tools/imgzst)

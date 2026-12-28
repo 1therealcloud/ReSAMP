@@ -169,7 +169,6 @@ public:
     CObject(int32 nModelIndex, bool bCreate);
     CObject(CDummyObject* pDummy);
     static void* operator new(size_t nSize);
-    static void* operator new(size_t nSize, int32 index);
     virtual ~CObject();
     static CObject* Create(int32 nModelIndex, bool CreateRWObject);
     static CObject* Create(CDummyObject* pDummy);
@@ -203,7 +202,6 @@ public:
         m_nCollisionDamageEffect = nEffect;
     }
     static void operator delete(void* pVoid);
-    static void operator delete(void* pVoid, int32 index);
     virtual bool SetupLighting();
     virtual void RemoveLighting(bool reset);
     virtual void CreateRwObject();

@@ -728,7 +728,6 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 CurrCommand)
         case COMMAND_IS_ANY_PICKUP_AT_COORDS:
         {
             CVector vecFirst, vecDiff;
-            uint32 PickupIndex;
 
             CollectParameters(3);
             NewX = *(float*)&ScriptParams[0];

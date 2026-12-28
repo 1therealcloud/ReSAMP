@@ -132,17 +132,17 @@ void CSprite::RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float Scr
         }
     }
 
-    rw::RWDEVICE::Im2DVertex* verts = &TempVertexBuffer.m_2d[nSpriteBufferIndex * 4];
+    rw::RWDEVICE::Im2DVertex* pVerts = &TempVertexBuffer.m_2d[nSpriteBufferIndex * 4];
 
-    verts[0].setScreenX(x[0]);
-    verts[1].setScreenX(x[1]);
-    verts[2].setScreenX(x[2]);
-    verts[3].setScreenX(x[3]);
+    pVerts[0].setScreenX(x[0]);
+    pVerts[1].setScreenX(x[1]);
+    pVerts[2].setScreenX(x[2]);
+    pVerts[3].setScreenX(x[3]);
 
-    verts[0].setScreenY(y[0]);
-    verts[1].setScreenY(y[1]);
-    verts[2].setScreenY(y[2]);
-    verts[3].setScreenY(y[3]);
+    pVerts[0].setScreenY(y[0]);
+    pVerts[1].setScreenY(y[1]);
+    pVerts[2].setScreenY(y[2]);
+    pVerts[3].setScreenY(y[3]);
 
     const float ZBufferVal =
         (m_f2DFarScreenZ - m_f2DNearScreenZ) * (ScreenZ - g_renderEnv.nearClip) * g_renderEnv.farClip / ((g_renderEnv.farClip - g_renderEnv.nearClip) * ScreenZ) + m_f2DNearScreenZ;
@@ -155,21 +155,21 @@ void CSprite::RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float Scr
 
     for (int32 i = 0; i < 4; i++)
     {
-        rw::RWDEVICE::Im2DVertex* pv = &verts[i];
+        rw::RWDEVICE::Im2DVertex* pv = &pVerts[i];
 
         pv->setScreenZ(ZBufferVal);
         pv->setRecipCameraZ(RecipZ);
         pv->setColor(col.red, col.green, col.blue, col.alpha);
     }
 
-    verts[0].setU(u[0], RecipZ);
-    verts[0].setV(v[0], RecipZ);
-    verts[1].setU(u[1], RecipZ);
-    verts[1].setV(v[1], RecipZ);
-    verts[2].setU(u[2], RecipZ);
-    verts[2].setV(v[2], RecipZ);
-    verts[3].setU(u[3], RecipZ);
-    verts[3].setV(v[3], RecipZ);
+    pVerts[0].setU(u[0], RecipZ);
+    pVerts[0].setV(v[0], RecipZ);
+    pVerts[1].setU(u[1], RecipZ);
+    pVerts[1].setV(v[1], RecipZ);
+    pVerts[2].setU(u[2], RecipZ);
+    pVerts[2].setV(v[2], RecipZ);
+    pVerts[3].setU(u[3], RecipZ);
+    pVerts[3].setV(v[3], RecipZ);
 
     CSprite2d::AddTrilistIndices(&TempBufferRenderIndexList[nSpriteBufferIndex * 6], nSpriteBufferIndex * 4);
 
@@ -336,17 +336,17 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float ScreenX, float Scre
     if (y[0] > CDraw::GetScreenHeight() && y[1] > CDraw::GetScreenHeight() && y[2] > CDraw::GetScreenHeight() && y[3] > CDraw::GetScreenHeight())
         return;
 
-    rw::RWDEVICE::Im2DVertex* verts = &TempVertexBuffer.m_2d[nSpriteBufferIndex * 4];
+    rw::RWDEVICE::Im2DVertex* pVerts = &TempVertexBuffer.m_2d[nSpriteBufferIndex * 4];
 
-    verts[0].setScreenX(x[0]);
-    verts[1].setScreenX(x[1]);
-    verts[2].setScreenX(x[2]);
-    verts[3].setScreenX(x[3]);
+    pVerts[0].setScreenX(x[0]);
+    pVerts[1].setScreenX(x[1]);
+    pVerts[2].setScreenX(x[2]);
+    pVerts[3].setScreenX(x[3]);
 
-    verts[0].setScreenY(y[0]);
-    verts[1].setScreenY(y[1]);
-    verts[2].setScreenY(y[2]);
-    verts[3].setScreenY(y[3]);
+    pVerts[0].setScreenY(y[0]);
+    pVerts[1].setScreenY(y[1]);
+    pVerts[2].setScreenY(y[2]);
+    pVerts[3].setScreenY(y[3]);
 
     const float ZBufferVal =
         (m_f2DFarScreenZ - m_f2DNearScreenZ) * (ScreenZ - g_renderEnv.nearClip) * g_renderEnv.farClip / ((g_renderEnv.farClip - g_renderEnv.nearClip) * ScreenZ) + m_f2DNearScreenZ;
@@ -359,21 +359,21 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float ScreenX, float Scre
 
     for (int32 i = 0; i < 4; i++)
     {
-        rw::RWDEVICE::Im2DVertex* pv = &verts[i];
+        rw::RWDEVICE::Im2DVertex* pv = &pVerts[i];
 
         pv->setScreenZ(ZBufferVal);
         pv->setRecipCameraZ(RecipZ);
         pv->setColor(col.red, col.green, col.blue, col.alpha);
     }
 
-    verts[0].setU(u[0], RecipZ);
-    verts[0].setV(v[0], RecipZ);
-    verts[1].setU(u[1], RecipZ);
-    verts[1].setV(v[1], RecipZ);
-    verts[2].setU(u[2], RecipZ);
-    verts[2].setV(v[2], RecipZ);
-    verts[3].setU(u[3], RecipZ);
-    verts[3].setV(v[3], RecipZ);
+    pVerts[0].setU(u[0], RecipZ);
+    pVerts[0].setV(v[0], RecipZ);
+    pVerts[1].setU(u[1], RecipZ);
+    pVerts[1].setV(v[1], RecipZ);
+    pVerts[2].setU(u[2], RecipZ);
+    pVerts[2].setV(v[2], RecipZ);
+    pVerts[3].setU(u[3], RecipZ);
+    pVerts[3].setV(v[3], RecipZ);
 
     CSprite2d::AddTrilistIndices(&TempBufferRenderIndexList[nSpriteBufferIndex * 6], nSpriteBufferIndex * 4);
 
@@ -565,17 +565,17 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float S
     if (y[0] > CDraw::GetScreenHeight() && y[1] > CDraw::GetScreenHeight() && y[2] > CDraw::GetScreenHeight() && y[3] > CDraw::GetScreenHeight())
         return;
 
-    rw::RWDEVICE::Im2DVertex* verts = &TempVertexBuffer.m_2d[nSpriteBufferIndex * 4];
+    rw::RWDEVICE::Im2DVertex* pVerts = &TempVertexBuffer.m_2d[nSpriteBufferIndex * 4];
 
-    verts[0].setScreenX(x[0]);
-    verts[1].setScreenX(x[1]);
-    verts[2].setScreenX(x[2]);
-    verts[3].setScreenX(x[3]);
+    pVerts[0].setScreenX(x[0]);
+    pVerts[1].setScreenX(x[1]);
+    pVerts[2].setScreenX(x[2]);
+    pVerts[3].setScreenX(x[3]);
 
-    verts[0].setScreenY(y[0]);
-    verts[1].setScreenY(y[1]);
-    verts[2].setScreenY(y[2]);
-    verts[3].setScreenY(y[3]);
+    pVerts[0].setScreenY(y[0]);
+    pVerts[1].setScreenY(y[1]);
+    pVerts[2].setScreenY(y[2]);
+    pVerts[3].setScreenY(y[3]);
 
     const float ZBufferVal =
         (m_f2DFarScreenZ - m_f2DNearScreenZ) * (ScreenZ - g_renderEnv.nearClip) * g_renderEnv.farClip / ((g_renderEnv.farClip - g_renderEnv.nearClip) * ScreenZ) + m_f2DNearScreenZ;
@@ -588,21 +588,21 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float S
 
     for (int32 i = 0; i < 4; i++)
     {
-        rw::RWDEVICE::Im2DVertex* pv = &verts[i];
+        rw::RWDEVICE::Im2DVertex* pv = &pVerts[i];
 
         pv->setScreenZ(ZBufferVal);
         pv->setRecipCameraZ(RecipZ);
         pv->setColor(col.red, col.green, col.blue, col.alpha);
     }
 
-    verts[0].setU(u[0], RecipZ);
-    verts[0].setV(v[0], RecipZ);
-    verts[1].setU(u[1], RecipZ);
-    verts[1].setV(v[1], RecipZ);
-    verts[2].setU(u[2], RecipZ);
-    verts[2].setV(v[2], RecipZ);
-    verts[3].setU(u[3], RecipZ);
-    verts[3].setV(v[3], RecipZ);
+    pVerts[0].setU(u[0], RecipZ);
+    pVerts[0].setV(v[0], RecipZ);
+    pVerts[1].setU(u[1], RecipZ);
+    pVerts[1].setV(v[1], RecipZ);
+    pVerts[2].setU(u[2], RecipZ);
+    pVerts[2].setV(v[2], RecipZ);
+    pVerts[3].setU(u[3], RecipZ);
+    pVerts[3].setV(v[3], RecipZ);
 
     CSprite2d::AddTrilistIndices(&TempBufferRenderIndexList[nSpriteBufferIndex * 6], nSpriteBufferIndex * 4);
 

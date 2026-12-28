@@ -602,7 +602,6 @@ void CPostEffects::Render()
     {
         float fDarknessMult = 1.0f - MIN(g_view.weather.WaterDepth, m_fWaterFullDarknessDepth) / m_fWaterFullDarknessDepth;
 
-        rw::RGBA col;
         float fXoffsetFactor = 1.0f;
         int32 r = m_waterCol.red;
         int32 g = m_waterCol.green;

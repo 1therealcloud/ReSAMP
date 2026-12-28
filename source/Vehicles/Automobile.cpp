@@ -518,7 +518,7 @@ void CAutomobile::SetupSuspensionLines()
             MIN_CLEARANCE_ON_MODEL = 0.12f;
 
         float fMinPos = MIN_CLEARANCE_ON_MODEL - m_fHeightAboveRoad;
-        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+        for (i = 0; i < pColData->m_nNoOfSpheres; i++)
         {
             if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius < fMinPos)
             {
@@ -586,7 +586,7 @@ void CAutomobile::HydraulicControl()
     if (m_aSpecialHydraulicData[m_nSpecialColModel].fJackedUpper >= 100.0f)
     {
         float fLowestSphereZ = 0.0f;
-        for (int i = 0; i < pColData->m_nNoOfSpheres; i++)
+        for (i = 0; i < pColData->m_nNoOfSpheres; i++)
         {
             if (pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius < fLowestSphereZ)
                 fLowestSphereZ = pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius;
@@ -2189,8 +2189,6 @@ void CAutomobile::ProcessBuoyancy()
     CVector CentreOfBuoyancy;
     CVector BuoyancyForce;
 
-    const float COLOR_SCALE = 0.45f;
-
     if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
     {
         if (GetVehicleType() == VEHICLE_TYPE_PLANE && m_vecMoveSpeed.z < -1.0f)
@@ -2813,30 +2811,27 @@ void CAutomobile::ProcessControl()
 
         static const float fDoSpeepSteerFrac = 4.0f;
 
-        if (fDoSpeepSteerFrac > 0.0f)
+        float fSteerLimitNotSkid;
+        if (fSpeed > 0.01f && (m_aWheelCounts[FRONT_LEFT_WHEEL] > 0.0f || m_aWheelCounts[REAR_LEFT_WHEEL] > 0.0f) && GetStatus() == STATUS_PLAYER)
         {
-            float fSteerLimitNotSkid;
-            if (fSpeed > 0.01f && (m_aWheelCounts[FRONT_LEFT_WHEEL] > 0.0f || m_aWheelCounts[REAR_LEFT_WHEEL] > 0.0f) && GetStatus() == STATUS_PLAYER)
-            {
-                float fRightDotProd = DotProduct(m_vecMoveSpeed, GetMatrix().GetRight());
+            float fRightDotProd = DotProduct(m_vecMoveSpeed, GetMatrix().GetRight());
 
-                CColPoint colTempPoint;
-                colTempPoint.SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
-                colTempPoint.SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
-                float fAdhesiveLimit = fAdhesiveScalar * fDoSpeepSteerFrac * 4.0f * g_surfaceInfos.GetAdhesiveLimit(colTempPoint);
+            CColPoint colTempPoint;
+            colTempPoint.SetSurfaceTypeA(SURFACE_TYPE_WHEELBASE);
+            colTempPoint.SetSurfaceTypeB(SURFACE_TYPE_TARMAC);
+            float fAdhesiveLimit = fAdhesiveScalar * fDoSpeepSteerFrac * 4.0f * g_surfaceInfos.GetAdhesiveLimit(colTempPoint);
 
-                fSteerLimitNotSkid = CMaths::Min(1.0f, fAdhesiveLimit / (fSpeed * fSpeed));
-                fSteerLimitNotSkid = CMaths::ASin(fSteerLimitNotSkid) / DEGTORAD(pHandling->fSteeringLock);
+            fSteerLimitNotSkid = CMaths::Min(1.0f, fAdhesiveLimit / (fSpeed * fSpeed));
+            fSteerLimitNotSkid = CMaths::ASin(fSteerLimitNotSkid) / DEGTORAD(pHandling->fSteeringLock);
 
-                if ((m_fSteerAngle < 0.0 && fRightDotProd > 0.05f) || (m_fSteerAngle > 0.0f && fRightDotProd < -0.05f) || GetIsHandbrakeOn())
-                    fSteerLimitNotSkid = 1.0f;
-
-                fSteerLimitNotSkid = CMaths::Min(1.0f, fSteerLimitNotSkid);
-            }
-            else
+            if ((m_fSteerAngle < 0.0 && fRightDotProd > 0.05f) || (m_fSteerAngle > 0.0f && fRightDotProd < -0.05f) || GetIsHandbrakeOn())
                 fSteerLimitNotSkid = 1.0f;
-            m_fSteerAngle *= fSteerLimitNotSkid;
+
+            fSteerLimitNotSkid = CMaths::Min(1.0f, fSteerLimitNotSkid);
         }
+        else
+            fSteerLimitNotSkid = 1.0f;
+        m_fSteerAngle *= fSteerLimitNotSkid;
 
         bool bDoRearWheelsFirst = hFlagsLocal & HF_PROCESS_REARWHEEL_1ST;
         float fUseSteerAngle;
@@ -3553,8 +3548,6 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 
         if (Status == DT_DOOR_SWINGING_FREE || Status == DT_DOOR_BASHED_AND_SWINGING_FREE)
         {
-            CMatrix matrix((&m_aCarNodes[index]->matrix), false);
-            CVector posn(matrix.GetTranslate());
             float orien[3];
             orien[0] = 0.0f;
             orien[1] = 0.0f;
@@ -3820,7 +3813,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
         {
             FxPrtMult_c fxMultsWater(1.0f, 1.0f, 1.0f, 0.2f, 0.5f, 0.0f, 0.05f);
 
-            CVector pos = m_aWheelColPoints[nWheelNumber].GetPosition();
+            pos = m_aWheelColPoints[nWheelNumber].GetPosition();
             CVector vel = 0.5f * m_vecMoveSpeed + fRhsWheel * GetMatrix().GetRight();
 
             if (g_surfaceInfos.IsWater(m_aWheelColPoints[nWheelNumber].GetSurfaceTypeB()))
@@ -4362,7 +4355,6 @@ void CAutomobile::PreRender()
     }
     else if (GetModelIndex() == MODEL_FORKLIFT && m_aCarNodes[CAR_MISC_A])
     {
-        CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
         rw::Frame* pTempFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)pModelInfo->GetRwObject(), CAR_MISC_A);
         CVector vecMovedPos(pTempFrame->matrix.pos);
         vecMovedPos.z += FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics;

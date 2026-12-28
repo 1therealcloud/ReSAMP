@@ -73,12 +73,12 @@ public:
     void ResetOrientation();
     void SetScale(float s);
     void SetScale(float sx, float sy, float sz);
-    void SetTranslate(float tx, float ty, float tz);
+    void SetTranslate(float x, float y, float z);
     void SetTranslate(const CVector& v)
     {
         SetTranslate(v.x, v.y, v.z);
     }
-    void SetTranslateOnly(float tx, float ty, float tz);
+    void SetTranslateOnly(float x, float y, float z);
     void SetTranslateOnly(const CVector& v)
     {
         SetTranslateOnly(v.x, v.y, v.z);
@@ -112,7 +112,7 @@ public:
         }
     }
 
-    void Translate(float tx, float ty, float tz);
+    void Translate(float x, float y, float z);
     void Translate(const CVector& v)
     {
         Translate(v.x, v.y, v.z);
@@ -156,11 +156,11 @@ inline CMatrix& CMatrix::operator*=(const CMatrix& m)
     return *this;
 }
 
-inline void CMatrix::Translate(float tx, float ty, float tz)
+inline void CMatrix::Translate(float x, float y, float z)
 {
-    this->tx += tx;
-    this->ty += ty;
-    this->tz += tz;
+    tx += x;
+    ty += y;
+    tz += z;
 }
 
 class CCompressedMatrixNotAligned

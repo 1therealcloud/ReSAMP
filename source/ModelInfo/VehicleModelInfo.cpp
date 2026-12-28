@@ -1395,7 +1395,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                 {
                     pFrame = (rw::Frame*)nameAssoc.pObject;
                     const int32 id = pVehicle->pAssocArray[i].hierId;
-                    rw::Matrix* pMatrix = (&pFrame->matrix);
+                    pMatrix = (&pFrame->matrix);
                     rw::Frame* pParentFrame = pFrame->getParent();
                     const int32 parentId = (int32)CVisibilityPlugins::GetFrameHierarchyId(pParentFrame);
 

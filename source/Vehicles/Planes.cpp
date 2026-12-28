@@ -1228,7 +1228,6 @@ void CPlane::PreRender()
     {
         if (m_aCarNodes[PLANE_MISC_A])
         {
-            CColModel& colModel = GetColModel();
             CCollisionData* pColData = colModel.GetCollisionData();
 
             CVector wheelPosn;

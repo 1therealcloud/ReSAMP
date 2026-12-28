@@ -431,7 +431,6 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* pPed)
     {
         iPedPushDir = KILL_PED_WITH_CAR_PUSH_UP;
         eHitType = WEAPONTYPE_RAMMEDBYCAR;
-        const CMatrix& mat = m_pVehicle->GetMatrix();
         const CVector& vForward = mat.GetForward();
         const CVector& vUp = mat.GetUp();
 

@@ -141,17 +141,7 @@ CObject::~CObject()
         m_pFire->Extinguish();
 }
 
-void* CObject::operator new(size_t nSize, int32 index)
-{
-    return CPools::GetObjectPool().New(index);
-}
-
 void CObject::operator delete(void* pVoid)
-{
-    CPools::GetObjectPool().Delete((CObject*)pVoid);
-}
-
-void CObject::operator delete(void* pVoid, int32 index)
 {
     CPools::GetObjectPool().Delete((CObject*)pVoid);
 }

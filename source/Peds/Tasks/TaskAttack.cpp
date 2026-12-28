@@ -3531,7 +3531,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* pPed)
         {
             m_nNextAttackTime = 0;
             m_bFirstTime = false;
-            CTaskSimpleUseGun* pTaskUseGun = (CTaskSimpleUseGun*)pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
+            pTaskUseGun = (CTaskSimpleUseGun*)pPed->GetPedIntelligence()->GetTaskSecondaryAttack();
             pTaskUseGun->Reset(pPed, m_pTargetEntity, m_vecTargetPos, GCOMMAND_AIM, m_nBurstLength);
         }
     }

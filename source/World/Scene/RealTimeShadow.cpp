@@ -659,7 +659,7 @@ rw::Raster* CShadowCamera::DrawOutlineBorder(const rw::RGBA& color)
 CRealTimeShadow::CRealTimeShadow()
 {
     m_pPhysical = NULL;
-    m_rpObjectType = -1;
+    m_rpObjectType = (uint32)-1;
     m_pDirectionalLight = NULL;
     m_nNumBlurPass = 0;
     m_bAAResample = false;
@@ -781,7 +781,7 @@ void CRealTimeShadow::Destroy()
     m_ResampleCamera.Destroy();
 
     m_pPhysical = NULL;
-    m_rpObjectType = -1;
+    m_rpObjectType = (uint32)-1;
 
     if (m_pDirectionalLight)
     {

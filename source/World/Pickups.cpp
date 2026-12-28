@@ -130,7 +130,7 @@ void CPickups::Update()
                 if (aPickUps[Index].State == PUSTATE_ON)
                     if (!aPickUps[Index].pObject)
                     {
-                        aPickUps[Index].GiveUsAPickUpObject(&aPickUps[Index].pObject, -1);
+                        aPickUps[Index].GiveUsAPickUpObject(&aPickUps[Index].pObject);
                         if (aPickUps[Index].pObject)
                             CWorld::Add(aPickUps[Index].pObject);
                     }
@@ -259,7 +259,7 @@ int32 CPickups::GenerateNewOne(CVector Coors, uint32 ModelIndex, uint8 Type, uin
 
     if (aPickUps[FreeSlot].bIsPickupNearby)
     {
-        aPickUps[FreeSlot].GiveUsAPickUpObject(&aPickUps[FreeSlot].pObject, -1);
+        aPickUps[FreeSlot].GiveUsAPickUpObject(&aPickUps[FreeSlot].pObject);
         if (aPickUps[FreeSlot].pObject)
             CWorld::Add(aPickUps[FreeSlot].pObject);
     }
@@ -353,7 +353,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
     {
         if (pObject == NULL)
         {
-            GiveUsAPickUpObject(&pObject, -1);
+            GiveUsAPickUpObject(&pObject);
             if (pObject)
                 CWorld::Add(pObject);
         }
@@ -731,7 +731,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 Pla
 
         if (DistanceSqr > 100.0f || (Type == PICKUP_IN_SHOP && DistanceSqr > 2.4f))
         {
-            GiveUsAPickUpObject(&pObject, -1);
+            GiveUsAPickUpObject(&pObject);
             if (pObject)
             {
                 CWorld::Add(pObject);
@@ -1248,24 +1248,9 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(uint16 MI, int32 Player)
     return false;
 }
 
-void CPickup::GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex)
+void CPickup::GiveUsAPickUpObject(CObject** ppObject)
 {
-    *ppObject = NULL;
-
-    if (CModelInfo::GetModelInfo(MI)->GetModelType() == MI_TYPE_WEAPON)
-    {
-    }
-
-    if (ForcedObjectIndex >= 0)
-    {
-        CPools::MakeSureSlotInObjectPoolIsEmpty(ForcedObjectIndex);
-        if (*ppObject == NULL)
-            *ppObject = new (ForcedObjectIndex << 8) CObject(MI, false);
-    }
-    else
-    {
-        *ppObject = CObject::Create(MI, false);
-    }
+    *ppObject = CObject::Create(MI, false);
 
     if (*ppObject)
     {

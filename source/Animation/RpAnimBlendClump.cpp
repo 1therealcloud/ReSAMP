@@ -316,7 +316,7 @@ CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(rw::Clump* pClump, uint32 
     ListLink* pList = &pAnimBlendClump->m_list;
     while ((pList = pList->pNext) != NULL)
     {
-        if (ANIMBLENDASSOC_FROM_LINK(pList)->GetAnimId() == id)
+        if (ANIMBLENDASSOC_FROM_LINK(pList)->GetAnimId() == (int32)id)
             return ANIMBLENDASSOC_FROM_LINK(pList);
     }
 
