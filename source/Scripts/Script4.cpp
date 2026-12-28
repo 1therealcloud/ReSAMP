@@ -983,6 +983,8 @@ int32 CTheScripts::AddScriptSphere(uint32 SphereId, CVector CentreCoords, float 
 
     while (Index < NUM_SCRIPT_SPHERES && ScriptSphereArray[Index].bUsed)
         Index++;
+    if (Index == NUM_SCRIPT_SPHERES)
+        return -1;
     ScriptSphereArray[Index].bUsed = TRUE;
     ScriptSphereArray[Index].UniqueId = SphereId + Index;
     ScriptSphereArray[Index].Centre = CentreCoords;

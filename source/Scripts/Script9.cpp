@@ -54,6 +54,13 @@ int32 CTheScripts::AddScriptEffectSystem(FxSystem_c* pNewFXSystem)
         Index++;
     }
 
+    // no handle to stop it by, it'd play forever
+    if (Index == NUM_SCRIPT_EFFECT_SYSTEMS)
+    {
+        pNewFXSystem->Kill();
+        return -1;
+    }
+
     ScriptEffectSystemArray[Index].bUsed = TRUE;
     ScriptEffectSystemArray[Index].pFXSystem = pNewFXSystem;
 
@@ -82,6 +89,9 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
     {
         Index++;
     }
+
+    if (Index == NUM_SCRIPT_SEARCHLIGHTS)
+        return -1;
 
     ScriptSearchLightArray[Index].bUsed = TRUE;
     ScriptSearchLightArray[Index].bClipIfColliding = FALSE;
@@ -508,6 +518,9 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
     {
         Index++;
     }
+
+    if (Index == NUM_SCRIPT_CHECKPOINTS)
+        return -1;
 
     ScriptCheckpointArray[Index].bUsed = TRUE;
 
