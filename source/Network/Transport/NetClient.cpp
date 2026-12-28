@@ -19,8 +19,9 @@
 #include <string.h>
 #include <utility>
 
-// how long the thread sleeps with a connection up and nothing to send: raknet has no word for what has come
-static const std::chrono::milliseconds POLL_TIME(1);
+// raknet wakes the thread for what has come, but a broken packet ends its reading early: the rest is taken after this
+static const std::chrono::milliseconds POLL_TIME(50);
+// how long raknet's thread waits with nothing to send and nothing coming, its timers are checked then
 static const int RAKNET_SLEEP_MS = 2;
 
 static void OnLagChanged(CConVarBase& variable);
@@ -57,6 +58,8 @@ static std::condition_variable s_wake;
 static std::vector<SOutgoing> s_aOutgoing;
 static std::deque<std::unique_ptr<CNetMessage>> s_aIncoming;
 static bool s_bStop;
+// raknet has something for us
+static bool s_bArrived;
 // a connection's asked for and not given up
 static std::atomic<bool> s_bActive;
 static std::atomic<bool> s_bConnected;
@@ -165,6 +168,16 @@ static void ReceiveAll()
     s_bConnected = s_pClient->IsConnected();
 }
 
+// in raknet's thread
+static void OnArrived()
+{
+    {
+        std::lock_guard<std::mutex> lock(s_queueLock);
+        s_bArrived = true;
+    }
+    s_wake.notify_one();
+}
+
 static void ThreadMain()
 {
     tracy::SetThreadName("Network");
@@ -172,13 +185,14 @@ static void ThreadMain()
     {
         {
             std::unique_lock<std::mutex> lock(s_queueLock);
-            const auto hasWork = [] { return s_bStop || !s_aOutgoing.empty(); };
+            const auto hasWork = [] { return s_bStop || s_bArrived || !s_aOutgoing.empty(); };
             if (s_bActive)
                 s_wake.wait_for(lock, POLL_TIME, hasWork);
             else
                 s_wake.wait(lock, hasWork);
             if (s_bStop)
                 return;
+            s_bArrived = false;
         }
         std::lock_guard<std::mutex> lock(s_clientLock);
         SendAllOut();
@@ -205,6 +219,7 @@ void CNetClient::Start(const char* szPassword)
             s_pClient->RegisterAsRemoteProcedureCall(&nId, s_aCallHandlers[i]);
     }
     s_pClient->SetPassword(szPassword);
+    s_pClient->SetReceiveCallback(OnArrived);
     ApplyLag();
     s_bStop = false;
     s_thread = std::thread(ThreadMain);
