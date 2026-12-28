@@ -416,6 +416,14 @@ void CEntryExitManager::AddEntryExitToStack(CEntryExit* pEE)
     }
 }
 
+void CEntryExitManager::PlayerPutOutside(CPed* pPlayer)
+{
+    // as COMMAND_SET_CHAR_AREA_VISIBLE does for the main map
+    pPlayer->m_pLastEntryExit = NULL;
+    ClearEntryExitStack();
+    CTimeCycle::StopExtraColour(false);
+}
+
 void CEntryExitManager::GetPositionRelativeToOutsideWorld(CVector& posn)
 {
     int32 i = ms_entryExitStackPosn;

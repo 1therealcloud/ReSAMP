@@ -172,6 +172,8 @@ public:
     {
         ms_entryExitStackPosn = 0;
     }
+    // the server took the player to the main map, not a door
+    static void PlayerPutOutside(CPed* pPlayer);
     static void GetPositionRelativeToOutsideWorld(CVector& posn);
     static CEntity* FindNearestDoor(const CEntryExit& entryExit, float range);
     static void SetAreaCodeForVisibleObjects();
