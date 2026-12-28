@@ -8,6 +8,7 @@
 #include "ArchiveFS.h"
 
 #include "../Platform/platform.h"
+#include "../SHA1.h"
 #include "KeyPair.h"
 #include "Obfuscator.h"
 #include "Signer.h"
@@ -15,12 +16,8 @@
 #include "keys/pkey.h"
 #include "keys/skey.h"
 
-#include <SHA1.h>
-
 #include <algorithm>
 #include <string.h>
-
-static_assert(SIGNER_HASH_SIZE == SHA1_LENGTH, "the signature is of a sha-1 digest");
 
 static uint32 RoundToBlock(uint32 dwSize)
 {
@@ -167,7 +164,7 @@ bool CArchiveFS::VerifySignature(uint32 dwSignOffset)
     }
     sha1.Final();
 
-    uint8 pbHash[SHA1_LENGTH];
+    uint8 pbHash[SIGNER_HASH_SIZE];
     sha1.GetHash(pbHash);
 
     uint8 pbSignature[SAA_SIGNATURE_SIZE];

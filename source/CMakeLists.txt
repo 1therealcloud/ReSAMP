@@ -143,6 +143,7 @@ add_executable(gta_sa WIN32
 	Core/Console.cpp
 	Core/IniFile.cpp
 	Core/Log.cpp
+	Core/SHA1.cpp
 	App/Frame.cpp
 	Peds/Input/Pad.cpp
 	World/Entity/Physical.cpp
@@ -440,6 +441,8 @@ target_include_directories(gta_sa PRIVATE
 	${THIRDPARTY_DIR}
 	${THIRDPARTY_DIR}/dr_libs)
 target_compile_definitions(gta_sa PRIVATE $<UPPER_CASE:$<CONFIG>>_BUILD)
+# the hash alone, without its file and text helpers
+target_compile_definitions(gta_sa PRIVATE SHA1_NO_UTILITY_FUNCTIONS SHA1_NO_STL_FUNCTIONS)
 # a printf whose arguments don't fit its text doesn't compile
 if(MSVC)
 	target_compile_options(gta_sa PRIVATE /we4473 /we4474 /we4477)

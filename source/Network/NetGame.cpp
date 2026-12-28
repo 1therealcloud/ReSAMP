@@ -11,6 +11,7 @@
 #include "../Core/FileMgr.h"
 #include "../Core/Log.h"
 #include "../Core/Platform/platform.h"
+#include "../Core/SHA1.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
@@ -60,7 +61,6 @@
 
 #include <GetTime.h>
 #include <RakNetStatistics.h>
-#include <SHA1.h>
 #include <tracy/Tracy.hpp>
 
 #include <algorithm>
