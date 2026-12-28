@@ -110,7 +110,8 @@ void CRunningScript::ScriptTaskPickUpObject(int32 CurrCommand)
             pPed->GetPedIntelligence()->AddTaskSecondaryAttack(pTaskSecond);
         {
             const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTaskSecond);
+            if (iVacantSlot >= 0)
+                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTaskSecond);
         }
     }
     else

@@ -407,6 +407,13 @@ void CEntryExitManager::AddEntryExitToStack(CEntryExit* pEE)
     }
     else
     {
+        // when every place is taken, the oldest one goes
+        if (ms_entryExitStackPosn >= ENTRYEXIT_STACK_SIZE)
+        {
+            for (int32 i = 1; i < ENTRYEXIT_STACK_SIZE; i++)
+                ms_entryExitStack[i - 1] = ms_entryExitStack[i];
+            ms_entryExitStackPosn = ENTRYEXIT_STACK_SIZE - 1;
+        }
         ms_entryExitStack[ms_entryExitStackPosn++] = pEE;
     }
 }

@@ -244,7 +244,8 @@ bool CPed::ApplyScriptAnimation(const char* szLib, const char* szName, float fDe
     if (pEvent)
     {
         const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(this, COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE, (const CEventScriptCommand*)pEvent);
+        if (iVacantSlot >= 0)
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(this, COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE, (const CEventScriptCommand*)pEvent);
     }
     return true;
 }

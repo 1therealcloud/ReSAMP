@@ -547,6 +547,9 @@ void CHeli::UpdateHelis()
 void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, uint32 UniqueID, bool clipIfColliding,
                                bool bRenderGroundLight)
 {
+    if (NumberOfSearchLights >= MAX_HELI_SEARCHLIGHTS)
+        return;
+
     HeliSearchLights[NumberOfSearchLights].vecSourcePosition.Set(vecSource.x, vecSource.y, vecSource.z);
     HeliSearchLights[NumberOfSearchLights].vecTargetPosition.Set(vecDest.x, vecDest.y, vecDest.z);
     HeliSearchLights[NumberOfSearchLights].radius = radius;

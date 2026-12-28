@@ -57,7 +57,8 @@ bool CShotInfo::AddShot(CEntity* pEntShotOwner, eWeaponType eShotType, CVector v
     int32 nRandTableIndex;
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(eShotType, WEAPONSKILL_STD);
 
-    while (gaShotInfo[i].m_bShotActive && i < MAX_SHOTS)
+    // the limit first: read before it, the compiler takes the index as in range and leaves the limit out
+    while (i < MAX_SHOTS && gaShotInfo[i].m_bShotActive)
     {
         i++;
     }
