@@ -1622,6 +1622,9 @@ int32 CPed::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
             }
 
             CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_FALL);
+            // the task lands the ped 0.3 m above the ground, at 30 fps a falling one is past that within a frame
+            if (!pAnim)
+                pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_FALL_COLLAPSE);
 
             CVector vecLandSpeed = m_vecMoveSpeed;
             if (pEntity->GetIsPhysical())
