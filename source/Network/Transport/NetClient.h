@@ -2,7 +2,7 @@
 
 #include "NetMessages.h"
 
-#include <PacketPriority.h>
+#include <NetworkTypes.h>
 
 // the connection, on a thread of its own: it sends what the game puts in its queue, reads what comes and puts it in
 // another, in the order it came. The game takes from that at the frame's start and never waits for the server
