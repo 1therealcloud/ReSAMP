@@ -48,7 +48,7 @@ public:
     static void RenderEntity(void* pObj, float dist);
     static void RenderAtomic(void* pObj, float dist);
     static void RenderBlurredAtomic(void* pObj, float dist);
-    static void RenderAlphaAtomics();
+    static void RenderAlphaAtomics(bool bGlassWritesDepth);
     static void SetSceneSet(int32 set);
     static int32 GetSceneSet();
     // empties a scene list, on the main thread. its draws start with the render states here, and are lit by pWorld's
