@@ -10,6 +10,7 @@
 #include "../../Network/Pools/VehiclePool.h"
 #include "../../Peds/Input/Pad.h"
 #include "../../Peds/PlayerPed.h"
+#include "../../Scripts/ScriptMemoryGame.h"
 #include "../../Vehicles/Automobile.h"
 #include "../../Vehicles/Bike.h"
 #include "../../Vehicles/Bmx.h"
@@ -3649,6 +3650,9 @@ float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(cVehicleParams& vp, int1
 
 bool CAEVehicleAudioEntity::JustFinishedAccelerationLoop()
 {
+    if (GamePatched(GAME_PATCH_ACCELERATION_LOOP))
+        return false;
+
     if (m_FramesAgoACLooped < AE_MIN_FRAMES_BETWEEN_AC_LOOPS)
     {
         // counts 30 fps frames (333 ms), not frames: at high fps the gear change and its kick on the car

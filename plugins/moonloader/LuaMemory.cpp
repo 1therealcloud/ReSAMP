@@ -134,7 +134,7 @@ uint8* MemoryPointer(lua_State* L, int index, size_t size, bool bWrite)
     return PointerAt(CheckAddress(L, index), size, bWrite, nullptr);
 }
 
-// the game's memory isn't there: reads give 0 and writes go nowhere
+// the game's memory isn't there but for some variables: reads give 0 and writes go nowhere
 static int memoryRead(lua_State* L)
 {
     lua_Integer size = luaL_checkinteger(L, 2);
@@ -295,6 +295,32 @@ static int memoryStrPtr(lua_State* L)
     return 1;
 }
 
+// for ffi: one of gta's variables or the scripts' memory as a pointer of the process, with the bytes to its end. A
+// pointer of the process as it is, nil where nothing's mapped
+static int memoryHostPointer(lua_State* L)
+{
+    uint64 address = CheckAddress(L, 1);
+    size_t size = (size_t)luaL_optinteger(L, 2, 1);
+    size_t available = SIZE_MAX;
+    uint8* p = PointerAt(address, size, false, &available);
+    if (!p && address <= UINT32_MAX)
+    {
+        uint32 variableSize = 0;
+        p = (uint8*)g_resamp->GetGame()->GetVariable((uint32)address, &variableSize);
+        available = variableSize;
+        if (size > available)
+            p = nullptr;
+    }
+    if (!p)
+    {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_pushnumber(L, (lua_Number)(uintptr_t)p);
+    lua_pushnumber(L, available == SIZE_MAX ? 0 : (lua_Number)available);
+    return 2;
+}
+
 int luaopen_memory(lua_State* L)
 {
     static const luaL_Reg functions[] = {
@@ -329,6 +355,7 @@ int luaopen_memory(lua_State* L)
         {"tohex", memoryToHex},
         {"hex2bin", memoryHex2Bin},
         {"strptr", memoryStrPtr},
+        {"hostpointer", memoryHostPointer},
     };
     lua_createtable(L, 0, sizeof(functions) / sizeof(functions[0]));
     for (const luaL_Reg& reg : functions)

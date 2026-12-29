@@ -114,6 +114,15 @@ enum eControllerType
     NUM_CONTROLLER_TYPES,
 };
 
+// an action's keys as gta's settings had them: two of the keyboard, one of the mouse and one of the joypad
+#define NUM_SETTING_COLUMNS 4
+
+struct ControllerSetting
+{
+    uint32 key;            // without the kind's BIND_KEY_, rsNULL or 0 for none
+    int32 order;           // the place among the action's, 0 for none
+};
+
 // the game's actions as '+' commands for the binds, and the pad they make
 class CControllerConfigManager
 {
@@ -139,6 +148,14 @@ public:
     void AddSetting(int32 action, int32 key);            // the menu's: the other actions of the same place (on foot, in a car) lose the key
 
     eJOY_BUTTONS GetJoyButtonJustDown();
+
+    // the binds in gta's table, for the scripts that read it at its address. It follows the binds, writing to it does nothing
+    ControllerSetting ConfigurationForAction[NUM_OF_CONTROLLER_ACTIONS][NUM_SETTING_COLUMNS] = {};
+    void UpdateTable(bool bForce = false);
+    // gta's functions the scripts call: a column's key, 0 for none, and the key off the actions that can't share it with this
+    // one. False for an action that has no command
+    bool SetSetting(int32 action, int32 column, int32 key);
+    bool RemoveFromOthers(int32 action, int32 column, int32 key);
 };
 
 extern CControllerConfigManager ControlsManager;

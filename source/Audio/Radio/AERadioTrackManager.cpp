@@ -1,4 +1,5 @@
 #include "AERadioTrackManager.h"
+#include "../../Scripts/ScriptMemoryGame.h"
 
 #include "../../App/Skeleton.h"
 #include "../../Core/Maths/Maths.h"
@@ -458,6 +459,9 @@ void CAERadioTrackManager::StartRadio(int8 Station, int8 BassSetting, float Bass
 
 void CAERadioTrackManager::StartRadio(tVehicleAudioSettings* pSettings)
 {
+    if (GamePatched(GAME_PATCH_VEHICLE_RADIO))
+        return;
+
     int8 LastMonth;
     int32 GameClockDaysPassed, GameClockHoursPassed;
     uint32 CurrentTimeMs;

@@ -1056,6 +1056,51 @@ protected:
     ~IGui() {}
 };
 
+// a vehicle's driving state where the game keeps it, good while the vehicle's there
+struct ReSAMPVehicleState
+{
+    // the vehicle's pointer to its handling, and that struct's size and where its gears start (six of max, up and down
+    // velocity, then drive type, engine type, number of gears, flags, acceleration and inertia)
+    void** handling;
+    uint32_t handlingSize;
+    uint32_t transmissionOffset;
+    uint32_t modelFlagsOffset; // the word with the vehicle types' bits
+    float* gasPedal; // -1 to 1
+    uint8_t* gear;   // 0 is reverse
+    uint32_t* flags;
+    uint32_t audioChangingGear; // flags' bit
+};
+
+// the game's own variables and what scripts called in gta_sa.exe 1.0
+class IGame
+{
+public:
+    // the variable at one of its addresses and the bytes to its end, null if it isn't known. Structs with pointers in
+    // them are this game's, wider than the original's
+    virtual void* GetVariable(uint32_t address, uint32_t* size) = 0;
+    virtual bool GetVehicleState(int32_t vehicle, ReSAMPVehicleState* state) = 0;
+    // CPed::GetBonePosition
+    virtual bool GetBonePosition(int32_t ped, uint32_t bone, float* position) = 0;
+    // CCamera::Find3rdPersonCamTargetVector: the camera's point and the one range ahead of it
+    virtual void GetCameraTarget(float range, const float* muzzle, float* source, float* target) = 0;
+    // CRadar::GetRadarTraceColour, 0xRRGGBBAA
+    virtual uint32_t GetRadarTraceColour(uint32_t colour, bool bright, bool friendly) = 0;
+    // sa-mp's 1024 zone pointers and then a byte for each that's in use, null when not on a server
+    virtual void* GetGangZonePool() = 0;
+    // -1 for a bad ped or slot
+    virtual int32_t GetAmmoInClip(int32_t ped, int32_t slot) = 0;
+    // the current weapon goes into its reloading state
+    virtual bool ReloadWeapon(int32_t ped) = 0;
+    // an action's key (RsKeyCodes, a mouse's or a joypad's button) in one of gta's 4 columns for them, 0 blanks it. False
+    // for a bad action or column, or an action without keys
+    virtual bool SetControllerKey(int32_t action, int32_t key, int32_t column) = 0;
+    // takes a key off the actions the game wouldn't let share it with this one
+    virtual bool DeleteControllerKey(int32_t action, int32_t key, int32_t column) = 0;
+
+protected:
+    ~IGame() {}
+};
+
 class IReSAMP
 {
 public:
@@ -1082,6 +1127,7 @@ public:
     virtual IPeds* GetPeds() = 0;
     virtual IVehicles* GetVehicles() = 0;
     virtual ICamera* GetCamera() = 0;
+    virtual IGame* GetGame() = 0;
 
 protected:
     ~IReSAMP() {}

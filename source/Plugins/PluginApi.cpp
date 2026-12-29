@@ -870,6 +870,11 @@ public:
         return PluginApiGetCamera();
     }
 
+    IGame* GetGame() override
+    {
+        return PluginApiGetGame();
+    }
+
 private:
     char m_directory[GAME_MAX_PATH] = {};
     CPluginConsole m_console;

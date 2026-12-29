@@ -279,6 +279,8 @@ void CControllerConfigManager::AffectPad(bool bKeyboard)
 {
     ZoneScopedN("CControllerConfigManager::AffectPad");
 
+    UpdateTable();
+
     if (bKeyboard)
     {
         RsKeyCodes key;
@@ -385,11 +387,10 @@ static bool IsJoypadAction(int32 action)
            action == PED_CENTER_CAMERA_BEHIND_PLAYER;
 }
 
-void CControllerConfigManager::AddSetting(int32 action, int32 key)
+// two actions that share a place can't share a key
+static void TakeFromOthers(const ControllerAction* entry, int32 key)
 {
-    const ControllerAction* entry = FindAction(action);
-    if (!entry || !entry->pCommand)
-        return;
+    const int32 action = entry->action;
     const bool bJoypadControls = FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_JOYPAD;
 
     for (const ControllerAction& other : s_aActions)
@@ -403,6 +404,14 @@ void CControllerConfigManager::AddSetting(int32 action, int32 key)
             continue;
         CBinds::RemoveCommand(key, GetCommand(other).c_str());
     }
+}
+
+void CControllerConfigManager::AddSetting(int32 action, int32 key)
+{
+    const ControllerAction* entry = FindAction(action);
+    if (!entry || !entry->pCommand)
+        return;
+    TakeFromOthers(entry, key);
 
     if (!IsBoundTo(action, key))
     {
@@ -428,7 +437,6 @@ void CControllerConfigManager::ReinitControls()
     CBinds::Save();
 }
 
-static const int32 NUM_SETTING_COLUMNS = 4;
 static const int32 s_aColumnKeyBase[NUM_SETTING_COLUMNS] = {0, 0, BIND_KEY_MOUSE, BIND_KEY_JOY};
 
 struct SavedSetting
@@ -438,6 +446,80 @@ struct SavedSetting
     int32 order;            // its place in the menu's row
 };
 static_assert(NUM_OF_CONTROLLER_ACTIONS == 59 && sizeof(SavedSetting) == 12, "gta_sa.set");
+
+void CControllerConfigManager::UpdateTable(bool bForce)
+{
+    static uint32 s_version;
+    static bool s_bFilled;
+    if (s_bFilled && !bForce && s_version == CBinds::GetVersion())
+        return;
+    s_bFilled = true;
+    s_version = CBinds::GetVersion();
+
+    for (int32 action = 0; action < NUM_OF_CONTROLLER_ACTIONS; action++)
+    {
+        ControllerSetting(&columns)[NUM_SETTING_COLUMNS] = ConfigurationForAction[action];
+        std::vector<int32> keys = GetKeys(action);
+        // a key stays in its column, the new ones take the empty ones
+        bool abFree[NUM_SETTING_COLUMNS];
+        for (int32 column = 0; column < NUM_SETTING_COLUMNS; column++)
+        {
+            const auto found = std::find(keys.begin(), keys.end(), s_aColumnKeyBase[column] + (int32)columns[column].key);
+            abFree[column] = !columns[column].key || found == keys.end();
+            if (!abFree[column])
+                keys.erase(found);
+        }
+        int32 order = 0;
+        for (int32 column = 0; column < NUM_SETTING_COLUMNS; column++)
+        {
+            ControllerSetting& setting = columns[column];
+            if (abFree[column])
+            {
+                const eControllerType type = GetKeyType(s_aColumnKeyBase[column]);
+                const auto found = std::find_if(keys.begin(), keys.end(), [type](int32 key) { return GetKeyType(key) == type; });
+                setting.key = found != keys.end() ? *found - s_aColumnKeyBase[column] : type == KEYBOARD ? rsNULL : 0;
+                if (found != keys.end())
+                {
+                    keys.erase(found);
+                    abFree[column] = false;
+                }
+            }
+            setting.order = abFree[column] ? 0 : ++order;
+        }
+    }
+}
+
+bool CControllerConfigManager::SetSetting(int32 action, int32 column, int32 key)
+{
+    const ControllerAction* entry = FindAction(action);
+    if (!entry || !entry->pCommand)
+        return false;
+    UpdateTable();
+    ControllerSetting& setting = ConfigurationForAction[action][column];
+    if (key == rsNULL)
+        key = 0;
+    if (setting.order && (int32)setting.key != key)
+        CBinds::RemoveCommand(s_aColumnKeyBase[column] + setting.key, GetCommand(*entry).c_str());
+    if (key)
+    {
+        CBinds::AddCommand(s_aColumnKeyBase[column] + key, GetCommand(*entry).c_str());
+        setting.key = key;
+    }
+    UpdateTable(true);
+    CBinds::Save();
+    return true;
+}
+
+bool CControllerConfigManager::RemoveFromOthers(int32 action, int32 column, int32 key)
+{
+    const ControllerAction* entry = FindAction(action);
+    if (!entry || !entry->pCommand)
+        return false;
+    if (key && key != rsNULL)
+        TakeFromOthers(entry, s_aColumnKeyBase[column] + key);
+    UpdateTable();
+    return true;
+}
 
 bool CControllerConfigManager::LoadSettings(FILE* pFile)
 {

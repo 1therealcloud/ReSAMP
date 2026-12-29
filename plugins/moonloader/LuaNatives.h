@@ -9,6 +9,8 @@ void RegisterJsonNatives(lua_State* L);
 void RegisterOpcodeNatives(lua_State* L);
 void RegisterInputNatives(lua_State* L);
 void RegisterMemoryNatives(lua_State* L);
+// the resamp table
+void RegisterEngineNatives(lua_State* L);
 void RegisterGameNatives(lua_State* L);
 void RegisterSampNatives(lua_State* L);
 void RegisterAudioNatives(lua_State* L);

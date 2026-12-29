@@ -213,6 +213,72 @@ private:
 static const int32 s_aStates[] = {rw::VERTEXALPHA, rw::SRCBLEND,  rw::DESTBLEND,     rw::ZTESTENABLE,   rw::ZWRITEENABLE,
                                   rw::CULLMODE,    rw::FOGENABLE, rw::TEXTUREFILTER, rw::TEXTUREADDRESS};
 
+// a dds of a compressed texture as it is, its mipmaps too: what d3dx loaded for mimgui. NULL if it's anything else
+static rw::Raster* LoadCompressedDds(const uint8* pData, uint32 size, int32* pWidth, int32* pHeight)
+{
+    static const uint32 HEADER_SIZE = 128;
+    uint32 header[HEADER_SIZE / 4];
+    if (size < HEADER_SIZE || memcmp(pData, "DDS ", 4) != 0)
+        return NULL;
+    memcpy(header, pData, HEADER_SIZE);
+    const uint32 height = header[3], width = header[4];
+    int32 dxt;
+    if (memcmp(&header[21], "DXT1", 4) == 0)
+        dxt = 1;
+    else if (memcmp(&header[21], "DXT3", 4) == 0)
+        dxt = 3;
+    else if (memcmp(&header[21], "DXT5", 4) == 0)
+        dxt = 5;
+    else
+        return NULL;
+    if (width == 0 || height == 0 || width > 16384 || height > 16384 || width % 4 || height % 4)
+        return NULL;
+    const uint32 blockSize = dxt == 1 ? 8 : 16;
+    auto levelSize = [&](uint32 level) { return ((MAX(width >> level, 1u) + 3) / 4) * ((MAX(height >> level, 1u) + 3) / 4) * blockSize; };
+    // the levels that are whole in the file
+    uint32 maxLevels = 1;
+    while ((MAX(width, height) >> maxLevels) != 0)
+        maxLevels++;
+    const uint32 wanted = MIN(MAX(header[7], 1u), maxLevels);
+    uint32 numLevels = 0;
+    uint32 offset = HEADER_SIZE;
+    while (numLevels < wanted && size - offset >= levelSize(numLevels))
+        offset += levelSize(numLevels++);
+    if (numLevels == 0)
+        return NULL;
+
+    int32 format = rw::Raster::TEXTURE | rw::Raster::DONTALLOCATE | (dxt == 1 ? rw::Raster::C1555 : rw::Raster::C4444);
+    if (numLevels > 1)
+        format |= rw::Raster::MIPMAP;
+    rw::Raster* pRaster = rw::Raster::create((int32)width, (int32)height, 16, format);
+    if (!pRaster)
+        return NULL;
+#ifdef RW_VULKAN
+    rw::vk::allocateDXT(pRaster, dxt, (int32)numLevels, TRUE);
+#else
+    rw::gl3::allocateDXT(pRaster, dxt, (int32)numLevels, TRUE);
+#endif
+    offset = HEADER_SIZE;
+    for (uint32 level = 0; level < numLevels; level++)
+    {
+        uint8* pPixels = pRaster->lock((int32)level, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
+        if (!pPixels)
+        {
+            pRaster->destroy();
+            return NULL;
+        }
+        // rasters are kept bottom up
+        rw::flipDXT(dxt, pPixels, (uint8*)pData + offset, MAX(width >> level, 1u), MAX(height >> level, 1u));
+        pRaster->unlock((int32)level);
+        offset += levelSize(level);
+    }
+    if (pWidth)
+        *pWidth = (int32)width;
+    if (pHeight)
+        *pHeight = (int32)height;
+    return pRaster;
+}
+
 // the d3d9 states librw has
 static int32 GetRwState(int32 state)
 {
@@ -292,6 +358,8 @@ public:
 
     void* LoadTexture(const void* data, uint32_t size, int32_t* width, int32_t* height) override
     {
+        if (rw::Raster* pRaster = data ? LoadCompressedDds((const uint8*)data, size, width, height) : NULL)
+            return pRaster;
         GuiImage image;
         if (!data || !GuiLoadImageFromMemory((const uint8*)data, (int)size, image))
             return NULL;
