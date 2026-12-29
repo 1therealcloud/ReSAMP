@@ -163,7 +163,7 @@ static std::vector<int32> GetModels(const CNetMessage& call)
             break;
         case SSetPlayerSkin::ID:
             if (HasPed((uint16)call.Get<SSetPlayerSkin>().nPlayer))
-                AddPedModel(aModels, call.Get<SSetPlayerSkin>().nModel);
+                AddPedModel(aModels, call.Get<SSetPlayerSkin>().nModel, call.Get<SSetPlayerSkin>().nCustomSkin);
             break;
         case SSetPlayerAttachedObject::ID:
         {

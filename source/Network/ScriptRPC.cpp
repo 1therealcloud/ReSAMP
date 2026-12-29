@@ -235,7 +235,7 @@ static void Apply(const SSetPlayerTeam& call)
 
 static void Apply(const SSetPlayerSkin& call)
 {
-    const int iModel = LoadSkinModel(call.nModel);
+    const int iModel = LoadSkinModel(call.nModel, call.nCustomSkin);
     if (iModel < 0)
     {
         if (pChatWindow)

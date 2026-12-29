@@ -1131,7 +1131,7 @@ struct SSetPlayerSkin
     static constexpr uint8 ID = RPC_ScrSetPlayerSkin;
     uint32 nPlayer = 0;            // sa-mp compares the whole dword with the local id
     int32 nModel = 0;
-    int32 nCustomModel = 0;
+    int32 nCustomSkin = 0;
 
     bool Read(RakNet::BitStream& bs);
 };

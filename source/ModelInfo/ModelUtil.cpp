@@ -52,9 +52,6 @@ int LoadObjectModel(int iServerModel)
 
 int GetSkinModel(int iBaseSkin, int iCustomSkin)
 {
-    // SetPlayerSkin has them in one
-    if (iBaseSkin >= NUM_STOCK_MODEL_INFOS)
-        iCustomSkin = iBaseSkin;
     if (iCustomSkin >= NUM_STOCK_MODEL_INFOS)
     {
         const int iModel = CCustomModelSlots::Find(iCustomSkin);

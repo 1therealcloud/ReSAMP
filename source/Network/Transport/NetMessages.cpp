@@ -904,7 +904,7 @@ bool SSetPlayerSkin::Read(RakNet::BitStream& bs)
     if (s_bDL)
     {
         uint16 nId = 0;
-        ReadAll(bs, nId, nModel, nCustomModel);
+        ReadAll(bs, nId, nModel, nCustomSkin);
         nPlayer = nId;
     }
     else
