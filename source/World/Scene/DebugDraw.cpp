@@ -3,6 +3,8 @@
 #include "../../Collision/ColModel.h"
 #include "../../Collision/ColTriangle.h"
 #include "../../Core/Console.h"
+#include "../../Core/Maths/Maths.h"
+#include "../../Core/Timer.h"
 #include "../../Network/NetGame.h"
 #include "../../Network/Pools/PlayerPool.h"
 #include "../../Network/RemotePlayer.h"
@@ -15,6 +17,7 @@
 #include "FrameView.h"
 
 #include <algorithm>
+#include <math.h>
 #include <vector>
 
 static CDebugVar<bool> s_drawCollision("dbg_draw_collision", false, "The collision around as lines");
@@ -34,6 +37,8 @@ static const float COLLISION_DIST = 40.0f;
 static const float DEPTH_OFFSET = 0.004f;
 static const int32 NUM_CIRCLE_POINTS = 16;
 static const float AIM_RAY_LENGTH = 1.5f;
+// without aiming a packet comes once a second, the ray turns to it smoothly: in so many seconds two thirds of the way
+static const float AIM_RAY_TURN_TIME = 0.08f;
 // a batch's indices are 16 bit
 static const size_t MAX_BATCH_VERTICES = 0xffff;
 
@@ -253,22 +258,41 @@ static void DrawSync()
     }
 }
 
+// how a player's ray is shown
+struct SAimRay
+{
+    bool bShown = false;
+    float fHeading = 0.0f;
+    float fPitch = 0.0f;
+};
+
 static void DrawAim()
 {
+    static SAimRay s_rays[MAX_PLAYERS];
     CPlayerPool* pPlayers = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!pPlayers)
         return;
     for (int32 i = 0; i <= pPlayers->GetLastId() && i < MAX_PLAYERS; i++)
     {
         CRemotePlayer* pRemote = pPlayers->GetSlotState((uint16)i) ? pPlayers->GetAt((uint16)i) : nullptr;
-        if (!pRemote || !pRemote->IsActive())
-            continue;
-        CPlayerPed* pPed = pRemote->GetPlayerPed();
-        CVector vecFront = pRemote->m_aimSync.vecAimf1;
+        CPlayerPed* pPed = pRemote && pRemote->IsActive() ? pRemote->GetPlayerPed() : nullptr;
+        const CVector vecSynced = pRemote ? pRemote->m_aimSync.vecAimf1 : CVector(0.0f, 0.0f, 0.0f);
+        SAimRay& ray = s_rays[i];
         // all 0 until its first aim packet
-        if (!pPed || !pPed->GetRwObject() || vecFront.MagnitudeSqr() == 0.0f || !g_view.IsSphereVisible(pPed->GetPosition(), AIM_RAY_LENGTH + 1.0f))
+        if (!pPed || !pPed->GetRwObject() || vecSynced.MagnitudeSqr() == 0.0f)
+        {
+            ray.bShown = false;
             continue;
-        vecFront.Normalise();
+        }
+        const float fHeading = CMaths::ATan2(vecSynced.y, vecSynced.x);
+        const float fPitch = CMaths::ATan2(vecSynced.z, vecSynced.Magnitude2D());
+        const float fShare = ray.bShown ? 1.0f - expf(-CTimer::GetTimeStepInSeconds() / AIM_RAY_TURN_TIME) : 1.0f;
+        ray.bShown = true;
+        ray.fHeading = CMaths::LimitRadianAngle(ray.fHeading + CMaths::LimitRadianAngle(fHeading - ray.fHeading) * fShare);
+        ray.fPitch += (fPitch - ray.fPitch) * fShare;
+        if (!g_view.IsSphereVisible(pPed->GetPosition(), AIM_RAY_LENGTH + 1.0f))
+            continue;
+        const CVector vecFront(CMaths::Cos(ray.fHeading) * CMaths::Cos(ray.fPitch), CMaths::Sin(ray.fHeading) * CMaths::Cos(ray.fPitch), CMaths::Sin(ray.fPitch));
         CVector vecHead;
         pPed->GetBonePosition((rw::V3d&)vecHead, BONETAG_HEAD, false);
         const int32 first = BeginVertices(2);
