@@ -7,7 +7,8 @@
 
 #if defined(PLATFORM_MACOS)
 #include <sys/sysctl.h>
-#elif defined(ARCH_X64)
+#endif
+#if defined(ARCH_X64)
 #define HAVE_CPUID
 #ifdef COMPILER_MSVC
 #include <intrin.h>
@@ -96,4 +97,24 @@ const char* CCpuInfo::GetInstructionSets()
 bool CCpuInfo::HasAVX2()
 {
     return SDL_HasAVX2();
+}
+
+bool CCpuInfo::HasPCLMUL()
+{
+#ifdef HAVE_CPUID
+    // sdl doesn't tell about it
+    const uint32 PCLMUL_BIT = 1 << 1;
+#ifdef COMPILER_MSVC
+    int info[4];
+    __cpuid(info, 1);
+    const uint32 features = (uint32)info[2];
+#else
+    uint32 eax, ebx, features = 0, edx;
+    if (!__get_cpuid(1, &eax, &ebx, &features, &edx))
+        return false;
+#endif
+    return (features & PCLMUL_BIT) && SDL_HasSSE41();
+#else
+    return false;
+#endif
 }

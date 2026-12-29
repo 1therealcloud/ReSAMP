@@ -144,6 +144,7 @@ add_executable(gta_sa WIN32
 	Core/IniFile.cpp
 	Core/Log.cpp
 	Core/SHA1.cpp
+	Core/CRC32.cpp
 	App/Frame.cpp
 	Peds/Input/Pad.cpp
 	World/Entity/Physical.cpp
