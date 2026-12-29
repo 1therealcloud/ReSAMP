@@ -64,13 +64,14 @@ void CLuaScript::SetGlobals()
     lua_newtable(L);
     lua_setfield(L, LUA_REGISTRYINDEX, EVENT_HANDLERS_KEY);
 
-    // the moonloader folder's lib first, libstd's standard modules, then the folder, then the game's
+    // the moonloader folder's lib64 first (lib is a 32-bit install's), libstd's standard modules, then the folder,
+    // then the game's
     std::string ml = CMoonLoader::GetDirectory();
     std::string path;
     std::string cpath;
     for (const char* ext : {".lua", ".luac"})
     {
-        for (const char* lib : {"lib", "libstd"})
+        for (const char* lib : {"lib64", "libstd"})
         {
             path += ml + PATH_SEPARATOR_STRING + lib + PATH_SEPARATOR_STRING "?" + ext + ";";
             path += ml + PATH_SEPARATOR_STRING + lib + PATH_SEPARATOR_STRING "?" PATH_SEPARATOR_STRING "init" + ext + ";";
@@ -81,9 +82,9 @@ void CLuaScript::SetGlobals()
     }
     path.pop_back();
 #ifdef PLATFORM_WINDOWS
-    cpath = ml + "\\lib\\?.dll;" + ml + "\\libstd\\?.dll";
+    cpath = ml + "\\lib64\\?.dll;" + ml + "\\libstd\\?.dll";
 #else
-    cpath = ml + "/lib/?.so;" + ml + "/libstd/?.so";
+    cpath = ml + "/lib64/?.so;" + ml + "/libstd/?.so";
 #endif
     lua_getglobal(L, "package");
     lua_pushstring(L, path.c_str());
@@ -91,6 +92,14 @@ void CLuaScript::SetGlobals()
     lua_pushstring(L, cpath.c_str());
     lua_setfield(L, -2, "cpath");
     lua_pop(L, 1);
+    // scripts and libraries also ask for "lib.vkeys", found through the moonloader folder where it's named lib
+    if (luaL_dostring(L, "package.loaders[#package.loaders + 1] = function(name)\n"
+                         "    local module = name:match('^lib[./\\\\](.+)$')\n"
+                         "    return module and function() return require(module) end or nil\n"
+                         "end\n"
+                         // lua 5.2's name for it, there in moonloader's luajit
+                         "table.unpack = table.unpack or unpack"))
+        lua_pop(L, 1);
     CMoonLoader::Log(MOON_LOG_DEBUG, this, "package.path = %s", path.c_str());
 
     lua_pushinteger(L, 0);
@@ -128,6 +137,7 @@ bool CLuaScript::Load()
     RegisterOpcodeNatives(L);
     RegisterInputNatives(L);
     RegisterMemoryNatives(L);
+    RegisterEngineNatives(L);
     RegisterGameNatives(L);
     RegisterSampNatives(L);
     RegisterAudioNatives(L);

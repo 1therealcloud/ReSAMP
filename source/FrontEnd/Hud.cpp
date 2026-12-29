@@ -1,4 +1,5 @@
 #include "Hud.h"
+#include "../Scripts/ScriptMemoryGame.h"
 
 #include "../App/Skeleton.h"
 #include "../Audio/AudioEngine.h"
@@ -594,6 +595,9 @@ void CHud::DrawWeaponAmmo(int32 x, int32 y, float fAlpha)
 
 static bool IsRadarShown()
 {
+    if (GamePatched(GAME_PATCH_DRAW_RADAR))
+        return false;
+
     if (s_drawn.bTakePhoto || FrontEndMenuManager.m_field33 || CHud::bScriptDontDisplayRadar || s_drawn.bWideScreen || GuiHudHidden())
         return false;
 

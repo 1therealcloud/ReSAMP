@@ -24,6 +24,8 @@ void CGangZonePool::New(uint16 wZone, float fMinX, float fMinY, float fMaxX, flo
     pZone->dwColor = dwColor;
     pZone->dwAltColor = dwColor;
     pZone->bFlashing = false;
+    m_list.apZones[wZone] = pZone;
+    m_list.abInUse[wZone] = true;
 }
 
 void CGangZonePool::Flash(uint16 wZone, uint32 dwColor)
@@ -46,8 +48,11 @@ void CGangZonePool::StopFlash(uint16 wZone)
 
 void CGangZonePool::Delete(uint16 wZone)
 {
-    if (GetSlotState(wZone))
-        FreeSlot(wZone);
+    if (!GetSlotState(wZone))
+        return;
+    m_list.abInUse[wZone] = false;
+    m_list.apZones[wZone] = NULL;
+    FreeSlot(wZone);
 }
 
 struct SDrawnGangZone

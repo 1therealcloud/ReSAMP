@@ -2,8 +2,8 @@
 
 // the scripts' memory as cleo and sampfuncs hand it out: 32-bit addresses (what a script variable holds) of a
 // script's code, its struct (laid out as gta's CRunningScript), the variables, the memory the scripts allocate and
-// what the commands map for them (strings, buffers). Anything else reads as 0 and isn't written: the game's and
-// sa-mp's memory isn't there
+// what the commands map for them (strings, buffers), and some of gta's variables (ScriptMemoryGame.h). Anything else
+// reads as 0 and isn't written: the rest of the game's and sa-mp's memory isn't there
 
 #include "../Core/_types.h"
 

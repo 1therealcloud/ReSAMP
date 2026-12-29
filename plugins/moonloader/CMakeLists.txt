@@ -5,6 +5,7 @@ add_resamp_plugin(moonloader
 	LuaAudio.cpp
 	LuaCore.cpp
 	LuaDownload.cpp
+	LuaEngine.cpp
 	LuaGame.cpp
 	LuaIni.cpp
 	LuaInput.cpp

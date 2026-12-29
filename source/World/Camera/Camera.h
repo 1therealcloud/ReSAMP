@@ -694,6 +694,11 @@ public:
     }
     void SetZoomValueCamStringScript(int16 ZoomVal);
     int GetScreenFadeStatus();
+    // 0 to 255
+    float& GetFloatingFade()
+    {
+        return m_fFloatingFade;
+    }
     int GetBlurType()
     {
         return m_BlurType;

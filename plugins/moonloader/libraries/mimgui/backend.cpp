@@ -3,6 +3,7 @@
 #include "../../MoonPlugin.h"
 #include <GUI/WinTypes.h>
 #include "mimgui.h"
+#include "host.h"
 
 #include <vector>
 
@@ -421,4 +422,35 @@ MIMGUI_EXPORT void* ImGui_ImplDX9_CreateTextureFromFile(void* device, const char
 MIMGUI_EXPORT void ImGui_ImplDX9_ReleaseTexture(void* pTexture)
 {
     g_resamp->GetRender()->ReleaseTexture(pTexture);
+}
+
+// the same for a mimgui in a library of its own, host.h
+static_assert(sizeof(MimguiHostVertex) == sizeof(ReSAMPVertex), "it's passed as it is");
+
+static const MimguiHost s_host = {
+    MIMGUI_HOST_VERSION,
+    sizeof(MimguiHost),
+    [](int32_t* width, int32_t* height) { g_resamp->GetRender()->GetScreenSize(width, height); },
+    []() { return g_resamp->GetRender()->IsFocused(); },
+    []() { return g_resamp->GetRender()->GetDisplayScale(); },
+    [](int32_t width, int32_t height, const uint32_t* pixels) { return g_resamp->GetRender()->CreateTexture(width, height, pixels); },
+    [](const void* data, uint32_t size) { return ImGui_ImplDX9_CreateTextureFromFileInMemory(nullptr, data, size); },
+    [](const char* path) { return ImGui_ImplDX9_CreateTextureFromFile(nullptr, path); },
+    [](void* texture) { g_resamp->GetRender()->ReleaseTexture(texture); },
+    []() { g_resamp->GetRender()->Begin(); },
+    []() { g_resamp->GetRender()->End(); },
+    []() { g_resamp->GetRender()->ResetState(); },
+    [](void* texture, const MimguiHostVertex* vertices, uint32_t numVertices, const uint16_t* indices, uint32_t numIndices)
+    { g_resamp->GetRender()->DrawTriangles(texture, (const ReSAMPVertex*)vertices, numVertices, indices, numIndices); },
+    []() { return g_resamp->GetInput()->GetModifiers(); },
+    [](int32_t* x, int32_t* y) { g_resamp->GetInput()->GetCursorPos(x, y); },
+    [](int32_t x, int32_t y) { g_resamp->GetInput()->SetCursorPos(x, y); },
+    []() { return g_resamp->GetInput()->ClaimCursor(); },
+    [](int32_t shape) { g_resamp->GetInput()->SetCursorShape(shape); },
+    []() { return ClockNanoseconds(); },
+};
+
+MIMGUI_EXPORT const MimguiHost* Mimgui_GetHost(uint32_t version)
+{
+    return version == MIMGUI_HOST_VERSION && g_resamp ? &s_host : nullptr;
 }

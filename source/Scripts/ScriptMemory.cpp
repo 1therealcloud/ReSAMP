@@ -1,4 +1,5 @@
 #include "ScriptMemory.h"
+#include "ScriptMemoryGame.h"
 
 #include "../Core/Platform/platform.h"
 #include "../Peds/PlayerPed.h"
@@ -283,6 +284,11 @@ void ScriptMemoryInit()
     ScriptMemoryShutdown();
     ScriptMemoryMap(CTheScripts::ScriptSpace, SIZE_SCRIPT_SPACE, true);
     ScriptMemoryMap(CTheScripts::LocalVariablesForCurrentMission, sizeof(CTheScripts::LocalVariablesForCurrentMission), true);
+    // at gta's own addresses, all under the handed out ones
+    ForEachGameVariable([](uint32 address, void* p, size_t size) {
+        tBlock block = {(uint32)size, BLOCK_MAPPED, true, (uint8*)p, NULL, 0};
+        AddBlock(address, block);
+    });
 }
 
 void ScriptMemoryShutdown()

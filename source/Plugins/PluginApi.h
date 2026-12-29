@@ -24,6 +24,7 @@ IVehicles* PluginApiGetVehicles();
 ICamera* PluginApiGetCamera();
 IInput* PluginApiGetInput();
 IRender* PluginApiGetRender();
+IGame* PluginApiGetGame();
 ISamp* PluginApiGetSamp();
 ISampScreen* PluginApiGetSampScreen();
 IGui* PluginApiGetGui();
