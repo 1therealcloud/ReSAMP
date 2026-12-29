@@ -1,6 +1,8 @@
 #include "StreamingThread.h"
 
 #include "../../Collision/CollisionPlugin.h"
+#include "../../Core/CRC32.h"
+#include "../../ModelInfo/ModelCheck.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 
@@ -65,6 +67,25 @@ static rw::Clump* ReadHierarchy(rw::StreamMemory& stream)
     return pRootClump;
 }
 
+bool SStreamedFile::Check()
+{
+    if (CRC32::Get(pData, nSize) != nCrc)
+    {
+        szError = "it isn't what the server gave";
+        return false;
+    }
+    ModelCheck::SCollision own = {0, 0};
+    szError = kind == TXD ? ModelCheck::CheckTxd(pData, nSize) : kind == ATOMIC ? ModelCheck::CheckObject(pData, nSize, own) : ModelCheck::CheckPed(pData, nSize);
+    if (szError)
+        return false;
+    if (own.nSize)
+    {
+        CColLoader::LoadModel(COL_FILE_TAG_COL3, pData + own.nOffset, own.nSize, collision.emplace());
+        collision->MakeMultipleAlloc();
+    }
+    return true;
+}
+
 void SStreamedFile::Read()
 {
     ZoneScopedN("SStreamedFile::Read");
@@ -72,7 +93,13 @@ void SStreamedFile::Read()
     pTxd = NULL;
     collision.reset();
     aCols.clear();
+    szError = NULL;
 
+    if (bCustom && !Check())
+    {
+        bRead = false;
+        return;
+    }
     if (kind == COL)
     {
         aCols = CColLoader::ReadFile(pData, nSize);
@@ -92,7 +119,7 @@ void SStreamedFile::Read()
         rw::TexDictionary::setCurrent(pTextures);
         if (bVehicleTextures)
             CVehicleModelInfo::UseCommonVehicleTexDicationary();
-        CCollisionPlugin::ReadInto(&collision);
+        CCollisionPlugin::ReadInto(bCustom ? NULL : &collision);
 
         if (kind == ATOMIC)
             pClump = ReadAtomics(stream, pData, nSize);

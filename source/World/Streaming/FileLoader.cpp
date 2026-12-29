@@ -80,15 +80,12 @@ rw::Atomic* CFileLoader::SetRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
 
     CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, NULL);
 
-    if (bDamage)
-    {
-        CDamageAtomicModelInfo* pDamageInfo = pModelInfo->AsDamageAtomicModelInfoPtr();
+    // a model that has no damaged version may still name its frame so
+    CDamageAtomicModelInfo* pDamageInfo = bDamage ? pModelInfo->AsDamageAtomicModelInfoPtr() : NULL;
+    if (pDamageInfo)
         pDamageInfo->SetDamagedAtomic(pAtomic);
-    }
     else
-    {
         pModelInfo->SetAtomic(pAtomic);
-    }
 
     pClump->removeAtomic(pAtomic);
     pNewFrame = rw::Frame::create();

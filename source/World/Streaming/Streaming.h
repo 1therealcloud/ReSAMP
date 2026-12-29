@@ -5,6 +5,7 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 
+struct SDL_IOStream;
 class CDirectory;
 class CEntity;
 class CPtrList;
@@ -251,6 +252,10 @@ public:
         return ms_bPlayerWaits;
     }
     static void FlushChannels();
+    static int32 AddImageStream(const char* pName, SDL_IOStream* pStream);            // an image that isn't a file, its slot or -1
+    // room for a file of that many sectors, false if what's being read now can't be finished
+    static bool GrowBuffers(uint32 sectors);
+    static void SetFile(int32 index, int32 image, uint32 sector, uint32 sectors);            // of one that isn't loaded, none with no sectors
     static void FlushRequestList();
     static void LoadScene(const CVector& posn);
     static void LoadSceneCollision(const CVector& posn);

@@ -22,6 +22,7 @@
 #include "../../ModLoader/ModStreaming.h"
 #include "../../ModelInfo/AtomicModelInfo.h"
 #include "../../ModelInfo/ClumpModelInfo.h"
+#include "../../ModelInfo/CustomModelSlots.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/TimeModelInfo.h"
@@ -266,6 +267,54 @@ int32 CStreaming::AddImageToList(const char* pName, bool bRegisterFiles)
     }
     CFileMgr::LogError("no image slot left for %s", pImageName);
     return 0;
+}
+
+int32 CStreaming::AddImageStream(const char* pName, SDL_IOStream* pStream)
+{
+    for (int32 i = 0; i < STREAMING_MAX_IMAGES; i++)
+    {
+        if (ms_files[i].m_name[0] != '\0')
+            continue;
+        const int32 lsn = CdStream::OpenStream(pStream);
+        if (lsn < 0)
+            return -1;
+        StrCopy(ms_files[i].m_name, pName);
+        ms_files[i].m_lsn = lsn;
+        ms_files[i].m_bRegister = false;
+        return i;
+    }
+    return -1;
+}
+
+bool CStreaming::GrowBuffers(uint32 sectors)
+{
+    // the largest file takes both channels' together
+    if ((int32)sectors <= ms_streamingBufferSize * 2)
+        return true;
+    for (int32 i = 0; i < 4 && IsReading(); i++)
+        FlushChannels();
+    if (IsReading())
+        return false;
+    const uint32 total = (sectors + 1) & ~1u;
+    char* pBuffer = (char*)CMemoryMgr::MallocAlign((size_t)total * CDSTREAM_SECTOR_SIZE, CDSTREAM_SECTOR_SIZE, 0);
+    if (!pBuffer)
+        return false;
+    CMemoryMgr::FreeAlign(ms_pStreamingBuffer[0]);
+    ms_streamingBufferSize = total / 2;
+    ms_pStreamingBuffer[0] = pBuffer;
+    ms_pStreamingBuffer[1] = pBuffer + ms_streamingBufferSize * CDSTREAM_SECTOR_SIZE;
+    return true;
+}
+
+void CStreaming::SetFile(int32 index, int32 image, uint32 sector, uint32 sectors)
+{
+    CStreamingInfo& info = ms_aInfoForModel[index];
+    ASSERT(info.GetStatus() == STRINFO_NOTLOADED, "resource %d", index);
+    info.SetCdImage(image);
+    info.SetCdPosnAndSize(sector, sectors);
+    info.SetNextModelOnCd(-1);
+    info.ClearFlags();
+    ms_abUnreadable[index] = false;
 }
 
 void CStreaming::LoadCdDirectory()
@@ -647,6 +696,7 @@ void CStreaming::Update()
 {
     ZoneScopedN("CStreaming::Update");
     s_nFrameLoadNs = 0;
+    CCustomModelSlots::Process();
     if (TIMER_PAUSED)
         return;
 
@@ -1199,6 +1249,7 @@ bool CStreaming::GiveFile(int32 ch, int32 i)
         CTxdStore::AddRef(loading.nTxd);
     file.pData = (uint8*)&ms_pStreamingBuffer[ch][ms_channel[ch].bufferOffset[i] * CDSTREAM_SECTOR_SIZE];
     file.nSize = ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
+    file.bCustom = CCustomModelSlots::GetFile(index, file.nSize, file.nCrc);
     loading.bGiven = true;
     CStreamingThread::Give(file);
     return true;
@@ -1244,6 +1295,15 @@ void CStreaming::PutInFile(int32 ch, int32 i)
         return;
     }
 
+    if (file.bCustom && !file.bRead)
+    {
+        ReleaseHeld(loading);
+        file.Discard();
+        ms_channel[ch].currentLoading[i] = -1;
+        CCustomModelSlots::OnFileFailed(index, file.szError ? file.szError : "it can't be read");
+        return;
+    }
+
     MakeSpaceFor(ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE);
 
     bool rt = file.bRead;
@@ -1251,6 +1311,16 @@ void CStreaming::PutInFile(int32 ch, int32 i)
     {
         if (rt)
         {
+            if (file.bCustom && file.collision && !pModelInfo->DoesItOwnTheColModel())
+            {
+                // it stays when the model goes, what stands there still collides
+                if (CPools::GetColModelPool().GetNoOfFreeSpaces() > 0)
+                {
+                    CColModel* pColModel = new CColModel;
+                    pColModel->Take(*file.collision);
+                    pModelInfo->SetColModel(pColModel, true);
+                }
+            }
             if (bVehicle && file.collision)
             {
                 CColModel* pColModel = new CColModel;
@@ -1506,10 +1576,13 @@ bool CStreaming::ConvertChannel(int32 ch, uint64 nUntilNs)
 // true if it's loaded now
 bool CStreaming::HandleMissingFile(int32 index)
 {
+    // a server's is told of when it fails
+    const bool bCustom = CCustomModelSlots::IsCustom(index);
     if (index < RESOURCE_ID_TXD)
     {
         const char* pName = CModelInfo::GetModelInfo(index)->GetModelName();
-        CFileMgr::LogError("streaming: no dff \"%s\" for model %d", pName ? pName : "?", index);
+        if (!bCustom)
+            CFileMgr::LogError("streaming: no dff \"%s\" for model %d", pName ? pName : "?", index);
     }
     else if (index < RESOURCE_ID_COL)
     {
@@ -1518,7 +1591,8 @@ bool CStreaming::HandleMissingFile(int32 index)
         if (parent != -1 && !CTxdStore::GetTxd(parent))
             return false;
 
-        CFileMgr::LogError("streaming: no txd \"%s\", its models have no textures", CTxdStore::GetTxdName(txd));
+        if (!bCustom)
+            CFileMgr::LogError("streaming: no txd \"%s\", its models have no textures", CTxdStore::GetTxdName(txd));
         uint32 flags = ms_aInfoForModel[index].GetFlags();
         RemoveModel(index);
         CTxdStore::CreateEmpty(txd);

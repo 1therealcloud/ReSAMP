@@ -6,6 +6,7 @@
 #include "../Renderer/RwStuff/Handy.h"
 #include "../World/2dEffect.h"
 #include "BaseModelInfo.h"
+#include "CustomModelSlots.h"
 #include "PedModelInfo.h"
 #include "TimeModelInfo.h"
 #include "VehicleModelInfo.h"
@@ -65,6 +66,7 @@ void CModelInfo::Initialise()
 
 void CModelInfo::ShutDown()
 {
+    CCustomModelSlots::Shutdown();
     ms_atomicModelStore.ForAllItemsUsed(&CAtomicModelInfo::Shutdown);
     ms_damageAtomicModelStore.ForAllItemsUsed(&CDamageAtomicModelInfo::Shutdown);
     ms_lodModelStore.ForAllItemsUsed(&CLodAtomicModelInfo::Shutdown);

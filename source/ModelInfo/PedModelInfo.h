@@ -176,6 +176,11 @@ public:
     {
         return MI_TYPE_PED;
     }
+    virtual void InitCopy(const char* pName)
+    {
+        CClumpModelInfo::InitCopy(pName);
+        m_pHitColModel = NULL;
+    }
     virtual void SetClump(rw::Clump* pClump);
     virtual void DeleteRwObject();
     void SetMotionAnimGroup(AssocGroupId grp)

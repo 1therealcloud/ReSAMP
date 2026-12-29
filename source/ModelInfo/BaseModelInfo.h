@@ -250,6 +250,7 @@ public:
         return m_numRefs;
     }
     void SetTexDictionary(const char* pName);
+    void SetTexDictionary(int32 index);
     int32 GetTexDictionary()
     {
         return m_txdIndex;
@@ -263,6 +264,7 @@ public:
     }
     virtual void Init();
     virtual void Shutdown();
+    virtual void InitCopy(const char* pName);            // a copy's own state: nothing's loaded or held, the collision stays the first one's
     virtual void DeleteRwObject() = 0;
     virtual int32 GetRwModelType() = 0;
     virtual rw::Object* CreateInstance() = 0;

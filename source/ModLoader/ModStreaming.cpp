@@ -266,18 +266,6 @@ bool CModStreaming::OpenImage()
     if (!s_pImageMutex)
         s_pImageMutex = SDL_CreateMutex();
 
-    int32 slot;
-    for (slot = 0; slot < STREAMING_MAX_IMAGES; slot++)
-    {
-        if (CStreaming::ms_files[slot].m_name[0] == '\0')
-            break;
-    }
-    if (slot == STREAMING_MAX_IMAGES)
-    {
-        CModLoader::Log("Warning: No streaming image slot left for the mods' files");
-        return false;
-    }
-
     SDL_IOStreamInterface iface;
     SDL_INIT_INTERFACE(&iface);
     iface.size = ImageSize;
@@ -289,18 +277,13 @@ bool CModStreaming::OpenImage()
     if (!s_pImageStream)
         return false;
 
-    int32 lsn = CdStream::OpenStream(s_pImageStream);
-    if (lsn < 0)
+    s_imageIndex = CStreaming::AddImageStream(MOD_IMAGE_NAME, s_pImageStream);
+    if (s_imageIndex == -1)
     {
-        CModLoader::Log("Warning: No cd stream slot left for the mods' files");
+        CModLoader::Log("Warning: No streaming image slot left for the mods' files");
         SDL_CloseIO(s_pImageStream);
         return false;
     }
-
-    StrCopy(CStreaming::ms_files[slot].m_name, MOD_IMAGE_NAME);
-    CStreaming::ms_files[slot].m_lsn = lsn;
-    CStreaming::ms_files[slot].m_bRegister = false;
-    s_imageIndex = slot;
     return true;
 }
 
@@ -543,15 +526,8 @@ void CModStreaming::AddEntries(bool bInit)
         if ((int32)largest > CStreaming::ms_streamingBufferSize)
             CStreaming::ms_streamingBufferSize = largest;
     }
-    else if ((int32)largest > CStreaming::ms_streamingBufferSize * 2)
-    {
-        // a file larger than both channels' buffers together, the big file read's: they grow (the channels are idle)
-        uint32 total = (largest + 1) & ~1u;
-        CMemoryMgr::FreeAlign(CStreaming::ms_pStreamingBuffer[0]);
-        CStreaming::ms_pStreamingBuffer[0] = (char*)CMemoryMgr::MallocAlign((size_t)total * CDSTREAM_SECTOR_SIZE, CDSTREAM_SECTOR_SIZE, 0);
-        CStreaming::ms_streamingBufferSize = total / 2;
-        CStreaming::ms_pStreamingBuffer[1] = CStreaming::ms_pStreamingBuffer[0] + CStreaming::ms_streamingBufferSize * CDSTREAM_SECTOR_SIZE;
-    }
+    else
+        CStreaming::GrowBuffers(largest);
 }
 
 // the txdp sections' links as the streaming starts: a parent without a file leaves its children's models waiting

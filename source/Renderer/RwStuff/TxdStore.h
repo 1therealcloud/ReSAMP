@@ -64,6 +64,10 @@ public:
     static void RemoveRefWithoutDelete(int32 index);
     static int32 GetNumRefs(int32 index);
     static int32 GetNumLoaded();
+    static int32 GetNumFreeSlots()
+    {
+        return ms_pTxdPool->GetNoOfFreeSpaces();
+    }
     static int32 GetSpecialTxdSlot(int32 index);
     static rw::Texture* TxdStoreFindCB(const char* pTexname);
     static void SetFindTexture(rw::Texture* (*pFind)(const char* pTexname));            // what the thread looks for textures with instead, null for the above

@@ -29,10 +29,14 @@ struct SStreamedFile
     // where a model's textures are, and whether the vehicles' common ones come first
     rw::TexDictionary* pTextures;
     bool bVehicleTextures;
+    // a server's file (CCustomModelSlots): it's checked before it's read, nSize is its own then and not the sectors'
+    bool bCustom;
+    uint32 nCrc;
+    const char* szError;            // why it wasn't read
 
     bool bRead;            // what's read. false if it couldn't be
     rw::Clump* pClump;
-    std::optional<CColModel> collision;            // a vehicle's, it's in the same file
+    std::optional<CColModel> collision;            // a vehicle's or a custom object's, it's in the same file
     rw::TexDictionary* pTxd;
     std::vector<SColRecord> aCols;
 
@@ -41,6 +45,7 @@ struct SStreamedFile
 
 private:
     friend class CStreamingThread;
+    bool Check();
     std::atomic<bool> m_bDone;
 };
 
