@@ -19,18 +19,21 @@
 
 static CDebugVar<bool> s_drawCollision("dbg_draw_collision", false, "The collision around as lines");
 static CDebugVar<bool> s_drawSync("dbg_draw_sync", false, "Where the players' last sync packets have them, as lines");
+static CDebugVar<bool> s_drawAim("dbg_draw_aim", false, "Where the players' cameras look by their last aim packets, a short ray from the head");
 
 static const rw::RGBA COLOUR_TRIANGLE = {0xff, 0xff, 0x00, 0xff};
 static const rw::RGBA COLOUR_BOX = {0x40, 0xff, 0x40, 0xff};
 static const rw::RGBA COLOUR_SPHERE = {0x40, 0xa0, 0xff, 0xff};
 static const rw::RGBA COLOUR_LINE = {0xff, 0x30, 0x30, 0xff};
 static const rw::RGBA COLOUR_SYNC = {0xff, 0x40, 0xff, 0xff};
+static const rw::RGBA COLOUR_AIM = {0xff, 0x20, 0x20, 0xff};
 
 static const float COLLISION_DIST = 40.0f;
 // the vertices are moved this much of the way to the camera: they stay where they are on the screen, but in front of the
 // surface that's in the same place
 static const float DEPTH_OFFSET = 0.004f;
 static const int32 NUM_CIRCLE_POINTS = 16;
+static const float AIM_RAY_LENGTH = 1.5f;
 // a batch's indices are 16 bit
 static const size_t MAX_BATCH_VERTICES = 0xffff;
 
@@ -250,9 +253,34 @@ static void DrawSync()
     }
 }
 
+static void DrawAim()
+{
+    CPlayerPool* pPlayers = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+    if (!pPlayers)
+        return;
+    for (int32 i = 0; i <= pPlayers->GetLastId() && i < MAX_PLAYERS; i++)
+    {
+        CRemotePlayer* pRemote = pPlayers->GetSlotState((uint16)i) ? pPlayers->GetAt((uint16)i) : nullptr;
+        if (!pRemote || !pRemote->IsActive())
+            continue;
+        CPlayerPed* pPed = pRemote->GetPlayerPed();
+        CVector vecFront = pRemote->m_aimSync.vecAimf1;
+        // all 0 until its first aim packet
+        if (!pPed || !pPed->GetRwObject() || vecFront.MagnitudeSqr() == 0.0f || !g_view.IsSphereVisible(pPed->GetPosition(), AIM_RAY_LENGTH + 1.0f))
+            continue;
+        vecFront.Normalise();
+        CVector vecHead;
+        pPed->GetBonePosition((rw::V3d&)vecHead, BONETAG_HEAD, false);
+        const int32 first = BeginVertices(2);
+        AddVertex(vecHead, COLOUR_AIM);
+        AddVertex(vecHead + vecFront * AIM_RAY_LENGTH, COLOUR_AIM);
+        AddLine(first, first + 1);
+    }
+}
+
 void CDebugDraw::Render()
 {
-    if (!s_drawCollision.Get() && !s_drawSync.Get())
+    if (!s_drawCollision.Get() && !s_drawSync.Get() && !s_drawAim.Get())
         return;
     CRenderZone zone("CDebugDraw::Render");
     DefinedState();
@@ -262,6 +290,8 @@ void CDebugDraw::Render()
         DrawCollision();
     if (s_drawSync.Get())
         DrawSync();
+    if (s_drawAim.Get())
+        DrawAim();
     Flush();
     DefinedState();
 }
