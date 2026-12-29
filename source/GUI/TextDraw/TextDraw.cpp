@@ -5,7 +5,9 @@
 #include "../../FrontEnd/Messages.h"
 #include "../../ModLoader/ModFiles.h"
 #include "../../ModelInfo/BaseModelInfo.h"
+#include "../../ModelInfo/CustomModelSlots.h"
 #include "../../ModelInfo/ModelInfo.h"
+#include "../../ModelInfo/ModelUtil.h"
 #include "../../Renderer/Font.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/ScreenScale.h"
@@ -74,6 +76,18 @@ static rw::Texture* GameLoadDictionaryTexture(const char* dictionary, const char
     rw::Texture* texture = sprite.mpTexture;
     sprite.mpTexture = nullptr;
     CTxdStore::PopCurrentTxd();
+    return texture;
+}
+
+static rw::Texture* LoadCustomModelTexture(int serverModel, const char* name)
+{
+    const int model = LoadObjectModel(serverModel);
+    if (!CCustomModelSlots::IsCustomModel(model))
+        return nullptr;
+    rw::TexDictionary* dictionary = CTxdStore::GetTxd(CModelInfo::GetModelInfo(model)->GetTexDictionary());
+    rw::Texture* texture = dictionary ? dictionary->find(name) : nullptr;
+    if (texture)
+        texture->addRef();
     return texture;
 }
 
@@ -257,9 +271,14 @@ void CTextDraw::LoadTexture()
         if (!GameLoadTextureDictionary(selected, "vehicles128", 1))
             return;
     }
+    else if (!memcmp(dictionary, "mdl", 3) && strlen(dictionary) < 10 && CCustomModelSlots::Find(atoi(dictionary + 3)) >= 0)
+    {
+        // a custom object's own textures
+        g_textDrawTextures[data.format.textureSlot] = LoadCustomModelTexture(atoi(dictionary + 3), texture);
+        return;
+    }
     else
     {
-        // samp checks mdl<id> custom object dictionaries ahead of this
         StrCopyN(selected, dictionary, 10);
         if (!GameLoadTextureDictionary(selected, dictionary, 0))
             return;
@@ -385,7 +404,17 @@ void CTextDraw::PrepareModelPreview()
         return;
     short* model = &data.format.model;
     rw::Texture* created;
-    if (IsPedModel(*model))
+    if (*model < 0 || *model > NUM_STOCK_MODEL_INFOS)
+    {
+        // the server's ids of its custom models, the record keeps them
+        const bool skin = *model > 0;
+        const int custom = skin ? LoadSkinModel(0, *model) : LoadObjectModel(*model);
+        if (custom < 0)
+            return;
+        created = skin ? g_modelPreview->RenderPed(custom, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom)
+                       : g_modelPreview->RenderObject(custom, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
+    }
+    else if (IsPedModel(*model))
     {
         if (!HasModelInfo(*model))
             *model = 0;
@@ -403,14 +432,7 @@ void CTextDraw::PrepareModelPreview()
         created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
     }
     else
-    {
-        if (*model >= 0)
-            return;
-        // negative ids are custom objects
-        if (!HasModelInfo(*model))
-            *model = 18631;
-        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
-    }
+        return;
     if (created)
     {
         int slot = GameAllocateTextDrawTexture();
