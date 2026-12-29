@@ -167,6 +167,9 @@ if(GTA_SHARED_LIBS)
 	target_compile_definitions(zstd PRIVATE ZSTD_DLL_EXPORT=1)
 endif()
 
+# 7-zip's lzma decoder, the custom models' files come from the server packed with it
+add_library(lzma STATIC 7zip/C/LzmaDec.c)
+
 # tracy profiler, connect with the tracy gui; off: its zones compile to nothing
 option(GTA_TRACY "build with the tracy profiler client" OFF)
 set(TRACY_ENABLE ${GTA_TRACY} CACHE BOOL "" FORCE)

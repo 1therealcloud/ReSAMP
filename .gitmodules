@@ -44,3 +44,6 @@
 [submodule "third-party/BugTrap"]
 	path = third-party/BugTrap
 	url = https://github.com/OpenXRay/BugTrap.git
+[submodule "third-party/7zip"]
+	path = third-party/7zip
+	url = https://github.com/ip7z/7zip
