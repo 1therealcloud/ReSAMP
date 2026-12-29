@@ -72,6 +72,7 @@ The names' beginnings tell what they are about:
 | `cl_reflex` | NVIDIA Reflex |
 | `cl_charset` | the charset of the servers' texts |
 | `cl_connect_interval` | milliseconds between the attempts to connect to a server, 150 to 3000 |
+| `cl_custommodels` | the servers' own models, 0.3.DL's. On by default, does nothing yet |
 | `cl_remote_tickrate` | how often a second the remote players are updated |
 | `vid_windowed`, `vid_borderless`, `vid_topmost` | the window |
 | `dbg_overlay` | frame times, memory, pools, culling |
