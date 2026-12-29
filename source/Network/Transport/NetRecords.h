@@ -6,10 +6,13 @@
 
 #define NETGAME_VERSION 4057            // 0.3.7
 #define NETGAME_CLIENT_VERSION_STRING "0.3.7-R5"
+// the version with the servers' own models, some of its calls have more in them
+#define NETGAME_VERSION_DL 4062
+#define NETGAME_CLIENT_VERSION_STRING_DL "0.3.DL-R1"
 
 #define MAX_PLAYERS 1004
 #define MAX_VEHICLES 2000
-#define MAX_OBJECTS 1000
+#define MAX_OBJECTS 2100            // 0.3.DL's, 0.3.7 has 1000
 #define MAX_PICKUPS 4096
 #define MAX_TEXT_DRAWS 2048
 #define MAX_PLAYER_TEXT_DRAWS 256
@@ -31,7 +34,7 @@
 
 #pragma pack(push, 1)
 
-// SetSpawnInfo's and RequestClass's (no custom model)
+// SetSpawnInfo's and RequestClass's, 0.3.DL has its custom skin after iSkin (ReadSpawnInfo)
 struct PLAYER_SPAWN_INFO
 {
     uint8_t byteTeam;
@@ -74,6 +77,7 @@ struct PICKUP
     float fZ;
 };
 
+// 0.3.DL has its custom skin after iSkinID
 struct NEW_ACTOR
 {
     uint16_t wActorID;

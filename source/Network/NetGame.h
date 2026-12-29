@@ -116,6 +116,14 @@ public:
     void Reconnect(const char* szHostOrIp, int iPort);
     void Disconnect();            // stays off the server until Reconnect
     void SetPassword(const char* szPass);
+    bool JoinAsOtherVersion();            // the server didn't take ours: joins it again as 0.3.DL or 0.3.7, false if it was tried
+    bool IsDL()
+    {
+        return m_bDL;
+    }
+    // 0.3.DL's: the server's models are all known, or the player's in another virtual world
+    void SetModelsKnown();
+    void SetVirtualWorld(int32 nWorld);
     void SetHostName(const char* szName);
     bool GetLanMode()
     {
@@ -170,6 +178,7 @@ private:
     void OnConnectionLost();
     void OnDisconnected();
     void LeaveServer();
+    void ResetModels();
 
     CPlayerPool* m_pPlayerPool;
     CNetVehiclePool* m_pVehiclePool;
@@ -189,6 +198,11 @@ private:
     char m_szHostOrIp[256];
     int m_iPort;
     bool m_bLanMode;
+    bool m_bDL;            // joins as 0.3.DL
+    bool m_bTriedOtherVersion;
+    bool m_bModelsKnown;
+    bool m_bModelsFinished;            // the server was told of it
+    int32 m_nVirtualWorld;
     bool m_bShowNameTagStatus;
     int m_iMapIcons[MAX_MAP_ICONS];            // radar blip handles, 0 when unused
 };

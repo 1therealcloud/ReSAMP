@@ -244,6 +244,9 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     m_dwLastScoreUpdate = 0;
     m_iGameState = GAMESTATE_WAIT_CONNECT;
     m_bLanMode = false;
+    m_bDL = false;
+    m_bTriedOtherVersion = false;
+    ResetModels();
 
     if (pChatWindow)
         pChatWindow->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}" NETGAME_CLIENT_VERSION_STRING " {FFFFFF}Started");
@@ -306,7 +309,12 @@ void CNetGame::Process()
         ApplyHeldWorldTime();
 
     if (m_iGameState == GAMESTATE_CONNECTED)
+    {
+        // there's nothing to take from the server while its models aren't shown, but it waits for this
+        if (m_bModelsKnown && !m_bModelsFinished)
+            m_bModelsFinished = CNetSend::ModelsFinished();
         ProcessGameStuff();
+    }
     else
         SpawnScreen();
 
@@ -513,7 +521,7 @@ void CNetGame::OnConnected(const CNetMessage& packet)
     // sa-mp seeds with the user files path from its 5th char
     const char* szUserDir = CFileMgr::GetUserDirectory();
     GenerateGpci(szGpci, strlen(szUserDir) > 4 ? szUserDir + 4 : szUserDir, 1001);
-    CNetSend::ClientJoin(szName, in.nChallenge ^ NETGAME_VERSION, szGpci);
+    CNetSend::ClientJoin(szName, in.nChallenge ^ (m_bDL ? NETGAME_VERSION_DL : NETGAME_VERSION), szGpci, m_bDL);
 }
 
 // sa-mp's ResetLocalSkills (every weapon skill back to hitman) and building removal restore
@@ -538,6 +546,8 @@ void CNetGame::Reconnect(const char* szHostOrIp, int iPort)
     if (szHostOrIp != m_szHostOrIp)
         StrCopy(m_szHostOrIp, szHostOrIp);
     m_iPort = iPort;
+    m_bDL = false;
+    m_bTriedOtherVersion = false;
     Disconnect();
     m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
@@ -598,7 +608,7 @@ void CNetGame::OnDisconnected()
 
 // sa-mp tries every 3 seconds and waits as long before the first time
 static CConVar<int32> s_connectInterval("cl_connect_interval", 1000, 150, 3000, "Milliseconds between the attempts to connect to a server", CVAR_SAVE);
-static CConVar<bool> s_customModels("cl_custommodels", true, "The servers' own models, 0.3.DL's. Does nothing yet", CVAR_SAVE);
+static CConVar<bool> s_customModels("cl_custommodels", true, "Joins 0.3.DL's servers, the ones with their own models. The models aren't shown yet", CVAR_SAVE);
 
 void CNetGame::Connect()
 {
@@ -606,10 +616,45 @@ void CNetGame::Connect()
     {
         if (pChatWindow)
             pChatWindow->AddDebugMessage("Connecting to %s:%d...", m_szHostOrIp, m_iPort);
+        CNetMessage::SetDL(m_bDL);
+        ResetModels();
         CNetClient::Connect(m_szHostOrIp, (uint16)m_iPort);
         m_dwLastConnectAttempt = TickCount();
         m_iGameState = GAMESTATE_CONNECTING;
     }
+}
+
+bool CNetGame::JoinAsOtherVersion()
+{
+    if (m_bTriedOtherVersion || (!m_bDL && !s_customModels.Get()))
+        return false;
+    m_bTriedOtherVersion = true;
+    m_bDL = !m_bDL;
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage("The server is of another version, joining as %s...", m_bDL ? NETGAME_CLIENT_VERSION_STRING_DL : NETGAME_CLIENT_VERSION_STRING);
+    CNetClient::Disconnect(0);
+    m_iGameState = GAMESTATE_WAIT_CONNECT;
+    return true;
+}
+
+void CNetGame::ResetModels()
+{
+    m_bModelsKnown = false;
+    m_bModelsFinished = false;
+    m_nVirtualWorld = 0;
+}
+
+void CNetGame::SetModelsKnown()
+{
+    m_bModelsKnown = true;
+}
+
+void CNetGame::SetVirtualWorld(int32 nWorld)
+{
+    // each world has its own objects, its server waits again
+    if (nWorld != m_nVirtualWorld)
+        m_bModelsFinished = false;
+    m_nVirtualWorld = nWorld;
 }
 
 void CNetGame::SpawnScreen()

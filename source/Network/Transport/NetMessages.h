@@ -37,6 +37,7 @@ struct CNetMessage
     // null for an id that isn't known. pData and nBits are the whole packet, or what a call came with
     static std::unique_ptr<CNetMessage> Read(uint8 nId, bool bCall, const uint8* pData, uint32 nBits);
     static bool IsKnownCall(uint8 nId);
+    static void SetDL(bool bDL);            // what comes from now on is as 0.3.DL has it, not 0.3.7
 };
 
 template <class T>
@@ -245,6 +246,7 @@ struct SWorldPlayerAdd
     uint16 nPlayer = 0;
     uint8 nTeam = 0;
     int32 nSkin = 0;
+    int32 nCustomSkin = 0;            // 0.3.DL's, 0 for none. nSkin is the one it's made from
     CVector vecPos = CVector(0.0f, 0.0f, 0.0f);
     float fRotation = 0.0f;
     uint32 nColor = 0;
@@ -497,6 +499,7 @@ struct SSetSpawnInfo
 {
     static constexpr uint8 ID = RPC_ScrSetSpawnInfo;
     PLAYER_SPAWN_INFO spawn = {};
+    int32 nCustomSkin = 0;
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -955,6 +958,7 @@ struct SRequestClassReply
     static constexpr uint8 ID = RPC_RequestClass;
     uint8 nOutcome = 0;
     PLAYER_SPAWN_INFO spawn = {};
+    int32 nCustomSkin = 0;
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -1127,6 +1131,7 @@ struct SSetPlayerSkin
     static constexpr uint8 ID = RPC_ScrSetPlayerSkin;
     uint32 nPlayer = 0;            // sa-mp compares the whole dword with the local id
     int32 nModel = 0;
+    int32 nCustomModel = 0;
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -1264,6 +1269,7 @@ struct SCreateActor
 {
     static constexpr uint8 ID = RPC_ScrCreateActor;
     NEW_ACTOR actor = {};
+    int32 nCustomSkin = 0;
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -1318,6 +1324,78 @@ struct SSetActorHealth
     float fHealth = 0.0f;
 
     bool Read(RakNet::BitStream& bs);
+};
+
+// nothing in 0.3.7's client needs it
+struct SSetPlayerVirtualWorld
+{
+    static constexpr uint8 ID = RPC_ScrSetPlayerVirtualWorld;
+    int32 nWorld = 0;
+
+    bool Read(RakNet::BitStream& bs);
+};
+
+// 0.3.DL: the server's own models, from here to SModelsFinished
+struct SModelInfo
+{
+    static constexpr uint8 ID = RPC_ScrModelInfo;
+    uint32 nIndex = 0, nCount = 0;
+    uint8 nType = 0;             // MODEL_SKIN or MODEL_OBJECT
+    int32 nWorld = 0;            // an object's virtual world, -1 for all
+    int32 nBaseModel = 0, nModel = 0;
+    uint32 nDffCrc = 0, nTxdCrc = 0;
+    uint32 nDffSize = 0, nTxdSize = 0;
+    uint8 nHourOn = 0, nHourOff = 0;
+
+    enum
+    {
+        MODEL_SKIN = 1,
+        MODEL_OBJECT = 2,
+    };
+
+    bool Read(RakNet::BitStream& bs);
+};
+
+struct SRemoveModel
+{
+    static constexpr uint8 ID = RPC_ScrCustomModelsReset;
+    uint32 nIndex = 0;            // the rest is what its SModelInfo had
+
+    bool Read(RakNet::BitStream& bs);
+};
+
+// the answers to CNetSend::RequestModelFile
+struct SModelFile
+{
+    static constexpr uint8 ID = RPC_ScrModelFile;
+    static constexpr int32 MAX_CHUNK = 4096;
+
+    enum
+    {
+        TRANSFER_ERROR = 0,
+        TRANSFER_CHUNK = 1,
+        TRANSFER_END = 2,
+        TRANSFER_BEGIN = 5,            // chunks come next
+        TRANSFER_URL = 6,              // or it's to be taken from there
+    };
+
+    uint8 nStatus = 0;
+    // TRANSFER_BEGIN and TRANSFER_URL
+    uint8 nType = 0;            // 1 for a dff, 2 for a txd
+    uint32 nCrc = 0;
+    std::string url;
+    // TRANSFER_CHUNK: a piece of a block packed with lzma, bLastPiece says it's all there
+    bool bLastPiece = false;
+    uint32 nUnpackedSize = 0;            // the block's
+    std::vector<uint8> aChunk;
+
+    bool Read(RakNet::BitStream& bs);
+};
+
+// the server got CNetSend::ModelsFinished
+struct SModelsFinished : SEmptyCall
+{
+    static constexpr uint8 ID = RPC_ScrFinishedDownloading;
 };
 
 struct SAuthKey

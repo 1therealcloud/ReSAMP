@@ -869,7 +869,7 @@ void CRemotePlayer::HandleAnimations()
 CEntity* CRemotePlayer::GetSurfingEntity()
 {
     uint16 wID = m_ofSync.wSurfInfo;
-    if (m_byteState != PLAYER_STATE_ONFOOT || !wID || wID == 0xffff || wID >= MAX_VEHICLES + MAX_OBJECTS + 1100)
+    if (m_byteState != PLAYER_STATE_ONFOOT || !wID || wID == 0xffff || wID >= MAX_VEHICLES + MAX_OBJECTS)
         return nullptr;
     if (wID < MAX_VEHICLES)
         return (CEntity*)pNetGame->GetVehiclePool()->GetAt(wID);

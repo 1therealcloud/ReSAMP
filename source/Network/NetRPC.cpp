@@ -434,7 +434,7 @@ static void Apply(const SClientCheck& call)
             CNetSend::ClientCheck(0x45, dwArg, byteResult);
             break;
         case 0x48:
-            CNetSend::ClientCheck(0x48, (RakNet::GetTime() & 0xfffffff) | 0x30000000, 0);
+            CNetSend::ClientCheck(0x48, pNetGame->IsDL() ? RakNet::GetTime() : (RakNet::GetTime() & 0xfffffff) | 0x30000000, 0);
             break;
     }
 }
@@ -461,6 +461,8 @@ static void Apply(const SConnectionRejected& call)
     switch (call.nReason)
     {
         case 1:
+            if (pNetGame->JoinAsOtherVersion())
+                return;
             pChatWindow->AddInfoMessage("CONNECTION REJECTED: Incorrect Version.");
             break;
         case 2:
@@ -593,6 +595,17 @@ static void Apply(const SDestroyActor& call)
 {
     if (CActorPool* pActorPool = pNetGame->GetActorPool())
         pActorPool->Delete(call.nActor);
+}
+
+static void Apply(const SModelInfo& call)
+{
+    if (call.nIndex + 1 == call.nCount)
+        pNetGame->SetModelsKnown();
+}
+
+static void Apply(const SSetPlayerVirtualWorld& call)
+{
+    pNetGame->SetVirtualWorld(call.nWorld);
 }
 
 static void Apply(const SDamageVehicle& call)
@@ -782,6 +795,8 @@ static const SCallHandler s_aCalls[] = {
     HandleCall<SEditObject>(),
     HandleCall<SCreateActor>(),
     HandleCall<SDestroyActor>(),
+    HandleCall<SModelInfo>(),
+    HandleCall<SSetPlayerVirtualWorld>(),
     HandleCall<SDamageVehicle>(),
     HandleCall<SSetVehicleParamsEx>(),
     HandleCall<SSetPlayerSkillLevel>(),

@@ -28,7 +28,7 @@ public:
     static bool AuthKey(const char* szKey);
     static bool Rcon(const char* szCommand);
 
-    static bool ClientJoin(const char* szName, uint32 nChallenge, const char* szGpci);
+    static bool ClientJoin(const char* szName, uint32 nChallenge, const char* szGpci, bool bDL);
     static bool Chat(const char* szText);
     static bool Command(const char* szCommand);
     static bool RequestClass(int32 nClass);
@@ -56,6 +56,8 @@ public:
     static bool EditObject(bool bPlayerObject, uint16 nObject, uint32 nStatus, const CVector& vecPos, const CVector& vecRot);
     static bool EditAttachedObject(uint32 nStatus, uint32 nIndex, const NET_ATTACHED_OBJECT& object);
     static bool ClientCheck(uint8 nType, uint32 nArg, uint8 nResult);
+    static bool RequestModelFile(bool bTxd, uint32 nCrc);            // 0.3.DL's, SModelFile answers
+    static bool ModelsFinished();                                    // 0.3.DL's, its server sends no objects before it
     static bool RequestScoresPings();
     static bool RequestStatistics();
 };

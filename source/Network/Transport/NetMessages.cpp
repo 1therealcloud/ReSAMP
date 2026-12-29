@@ -5,10 +5,14 @@
 
 #include <BitStream.h>
 #include <StringCompressor.h>
+#include <atomic>
 
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
+
+// the network's thread reads by it
+static std::atomic<bool> s_bDL;
 
 // one after another, a CVector as its three floats
 template <class T>
@@ -263,7 +267,10 @@ bool SToggleClock::Read(RakNet::BitStream& bs)
 
 bool SWorldPlayerAdd::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer, nTeam, nSkin, vecPos, fRotation, nColor, nFightingStyle);
+    ReadAll(bs, nPlayer, nTeam, nSkin);
+    if (s_bDL)
+        bs.Read(nCustomSkin);
+    ReadAll(bs, vecPos, fRotation, nColor, nFightingStyle);
     bs.Read((char*)aSkills, sizeof(aSkills));
     return IsFinite(vecPos, fRotation);
 }
@@ -421,9 +428,18 @@ bool SSetPlayerArmedWeapon::Read(RakNet::BitStream& bs)
     return true;
 }
 
+static void ReadSpawnInfo(RakNet::BitStream& bs, PLAYER_SPAWN_INFO& spawn, int32& nCustomSkin)
+{
+    bs.Read(spawn.byteTeam);
+    bs.Read(spawn.iSkin);
+    if (s_bDL)
+        bs.Read(nCustomSkin);
+    bs.Read((char*)&spawn.unk, sizeof(spawn) - offsetof(PLAYER_SPAWN_INFO, unk));
+}
+
 bool SSetSpawnInfo::Read(RakNet::BitStream& bs)
 {
-    bs.Read((char*)&spawn, sizeof(spawn));
+    ReadSpawnInfo(bs, spawn, nCustomSkin);
     return IsFinite(spawn.vecPos, spawn.fRotation);
 }
 
@@ -761,7 +777,7 @@ bool SSpectateVehicle::Read(RakNet::BitStream& bs)
 bool SRequestClassReply::Read(RakNet::BitStream& bs)
 {
     bs.Read(nOutcome);
-    bs.Read((char*)&spawn, sizeof(spawn));
+    ReadSpawnInfo(bs, spawn, nCustomSkin);
     return true;
 }
 
@@ -885,7 +901,14 @@ bool SSetWeather::Read(RakNet::BitStream& bs)
 
 bool SSetPlayerSkin::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer, nModel);
+    if (s_bDL)
+    {
+        uint16 nId = 0;
+        ReadAll(bs, nId, nModel, nCustomModel);
+        nPlayer = nId;
+    }
+    else
+        ReadAll(bs, nPlayer, nModel);
     return true;
 }
 
@@ -988,7 +1011,11 @@ bool SUpdateCameraTarget::Read(RakNet::BitStream& bs)
 
 bool SCreateActor::Read(RakNet::BitStream& bs)
 {
-    bs.Read((char*)&actor, sizeof(actor));
+    bs.Read(actor.wActorID);
+    bs.Read(actor.iSkinID);
+    if (s_bDL)
+        bs.Read(nCustomSkin);
+    bs.Read((char*)&actor.vecPos, sizeof(actor) - offsetof(NEW_ACTOR, vecPos));
     return IsFinite(actor.vecPos, actor.fRotation, actor.fHealth);
 }
 
@@ -1026,6 +1053,53 @@ bool SSetActorHealth::Read(RakNet::BitStream& bs)
 {
     ReadAll(bs, nActor, fHealth);
     return IsFinite(fHealth);
+}
+
+bool SSetPlayerVirtualWorld::Read(RakNet::BitStream& bs)
+{
+    bs.Read(nWorld);
+    return true;
+}
+
+bool SModelInfo::Read(RakNet::BitStream& bs)
+{
+    ReadAll(bs, nIndex, nCount, nType, nWorld, nBaseModel, nModel, nDffCrc, nTxdCrc, nDffSize, nTxdSize, nHourOn, nHourOff);
+    return nIndex < nCount;
+}
+
+bool SRemoveModel::Read(RakNet::BitStream& bs)
+{
+    bs.Read(nIndex);
+    return true;
+}
+
+bool SModelFile::Read(RakNet::BitStream& bs)
+{
+    bs.Read(nStatus);
+    switch (nStatus)
+    {
+        case TRANSFER_ERROR:
+        case TRANSFER_END:
+            return true;
+        case TRANSFER_BEGIN:
+            ReadAll(bs, nType, nCrc);
+            return true;
+        case TRANSFER_URL:
+            ReadAll(bs, nType, nCrc);
+            return ReadText(bs, url);
+        case TRANSFER_CHUNK:
+        {
+            uint8 nStage = 0;
+            int32 nLength = 0;
+            ReadAll(bs, nStage, nUnpackedSize, nLength);
+            if ((nStage != 1 && nStage != 2) || nLength < 0 || nLength > MAX_CHUNK || nUnpackedSize > MAX_CHUNK)
+                return false;
+            bLastPiece = nStage == 2;
+            aChunk.resize(nLength);
+            return !nLength || bs.Read((char*)aChunk.data(), nLength);
+        }
+    }
+    return false;
 }
 
 bool SAuthKey::Read(RakNet::BitStream& bs)
@@ -1311,6 +1385,11 @@ static const SMessageReader s_aCallReaders[] = {
     {SSetActorRotation::ID, Make<SSetActorRotation>},
     {SSetActorPosition::ID, Make<SSetActorPosition>},
     {SSetActorHealth::ID, Make<SSetActorHealth>},
+    {SSetPlayerVirtualWorld::ID, Make<SSetPlayerVirtualWorld>},
+    {SModelInfo::ID, Make<SModelInfo>},
+    {SRemoveModel::ID, Make<SRemoveModel>},
+    {SModelFile::ID, Make<SModelFile>},
+    {SModelsFinished::ID, Make<SModelsFinished>},
 };
 
 static const SMessageReader s_aPacketReaders[] = {
@@ -1338,6 +1417,11 @@ static const SReaderTables s_readers;
 bool CNetMessage::IsKnownCall(uint8 nId)
 {
     return s_readers.aCalls[nId] != nullptr;
+}
+
+void CNetMessage::SetDL(bool bDL)
+{
+    s_bDL = bDL;
 }
 
 std::unique_ptr<CNetMessage> CNetMessage::Read(uint8 nId, bool bCall, const uint8* pData, uint32 nBits)
