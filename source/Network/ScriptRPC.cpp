@@ -125,7 +125,7 @@ static void Apply(const SSetPlayerArmor& call)
 
 static void Apply(const STogglePlayerControllable& call)
 {
-    SetLocalControllable(call.bControllable != 0);
+    pNetGame->SetPlayerControllable(call.bControllable != 0);
 }
 
 static void Apply(const SPlaySound& call)

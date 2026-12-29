@@ -1378,10 +1378,15 @@ struct SModelFile
         TRANSFER_BEGIN = 5,            // chunks come next
         TRANSFER_URL = 6,              // or it's to be taken from there
     };
+    enum
+    {
+        FILE_DFF = 1,
+        FILE_TXD = 2,
+    };
 
     uint8 nStatus = 0;
     // TRANSFER_BEGIN and TRANSFER_URL
-    uint8 nType = 0;            // 1 for a dff, 2 for a txd
+    uint8 nType = 0;            // FILE_DFF or FILE_TXD
     uint32 nCrc = 0;
     std::string url;
     // TRANSFER_CHUNK: a piece of a block packed with lzma, bLastPiece says it's all there

@@ -9,6 +9,7 @@
 #include "../Core/Platform/platform.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Hud.h"
+#include "../Network/CustomModels/CustomModels.h"
 #include "../Network/LocalPlayer.h"
 #include "../Network/NetGame.h"
 #include "../Network/Pools/LabelPool.h"
@@ -39,6 +40,7 @@ CDXUTDialog* g_pGameUiDialog;
 CDXUTDialog* g_pSpawnDialog;
 CDXUTDialog* g_pScoreboardDialog;
 CDXUTDialog* g_pServerDialog;
+CDXUTDialog* g_pDownloadDialog;
 
 // samp's dialog callbacks (gui.cpp ClientGui*Event)
 
@@ -110,7 +112,7 @@ static CDXUTDialog* GuiCreateDialog(PCALLBACKDXUTGUIEVENT callback, int width, i
 
 static void GuiRefreshDialogFonts()
 {
-    CDXUTDialog* dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog};
+    CDXUTDialog* dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog, g_pDownloadDialog};
     for (CDXUTDialog* dialog : dialogs)
         if (dialog)
             dialog->InitFont();
@@ -167,6 +169,9 @@ void GuiInitialise()
     pCmdWindow->ResetDialogControls(g_pGameUiDialog);
     g_pServerDialog = GuiCreateDialog(GuiDialogEvent, 600, 300, 0xdc050505, true, false);
     pDialog->ResetDialogControls(g_pServerDialog);
+    pDownloadWindow = new CDownloadWindow;
+    g_pDownloadDialog = GuiCreateDialog(nullptr, 500, 160, 0xdc050505, false, false);
+    pDownloadWindow->ResetDialogControls(g_pDownloadDialog);
     SetupCommands();
     CSyncRecord::Init();
     // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (App/Events.cpp)
@@ -181,11 +186,13 @@ void GuiShutdown()
     delete g_pGameUiDialog;
     delete g_pSpawnDialog;
     delete g_pServerDialog;
+    delete g_pDownloadDialog;
     delete g_pDialogResources;
-    g_pScoreboardDialog = g_pGameUiDialog = g_pSpawnDialog = g_pServerDialog = nullptr;
+    g_pScoreboardDialog = g_pGameUiDialog = g_pSpawnDialog = g_pServerDialog = g_pDownloadDialog = nullptr;
     g_pDialogResources = nullptr;
     CDXUTIMEEditBox::Uninitialize();
     GuiReleaseCursor();
+    delete pDownloadWindow;
     delete pHelpDialog;
     delete pSvrNetStats;
     delete pNetStats;
@@ -203,6 +210,7 @@ void GuiShutdown()
     delete pCmdWindow;
     delete pChatWindow;
     delete pDefaultFont;
+    pDownloadWindow = nullptr;
     pHelpDialog = nullptr;
     pSvrNetStats = nullptr;
     pNetStats = nullptr;
@@ -236,6 +244,7 @@ static void GuiUpdateLayout()
         g_pGameUiDialog->SetSize(GuiScreenWidth(), GuiScreenHeight());
     pScoreBoard->Recalc();
     pSpawnScreen->Recalc();
+    pDownloadWindow->Recalc();
     if (pDialog->IsActive())
         pDialog->Recalc();
 }
@@ -430,6 +439,9 @@ bool GuiHudHidden()
         return true;
     if (pNetGame->GetGameState() != GAMESTATE_CONNECTED || pTextDrawSelection->IsActive())
         return true;
+    CCustomModels* pModels = pNetGame->GetCustomModels();
+    if (pModels && !pModels->GetStopFlag())
+        return true;
     CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
     if (pLocal->m_bClassSelectionActive || pLocal->IsSpectating())
         return true;
@@ -562,7 +574,10 @@ static void GuiDrawOverlay()
         pDeathWindow->Draw();
     }
     if (pNetGame)
+    {
         pDialog->Draw();
+        pDownloadWindow->Draw();
+    }
     if (g_pGameUiDialog)
         g_pGameUiDialog->OnRender(10.0f);
     if (g_pSpawnDialog && g_pSpawnDialog->GetVisible())

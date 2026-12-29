@@ -24,6 +24,7 @@
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "Checkpoints.h"
+#include "CustomModels/CustomModels.h"
 #include "LocalPlayer.h"
 #include "NetGame.h"
 #include "Pools/ActorPool.h"
@@ -599,8 +600,46 @@ static void Apply(const SDestroyActor& call)
 
 static void Apply(const SModelInfo& call)
 {
-    if (call.nIndex + 1 == call.nCount)
-        pNetGame->SetModelsKnown();
+    CCustomModels* pModels = pNetGame->CreateCustomModels();
+    pModels->AddRecord(call);
+    pModels->SetExpectedRecordCount(call.nCount);
+}
+
+static void Apply(const SRemoveModel& call)
+{
+    if (CCustomModels* pModels = pNetGame->GetCustomModels())
+        pModels->DeleteRecord(call.nIndex);
+}
+
+static void Apply(const SModelFile& call)
+{
+    CCustomModels* pModels = pNetGame->GetCustomModels();
+    if (!pModels)
+        return;
+    switch (call.nStatus)
+    {
+        case SModelFile::TRANSFER_ERROR:
+            pModels->OnRequestRefused();
+            break;
+        case SModelFile::TRANSFER_CHUNK:
+            pModels->ProcessCompressedChunk(call);
+            break;
+        case SModelFile::TRANSFER_END:
+            pModels->FinishDirectDownload();
+            break;
+        case SModelFile::TRANSFER_BEGIN:
+            pModels->BeginDirectDownload(call.nType, call.nCrc);
+            break;
+        case SModelFile::TRANSFER_URL:
+            pModels->BeginUrlDownload(call.nType, call.nCrc, call.url.c_str());
+            break;
+    }
+}
+
+static void Apply(const SModelsFinished&)
+{
+    if (CCustomModels* pModels = pNetGame->GetCustomModels())
+        pModels->RequestStop();
 }
 
 static void Apply(const SSetPlayerVirtualWorld& call)
@@ -796,6 +835,9 @@ static const SCallHandler s_aCalls[] = {
     HandleCall<SCreateActor>(),
     HandleCall<SDestroyActor>(),
     HandleCall<SModelInfo>(),
+    HandleCall<SRemoveModel>(),
+    HandleCall<SModelFile>(),
+    HandleCall<SModelsFinished>(),
     HandleCall<SSetPlayerVirtualWorld>(),
     HandleCall<SDamageVehicle>(),
     HandleCall<SSetVehicleParamsEx>(),

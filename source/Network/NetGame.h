@@ -3,6 +3,8 @@
 #include "../Core/Maths/Vector.h"
 #include "Transport/NetRecords.h"
 
+#include <memory>
+
 class CPlayerPool;
 class CNetVehiclePool;
 class CNetObjectPool;
@@ -12,6 +14,7 @@ class CLabelPool;
 class CGangZonePool;
 class CMenuPool;
 class CActorPool;
+class CCustomModels;
 class CEntity;
 struct CNetMessage;
 
@@ -121,9 +124,14 @@ public:
     {
         return m_bDL;
     }
-    // 0.3.DL's: the server's models are all known, or the player's in another virtual world
-    void SetModelsKnown();
+    // 0.3.DL's: the server's own models, NULL if it has none
+    CCustomModels* GetCustomModels()
+    {
+        return m_pCustomModels.get();
+    }
+    CCustomModels* CreateCustomModels();
     void SetVirtualWorld(int32 nWorld);
+    void SetPlayerControllable(bool bControllable);            // the server's word, the wait for the models is over it
     void SetHostName(const char* szName);
     bool GetLanMode()
     {
@@ -179,6 +187,8 @@ private:
     void OnDisconnected();
     void LeaveServer();
     void ResetModels();
+    void ProcessCustomModelWait();
+    void EndCustomModelWait();
 
     CPlayerPool* m_pPlayerPool;
     CNetVehiclePool* m_pVehiclePool;
@@ -200,9 +210,11 @@ private:
     bool m_bLanMode;
     bool m_bDL;            // joins as 0.3.DL
     bool m_bTriedOtherVersion;
-    bool m_bModelsKnown;
-    bool m_bModelsFinished;            // the server was told of it
+    std::unique_ptr<CCustomModels> m_pCustomModels;
     int32 m_nVirtualWorld;
+    bool m_bModelWaitActive;            // the player stands still till the new virtual world's models are here
+    bool m_bModelWaitControllable;
+    uint32 m_dwModelWaitTick;
     bool m_bShowNameTagStatus;
     int m_iMapIcons[MAX_MAP_ICONS];            // radar blip handles, 0 when unused
 };

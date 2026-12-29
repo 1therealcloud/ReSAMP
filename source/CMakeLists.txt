@@ -11,6 +11,8 @@ add_executable(gta_sa WIN32
 	Network/LocalPlayer.cpp
 	Network/Pools/MenuPool.cpp
 	Network/NetGame.cpp
+	Network/CustomModels/CustomModels.cpp
+	Network/CustomModels/ModelFile.cpp
 	Network/Offline.cpp
 	Network/NetRPC.cpp
 	Animation/PedAnims.cpp
@@ -368,6 +370,7 @@ add_executable(gta_sa WIN32
 	Audio/ScriptAudioStream.cpp
 	GUI/Labels/ChatBubble.cpp
 	GUI/Windows/ChatWindow.cpp
+	GUI/Windows/DownloadWindow.cpp
 	GUI/Windows/CmdProcs.cpp
 	GUI/ClientConfig.cpp
 	GUI/Windows/CmdWindow.cpp
@@ -454,7 +457,7 @@ else()
 		target_compile_options(gta_sa PRIVATE -Wno-format-truncation -Wno-error=format-overflow)
 	endif()
 endif()
-target_link_libraries(gta_sa PRIVATE librw RakNet::RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui zstd)
+target_link_libraries(gta_sa PRIVATE librw RakNet::RakNet SDL3::SDL3 CURL::libcurl Freetype::Freetype Vorbis::vorbisfile OpenAL::OpenAL Tracy::TracyClient imgui zstd lzma)
 
 if(WIN32)
 	target_compile_definitions(gta_sa PRIVATE WIN32 _WINDOWS _WINSOCKAPI_)

@@ -40,6 +40,7 @@
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "Checkpoints.h"
+#include "CustomModels/CustomModels.h"
 #include "LocalPlayer.h"
 #include "NetRPC.h"
 #include "Offline.h"
@@ -246,7 +247,8 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     m_bLanMode = false;
     m_bDL = false;
     m_bTriedOtherVersion = false;
-    ResetModels();
+    m_bModelWaitActive = false;
+    m_nVirtualWorld = 0;
 
     if (pChatWindow)
         pChatWindow->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}" NETGAME_CLIENT_VERSION_STRING " {FFFFFF}Started");
@@ -310,10 +312,17 @@ void CNetGame::Process()
 
     if (m_iGameState == GAMESTATE_CONNECTED)
     {
-        // there's nothing to take from the server while its models aren't shown, but it waits for this
-        if (m_bModelsKnown && !m_bModelsFinished)
-            m_bModelsFinished = CNetSend::ModelsFinished();
-        ProcessGameStuff();
+        if (m_pCustomModels && !m_pCustomModels->GetStopFlag())
+        {
+            m_pCustomModels->Process();
+            ProcessCustomModelWait();
+        }
+        else
+        {
+            if (pDownloadWindow)
+                pDownloadWindow->Hide();
+            ProcessGameStuff();
+        }
     }
     else
         SpawnScreen();
@@ -325,6 +334,12 @@ void CNetGame::Process()
 void CNetGame::ProcessGameStuff()
 {
     ZoneScopedN("CNetGame::ProcessGameStuff");
+    if (m_bModelWaitActive)
+    {
+        if (TickCount() - m_dwModelWaitTick <= 1000)
+            return;
+        EndCustomModelWait();
+    }
     // with enter/exits disabled the shop loaded by the last one is dropped once the ped is out
     if (m_Settings.bDisableEnterExits)
     {
@@ -608,7 +623,7 @@ void CNetGame::OnDisconnected()
 
 // sa-mp tries every 3 seconds and waits as long before the first time
 static CConVar<int32> s_connectInterval("cl_connect_interval", 1000, 150, 3000, "Milliseconds between the attempts to connect to a server", CVAR_SAVE);
-static CConVar<bool> s_customModels("cl_custommodels", true, "Joins 0.3.DL's servers, the ones with their own models. The models aren't shown yet", CVAR_SAVE);
+static CConVar<bool> s_customModels("cl_custommodels", true, "Joins 0.3.DL's servers, the ones with their own models. The models are downloaded but not shown yet", CVAR_SAVE);
 
 void CNetGame::Connect()
 {
@@ -639,22 +654,58 @@ bool CNetGame::JoinAsOtherVersion()
 
 void CNetGame::ResetModels()
 {
-    m_bModelsKnown = false;
-    m_bModelsFinished = false;
+    EndCustomModelWait();
+    m_pCustomModels.reset();
     m_nVirtualWorld = 0;
 }
 
-void CNetGame::SetModelsKnown()
+CCustomModels* CNetGame::CreateCustomModels()
 {
-    m_bModelsKnown = true;
+    if (!m_pCustomModels)
+        m_pCustomModels = std::make_unique<CCustomModels>(m_szHostOrIp, m_iPort, m_nVirtualWorld);
+    return m_pCustomModels.get();
 }
 
 void CNetGame::SetVirtualWorld(int32 nWorld)
 {
-    // each world has its own objects, its server waits again
-    if (nWorld != m_nVirtualWorld)
-        m_bModelsFinished = false;
     m_nVirtualWorld = nWorld;
+    if (m_pCustomModels)
+        m_pCustomModels->SetActiveVirtualWorld(nWorld);
+}
+
+void CNetGame::ProcessCustomModelWait()
+{
+    CPlayerPed* pPed = GetLocalPed();
+    if (!m_bModelWaitActive && pPed && m_pPlayerPool->GetLocalPlayer()->IsActive() && m_pCustomModels->GetActiveVirtualWorld() && m_pCustomModels->CountMissingFiles() > 0)
+    {
+        m_bModelWaitActive = true;
+        m_bModelWaitControllable = !pPed->m_nPhysicalFlags.bCoorsFrozenByScript;
+        SetLocalControllable(false);
+        pPed->SetUsesCollision(false);
+        ScriptCameraRestoreFull();
+    }
+    if (m_bModelWaitActive)
+        m_dwModelWaitTick = TickCount();
+}
+
+void CNetGame::EndCustomModelWait()
+{
+    if (!m_bModelWaitActive)
+        return;
+    m_bModelWaitActive = false;
+    CPlayerPed* pPed = GetLocalPed();
+    if (!pPed || !m_pPlayerPool->GetLocalPlayer()->IsActive())
+        return;
+    pPed->SetUsesCollision(true);
+    SetLocalControllable(m_bModelWaitControllable);
+}
+
+void CNetGame::SetPlayerControllable(bool bControllable)
+{
+    if (m_bModelWaitActive)
+        m_bModelWaitControllable = bControllable;
+    else
+        SetLocalControllable(bControllable);
 }
 
 void CNetGame::SpawnScreen()
@@ -674,6 +725,8 @@ void CNetGame::SpawnScreen()
 
 void CNetGame::ShutdownForGameModeRestart()
 {
+    // the models themselves stay, the server doesn't send them again
+    EndCustomModelWait();
     for (int i = 0; i < MAX_PLAYERS; i++)
     {
         CRemotePlayer* pRemote = m_pPlayerPool->GetAt((uint16)i);
