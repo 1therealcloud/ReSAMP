@@ -91,6 +91,8 @@ void CNetObjectPool::SetPosition(uint16 wObjectID, CVector vecPos)
     NetObject* pNet = GetSlot(wObjectID);
     if (!pNet || !pNet->pObject)
         return;
+    CVehicle::WakeOnObject(pNet->pObject);
+    // COMMAND_SET_OBJECT_COORDINATES
     pNet->pObject->Teleport(vecPos, false);
     // a move still running goes on to its target from here
     if (pNet->bIsMoving)
@@ -99,7 +101,6 @@ void CNetObjectPool::SetPosition(uint16 wObjectID, CVector vecPos)
         pNet->qwMoveStartCounter = SDL_GetPerformanceCounter();
         pNet->fMoveDistance = (pNet->vecTarget - vecPos).Magnitude();
     }
-    CVehicle::WakeOnObject(pNet->pObject);
 }
 
 void CNetObjectPool::SetRotation(uint16 wObjectID, CVector vecRot)
@@ -108,8 +109,8 @@ void CNetObjectPool::SetRotation(uint16 wObjectID, CVector vecRot)
     if (!pNet || !pNet->pObject)
         return;
     pNet->vecTargetRot = vecRot;
-    pNet->pObject->PlaceAt(pNet->pObject->GetPosition(), vecRot);
     CVehicle::WakeOnObject(pNet->pObject);
+    pNet->pObject->PlaceAt(pNet->pObject->GetPosition(), vecRot);
 }
 
 static void StopMotion(NetObject* pNet)
@@ -235,7 +236,9 @@ void CNetObjectPool::SetMaterialText(uint16 wObjectID, uint8 byteIndex, uint8 by
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
         return;
     NetObjectMaterial* pMat = &pNet->Materials[byteIndex];
-    ObjectMaterialRelease(pNet, pMat);
+    const bool bKeepsText = ObjectMaterialKeepsText(pMat);
+    if (!bKeepsText)
+        ObjectMaterialRelease(pNet, pMat);
     delete[] pMat->szText;
     size_t len = szText ? strlen(szText) : 0;
     pMat->szText = new char[len + 1];
@@ -248,7 +251,10 @@ void CNetObjectPool::SetMaterialText(uint16 wObjectID, uint8 byteIndex, uint8 by
     pMat->dwFontColor = dwFontColor;
     pMat->dwBackgroundColor = dwBackgroundColor;
     pMat->byteAlignment = byteAlignment;
-    ObjectMaterialApply(pNet, pMat);
+    if (bKeepsText)
+        pMat->bTextDrawn = false;
+    else
+        ObjectMaterialApply(pNet, pMat);
 }
 
 void CNetObjectPool::SetNoCameraCol(uint16 wObjectID)

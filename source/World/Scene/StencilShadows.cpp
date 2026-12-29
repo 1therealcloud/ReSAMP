@@ -550,6 +550,19 @@ inline void MoveStencilShadowObject(CStencilShadowObject** ppFrom, CStencilShado
         pObject->m_pNext->m_pPrev = pObject;
 }
 
+// optimisation: a volume the camera doesn't see, away from the light its entity's bound is in, isn't sent to the gpu
+static bool IsStencilShadowInView(const CStencilShadowObject* pObject)
+{
+    CEntity* pEntity = pObject->m_pOwner;
+    if (!pEntity)
+        return true;
+    const float fExtrude = GetStencilShadowExtrude(pEntity);
+    CVector vecCentre;
+    pEntity->TransformIntoWorldSpace(vecCentre, pEntity->GetColModel().GetBoundOffset());
+    vecCentre += CVector(vecStencilShadowLightDirection) * (fExtrude * 0.5f);
+    return g_view.IsSphereVisible(vecCentre, pEntity->GetColModel().GetBoundRadius() + fExtrude * 0.5f);
+}
+
 void StencilShadowsBeforeRender()
 {
     s_nNumParts = 0;
@@ -557,7 +570,7 @@ void StencilShadowsBeforeRender()
         return;
     for (const CStencilShadowObject* pObject = pStencilShadowObjects; pObject; pObject = pObject->m_pNext)
     {
-        if (!pObject->m_nNumIndices)
+        if (!pObject->m_nNumIndices || !IsStencilShadowInView(pObject))
             continue;
         const size_t numVertices = pObject->m_nNumPoints * 2;
         if (!s_nNumParts || s_aParts[s_nNumParts - 1].aVertices.size() + numVertices > 0xFFFF)

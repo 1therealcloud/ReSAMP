@@ -1522,8 +1522,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                             ((rw::Frame*)assoc.pObject)->addChild(pExtraFrame);
                             rw::Matrix* pExtraMatrix = (&pExtraFrame->matrix);
                             pExtraMatrix->setIdentity();
-                            static const float DOUBLE_WHEEL_POS_MULT = 1.15f;
-                            pExtraMatrix->pos.x = -0.25f * DOUBLE_WHEEL_POS_MULT;
+                            pExtraMatrix->pos.x = -DOUBLE_WHEEL_OFFSET;
 
                             ((rw::Clump*)m_pRwObject)->addAtomic(pAtomic);
 

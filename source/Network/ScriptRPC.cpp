@@ -629,6 +629,8 @@ static void Apply(const SSetVehiclePosition& call)
 {
     if (CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(call.nVehicle))
     {
+        // what sleeps on it falls
+        CVehicle::WakeOnObject(pVehicle);
         // sa-mp: engines and trams are moved along their track
         if (IsTrainVehicleModel(pVehicle->GetModelIndex()))
             CTrain::SetNewTrainPosition((CTrain*)pVehicle, call.vecPos);
@@ -647,6 +649,8 @@ static void Apply(const SSetVehicleZAngle& call)
         fAngle += 360.0f;
     if (fAngle > 360.0f)
         fAngle -= 360.0f;
+    // what sleeps on it, only its place is watched
+    CVehicle::WakeOnObject(pVehicle);
     pVehicle->SetHeading(DEGTORAD(fAngle));
     pVehicle->UpdateRwMatrix();
 }

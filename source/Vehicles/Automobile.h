@@ -288,6 +288,8 @@ public:
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);
     void FireTruckControl(CFire* pFire);
     void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
+    // from a rear wheel to the inner one of its pair (MF_DOUBLE_REAR_WHEELS), REAR_LEFT_WHEEL or REAR_RIGHT_WHEEL
+    CVector GetInnerWheelOffset(int32 nWheel);
     void DoHeliDustEffect(float power, float radiusMult);
     void HydraulicControl();
     bool UpdateMovingCollision(float fScriptControl);

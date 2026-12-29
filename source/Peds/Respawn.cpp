@@ -5,6 +5,7 @@
 #include "../Core/Timer.h"
 #include "../FrontEnd/Hud.h"
 #include "../FrontEnd/Messages.h"
+#include "../Network/LocalPlayer.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponEffects.h"
 #include "../World/Buildings/IplStore.h"
@@ -26,6 +27,7 @@
 #include <tracy/Tracy.hpp>
 
 #define RESPAWN_WAIT 3000            // ms from the death
+#define RESPAWN_WAIT_REVIVED 10000
 #define RESPAWN_CLEAR_AREA_RANGE 4000.0f
 
 static CVector s_point;
@@ -155,7 +157,8 @@ void CRespawn::Update()
 
     // sa-mp: a server that spawns the player itself before the restart (an injured system) is done, the restart would put
     // the ped at the spawn point on top of that, without weapons. what's left of it is what the spawn doesn't reset
-    if (pPed->m_nHealth > 0.0f && pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD)
+    const bool bHasHealth = pPed->m_nHealth > 0.0f;
+    if (bHasHealth && pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD)
     {
         pPed->m_nTimeOfDeath = 0;
         pPed->m_nPedFlags.bDoBloodyFootprints = false;
@@ -164,7 +167,11 @@ void CRespawn::Update()
         return;
     }
 
-    if (CTimer::GetTimeInMilliseconds() - s_timeOfDeath <= RESPAWN_WAIT)
+    // one that has only given health yet gets longer to do so, and not forever: nothing else gets the ped up. Spectating
+    // gives health too, that's no revival
+    CLocalPlayer* pLocal = NetLocalPlayer();
+    const bool bRevived = bHasHealth && !(pLocal && pLocal->IsSpectating());
+    if (CTimer::GetTimeInMilliseconds() - s_timeOfDeath <= (uint32)(bRevived ? RESPAWN_WAIT_REVIVED : RESPAWN_WAIT))
     {
         PreloadPoint();
         return;

@@ -575,15 +575,16 @@ void CShadows::StoreShadowForVehicle(CVehicle* pVehicle, VEH_SHD_TYPE VehicleSha
             {
                 if (pVehicle->GetMatrix().GetUp().z > 0.0f)
                 {
+                    // no margin: it follows the car, not in steps
                     StoreStaticShadow((uintptr_t)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos, ParamL.x * (ShadowLength * 0.5f), ParamL.y * (ShadowLength * 0.5f),
                                       ParamW.x * (ShadowWidth * 0.5f), ParamW.y * (ShadowWidth * 0.5f), ShadowStrength, ShadowStrength, ShadowStrength, ShadowStrength, 4.5f, 1.0f,
-                                      0.0f, false, 0.1f);
+                                      0.0f, false, 0.0f);
                 }
                 else
                 {
                     StoreStaticShadow((uintptr_t)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos, ParamL.x * (ShadowLength * 0.5f), ParamL.y * (ShadowLength * 0.5f),
                                       -(ShadowWidth * 0.5f) * ParamW.x, -(ShadowWidth * 0.5f) * ParamW.y, ShadowStrength, ShadowStrength, ShadowStrength, ShadowStrength, 4.5f,
-                                      1.0f, 0.0f, false, 0.1f);
+                                      1.0f, 0.0f, false, 0.0f);
                 }
             }
         }
@@ -620,8 +621,9 @@ void CShadows::StoreCarLightShadow(CVehicle* pCar, intptr_t ID, rw::Texture* pTe
             }
             else
             {
+                // no margin: it follows the car, not in steps
                 StoreStaticShadow((uintptr_t)pCar + ID, SHAD_TYPE_ADDITIVE, pTexture, pShadowPos, ForwardX, ForwardY, SideX, SideY, 128, Red, Green, Blue, 6.0f, 1.0f, 0.0f, false,
-                                  0.4f);
+                                  0.0f);
             }
         }
     }
@@ -1126,7 +1128,8 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList& list, float XMin, float YM
         if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
         {
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-            if (pEntity->GetUsesCollision() && !pEntity->m_nFlags.bDontCastShadowsOn && pEntity->IsInCurrentArea())
+            // on every model, as the player's simple shadow: a flagged floor had none under the detailed ones
+            if (pEntity->GetUsesCollision() && pEntity->IsInCurrentArea())
             {
                 CRect boundRect = pEntity->GetBoundRect();
                 if (XMin < boundRect.right && XMax > boundRect.left && YMin < boundRect.top && YMax > boundRect.bottom)

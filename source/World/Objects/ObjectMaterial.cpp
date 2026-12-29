@@ -132,14 +132,22 @@ static void CreateBlankTexture(NetObjectMaterial* pMat)
 static void CreateTextTexture(NetObjectMaterial* pMat)
 {
     int w, h;
-    if (!pMat->pTexture || !CObjectMaterialText::GetMaterialSize(pMat->byteMaterialSize, &w, &h))
+    if (!pMat->pTexture)
         return;
-    rw::Texture* pText = CObjectMaterialText::Create(pMat->szText ? pMat->szText : "", pMat->szFont, pMat->byteFontSize, w, h, pMat->dwFontColor, pMat->dwBackgroundColor,
-                                                     pMat->byteBold, pMat->byteAlignment);
-    if (!pText)
-        return;
+    rw::Texture* pText = NULL;
+    if (CObjectMaterialText::GetMaterialSize(pMat->byteMaterialSize, &w, &h))
+        pText = CObjectMaterialText::Create(pMat->szText ? pMat->szText : "", pMat->szFont, pMat->byteFontSize, w, h, pMat->dwFontColor, pMat->dwBackgroundColor, pMat->byteBold,
+                                            pMat->byteAlignment);
     pMat->pTexture->destroy();
     pMat->pTexture = pText;
+    // it may have been the text before this one
+    if (!pText)
+        CreateBlankTexture(pMat);
+}
+
+bool ObjectMaterialKeepsText(const NetObjectMaterial* pMat)
+{
+    return pMat->byteType == 2 && pMat->pTexture;
 }
 
 void ObjectMaterialApply(NetObject* pNet, NetObjectMaterial* pMat)

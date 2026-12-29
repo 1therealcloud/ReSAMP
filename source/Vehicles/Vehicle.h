@@ -172,6 +172,9 @@ typedef struct
     float aScriptControl[4];
 } tHydraulicData;
 
+// added to a wheel's index for the inner one of its pair, which has skid marks of its own
+#define INNER_WHEEL_INDEX 8
+
 class CVehicle : public CPhysical
 {
 public:
@@ -589,6 +592,7 @@ public:
     void AddWaterSplashParticles();
     void AddRtEngineFireLight();            // ray traced lights: its burning engine's light, while m_fxSysEngFire burns
     void AddExhaustParticles();
+    // nWheelIndex: a wheel's, plus INNER_WHEEL_INDEX for the inner one of double rear wheels
     uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed, CColPoint* pColPoint, CVector* pVecPos, float fOutsideVec,
                                    int32 nWheelIndex, uint32 nSkidmarkType, bool* pBloody, uint32 nOptionFlags);
     void DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags);
