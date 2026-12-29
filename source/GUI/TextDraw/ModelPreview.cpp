@@ -54,7 +54,7 @@ static bool GetModelCollisionCentre(int model, CVector* centre)
 // samp's CGame model helpers, the request/load/has-loaded/release script commands
 static bool IsModelAvailable(int model)
 {
-    if (model <= 20000 && model >= 0)
+    if (model < NUM_MODEL_INFOS && model >= 0)
         return CStreaming::HasModelLoaded(model);
     return true;
 }
@@ -67,7 +67,7 @@ static void RequestAndLoadModel(int model)
 
 static void ReleaseModel(int model)
 {
-    if (model >= 0 && model < 20000 && CStreaming::HasModelLoaded(model))
+    if (model >= 0 && model < NUM_MODEL_INFOS && CStreaming::HasModelLoaded(model))
         CStreaming::SetMissionDoesntRequireModel(model);
 }
 

@@ -7,6 +7,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/RwStuff/TxdStore.h"
 #include "../World/Streaming/Streaming.h"
+#include "CustomModels.h"
 #include "NetGame.h"
 #include "Pools/PlayerPool.h"
 #include "Pools/VehiclePool.h"
@@ -85,12 +86,17 @@ static bool IsAbout(const CNetMessage& call, uint16 nPlayer)
 
 static void AddModel(std::vector<int32>& aModels, int32 nModel)
 {
+    // one of the server's own: -1 for one that isn't here
+    if (CCustomModels::IsCustomId(nModel))
+        nModel = CCustomModels::GetLocalId(nModel);
     if (nModel >= 0 && nModel < NUM_MODEL_INFOS && CModelInfo::GetModelInfo(nModel))
         aModels.push_back(nModel);
 }
 
-static void AddPedModel(std::vector<int32>& aModels, int32 nModel)
+static void AddPedModel(std::vector<int32>& aModels, int32 nModel, int32 nCustomSkin)
 {
+    if (const int32 nLocal = nCustomSkin > 0 ? CCustomModels::GetLocalId(nCustomSkin) : -1; nLocal != -1)
+        nModel = nLocal;
     if (IsValidPedModel(nModel))
         aModels.push_back(nModel);
 }
@@ -99,7 +105,7 @@ static void AddMaterialTxds(std::vector<int32>& aModels, const std::vector<SObje
 {
     for (const SObjectMaterial& material : materials)
     {
-        if (material.bText || material.nModel == 0 || material.nModel >= NUM_MODEL_INFOS || !CModelInfo::GetModelInfo(material.nModel))
+        if (material.bText || material.nModel == 0 || material.nModel >= NUM_STOCK_MODEL_INFOS || !CModelInfo::GetModelInfo(material.nModel))
             continue;
         const int32 nSlot = CTxdStore::FindTxdSlot(material.txd.c_str());
         if (nSlot >= 0 && !CTxdStore::GetTxd(nSlot) && CStreaming::IsObjectInCdImage(nSlot + RESOURCE_ID_TXD))
@@ -155,14 +161,14 @@ static std::vector<int32> GetModels(const CNetMessage& call)
             break;
         }
         case SWorldPlayerAdd::ID:
-            AddPedModel(aModels, call.Get<SWorldPlayerAdd>().nSkin);
+            AddPedModel(aModels, call.Get<SWorldPlayerAdd>().nSkin, call.Get<SWorldPlayerAdd>().nCustomSkin);
             break;
         case SCreateActor::ID:
-            AddPedModel(aModels, call.Get<SCreateActor>().actor.iSkinID);
+            AddPedModel(aModels, call.Get<SCreateActor>().actor.iSkinID, call.Get<SCreateActor>().nCustomSkin);
             break;
         case SSetPlayerSkin::ID:
             if (HasPed((uint16)call.Get<SSetPlayerSkin>().nPlayer))
-                AddPedModel(aModels, call.Get<SSetPlayerSkin>().nModel);
+                AddPedModel(aModels, call.Get<SSetPlayerSkin>().nModel, call.Get<SSetPlayerSkin>().nCustomSkin);
             break;
         case SSetPlayerAttachedObject::ID:
         {

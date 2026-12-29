@@ -34,6 +34,7 @@
 #include "../World/Streaming/Streaming.h"
 #include "../World/World.h"
 #include "LocalPlayer.h"
+#include "CustomModels.h"
 #include "NetGame.h"
 #include "Pools/ActorPool.h"
 #include "Pools/GangZonePool.h"
@@ -235,7 +236,8 @@ static void Apply(const SSetPlayerTeam& call)
 
 static void Apply(const SSetPlayerSkin& call)
 {
-    if (!IsValidPedModel(call.nModel))
+    const int32 nModel = CCustomModels::GetSkin(call.nModel, call.nCustomSkin);
+    if (!IsValidPedModel(nModel))
     {
         if (pChatWindow)
             pChatWindow->AddInfoMessage("Warning: SetPlayerSkin %d isn't a valid ped model.", call.nModel);
@@ -249,7 +251,7 @@ static void Apply(const SSetPlayerSkin& call)
     else if (CRemotePlayer* pRemote = pPlayerPool->GetAt((uint16)call.nPlayer))
         pPed = pRemote->GetPlayerPed();
     if (pPed)
-        pPed->SetSkin(call.nModel);
+        pPed->SetSkin(nModel);
 }
 
 static void Apply(const SSetSpawnInfo& call)

@@ -53,6 +53,7 @@ struct CModImageFile
     uint32 sector;
     uint32 sectors;
     uint32 bytes;
+    bool bServer; // AddServerFile's
 };
 
 // what an entry the mods replace had before, to give it back when the mod goes
@@ -81,11 +82,14 @@ static int32 s_imageIndex = -1;
 static std::unordered_map<int32, CModStockEntry> s_stock;
 static std::unordered_set<int32> s_modEntries;
 // the stock images' entry that leads into each one (the reverse of m_nextModelOnCd)
-static std::vector<int16> s_prevOnCd;
+static std::vector<int32> s_prevOnCd;
 static std::vector<CDirectory::DirectoryInfo> s_clothes;
 // the streamed files taken as level files, by name
 static std::unordered_map<std::string, const char*> s_levelFiles;
 static bool s_bLoaded;
+// the image is there without them too, for the server's files
+static bool s_bHasModFiles;
+static std::unordered_set<int32> s_serverEntries;
 // the mods' file each entry reads (its path, size and last write), to tell which a refresh changed
 static std::unordered_map<int32, std::string> s_entryStamps;
 
@@ -200,8 +204,13 @@ static size_t SDLCALL ImageRead(void* userdata, void* ptr, size_t size, SDL_IOSt
             {
                 CModLoader::Log("Warning: Failed to read \"%s\" for the streaming", it->absPath.c_str());
                 CloseReadFiles();
-                *status = SDL_IO_STATUS_ERROR;
-                break;
+                // a server's can go for good (the player empties the cache): nothing's read, and that drops it
+                if (!it->bServer)
+                {
+                    *status = SDL_IO_STATUS_ERROR;
+                    break;
+                }
+                memset(pOut + done, 0, fromFile);
             }
         }
         memset(pOut + done + fromFile, 0, chunk - fromFile);
@@ -230,7 +239,7 @@ static bool SDLCALL ImageClose(void* userdata)
 }
 
 // the file's index in the image, added at its end if it isn't there with this size. -1 if the image is full
-static int32 AddImageFile(const std::string& absPath, uint64 offset, uint32 bytes)
+static int32 AddImageFile(const std::string& absPath, uint64 offset, uint32 bytes, bool bServer = false)
 {
     std::string key = absPath + "|" + std::to_string(offset);
     auto it = s_imageFileByPath.find(key);
@@ -250,6 +259,7 @@ static int32 AddImageFile(const std::string& absPath, uint64 offset, uint32 byte
     file.sector = s_imageSectors;
     file.sectors = sectors;
     file.bytes = bytes;
+    file.bServer = bServer;
 
     SDL_LockMutex(s_pImageMutex);
     s_imageFiles.push_back(file);
@@ -355,7 +365,7 @@ void CModStreaming::SetModEntry(int32 index, uint32 sector, uint32 sectors, bool
     }
 
     // the stock entry before it read straight on into it
-    int16 prev = s_prevOnCd[index];
+    int32 prev = s_prevOnCd[index];
     if (prev != -1 && CStreaming::ms_aInfoForModel[prev].GetNextModelOnCd() == index)
         CStreaming::ms_aInfoForModel[prev].SetNextModelOnCd(-1);
 
@@ -543,15 +553,23 @@ void CModStreaming::AddEntries(bool bInit)
         if ((int32)largest > CStreaming::ms_streamingBufferSize)
             CStreaming::ms_streamingBufferSize = largest;
     }
-    else if ((int32)largest > CStreaming::ms_streamingBufferSize * 2)
+    else
     {
-        // a file larger than both channels' buffers together, the big file read's: they grow (the channels are idle)
-        uint32 total = (largest + 1) & ~1u;
-        CMemoryMgr::FreeAlign(CStreaming::ms_pStreamingBuffer[0]);
-        CStreaming::ms_pStreamingBuffer[0] = (char*)CMemoryMgr::MallocAlign((size_t)total * CDSTREAM_SECTOR_SIZE, CDSTREAM_SECTOR_SIZE, 0);
-        CStreaming::ms_streamingBufferSize = total / 2;
-        CStreaming::ms_pStreamingBuffer[1] = CStreaming::ms_pStreamingBuffer[0] + CStreaming::ms_streamingBufferSize * CDSTREAM_SECTOR_SIZE;
+        GrowBuffers(largest);
     }
+}
+
+// for a file larger than both channels' buffers together, the big file read's. The channels have to be idle
+void CModStreaming::GrowBuffers(uint32 sectors)
+{
+    if ((int32)sectors <= CStreaming::ms_streamingBufferSize * 2)
+        return;
+
+    uint32 total = (sectors + 1) & ~1u;
+    CMemoryMgr::FreeAlign(CStreaming::ms_pStreamingBuffer[0]);
+    CStreaming::ms_pStreamingBuffer[0] = (char*)CMemoryMgr::MallocAlign((size_t)total * CDSTREAM_SECTOR_SIZE, CDSTREAM_SECTOR_SIZE, 0);
+    CStreaming::ms_streamingBufferSize = total / 2;
+    CStreaming::ms_pStreamingBuffer[1] = CStreaming::ms_pStreamingBuffer[0] + CStreaming::ms_streamingBufferSize * CDSTREAM_SECTOR_SIZE;
 }
 
 // the txdp sections' links as the streaming starts: a parent without a file leaves its children's models waiting
@@ -585,28 +603,84 @@ void CModStreaming::LoadCdDirectory()
     s_modEntries.clear();
     s_clothes.clear();
 
-    if (!CModFiles::IsActive() || CModFiles::GetStreamFiles().empty() || !OpenImage())
+    s_bHasModFiles = CModFiles::IsActive() && !CModFiles::GetStreamFiles().empty();
+    if (!OpenImage())
     {
         s_imageIndex = -1;
+        s_bHasModFiles = false;
         return;
     }
 
     s_prevOnCd.assign(NUM_RESOURCE_IDS, -1);
     for (int32 i = 0; i < NUM_RESOURCE_IDS; i++)
     {
-        int16 next = CStreaming::ms_aInfoForModel[i].GetNextModelOnCd();
+        int32 next = CStreaming::ms_aInfoForModel[i].GetNextModelOnCd();
         if (next >= 0 && next < NUM_RESOURCE_IDS)
-            s_prevOnCd[next] = (int16)i;
+            s_prevOnCd[next] = i;
     }
 
-    AddEntries(true);
-    LogTxdParents();
+    if (s_bHasModFiles)
+    {
+        AddEntries(true);
+        LogTxdParents();
+    }
 }
 
 static bool IsTxd(int32 index)
 {
     return index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL;
 }
+
+bool CModStreaming::AddServerFile(int32 index, const char* pPath, uint32 bytes)
+{
+    if (s_imageIndex == -1 || bytes == 0)
+        return false;
+
+    // the mods' paths are the system's already
+    char path[MAX_RESOLVED_PATH];
+    int32 file = AddImageFile(ResolveGamePath(pPath, path, sizeof(path)), 0, bytes, true);
+    if (file == -1)
+        return false;
+
+    uint32 posn, size;
+    if (s_serverEntries.count(index) && CStreaming::ms_aInfoForModel[index].GetCdPosnAndSize(posn, size) && CStreaming::ms_aInfoForModel[index].m_cdPosn == s_imageFiles[file].sector)
+        return true;
+
+    CStreaming::FlushChannels();
+    // DropServerFile's leaves a texture dictionary loaded without textures. Its models hold on to it, those nobody uses can go
+    if (!s_serverEntries.count(index) && IsTxd(index) && CTxdStore::GetTxd(index - RESOURCE_ID_TXD))
+    {
+        for (int32 i = NUM_STOCK_MODEL_INFOS; i < NUM_MODEL_INFOS; i++)
+        {
+            CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(i);
+            if (pModelInfo && pModelInfo->GetTexDictionary() == index - RESOURCE_ID_TXD && pModelInfo->GetNumRefs() == 0)
+                CStreaming::RemoveModel(i);
+        }
+        // still in use: it keeps what it has, the file comes with the next list
+        if (CTxdStore::GetNumRefs(index - RESOURCE_ID_TXD) != 0)
+            return true;
+        CStreaming::RemoveModel(index);
+    }
+    CStreaming::ForgetUnreadable(index);
+    GrowBuffers(s_imageFiles[file].sectors);
+    SetModEntry(index, s_imageFiles[file].sector, s_imageFiles[file].sectors, false);
+    s_serverEntries.insert(index);
+    return true;
+}
+
+void CModStreaming::DropServerFile(int32 index)
+{
+    if (s_serverEntries.erase(index))
+        CStreaming::ms_aInfoForModel[index].SetCdPosnAndSize(0, 0);
+}
+
+bool CModStreaming::HasServerFile(int32 index)
+{
+    return s_serverEntries.count(index) != 0;
+}
+
+//------------------------------------
+// the refresh, std.stream's Refresher
 
 // a dictionary's slot may be gone from the pool while its streaming info still says loaded
 static bool IsLoaded(int32 index)
@@ -922,7 +996,7 @@ void CModStreaming::Refresh()
     if (!s_bLoaded || !CStreaming::IsInitialised())
         return;
 
-    if (s_imageIndex == -1)
+    if (!s_bHasModFiles)
     {
         if (!CModFiles::GetStreamFiles().empty())
             CModLoader::Log("Warning: Streamed files added to the mods take a restart");

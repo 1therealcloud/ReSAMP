@@ -217,6 +217,8 @@ public:
 
     static CObject* CreateScriptObject(int iModel, const CVector& vecPos, const CVector& vecRot, float fDrawDistance);
     static void DestroyScriptObject(CObject* pObject);
+    // another model for one that's there, where it is
+    void ChangeModel(int iModel);
     void ApplyScriptMatrix(const CMatrix& mat);
     void PlaceAt(const CVector& vecPos, const CVector& vecRot);            // rotation in degrees
     void StopMoving();

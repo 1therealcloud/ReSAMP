@@ -4,6 +4,7 @@
 #include "../Core/Maths/Maths.h"
 #include "../Core/Platform/platform.h"
 #include "../Core/Timer.h"
+#include "../Network/CustomModels.h"
 #include "../Network/NetGame.h"
 #include "../Network/Pools/ObjectPool.h"
 #include "../Network/Transport/NetSend.h"
@@ -179,7 +180,7 @@ void CObjectSelection::DrawLabels()
     if (pObjectEdit)
         pObjectEdit->RenderAxes(object->GetMatrix(), 1.0f);
     char text[256];
-    snprintf(text, sizeof(text), "[id: %d, type: %d]\nDistance: %.2fm\n", (int)m_wObjectId, (int)object->GetModelIndex(), distance);
+    snprintf(text, sizeof(text), "[id: %d, type: %d]\nDistance: %.2fm\n", (int)m_wObjectId, (int)CCustomModels::GetServerId(object->GetModelIndex()), distance);
     CVector position = object->GetPosition();
     pLabel->Draw(&position, text, 0xffd47b75, true, false);
 }
@@ -190,7 +191,7 @@ void CObjectSelection::SendNotification()
     CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
     if (!object)
         return;
-    CNetSend::SelectObject(m_wObjectId, (uint32)object->GetModelIndex(), object->GetPosition());
+    CNetSend::SelectObject(m_wObjectId, (uint32)CCustomModels::GetServerId(object->GetModelIndex()), object->GetPosition());
 }
 
 // escape (WM_CHAR) is the window procedure's

@@ -7,6 +7,7 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/CustomModels.h"
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
@@ -962,7 +963,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
         case COMMAND_GET_CHAR_MODEL:
             CollectParameters(1);
             pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-            ScriptParams[0] = pPed->GetModelIndex();
+            ScriptParams[0] = CCustomModels::GetServerId(pPed->GetModelIndex());
             StoreParameters(1);
             return 0;
         case COMMAND_IS_CHAR_TOUCHING_ANY_OBJECT:
@@ -2476,14 +2477,7 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
         case COMMAND_GET_VEHICLE_MOD_TYPE:
             CollectParameters(1);
 
-            ModelIndex = ScriptParams[0];
-
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
 
             pUpgradeInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(ModelIndex);
             UpgradeID = pUpgradeInfo->GetUpgradeId();
@@ -2565,14 +2559,7 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
 
             pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
 
-            ModelIndex = ScriptParams[1];
-
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[1]);
 
             ScriptParams[0] = pVehicle->AddVehicleUpgrade(ModelIndex);
             StoreParameters(1);
@@ -2582,42 +2569,21 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
 
             pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
 
-            ModelIndex = ScriptParams[1];
-
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[1]);
 
             pVehicle->RemoveVehicleUpgrade(ModelIndex);
             return 0;
         case COMMAND_REQUEST_VEHICLE_MOD:
             CollectParameters(1);
 
-            ModelIndex = ScriptParams[0];
-
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
 
             CStreaming::RequestVehicleUpgrade(ModelIndex, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
             return 0;
         case COMMAND_HAS_VEHICLE_MOD_LOADED:
             CollectParameters(1);
 
-            ModelIndex = ScriptParams[0];
-
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
 
             LatestCmpFlagResult = FALSE;
             if (CStreaming::HasVehicleUpgradeLoaded(ModelIndex))
@@ -2629,14 +2595,7 @@ int8 CRunningScript::ProcessCommands1700To1799(int32 CurrCommand)
         case COMMAND_MARK_VEHICLE_MOD_AS_NO_LONGER_NEEDED:
             CollectParameters(1);
 
-            ModelIndex = ScriptParams[0];
-
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
 
             CStreaming::SetMissionDoesntRequireModel(ModelIndex);
 

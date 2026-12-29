@@ -14,6 +14,8 @@ void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT*
 void PlayerRemoveAttachedObject(uint16 wPlayerID, int iIndex);
 void PlayerRemoveAllAttachedObjects(uint16 wPlayerID);
 void RemoveAllAttachedObjects();
+// the server's models that have come since the objects were attached
+void RefreshAttachedObjects();
 void RemoveStaleAttachedObjects();
 void ProcessAttachedObjects();
 CPed* GetAttachedObjectPed(CObject* pObject);            // the ped that carries the object, null if none does

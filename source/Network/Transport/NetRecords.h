@@ -6,6 +6,9 @@
 
 #define NETGAME_VERSION 4057            // 0.3.7
 #define NETGAME_CLIENT_VERSION_STRING "0.3.7-R5"
+// joined with on a server with models of its own, which only go to this one (CustomModels.h)
+#define NETGAME_DL_VERSION 4062
+#define NETGAME_DL_CLIENT_VERSION_STRING "0.3.DL-R1"
 
 #define MAX_PLAYERS 1004
 #define MAX_VEHICLES 2000
@@ -31,7 +34,7 @@
 
 #pragma pack(push, 1)
 
-// SetSpawnInfo's and RequestClass's (no custom model)
+// SetSpawnInfo's and RequestClass's, but for the custom skin: 0.3.DL has it behind iSkin
 struct PLAYER_SPAWN_INFO
 {
     uint8_t byteTeam;
@@ -41,6 +44,7 @@ struct PLAYER_SPAWN_INFO
     float fRotation;
     int32_t iSpawnWeapons[3];
     int32_t iSpawnWeaponsAmmo[3];
+    int32_t iCustomSkin;            // 0 none
 };
 
 // WorldVehicleAdd's: 40 byte record and 23 bytes of tuning
@@ -72,6 +76,23 @@ struct PICKUP
     float fX;
     float fY;
     float fZ;
+};
+
+// ScrModelInfo's (0.3.DL)
+struct NET_MODEL_INFO
+{
+    uint32 dwIndex;
+    uint32 dwCount;
+    uint8 byteType; // CUSTOM_MODEL_
+    int32 iWorld;   // the virtual world it's for, -1 all
+    int32 iBase;
+    int32 iModel;
+    uint32 dwDff; // the files' crc32
+    uint32 dwTxd;
+    uint32 dwDffSize;
+    uint32 dwTxdSize;
+    uint8 byteTimeOn; // an object only there between these hours, unless they're the same
+    uint8 byteTimeOff;
 };
 
 struct NEW_ACTOR
@@ -135,10 +156,11 @@ struct TEXT_DRAW_TRANSMIT
 
 #pragma pack(pop)
 
-VALIDATE_SIZE(PLAYER_SPAWN_INFO, 46);
+VALIDATE_SIZE(PLAYER_SPAWN_INFO, 50);
 VALIDATE_SIZE(NEW_VEHICLE, 63);
 VALIDATE_SIZE(PICKUP, 20);
 VALIDATE_SIZE(NEW_ACTOR, 27);
+VALIDATE_SIZE(NET_MODEL_INFO, 39);
 VALIDATE_SIZE(NET_ATTACHED_OBJECT, 52);
 VALIDATE_SIZE(MENU_INT, 64);
 VALIDATE_SIZE(TEXT_DRAW_TRANSMIT, 63);

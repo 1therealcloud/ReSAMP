@@ -1058,12 +1058,7 @@ int8 CRunningScript::ProcessCommands2100To2199(int32 CurrCommand)
             Radius = *(float*)&ScriptParams[3];
             pClosestObj = NULL;
             ClosestDist = Radius * 2.0f;
-            ModelIndex = ScriptParams[4];
-            if (ModelIndex < 0)
-            {
-                ModelIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ModelIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[4]);
             CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, true, false, false, true,
                                              true);
             for (entity = 0; entity < NumOfEntities; entity++)
@@ -1271,12 +1266,7 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
             return 0;
         case COMMAND_IS_MODEL_IN_CDIMAGE:
             CollectParameters(1);
-            ModelIndex = ScriptParams[0];
-            if (ModelIndex < 0)
-            {
-                ModelIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ModelIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
             LatestCmpFlagResult = FALSE;
             if (CStreaming::IsObjectInCdImage(ModelIndex))
             {
@@ -1341,12 +1331,7 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
         case COMMAND_GET_MODEL_DIMENSIONS:
         {
             CollectParameters(1);
-            ModelIndex = ScriptParams[0];
-            if (ModelIndex < 0)
-            {
-                ModelIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ModelIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
             CColModel& ColMod = CModelInfo::GetColModel(ModelIndex);
             TempVec = ColMod.GetBoundBox().m_vecMin;
             ScriptParams[0] = *(int32*)&TempVec.x;
@@ -1433,12 +1418,7 @@ int8 CRunningScript::ProcessCommands2000To2099(int32 CurrCommand)
             }
             TempCoors = CVector(NewX, NewY, NewZ);
             fRadius = *(float*)&ScriptParams[3];
-            ModelIndex = ScriptParams[4];
-            if (ModelIndex < 0)
-            {
-                ModelIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ModelIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[4]);
             LatestCmpFlagResult = FALSE;
             CObjectPool& ObjPool = CPools::GetObjectPool();
             CObject* pObject;

@@ -65,6 +65,9 @@ void CModelInfo::Initialise()
 
 void CModelInfo::ShutDown()
 {
+    for (int32 i = NUM_STOCK_MODEL_INFOS; i < NUM_MODEL_INFOS; i++)
+        RemoveModelCopy(i);
+
     ms_atomicModelStore.ForAllItemsUsed(&CAtomicModelInfo::Shutdown);
     ms_damageAtomicModelStore.ForAllItemsUsed(&CDamageAtomicModelInfo::Shutdown);
     ms_lodModelStore.ForAllItemsUsed(&CLodAtomicModelInfo::Shutdown);
@@ -178,9 +181,10 @@ bool CModelInfo::IsVehicleOfType(int32 index, int32 VehicleType)
 template <typename T, int SIZE>
 static T* AddModel(CStore<T, SIZE>& store, int32 index, const char* pType)
 {
-    if (index < 0 || index >= NUM_MODEL_INFOS)
+    // the places past these are AddModelCopy's
+    if (index < 0 || index >= NUM_STOCK_MODEL_INFOS)
     {
-        CFileMgr::LogError("%s model %d isn't added: ids go from 0 to %d", pType, index, NUM_MODEL_INFOS - 1);
+        CFileMgr::LogError("%s model %d isn't added: ids go from 0 to %d", pType, index, NUM_STOCK_MODEL_INFOS - 1);
         return NULL;
     }
 
@@ -194,6 +198,74 @@ static T* AddModel(CStore<T, SIZE>& store, int32 index, const char* pType)
     pModel->Init();
     CModelInfo::SetModelInfo(index, pModel);
     return pModel;
+}
+
+bool CModelInfo::AddModelCopy(int32 index, int32 base, const char* pName, int32 txdSlot, uint8 timeOn, uint8 timeOff)
+{
+    if (index < 0 || index >= NUM_MODEL_INFOS || ms_modelInfoPtrs[index] || base < 0 || base >= NUM_STOCK_MODEL_INFOS || !ms_modelInfoPtrs[base])
+        return false;
+
+    CBaseModelInfo* pBase = ms_modelInfoPtrs[base];
+    CBaseModelInfo* pCopy;
+    if (CAtomicModelInfo* pAtomic = pBase->AsAtomicModelInfoPtr())
+    {
+        CTimeInfo* pTime = pBase->GetTimeInfo();
+        if (pTime || timeOn != timeOff)
+        {
+            CTimeModelInfo* pTimeModel = new CTimeModelInfo;
+            *(CAtomicModelInfo*)pTimeModel = *pAtomic;
+            // no partner for the other hours: SetColModel would give it this one's collision
+            CTimeInfo* pNewTime = pTimeModel->GetTimeInfo();
+            pNewTime->SetOtherTimeModel(-1);
+            if (timeOn != timeOff)
+                pNewTime->SetTimes(timeOn, timeOff);
+            else
+                pNewTime->SetTimes(pTime->GetTimeOn(), pTime->GetTimeOff());
+            pCopy = pTimeModel;
+        }
+        else if (CDamageAtomicModelInfo* pDamage = pBase->AsDamageAtomicModelInfoPtr())
+        {
+            CDamageAtomicModelInfo* pDamageModel = new CDamageAtomicModelInfo(*pDamage);
+            pDamageModel->m_pDamageAtomic = NULL;
+            pCopy = pDamageModel;
+        }
+        else
+        {
+            pCopy = new CAtomicModelInfo(*pAtomic);
+        }
+        // the effects a loaded base has from its file, SetAtomic adds the copy's own
+        if (pBase->m_pRwObject)
+            pCopy->m_num2dEffects -= RpGeometryGetNum2dEffects(pAtomic->GetAtomic()->geometry);
+    }
+    else if (pBase->GetModelType() == MI_TYPE_PED)
+    {
+        CPedModelInfo* pPedModel = new CPedModelInfo(*(CPedModelInfo*)pBase);
+        pPedModel->m_pHitColModel = NULL;
+        pCopy = pPedModel;
+    }
+    else
+    {
+        return false;
+    }
+
+    pCopy->m_pRwObject = NULL;
+    pCopy->m_numRefs = 0;
+    pCopy->m_nBoundsGen = 0;
+    pCopy->m_txdIndex = (int16)txdSlot;
+    pCopy->SetOwnsColModel(false);
+    pCopy->SetModelName(pName);
+    SetModelInfo(index, pCopy);
+    return true;
+}
+
+void CModelInfo::RemoveModelCopy(int32 index)
+{
+    CBaseModelInfo*& pModel = ms_modelInfoPtrs[index];
+    if (index < NUM_STOCK_MODEL_INFOS || !pModel)
+        return;
+    pModel->Shutdown();
+    delete pModel;
+    pModel = NULL;
 }
 
 CAtomicModelInfo* CModelInfo::AddAtomicModel(int32 index)

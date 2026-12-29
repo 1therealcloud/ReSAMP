@@ -38,15 +38,16 @@ enum
     STRFLAG_CPU_TEXTURE = 0x80,
 };
 
-#define RESOURCE_ID_TXD 20000
-#define RESOURCE_ID_COL 25000
-#define RESOURCE_ID_IPL 25255
-#define RESOURCE_ID_DAT 25511
-#define RESOURCE_ID_IFP 25575
-#define RESOURCE_ID_RRR 25755
-#define RESOURCE_ID_SCM 26230
-#define RESOURCE_ID_LISTS 26312
-#define NUM_RESOURCE_IDS 26316
+// the models first (NUM_MODEL_INFOS), then the texture slots (TXDSTORE_SIZE)
+#define RESOURCE_ID_TXD 32000
+#define RESOURCE_ID_COL 49000
+#define RESOURCE_ID_IPL 49255
+#define RESOURCE_ID_DAT 49511
+#define RESOURCE_ID_IFP 49575
+#define RESOURCE_ID_RRR 49755
+#define RESOURCE_ID_SCM 50230
+#define RESOURCE_ID_LISTS 50312
+#define NUM_RESOURCE_IDS 50316
 
 #define NUM_STREAMING_CHANNELS 2
 #define NUM_STREAMING_CHANNEL_MODELS 16
@@ -61,9 +62,9 @@ enum
 
 class CStreamingInfo
 {
-    int16 m_nextIndex;
-    int16 m_prevIndex;
-    int16 m_nextModelOnCd;
+    int32 m_nextIndex;
+    int32 m_prevIndex;
+    int32 m_nextModelOnCd;
     uint8 m_flags;
     uint8 m_image;
     uint32 m_cdPosn;
@@ -112,11 +113,11 @@ public:
     uint32 GetCdSize();
     bool GetCdPosnAndSize(uint32& posn, uint32& size);
     void SetCdPosnAndSize(uint32 posn, uint32 size);
-    int16 GetNextModelOnCd()
+    int32 GetNextModelOnCd()
     {
         return m_nextModelOnCd;
     }
-    void SetNextModelOnCd(int16 next)
+    void SetNextModelOnCd(int32 next)
     {
         m_nextModelOnCd = next;
     }
@@ -384,6 +385,11 @@ private:
 
 public:
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
+    // it has another file now
+    static void ForgetUnreadable(int32 index)
+    {
+        ms_abUnreadable[index] = false;
+    }
 
 private:
     static CStreamingInfo* ms_pStartLoadedList;

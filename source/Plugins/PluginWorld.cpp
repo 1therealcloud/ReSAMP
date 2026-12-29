@@ -6,10 +6,12 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/CustomModels.h"
 #include "../Network/NetGame.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
+#include "../Scripts/Script.h"
 #include "../Scripts/ScriptMemory.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Explosion.h"
@@ -347,7 +349,7 @@ public:
     int32_t GetModel(eReSAMPEntity type, int32_t handle) override
     {
         CEntity* pEntity = PluginApiGetEntity(type, handle);
-        return pEntity ? pEntity->GetModelIndex() : -1;
+        return pEntity ? CCustomModels::GetServerId(pEntity->GetModelIndex()) : -1;
     }
 
     bool IsVisible(eReSAMPEntity type, int32_t handle) override
@@ -404,6 +406,10 @@ public:
 
     int32_t CreateObject(int32_t model, const float* position, const float* rotation) override
     {
+        // the server's own models go by the server's ids here, as GetModel gives them
+        if (!CCustomModels::IsHere(model))
+            return -1;
+        model = CTheScripts::GetModelParam(model);
         if (!PluginApiIsGameLoaded() || IsValidPedModel(model) || IsValidVehicleModel(model) || !CPools::GetObjectPool().GetNoOfFreeSpaces() || !::LoadModel(model))
             return -1;
         CObject* pObject = CObject::CreateScriptObject(model, CVector(position[0], position[1], position[2]), CVector(rotation[0], rotation[1], rotation[2]), 0.0f);
@@ -611,18 +617,21 @@ public:
 
     bool LoadModel(int32_t model) override
     {
-        return ::LoadModel(model);
+        return CCustomModels::IsHere(model) && ::LoadModel(CTheScripts::GetModelParam(model));
     }
 
     bool IsModelLoaded(int32_t model) override
     {
-        return model >= 0 && model < NUM_MODEL_INFOS && CStreaming::HasModelLoaded(model);
+        return CCustomModels::IsHere(model) && CStreaming::HasModelLoaded(CTheScripts::GetModelParam(model));
     }
 
     void ReleaseModel(int32_t model) override
     {
-        if (model >= 0 && model < NUM_MODEL_INFOS && CModelInfo::GetModelInfo(model))
-            CStreaming::SetMissionDoesntRequireModel(model);
+        if (!CCustomModels::IsHere(model))
+            return;
+        int32 id = CTheScripts::GetModelParam(model);
+        if (CModelInfo::GetModelInfo(id))
+            CStreaming::SetMissionDoesntRequireModel(id);
     }
 };
 

@@ -344,7 +344,7 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
             CollectParameters(2);
             pPed = CWorld::Players[ScriptParams[0]].pPed;
             {
-                int32 modelID = ScriptParams[1];
+                int32 modelID = CTheScripts::GetModelParam(ScriptParams[1]);
 
                 int32 animGrp = pPed->m_motionAnimGroup;
 
@@ -398,9 +398,7 @@ int8 CRunningScript::ProcessCommands2500To2599(int32 CurrCommand)
                 int32 ModelIndex = ScriptParams[1];
                 if (ModelIndex < 0)
                 {
-                    int32 ArrayIndex = -ModelIndex;
-
-                    ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
+                    ModelIndex = CTheScripts::GetModelParam(ModelIndex);
                 }
 
                 UpdateCompareFlag((int32)pObject->GetModelIndex() == ModelIndex);

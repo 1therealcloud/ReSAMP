@@ -44,6 +44,9 @@ enum ModelInfoType
 
 class CBaseModelInfo
 {
+    // AddModelCopy
+    friend class CModelInfo;
+
 protected:
     uint32 m_hashKey;
     int16 m_numRefs;

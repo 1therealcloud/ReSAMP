@@ -12,6 +12,7 @@
 #include "../../World/Pools.h"
 #include "../../World/World.h"
 #include "../LocalPlayer.h"
+#include "../CustomModels.h"
 #include "../NetGame.h"
 #include "PlayerPool.h"
 #include "VehiclePool.h"
@@ -32,8 +33,8 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     if (GetSlotState(wObjectID))
         Delete(wObjectID);
     // sa-mp creates a question mark (18631) for models without model info
-    if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
-        iModel = 18631;
+    int iServerModel = iModel;
+    iModel = CCustomModels::GetObjectModel(iServerModel);
     if (!LoadModel(iModel))
         return false;
 
@@ -48,6 +49,7 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     pNet->pObject = pObject;
     pObject->m_wNetPoolID = wObjectID;
     pNet->iModel = iModel;
+    pNet->iServerModel = iServerModel;
     pNet->fDrawDistance = fDrawDistance;
     pNet->wAttachedVehicleID = INVALID_VEHICLE_ID;
     pNet->wAttachedObjectID = INVALID_OBJECT_ID;
@@ -75,6 +77,23 @@ bool CNetObjectPool::Delete(uint16 wObjectID)
         delete[] pNet->Materials[i].szText;
     FreeSlot(wObjectID);
     return true;
+}
+
+void CNetObjectPool::RefreshModel(uint16 wObjectID)
+{
+    NetObject* pNet = GetSlot(wObjectID);
+    if (!pNet || !pNet->pObject || pNet->iModel != MODEL_MISSING_OBJECT || !CCustomModels::IsCustomId(pNet->iServerModel))
+        return;
+    int iModel = CCustomModels::GetObjectModel(pNet->iServerModel);
+    if (iModel == pNet->iModel || CModelInfo::GetModelInfo(iModel)->GetModelType() == MI_TYPE_PED)
+        return;
+    if (pNet->fDrawDistance != 0.0f)
+        CModelInfo::GetModelInfo(iModel)->SetLodDistance(pNet->fDrawDistance);
+    bool bNoCameraCol = pNet->pObject->m_pObjectInfo == &pNet->ObjectInfo;
+    pNet->pObject->ChangeModel(iModel);
+    pNet->iModel = iModel;
+    if (bNoCameraCol)
+        SetNoCameraCol(wObjectID);
 }
 
 uint16 CNetObjectPool::FindIDFromGtaPtr(CEntity* pGtaObject)
@@ -209,7 +228,7 @@ void CNetObjectPool::SetMaterial(uint16 wObjectID, uint8 byteIndex, int iModel, 
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
         return;
     // as sa-mp's CObject::SetMaterial, a model without model info leaves the slot alone
-    if (iModel > 0 && (iModel >= 20000 || !CModelInfo::GetModelInfo(iModel)))
+    if (iModel > 0 && (iModel >= NUM_STOCK_MODEL_INFOS || !CModelInfo::GetModelInfo(iModel)))
         return;
     NetObjectMaterial* pMat = &pNet->Materials[byteIndex];
     ObjectMaterialRelease(pNet, pMat);

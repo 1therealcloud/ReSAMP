@@ -15,6 +15,10 @@ namespace RakNet
 class BitStream;
 }
 
+// joined as 0.3.DL: the calls about skins have another layout then, a custom skin behind the stock one. Set before the join,
+// the network's thread reads by it
+void SetNetMessagesDl(bool bDl);
+
 // what comes from the server, read out of its bits: the network's thread reads it, the game gets it whole and applies it.
 // text the client shows is in utf-8 already, the rest as it came. what a short message leaves out is zero
 
@@ -244,7 +248,7 @@ struct SWorldPlayerAdd
     static constexpr uint8 ID = RPC_ScrWorldPlayerAdd;
     uint16 nPlayer = 0;
     uint8 nTeam = 0;
-    int32 nSkin = 0;
+    int32 nSkin = 0, nCustomSkin = 0;            // the custom one is 0.3.DL's, 0 for none
     CVector vecPos = CVector(0.0f, 0.0f, 0.0f);
     float fRotation = 0.0f;
     uint32 nColor = 0;
@@ -1126,7 +1130,7 @@ struct SSetPlayerSkin
 {
     static constexpr uint8 ID = RPC_ScrSetPlayerSkin;
     uint32 nPlayer = 0;            // sa-mp compares the whole dword with the local id
-    int32 nModel = 0;
+    int32 nModel = 0, nCustomSkin = 0;
 
     bool Read(RakNet::BitStream& bs);
 };
@@ -1264,6 +1268,40 @@ struct SCreateActor
 {
     static constexpr uint8 ID = RPC_ScrCreateActor;
     NEW_ACTOR actor = {};
+    int32 nCustomSkin = 0;
+
+    bool Read(RakNet::BitStream& bs);
+};
+
+// the server's own models (0.3.DL)
+struct SModelInfo
+{
+    static constexpr uint8 ID = RPC_ScrModelInfo;
+    NET_MODEL_INFO info = {};
+
+    bool Read(RakNet::BitStream& bs);
+};
+
+// the answer to a RequestDFF or a RequestTXD
+struct SModelFile
+{
+    static constexpr uint8 ID = RPC_ScrModelFile;
+    uint8 nStatus = 0, nType = 0;
+    uint32 nCrc = 0;
+    std::string url;
+
+    bool Read(RakNet::BitStream& bs);
+};
+
+struct SFinishedDownloading : SEmptyCall
+{
+    static constexpr uint8 ID = RPC_ScrFinishedDownloading;
+};
+
+struct SSetCustomModelWorld
+{
+    static constexpr uint8 ID = RPC_ScrSetCustomModelVirtualWorld;
+    uint32 nWorld = 0;
 
     bool Read(RakNet::BitStream& bs);
 };

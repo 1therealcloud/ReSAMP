@@ -6,6 +6,7 @@
 #include "../../ModLoader/ModFiles.h"
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../ModelInfo/ModelInfo.h"
+#include "../../Network/CustomModels.h"
 #include "../../Renderer/Font.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/ScreenScale.h"
@@ -243,7 +244,11 @@ void CTextDraw::LoadTexture()
     StrCopy(texture, colon + 1);
     if (data.format.textureSlot == -1)
         return;
-    if (!memcmp(dictionary, "hud", 4))
+    // a server's model's textures, "mdl-1000:name"
+    int customSlot = CCustomModels::GetTxdSlot(dictionary);
+    if (customSlot != -1)
+        StrCopy(selected, CTxdStore::GetTxdName(customSlot));
+    else if (!memcmp(dictionary, "hud", 4))
         StrCopy(selected, "hud");
     else if (!memcmp(dictionary, "samaps", 7))
     {
@@ -259,12 +264,27 @@ void CTextDraw::LoadTexture()
     }
     else
     {
-        // samp checks mdl<id> custom object dictionaries ahead of this
         StrCopyN(selected, dictionary, 10);
         if (!GameLoadTextureDictionary(selected, dictionary, 0))
             return;
     }
     g_textDrawTextures[data.format.textureSlot] = GameLoadDictionaryTexture(selected, texture);
+}
+
+void CTextDraw::RefreshCustomModel()
+{
+    bool isPreview = data.format.style == 5 && CCustomModels::IsCustomId(data.format.model);
+    bool isSprite = data.format.style == 4 && strncmp(data.text, "mdl", 3) == 0;
+    if ((!isPreview && !isSprite) || data.format.textureSlot == -1)
+        return;
+    GameReleaseTextDrawTexture(data.format.textureSlot);
+    // PrepareModelPreview makes a preview again
+    data.format.textureSlot = -1;
+    if (isSprite)
+    {
+        data.format.textureSlot = GameAllocateTextDrawTexture();
+        LoadTexture();
+    }
 }
 
 void CTextDraw::Draw()
@@ -368,7 +388,7 @@ void CTextDraw::DrawText()
 
 static bool IsPedModel(int model)
 {
-    if (model < 0 || model > 30000 || model >= NUM_MODEL_INFOS)
+    if (model < 0 || model >= NUM_STOCK_MODEL_INFOS)
         return false;
     CBaseModelInfo* info = CModelInfo::GetModelInfo(model);
     return info && info->GetModelType() == MI_TYPE_PED;
@@ -376,7 +396,7 @@ static bool IsPedModel(int model)
 
 static bool HasModelInfo(int model)
 {
-    return model >= 0 && model < NUM_MODEL_INFOS && CModelInfo::GetModelInfo(model) != nullptr;
+    return model >= 0 && model < NUM_STOCK_MODEL_INFOS && CModelInfo::GetModelInfo(model) != nullptr;
 }
 
 void CTextDraw::PrepareModelPreview()
@@ -385,7 +405,15 @@ void CTextDraw::PrepareModelPreview()
         return;
     short* model = &data.format.model;
     rw::Texture* created;
-    if (IsPedModel(*model))
+    // the server's own; one that isn't here is skin 0 or the question mark. The textdraw keeps the server's id
+    if (CCustomModels::IsActive() && CCustomModels::IsCustomId(*model))
+    {
+        if (*model > 0 && CCustomModels::IsListed(*model))
+            created = g_modelPreview->RenderPed(CCustomModels::GetSkin(0, *model), data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
+        else
+            created = g_modelPreview->RenderObject(CCustomModels::GetObjectModel(*model), data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
+    }
+    else if (IsPedModel(*model))
     {
         if (!HasModelInfo(*model))
             *model = 0;

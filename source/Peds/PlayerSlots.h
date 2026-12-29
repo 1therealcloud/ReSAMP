@@ -10,6 +10,10 @@ class CVector;
 
 CPlayerPed* GetLocalPed();
 void SetLocalControllable(bool bControllable);
+// stays where he is while the models around him are on their way (Network/CustomModels.h), whatever the server says meanwhile
+void HoldLocalPlayerForModels(bool bHold);
+// COMMAND_FREEZE_CHAR_POSITION
+void HoldPedForScript(CPed* pPed, bool bHold);
 
 int AllocPlayerSlot();
 void FreePlayerSlot(int iSlot);

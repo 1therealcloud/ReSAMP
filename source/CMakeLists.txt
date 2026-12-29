@@ -1,5 +1,7 @@
 add_executable(gta_sa WIN32
 	Network/Checkpoints.cpp
+	Network/CustomModelFiles.cpp
+	Network/CustomModels.cpp
 	Core/Archive/ArchiveFiles.cpp
 	Core/Archive/ArchiveFS.cpp
 	Core/Archive/KeyPair.cpp
@@ -382,6 +384,7 @@ add_executable(gta_sa WIN32
 	GUI/Windows/ConsoleWindow.cpp
 	GUI/Windows/DebugOverlay.cpp
 	GUI/DXUT/GuiBase.cpp
+	GUI/Windows/DownloadWindow.cpp
 	GUI/Windows/HelpDialog.cpp
 	GUI/Labels/Label.cpp
 	GUI/Windows/NetStats.cpp

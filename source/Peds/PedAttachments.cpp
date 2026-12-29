@@ -3,6 +3,7 @@
 #include "../Animation/AnimBlendClumpData.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
+#include "../Network/CustomModels.h"
 #include "../Network/NetGame.h"
 #include "../Network/Pools/ObjectPool.h"
 #include "../Network/Pools/PlayerPool.h"
@@ -91,9 +92,7 @@ void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT*
     PlayerRemoveAttachedObject(wPlayerID, iIndex);
 
     // sa-mp falls back to 18631 (a question mark) for models it can't create
-    int iModel = pInfo->iModel;
-    if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
-        iModel = 18631;
+    int iModel = CCustomModels::GetObjectModel(pInfo->iModel);
     if (!LoadModel(iModel))
         return;
 
@@ -114,7 +113,9 @@ void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT*
 
     NetPedAttachment* pAttach = new NetPedAttachment;
     pAttach->info = *pInfo;
-    pAttach->info.iModel = iModel;
+    // the editor sends it back to the server: its own model's id, here or not
+    if (!CCustomModels::IsActive() || !CCustomModels::IsCustomId(pInfo->iModel))
+        pAttach->info.iModel = iModel;
     pAttach->iPedRef = CPools::GetPedRef(pPed);
     s_aCarriers[CPools::GetObjectPool().GetJustIndex(pObject)] = pAttach->iPedRef + 1;
     pAttach->pNet = new NetObject;
@@ -172,6 +173,22 @@ static void PlaceOnBone(CPed* pPed, rw::HAnimHierarchy* pHierarchy, NetPedAttach
 
 // the objects of players that left or whose ped went away. sa-mp does this in ProcessAccessories, after
 // the render list is built, here it runs with the network so a deleted object isn't left in it
+void RefreshAttachedObjects()
+{
+    for (int p = 0; p <= s_iHighestPlayer; p++)
+    {
+        for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
+        {
+            NetPedAttachment* pAttach = s_pAttachments[p][i];
+            if (!pAttach || pAttach->pNet->iModel != MODEL_MISSING_OBJECT || !CCustomModels::IsCustomId(pAttach->info.iModel) ||
+                CCustomModels::GetObjectModel(pAttach->info.iModel) == MODEL_MISSING_OBJECT)
+                continue;
+            NET_ATTACHED_OBJECT info = pAttach->info;
+            PlayerAttachObject((uint16)p, i, &info);
+        }
+    }
+}
+
 void RemoveStaleAttachedObjects()
 {
     if (!(pNetGame && pNetGame->GetPlayerPool()))

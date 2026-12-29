@@ -25,6 +25,7 @@
 #include "../World/World.h"
 #include "Checkpoints.h"
 #include "LocalPlayer.h"
+#include "CustomModels.h"
 #include "NetGame.h"
 #include "Pools/ActorPool.h"
 #include "Pools/LabelPool.h"
@@ -128,7 +129,7 @@ static void Apply(const SWorldPlayerAdd& call)
     if (!pRemote)
         return;
     CVector vecPos = call.vecPos;
-    if (!pRemote->Spawn(call.nTeam, call.nSkin, &vecPos, call.fRotation, call.nColor, call.nFightingStyle))
+    if (!pRemote->Spawn(call.nTeam, CCustomModels::GetSkin(call.nSkin, call.nCustomSkin), &vecPos, call.fRotation, call.nColor, call.nFightingStyle))
     {
         pChatWindow->AddDebugMessage("Warning: Couldn't spawn player(%u)", (unsigned)call.nPlayer);
         return;
@@ -365,7 +366,7 @@ static void Apply(const SClientCheck& call)
     switch (call.nType)
     {
         case 0x46:            // model info
-            if (dwArg < NUM_MODEL_INFOS)
+            if (dwArg < NUM_STOCK_MODEL_INFOS)
             {
                 CBaseModelInfo* pInfo = CModelInfo::GetModelInfo((int)dwArg);
                 if (pInfo)
@@ -398,7 +399,7 @@ static void Apply(const SClientCheck& call)
             break;
         }
         case 0x47:            // collision model
-            if (dwArg < NUM_MODEL_INFOS && CModelInfo::GetModelInfo((int)dwArg))
+            if (dwArg < NUM_STOCK_MODEL_INFOS && CModelInfo::GetModelInfo((int)dwArg))
             {
                 if (LoadModel((int)dwArg))
                 {
@@ -461,6 +462,8 @@ static void Apply(const SConnectionRejected& call)
     switch (call.nReason)
     {
         case 1:
+            if (pNetGame->FallBackTo037())
+                return;
             pChatWindow->AddInfoMessage("CONNECTION REJECTED: Incorrect Version.");
             break;
         case 2:
@@ -476,6 +479,7 @@ static void Apply(const SConnectionRejected& call)
             pChatWindow->AddInfoMessage("CONNECTION REJECTED: Unable to allocate a player slot.");
             break;
     }
+    pNetGame->StopJoining();
     CNetClient::Disconnect(500);
 }
 
@@ -585,8 +589,12 @@ static void Apply(const SEditObject& call)
 static void Apply(const SCreateActor& call)
 {
     CActorPool* pActorPool = pNetGame->GetActorPool();
-    if (pActorPool && IsValidPedModel(call.actor.iSkinID))
-        pActorPool->New(&call.actor);
+    if (!pActorPool)
+        return;
+    NEW_ACTOR actor = call.actor;
+    actor.iSkinID = CCustomModels::GetSkin(actor.iSkinID, call.nCustomSkin);
+    if (IsValidPedModel(actor.iSkinID))
+        pActorPool->New(&actor);
 }
 
 static void Apply(const SDestroyActor& call)
@@ -758,6 +766,31 @@ static void Apply(const SSetIngameTimer& call)
         CTimer::m_snTimeInMilliseconds = call.nTime & 0x3FFFFFFF;
 }
 
+// the server's own models (0.3.DL)
+static void Apply(const SModelInfo& call)
+{
+    CCustomModels::AddModel(call.info);
+}
+
+static void Apply(const SModelFile& call)
+{
+#pragma todo("custom models sent through raknet (rpc 183's statuses 5, 1 and 2): lzma blocks, needs a decoder")
+    if (call.nStatus == 6)
+        CCustomModels::SetFileUrl(call.nType, call.nCrc, call.url.c_str());
+    else if (call.nStatus == 5 || call.nStatus == 0)
+        CCustomModels::RefuseFile(call.nType, call.nCrc);
+}
+
+static void Apply(const SFinishedDownloading&)
+{
+    CCustomModels::Finished();
+}
+
+static void Apply(const SSetCustomModelWorld& call)
+{
+    CCustomModels::SetWorld(call.nWorld);
+}
+
 static const SCallHandler s_aCalls[] = {
     HandleCall<SInitGame>(),
     HandleCall<SGamemodeRestart>(),
@@ -805,6 +838,10 @@ static const SCallHandler s_aCalls[] = {
     HandleCall<SSetPlayerTime>(),
     HandleCall<SToggleClock>(),
     HandleCall<SSetIngameTimer>(),
+    HandleCall<SModelInfo>(),
+    HandleCall<SModelFile>(),
+    HandleCall<SFinishedDownloading>(),
+    HandleCall<SSetCustomModelWorld>(),
 };
 
 void RegisterRPCs()

@@ -14,6 +14,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/CustomModels.h"
 #include "../Peds/Clothes/Clothes.h"
 #include "../Peds/Events/Events.h"
 #include "../Peds/Input/Pad.h"
@@ -664,7 +665,7 @@ int8 CRunningScript::ProcessCommands2200To2299(int32 CurrCommand)
                 int32 modelId = ScriptParams[0];
                 ReadTextLabelFromScript(TextLabel1, SCRIPT_TEXT_LABEL_LENGTH);
                 if (modelId < 0)
-                    modelId = CTheScripts::UsedObjectArray[-modelId].Index;
+                    modelId = CTheScripts::GetModelParam(modelId);
                 CTheScripts::ScriptAttachAnimGroupToCharModel(modelId, TextLabel1);
                 CTheScripts::AddToListOfSpecialAnimGroupsAttachedToCharModels(modelId, TextLabel1);
             }
@@ -1954,7 +1955,7 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
         {
             CollectParameters(1);
             pObject = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-            ScriptParams[0] = pObject->m_nModelIndex;
+            ScriptParams[0] = CCustomModels::GetServerId(pObject->m_nModelIndex);
             StoreParameters(1);
         }
             return 0;
@@ -1984,12 +1985,7 @@ int8 CRunningScript::ProcessCommands2400To2499(int32 CurrCommand)
             Radius = *(float*)&ScriptParams[3];
             ClosestDist = Radius * 2.0f;
             pClosestObj = NULL;
-            ModelIndex = ScriptParams[4];
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[4]);
 
             CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, TRUE, &NumOfEntities, SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, TRUE, FALSE, FALSE, TRUE,
                                              TRUE);

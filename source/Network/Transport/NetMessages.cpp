@@ -6,9 +6,17 @@
 #include <BitStream.h>
 #include <StringCompressor.h>
 
+#include <atomic>
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
+
+static std::atomic<bool> s_bDl;
+
+void SetNetMessagesDl(bool bDl)
+{
+    s_bDl = bDl;
+}
 
 // one after another, a CVector as its three floats
 template <class T>
@@ -263,7 +271,10 @@ bool SToggleClock::Read(RakNet::BitStream& bs)
 
 bool SWorldPlayerAdd::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer, nTeam, nSkin, vecPos, fRotation, nColor, nFightingStyle);
+    ReadAll(bs, nPlayer, nTeam, nSkin);
+    if (s_bDl)
+        bs.Read(nCustomSkin);
+    ReadAll(bs, vecPos, fRotation, nColor, nFightingStyle);
     bs.Read((char*)aSkills, sizeof(aSkills));
     return IsFinite(vecPos, fRotation);
 }
@@ -421,9 +432,18 @@ bool SSetPlayerArmedWeapon::Read(RakNet::BitStream& bs)
     return true;
 }
 
+static void ReadSpawnInfo(RakNet::BitStream& bs, PLAYER_SPAWN_INFO& info)
+{
+    bs.Read(info.byteTeam);
+    bs.Read(info.iSkin);
+    if (s_bDl)
+        bs.Read(info.iCustomSkin);
+    bs.Read((char*)&info.unk, offsetof(PLAYER_SPAWN_INFO, iCustomSkin) - offsetof(PLAYER_SPAWN_INFO, unk));
+}
+
 bool SSetSpawnInfo::Read(RakNet::BitStream& bs)
 {
-    bs.Read((char*)&spawn, sizeof(spawn));
+    ReadSpawnInfo(bs, spawn);
     return IsFinite(spawn.vecPos, spawn.fRotation);
 }
 
@@ -761,7 +781,7 @@ bool SSpectateVehicle::Read(RakNet::BitStream& bs)
 bool SRequestClassReply::Read(RakNet::BitStream& bs)
 {
     bs.Read(nOutcome);
-    bs.Read((char*)&spawn, sizeof(spawn));
+    ReadSpawnInfo(bs, spawn);
     return true;
 }
 
@@ -885,7 +905,15 @@ bool SSetWeather::Read(RakNet::BitStream& bs)
 
 bool SSetPlayerSkin::Read(RakNet::BitStream& bs)
 {
-    ReadAll(bs, nPlayer, nModel);
+    // 0.3.DL's has a shorter player id
+    if (s_bDl)
+    {
+        uint16 nShortPlayer = 0;
+        ReadAll(bs, nShortPlayer, nModel, nCustomSkin);
+        nPlayer = nShortPlayer;
+    }
+    else
+        ReadAll(bs, nPlayer, nModel);
     return true;
 }
 
@@ -988,8 +1016,33 @@ bool SUpdateCameraTarget::Read(RakNet::BitStream& bs)
 
 bool SCreateActor::Read(RakNet::BitStream& bs)
 {
-    bs.Read((char*)&actor, sizeof(actor));
+    bs.Read(actor.wActorID);
+    bs.Read(actor.iSkinID);
+    if (s_bDl)
+        bs.Read(nCustomSkin);
+    bs.Read((char*)&actor.vecPos, sizeof(actor) - offsetof(NEW_ACTOR, vecPos));
     return IsFinite(actor.vecPos, actor.fRotation, actor.fHealth);
+}
+
+bool SModelInfo::Read(RakNet::BitStream& bs)
+{
+    return bs.Read((char*)&info, sizeof(info));
+}
+
+bool SModelFile::Read(RakNet::BitStream& bs)
+{
+    // 6 has the file's address, 5 the file itself (what sa-mp's own server does without a web server), 0 is a no
+    if (!bs.Read(nStatus))
+        return false;
+    if (nStatus != 5 && nStatus != 6)
+        return true;
+    ReadAll(bs, nType, nCrc);
+    return nStatus == 5 || ReadText(bs, url);
+}
+
+bool SSetCustomModelWorld::Read(RakNet::BitStream& bs)
+{
+    return bs.Read(nWorld);
 }
 
 bool SDestroyActor::Read(RakNet::BitStream& bs)
@@ -1305,6 +1358,10 @@ static const SMessageReader s_aCallReaders[] = {
     {SStopObjectCameraCollision::ID, Make<SStopObjectCameraCollision>},
     {SUpdateCameraTarget::ID, Make<SUpdateCameraTarget>},
     {SCreateActor::ID, Make<SCreateActor>},
+    {SModelInfo::ID, Make<SModelInfo>},
+    {SModelFile::ID, Make<SModelFile>},
+    {SFinishedDownloading::ID, Make<SFinishedDownloading>},
+    {SSetCustomModelWorld::ID, Make<SSetCustomModelWorld>},
     {SDestroyActor::ID, Make<SDestroyActor>},
     {SSetActorAnimation::ID, Make<SSetActorAnimation>},
     {SClearActorAnimations::ID, Make<SClearActorAnimations>},

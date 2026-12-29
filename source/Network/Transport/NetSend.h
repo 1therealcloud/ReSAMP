@@ -28,7 +28,9 @@ public:
     static bool AuthKey(const char* szKey);
     static bool Rcon(const char* szCommand);
 
-    static bool ClientJoin(const char* szName, uint32 nChallenge, const char* szGpci);
+    static bool ClientJoin(const char* szName, uint32 nServerChallenge, const char* szGpci, bool bDl);            // bDl: as 0.3.DL
+    static bool RequestModelFile(bool bTxd, uint32 nCrc);            // a server's own model's file (0.3.DL)
+    static bool RequestsComplete();                                  // all of them are here
     static bool Chat(const char* szText);
     static bool Command(const char* szCommand);
     static bool RequestClass(int32 nClass);

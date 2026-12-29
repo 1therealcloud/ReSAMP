@@ -7,6 +7,7 @@
 #include "../../Core/Platform/platform.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../Network/LocalPlayer.h"
+#include "../../Network/CustomModels.h"
 #include "../../Network/NetGame.h"
 #include "../../Network/Pools/ActorPool.h"
 #include "../../Network/Pools/ObjectPool.h"
@@ -92,7 +93,7 @@ static void SavePositionTo(const char* file, bool raw, char* params)
         if (raw)
             fprintf(out, "%.4f,%.4f,%.4f,%.4f ; %s\n", p.x, p.y, p.z, HeadingDegrees(ped), params);
         else
-            fprintf(out, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), p.x, p.y, p.z, HeadingDegrees(ped), params);
+            fprintf(out, "AddPlayerClass(%d,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", CCustomModels::GetServerId(ped->GetModelIndex()), p.x, p.y, p.z, HeadingDegrees(ped), params);
         if (raw)
             pChatWindow->AddDebugMessage("-> OnFoot pos saved");
         else

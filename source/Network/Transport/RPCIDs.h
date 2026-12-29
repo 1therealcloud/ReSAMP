@@ -41,6 +41,7 @@ enum eRpc : uint8
     RPC_ScrSetObjectPosition = 45,
     RPC_ScrSetObjectRotation = 46,
     RPC_ScrDestroyObject = 47,
+    RPC_ScrSetCustomModelVirtualWorld = 48,
     RPC_ServerCommand = 50,
     RPC_Spawn = 52,
     RPC_Death = 53,

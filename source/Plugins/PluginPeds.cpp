@@ -1,6 +1,8 @@
 #include "../ModelInfo/ModelUtil.h"
+#include "../Network/CustomModels.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/RwStuff/Handy.h"
+#include "../Scripts/Script.h"
 #include "../Vehicles/Vehicle.h"
 #include "../World/Game.h"
 #include "../World/Pools.h"
@@ -43,6 +45,9 @@ class CPluginPeds final : public IPeds
 public:
     int32_t Create(int32_t skin, const float* position, float heading) override
     {
+        if (!CCustomModels::IsHere(skin))
+            return -1;
+        skin = CTheScripts::GetModelParam(skin);
         if (!PluginApiIsGameLoaded() || !IsValidPedModel(skin) || !CPools::GetPedPool().GetNoOfFreeSpaces() || !LoadModel(skin))
             return -1;
         CPed* pPed = CPed::CreateScriptActor(skin, CVector(position[0], position[1], position[2]), heading);
@@ -55,7 +60,10 @@ public:
     bool SetSkin(int32_t ped, int32_t skin) override
     {
         CPed* pPed = GetPed(ped);
-        if (!pPed || !IsValidPedModel(skin))
+        if (!pPed || !CCustomModels::IsHere(skin))
+            return false;
+        skin = CTheScripts::GetModelParam(skin);
+        if (!IsValidPedModel(skin))
             return false;
         pPed->SetSkin(skin);
         return (int32)pPed->GetModelIndex() == skin;

@@ -73,6 +73,8 @@ public:
     void LoadTexture();
     void Draw();
     void PrepareModelPreview();
+    // the server's models that have come since: made again
+    void RefreshCustomModel();
     void OnLostDevice();
     void DrawTexture();
     void DrawText();

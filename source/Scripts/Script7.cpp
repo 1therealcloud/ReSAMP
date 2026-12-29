@@ -19,6 +19,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PedTaskRecord.h"
+#include "../Peds/PlayerSlots.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/Tasks/TaskBasic.h"
@@ -293,10 +294,7 @@ int8 CRunningScript::ProcessCommands1200To1299(int32 CurrCommand)
         case COMMAND_FREEZE_CHAR_POSITION:
             CollectParameters(2);
             pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-            if (ScriptParams[1])
-                pPed->m_nPhysicalFlags.bCoorsFrozenByScript = true;
-            else
-                pPed->m_nPhysicalFlags.bCoorsFrozenByScript = false;
+            HoldPedForScript(pPed, ScriptParams[1] != 0);
             return 0;
         case COMMAND_SET_CHAR_DROWNS_IN_WATER:
             CollectParameters(2);
@@ -1066,18 +1064,13 @@ int8 CRunningScript::ProcessCommands1300To1399(int32 CurrCommand)
         case COMMAND_FREEZE_CHAR_POSITION_AND_DONT_LOAD_COLLISION:
             CollectParameters(2);
             pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-            if (ScriptParams[1])
+            HoldPedForScript(pPed, ScriptParams[1] != 0);
+            if (ScriptParams[1] && IsThisAMissionScript)
             {
-                pPed->m_nPhysicalFlags.bCoorsFrozenByScript = true;
-                if (IsThisAMissionScript)
-                {
-                    CWorld::Remove(pPed);
-                    pPed->m_nFlags.bIsStaticWaitingForCollision = true;
-                    CWorld::Add(pPed);
-                }
+                CWorld::Remove(pPed);
+                pPed->m_nFlags.bIsStaticWaitingForCollision = true;
+                CWorld::Add(pPed);
             }
-            else
-                pPed->m_nPhysicalFlags.bCoorsFrozenByScript = false;
             return 0;
     }
     return -1;

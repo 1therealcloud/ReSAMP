@@ -77,6 +77,7 @@ int32 CStreaming::ms_bIsInitialised;
 CStreamingInfo* CStreamingInfo::ms_pArrayBase;
 bool CStreaming::ms_disableStreaming;
 bool CStreaming::ms_bPlayerWaits;
+static_assert(RESOURCE_ID_TXD == NUM_MODEL_INFOS && RESOURCE_ID_COL - RESOURCE_ID_TXD == TXDSTORE_SIZE);
 CStreamingInfo CStreaming::ms_aInfoForModel[NUM_RESOURCE_IDS];
 int32 CStreaming::ms_numModelsRequested;
 uint32 CStreaming::ms_numReads;
@@ -1133,6 +1134,7 @@ bool CStreaming::GiveFile(int32 ch, int32 i)
     SStreamedFile& file = loading.file;
     file.pTextures = NULL;
     file.bVehicleTextures = false;
+    file.bServerModel = index >= NUM_STOCK_MODEL_INFOS && index < NUM_MODEL_INFOS;
     loading.nTxd = -1;
     loading.nAnimBlock = -1;
 
@@ -1258,6 +1260,14 @@ void CStreaming::PutInFile(int32 ch, int32 i)
                 pModelInfo->SetColModel(pColModel, true);
                 ((CClumpModelInfo*)pModelInfo)->SetCollisionWasStreamedWithModel(true);
             }
+            // once: the objects made since hold on to the first one's collision slot
+            if (file.bServerModel && file.kind == SStreamedFile::ATOMIC && file.collision && !(pModelInfo->HasColModel() && pModelInfo->GetOwnsColModel()) &&
+                CPools::GetColModelPool().GetNoOfFreeSpaces() > 0)
+            {
+                CColModel* pColModel = new CColModel;
+                pColModel->Take(*file.collision);
+                pModelInfo->SetColModel(pColModel, true);
+            }
             if (file.kind == SStreamedFile::ATOMIC)
                 rt = CFileLoader::SetModelAtomics(file.pClump, index);
             else
@@ -1286,6 +1296,13 @@ void CStreaming::PutInFile(int32 ch, int32 i)
     file.Discard();
     if (rt)
         FinishLoading(index);
+    else if (CModStreaming::HasServerFile(index))
+    {
+        // a server's file with nothing in it for the game isn't tried again
+        RemoveModel(index);
+        CModStreaming::DropServerFile(index);
+        RequestAgain(index);
+    }
     else
         RequestAgain(index);
     ms_channel[ch].currentLoading[i] = -1;

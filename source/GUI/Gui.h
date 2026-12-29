@@ -14,6 +14,7 @@
 #include "Windows/CmdWindow.h"
 #include "Windows/DeathWindow.h"
 #include "Windows/Dialog.h"
+#include "Windows/DownloadWindow.h"
 #include "Windows/HelpDialog.h"
 #include "Windows/NetStats.h"
 #include "Windows/ScoreBoard.h"
@@ -27,6 +28,7 @@ extern CDXUTDialog* g_pGameUiDialog;            // chat input box and chat scrol
 extern CDXUTDialog* g_pSpawnDialog;             // class selection buttons
 extern CDXUTDialog* g_pScoreboardDialog;
 extern CDXUTDialog* g_pServerDialog;            // ShowPlayerDialog
+extern CDXUTDialog* g_pDownloadDialog;
 
 void GuiInitCommands();
 // engine hooks

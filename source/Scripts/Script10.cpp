@@ -249,7 +249,7 @@ int8 CRunningScript::ProcessCommands1800To1899(int32 CurrCommand)
             Radius = *(float*)&ScriptParams[3];
             ModelIndex = ScriptParams[4];
             if (ModelIndex < 0)
-                ModelIndex = CTheScripts::UsedObjectArray[-ModelIndex].Index;
+                ModelIndex = CTheScripts::GetModelParam(ModelIndex);
             pObj = (CObject*)CWorld::FindNearestObjectOfType(ModelIndex, CVector(NewX, NewY, NewZ), Radius, false, false, false, false, true, true);
             LatestCmpFlagResult = FALSE;
             if (pObj && pObj->GetIsTypeObject())

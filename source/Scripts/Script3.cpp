@@ -8,6 +8,7 @@
 #include "../FrontEnd/Text.h"
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../Network/CustomModels.h"
 #include "../Peds/Events/Events.h"
 #include "../Peds/Input/Pad.h"
 #include "../Peds/Ped.h"
@@ -163,12 +164,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
             return 0;
         case COMMAND_CREATE_PICKUP:
             CollectParameters(5);
-            ModelIndex = ScriptParams[0];
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
             NewX = *(float*)&ScriptParams[2];
             NewY = *(float*)&ScriptParams[3];
             NewZ = *(float*)&ScriptParams[4];
@@ -360,23 +356,13 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
         }
         case COMMAND_REQUEST_MODEL:
             CollectParameters(1);
-            ModelIndex = ScriptParams[0];
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
             CStreaming::RequestModel(ModelIndex, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
             CTheScripts::ScriptResourceManager.AddToResourceManager(ModelIndex, SCRIPT_RESOURCE_MODEL, this);
             return 0;
         case COMMAND_HAS_MODEL_LOADED:
             CollectParameters(1);
-            ModelIndex = ScriptParams[0];
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
             LatestCmpFlagResult = FALSE;
             if (CStreaming::HasModelLoaded(ModelIndex))
                 LatestCmpFlagResult = TRUE;
@@ -384,12 +370,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 CurrCommand)
             return 0;
         case COMMAND_MARK_MODEL_AS_NO_LONGER_NEEDED:
             CollectParameters(1);
-            ModelIndex = ScriptParams[0];
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
             if (CTheScripts::ScriptResourceManager.RemoveFromResourceManager(ModelIndex, SCRIPT_RESOURCE_MODEL, this))
                 CStreaming::SetMissionDoesntRequireModel(ModelIndex);
             return 0;
@@ -488,14 +469,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 CurrCommand)
 
             CollectParameters(4);
 
-            ModelIndex = ScriptParams[0];
-
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
             CBaseModelInfo* pModel = CModelInfo::GetModelInfo(ModelIndex);
             pModel->SetAlpha(255);
             CObject* pObject = CObject::Create(ModelIndex, false);
@@ -971,7 +945,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 CurrCommand)
             CollectParameters(2);
             pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
             LatestCmpFlagResult = false;
-            if ((int32)pPed->GetModelIndex() == ScriptParams[1])
+            if (CCustomModels::GetServerId(pPed->GetModelIndex()) == ScriptParams[1])
                 LatestCmpFlagResult = true;
             UpdateCompareFlag(LatestCmpFlagResult);
             return 0;

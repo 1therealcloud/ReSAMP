@@ -90,6 +90,11 @@ int32 CTxdStore::AddTxdSlot(const char* pName)
     return index;
 }
 
+bool CTxdStore::HasFreeSlot()
+{
+    return ms_pTxdPool->GetNoOfFreeSpaces() > 0;
+}
+
 void CTxdStore::RemoveTxdSlot(int32 index)
 {
     TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);

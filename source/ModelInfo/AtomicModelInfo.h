@@ -168,6 +168,8 @@ public:
 
 class CDamageAtomicModelInfo : public CAtomicModelInfo
 {
+    friend class CModelInfo;
+
 protected:
     rw::Atomic* m_pDamageAtomic;
     static bool m_bCreateDamagedVersion;

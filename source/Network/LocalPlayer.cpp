@@ -42,6 +42,7 @@
 #include "../World/Objects/Object.h"
 #include "../World/Pools.h"
 #include "../World/World.h"
+#include "CustomModels.h"
 #include "NetGame.h"
 #include "Pools/ActorPool.h"
 #include "Pools/ObjectPool.h"
@@ -1155,7 +1156,7 @@ bool CLocalPlayer::Spawn()
     if (pPed->IsCuffed())
         pPed->SetCuffed(false);
 
-    pPed->SetSkin(m_SpawnInfo.iSkin);
+    pPed->SetSkin(CCustomModels::GetSkin(m_SpawnInfo.iSkin, m_SpawnInfo.iCustomSkin));
     pPed->ClearWeapons();
     // sa-mp's CPed::ResetDamageEntity
     pPed->LastDamagedWeaponType = -1;
@@ -1250,7 +1251,7 @@ void CLocalPlayer::HandleClassSelectionOutcome(bool bOutcome)
     if (pPed)
     {
         pPed->ClearWeapons();
-        pPed->SetSkin(m_SpawnInfo.iSkin);
+        pPed->SetSkin(CCustomModels::GetSkin(m_SpawnInfo.iSkin, m_SpawnInfo.iCustomSkin));
     }
     m_bClearedToSpawn = true;
 }

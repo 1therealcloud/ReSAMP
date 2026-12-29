@@ -92,7 +92,7 @@ void SStreamedFile::Read()
         rw::TexDictionary::setCurrent(pTextures);
         if (bVehicleTextures)
             CVehicleModelInfo::UseCommonVehicleTexDicationary();
-        CCollisionPlugin::ReadInto(&collision);
+        CCollisionPlugin::ReadInto(&collision, bServerModel);
 
         if (kind == ATOMIC)
             pClump = ReadAtomics(stream, pData, nSize);

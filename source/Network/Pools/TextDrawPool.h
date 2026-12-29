@@ -18,6 +18,7 @@ public:
     CTextDraw* Create(uint16 id, const TextDrawTransmit* info, const char* text);
     void Draw();
     void PrepareModelPreviews();
+    void RefreshCustomModels();
     void OnLostDevice();
 
     CTextDraw* GetAt(uint16 id)

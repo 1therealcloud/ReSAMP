@@ -277,12 +277,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
             return 0;
         case COMMAND_CREATE_PICKUP_WITH_AMMO:
             CollectParameters(6);
-            ModelIndex = ScriptParams[0];
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
             NewX = *(float*)&ScriptParams[3];
             NewY = *(float*)&ScriptParams[4];
             NewZ = *(float*)&ScriptParams[5];
@@ -767,8 +762,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 CurrCommand)
                 pClosestObj = NULL;
                 if (ModelIndex < 0)
                 {
-                    ArrayIndex = -ModelIndex;
-                    ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
+                    ModelIndex = CTheScripts::GetModelParam(ModelIndex);
                 }
                 CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, true, false, false,
                                                  true, true);
@@ -1380,15 +1374,9 @@ int8 CRunningScript::ProcessCommands900To999(int32 CurrCommand)
                 pClosestObj = NULL;
                 if (ModelIndex < 0)
                 {
-                    ArrayIndex = -ModelIndex;
-                    ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
+                    ModelIndex = CTheScripts::GetModelParam(ModelIndex);
                 }
-                NewModelIndex = ScriptParams[5];
-                if (NewModelIndex < 0)
-                {
-                    NewArrayIndex = -NewModelIndex;
-                    NewModelIndex = CTheScripts::UsedObjectArray[NewArrayIndex].Index;
-                }
+                NewModelIndex = CTheScripts::GetModelParam(ScriptParams[5]);
                 CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, true, false, false,
                                                  false, false);
                 for (loop = 0; loop < NumOfEntities; loop++)

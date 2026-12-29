@@ -150,6 +150,8 @@ typedef struct
 
 class CPedModelInfo : public CClumpModelInfo
 {
+    friend class CModelInfo;
+
 protected:
     static RwObjectNameIdAssocation m_pPedIds[];
     static colModelNodeInfo m_pColNodeInfos[];

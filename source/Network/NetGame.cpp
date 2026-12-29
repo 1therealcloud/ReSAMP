@@ -40,6 +40,7 @@
 #include "../World/Weather/Weather.h"
 #include "../World/World.h"
 #include "Checkpoints.h"
+#include "CustomModels.h"
 #include "LocalPlayer.h"
 #include "NetRPC.h"
 #include "Offline.h"
@@ -201,6 +202,9 @@ static void SetDefaultSettings(NETGAME_SETTINGS* s)
     s->fWorldBoundaries[3] = -20000.0f;
 }
 
+// how long a server may take to say anything to a join as 0.3.DL (Process)
+#define DL_JOIN_WAIT_MS 10000
+
 CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, const char* szPass)
 {
     CCarMod::ms_EventHandler = NetCarModEvent;
@@ -244,6 +248,9 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     m_dwLastScoreUpdate = 0;
     m_iGameState = GAMESTATE_WAIT_CONNECT;
     m_bLanMode = false;
+    m_bDl = false;
+    m_bDlRefused = false;
+    m_dwDlJoinAt = 0;
 
     if (pChatWindow)
         pChatWindow->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}" NETGAME_CLIENT_VERSION_STRING " {FFFFFF}Started");
@@ -256,6 +263,7 @@ CNetGame::~CNetGame()
     AudioStreamStop();
     CNetClient::Stop();
     CRpcQueue::Clear();
+    CCustomModels::Shutdown();
 
     ResetMapIcons();
     delete m_pPlayerPool;
@@ -301,12 +309,20 @@ void CNetGame::Process()
         s_iSoundState = SOUND_PLAYING;
     }
     UpdateNetwork();
+    // one that doesn't know the version may say nothing at all
+    if (m_dwDlJoinAt && m_iGameState == GAMESTATE_AWAIT_JOIN && TickCount() - m_dwDlJoinAt > DL_JOIN_WAIT_MS)
+        FallBackTo037();
 
     if (m_Settings.bHoldTime)
         ApplyHeldWorldTime();
 
     if (m_iGameState == GAMESTATE_CONNECTED)
-        ProcessGameStuff();
+    {
+        CCustomModels::Process();
+        // as sa-mp 0.3.DL: the class selection comes when the server's models are here
+        if (!CCustomModels::IsWaiting() || m_pPlayerPool->GetLocalPlayer()->IsActive())
+            ProcessGameStuff();
+    }
     else
         SpawnScreen();
 
@@ -492,6 +508,17 @@ void CNetGame::OnAuthKey(const CNetMessage& packet)
     CNetSend::AuthKey(szResponse);
 }
 
+// a server only sends its own models to those who joined as 0.3.DL, everything else is the same. auto joins as that first
+// and as 0.3.7 when the server doesn't take it. The join tells, not the server's query rules: it can have the query off
+enum
+{
+    CUSTOM_MODELS_NEVER,
+    CUSTOM_MODELS_AUTO,
+    CUSTOM_MODELS_ALWAYS,
+};
+static const char* const s_aCustomModelNames[] = {"never", "auto", "always"};
+static CConVarList s_customModels("net_custom_models", CUSTOM_MODELS_AUTO, s_aCustomModelNames, "Join as SA-MP 0.3.DL for the server's own models", CVAR_SAVE);
+
 // the console's nick until it's used, a server takes a name only when one joins
 static std::string s_nextName;
 
@@ -501,10 +528,15 @@ void CNetGame::OnConnected(const CNetMessage& packet)
         m_pPlayerPool->SetLocalPlayerName(s_nextName.c_str());
     s_nextName.clear();
     const SConnectionAccepted& in = packet.Get<SConnectionAccepted>();
-    if (pChatWindow)
-        pChatWindow->AddDebugMessage("Connected. Joining the game...");
     m_iGameState = GAMESTATE_AWAIT_JOIN;
     m_pPlayerPool->SetLocalPlayerID(in.nPlayer);
+
+    m_bDl = s_customModels.Get() != CUSTOM_MODELS_NEVER && !m_bDlRefused;
+    m_dwDlJoinAt = m_bDl && s_customModels.Get() == CUSTOM_MODELS_AUTO ? MAX(TickCount(), 1u) : 0;
+    SetNetMessagesDl(m_bDl);
+    CCustomModels::Reset(m_bDl, m_szHostOrIp, m_iPort);
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage(m_bDl ? "Connected. Joining the game as 0.3.DL..." : "Connected. Joining the game...");
 
     // the name goes out in the server's charset, at most MAX_PLAYER_NAME bytes of it
     char szName[MAX_PLAYER_NAME + 1];
@@ -513,7 +545,7 @@ void CNetGame::OnConnected(const CNetMessage& packet)
     // sa-mp seeds with the user files path from its 5th char
     const char* szUserDir = CFileMgr::GetUserDirectory();
     GenerateGpci(szGpci, strlen(szUserDir) > 4 ? szUserDir + 4 : szUserDir, 1001);
-    CNetSend::ClientJoin(szName, in.nChallenge ^ NETGAME_VERSION, szGpci);
+    CNetSend::ClientJoin(szName, in.nChallenge, szGpci, m_bDl);
 }
 
 // sa-mp's ResetLocalSkills (every weapon skill back to hitman) and building removal restore
@@ -539,11 +571,29 @@ void CNetGame::Reconnect(const char* szHostOrIp, int iPort)
         StrCopy(m_szHostOrIp, szHostOrIp);
     m_iPort = iPort;
     Disconnect();
+    m_bDlRefused = false;
     m_iGameState = GAMESTATE_WAIT_CONNECT;
+}
+
+bool CNetGame::FallBackTo037(bool bGone)
+{
+    if (!m_dwDlJoinAt || m_iGameState != GAMESTATE_AWAIT_JOIN)
+        return false;
+    m_dwDlJoinAt = 0;
+    m_bDlRefused = true;
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage("The server doesn't take 0.3.DL, trying 0.3.7...");
+    CNetClient::Disconnect(bGone ? 0 : 500);
+    CRpcQueue::Clear();
+    // what a slow one had sent already
+    LeaveServer();
+    m_iGameState = GAMESTATE_WAIT_CONNECT;
+    return true;
 }
 
 void CNetGame::Disconnect()
 {
+    m_dwDlJoinAt = 0;
     CNetClient::Disconnect(500);
     // the old server's
     CRpcQueue::Clear();
@@ -554,10 +604,13 @@ void CNetGame::Disconnect()
 
 void CNetGame::OnConnectionLost()
 {
+    if (FallBackTo037(true))
+        return;
     CNetClient::Disconnect(0);
     if (pChatWindow)
         pChatWindow->AddDebugMessage("Lost connection to the server. Reconnecting..");
     LeaveServer();
+    m_bDlRefused = false;
     m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
 
@@ -587,6 +640,9 @@ void CNetGame::LeaveServer()
 
 void CNetGame::OnDisconnected()
 {
+    // it may turn a version down without a word
+    if (FallBackTo037(true))
+        return;
     if (pChatWindow)
         pChatWindow->AddDebugMessage("Server closed the connection.");
     AudioStreamStop();
@@ -641,6 +697,7 @@ void CNetGame::ShutdownForGameModeRestart()
     CLocalPlayer* pLocal = m_pPlayerPool->GetLocalPlayer();
     pLocal->ResetData();
     pLocal->ToggleSpectating(false);
+    CCustomModels::Restart();
     m_iGameState = GAMESTATE_RESTARTING;
     m_pPlayerPool->DeactivateAll();
     m_pPlayerPool->Process();
@@ -1181,7 +1238,7 @@ bool NetGetStatsHeader(char* buffer, int size)
             }
         }
         // the model slots from 1000 that have no model info
-        for (int i = 1000; i < NUM_MODEL_INFOS; i++)
+        for (int i = 1000; i < NUM_STOCK_MODEL_INFOS; i++)
         {
             if (!CModelInfo::GetModelInfo(i))
                 dwFreeIDEs++;

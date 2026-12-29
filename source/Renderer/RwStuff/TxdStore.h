@@ -12,7 +12,7 @@ typedef struct
     char name[24];            // for the log, cut to an image entry's length
 } TxdDef;
 
-#define TXDSTORE_SIZE 5000            // the texture dictionary slots (RESOURCE_ID_COL - RESOURCE_ID_TXD)
+#define TXDSTORE_SIZE 17000            // the texture dictionary slots (RESOURCE_ID_COL - RESOURCE_ID_TXD): 5000 and one for each of the server's models
 
 class CTxdStore
 {
@@ -25,6 +25,7 @@ public:
     static void GameShutdown();
     static bool PluginAttach();
     static int32 AddTxdSlot(const char* pName);
+    static bool HasFreeSlot();
     static void RemoveTxdSlot(int32 index);
     static bool IsValidSlot(int32 index)
     {

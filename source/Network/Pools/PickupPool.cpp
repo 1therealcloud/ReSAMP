@@ -4,6 +4,7 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/ModelUtil.h"
 #include "../../World/Pickups.h"
+#include "../CustomModels.h"
 #include "../NetGame.h"
 #include "../Transport/NetSend.h"
 
@@ -40,17 +41,27 @@ void CPickupPool::New(const PICKUP* pPickup, int iPickup)
     if (m_dwHnd[iPickup])
         Destroy(iPickup);
     // sa-mp creates a question mark (18631) for models without model info
-    int iModel = pPickup->iModel;
-    if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
-        iModel = 18631;
+    int iModel = CCustomModels::GetObjectModel(pPickup->iModel);
     if (!LoadModel(iModel))
         return;
 
     memcpy(&m_Pickups[iPickup], pPickup, sizeof(PICKUP));
     m_dwHnd[iPickup] = CPickups::GenerateNewOne(CVector(pPickup->fX, pPickup->fY, pPickup->fZ), iModel, (uint8)pPickup->iType, 0, 0, false, NULL);
     m_nNextReport[iPickup] = nNextReport;
+    m_bStandIn[iPickup] = iModel == MODEL_MISSING_OBJECT;
     m_droppedWeapon[iPickup].bDroppedWeapon = false;
     m_droppedWeapon[iPickup].fromPlayer = INVALID_PLAYER_ID;
+}
+
+void CPickupPool::RefreshModels()
+{
+    for (int i = 0; i < MAX_PICKUPS; i++)
+    {
+        if (!m_dwHnd[i] || !m_bStandIn[i] || !CCustomModels::IsCustomId(m_Pickups[i].iModel) || CCustomModels::GetObjectModel(m_Pickups[i].iModel) == MODEL_MISSING_OBJECT)
+            continue;
+        PICKUP pickup = m_Pickups[i];
+        New(&pickup, i);
+    }
 }
 
 void CPickupPool::Destroy(int iPickup)

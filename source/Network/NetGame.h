@@ -116,6 +116,18 @@ public:
     void Reconnect(const char* szHostOrIp, int iPort);
     void Disconnect();            // stays off the server until Reconnect
     void SetPassword(const char* szPass);
+    // joined as 0.3.DL: a few messages about skins have another layout then
+    bool IsDl()
+    {
+        return m_bDl;
+    }
+    // the server doesn't take 0.3.DL: once more as 0.3.7, false if that isn't what it was joining as. bGone: it has hung up
+    bool FallBackTo037(bool bGone = false);
+    // it said no for another reason, another version is no help
+    void StopJoining()
+    {
+        m_dwDlJoinAt = 0;
+    }
     void SetHostName(const char* szName);
     bool GetLanMode()
     {
@@ -189,6 +201,9 @@ private:
     char m_szHostOrIp[256];
     int m_iPort;
     bool m_bLanMode;
+    bool m_bDl;
+    bool m_bDlRefused;              // FallBackTo037, until the next server
+    uint32 m_dwDlJoinAt;            // when it was joined as 0.3.DL and could still be as 0.3.7, 0 if not
     bool m_bShowNameTagStatus;
     int m_iMapIcons[MAX_MAP_ICONS];            // radar blip handles, 0 when unused
 };

@@ -28,7 +28,9 @@ class CWeaponModelInfo;
 #define MODELID_BODYPART_1 380
 #define MODELID_BODYPART_2 381
 
-#define NUM_MODEL_INFOS 20000
+#define NUM_STOCK_MODEL_INFOS 20000 // the game's and sa-mp's own
+#define NUM_CUSTOM_MODEL_INFOS 12000 // the server's (Network/CustomModels.h). An entity keeps its model in 16 bits
+#define NUM_MODEL_INFOS (NUM_STOCK_MODEL_INFOS + NUM_CUSTOM_MODEL_INFOS)
 
 #define NUM_ATOMIC_MODEL_INFOS 20000            // SA-MP custom model capacity
 #define NUM_DAMAGE_ATOMIC_MODEL_INFOS 70
@@ -67,6 +69,12 @@ public:
     static CClumpModelInfo* AddClumpModel(int32 index);
     static CVehicleModelInfo* AddVehicleModel(int32 index);
     static CPedModelInfo* AddPedModel(int32 index);
+    // a model of its own at index with everything base has but the loaded object, textures from txdSlot and base's
+    // collision until it gets some. timeOn != timeOff: an object only there between those hours. For the server's models:
+    // they aren't in the stores, whose items never go. False if base is neither an object nor a ped
+    static bool AddModelCopy(int32 index, int32 base, const char* pName, int32 txdSlot, uint8 timeOn, uint8 timeOff);
+    // nothing may use it any more
+    static void RemoveModelCopy(int32 index);
     static void SetModelInfo(int32 index, CBaseModelInfo* pModelInfo)
     {
         ms_modelInfoPtrs[index] = pModelInfo;

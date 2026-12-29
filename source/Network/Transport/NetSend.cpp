@@ -112,16 +112,32 @@ bool CNetSend::Rcon(const char* szCommand)
     return CNetClient::SendPacket(bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
-bool CNetSend::ClientJoin(const char* szName, uint32 nChallenge, const char* szGpci)
+bool CNetSend::ClientJoin(const char* szName, uint32 nServerChallenge, const char* szGpci, bool bDl)
 {
+    const uint32 nVersion = bDl ? NETGAME_DL_VERSION : NETGAME_VERSION;
+    const uint32 nChallenge = nServerChallenge ^ nVersion;
     RakNet::BitStream bs;
-    WriteAll(bs, (uint32)NETGAME_VERSION, (uint8)1);
+    WriteAll(bs, nVersion, (uint8)1);
     WriteText(bs, szName);
     bs.Write(nChallenge);
     WriteText(bs, szGpci);
-    WriteText(bs, NETGAME_CLIENT_VERSION_STRING);
+    WriteText(bs, bDl ? NETGAME_DL_CLIENT_VERSION_STRING : NETGAME_CLIENT_VERSION_STRING);
     bs.Write(nChallenge);
     return CNetClient::SendCall(RPC_ClientJoin, bs, HIGH_PRIORITY, RELIABLE, 0);
+}
+
+bool CNetSend::RequestModelFile(bool bTxd, uint32 nCrc)
+{
+    RakNet::BitStream bs;
+    bs.Write(nCrc);
+    return CNetClient::SendCall(bTxd ? RPC_RequestTXD : RPC_RequestDFF, bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0);
+}
+
+bool CNetSend::RequestsComplete()
+{
+    RakNet::BitStream bs;
+    bs.Write(true);
+    return CNetClient::SendCall(RPC_RequestsComplete, bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0);
 }
 
 bool CNetSend::Chat(const char* szText)

@@ -89,6 +89,33 @@ int FindPlayerSlot(CPed* pPed)
     return -1;
 }
 
+// the player is held where he is by the server or a script, whoever spoke last, and by the wait for the server's models
+static bool s_bHeld;
+static bool s_bModelsHold;
+
+static void ApplyHold()
+{
+    if (CPlayerPed* pPed = GetLocalPed())
+        pPed->m_nPhysicalFlags.bCoorsFrozenByScript = s_bHeld || s_bModelsHold;
+}
+
+void HoldLocalPlayerForModels(bool bHold)
+{
+    s_bModelsHold = bHold;
+    ApplyHold();
+}
+
+void HoldPedForScript(CPed* pPed, bool bHold)
+{
+    if (pPed != GetLocalPed())
+    {
+        pPed->m_nPhysicalFlags.bCoorsFrozenByScript = bHold;
+        return;
+    }
+    s_bHeld = bHold;
+    ApplyHold();
+}
+
 // sa-mp's CPed::SetControllable: COMMAND_SET_PLAYER_CONTROL + COMMAND_FREEZE_CHAR_POSITION,
 // re-placed where it stands once given back
 void SetLocalControllable(bool bControllable)
@@ -97,7 +124,8 @@ void SetLocalControllable(bool bControllable)
     if (!pPed)
         return;
     CWorld::Players[0].MakePlayerSafe(!bControllable, 10.0f);
-    pPed->m_nPhysicalFlags.bCoorsFrozenByScript = !bControllable;
+    s_bHeld = !bControllable;
+    ApplyHold();
     if (bControllable && !pPed->m_nPedFlags.bInVehicle)
         pPed->Teleport(pPed->GetPosition(), false);
 }

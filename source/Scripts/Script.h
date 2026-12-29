@@ -498,6 +498,9 @@ public:
     static CScriptResourceManager ScriptResourceManager;
     static uint32 OnAMissionFlag;
     static UsedObjects UsedObjectArray[NUM_USED_OBJECTS];
+    // the model for a command's parameter: below 0 it's one of the script's own list, and the server's own models go by the
+    // server's ids (CustomModels.h). One there's none for is the question mark, or skin 0
+    static int32 GetModelParam(int32 param);
     static script_sphere_struct ScriptSphereArray[NUM_SCRIPT_SPHERES];
     // the texts and rectangles have one place more than are drawn: when the others are taken, the commands write to it
     // and the count stays

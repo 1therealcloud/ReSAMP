@@ -36,6 +36,7 @@ struct NetObject
 {
     CObject* pObject;
     int iModel;
+    int iServerModel; // the one the server gave, iModel can be a stand-in or a custom one's local id
     float fDrawDistance;
     CObjectInfo ObjectInfo;            // per-object copy of the model's object info, camera avoidance off for SetObjectNoCameraCol
     // MoveObject, as sa-mp's CObject motion state
@@ -71,6 +72,8 @@ public:
 
     bool New(uint16 wObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance);
     bool Delete(uint16 wObjectID);
+    // a server's model that has come since the object was made
+    void RefreshModel(uint16 wObjectID);
 
     CObject* GetAt(uint16 wObjectID)
     {

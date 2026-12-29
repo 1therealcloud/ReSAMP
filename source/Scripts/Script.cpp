@@ -17,6 +17,7 @@
 #include "../ModelInfo/ModelIds.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/CustomModels.h"
 #include "../Peds/CivilianPed.h"
 #include "../Peds/Events/Events.h"
 #include "../Peds/Input/Pad.h"
@@ -968,6 +969,18 @@ void CRunningScript::Init()
     EndOfScriptedCutscenePC = 0;
 
     ThisMustBeTheOnlyMissionRunning = false;
+}
+
+int32 CTheScripts::GetModelParam(int32 param)
+{
+    if (param >= 0 && param < NUM_STOCK_MODEL_INFOS)
+        return param;
+    if (CCustomModels::IsCustomId(param))
+    {
+        int32 local = CCustomModels::GetLocalId(param);
+        return local != -1 ? local : param < 0 ? MODEL_MISSING_OBJECT : 0;
+    }
+    return param < 0 && param > -NUM_USED_OBJECTS ? UsedObjectArray[-param].Index : MODEL_MISSING_OBJECT;
 }
 
 void CTheScripts::DrawScriptSpritesAndRectangles(bool bBeforeFade)
@@ -2370,6 +2383,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 CurrCommand)
             return 0;
         case COMMAND_CREATE_CHAR:
             CollectParameters(5);
+            ScriptParams[1] = CTheScripts::GetModelParam(ScriptParams[1]);
             GetCorrectPedModelIndexForEmergencyServiceType(ScriptParams[0], &ScriptParams[1]);
             // no cop or emergency peds: every type is a civilian one
             pPed = new CCivilianPed((ePedType)ScriptParams[0], ScriptParams[1]);
@@ -2997,14 +3011,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 CurrCommand)
 
             CollectParameters(4);
 
-            ModelIndex = ScriptParams[0];
-
-            if (ModelIndex < 0)
-            {
-                ArrayIndex = -ModelIndex;
-
-                ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
-            }
+            ModelIndex = CTheScripts::GetModelParam(ScriptParams[0]);
             CBaseModelInfo* pModel = CModelInfo::GetModelInfo(ModelIndex);
             pModel->SetAlpha(255);
             CObject* pObject = CObject::Create(ModelIndex, false);
