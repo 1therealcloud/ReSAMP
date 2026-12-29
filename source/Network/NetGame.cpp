@@ -592,7 +592,8 @@ void CNetGame::OnDisconnected()
     AudioStreamStop();
     // sa-mp keeps the removed buildings and skills once the server has closed the connection
     ResetLocalWorldChanges();
-    CNetClient::Disconnect(2000);
+    // sa-mp waits up to 2 seconds here, there's nobody to say goodbye to
+    CNetClient::Disconnect(0);
 }
 
 // sa-mp tries every 3 seconds and waits as long before the first time
