@@ -113,6 +113,9 @@ void CCustomModels::SetActiveVirtualWorld(int32 nWorld)
     m_nVirtualWorld = nWorld;
     m_bStopRequested = false;
     m_bRequestsFinished = false;
+    // the cache was looked through for the other world's files alone
+    if (m_bRecordsComplete)
+        RefreshCachedFiles();
 }
 
 void CCustomModels::RequestStop()
