@@ -1588,6 +1588,12 @@ void CVehicleModelInfo::GetWheelPosn(int32 num, CVector& posn, bool bSkipTransfo
 {
     rw::Frame* pFrame;
     pFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, wheelIds[num]);
+    // a modded car may lack a wheel
+    if (pFrame == NULL)
+    {
+        posn = CVector(0.0f, 0.0f, 0.0f);
+        return;
+    }
 
     if (m_vehicleType == VEHICLE_TYPE_PLANE && !bSkipTransforms)
     {

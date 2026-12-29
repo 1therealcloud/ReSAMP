@@ -90,8 +90,17 @@ static void Apply(const SSetPlayerName& call)
         pPlayerPool->SetLocalPlayerName(call.name.c_str());
 }
 
+// the world goes on for a while around the map, but far off (an unset coordinate's 2147483647) there's nothing to stand
+// on and the coordinates are too coarse to move by
+static bool IsPlaceable(const CVector& vecPos)
+{
+    return fabsf(vecPos.x) <= 20000.0f && fabsf(vecPos.y) <= 20000.0f && fabsf(vecPos.z) <= 1000000.0f;
+}
+
 static void Apply(const SSetPlayerPosition& call)
 {
+    if (!IsPlaceable(call.vecPos))
+        return;
     CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return;
@@ -101,6 +110,8 @@ static void Apply(const SSetPlayerPosition& call)
 
 static void Apply(const SSetPlayerPositionFindZ& call)
 {
+    if (!IsPlaceable(call.vecPos))
+        return;
     // 02ce GET_GROUND_Z_FOR_3D_COORD: the ground below the given point
     CVector vecPos = call.vecPos;
     vecPos.z = CWorld::FindGroundZFor3DCoord(vecPos.x, vecPos.y, vecPos.z, nullptr, nullptr) + 1.5f;
@@ -627,6 +638,8 @@ static void Apply(const SSetVehicleTires& call)
 
 static void Apply(const SSetVehiclePosition& call)
 {
+    if (!IsPlaceable(call.vecPos))
+        return;
     if (CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(call.nVehicle))
     {
         // sa-mp: engines and trams are moved along their track

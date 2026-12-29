@@ -296,6 +296,12 @@ void CWaterLevel::AddToQuadsAndTrianglesList(int32 BlockX, int32 BlockY, int32 E
     else if ((m_QuadsAndTrianglesInEachBlock[BlockX][BlockY] >> QUADSTRIS_TYPE_SHIFT) == QUADSTRIS_TRI ||
              (m_QuadsAndTrianglesInEachBlock[BlockX][BlockY] >> QUADSTRIS_TYPE_SHIFT) == QUADSTRIS_QUAD)
     {
+        if (m_ElementsOnQuadsAndTrianglesList + 3 > WATER_QUADSTRIS_LIST_SIZE)
+        {
+            CFileMgr::LogError("the map's water has more than %d parts in its blocks, the rest is left out", WATER_QUADSTRIS_LIST_SIZE);
+            return;
+        }
+
         m_QuadsAndTrianglesList[m_ElementsOnQuadsAndTrianglesList] = m_QuadsAndTrianglesInEachBlock[BlockX][BlockY];
         m_QuadsAndTrianglesList[m_ElementsOnQuadsAndTrianglesList + 1] = Element | (Type << QUADSTRIS_TYPE_SHIFT);
         m_QuadsAndTrianglesList[m_ElementsOnQuadsAndTrianglesList + 2] = 0;
@@ -304,6 +310,12 @@ void CWaterLevel::AddToQuadsAndTrianglesList(int32 BlockX, int32 BlockY, int32 E
     }
     else
     {
+        if (m_ElementsOnQuadsAndTrianglesList >= WATER_QUADSTRIS_LIST_SIZE)
+        {
+            CFileMgr::LogError("the map's water has more than %d parts in its blocks, the rest is left out", WATER_QUADSTRIS_LIST_SIZE);
+            return;
+        }
+
         m_QuadsAndTrianglesList[m_ElementsOnQuadsAndTrianglesList - 1] = Element | (Type << QUADSTRIS_TYPE_SHIFT);
         m_QuadsAndTrianglesList[m_ElementsOnQuadsAndTrianglesList] = 0;
         m_ElementsOnQuadsAndTrianglesList++;
@@ -404,9 +416,17 @@ void CWaterLevel::AddWaterLevelTriangle(int32 X1, int32 Y1, CRenPar P1, int32 X2
     if (Y1 == Y2 && Y1 == Y3)
         return;
 
+    if (m_nNumOfWaterTriangles >= NUM_WATER_TRIANGLES)
+    {
+        CFileMgr::LogError("the map has more than %d water triangles, the rest is left out", NUM_WATER_TRIANGLES);
+        return;
+    }
+
     int32 Vtx1 = AddWaterLevelVertex(X1, Y1, P1);
     int32 Vtx2 = AddWaterLevelVertex(X2, Y2, P2);
     int32 Vtx3 = AddWaterLevelVertex(X3, Y3, P3);
+    if (Vtx1 < 0 || Vtx2 < 0 || Vtx3 < 0)
+        return;
 
     int32 FirstIndex, SecondIndex, ThirdIndex;
 
@@ -486,13 +506,22 @@ void CWaterLevel::AddWaterLevelQuad(int32 X1, int32 Y1, CRenPar P1, int32 X2, in
     if (Y1 == Y2 && Y1 == Y3 && Y1 == Y4)
         return;
 
+    if (m_nNumOfWaterQuads >= NUM_WATER_QUADS)
+    {
+        CFileMgr::LogError("the map has more than %d water quads, the rest is left out", NUM_WATER_QUADS);
+        return;
+    }
+
     int32 Vtces[4];
     Vtces[0] = AddWaterLevelVertex(X1, Y1, P1);
     Vtces[1] = AddWaterLevelVertex(X2, Y2, P2);
     Vtces[2] = AddWaterLevelVertex(X3, Y3, P3);
     Vtces[3] = AddWaterLevelVertex(X4, Y4, P4);
+    if (Vtces[0] < 0 || Vtces[1] < 0 || Vtces[2] < 0 || Vtces[3] < 0)
+        return;
 
-    int32 Indices[4], OfMin = 0, OfMax = 0;
+    // up to four corners in either half, see below
+    int32 Indices[6], OfMin = 0, OfMax = 0;
 
 #define VY(n) m_aVertices[Vtces[n]].m_Y
     int16 MinY = (VY(0) < VY(1) ? VY(0) : VY(1)) < (VY(2) < VY(3) ? VY(2) : VY(3)) ? (VY(0) < VY(1) ? VY(0) : VY(1)) : (VY(2) < VY(3) ? VY(2) : VY(3));
@@ -509,6 +538,13 @@ void CWaterLevel::AddWaterLevelQuad(int32 X1, int32 Y1, CRenPar P1, int32 X2, in
             Indices[OfMax + 2] = Vtces[C];
             OfMax++;
         }
+    }
+
+    // only a quad with two corners along its lower edge has the four Indices
+    if (OfMin != 2)
+    {
+        CFileMgr::LogError("a water quad at %d %d isn't added: two of its corners have to be its lowest in y", X1, Y1);
+        return;
     }
 
     if (m_aVertices[Indices[0]].m_X > m_aVertices[Indices[1]].m_X)
@@ -577,6 +613,12 @@ int32 CWaterLevel::AddWaterLevelVertex(int32 X, int32 Y, CRenPar P)
         {
             return C;
         }
+    }
+
+    if (m_nNumOfWaterVertices >= NUM_WATER_VERTICES)
+    {
+        CFileMgr::LogError("the map has more than %d water corners, the rest is left out", NUM_WATER_VERTICES);
+        return -1;
     }
 
     m_aVertices[m_nNumOfWaterVertices].m_X = X;

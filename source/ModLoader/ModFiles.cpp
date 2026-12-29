@@ -1,6 +1,7 @@
 #include "ModFiles.h"
 
 #include "../Core/CdStream.h"
+#include "../Core/Charset.h"
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Platform/platform.h"
@@ -123,7 +124,16 @@ bool CModFiles::IsPacked(const std::string& absPath)
 
 SDL_IOStream* CModFiles::OpenStream(const std::string& absPath)
 {
-    return IsPacked(absPath) ? ZstdIOFromFile(absPath.c_str()) : SDL_IOFromFile(absPath.c_str(), "rb");
+    if (IsPacked(absPath))
+        return ZstdIOFromFile(absPath.c_str());
+#ifdef PLATFORM_WINDOWS
+    // fix: sdl takes utf-8, the paths are in the system's charset. A user or game folder with other letters wasn't opened
+    std::string utf8(absPath.size() * UTF8_MAX_CHAR + 1, '\0');
+    SystemToUtf8(absPath.c_str(), utf8.data(), utf8.size());
+    return SDL_IOFromFile(utf8.c_str(), "rb");
+#else
+    return SDL_IOFromFile(absPath.c_str(), "rb");
+#endif
 }
 
 // the files std.fx loads by name, wherever they are

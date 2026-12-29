@@ -76,7 +76,7 @@ uint8 (&CTimeCycle::m_fCloudAlpha)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] 
 uint8 (&CTimeCycle::m_nHighLightMinIntensity)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nHighLightMinIntensity;
 uint8 (&CTimeCycle::m_nWaterFogAlpha)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nWaterFogAlpha;
 uint8 (&CTimeCycle::m_nDirectionalMult)[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS] = CTimeCycle::ms_Tables.m_nDirectionalMult;
-CTimeCycleBox CTimeCycle::m_aBoxes[32];
+CTimeCycleBox CTimeCycle::m_aBoxes[NUM_TIMECYCLE_BOXES];
 uint32 CTimeCycle::m_CurrentStoredValue;
 CVector CTimeCycle::m_VectorToSun[16];
 float CTimeCycle::m_fShadowFrontX[16];
@@ -430,6 +430,12 @@ void CTimeCycle::StopExtraColour(bool bFade)
 
 void CTimeCycle::AddOne(CBox& bBox, int16 farClip, int32 index, float percentage, float range, float LODMult)
 {
+    if (m_NumBoxes >= NUM_TIMECYCLE_BOXES)
+    {
+        CFileMgr::LogError("the map has more than %d time cycle zones, the rest is left out", NUM_TIMECYCLE_BOXES);
+        return;
+    }
+
     m_aBoxes[m_NumBoxes].m_bBox = bBox;
     m_aBoxes[m_NumBoxes].m_farClip = farClip;
     m_aBoxes[m_NumBoxes].m_index = index;

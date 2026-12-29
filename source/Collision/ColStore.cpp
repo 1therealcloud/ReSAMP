@@ -1,5 +1,6 @@
 #include "ColStore.h"
 
+#include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Templates/QuadTree.h"
@@ -67,6 +68,13 @@ int32 CColStore::AddColSlot(const char* pName)
 {
     ColDef* pColDef = ms_pColPool->New();
     VERIFY(pColDef, "no room for %s", pName);
+    // the pool has more places than there are resource numbers before the ipls'
+    if (ms_pColPool->GetJustIndex(pColDef) >= RESOURCE_ID_IPL - RESOURCE_ID_COL)
+    {
+        CFileMgr::LogError("collision file %s isn't added: there's room for %d of them", pName, RESOURCE_ID_IPL - RESOURCE_ID_COL);
+        ms_pColPool->Delete(pColDef);
+        return -1;
+    }
 
     pColDef->loaded = false;
     pColDef->required = false;

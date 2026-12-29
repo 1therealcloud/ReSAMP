@@ -336,6 +336,8 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
             index = CColStore::FindColSlot(info.name);
             if (index == -1)
                 index = CColStore::AddColSlot(info.name);
+            if (index == -1)
+                isValid = false;
             index += RESOURCE_ID_COL;
         }
         else if (!StrNICmp(pDot + 1, "IPL", 3))
@@ -343,6 +345,8 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
             index = CIplStore::FindIplSlot(info.name);
             if (index == -1)
                 index = CIplStore::AddIplSlot(info.name);
+            if (index == -1)
+                isValid = false;
             index += RESOURCE_ID_IPL;
         }
         else if (!StrNICmp(pDot + 1, "DAT", 3))

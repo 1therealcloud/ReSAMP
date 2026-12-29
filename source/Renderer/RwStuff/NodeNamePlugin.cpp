@@ -28,6 +28,8 @@ static void* NodeNameDestructor(void* frame, int32 offset, int32 size)
 static void* NodeNameCopy(void* pDst, void* pSrc, int32 offset, int32 size)
 {
     strncpy((char*)pDst + gPluginOffset, (const char*)pSrc + gPluginOffset, NODE_NAME_SIZE - 1);
+    // fix: a name of full length had no end
+    ((char*)pDst + gPluginOffset)[NODE_NAME_SIZE - 1] = '\0';
     return pDst;
 }
 

@@ -2,6 +2,7 @@
 
 #include "../Audio/AudioZones.h"
 #include "../Collision/ColStore.h"
+#include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Matrix.h"
@@ -232,7 +233,10 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
     CEntryExit* p_newEntryExit = mp_poolEntryExits->New();
 
     if (p_newEntryExit == NULL)
-        return 0;
+    {
+        CFileMgr::LogError("the map has more than %d doors, the rest is left out", mp_poolEntryExits->GetSize());
+        return -1;
+    }
 
     if (flags & EEFLAG_BURGLARY_HOUSE)
     {

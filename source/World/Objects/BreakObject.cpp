@@ -69,7 +69,8 @@ void* BreakableDestructor(void* geom, int32 offset, int32 size)
                 pInfo->pTexture[groupId]->destroy();
         }
 
-        delete pInfo;
+        // as it was made
+        delete[] (char*)pInfo;
     }
 
     return geom;

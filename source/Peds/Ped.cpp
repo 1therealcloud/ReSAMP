@@ -3037,15 +3037,13 @@ void CPed::PreRenderAfterTest()
         {
             CVector vZero(0.0f, 0.0f, 0.0f);
             pMatrix->scale(&vZero, rw::COMBINEPRECONCAT);
-            nBone = pHierarchy->getIndex(BONETAG_JAW);
-            pMatrix = &pHierarchy->matrices[nBone];
-            pMatrix->scale(&vZero, rw::COMBINEPRECONCAT);
-            nBone = pHierarchy->getIndex(BONETAG_L_BROW);
-            pMatrix = &pHierarchy->matrices[nBone];
-            pMatrix->scale(&vZero, rw::COMBINEPRECONCAT);
-            nBone = pHierarchy->getIndex(BONETAG_R_BROW);
-            pMatrix = &pHierarchy->matrices[nBone];
-            pMatrix->scale(&vZero, rw::COMBINEPRECONCAT);
+            // fix: a skin can miss these three
+            for (int32 nFaceBone : {BONETAG_JAW, BONETAG_L_BROW, BONETAG_R_BROW})
+            {
+                nBone = pHierarchy->getIndex(nFaceBone);
+                if (nBone >= 0)
+                    pHierarchy->matrices[nBone].scale(&vZero, rw::COMBINEPRECONCAT);
+            }
         }
     }
 
@@ -3890,6 +3888,15 @@ bool CPed::IsAlive() const
     return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
 }
 
+// fix: a skin can miss a bone, the jaw most likely. The head stands in for it, and the root for that
+static int32 GetBoneIndex(rw::HAnimHierarchy* pHierarchy, uint32 boneTag)
+{
+    int32 bone = pHierarchy->getIndex(boneTag);
+    if (bone < 0)
+        bone = pHierarchy->getIndex(BONETAG_HEAD);
+    return MAX(bone, 0);
+}
+
 void CPed::GetBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalledFromCamera)
 {
     rw::HAnimHierarchy* pHierarchy;
@@ -3917,7 +3924,7 @@ void CPed::GetBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalledFromCamera
         return;
     }
 
-    bone = pHierarchy->getIndex(boneTag);
+    bone = GetBoneIndex(pHierarchy, boneTag);
 
     pMatrix = &pHierarchy->matrices[bone];
 
@@ -3946,7 +3953,7 @@ void CPed::GetTransformedBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalle
 
     pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pRwObject);
 
-    bone = pHierarchy->getIndex(boneTag);
+    bone = GetBoneIndex(pHierarchy, boneTag);
 
     pMatrix = &pHierarchy->matrices[bone];
 
