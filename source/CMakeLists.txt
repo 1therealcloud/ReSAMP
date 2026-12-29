@@ -230,6 +230,7 @@ add_executable(gta_sa WIN32
 	ModelInfo/BaseModelInfo.cpp
 	ModelInfo/ClumpModelInfo.cpp
 	ModelInfo/LodAtomicModelInfo.cpp
+	ModelInfo/ModelCheck.cpp
 	ModelInfo/ModelInfo.cpp
 	ModelInfo/PedModelInfo.cpp
 	ModelInfo/VehicleModelInfo.cpp
