@@ -59,6 +59,9 @@ struct NetObject
     CVector vecAttachOffset;
     CVector vecAttachRot;
     bool bSyncRotation;
+    // a custom model's hours, none with both 0
+    uint8 nHourOn, nHourOff;
+    bool bHidden;
     NetObjectMaterial Materials[MAX_OBJECT_MATERIALS];
 };
 
@@ -90,6 +93,7 @@ public:
     void SetNoCameraCol(uint16 wObjectID);
 
 private:
+    void ProcessHours(NetObject* pNetObject);
     void ProcessMovement(NetObject* pNetObject);
     void ProcessAttachment(NetObject* pNetObject);
 };

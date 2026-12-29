@@ -89,9 +89,10 @@ static void AddModel(std::vector<int32>& aModels, int32 nModel)
         aModels.push_back(nModel);
 }
 
-static void AddPedModel(std::vector<int32>& aModels, int32 nModel)
+static void AddPedModel(std::vector<int32>& aModels, int32 nBaseSkin, int32 nCustomSkin = 0)
 {
-    if (IsValidPedModel(nModel))
+    const int32 nModel = GetSkinModel(nBaseSkin, nCustomSkin);
+    if (nModel >= 0)
         aModels.push_back(nModel);
 }
 
@@ -155,10 +156,10 @@ static std::vector<int32> GetModels(const CNetMessage& call)
             break;
         }
         case SWorldPlayerAdd::ID:
-            AddPedModel(aModels, call.Get<SWorldPlayerAdd>().nSkin);
+            AddPedModel(aModels, call.Get<SWorldPlayerAdd>().nSkin, call.Get<SWorldPlayerAdd>().nCustomSkin);
             break;
         case SCreateActor::ID:
-            AddPedModel(aModels, call.Get<SCreateActor>().actor.iSkinID);
+            AddPedModel(aModels, call.Get<SCreateActor>().actor.iSkinID, call.Get<SCreateActor>().nCustomSkin);
             break;
         case SSetPlayerSkin::ID:
             if (HasPed((uint16)call.Get<SSetPlayerSkin>().nPlayer))
@@ -168,14 +169,14 @@ static std::vector<int32> GetModels(const CNetMessage& call)
         {
             const SSetPlayerAttachedObject& attached = call.Get<SSetPlayerAttachedObject>();
             if (attached.bCreate && HasPed(attached.nPlayer))
-                AddModel(aModels, attached.object.iModel);
+                aModels.push_back(GetObjectModel(attached.object.iModel));
             break;
         }
         case SCreatePickup::ID:
-            AddModel(aModels, call.Get<SCreatePickup>().pickup.iModel);
+            aModels.push_back(GetObjectModel(call.Get<SCreatePickup>().pickup.iModel));
             break;
         case SCreateObject::ID:
-            AddModel(aModels, call.Get<SCreateObject>().nModel);
+            aModels.push_back(GetObjectModel(call.Get<SCreateObject>().nModel));
             AddMaterialTxds(aModels, call.Get<SCreateObject>().materials);
             break;
         case SSetObjectMaterial::ID:

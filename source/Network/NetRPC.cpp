@@ -129,7 +129,7 @@ static void Apply(const SWorldPlayerAdd& call)
     if (!pRemote)
         return;
     CVector vecPos = call.vecPos;
-    if (!pRemote->Spawn(call.nTeam, call.nSkin, &vecPos, call.fRotation, call.nColor, call.nFightingStyle))
+    if (!pRemote->Spawn(call.nTeam, LoadSkinModel(call.nSkin, call.nCustomSkin), &vecPos, call.fRotation, call.nColor, call.nFightingStyle))
     {
         pChatWindow->AddDebugMessage("Warning: Couldn't spawn player(%u)", (unsigned)call.nPlayer);
         return;
@@ -444,7 +444,7 @@ static void Apply(const SRequestClassReply& call)
 {
     CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
     if (call.nOutcome && IsFinite(call.spawn.vecPos, call.spawn.fRotation))
-        pLocal->SetSpawnInfo(&call.spawn);
+        pLocal->SetSpawnInfo(&call.spawn, call.nCustomSkin);
     pLocal->HandleClassSelectionOutcome(call.nOutcome != 0);
 }
 
@@ -588,8 +588,10 @@ static void Apply(const SEditObject& call)
 static void Apply(const SCreateActor& call)
 {
     CActorPool* pActorPool = pNetGame->GetActorPool();
-    if (pActorPool && IsValidPedModel(call.actor.iSkinID))
-        pActorPool->New(&call.actor);
+    NEW_ACTOR actor = call.actor;
+    actor.iSkinID = LoadSkinModel(call.actor.iSkinID, call.nCustomSkin);
+    if (pActorPool && actor.iSkinID >= 0)
+        pActorPool->New(&actor);
 }
 
 static void Apply(const SDestroyActor& call)

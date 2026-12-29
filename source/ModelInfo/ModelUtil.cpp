@@ -1,6 +1,7 @@
 #include "ModelUtil.h"
 
 #include "../World/Streaming/Streaming.h"
+#include "CustomModelSlots.h"
 #include "ModelIds.h"
 #include "ModelInfo.h"
 
@@ -28,6 +29,49 @@ bool LoadVehicleUpgrade(int iModel)
         CStreaming::LoadAllRequestedModels(false);
     }
     return CStreaming::HasVehicleUpgradeLoaded(iModel);
+}
+
+#define MODEL_QUESTION_MARK 18631
+
+int GetObjectModel(int iServerModel)
+{
+    if (iServerModel < 0)
+        iServerModel = CCustomModelSlots::Find(iServerModel);
+    else if (iServerModel >= NUM_STOCK_MODEL_INFOS || !CModelInfo::GetModelInfo(iServerModel))
+        iServerModel = -1;
+    return iServerModel >= 0 ? iServerModel : MODEL_QUESTION_MARK;
+}
+
+int LoadObjectModel(int iServerModel)
+{
+    const int iModel = GetObjectModel(iServerModel);
+    if (LoadModel(iModel))
+        return iModel;
+    return CCustomModelSlots::IsCustomModel(iModel) && LoadModel(MODEL_QUESTION_MARK) ? MODEL_QUESTION_MARK : -1;
+}
+
+int GetSkinModel(int iBaseSkin, int iCustomSkin)
+{
+    // SetPlayerSkin has them in one
+    if (iBaseSkin >= NUM_STOCK_MODEL_INFOS)
+        iCustomSkin = iBaseSkin;
+    if (iCustomSkin >= NUM_STOCK_MODEL_INFOS)
+    {
+        const int iModel = CCustomModelSlots::Find(iCustomSkin);
+        if (iModel >= 0)
+            return iModel;
+    }
+    return iBaseSkin < NUM_STOCK_MODEL_INFOS && IsValidPedModel(iBaseSkin) ? iBaseSkin : -1;
+}
+
+int LoadSkinModel(int iBaseSkin, int iCustomSkin)
+{
+    const int iModel = GetSkinModel(iBaseSkin, iCustomSkin);
+    if (LoadModel(iModel))
+        return iModel;
+    // its file is known to be no good by now
+    const int iBase = CCustomModelSlots::IsCustomModel(iModel) ? GetSkinModel(iBaseSkin) : -1;
+    return LoadModel(iBase) ? iBase : -1;
 }
 
 static bool IsModelOfType(int iModel, int iType)

@@ -12,6 +12,7 @@
 #include "../../Core/MemoryMgr.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Text.h"
+#include "../../ModelInfo/CustomModelSlots.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Network/NetGame.h"
 #include "../../Peds/PedIntelligence.h"
@@ -332,8 +333,8 @@ static void DrawDebug(float k)
         char handle[16] = "-";
         if (GetEntityHandle(pAim) != -1)
             snprintf(handle, sizeof(handle), "%d", GetEntityHandle(pAim));
-        snprintf(lines[numLines++], sizeof(lines[0]), "obj: %s (%d), %s, handle: %s, type: %s", pName && *pName ? pName : "-", pAim->GetModelIndex(),
-                 entityType < (int32)SDL_arraysize(aEntityTypes) ? aEntityTypes[entityType] : "?", handle,
+        snprintf(lines[numLines++], sizeof(lines[0]), "obj: %s (%d), %s, handle: %s, type: %s", pName && *pName ? pName : "-",
+                 CCustomModelSlots::GetServerId(pAim->GetModelIndex()), entityType < (int32)SDL_arraysize(aEntityTypes) ? aEntityTypes[entityType] : "?", handle,
                  modelType < (int32)SDL_arraysize(aModelTypes) ? aModelTypes[modelType] : "?");
     }
     else

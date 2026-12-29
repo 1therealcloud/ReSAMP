@@ -1,6 +1,7 @@
 #include "PedAttachments.h"
 
 #include "../Animation/AnimBlendClumpData.h"
+#include "../ModelInfo/CustomModelSlots.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Network/NetGame.h"
@@ -90,11 +91,8 @@ void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT*
         return;
     PlayerRemoveAttachedObject(wPlayerID, iIndex);
 
-    // sa-mp falls back to 18631 (a question mark) for models it can't create
-    int iModel = pInfo->iModel;
-    if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
-        iModel = 18631;
-    if (!LoadModel(iModel))
+    const int iModel = LoadObjectModel(pInfo->iModel);
+    if (iModel < 0)
         return;
 
     // as sa-mp's object constructor with draw distance 200, which goes on an object model
@@ -114,7 +112,8 @@ void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT*
 
     NetPedAttachment* pAttach = new NetPedAttachment;
     pAttach->info = *pInfo;
-    pAttach->info.iModel = iModel;
+    // it goes back to the server when it's edited
+    pAttach->info.iModel = CCustomModelSlots::GetServerId(iModel);
     pAttach->iPedRef = CPools::GetPedRef(pPed);
     s_aCarriers[CPools::GetObjectPool().GetJustIndex(pObject)] = pAttach->iPedRef + 1;
     pAttach->pNet = new NetObject;

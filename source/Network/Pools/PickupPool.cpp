@@ -39,11 +39,8 @@ void CPickupPool::New(const PICKUP* pPickup, int iPickup)
     const uint32 nNextReport = m_nNextReport[iPickup];
     if (m_dwHnd[iPickup])
         Destroy(iPickup);
-    // sa-mp creates a question mark (18631) for models without model info
-    int iModel = pPickup->iModel;
-    if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
-        iModel = 18631;
-    if (!LoadModel(iModel))
+    const int iModel = LoadObjectModel(pPickup->iModel);
+    if (iModel < 0)
         return;
 
     memcpy(&m_Pickups[iPickup], pPickup, sizeof(PICKUP));

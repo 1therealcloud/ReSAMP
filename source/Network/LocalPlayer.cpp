@@ -149,6 +149,7 @@ CLocalPlayer::CLocalPlayer()
     m_dwInitialSelectionTick = TickCount();
     m_dwLastSpawnSelectionTick = TickCount();
     memset(&m_SpawnInfo, 0, sizeof(m_SpawnInfo));
+    m_iCustomSpawnSkin = 0;
     ResetData();
 }
 
@@ -1125,9 +1126,10 @@ void CLocalPlayer::UpdateCameraTarget()
     CNetSend::CameraTarget(wObject, wVehicle, wPlayer, wActor);
 }
 
-void CLocalPlayer::SetSpawnInfo(const PLAYER_SPAWN_INFO* pSpawn)
+void CLocalPlayer::SetSpawnInfo(const PLAYER_SPAWN_INFO* pSpawn, int iCustomSkin)
 {
     memcpy(&m_SpawnInfo, pSpawn, sizeof(PLAYER_SPAWN_INFO));
+    m_iCustomSpawnSkin = iCustomSkin;
     m_bHasSpawnInfo = true;
 }
 
@@ -1155,7 +1157,7 @@ bool CLocalPlayer::Spawn()
     if (pPed->IsCuffed())
         pPed->SetCuffed(false);
 
-    pPed->SetSkin(m_SpawnInfo.iSkin);
+    pPed->SetSkin(LoadSkinModel(m_SpawnInfo.iSkin, m_iCustomSpawnSkin));
     pPed->ClearWeapons();
     // sa-mp's CPed::ResetDamageEntity
     pPed->LastDamagedWeaponType = -1;
@@ -1250,7 +1252,7 @@ void CLocalPlayer::HandleClassSelectionOutcome(bool bOutcome)
     if (pPed)
     {
         pPed->ClearWeapons();
-        pPed->SetSkin(m_SpawnInfo.iSkin);
+        pPed->SetSkin(LoadSkinModel(m_SpawnInfo.iSkin, m_iCustomSpawnSkin));
     }
     m_bClearedToSpawn = true;
 }

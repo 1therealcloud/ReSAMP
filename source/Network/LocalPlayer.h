@@ -57,7 +57,7 @@ public:
     int GetOptimumInCarSendRate();
     int GetOptimumOnFootSendRate();
 
-    void SetSpawnInfo(const PLAYER_SPAWN_INFO* pSpawn);
+    void SetSpawnInfo(const PLAYER_SPAWN_INFO* pSpawn, int iCustomSkin);
     bool Spawn();
     void RequestClass(int iClass);
     void RequestSpawn();
@@ -126,6 +126,7 @@ public:
     static uint16 GetKeys(uint16* pLR, uint16* pUD);            // sa-mp's own key bitmask from the pad (KEY_* in the server includes)
 
     PLAYER_SPAWN_INFO m_SpawnInfo;
+    int m_iCustomSpawnSkin;            // 0.3.DL's, 0 for none
     bool m_bHasSpawnInfo;
     bool m_bClearedToSpawn;
     bool m_bWaitingForSpawnRequestReply;

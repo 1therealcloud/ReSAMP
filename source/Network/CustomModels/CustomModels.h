@@ -1,5 +1,5 @@
 // 0.3.DL's custom models: the server's records of them, and their files on the way from it to the cache,
-// <user files>\SAMP\cache\<host>.<port>\0x<crc>.dff and .txd. They aren't loaded into the game yet
+// <user files>\SAMP\cache\<host>.<port>\0x<crc>.dff and .txd. CCustomModelSlots has the ones that are here in the game
 #pragma once
 
 #include "../Transport/NetMessages.h"
@@ -30,6 +30,7 @@ struct SCustomModelRecord
     bool bDffCached = false, bTxdCached = false;
     bool bDffRequested = false, bTxdRequested = false;
     bool bFailed = false;
+    bool bInGame = false;            // it was given to the game, whatever became of it
 };
 
 class CCustomModels
@@ -57,6 +58,7 @@ public:
     void AddRecord(const SModelInfo& info);
     void DeleteRecord(uint32 nIndex);
     void SetExpectedRecordCount(uint32 nCount);
+    void GetObjectHours(int32 nModel, uint8& nHourOn, uint8& nHourOff) const;            // when it's shown, left as they are for one without any
 
     // the server's answers to a request, its file comes in chunks or is somewhere else
     void OnRequestRefused();
@@ -81,7 +83,9 @@ private:
     void MarkFailed(uint8 nType, uint32 nHash);
     void MarkNotRequested(uint8 nType, uint32 nHash);
     void RefreshCachedFiles();
+    void AddToGame();
     void PurgeUnusedCache();
+    std::string FindFile(uint8 nType, uint32 nHash, uint32 nSize) const;            // the cached one, empty for none
     std::string GetFilePath(const std::string& directory, uint8 nType, uint32 nHash) const;
 
     bool RequestFile(uint8 nType, uint32 nHash);

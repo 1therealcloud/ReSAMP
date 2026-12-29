@@ -10,7 +10,9 @@
 #include "../../World/Objects/Object.h"
 #include "../../World/Objects/ObjectMaterial.h"
 #include "../../World/Pools.h"
+#include "../../World/Weather/Clock.h"
 #include "../../World/World.h"
+#include "../CustomModels/CustomModels.h"
 #include "../LocalPlayer.h"
 #include "../NetGame.h"
 #include "PlayerPool.h"
@@ -31,10 +33,11 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
         return false;
     if (GetSlotState(wObjectID))
         Delete(wObjectID);
-    // sa-mp creates a question mark (18631) for models without model info
-    if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
-        iModel = 18631;
-    if (!LoadModel(iModel))
+    uint8 nHourOn = 0, nHourOff = 0;
+    if (const CCustomModels* pModels = pNetGame->GetCustomModels())
+        pModels->GetObjectHours(iModel, nHourOn, nHourOff);
+    iModel = LoadObjectModel(iModel);
+    if (iModel < 0)
         return false;
 
     CObject* pObject = CObject::CreateScriptObject(iModel, vecPos, vecRot, fDrawDistance);
@@ -52,6 +55,9 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     pNet->wAttachedVehicleID = INVALID_VEHICLE_ID;
     pNet->wAttachedObjectID = INVALID_OBJECT_ID;
     pNet->vecTargetRot = vecRot;
+    pNet->nHourOn = nHourOn;
+    pNet->nHourOff = nHourOff;
+    ProcessHours(pNet);
     return true;
 }
 
@@ -335,6 +341,21 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject)
     pObject->ApplyScriptMatrix(mat);
 }
 
+// one off its hours isn't drawn, what stands on it still does
+void CNetObjectPool::ProcessHours(NetObject* pNetObject)
+{
+    CObject* pObject = pNetObject->pObject;
+    if ((!pNetObject->nHourOn && !pNetObject->nHourOff) || !pObject)
+        return;
+    const bool bHidden = !CClock::GetIsTimeInRange(pNetObject->nHourOn, pNetObject->nHourOff);
+    // it may be broken, that's hidden too and stays so
+    if (bHidden != pNetObject->bHidden && (pNetObject->bHidden || pObject->m_nFlags.bIsVisible))
+    {
+        pNetObject->bHidden = bHidden;
+        pObject->m_nFlags.bIsVisible = !bHidden;
+    }
+}
+
 void CNetObjectPool::Process()
 {
     for (int i = 0; i <= GetLastId(); i++)
@@ -342,6 +363,7 @@ void CNetObjectPool::Process()
         NetObject* pNet = GetSlot(i);
         if (!pNet)
             continue;
+        ProcessHours(pNet);
         // an attached object only follows its parent
         if (pNet->wAttachedVehicleID != INVALID_VEHICLE_ID || pNet->wAttachedObjectID != INVALID_OBJECT_ID)
         {

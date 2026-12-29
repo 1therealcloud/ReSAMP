@@ -235,7 +235,8 @@ static void Apply(const SSetPlayerTeam& call)
 
 static void Apply(const SSetPlayerSkin& call)
 {
-    if (!IsValidPedModel(call.nModel))
+    const int iModel = LoadSkinModel(call.nModel);
+    if (iModel < 0)
     {
         if (pChatWindow)
             pChatWindow->AddInfoMessage("Warning: SetPlayerSkin %d isn't a valid ped model.", call.nModel);
@@ -249,12 +250,12 @@ static void Apply(const SSetPlayerSkin& call)
     else if (CRemotePlayer* pRemote = pPlayerPool->GetAt((uint16)call.nPlayer))
         pPed = pRemote->GetPlayerPed();
     if (pPed)
-        pPed->SetSkin(call.nModel);
+        pPed->SetSkin(iModel);
 }
 
 static void Apply(const SSetSpawnInfo& call)
 {
-    LocalPlayer()->SetSpawnInfo(&call.spawn);
+    LocalPlayer()->SetSpawnInfo(&call.spawn, call.nCustomSkin);
 }
 
 static void Apply(const SSetPlayerColor& call)

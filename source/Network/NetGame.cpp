@@ -623,7 +623,7 @@ void CNetGame::OnDisconnected()
 
 // sa-mp tries every 3 seconds and waits as long before the first time
 static CConVar<int32> s_connectInterval("cl_connect_interval", 1000, 150, 3000, "Milliseconds between the attempts to connect to a server", CVAR_SAVE);
-static CConVar<bool> s_customModels("cl_custommodels", true, "Joins 0.3.DL's servers, the ones with their own models. The models are downloaded but not shown yet", CVAR_SAVE);
+static CConVar<bool> s_customModels("cl_custommodels", true, "Joins 0.3.DL's servers, the ones with their own models", CVAR_SAVE);
 
 void CNetGame::Connect()
 {

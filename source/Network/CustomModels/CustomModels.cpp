@@ -1,11 +1,13 @@
 #include "CustomModels.h"
 
 #include "../../Core/CRC32.h"
+#include "../../Core/Log.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Core/_crt_extensions.h"
 #include "../../GUI/ClientConfig.h"
 #include "../../GUI/Gui.h"
 #include "../../GUI/Windows/DownloadWindow.h"
+#include "../../ModelInfo/CustomModelSlots.h"
 #include "../Transport/NetSend.h"
 #include "ModelFile.h"
 
@@ -91,6 +93,7 @@ CCustomModels::CCustomModels(const char* szHost, int32 nPort, int32 nVirtualWorl
 
 CCustomModels::~CCustomModels()
 {
+    CCustomModelSlots::RemoveAll();
     StopWorkers();
     if (m_pMulti)
         curl_multi_cleanup(m_pMulti);
@@ -129,6 +132,8 @@ void CCustomModels::AddRecord(const SModelInfo& info)
         return;
     if (info.nIndex >= m_Records.size())
         m_Records.resize(info.nIndex + 1);
+    else if (m_Records[info.nIndex] && m_Records[info.nIndex]->bInGame)
+        CCustomModelSlots::Remove(m_Records[info.nIndex]->info.nModel);
     m_Records[info.nIndex] = std::make_unique<SCustomModelRecord>();
     m_Records[info.nIndex]->info = info;
     if (info.nBaseModel < 0 || info.nBaseModel > 20000)
@@ -139,6 +144,8 @@ void CCustomModels::DeleteRecord(uint32 nIndex)
 {
     if (nIndex >= m_Records.size())
         return;
+    if (m_Records[nIndex] && m_Records[nIndex]->bInGame)
+        CCustomModelSlots::Remove(m_Records[nIndex]->info.nModel);
     m_Records[nIndex].reset();
     while (!m_Records.empty() && !m_Records.back())
         m_Records.pop_back();
@@ -223,13 +230,51 @@ std::string CCustomModels::GetFilePath(const std::string& directory, uint8 nType
 }
 
 // its checksum was right when it came, one cut short since is taken again
-bool CCustomModels::IsFileCached(uint8 nType, uint32 nHash, uint32 nSize) const
+std::string CCustomModels::FindFile(uint8 nType, uint32 nHash, uint32 nSize) const
 {
     uint64_t nFileSize, nWriteTime;
     for (const std::string* pDirectory : {&m_CacheDirectory, &m_LocalDirectory})
-        if (GetFileInfo(GetFilePath(*pDirectory, nType, nHash).c_str(), &nFileSize, &nWriteTime) && nFileSize == nSize)
-            return true;
-    return false;
+    {
+        const std::string path = GetFilePath(*pDirectory, nType, nHash);
+        if (GetFileInfo(path.c_str(), &nFileSize, &nWriteTime) && nFileSize == nSize)
+            return path;
+    }
+    return "";
+}
+
+bool CCustomModels::IsFileCached(uint8 nType, uint32 nHash, uint32 nSize) const
+{
+    return !FindFile(nType, nHash, nSize).empty();
+}
+
+// the models whose files are both here
+void CCustomModels::AddToGame()
+{
+    for (const auto& pRecord : m_Records)
+    {
+        if (!IsNeeded(pRecord.get()) || pRecord->bInGame || !pRecord->bDffCached || !pRecord->bTxdCached)
+            continue;
+        const SModelInfo& info = pRecord->info;
+        const std::string dff = FindFile(SModelFile::FILE_DFF, info.nDffCrc, info.nDffSize), txd = FindFile(SModelFile::FILE_TXD, info.nTxdCrc, info.nTxdSize);
+        pRecord->bInGame = true;
+        if (dff.empty() || txd.empty() ||
+            CCustomModelSlots::Add(info.nModel, info.nBaseModel, info.nType == SModelInfo::MODEL_SKIN, {dff.c_str(), info.nDffSize, info.nDffCrc},
+                                   {txd.c_str(), info.nTxdSize, info.nTxdCrc}) < 0)
+            CLog::Print("! custom model %d can't be used: base %d, 0x%X.dff, 0x%X.txd", info.nModel, info.nBaseModel, info.nDffCrc, info.nTxdCrc);
+    }
+}
+
+void CCustomModels::GetObjectHours(int32 nModel, uint8& nHourOn, uint8& nHourOff) const
+{
+    for (const auto& pRecord : m_Records)
+    {
+        if (pRecord && pRecord->info.nType == SModelInfo::MODEL_OBJECT && pRecord->info.nModel == nModel)
+        {
+            nHourOn = pRecord->info.nHourOn;
+            nHourOff = pRecord->info.nHourOff;
+            return;
+        }
+    }
 }
 
 void CCustomModels::RefreshCachedFiles()
@@ -246,6 +291,7 @@ void CCustomModels::RefreshCachedFiles()
             pRecord->bTxdCached = IsFileCached(SModelFile::FILE_TXD, info.nTxdCrc, info.nTxdSize);
     }
     PurgeUnusedCache();
+    AddToGame();
 }
 
 // what the server has no more, and what was left halfway
@@ -482,6 +528,7 @@ void CCustomModels::FinishDownload(SCustomModelDownload& download)
         else if (pRecord && !bDff && pRecord->info.nTxdCrc == download.nHash)
             pRecord->bTxdCached = true;
     }
+    AddToGame();
     if (pDownloadWindow)
         pDownloadWindow->UpdateRecord(download.nType, download.nHash, CDownloadWindow::STATUS_DONE, download.nDownloaded, download.nTotal, 0, nullptr);
 }
