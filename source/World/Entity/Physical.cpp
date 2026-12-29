@@ -1102,8 +1102,10 @@ void CPhysical::ApplyAirResistance()
 
         // a fast enough flung entity took the pow of a negative base, a nan speed
         m_vecMoveSpeed *= CMaths::Pow(1.0f - CMaths::Min(dragDv, 1.0f), CTimer::GetTimeStep());
-        // the original takes 1% each frame; per second as at 30 fps
-        m_vecTurnSpeed *= CMaths::Pow(0.99f, CTimer::GetTimeStepRatio30());
+        // the original takes 1% each frame. vehicles go by 90 fps, that's how they drift in sa-mp, the rest by 30
+        // as at 30 fps: CMaths::Pow(0.99f, CTimer::GetTimeStepRatio30())
+        const float fFrames = GetIsTypeVehicle() ? CTimer::GetTimeStepRatio30() * 3.0f : CTimer::GetTimeStepRatio30();
+        m_vecTurnSpeed *= CMaths::Pow(0.99f, fFrames);
     }
 }
 
