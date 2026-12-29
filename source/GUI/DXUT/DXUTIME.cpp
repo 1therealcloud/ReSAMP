@@ -11,7 +11,40 @@
 
 #if defined(PLATFORM_WINDOWS)
 
+#if __has_include(<immdev.h>)
 #include <immdev.h>
+#else
+// mingw-w64 has no immdev.h: imm.h and the input context the ime reading code locks
+#include <imm.h>
+typedef struct tagINPUTCONTEXT
+{
+    HWND hWnd;
+    BOOL fOpen;
+    POINT ptStatusWndPos;
+    POINT ptSoftKbdPos;
+    DWORD fdwConversion;
+    DWORD fdwSentence;
+    union
+    {
+        LOGFONTA A;
+        LOGFONTW W;
+    } lfFont;
+    COMPOSITIONFORM cfCompForm;
+    CANDIDATEFORM cfCandForm[4];
+    HIMCC hCompStr;
+    HIMCC hCandInfo;
+    HIMCC hGuideLine;
+    HIMCC hPrivate;
+    DWORD dwNumMsgBuf;
+    HIMCC hMsgBuf;
+    DWORD fdwInit;
+    DWORD dwReserve[3];
+} INPUTCONTEXT, *LPINPUTCONTEXT;
+extern "C" LPINPUTCONTEXT WINAPI ImmLockIMC(HIMC);
+extern "C" BOOL WINAPI ImmUnlockIMC(HIMC);
+extern "C" LPVOID WINAPI ImmLockIMCC(HIMCC);
+extern "C" BOOL WINAPI ImmUnlockIMCC(HIMCC);
+#endif
 #include <strsafe.h>
 
 #include <stdlib.h>

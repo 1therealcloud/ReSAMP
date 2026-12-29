@@ -106,7 +106,7 @@ inline char* StrUpper(char* text)
 // the local time of t, false if there is none
 inline bool LocalTime(time_t t, struct tm* out)
 {
-#if defined(COMPILER_MSVC) || defined(COMPILER_CLANG_CL)
+#if defined(_WIN32)
     return localtime_s(out, &t) == 0;
 #else
     return localtime_r(&t, out) != NULL;

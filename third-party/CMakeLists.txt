@@ -90,7 +90,10 @@ if(WIN32)
 		target_compile_definitions(iconv PRIVATE DLL_EXPORT)
 	endif()
 
-	include(bugtrap.cmake)
+	# mingw has neither atl nor what else it's made of
+	if(MSVC)
+		include(bugtrap.cmake)
+	endif()
 elseif(APPLE)
 	# the system's
 	find_package(CURL REQUIRED)
