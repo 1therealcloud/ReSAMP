@@ -81,7 +81,7 @@ static int32 s_imageIndex = -1;
 static std::unordered_map<int32, CModStockEntry> s_stock;
 static std::unordered_set<int32> s_modEntries;
 // the stock images' entry that leads into each one (the reverse of m_nextModelOnCd)
-static std::vector<int16> s_prevOnCd;
+static std::vector<int32> s_prevOnCd;
 static std::vector<CDirectory::DirectoryInfo> s_clothes;
 // the streamed files taken as level files, by name
 static std::unordered_map<std::string, const char*> s_levelFiles;
@@ -355,7 +355,7 @@ void CModStreaming::SetModEntry(int32 index, uint32 sector, uint32 sectors, bool
     }
 
     // the stock entry before it read straight on into it
-    int16 prev = s_prevOnCd[index];
+    int32 prev = s_prevOnCd[index];
     if (prev != -1 && CStreaming::ms_aInfoForModel[prev].GetNextModelOnCd() == index)
         CStreaming::ms_aInfoForModel[prev].SetNextModelOnCd(-1);
 
@@ -594,9 +594,9 @@ void CModStreaming::LoadCdDirectory()
     s_prevOnCd.assign(NUM_RESOURCE_IDS, -1);
     for (int32 i = 0; i < NUM_RESOURCE_IDS; i++)
     {
-        int16 next = CStreaming::ms_aInfoForModel[i].GetNextModelOnCd();
+        int32 next = CStreaming::ms_aInfoForModel[i].GetNextModelOnCd();
         if (next >= 0 && next < NUM_RESOURCE_IDS)
-            s_prevOnCd[next] = (int16)i;
+            s_prevOnCd[next] = i;
     }
 
     AddEntries(true);

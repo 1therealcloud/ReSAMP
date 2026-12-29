@@ -12,7 +12,7 @@ typedef struct
     char name[24];            // for the log, cut to an image entry's length
 } TxdDef;
 
-#define TXDSTORE_SIZE 5000            // the texture dictionary slots (RESOURCE_ID_COL - RESOURCE_ID_TXD)
+#define TXDSTORE_SIZE 15000            // the texture dictionary slots, a custom model may have its own
 
 class CTxdStore
 {

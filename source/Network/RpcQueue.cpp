@@ -85,7 +85,7 @@ static bool IsAbout(const CNetMessage& call, uint16 nPlayer)
 
 static void AddModel(std::vector<int32>& aModels, int32 nModel)
 {
-    if (nModel >= 0 && nModel < NUM_MODEL_INFOS && CModelInfo::GetModelInfo(nModel))
+    if (nModel >= 0 && nModel < NUM_STOCK_MODEL_INFOS && CModelInfo::GetModelInfo(nModel))
         aModels.push_back(nModel);
 }
 
@@ -99,7 +99,7 @@ static void AddMaterialTxds(std::vector<int32>& aModels, const std::vector<SObje
 {
     for (const SObjectMaterial& material : materials)
     {
-        if (material.bText || material.nModel == 0 || material.nModel >= NUM_MODEL_INFOS || !CModelInfo::GetModelInfo(material.nModel))
+        if (material.bText || material.nModel == 0 || material.nModel >= NUM_STOCK_MODEL_INFOS || !CModelInfo::GetModelInfo(material.nModel))
             continue;
         const int32 nSlot = CTxdStore::FindTxdSlot(material.txd.c_str());
         if (nSlot >= 0 && !CTxdStore::GetTxd(nSlot) && CStreaming::IsObjectInCdImage(nSlot + RESOURCE_ID_TXD))

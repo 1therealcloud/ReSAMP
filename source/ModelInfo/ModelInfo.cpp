@@ -168,7 +168,7 @@ CStore<C2dEffect, NUM_2DEFFECTS>& CModelInfo::Get2dEffectStore()
 
 bool CModelInfo::IsVehicleOfType(int32 index, int32 VehicleType)
 {
-    if (index < 0 || index >= NUM_MODEL_INFOS)
+    if (index < 0 || index >= NUM_STOCK_MODEL_INFOS)
         return false;
     CBaseModelInfo* pModelInfo = GetModelInfo(index);
     return pModelInfo && pModelInfo->GetModelType() == MI_TYPE_VEHICLE && ((CVehicleModelInfo*)pModelInfo)->GetVehicleClass() == VehicleType;
@@ -178,9 +178,9 @@ bool CModelInfo::IsVehicleOfType(int32 index, int32 VehicleType)
 template <typename T, int SIZE>
 static T* AddModel(CStore<T, SIZE>& store, int32 index, const char* pType)
 {
-    if (index < 0 || index >= NUM_MODEL_INFOS)
+    if (index < 0 || index >= NUM_STOCK_MODEL_INFOS)
     {
-        CFileMgr::LogError("%s model %d isn't added: ids go from 0 to %d", pType, index, NUM_MODEL_INFOS - 1);
+        CFileMgr::LogError("%s model %d isn't added: ids go from 0 to %d", pType, index, NUM_STOCK_MODEL_INFOS - 1);
         return NULL;
     }
 

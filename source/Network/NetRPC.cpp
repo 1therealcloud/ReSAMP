@@ -366,7 +366,7 @@ static void Apply(const SClientCheck& call)
     switch (call.nType)
     {
         case 0x46:            // model info
-            if (dwArg < NUM_MODEL_INFOS)
+            if (dwArg < NUM_STOCK_MODEL_INFOS)
             {
                 CBaseModelInfo* pInfo = CModelInfo::GetModelInfo((int)dwArg);
                 if (pInfo)
@@ -399,7 +399,7 @@ static void Apply(const SClientCheck& call)
             break;
         }
         case 0x47:            // collision model
-            if (dwArg < NUM_MODEL_INFOS && CModelInfo::GetModelInfo((int)dwArg))
+            if (dwArg < NUM_STOCK_MODEL_INFOS && CModelInfo::GetModelInfo((int)dwArg))
             {
                 if (LoadModel((int)dwArg))
                 {

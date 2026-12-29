@@ -368,7 +368,7 @@ void CTextDraw::DrawText()
 
 static bool IsPedModel(int model)
 {
-    if (model < 0 || model > 30000 || model >= NUM_MODEL_INFOS)
+    if (model < 0 || model > 30000 || model >= NUM_STOCK_MODEL_INFOS)
         return false;
     CBaseModelInfo* info = CModelInfo::GetModelInfo(model);
     return info && info->GetModelType() == MI_TYPE_PED;
@@ -376,7 +376,7 @@ static bool IsPedModel(int model)
 
 static bool HasModelInfo(int model)
 {
-    return model >= 0 && model < NUM_MODEL_INFOS && CModelInfo::GetModelInfo(model) != nullptr;
+    return model >= 0 && model < NUM_STOCK_MODEL_INFOS && CModelInfo::GetModelInfo(model) != nullptr;
 }
 
 void CTextDraw::PrepareModelPreview()

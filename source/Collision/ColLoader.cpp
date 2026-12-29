@@ -321,7 +321,7 @@ static bool ReadRecord(uint8*& pBuffer, uint32& size, tColRecord& record)
 
 static CBaseModelInfo* GetModelById(const SColRecord& record)
 {
-    if (record.modelId >= NUM_MODEL_INFOS)
+    if (record.modelId >= NUM_STOCK_MODEL_INFOS)
         return NULL;
 
     CBaseModelInfo* pModel = CModelInfo::GetModelInfo(record.modelId);

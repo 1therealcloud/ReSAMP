@@ -1407,7 +1407,7 @@ int8 CRunningScript::ProcessCommands1600To1699(int32 CurrCommand)
 
             CustomPlateString[8] = 0;
 
-            pModelInfo = (uint32)ScriptParams[0] < NUM_MODEL_INFOS ? CModelInfo::GetModelInfo(ScriptParams[0]) : NULL;
+            pModelInfo = (uint32)ScriptParams[0] < NUM_STOCK_MODEL_INFOS ? CModelInfo::GetModelInfo(ScriptParams[0]) : NULL;
 
             if (pModelInfo)
             {

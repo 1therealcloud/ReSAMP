@@ -567,7 +567,7 @@ CVehicleModelInfo::CVehicleStructure::~CVehicleStructure()
 void CVehicleModelInfo::ClearVehicleUpgrades()
 {
     ms_linkedUpgrades.m_number = 0;
-    for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
+    for (int32 i = 0; i < NUM_STOCK_MODEL_INFOS; i++)
     {
         CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(i);
         if (!pModelInfo || pModelInfo->GetModelType() != MI_TYPE_VEHICLE)

@@ -271,7 +271,7 @@ public:
 
     const char* GetVehicleName(int32_t model) override
     {
-        CBaseModelInfo* pModelInfo = (uint32)model < NUM_MODEL_INFOS ? CModelInfo::GetModelInfo(model) : NULL;
+        CBaseModelInfo* pModelInfo = (uint32)model < NUM_STOCK_MODEL_INFOS ? CModelInfo::GetModelInfo(model) : NULL;
         return pModelInfo && pModelInfo->GetModelType() == MI_TYPE_VEHICLE ? ((CVehicleModelInfo*)pModelInfo)->GetGameName() : NULL;
     }
 
@@ -616,12 +616,12 @@ public:
 
     bool IsModelLoaded(int32_t model) override
     {
-        return model >= 0 && model < NUM_MODEL_INFOS && CStreaming::HasModelLoaded(model);
+        return model >= 0 && model < NUM_STOCK_MODEL_INFOS && CStreaming::HasModelLoaded(model);
     }
 
     void ReleaseModel(int32_t model) override
     {
-        if (model >= 0 && model < NUM_MODEL_INFOS && CModelInfo::GetModelInfo(model))
+        if (model >= 0 && model < NUM_STOCK_MODEL_INFOS && CModelInfo::GetModelInfo(model))
             CStreaming::SetMissionDoesntRequireModel(model);
     }
 };

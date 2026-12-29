@@ -28,9 +28,11 @@ class CWeaponModelInfo;
 #define MODELID_BODYPART_1 380
 #define MODELID_BODYPART_2 381
 
-#define NUM_MODEL_INFOS 20000
+#define NUM_STOCK_MODEL_INFOS 20000             // the game's with sa-mp's limit, the ide files' ids end here
+#define NUM_CUSTOM_MODEL_INFOS 10000            // 0.3.DL's custom models, past them
+#define NUM_MODEL_INFOS (NUM_STOCK_MODEL_INFOS + NUM_CUSTOM_MODEL_INFOS)
 
-#define NUM_ATOMIC_MODEL_INFOS 20000            // SA-MP custom model capacity
+#define NUM_ATOMIC_MODEL_INFOS NUM_STOCK_MODEL_INFOS            // SA-MP custom model capacity
 #define NUM_DAMAGE_ATOMIC_MODEL_INFOS 70
 #define NUM_LOD_ATOMIC_MODEL_INFOS 1
 #define NUM_TIME_MODEL_INFOS 169
@@ -38,8 +40,8 @@ class CWeaponModelInfo;
 #define NUM_WEAPON_MODEL_INFOS 51
 #define NUM_CLUMP_MODEL_INFOS 92
 #define NUM_VEHICLE_MODEL_INFOS 212
-#define NUM_PED_MODEL_INFOS 20000            // SA-MP custom ped model capacity
-#define NUM_2DEFFECTS 100                    // the 2d effects the models' own effects come from (ms_2dEffectStore)
+#define NUM_PED_MODEL_INFOS NUM_STOCK_MODEL_INFOS            // SA-MP custom ped model capacity
+#define NUM_2DEFFECTS 100                                    // the 2d effects the models' own effects come from (ms_2dEffectStore)
 
 #define CAR_PART_LOD_DISTANCE 80.0f            // initialise's LOD distance for the car parts and body parts above
 

@@ -1500,7 +1500,7 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
                 CStreaming::Init();
                 CColStore::LoadAllBoundingBoxes();
 
-                for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
+                for (int32 i = 0; i < NUM_STOCK_MODEL_INFOS; i++)
                 {
                     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(i);
                     if (pModelInfo)

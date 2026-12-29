@@ -1280,7 +1280,7 @@ bool NetGetStatsHeader(char* buffer, int size)
             }
         }
         // the model slots from 1000 that have no model info
-        for (int i = 1000; i < NUM_MODEL_INFOS; i++)
+        for (int i = 1000; i < NUM_STOCK_MODEL_INFOS; i++)
         {
             if (!CModelInfo::GetModelInfo(i))
                 dwFreeIDEs++;
