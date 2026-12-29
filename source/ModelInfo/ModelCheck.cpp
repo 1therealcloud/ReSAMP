@@ -44,11 +44,10 @@ enum
     CHUNK_SPECULAR_MATERIAL = 0x253F2F6,
     CHUNK_2D_EFFECT = 0x253F2F8,
     CHUNK_NIGHT_COLORS = 0x253F2F9,
-    CHUNK_COLLISION = 0x253F2FA,
     CHUNK_REFLECTION_MATERIAL = 0x253F2FC,
     CHUNK_BREAKABLE = 0x253F2FD,
     CHUNK_FRAME_NAME = 0x253F2FE,
-    CHUNK_SAMP_COLLISION = 0x253F2FF,            // 0.3.DL's, the game has no plugin for it
+    CHUNK_SAMP_COLLISION = 0x253F2FF,            // 0.3.DL's. the game's own, 0x253F2FA, isn't used by sa-mp either
 };
 
 #define VERSION_WITH_GEOMETRY_LIST 0x30400
@@ -272,7 +271,7 @@ bool CClumpCheck::Read()
         if (!ReadLight())
             return false;
     if (!r.ReadExtension([&](uint32 nType, uint32 nData) {
-            if (nType != CHUNK_COLLISION && nType != CHUNK_SAMP_COLLISION)
+            if (nType != CHUNK_SAMP_COLLISION)
                 return false;
             ReadCollision(nData);
             return true;
