@@ -240,7 +240,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     m_iSpawnsAvailable = 0;
     m_bUpdateCameraTarget = false;
     m_bShowNameTagStatus = !(g_pConfig && g_pConfig->GetIntValue("nonametagstatus"));
-    m_dwLastConnectAttempt = TickCount();
+    m_dwLastConnectAttempt = 0;
     m_dwLastScoreUpdate = 0;
     m_iGameState = GAMESTATE_WAIT_CONNECT;
     m_bLanMode = false;
@@ -549,6 +549,7 @@ void CNetGame::Disconnect()
     CRpcQueue::Clear();
     LeaveServer();
     m_iGameState = GAMESTATE_NONE;
+    m_dwLastConnectAttempt = 0;
 }
 
 void CNetGame::OnConnectionLost()
@@ -594,9 +595,12 @@ void CNetGame::OnDisconnected()
     CNetClient::Disconnect(2000);
 }
 
+// sa-mp tries every 3 seconds and waits as long before the first time
+static CConVar<int32> s_connectInterval("cl_connect_interval", 1000, 150, 3000, "Milliseconds between the attempts to connect to a server", CVAR_SAVE);
+
 void CNetGame::Connect()
 {
-    if (TickCount() - m_dwLastConnectAttempt > 3000)
+    if (m_dwLastConnectAttempt == 0 || TickCount() - m_dwLastConnectAttempt >= (uint32)s_connectInterval.Get())
     {
         if (pChatWindow)
             pChatWindow->AddDebugMessage("Connecting to %s:%d...", m_szHostOrIp, m_iPort);

@@ -71,6 +71,7 @@ The names' beginnings tell what they are about:
 | `cl_fps_max_unfocused` | the most when another window has the focus, 60 by default, 0 for no limit of its own |
 | `cl_reflex` | NVIDIA Reflex |
 | `cl_charset` | the charset of the servers' texts |
+| `cl_connect_interval` | milliseconds between the attempts to connect to a server, 150 to 3000 |
 | `cl_remote_tickrate` | how often a second the remote players are updated |
 | `vid_windowed`, `vid_borderless`, `vid_topmost` | the window |
 | `dbg_overlay` | frame times, memory, pools, culling |
