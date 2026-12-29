@@ -9,6 +9,7 @@
 #include "../Core/Maths/Maths.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Radar.h"
+#include "../GUI/Menu/ExtraSettings.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
@@ -1083,7 +1084,11 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
     GetPlayerData()->m_fAttackButtonCounter = 0.0f;
 
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->GetWeaponType(), GetWeaponSkill());
-    GetWeapon()->m_nAmmoInClip = MIN(GetWeapon()->m_nAmmoTotal, (int32)pWeaponInfo->GetWeaponAmmo());
+    int32 nFullClip = MIN(GetWeapon()->m_nAmmoTotal, (int32)pWeaponInfo->GetWeaponAmmo());
+    if (CExtraSettings::Get(EXTRA_SETTING_SWITCH_RELOAD) != 0)
+        GetWeapon()->m_nAmmoInClip = nFullClip;
+    else
+        GetWeapon()->m_nAmmoInClip = MIN(GetWeapon()->m_nAmmoInClip, nFullClip);
 
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM))
         ClearWeaponTarget();

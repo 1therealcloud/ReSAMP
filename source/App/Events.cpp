@@ -7,6 +7,7 @@
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/DXUTGui.h"
 #include "../GUI/Gui.h"
+#include "../GUI/Menu/ExtraSettings.h"
 #include "../GUI/Menu/ImGuiMenu.h"
 #include "../GUI/WinTypes.h"
 #include "../Peds/Input/ControllerConfig.h"
@@ -150,6 +151,10 @@ static void WindowFocused(bool focused)
         if (!CImGuiMenu::IsOpen())
             SDL_HideCursor();
         ForegroundApp = TRUE;
+        // as single player: the pause menu on the next frame (sa-mp took it out), but not over a dialog or a cursor
+        if (CExtraSettings::Get(EXTRA_SETTING_FOCUS_MENU) != 0 && gGameState == GS_PLAYING_GAME && !FrontEndMenuManager.m_field5c && !CImGuiMenu::IsOpen() && pDialog &&
+            !GuiTakesEscape() && !GuiGetCursorMode())
+            FrontEndMenuManager.m_field33 = true;
     }
 
     CPad::GetPad(0)->Clear(false, true);

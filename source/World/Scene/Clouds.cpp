@@ -98,6 +98,12 @@ void CClouds::Update()
     IndividualRotation += 60.0f * (CTimer::GetTimeStep() * CWeather::Wind * 0.5f + 0.3f);
 }
 
+// whether the game's own clouds are drawn: not under the cloud layer or the skybox, nor when they're off
+static bool HasGameClouds()
+{
+    return !IsCloudLayerEnabled() && !IsRealSkyboxEnabled() && CExtraSettings::Get(EXTRA_SETTING_CLOUDS) != SKY_NO_CLOUDS;
+}
+
 void CClouds::Render()
 {
     CRenderZone zone("CClouds::Render");
@@ -232,7 +238,7 @@ void CClouds::Render()
     }
 
     const float Cloudness =
-        IsCloudLayerEnabled() || IsRealSkyboxEnabled() ? 0.0f : 1.0f - MAX(g_view.weather.ExtraSunnyness, MAX(g_view.weather.Foggyness, g_view.weather.CloudCoverage));
+        !HasGameClouds() ? 0.0f : 1.0f - MAX(g_view.weather.ExtraSunnyness, MAX(g_view.weather.Foggyness, g_view.weather.CloudCoverage));
     const uint8 CloudRed = g_view.colours.m_nLowCloudsRed * Cloudness;
     const uint8 CloudGreen = g_view.colours.m_nLowCloudsGreen * Cloudness;
     const uint8 CloudBlue = g_view.colours.m_nLowCloudsBlue * Cloudness;
@@ -518,7 +524,7 @@ void CClouds::RenderSkyPolys()
 void CClouds::RenderBottomFromHeight()
 {
     CRenderZone zone("CClouds::RenderBottomFromHeight");
-    if (IsCloudLayerEnabled() || IsRealSkyboxEnabled())
+    if (!HasGameClouds())
         return;
     int32 i, Alpha2;
     float OurWindShift, HeightDiff, Distance, VecToY, VecToX, CloudSize;
@@ -973,7 +979,7 @@ float CClouds::VolumetricCloudsGetMaxDistance()
 void CClouds::VolumetricCloudsRender()
 {
     CRenderZone zone("CClouds::VolumetricCloudsRender");
-    if (IsCloudLayerEnabled() || IsRealSkyboxEnabled())
+    if (!HasGameClouds())
         return;
     if (g_view.area != AREA_MAIN_MAP || g_view.playerArea != AREA_MAIN_MAP)
         return;
