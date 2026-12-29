@@ -167,12 +167,12 @@ static bool ReadRange(RakNet::BitStream& bs, void* pFirst, void* pEnd)
 static bool ReadStatistics(RakNet::BitStream& bs, RakNetStatisticsStruct& stats)
 {
     return ReadRange(bs, &stats.messageSendBuffer, &stats.acknowlegementsPending + 1) && ReadRange(bs, &stats.acknowlegementBitsSent, &stats.packetsSent + 1) &&
-           ReadRange(bs, &stats.encryptionBitsSent, &stats.internalOutputQueueSize + 1) && ReadRange(bs, &stats.bitsPerSecond, &stats.field_124 + 1);
+           ReadRange(bs, &stats.encryptionBitsSent, &stats.internalOutputQueueSize + 1) && ReadRange(bs, &stats.bitsPerSecond, &stats.acksPerSecond + 1);
 }
 static_assert(offsetof(RakNetStatisticsStruct, acknowlegementsPending) + 4 == 0x7C &&
                   offsetof(RakNetStatisticsStruct, packetsSent) + 4 - offsetof(RakNetStatisticsStruct, acknowlegementBitsSent) == 0x34 &&
                   offsetof(RakNetStatisticsStruct, internalOutputQueueSize) + 4 - offsetof(RakNetStatisticsStruct, encryptionBitsSent) == 0x54 &&
-                  offsetof(RakNetStatisticsStruct, field_124) + 4 - offsetof(RakNetStatisticsStruct, bitsPerSecond) == 0x24,
+                  offsetof(RakNetStatisticsStruct, acksPerSecond) + 4 - offsetof(RakNetStatisticsStruct, bitsPerSecond) == 0x24,
               "the parts of the server's statistics have to be 0x128 bytes together");
 
 bool SSetPlayerName::Read(RakNet::BitStream& bs)
