@@ -709,6 +709,9 @@ bool CFontFace::Create(int height, int width, int weight, bool symbolCharset, bo
         if (!m_face->charmap && m_face->num_charmaps)
             FT_Set_Charmap(m_face, m_face->charmaps[0]);
     }
+    // webdings and the like are symbols whatever charset is asked for, as in gdi
+    if (m_face->charmap && m_face->charmap->encoding == FT_ENCODING_MS_SYMBOL)
+        m_bSymbol = true;
 
     TT_OS2* os2 = (TT_OS2*)FT_Get_Sfnt_Table(m_face, FT_SFNT_OS2);
     TT_HoriHeader* hhea = (TT_HoriHeader*)FT_Get_Sfnt_Table(m_face, FT_SFNT_HHEA);
@@ -795,10 +798,15 @@ bool CFontFace::Create(int height, int width, int weight, bool symbolCharset, bo
 unsigned int CFontFace::GetGlyphIndex(uint32_t codepoint)
 {
     FT_UInt index = FT_Get_Char_Index(m_face, codepoint);
-    // symbol fonts keep their glyphs in the f0xx private range
-    if (!index && m_bSymbol && codepoint < 0x100)
-        index = FT_Get_Char_Index(m_face, 0xf000 | codepoint);
-    return index;
+    if (index || !m_bSymbol)
+        return index;
+    // symbol fonts keep their glyphs in the f0xx private range, by the byte the server sent
+    char utf8[UTF8_MAX_CHAR + 1] = {};
+    char byte[UTF8_MAX_CHAR + 1];
+    Utf8Encode(codepoint, utf8);
+    if (codepoint >= 0x80 && Utf8ToServer(utf8, byte, sizeof(byte)) == 1 && byte[0] != '?')
+        codepoint = (uint8_t)byte[0];
+    return codepoint < 0x100 ? FT_Get_Char_Index(m_face, 0xf000 | codepoint) : 0;
 }
 
 bool CFontFace::RenderGlyph(uint32_t codepoint, FontFaceGlyph& glyph)
