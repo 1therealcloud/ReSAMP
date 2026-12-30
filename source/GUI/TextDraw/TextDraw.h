@@ -2,8 +2,6 @@
 
 #include "../WinTypes.h"
 
-#include <stddef.h>
-
 #define MAX_TEXT_DRAW_TEXTURES 200
 
 #pragma pack(push, 1)
@@ -24,13 +22,15 @@ struct TextDrawTransmit
     float zoom;
     short vehicleColor1, vehicleColor2;
 };
+#pragma pack(pop)
+VALIDATE_SIZE(TextDrawTransmit, 63);
 
 // colours are kept in CRGBA byte order, as sent
 struct TextDrawData
 {
     float letterWidth, letterHeight;
     uint32 letterColor;
-    uint8 unknown0c, centered, box;
+    uint8 centered, box;
     float lineWidth, lineHeight;
     uint32 boxColor;
     uint8 proportional;
@@ -38,7 +38,6 @@ struct TextDrawData
     uint8 shadow, outline, alignLeft, alignRight;
     uint32 style;
     float x, y;
-    uint8 unknown30[8];
     uint32 parameter1, parameter2;
     int textureSlot;
     uint8 selectable;
@@ -51,10 +50,8 @@ struct TextDrawData
 struct TextDrawState
 {
     char text[801];
-    char processedText[801];
-    uint8 unknown642[801];
+    char processedText[801 * 2];            // room for the names of the ~k~ keys
     TextDrawData format;
-    uint8 unknown9be;
     uint8 hasSelectableRect, hasKeyCodes;
     RECT selectableRect;
     uint8 hovered;
@@ -77,14 +74,6 @@ public:
     void DrawTexture();
     void DrawText();
 };
-#pragma pack(pop)
-
-VALIDATE_SIZE(TextDrawTransmit, 63);
-VALIDATE_SIZE(TextDrawData, 91);
-VALIDATE_OFFSET(TextDrawData, textureSlot, 0x40);
-VALIDATE_OFFSET(TextDrawState, format, 0x963);
-VALIDATE_OFFSET(TextDrawState, hovered, 0x9d1);
-VALIDATE_SIZE(CTextDraw, 0x9d6);
 
 // texture slots shared by style 4 sprites and style 5 previews, each a CSprite2d's texture
 extern rw::Texture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];

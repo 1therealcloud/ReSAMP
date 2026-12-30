@@ -146,7 +146,6 @@ CTextDraw::CTextDraw(const TextDrawTransmit* info, const char* text)
     data.format.letterWidth = info->letterWidth;
     data.format.letterHeight = info->letterHeight;
     data.format.letterColor = info->letterColor;
-    data.format.unknown0c = 0;
     data.format.centered = (info->flags >> 3) & 1;
     data.format.box = info->flags & 1;
     data.format.lineWidth = info->lineWidth;

@@ -223,7 +223,6 @@ CModelPreview::CModelPreview()
     camera = nullptr;
     frame = nullptr;
     texture = nullptr;
-    unknown18 = 0;
     light = nullptr;
     colorRaster = nullptr;
     depthRaster = nullptr;
