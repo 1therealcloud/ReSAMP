@@ -369,12 +369,16 @@ void CObject::ProcessControl()
 
     if (!GetIsStuck() && !GetIsStatic() && !m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics && !m_nPhysicalFlags.bPoolBallPhysics)
     {
-        m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
-        m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
-        if (m_vecAverageMoveSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()) &&
-            m_vecAverageTurnSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()))
+        // averaged, limited and counted as at 30 fps, as the cars: per frame an object could stop in the middle of a
+        // fall at a high frame rate, or never come under the limit
+        float fAverageShare = 1.0f - CMaths::Pow(0.5f, CTimer::GetTimeStepRatio30());
+        m_vecAverageMoveSpeed += (m_vecMoveSpeed - m_vecAverageMoveSpeed) * fAverageShare;
+        m_vecAverageTurnSpeed += (m_vecTurnSpeed - m_vecAverageTurnSpeed) * fAverageShare;
+        if (m_vecAverageMoveSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * TIMER_STEP_AT_30FPS) && m_vecAverageTurnSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * TIMER_STEP_AT_30FPS) &&
+            // and not just hit: the averages take a while to show it, at 30 fps they'd have half of it by now
+            m_vecMoveSpeed.MagnitudeSqr() < CMaths::Sqr(2.0f * 0.003f * TIMER_STEP_AT_30FPS) && m_vecTurnSpeed.MagnitudeSqr() < CMaths::Sqr(2.0f * 0.003f * TIMER_STEP_AT_30FPS))
         {
-            m_nNoOfStaticFrames++;
+            m_nNoOfStaticFrames += (uint8)MIN(CTimer::GetTicks30(), 10u);
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES && !GetNeverGoStatic())
             {
                 m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;

@@ -743,6 +743,14 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector& vecDirec
     return true;
 }
 
+// the speeds an entity started its frame with: what's been added to them since is the frame's own
+static struct
+{
+    const CPhysical* pPhysical;
+    uint32 nFrame;
+    CVector vecMoveSpeed, vecTurnSpeed;
+} s_FrameStart;
+
 bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector& vecDirection, CVector& vecOffset, CVector& vecSpeed)
 {
     float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
@@ -750,6 +758,7 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
 
     float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
     float fImpulseMagnitude = fDampeningScalar * timeStep;
+    float fAddedSpeed = 0.0f;
 
     if (m_nPhysicalFlags.bExtraHeavy)
         fImpulseMagnitude *= 2.0f;
@@ -767,9 +776,19 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
             fShare30 *= 2.0f;
         fShare30 = CMaths::Clamp(fShare30, -DAMPING_LIMIT_IN_FRAME, DAMPING_LIMIT_IN_FRAME);
         fImpulseMagnitude = 1.0f - CMaths::Pow(1.0f - fShare30, timeStep / TIMER_STEP_AT_30FPS);
+
+        // a 30 fps frame's share is taken off the frame's own springs and gravity too, so in a corner or under the
+        // brakes the springs have to push that much harder and the body leans further. a shorter frame's smaller share
+        // left a car stiffer: what this frame has added loses the whole 30 fps share
+        if (s_FrameStart.pPhysical == this && s_FrameStart.nFrame == CTimer::m_FrameCounter)
+        {
+            CVector vecAdded =
+                m_vecMoveSpeed - s_FrameStart.vecMoveSpeed + CrossProduct(m_vecTurnSpeed - s_FrameStart.vecTurnSpeed, vecOffset - Multiply3x3(GetMatrix(), m_vecCOM));
+            fAddedSpeed = DotProduct(vecAdded, vecDirection) * (fShare30 - fImpulseMagnitude);
+        }
     }
 
-    fImpulseMagnitude = -fSpeedAlongDirection * fImpulseMagnitude;
+    fImpulseMagnitude = -fSpeedAlongDirection * fImpulseMagnitude - fAddedSpeed;
 
     if (fImpulseMagnitude > 0.0f && trueSpeed + fImpulseMagnitude > 0.0f)
     {
@@ -2165,6 +2184,8 @@ void CPhysical::ApplyFriction()
 
 void CPhysical::ProcessControl()
 {
+    s_FrameStart = {this, CTimer::m_FrameCounter, m_vecMoveSpeed, m_vecTurnSpeed};
+
     if (!GetIsTypePed())
         m_nPhysicalFlags.bIsInWater = false;
     SetHasContacted(false);
@@ -2190,14 +2211,15 @@ void CPhysical::ProcessControl()
 
 // a ped's push on a vehicle or an object. a walking ped's speed is set again each frame, so its push repeats every frame: per
 // second as at 30 fps. but the tyres of a standing car take all of its speed away each frame, so it always gets at least as
-// fast as a push at 30 fps makes a standing one. that part acts at the height where it's taken away again, on the ground
-// under the tyres: from higher up the two tilt the car, the more the higher the frame rate
+// fast as a push at 30 fps makes a standing one. one that comes towards the ped is only braked, per second as at 30 fps. that
+// part acts at the height where it's taken away again, else the two would tilt the car: on the ground under the tyres
 static void ApplyPedPush(CPhysical* pPhysical, const CVector& vecForce, const CVector& vecOffset, const CVector& vecCOM, float fSpeed, float fPushedSpeed,
                          float fStandingPushedSpeed)
 {
     const float fShare = CMaths::Min(1.0f, CTimer::GetTimeStepRatio30());
     const float fPush = fPushedSpeed - fSpeed;
-    const float fExtra = fPush != 0.0f ? CMaths::Clamp((fStandingPushedSpeed - fSpeed) / fPush, fShare, 1.0f) - fShare : 0.0f;
+    const float fFrom = fSpeed * fPush < 0.0f ? 0.0f : fSpeed;
+    const float fExtra = fPush != 0.0f ? CMaths::Clamp((fStandingPushedSpeed - fFrom) / fPush, fShare, 1.0f) - fShare : 0.0f;
     pPhysical->ApplyForce(vecForce * fShare, vecOffset, true);
     if (fExtra > 0.0f)
     {

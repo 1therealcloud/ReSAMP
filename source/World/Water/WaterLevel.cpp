@@ -2476,6 +2476,14 @@ void CWaterLevel::RenderBoatWakes()
     RenderAndEmptyRenderBuffer();
 }
 
+// how bright a boat's wake is, up to 1 by day: as white as by day it glowed on the dark water at night. from the water's
+// colour of the time and weather
+static float GetWakeBrightness()
+{
+    float fWater = (CTimeCycle::GetWaterRed() + CTimeCycle::GetWaterGreen() + CTimeCycle::GetWaterBlue() + CTimeCycle::GetWaterAlpha()) / (4.0f * 255.0f);
+    return CMaths::Min(1.0f, (fWater * fWater + 0.1f) * 2.0f);
+}
+
 void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D& vecC, CVector2D& vecD, float& fWidthA, float& fWidthB, float& fAlphaA, float& fAlphaB,
                                     float& fWakeZ)
 {
@@ -2487,6 +2495,12 @@ void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D&
     const float fLocalXAdd = 3072.0f;
     const float fLocalYAdd = 3072.0f;
 
+    // the middle stays, it's faint
+    const float fBrightness = GetWakeBrightness();
+    float aFade[5];
+    for (int32 i = 0; i < 5; i++)
+        aFade[i] = aAlphaFade[i] * (i == 2 ? 1.0f : fBrightness);
+
     for (int32 nCurrentSlice = 0; nCurrentSlice < 4; nCurrentSlice++)
     {
         if (TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE - 6 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE - 4)
@@ -2494,10 +2508,10 @@ void CWaterLevel::RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D&
             RenderAndEmptyRenderBuffer();
         }
 
-        TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor(255, 255, 255, (uint8)(fAlphaA * aAlphaFade[nCurrentSlice]));
-        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(255, 255, 255, (uint8)(fAlphaA * aAlphaFade[nCurrentSlice + 1]));
-        TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor(255, 255, 255, (uint8)(fAlphaB * aAlphaFade[nCurrentSlice + 1]));
-        TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setColor(255, 255, 255, (uint8)(fAlphaB * aAlphaFade[nCurrentSlice]));
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor(255, 255, 255, (uint8)(fAlphaA * aFade[nCurrentSlice]));
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(255, 255, 255, (uint8)(fAlphaA * aFade[nCurrentSlice + 1]));
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor(255, 255, 255, (uint8)(fAlphaB * aFade[nCurrentSlice + 1]));
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setColor(255, 255, 255, (uint8)(fAlphaB * aFade[nCurrentSlice]));
 
         fCurrentWakeFractionA = nCurrentSlice * 0.25f;
         fCurrentWakeFractionB = (nCurrentSlice + 1) * 0.25f;

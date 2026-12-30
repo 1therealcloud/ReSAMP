@@ -3572,6 +3572,17 @@ void CCamera::UpdateTargetEntity()
             CLEAR_REFERENCE(pTargetEntity);
             pTargetEntity = FindPlayerVehicle();
             REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+
+            // a server puts the player from one car right into another: no transition starts, and the camera went on
+            // watching the car left behind
+            CCam& cam = Cams[ActiveCam];
+            if (m_uiTransitionState == 0 && cam.CamTargetEntity && cam.CamTargetEntity != pTargetEntity && cam.CamTargetEntity->GetIsTypeVehicle())
+            {
+                CLEAN_UP_REFERENCE(cam.CamTargetEntity, &cam.CamTargetEntity);
+                cam.CamTargetEntity = pTargetEntity;
+                REGISTER_REFERENCE(cam.CamTargetEntity, &cam.CamTargetEntity);
+                cam.ResetStatics = true;
+            }
         }
 
         bool bTargetCarIsLocked = true;
@@ -4111,12 +4122,18 @@ void CCamera::InitialiseScriptableComponents()
     m_bFOVScript = false;
 }
 
+// how far along a script's move of the camera is. one that takes no time is at its end, 0 / 0 made the camera's fov nan
+static float GetMoveProgress(double curTime, double startTime, double endTime)
+{
+    return endTime > startTime ? (float)((curTime - startTime) / (endTime - startTime)) : 1.0f;
+}
+
 void CCamera::ProcessVectorTrackLinear()
 {
     double curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_vectorTrackEndTime)
     {
-        float t = (curTime - m_vectorTrackStartTime) / (m_vectorTrackEndTime - m_vectorTrackStartTime);
+        float t = GetMoveProgress(curTime, m_vectorTrackStartTime, m_vectorTrackEndTime);
         ProcessVectorTrackLinear(t);
     }
     else if (m_bPersistCamLookAt)
@@ -4152,7 +4169,7 @@ void CCamera::ProcessVectorMoveLinear()
     double curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_vectorMoveEndTime)
     {
-        float t = (curTime - m_vectorMoveStartTime) / (m_vectorMoveEndTime - m_vectorMoveStartTime);
+        float t = GetMoveProgress(curTime, m_vectorMoveStartTime, m_vectorMoveEndTime);
         ProcessVectorMoveLinear(t);
     }
     else if (m_bPersistCamPos)
@@ -4187,7 +4204,7 @@ void CCamera::ProcessShake()
     double curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_shakeEndTime)
     {
-        float t = (curTime - m_shakeStartTime) / (m_shakeEndTime - m_shakeStartTime);
+        float t = GetMoveProgress(curTime, m_shakeStartTime, m_shakeEndTime);
         ProcessShake(t);
     }
 }
@@ -4197,7 +4214,7 @@ void CCamera::ProcessFOVLerp()
     double curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_FOVLerpEndTime)
     {
-        float t = (curTime - m_FOVLerpStartTime) / (m_FOVLerpEndTime - m_FOVLerpStartTime);
+        float t = GetMoveProgress(curTime, m_FOVLerpStartTime, m_FOVLerpEndTime);
         ProcessFOVLerp(t);
     }
     else if (m_bPersistFOV)
@@ -9003,6 +9020,7 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
     static float gAlphaTol = 0.0001f;
     static float gOldBeta = -9999.0f;
     static float gBetaTol = 0.0001f;
+    // what's too small to turn by is a 30 fps frame's, at a high frame rate the camera stopped short of its place
     const float fTolStep = MIN(1.0f, CTimer::GetTimeStepRatio30());
 
     float dA = gOldAlpha - Alpha;

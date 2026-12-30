@@ -113,6 +113,8 @@ enum VehiclePartPosn
 #define PLANE_AILERON_POSN 9
 #define PLANE_ELEVATOR_POSN 10
 #define PLANE_RUDDER_POSN 11
+// how far inside its wheel the inner one of double rear wheels (MF_DOUBLE_REAR_WHEELS) is, in the wheel's frame
+#define DOUBLE_WHEEL_OFFSET (0.25f * 1.15f)
 #define PLANE_WINGTIP_POSN 12
 #define FAKE_PLANE_TAILLIGHT_POSN 0
 #define FAKE_PLANE_LEFTLIGHT_POSN 1
