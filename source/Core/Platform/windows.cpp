@@ -685,6 +685,56 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     return s_previousFilter ? s_previousFilter(pointers) : EXCEPTION_CONTINUE_SEARCH;
 }
 
+#if !defined(_MSC_VER)
+// gcc has no __try: an access violation inside proc goes to this thread's jump. the vectored handler resumes at
+// GuardEscape, which jumps back to RunGuarded's frame (no unwinding)
+static thread_local void* s_guardJump[5];
+static thread_local bool s_bGuardActive;
+
+static void GuardEscape()
+{
+    __builtin_longjmp(s_guardJump, 1);
+}
+
+static LONG CALLBACK GuardHandler(PEXCEPTION_POINTERS pointers)
+{
+    if (!s_bGuardActive || pointers->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION)
+        return EXCEPTION_CONTINUE_SEARCH;
+    s_bGuardActive = false;
+    pointers->ContextRecord->Rsp = ((pointers->ContextRecord->Rsp - 256) & ~(DWORD64)15) - 8;
+    pointers->ContextRecord->Rip = (DWORD64)(uintptr_t)&GuardEscape;
+    return EXCEPTION_CONTINUE_EXECUTION;
+}
+
+static void RunGuardedBody(void (*proc)(void*), void* data, bool* pbOk)
+{
+    if (__builtin_setjmp(s_guardJump) == 0)
+    {
+        s_bGuardActive = true;
+        proc(data);
+        *pbOk = true;
+    }
+    else
+        *pbOk = false;
+}
+
+bool RunGuarded(void (*proc)(void*), void* data)
+{
+    static PVOID s_handler = AddVectoredExceptionHandler(1, GuardHandler);
+    (void)s_handler;
+
+    void* oldJump[5];
+    memcpy(oldJump, s_guardJump, sizeof(oldJump));
+    bool bOldActive = s_bGuardActive;
+
+    bool bOk = false;
+    RunGuardedBody(proc, data, &bOk);
+
+    memcpy(s_guardJump, oldJump, sizeof(oldJump));
+    s_bGuardActive = bOldActive;
+    return bOk;
+}
+#else
 bool RunGuarded(void (*proc)(void*), void* data)
 {
     __try
@@ -697,6 +747,7 @@ bool RunGuarded(void (*proc)(void*), void* data)
     }
     return true;
 }
+#endif
 
 bool ShowCrashReport(const char* title, const char* reason)
 {
