@@ -1064,7 +1064,7 @@ bool SSetPlayerVirtualWorld::Read(RakNet::BitStream& bs)
 bool SModelInfo::Read(RakNet::BitStream& bs)
 {
     ReadAll(bs, nIndex, nCount, nType, nWorld, nBaseModel, nModel, nDffCrc, nTxdCrc, nDffSize, nTxdSize, nHourOn, nHourOff);
-    return nIndex < nCount;
+    return true;
 }
 
 bool SRemoveModel::Read(RakNet::BitStream& bs)

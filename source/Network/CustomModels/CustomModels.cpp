@@ -131,16 +131,21 @@ void CCustomModels::RequestStop()
 
 void CCustomModels::AddRecord(const SModelInfo& info)
 {
-    if (info.nIndex >= CUSTOM_MODEL_MAX_RECORDS)
+    uint32 nIndex = info.nIndex;
+    // open.mp sends one added while it runs under the last one's index, the very first under -1. sa-mp's server under the next
+    if (nIndex >= info.nCount ||
+        (m_bRecordsComplete && nIndex == info.nCount - 1 && nIndex < m_Records.size() && m_Records[nIndex] && m_Records[nIndex]->info.nModel != info.nModel))
+        nIndex = (uint32)m_Records.size();
+    if (nIndex >= CUSTOM_MODEL_MAX_RECORDS)
         return;
-    if (info.nIndex >= m_Records.size())
-        m_Records.resize(info.nIndex + 1);
-    else if (m_Records[info.nIndex] && m_Records[info.nIndex]->bInGame)
-        CCustomModelSlots::Remove(m_Records[info.nIndex]->info.nModel);
-    m_Records[info.nIndex] = std::make_unique<SCustomModelRecord>();
-    m_Records[info.nIndex]->info = info;
+    if (nIndex >= m_Records.size())
+        m_Records.resize(nIndex + 1);
+    else if (m_Records[nIndex] && m_Records[nIndex]->bInGame)
+        CCustomModelSlots::Remove(m_Records[nIndex]->info.nModel);
+    m_Records[nIndex] = std::make_unique<SCustomModelRecord>();
+    m_Records[nIndex]->info = info;
     if (info.nBaseModel < 0 || info.nBaseModel > 20000)
-        m_Records[info.nIndex]->bFailed = true;
+        m_Records[nIndex]->bFailed = true;
 }
 
 void CCustomModels::DeleteRecord(uint32 nIndex)
@@ -156,7 +161,7 @@ void CCustomModels::DeleteRecord(uint32 nIndex)
 
 void CCustomModels::SetExpectedRecordCount(uint32 nCount)
 {
-    if (m_Records.size() != nCount)
+    if (m_Records.size() < nCount)
         return;
     m_bRecordsComplete = true;
     // one added later is to be here as well
