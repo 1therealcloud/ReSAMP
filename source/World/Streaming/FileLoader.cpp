@@ -46,6 +46,7 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+#include <vector>
 
 static int32 gpRelatedModelInfoIndex;
 
@@ -140,6 +141,11 @@ CEntity* CFileLoader::LoadObjectInstance(CFileObjectInstance* pObject, const cha
     if (pModel->IsDynamic())
     {
         pEntity = new CDummyObject;
+        if (pEntity == NULL)
+        {
+            CFileMgr::LogError("map object isn't added: no room for another dummy, model %d", pObject->instanceIndex);
+            return NULL;
+        }
         pEntity->SetModelIndexNoCreate(pObject->instanceIndex);
         if (CGlass::IsObjectGlass(pEntity) && !CGlass::GlassObjectKeepsOwnModel(pEntity))
             pEntity->m_nFlags.bIsVisible = false;
@@ -151,6 +157,11 @@ CEntity* CFileLoader::LoadObjectInstance(CFileObjectInstance* pObject, const cha
         else
             pEntity = new CBuilding;
 
+        if (pEntity == NULL)
+        {
+            CFileMgr::LogError("map object isn't added: no room for another building, model %d", pObject->instanceIndex);
+            return NULL;
+        }
         pEntity->SetModelIndexNoCreate(pObject->instanceIndex);
 
         if (pModel->GetDontCastShadowsOn())
@@ -714,7 +725,8 @@ void CFileLoader::LoadAudioZone(const char* pLine)
     }
 }
 
-static CEntity* gpLoadedBuildings[4096];
+static std::vector<CEntity*> gLoadedBuildings;
+// how many of them are this file's own
 static int32 gNumLoadedBuildings;
 
 static void AddBuildingInstancesToWorld(uint32 extra)
@@ -726,11 +738,11 @@ static void AddBuildingInstancesToWorld(uint32 extra)
     // an instance's LOD index counts this file's instances
     for (i = 0; i < gNumLoadedBuildings; i++)
     {
-        pEntity = gpLoadedBuildings[i];
+        pEntity = gLoadedBuildings[i];
         // one whose model isn't there keeps its place, the LOD indices count it
         if (!pEntity)
             continue;
-        pLod = pEntity->GetLodIndex() != -1 ? gpLoadedBuildings[pEntity->GetLodIndex()] : NULL;
+        pLod = pEntity->GetLodIndex() >= 0 && pEntity->GetLodIndex() < gNumLoadedBuildings ? gLoadedBuildings[pEntity->GetLodIndex()] : NULL;
         pEntity->SetLod(pLod);
         if (pLod)
             pLod->AddLodChild();
@@ -739,7 +751,7 @@ static void AddBuildingInstancesToWorld(uint32 extra)
     // extra: the related IPLs' instances SetupRelatedIpls put after this file's
     for (i = 0; (uint32)i < gNumLoadedBuildings + extra; i++)
     {
-        pEntity = gpLoadedBuildings[i];
+        pEntity = gLoadedBuildings[i];
         if (!pEntity)
             continue;
 
@@ -776,7 +788,7 @@ static void AddBuildingInstancesToWorld(uint32 extra)
 
     for (i = 0; i < gNumLoadedBuildings; i++)
     {
-        pEntity = gpLoadedBuildings[i];
+        pEntity = gLoadedBuildings[i];
         if (pEntity)
             CWorld::Add(pEntity);
     }
@@ -903,7 +915,8 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
     char pedtype[24];
     char pedstats[24];
     CPedModelInfo* pModel;
-    AssocGroupId animGrp = (AssocGroupId)CAnimManager::GetNumAnimAssocDefinitions();
+    // -1: none of that name
+    int32 animGrp = -1;
     uint32 bDrivesCars, Flags;
     int32 radio1, radio2;
     char audioPedType[20];
@@ -929,12 +942,17 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
     {
         if (!strcmp(animtype, CAnimManager::GetAnimGroupName((AssocGroupId)i)))
         {
-            animGrp = (AssocGroupId)i;
+            animGrp = i;
             break;
         }
     }
+    if (animGrp == -1)
+    {
+        CFileMgr::LogError("ped model %d: there's no animation group %s, the default one is used", id, animtype);
+        animGrp = 0;
+    }
 
-    pModel->SetMotionAnimGroup(animGrp);
+    pModel->SetMotionAnimGroup((AssocGroupId)animGrp);
     pModel->SetCanDriveCars(bDrivesCars);
     pModel->SetFlags(Flags);
     pModel->SetRadioStations(radio1 + 1, radio2 + 1);
@@ -1247,6 +1265,7 @@ void CFileLoader::LoadScene(const char* pFilename)
     CEntity* pEntity;
     FILE* id;
 
+    gLoadedBuildings.clear();
     gNumLoadedBuildings = 0;
 
     id = CFileMgr::OpenFile(CModData::GetPath(pFilename), "rb");
@@ -1296,7 +1315,8 @@ void CFileLoader::LoadScene(const char* pFilename)
                 {
                     case LOADING_INSTANCES:
                         pEntity = LoadObjectInstance(pLine);
-                        gpLoadedBuildings[gNumLoadedBuildings++] = pEntity;
+                        gLoadedBuildings.push_back(pEntity);
+                        gNumLoadedBuildings++;
                         break;
                     case LOADING_MULTIBUILDINGS:
                         break;
@@ -1349,11 +1369,11 @@ void CFileLoader::LoadScene(const char* pFilename)
             {
                 CEntity** pEntityArray = CIplStore::GetIplEntityIndexArray(iplIndex);
                 for (int32 i = 0; i < gNumLoadedBuildings; i++)
-                    pEntityArray[i] = gpLoadedBuildings[i];
+                    pEntityArray[i] = gLoadedBuildings[i];
             }
         }
 
-        int32 num = CIplStore::SetupRelatedIpls(pFilename, iplIndex, &gpLoadedBuildings[gNumLoadedBuildings]);
+        int32 num = CIplStore::SetupRelatedIpls(pFilename, iplIndex, gLoadedBuildings);
         AddBuildingInstancesToWorld(num);
         CIplStore::RemoveRelatedIpls(iplIndex);
     }
@@ -1385,6 +1405,9 @@ void CFileLoader::LoadEntryExit(const char* pLine)
     }
 
     int32 index = CEntryExitManager::AddOne(px, py, pz, prot, wx, wy, wz, spawnx, spawny, spawnz, spawnrot, areacode, flags, extracol, openTime, shutTime, numRandomPeds, p_cIndex);
+
+    if (index == -1)
+        return;
 
     CEntryExit* pEE = CEntryExitManager::GetEntryExit(index);
 

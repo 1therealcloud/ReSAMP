@@ -60,6 +60,12 @@ void CAnimManager::ReadAnimAssociationDefinitions()
         if (!loadingAnims)
         {
             sscanf(pLine, "%31s %31s %31s %d", name, file, type, &numAnims);
+            const int32 maxAnims = sizeof(aStdAnimDescs) / sizeof(aStdAnimDescs[0]);
+            if (numAnims < 0 || numAnims > maxAnims)
+            {
+                CFileMgr::LogError("animation group %s says it has %d animations, there can be %d", name, numAnims, maxAnims);
+                numAnims = numAnims < 0 ? 0 : maxAnims;
+            }
             pDef = AddAnimAssocDefinition(name, file, 7, numAnims, aStdAnimDescs);
             loadingAnims = true;
         }
@@ -69,7 +75,7 @@ void CAnimManager::ReadAnimAssociationDefinitions()
             {
                 if (!strcmp(name, "end"))
                     loadingAnims = false;
-                else
+                else if (pDef)
                     AddAnimToAssocDefinition(pDef, name);
             }
         }
@@ -476,8 +482,14 @@ void CAnimManager::LoadAnimFiles()
 CAnimManager::AnimAssocDefinition* CAnimManager::AddAnimAssocDefinition(const char* pName, const char* pFile, uint32 modelId, uint32 numAnims,
                                                                         CAnimManager::AnimDescriptor* pAnimDescs)
 {
-    while (ms_aAnimAssocDefinitions[ms_numAnimAssocDefinitions].pName[0] != '\0')
+    while (ms_numAnimAssocDefinitions < NUM_ANIM_ASSOC_DEFINITIONS && ms_aAnimAssocDefinitions[ms_numAnimAssocDefinitions].pName[0] != '\0')
         ms_numAnimAssocDefinitions++;
+
+    if (ms_numAnimAssocDefinitions >= NUM_ANIM_ASSOC_DEFINITIONS)
+    {
+        CFileMgr::LogError("animation group %s isn't added: there's room for %d of them", pName, NUM_ANIM_ASSOC_DEFINITIONS);
+        return NULL;
+    }
 
     AnimAssocDefinition* pDef = &ms_aAnimAssocDefinitions[ms_numAnimAssocDefinitions];
 
@@ -504,9 +516,13 @@ CAnimManager::AnimAssocDefinition* CAnimManager::AddAnimAssocDefinition(const ch
 
 void CAnimManager::AddAnimToAssocDefinition(CAnimManager::AnimAssocDefinition* pDef, const char* pName)
 {
-    int32 i = 0;
-    while (pDef->aReqAnims[i][0] != '\0')
+    uint32 i = 0;
+    while (i < pDef->numReqAnims && pDef->aReqAnims[i][0] != '\0')
         i++;
+
+    // more names than the group's line says it has
+    if (i >= pDef->numReqAnims)
+        return;
 
     StrCopy((char*)pDef->aReqAnims[i], ANIM_NAME_LENGTH, pName);
 }

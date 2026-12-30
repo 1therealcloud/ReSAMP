@@ -78,6 +78,7 @@ public:
 
 #define NUM_TIMECYCLE_HOURS 8            // midnight, 5, 6, 7, midday, 19, 20 and 22
 #define NUM_TIMECYCLE_WEATHERS 23
+#define NUM_TIMECYCLE_BOXES 32
 
 // the tables as the original lays them out, lowest address first: weathers past the last one read on into the
 // tables after (CColourSet::CColourSet)
@@ -210,7 +211,7 @@ public:
     {
         return m_CurrentColours.m_fWaterAlpha;
     }
-    static CTimeCycleBox m_aBoxes[32];
+    static CTimeCycleBox m_aBoxes[NUM_TIMECYCLE_BOXES];
     static int32 m_NumBoxes;
     static int32 m_FogReduction;
     static int32 m_ExtraColour;

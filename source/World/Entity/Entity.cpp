@@ -180,6 +180,11 @@ void CEntity::CreateEffects()
             {
                 m_nFlags.bHasRoadsignText = true;
 
+                // fix: the text is the model's, one for all its entities, and goes with it (C2dEffect::Shutdown). Each entity
+                // made another, and the first to go took the one that was drawn
+                if (pEffect->attr.rs.m_rsAtomic)
+                    break;
+
                 char* textTabPtr = pEffect->attr.rs.textTabPtr;
 
                 char* pText1 = textTabPtr;
@@ -272,15 +277,6 @@ void CEntity::DestroyEffects()
         if (pEffect->m_type == ET_PARTICLE)
         {
             g_fx.DestroyEntityFx(this);
-        }
-        else if (pEffect->m_type == ET_ROADSIGN)
-        {
-            rw::Atomic* pAtomic = pEffect->attr.rs.m_rsAtomic;
-            if (pAtomic)
-            {
-                DESTROYATOMIC(pAtomic);
-                pEffect->attr.rs.m_rsAtomic = NULL;
-            }
         }
         else if (pEffect->m_type == ET_ENTRYEXIT)
         {
@@ -863,7 +859,7 @@ void CEntity::RenderEffects()
             for (int32 i = 0; i < numEffects; i++)
             {
                 C2dEffect* pEffect = pBaseModel->Get2dEffect(i);
-                if (pEffect->m_type == ET_ROADSIGN)
+                if (pEffect->m_type == ET_ROADSIGN && pEffect->attr.rs.m_rsAtomic)
                     CCustomRoadsignMgr::RenderRoadsignAtomic(pEffect->attr.rs.m_rsAtomic, TheCamera.GetPosition());
             }
         }

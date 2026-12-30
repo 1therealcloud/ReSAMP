@@ -448,7 +448,8 @@ void CAESound::UpdatePlayTime(int16 VirtualChannelSoundLength, int16 VirtualChan
         }
         else
         {
-            m_nPlayTime = VirtualChannelSoundLoopStartTime + (m_nPlayTime % VirtualChannelSoundLength);
+            // an empty sound has no length to loop
+            m_nPlayTime = VirtualChannelSoundLoopStartTime + (VirtualChannelSoundLength > 0 ? m_nPlayTime % VirtualChannelSoundLength : 0);
         }
     }
 }

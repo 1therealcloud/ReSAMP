@@ -1,5 +1,6 @@
 #include "AudioZones.h"
 
+#include "../Core/FileMgr.h"
 #include "../Core/Timer.h"
 #include "../World/Camera/Camera.h"
 
@@ -7,8 +8,8 @@
 
 #include <string.h>
 
-CAudioSphere CAudioZones::m_aSpheres[3];
-CAudioBox CAudioZones::m_aBoxes[158];
+CAudioSphere CAudioZones::m_aSpheres[NUM_AUDIO_SPHERES];
+CAudioBox CAudioZones::m_aBoxes[NUM_AUDIO_BOXES];
 int32 CAudioZones::m_NumSpheres;
 int32 CAudioZones::m_NumBoxes;
 int32 CAudioZones::m_NumActiveSpheres;
@@ -68,6 +69,12 @@ void CAudioZones::Update(bool bForceUpdate, CVector TestCoors)
 
 void CAudioZones::RegisterAudioSphere(char* pName, int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ, float Range)
 {
+    if (m_NumSpheres >= NUM_AUDIO_SPHERES)
+    {
+        CFileMgr::LogError("the map has more than %d round audio zones, the rest is left out", NUM_AUDIO_SPHERES);
+        return;
+    }
+
     StrCopy(m_aSpheres[m_NumSpheres].m_Name, pName);
     m_aSpheres[m_NumSpheres].m_Sound = Sound;
     m_aSpheres[m_NumSpheres].m_bActive = bActive;
@@ -80,6 +87,12 @@ void CAudioZones::RegisterAudioSphere(char* pName, int32 Sound, bool bActive, fl
 
 void CAudioZones::RegisterAudioBox(char* pName, int32 Sound, bool bActive, float MinCoorsX, float MinCoorsY, float MinCoorsZ, float MaxCoorsX, float MaxCoorsY, float MaxCoorsZ)
 {
+    if (m_NumBoxes >= NUM_AUDIO_BOXES)
+    {
+        CFileMgr::LogError("the map has more than %d audio zones, the rest is left out", NUM_AUDIO_BOXES);
+        return;
+    }
+
     StrCopy(m_aBoxes[m_NumBoxes].m_Name, pName);
     m_aBoxes[m_NumBoxes].m_Sound = Sound;
     m_aBoxes[m_NumBoxes].m_bActive = bActive;

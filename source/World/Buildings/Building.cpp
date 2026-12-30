@@ -13,7 +13,7 @@ CBuilding::CBuilding()
     SetUsesCollision(true);
 }
 
-void* CBuilding::operator new(size_t nSize)
+void* CBuilding::operator new(size_t nSize) noexcept
 {
     return CPools::GetBuildingPool().New();
 }

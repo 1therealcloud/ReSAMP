@@ -253,6 +253,11 @@ void CWeaponInfo::LoadWeaponData()
                     break;
             }
             nFindAnimGroup -= ANIM_ATTACK_PYTHON;
+            if (nFindAnimGroup < 0 || nFindAnimGroup >= NUM_WEAPON_AIM_OFFSETS)
+            {
+                CFileMgr::LogError("weapon.dat: %s isn't a weapon's animation group, its aim line is left out", aAnimGroupName);
+                continue;
+            }
             ms_aWeaponAimOffsets[nFindAnimGroup].fAimFromX = vecFireOffset.x;
             ms_aWeaponAimOffsets[nFindAnimGroup].fAimFromZ = vecFireOffset.z;
             ms_aWeaponAimOffsets[nFindAnimGroup].fDuckAimX = fRange1;

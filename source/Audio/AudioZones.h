@@ -3,6 +3,9 @@
 #include "../Core/Maths/Vector.h"
 #include "../Core/_types.h"
 
+#define NUM_AUDIO_SPHERES 3
+#define NUM_AUDIO_BOXES 158
+
 class CAudioZoneData
 {
 public:
@@ -68,8 +71,8 @@ public:
 class CAudioZones
 {
 public:
-    static CAudioSphere m_aSpheres[3];
-    static CAudioBox m_aBoxes[158];
+    static CAudioSphere m_aSpheres[NUM_AUDIO_SPHERES];
+    static CAudioBox m_aBoxes[NUM_AUDIO_BOXES];
     static int32 m_NumSpheres;
     static int32 m_NumBoxes;
     static int32 m_NumActiveSpheres;

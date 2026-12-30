@@ -612,6 +612,9 @@ void CTaskSimpleCarOpenDoorFromOutside::FinishAnimCarOpenDoorFromOutsideCB(CAnim
     CTaskSimpleCarOpenDoorFromOutside* p = (CTaskSimpleCarOpenDoorFromOutside*)pData;
     p->m_pAnim = NULL;
     p->m_bIsFinished = true;
+    // the server may have taken the car away meanwhile
+    if (p->m_pTargetVehicle == NULL)
+        return;
     int animGroupId;
     int animId;
     p->ComputeAnimID(animGroupId, animId);
@@ -2337,6 +2340,10 @@ void CTaskComplexCarSlowBeDraggedOut::CreateTaskUtilityLineUpPedWithCar(CPed* pP
 
 void CTaskComplexCarSlowBeDraggedOut::PrepareVehicleForPedExit(CPed* pPed)
 {
+    // the server may have taken the car away meanwhile
+    if (m_pTargetVehicle == NULL)
+        return;
+
     // silentpatch: a driver leaving a wreck set it back to abandoned and it exploded again
     if (m_pTargetVehicle->GetStatus() == STATUS_WRECKED)
         return;
@@ -2436,6 +2443,10 @@ CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed* pPed)
 
 CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(CPed* pPed)
 {
+    // the server may have taken the car away meanwhile
+    if (pPed->m_pMyVehicle == NULL || m_pTargetVehicle == NULL)
+        return NULL;
+
     if (pPed == FindPlayerPed(0))
     {
         if (pPed->m_pMyVehicle)

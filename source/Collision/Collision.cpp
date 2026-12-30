@@ -1539,6 +1539,8 @@ static bool TestLooseSphereBox(const CSphere& sphere, const CBox& box)
 // optimisation: four spheres at a time with sse, the same operations in the same order as the plain loop
 static int32 FilterSpheres(const CColSphere* aSpheres, int32 nSpheres, const CMatrix& mat, bool bLoose, const CBox& looseBox, const CBox& box, CColSphere* aOut, int32* aIndices)
 {
+    // fix: aOut has room for so many, a model with more wrote past it. The rest don't touch
+    nSpheres = MIN(nSpheres, MAX_COLMODEL_TEST_SPHERES);
     int32 n = 0;
     int32 i = 0;
 #ifdef SIMD_SSE2
@@ -2186,6 +2188,10 @@ int32 CCollision::ProcessColModels(const CMatrix& matA, const CColModelView& col
             {
                 aBoxIndicesA[nNoOfBoxIndicesA] = i;
                 nNoOfBoxIndicesA++;
+
+                // fix: as the other loops, a model with more ran past the array
+                if (nNoOfBoxIndicesA >= MAX_COLMODEL_TEST_BOXES)
+                    break;
             }
         }
 
