@@ -38,7 +38,7 @@ static rw::bool32 s_inPump;
 
 static bool GuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
-    return GuiWndProc((HWND)PSGLOBAL(m_field0), message, wParam, lParam);
+    return GuiWndProc((HWND)PSGLOBAL(window), message, wParam, lParam);
 }
 
 // the plugins see it first, what they keep reaches neither the gui nor the game
@@ -46,7 +46,7 @@ static bool SendGuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (CPluginManager::WindowMessage(message, wParam, lParam))
         return true;
-    return GuiWndProc((HWND)PSGLOBAL(m_field0), message, wParam, lParam);
+    return GuiWndProc((HWND)PSGLOBAL(window), message, wParam, lParam);
 }
 
 static WPARAM MouseMessageFlags()
@@ -152,9 +152,9 @@ static void WindowFocused(bool focused)
             SDL_HideCursor();
         ForegroundApp = TRUE;
         // as single player: the pause menu on the next frame (sa-mp took it out), but not over a dialog or a cursor
-        if (CExtraSettings::Get(EXTRA_SETTING_FOCUS_MENU) != 0 && gGameState == GS_PLAYING_GAME && !FrontEndMenuManager.m_field5c && !CImGuiMenu::IsOpen() && pDialog &&
+        if (CExtraSettings::Get(EXTRA_SETTING_FOCUS_MENU) != 0 && gGameState == GS_PLAYING_GAME && !FrontEndMenuManager.m_bMenuActive && !CImGuiMenu::IsOpen() && pDialog &&
             !GuiTakesEscape() && !GuiGetCursorMode())
-            FrontEndMenuManager.m_field33 = true;
+            FrontEndMenuManager.m_bWantsToOpenMenu = true;
     }
 
     CPad::GetPad(0)->Clear(false, true);

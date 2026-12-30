@@ -13,7 +13,6 @@ class CAEAudioChannel
 {
 protected:
     CAESoundBuffer* m_pSoundBuffer;            // the mixer's buffer (AEAudioMixer.h) in place of DirectSound's; a 3D buffer pans by SetPosition
-    uint8 _pad10[0x14];                        // not worked out yet
     uint32 m_dwTotalBufferBytes;
     uint32 m_dwBufSize;
     float m_fVol;

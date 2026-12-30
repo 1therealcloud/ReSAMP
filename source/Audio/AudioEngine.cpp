@@ -192,7 +192,7 @@ void CAudioEngine::Shutdown()
     delete[] CAEAudioEntity::m_pAudioEventVolumes;
     CAEAudioEntity::m_pAudioEventVolumes = NULL;
 
-    userTracksStuff.Func4f2fb0();
+    AEUserRadioTrackManager.Shutdown();
 }
 
 void CAudioEngine::SetMusicMasterVolume(int8 Volume)
@@ -476,7 +476,7 @@ void CAudioEngine::ResumeAllSounds()
 
 static CAEStreamingDecoder* CreateUserTrackDecoder(int32 TrackID)
 {
-    return userTracksStuff.CreateDecoder(TrackID);
+    return AEUserRadioTrackManager.CreateDecoder(TrackID);
 }
 
 bool CAudioEngine::Initialise()
@@ -488,11 +488,11 @@ bool CAudioEngine::Initialise()
 
     if (FrontEndMenuManager.m_PrefsAutoMediaScan)
     {
-        userTracksStuff.startUtraxThread();
-        while (userTracksStuff.GetScanResult() == 1)
+        AEUserRadioTrackManager.startUtraxThread();
+        while (AEUserRadioTrackManager.GetScanResult() == 1)
             SDL_Delay(100);
     }
-    userTracksStuff.InitializeUtrax();
+    AEUserRadioTrackManager.InitializeUtrax();
 
     if (!AEAudioHardware.Initialise({CreateUserTrackDecoder, IsAudioForeground}))
         return false;

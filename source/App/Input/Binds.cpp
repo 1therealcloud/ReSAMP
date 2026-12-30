@@ -511,7 +511,7 @@ static bool CanRun(int32 key, bool bTaken)
 
     if (gGameState != GS_PLAYING_GAME)
         return false;
-    if (FrontEndMenuManager.IsField5cSet())
+    if (FrontEndMenuManager.IsMenuActive())
         return bFunctionKey && !FrontEndMenuManager.m_EditingControlOptions;
     if (CBinds::IsJoy(key))
         return true;
@@ -620,7 +620,7 @@ void CBinds::KeyDown(int32 key, bool bRepeat, bool bTaken)
     if (CanRun(key, bTaken))
         Run(*held, bLate);
     // the keyboard's don't go on from the pause menu into the game
-    else if (!bTaken && (IsMouse(key) || IsJoy(key) || !FrontEndMenuManager.IsField5cSet()))
+    else if (!bTaken && (IsMouse(key) || IsJoy(key) || !FrontEndMenuManager.IsMenuActive()))
         held->bPending = true;
 }
 

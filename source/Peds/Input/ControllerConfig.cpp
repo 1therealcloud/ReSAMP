@@ -300,7 +300,7 @@ void CControllerConfigManager::AffectPad(bool bKeyboard)
         for (int32 type = 0; type < NUM_CONTROLLER_TYPES; type++)
             abAny[type] |= abDown[type][action];
     }
-    if (CPad::GetMapPadOneToPadTwo() || FrontEndMenuManager.IsField5cSet())
+    if (CPad::GetMapPadOneToPadTwo() || FrontEndMenuManager.IsMenuActive())
         return;
 
     CPad* pPad = CPad::GetPad(0);

@@ -899,7 +899,7 @@ bool CRadar::DisplayThisBlip(int32 nIndex, int8 force)
             case RADAR_SPRITE_GYM:
             case RADAR_SPRITE_IMPOUND:
             case RADAR_SPRITE_SPRAY:
-                if ((FrontEndMenuManager.m_field45[0] && force < 0) || force == 1)
+                if ((FrontEndMenuManager.m_bShowLegendGroup[0] && force < 0) || force == 1)
                     return true;
                 return false;
             case RADAR_SPRITE_BIG_SMOKE:
@@ -928,11 +928,11 @@ bool CRadar::DisplayThisBlip(int32 nIndex, int8 force)
             case RADAR_SPRITE_GANG_Y:
             case RADAR_SPRITE_GANG_N:
             case RADAR_SPRITE_GANG_G:
-                if ((FrontEndMenuManager.m_field45[1] && force < 0) || force == 3)
+                if ((FrontEndMenuManager.m_bShowLegendGroup[1] && force < 0) || force == 3)
                     return true;
                 return false;
             default:
-                if ((FrontEndMenuManager.m_field45[3] && force < 0) || force == 2)
+                if ((FrontEndMenuManager.m_bShowLegendGroup[3] && force < 0) || force == 2)
                     return true;
                 return false;
         }
@@ -1485,8 +1485,8 @@ void CRadar::SetMapCentreToPlayerCoords()
     x = 320.0f - radarPt.x * FrontEndMenuManager.NEW_MAP_SCALE;
     y = radarPt.y * FrontEndMenuManager.NEW_MAP_SCALE + 224.0f;
 
-    FrontEndMenuManager.m_field70 = playerPosn.x;
-    FrontEndMenuManager.m_field74 = playerPosn.y;
+    FrontEndMenuManager.MAP_AREA_X = playerPosn.x;
+    FrontEndMenuManager.MAP_AREA_Y = playerPosn.y;
     FrontEndMenuManager.MAP_OFFSET_X = x;
     FrontEndMenuManager.MAP_OFFSET_Y = y;
     FrontEndMenuManager.DisplayingMap = false;
@@ -1741,7 +1741,7 @@ static bool IsPlane(CVehicle* pVehicle)
 
 static bool IsRadarMapDrawn()
 {
-    return CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP && FrontEndMenuManager.m_field24 != 1;
+    return CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP && FrontEndMenuManager.m_PrefsRadarMode != 1;
 }
 
 void CRadar::DrawRadarMap()
@@ -1981,7 +1981,7 @@ void CRadar::BeforeRender()
     }
 
     // after C3dMarkers' own part, they're drawn the next frame
-    if (CHud::m_Wants_To_Draw_3dMarkers && !CWeapon::ms_bTakePhoto && !FrontEndMenuManager.m_field33 && !TheCamera.m_WideScreenOn)
+    if (CHud::m_Wants_To_Draw_3dMarkers && !CWeapon::ms_bTakePhoto && !FrontEndMenuManager.m_bWantsToOpenMenu && !TheCamera.m_WideScreenOn)
         Draw3dMarkers();
 }
 
@@ -2035,7 +2035,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip)
         else
             newBlipHeight = BLIP_LEVEL_TO_PLAYER;
 
-        if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field45[2])
+        if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_bShowLegendGroup[2])
         {
             ShowRadarTraceWithHeight(screenPt.x, screenPt.y, p_RadarTrace->nBlipScale, BlipColour >> 24, BlipColour >> 16, BlipColour >> 8, BlipAlpha, newBlipHeight);
 
@@ -2044,7 +2044,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip)
     }
 }
 
-// the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled
+// the legend's group m_bShowLegendGroup[2] hides the arrows on the map, the sprites' sizes are HUD-scaled
 void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
 {
     const SDrawnBlip& blip = s_drawn.aBlips[BlipIndex];
@@ -2114,7 +2114,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
         if (bDrawSpriteBlip)
             return;
 
-        if ((trace.bBlipRemain || radarPt.Magnitude() <= 1.0f) && (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field45[2]))
+        if ((trace.bBlipRemain || radarPt.Magnitude() <= 1.0f) && (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_bShowLegendGroup[2]))
         {
             float entity_dir = blip.fHeading;
             float bh = WorldPosition.z;
@@ -2146,7 +2146,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
     {
         if (!trace.nBlipSprite)
         {
-            if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_field45[2])
+            if (!FrontEndMenuManager.DisplayingMap || FrontEndMenuManager.m_bShowLegendGroup[2])
             {
                 if (bSearchLight)
                 {
@@ -2360,7 +2360,7 @@ void CRadar::DrawBlips()
              FrontEndMenuManager.MousePosX < right) ||
             !FrontEndMenuManager.DisplayTheMouse)
         {
-            TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(FrontEndMenuManager.m_field70, FrontEndMenuManager.m_field74, 0.0f)));
+            TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(FrontEndMenuManager.MAP_AREA_X, FrontEndMenuManager.MAP_AREA_Y, 0.0f)));
             LimitRadarPoint(radarPt);
             TransformRadarPointToScreenSpace(screenPt, radarPt);
             LimitToMap(&screenPt.x, &screenPt.y);

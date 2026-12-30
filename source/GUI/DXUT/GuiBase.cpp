@@ -121,7 +121,7 @@ bool GuiWorldToScreen(const rw::V3d& world, float* sx, float* sy, float* depth)
 
 HWND GuiGetWindow()
 {
-    return (HWND)PSGLOBAL(m_field0);
+    return (HWND)PSGLOBAL(window);
 }
 
 // the gui lays out in RsGlobal's screen size, samp in client pixels: the same unless they ever differ

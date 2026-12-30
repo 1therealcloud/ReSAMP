@@ -35,7 +35,7 @@ struct tUserTrackInfo
     int32 m_nType;
 };
 
-class CUserTracksStuff
+class CAEUserRadioTrackManager
 {
 public:
     tUserTrackInfo* m_pTrackInfo;            // sa-utrax.dat
@@ -63,9 +63,9 @@ public:
         return GetNumTracks() > 0;
     }
 
-    CUserTracksStuff();
-    ~CUserTracksStuff();
-    void Func4f2fb0();
+    CAEUserRadioTrackManager();
+    ~CAEUserRadioTrackManager();
+    void Shutdown();
     bool readSaUtraxDat();
     char* GetTrackPath(int32 TrackID);
     char* RetrievePathFromShortcutFile(const char* pShortcut);
@@ -80,4 +80,4 @@ public:
     bool startUtraxThread();
 };
 
-extern CUserTracksStuff userTracksStuff;
+extern CAEUserRadioTrackManager AEUserRadioTrackManager;

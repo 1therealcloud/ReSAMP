@@ -87,9 +87,9 @@ bool gbFirstPersonRunThisFrame = false;
 CHandShaker gHandShaker[6];
 
 // an eased lerp from a to b, t eased by a sine curve
-#define UNK_MACRO_51B850(a, b, t) ((a) + ((CMaths::Sin((270.0f - (t) * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * ((b) - (a)))
+#define CAM_SMOOTH_LERP(a, b, t) ((a) + ((CMaths::Sin((270.0f - (t) * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * ((b) - (a)))
 
-#define UNK_MACRO_51A740(a, b, t) ((a) + (t) * ((b) - (a)))
+#define CAM_LERP(a, b, t) ((a) + (t) * ((b) - (a)))
 
 bool gPlayerPedVisible = true;
 int8 gbCineyCamMessageDisplayed = 2;
@@ -237,7 +237,7 @@ extern CVector DWCineyCamLastFwd;
 extern float DWCineyCamLastFov;
 extern float DWCineyCamLastNearClip;
 
-#define UNK_MACRO_51CC30(t) (1.0f - 2.0f * (t))
+#define CAM_ONE_TO_MINUS_ONE(t) (1.0f - 2.0f * (t))
 
 static const float fTestShiftHeliCamTarget = 0.6f;
 static const float CAR_FOV_START_SPEED = 0.4f;
@@ -4152,15 +4152,15 @@ void CCamera::ProcessVectorTrackLinear(float t)
 
     if (m_bVectorTrackSmoothEnds)
     {
-        m_VectorTrackScript.x = UNK_MACRO_51B850(m_vectorTrackFrom.x, m_vectorTrackTo.x, t);
-        m_VectorTrackScript.y = UNK_MACRO_51B850(m_vectorTrackFrom.y, m_vectorTrackTo.y, t);
-        m_VectorTrackScript.z = UNK_MACRO_51B850(m_vectorTrackFrom.z, m_vectorTrackTo.z, t);
+        m_VectorTrackScript.x = CAM_SMOOTH_LERP(m_vectorTrackFrom.x, m_vectorTrackTo.x, t);
+        m_VectorTrackScript.y = CAM_SMOOTH_LERP(m_vectorTrackFrom.y, m_vectorTrackTo.y, t);
+        m_VectorTrackScript.z = CAM_SMOOTH_LERP(m_vectorTrackFrom.z, m_vectorTrackTo.z, t);
     }
     else
     {
-        m_VectorTrackScript.x = UNK_MACRO_51A740(m_vectorTrackFrom.x, m_vectorTrackTo.x, t);
-        m_VectorTrackScript.y = UNK_MACRO_51A740(m_vectorTrackFrom.y, m_vectorTrackTo.y, t);
-        m_VectorTrackScript.z = UNK_MACRO_51A740(m_vectorTrackFrom.z, m_vectorTrackTo.z, t);
+        m_VectorTrackScript.x = CAM_LERP(m_vectorTrackFrom.x, m_vectorTrackTo.x, t);
+        m_VectorTrackScript.y = CAM_LERP(m_vectorTrackFrom.y, m_vectorTrackTo.y, t);
+        m_VectorTrackScript.z = CAM_LERP(m_vectorTrackFrom.z, m_vectorTrackTo.z, t);
     }
 }
 
@@ -4187,15 +4187,15 @@ void CCamera::ProcessVectorMoveLinear(float t)
 
     if (m_bVectorMoveSmoothEnds)
     {
-        m_VectorMoveScript.x = UNK_MACRO_51B850(m_vectorMoveFrom.x, m_vectorMoveTo.x, t);
-        m_VectorMoveScript.y = UNK_MACRO_51B850(m_vectorMoveFrom.y, m_vectorMoveTo.y, t);
-        m_VectorMoveScript.z = UNK_MACRO_51B850(m_vectorMoveFrom.z, m_vectorMoveTo.z, t);
+        m_VectorMoveScript.x = CAM_SMOOTH_LERP(m_vectorMoveFrom.x, m_vectorMoveTo.x, t);
+        m_VectorMoveScript.y = CAM_SMOOTH_LERP(m_vectorMoveFrom.y, m_vectorMoveTo.y, t);
+        m_VectorMoveScript.z = CAM_SMOOTH_LERP(m_vectorMoveFrom.z, m_vectorMoveTo.z, t);
     }
     else
     {
-        m_VectorMoveScript.x = UNK_MACRO_51A740(m_vectorMoveFrom.x, m_vectorMoveTo.x, t);
-        m_VectorMoveScript.y = UNK_MACRO_51A740(m_vectorMoveFrom.y, m_vectorMoveTo.y, t);
-        m_VectorMoveScript.z = UNK_MACRO_51A740(m_vectorMoveFrom.z, m_vectorMoveTo.z, t);
+        m_VectorMoveScript.x = CAM_LERP(m_vectorMoveFrom.x, m_vectorMoveTo.x, t);
+        m_VectorMoveScript.y = CAM_LERP(m_vectorMoveFrom.y, m_vectorMoveTo.y, t);
+        m_VectorMoveScript.z = CAM_LERP(m_vectorMoveFrom.z, m_vectorMoveTo.z, t);
     }
 }
 
@@ -4305,7 +4305,7 @@ void CCamera::ProcessFOVLerp(float t)
     m_bFOVScript = true;
 
     if (m_bFOVLerpSmoothEnds)
-        m_MyFOV = UNK_MACRO_51B850(m_FOVLerpStart, m_FOVLerpEnd, t);
+        m_MyFOV = CAM_SMOOTH_LERP(m_FOVLerpStart, m_FOVLerpEnd, t);
     else
         m_MyFOV = m_FOVLerpStart + t * (m_FOVLerpEnd - m_FOVLerpStart);
 }
@@ -4872,8 +4872,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 
     float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
 
-    src = CVector(UNK_MACRO_51A740(pS->heliMoveFrom.x, pS->heliMoveTo.x, t), UNK_MACRO_51A740(pS->heliMoveFrom.y, pS->heliMoveTo.y, t),
-                  UNK_MACRO_51A740(pS->heliMoveFrom.z, pS->heliMoveTo.z, t));
+    src = CVector(CAM_LERP(pS->heliMoveFrom.x, pS->heliMoveTo.x, t), CAM_LERP(pS->heliMoveFrom.y, pS->heliMoveTo.y, t), CAM_LERP(pS->heliMoveFrom.z, pS->heliMoveTo.z, t));
 
     dst += targetForward + targetForward * targetVel * pS->heliSpeedLookInFrontMul;
 
@@ -4890,7 +4889,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     float newFOV = pS->zoomFOVEnd;
     if (t < pS->zoomInTime && !pS->gbNoZoom)
     {
-        newFOV = UNK_MACRO_51B850(pS->zoomFOVStart, pS->zoomFOVEnd, t * (1.0f / pS->zoomInTime));
+        newFOV = CAM_SMOOTH_LERP(pS->zoomFOVStart, pS->zoomFOVEnd, t * (1.0f / pS->zoomInTime));
     }
 
     float lessFOV = 0.0f;
@@ -5116,14 +5115,14 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     static const float farFOV = 15.0f;
 
     float nt = len / lenDiv < 0.0f ? 0.0f : (len / lenDiv > 1.0f ? 1.0f : len / lenDiv);
-    float newFOV = UNK_MACRO_51B850(nearFOV, farFOV, nt);
+    float newFOV = CAM_SMOOTH_LERP(nearFOV, farFOV, nt);
 
     static float timeToZoomInAtStart = 0.1f;
     if (t < timeToZoomInAtStart)
     {
         static float startFOV = 70.0f;
         float tToZoom = t / timeToZoomInAtStart < 0.0f ? 0.0f : (t / timeToZoomInAtStart > 1.0f ? 1.0f : t / timeToZoomInAtStart);
-        newFOV = UNK_MACRO_51B850(startFOV, newFOV, tToZoom);
+        newFOV = CAM_SMOOTH_LERP(startFOV, newFOV, tToZoom);
     }
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
@@ -5303,7 +5302,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 
     if (!gbExitCam[camId])
     {
-        src = CVector(UNK_MACRO_51B850(goingFrom.x, goingTo.x, t), UNK_MACRO_51B850(goingFrom.y, goingTo.y, t), UNK_MACRO_51B850(goingFrom.z, goingTo.z, t));
+        src = CVector(CAM_SMOOTH_LERP(goingFrom.x, goingTo.x, t), CAM_SMOOTH_LERP(goingFrom.y, goingTo.y, t), CAM_SMOOTH_LERP(goingFrom.z, goingTo.z, t));
     }
 
     float newFOV = DEFAULT_FOV;
@@ -5422,14 +5421,14 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         static const float farFOVPlane = 12.0f;
 
         float nt = len / lenDivPlane < 0.0f ? 0.0f : (len / lenDivPlane > 1.0f ? 1.0f : len / lenDivPlane);
-        newFOV = UNK_MACRO_51B850(nearFOVPlane, farFOVPlane, nt);
+        newFOV = CAM_SMOOTH_LERP(nearFOVPlane, farFOVPlane, nt);
 
         static float timeToZoomInAtStart = 0.1f;
         if (t < timeToZoomInAtStart)
         {
             static float startFOV = nearFOVPlane;
             float tToZoom = t / timeToZoomInAtStart < 0.0f ? 0.0f : (t / timeToZoomInAtStart > 1.0f ? 1.0f : t / timeToZoomInAtStart);
-            newFOV = UNK_MACRO_51B850(startFOV, newFOV, tToZoom);
+            newFOV = CAM_SMOOTH_LERP(startFOV, newFOV, tToZoom);
         }
     }
 
@@ -5669,7 +5668,7 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     right.Normalise();
 
     right *= 1.0f - t;
-    fwd *= UNK_MACRO_51CC30(t);
+    fwd *= CAM_ONE_TO_MINUS_ONE(t);
     fwd *= dirMove3;
 
     right *= randSign2;
@@ -9158,7 +9157,7 @@ void CCamera::CamControl()
     m_bJustCameOutOfGarage = false;
     m_bTargetJustCameOffTrain = false;
     m_bInATunnelAndABigVehicle = false;
-    _pad1f[1] = false;
+    m_bLeftFirstPersonByTargeting = false;
     JustGoneIntoObbeCamera = false;
 
     if ((Cams[ActiveCam].CamTargetEntity == NULL) && (pTargetEntity == NULL))
@@ -9608,7 +9607,7 @@ void CCamera::CamControl()
             else if (pTargetEntity->GetIsTypePed())
             {
                 if ((CPad::GetPad(0)->CycleCameraModeUpJustDown() || CPad::GetPad(0)->CycleCameraModeDownJustDown()) && !m_WideScreenOn && !m_bFailedCullZoneTestPreviously &&
-                    !_pad1f[0] && (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL))
+                    !m_bInFirstPersonOnFoot && (m_bLookingAtPlayer == true || WhoIsInControlOfTheCamera == OBBE_CAM_CONTROL))
                 {
                     if (CPad::GetPad(0)->CycleCameraModeUpJustDown())
                         m_nPedZoom -= 1;
@@ -9631,34 +9630,34 @@ void CCamera::CamControl()
                     {
                     }
 
-                    if (_pad1f[0])
+                    if (m_bInFirstPersonOnFoot)
                     {
                         if (CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetPedWalkUpDown() || CPad::GetPad(0)->GetButtonSquare() ||
                             CPad::GetPad(0)->GetButtonTriangle() || CPad::GetPad(0)->GetButtonCross() || CPad::GetPad(0)->GetButtonCircle() || CPad::GetPad(0)->GetSelect())
                         {
-                            _pad1f[0] = false;
+                            m_bInFirstPersonOnFoot = false;
                         }
                         else
                         {
                             if ((CTimer::GetTimeInMilliseconds() - m_uiFirstPersonCamLastInputTime) > 2850.0f)
                             {
-                                _pad1f[0] = false;
+                                m_bInFirstPersonOnFoot = false;
                             }
                             else if (CPad::GetPad(0)->TargetJustDown())
                             {
-                                _pad1f[0] = false;
-                                _pad1f[1] = true;
+                                m_bInFirstPersonOnFoot = false;
+                                m_bLeftFirstPersonByTargeting = true;
                             }
                         }
                     }
                 }
                 else
-                    _pad1f[0] = false;
+                    m_bInFirstPersonOnFoot = false;
 
                 if (FindPlayerPed()->IsPedInControl() == false || FindPlayerPed()->GetPlayerData()->m_moveBlendRatio > 0.0f)
-                    _pad1f[0] = false;
+                    m_bInFirstPersonOnFoot = false;
 
-                if (_pad1f[0])
+                if (m_bInFirstPersonOnFoot)
                 {
                     ReqMode = CCam::MODE_1STPERSON;
                     CPad::GetPad(0)->DisableControlsCamera();

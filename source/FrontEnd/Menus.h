@@ -32,7 +32,7 @@ enum
 #define NUM_MENU_ENTRIES 12
 #define MENU_TEXT_KEY_LENGTH 8
 
-// an entry's alignment (sMenuEntry's m_Unknown10[0]): DrawStandardMenus draws it left-aligned, right-aligned or, for
+// m_nAlign's values: DrawStandardMenus draws it left-aligned, right-aligned or, for
 // anything else, centred (the table's centred entries have 3)
 #define MENU_ALIGN_LEFT 1
 #define MENU_ALIGN_RIGHT 2
@@ -44,10 +44,9 @@ struct sMenuEntry
     char m_szName[MENU_TEXT_KEY_LENGTH];            // GXT key of its text
     int8 m_nTextType;                               // signed on PC: ProcessUserInput's slot test is a signed compare
     int8 m_nTargetMenu;                             // the screen it leads to
-    uint8 m_Unknown11;
     int16 m_nX;
     int16 m_nY;
-    int8 m_Unknown10[2];
+    int8 m_nAlign;
 };
 
 typedef struct

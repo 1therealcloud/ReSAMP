@@ -141,7 +141,7 @@ VALIDATE_SIZE(CMenuManager::m_PrefsMusicVolume, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsRadioStation, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsAutoRetune, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsUseBass, 1);
-VALIDATE_SIZE(CMenuManager::m_field3c, 4);
+VALIDATE_SIZE(CMenuManager::m_PrefsBrightness, 4);
 VALIDATE_SIZE(CMenuManager::m_PrefsMipMap, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsAutoMediaScan, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsAntiAliasingLevel, 4);
@@ -153,7 +153,7 @@ VALIDATE_SIZE(CMenuManager::m_PrefsResolution, 4);
 VALIDATE_SIZE(CMenuManager::m_ControlMethod, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsLanguage, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsDisplayHud, 1);
-VALIDATE_SIZE(CMenuManager::m_field24, 4);
+VALIDATE_SIZE(CMenuManager::m_PrefsRadarMode, 4);
 VALIDATE_SIZE(CMenuManager::m_PrefsPlayMode, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsSavePhotosToGallery, 1);
 VALIDATE_SIZE(CMenuManager::m_PrefsJoyLeftXInvert, 1);
@@ -246,7 +246,7 @@ void CMenuManager::ImportSettings()
                 CFileMgr::Read(fid, (char*)&m_PrefsRadioStation, sizeof(m_PrefsRadioStation));
                 CFileMgr::Read(fid, (char*)&m_PrefsAutoRetune, sizeof(m_PrefsAutoRetune));
                 CFileMgr::Read(fid, (char*)&m_PrefsUseBass, sizeof(m_PrefsUseBass));
-                CFileMgr::Read(fid, (char*)&m_field3c, sizeof(m_field3c));
+                CFileMgr::Read(fid, (char*)&m_PrefsBrightness, sizeof(m_PrefsBrightness));
                 CFileMgr::Read(fid, (char*)&m_PrefsMipMap, sizeof(m_PrefsMipMap));
                 CFileMgr::Read(fid, (char*)&m_PrefsAutoMediaScan, sizeof(m_PrefsAutoMediaScan));
                 CFileMgr::Read(fid, (char*)&m_PrefsAntiAliasingDisp, sizeof(m_PrefsAntiAliasingDisp));
@@ -263,7 +263,7 @@ void CMenuManager::ImportSettings()
                 CFileMgr::Read(fid, (char*)&m_ControlMethod, sizeof(m_ControlMethod));
                 CFileMgr::Read(fid, (char*)&language, sizeof(language));
                 CFileMgr::Read(fid, (char*)&m_PrefsDisplayHud, sizeof(m_PrefsDisplayHud));
-                CFileMgr::Read(fid, (char*)&m_field24, sizeof(m_field24));
+                CFileMgr::Read(fid, (char*)&m_PrefsRadarMode, sizeof(m_PrefsRadarMode));
                 CFileMgr::Read(fid, (char*)&m_PrefsPlayMode, sizeof(m_PrefsPlayMode));
                 CFileMgr::Read(fid, (char*)&m_PrefsSavePhotosToGallery, sizeof(m_PrefsSavePhotosToGallery));
                 CFileMgr::Read(fid, (char*)&Check2, sizeof(Check2));
@@ -284,7 +284,7 @@ void CMenuManager::ImportSettings()
                     SetAntialiasingChoice(m_PrefsAntiAliasingDisp >= 4 ? 2 : m_PrefsAntiAliasingDisp >= 2 ? 1 : 0);
                     m_PrefsRadioStation = std::clamp<int8>(m_PrefsRadioStation, RS_POLICE_BAND, RS_OFF);
                     m_PrefsPlayMode = std::clamp<int8>(m_PrefsPlayMode, AE_PLAY_MODE_RADIO, AE_PLAY_MODE_SEQUENTIAL);
-                    m_field24 = std::clamp<int32>(m_field24, RADAR_MODE_MAP_AND_BLIPS, RADAR_MODE_OFF);
+                    m_PrefsRadarMode = std::clamp<int32>(m_PrefsRadarMode, RADAR_MODE_MAP_AND_BLIPS, RADAR_MODE_OFF);
                     // the system's stays auto
                     if (language != m_PrefsLanguage && language >= LANGUAGE_ENGLISH && language <= LANGUAGE_SPANISH)
                         CMenuSettings::SetLanguage(language);
@@ -467,7 +467,7 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             SaveSettings();
             break;
         case MENUOPT_RESUME:
-            m_field32 = true;
+            m_bWantsToCloseMenu = true;
             break;
         case MENUOPT_DEFAULT:
             SetDefaultPreferences(aScreens[CurrentScreen].m_aEntries[2].m_nTargetMenu);
@@ -520,9 +520,9 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             DisplayWarningScreenForUserTrackScanning = true;
             break;
         case MENUOPT_RADAR_MODE:
-            m_field24++;
-            if (m_field24 > RADAR_MODE_OFF)
-                m_field24 = RADAR_MODE_MAP_AND_BLIPS;
+            m_PrefsRadarMode++;
+            if (m_PrefsRadarMode > RADAR_MODE_OFF)
+                m_PrefsRadarMode = RADAR_MODE_MAP_AND_BLIPS;
             SaveSettings();
             break;
         case MENUOPT_LANGUAGE_FRENCH:
@@ -773,7 +773,7 @@ bool CMenuManager::CheckRedefineControlInput()
         }
     }
 
-    if (m_fieldec || pControlEdit)
+    if (m_pEditTarget || pControlEdit)
         return true;
     return false;
 }
@@ -848,7 +848,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos)
 }
 
 // the keyboard is read through CPad's key states, the analogue stick moves the selection too, max_list_items comes
-// from a switch on RedefiningControls, and Return only counts when m_field30 is negative (no CMenuSystem menu)
+// from a switch on RedefiningControls, and Return only counts when m_nLegendMenu is negative (no CMenuSystem menu)
 void CMenuManager::RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOneMenu)
 {
     // an arrow that was just bound doesn't move the selection until it's released
@@ -863,7 +863,7 @@ void CMenuManager::RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOn
 
     const int32 max_list_items = GetControlsList(RedefiningControls, m_ControlMethod).numRows;
 
-    if ((CPad::GetPad(0)->GetReturnJustDown() && m_field30 < 0) || CPad::GetPad(0)->ButtonCrossJustDown())
+    if ((CPad::GetPad(0)->GetReturnJustDown() && m_nLegendMenu < 0) || CPad::GetPad(0)->ButtonCrossJustDown())
     {
         DisplayTheMouse = false;
         *EnterMenuOption = true;
@@ -1166,7 +1166,7 @@ void CMenuManager::UserInput()
 
         if (CurrentOption == 0 && CurrentScreen == SCR_PAUSEMENU)
         {
-            if ((CPad::GetPad(0)->GetReturnJustUp() && m_field30 < 0) || CPad::GetPad(0)->ButtonCrossJustUp())
+            if ((CPad::GetPad(0)->GetReturnJustUp() && m_nLegendMenu < 0) || CPad::GetPad(0)->ButtonCrossJustUp())
             {
                 DisplayTheMouse = false;
                 EnterMenuOption = true;
@@ -1174,7 +1174,7 @@ void CMenuManager::UserInput()
         }
         else
         {
-            if ((CPad::GetPad(0)->GetReturnJustDown() && m_field30 < 0) || CPad::GetPad(0)->ButtonCrossJustDown())
+            if ((CPad::GetPad(0)->GetReturnJustDown() && m_nLegendMenu < 0) || CPad::GetPad(0)->ButtonCrossJustDown())
             {
                 DisplayTheMouse = false;
                 EnterMenuOption = true;

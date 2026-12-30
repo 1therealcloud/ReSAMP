@@ -4,7 +4,7 @@ class CEntity;
 class CVector;
 
 bool AreStencilShadowsEnabled();
-bool InitUnknownRenderingSubsystem();
+bool InitStencilShadows();
 bool SetStencilShadowLightDirection(const CVector& vecDirection);
 void ShutdownStencilShadows();
 bool HasStencilShadow(CEntity* pEntity);                   // one is drawn for it: not for a model without a shadow mesh or with too big a one, nor past the 64 there's room for

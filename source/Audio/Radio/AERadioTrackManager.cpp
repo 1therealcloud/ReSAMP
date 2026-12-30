@@ -172,7 +172,7 @@ bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
     m_fDialogueRadioDuckingVolume = 0.0f;
     m_fDialogueRadioDuckingReleaseStep = 0.0f;
 
-    m_lastRadioMode = userTracksStuff.GetPlayMode();
+    m_lastRadioMode = AEUserRadioTrackManager.GetPlayMode();
 
     return true;
 }
@@ -301,7 +301,7 @@ void CAERadioTrackManager::Service(int TrackPlayTime)
                 m_ActiveSettings.PlayingTrackMusicTrackIndex = m_ActiveSettings.PreviousMusicTrackIndex;
             }
 
-            if (m_ActiveSettings.StationID == RS_MP3 && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER || userTracksStuff.GetPlayMode() == AE_PLAY_MODE_RADIO) &&
+            if (m_ActiveSettings.StationID == RS_MP3 && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER || AEUserRadioTrackManager.GetPlayMode() == AE_PLAY_MODE_RADIO) &&
                 CPad::GetPad(0)->UserTrackSkipButtonJustPressed())
             {
                 // the station change waits for the stop in the next frames instead of spinning here until the stream
@@ -412,7 +412,7 @@ void CAERadioTrackManager::Reset()
 void CAERadioTrackManager::StartRadio(int8 Station, int8 BassSetting, float BassFactor, bool bSkipTrack)
 {
     // no user tracks (a rescan can leave none), the MP3 player is off rather than silent
-    if (Station >= NUM_RADIO_STATIONS || (Station == RS_MP3 && !userTracksStuff.HasTracks()))
+    if (Station >= NUM_RADIO_STATIONS || (Station == RS_MP3 && !AEUserRadioTrackManager.HasTracks()))
         Station = RS_OFF;
 
     if (TIMER_PAUSED)
@@ -633,7 +633,7 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings* pSettings, bool bFor
 
 void CAERadioTrackManager::RetuneRadio(int8 Station)
 {
-    if (Station == RS_MP3 && !userTracksStuff.HasTracks())
+    if (Station == RS_MP3 && !AEUserRadioTrackManager.HasTracks())
         Station = RS_OFF;
 
     if (TIMER_PAUSED)
@@ -715,7 +715,7 @@ void CAERadioTrackManager::GetRadioStationNameKey(int8 Station, char* KeyName)
 // off too, so from RS_OFF back there was no way past it
 static int32 GetNumRingStations()
 {
-    return userTracksStuff.HasTracks() ? RS_OFF : RS_OFF - 1;
+    return AEUserRadioTrackManager.HasTracks() ? RS_OFF : RS_OFF - 1;
 }
 
 static int32 GetRingIndex(int8 nStation)
@@ -1207,7 +1207,7 @@ bool CAERadioTrackManager::QueueUpTracksForStation(int8 Station, int8* pTrackInd
         case RADIO_TRACK_TYPE_MUSIC:
             if (Station == RS_MP3)
             {
-                pSettings->TrackIDs[*pTrackIndex] = userTracksStuff.GetNextTrackID();
+                pSettings->TrackIDs[*pTrackIndex] = AEUserRadioTrackManager.GetNextTrackID();
                 pSettings->TrackTypes[*pTrackIndex] = RADIO_TRACK_TYPE_USER;
                 pSettings->MusicTrackIndices[*pTrackIndex] = pSettings->TrackIDs[*pTrackIndex];
                 (*pTrackIndex)++;
@@ -1283,16 +1283,16 @@ void CAERadioTrackManager::CheckForTrackConcatenation()
     if (m_ActiveSettings.StationID == RS_MP3)
     {
         OldRadioMode = m_lastRadioMode;
-        if (OldRadioMode != userTracksStuff.GetPlayMode())
+        if (OldRadioMode != AEUserRadioTrackManager.GetPlayMode())
         {
-            if ((OldRadioMode == AE_PLAY_MODE_SEQUENTIAL || userTracksStuff.GetPlayMode() == AE_PLAY_MODE_SEQUENTIAL) && m_ActiveSettings.PlayTime != -4)
+            if ((OldRadioMode == AE_PLAY_MODE_SEQUENTIAL || AEUserRadioTrackManager.GetPlayMode() == AE_PLAY_MODE_SEQUENTIAL) && m_ActiveSettings.PlayTime != -4)
             {
-                userTracksStuff.SetLastTrackID(m_ActiveSettings.TrackIDs[0]);
+                AEUserRadioTrackManager.SetLastTrackID(m_ActiveSettings.TrackIDs[0]);
                 QueueUpTracksForStation(RS_MP3, &TrackIndex, RADIO_TRACK_TYPE_MUSIC, &m_ActiveSettings);
                 AEAudioHardware.PlayTrack(m_ActiveSettings.TrackIDs[0], m_ActiveSettings.TrackIDs[1], 0, m_ActiveSettings.TrackFlags,
                                           m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_TYPE_USER, m_ActiveSettings.TrackTypes[1] == RADIO_TRACK_TYPE_USER);
             }
-            m_lastRadioMode = userTracksStuff.GetPlayMode();
+            m_lastRadioMode = AEUserRadioTrackManager.GetPlayMode();
         }
     }
 

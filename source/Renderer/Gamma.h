@@ -5,8 +5,8 @@
 class CGamma
 {
 public:
-    float m_field4;
-    float m_field8;            // the last gamma set
+    float m_fInitialGamma;
+    float m_fCurrentGamma;            // the last gamma set
     CGamma();
     ~CGamma();
     void init();

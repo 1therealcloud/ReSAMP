@@ -412,7 +412,7 @@ static void RenderFx()
 
 static void StartRadarList()
 {
-    if (!CHud::IsRadarDrawn() || FrontEndMenuManager.m_field5c)
+    if (!CHud::IsRadarDrawn() || FrontEndMenuManager.m_bMenuActive)
         return;
     StartWorkerList(s_radarList, [] {
         rw::SetRenderState(rw::ZTESTENABLE, FALSE);
@@ -778,7 +778,7 @@ void Render2dStuff()
 void drawMenu()
 {
     CRenderZone zone("drawMenu");
-    if (FrontEndMenuManager.m_field5c)
+    if (FrontEndMenuManager.m_bMenuActive)
         FrontEndMenuManager.DrawFrontEnd();
 }
 

@@ -567,7 +567,7 @@ static bool CanOpenConsole()
 {
     bool bMenuTyping = s_bOpen && ImGui::GetIO().WantTextInput;
     bool bChatTyping = pCmdWindow && pCmdWindow->IsActive();
-    return !FrontEndMenuManager.IsField5cSet() && !bMenuTyping && !bChatTyping;
+    return !FrontEndMenuManager.IsMenuActive() && !bMenuTyping && !bChatTyping;
 }
 
 void CImGuiMenu::ToggleConsole()
@@ -608,7 +608,7 @@ static bool ProcessKey(const SDL_Event& event)
 
     if (scancode == IMGUI_MENU_KEY)
     {
-        if (!key.repeat && !FrontEndMenuManager.IsField5cSet())
+        if (!key.repeat && !FrontEndMenuManager.IsMenuActive())
             CImGuiMenu::SetOpen(!s_bOpen);
         s_bKeyTaken[scancode] = true;
         return true;
@@ -751,7 +751,7 @@ void CImGuiMenu::Frame()
 {
     if (!s_bInitialised || (!IsOpen() && !CDebugOverlay::IsVisible()))
         return;
-    if (FrontEndMenuManager.IsField5cSet())
+    if (FrontEndMenuManager.IsMenuActive())
     {
         SetOpen(false);
         SetConsoleOpen(false);

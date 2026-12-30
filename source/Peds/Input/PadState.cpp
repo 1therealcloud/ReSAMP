@@ -654,7 +654,7 @@ int CapturePad(unsigned int padID)
     }
 
     padID = CPad::GetMapPadOneToPadTwo() != 0;
-    if (padID == 1 || FrontEndMenuManager.m_field5c)
+    if (padID == 1 || FrontEndMenuManager.m_bMenuActive)
         ControlsManager.AffectPadFromJoyInMenus(padID);
 
     CPad* pPad = CPad::GetPad(padID);

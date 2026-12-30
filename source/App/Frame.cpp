@@ -107,7 +107,7 @@ static void ProcessPresentHook()
 
 static bool IsSceneSeen()
 {
-    return !FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN;
+    return !FrontEndMenuManager.m_bMenuActive && TheCamera.GetScreenFadeStatus() != DARK_SCREEN;
 }
 
 static void ProcessGame(bool bDrawn)

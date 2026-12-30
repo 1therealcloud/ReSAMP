@@ -43,7 +43,7 @@ static double DXUTGetTime()
 
 HWND DXUTGetHWND()
 {
-    return RsGlobal.ps ? (HWND)PSGLOBAL(m_field0) : nullptr;
+    return RsGlobal.ps ? (HWND)PSGLOBAL(window) : nullptr;
 }
 
 // the cursor is drawn by the gui, nothing to capture

@@ -10,16 +10,16 @@ CGamma::~CGamma() {}
 // ramp only did in fullscreen. the desktop's ramp is never touched
 void CGamma::init()
 {
-    m_field4 = 0.5f;
-    m_field8 = -1000.0f;
+    m_fInitialGamma = 0.5f;
+    m_fCurrentGamma = -1000.0f;
 }
 
 void CGamma::setGamma(float fGamma, bool bApply)
 {
     fGamma *= 0.7f;
 
-    if (fGamma != m_field8)
-        m_field8 = fGamma;
+    if (fGamma != m_fCurrentGamma)
+        m_fCurrentGamma = fGamma;
     else if (!bApply)
         return;
 

@@ -44,11 +44,11 @@ static rw::bool32 s_mouseExclusive;
 
 SDL_MouseButtonFlags gMouseButtonsPressed;
 
-// sdl in place of directinput. PSGLOBAL(m_field1c) is non-null while the mouse is open, m_field20 and
-// m_field24 hold the pads' SDL_Gamepad, m_field18 is unused
+// sdl in place of directinput. PSGLOBAL(mouse) is non-null while the mouse is open, joy1 and
+// joy2 hold the pads' SDL_Gamepad
 SDL_Gamepad** PadSlot(unsigned int padID)
 {
-    return padID == 0 ? (SDL_Gamepad**)&PSGLOBAL(m_field20) : (SDL_Gamepad**)&PSGLOBAL(m_field24);
+    return padID == 0 ? (SDL_Gamepad**)&PSGLOBAL(joy1) : (SDL_Gamepad**)&PSGLOBAL(joy2);
 }
 
 CJoySticks AllValidWinJoys;
@@ -167,7 +167,7 @@ long DInput_InitMouseDevice(bool exclusive)
     if (!gWindow)
         return -1;
 
-    PSGLOBAL(m_field1c) = gWindow;
+    PSGLOBAL(mouse) = gWindow;
     s_mouseExclusive = exclusive;
     gMouseDeltaX = 0.0f;
     gMouseDeltaY = 0.0f;
@@ -248,7 +248,7 @@ bool ReadPad(unsigned int padID, JoyState* state)
 // x2), as directinput's DIMOUSESTATE2 had them
 long DInput8_GetMouseState(MouseState* state)
 {
-    if (!PSGLOBAL(m_field1c))
+    if (!PSGLOBAL(mouse))
     {
         return 1;
     }
@@ -287,9 +287,9 @@ long DInput8_GetMouseState(MouseState* state)
 
 void DIReleaseMouse()
 {
-    if (PSGLOBAL(m_field1c))
+    if (PSGLOBAL(mouse))
     {
-        PSGLOBAL(m_field1c) = NULL;
+        PSGLOBAL(mouse) = NULL;
         s_mouseExclusive = FALSE;
         UpdateRelativeMouse();
     }
@@ -348,7 +348,7 @@ long initPads()
     }
     SDL_free(pads);
 
-    return PSGLOBAL(m_field20) ? 0 : 1;
+    return PSGLOBAL(joy1) ? 0 : 1;
 }
 
 // from sdl's key events in place of WM_KEYDOWN's virtual keys. The keypad's keys are always the keypad's, as
@@ -682,9 +682,9 @@ void diPadInit()
 
     initPads();
 
-    if (PSGLOBAL(m_field20))
+    if (PSGLOBAL(joy1))
     {
-        SDL_Gamepad* pad = (SDL_Gamepad*)PSGLOBAL(m_field20);
+        SDL_Gamepad* pad = (SDL_Gamepad*)PSGLOBAL(joy1);
 
         AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort = true;
         AllValidWinJoys.JoyStickNum[0].bZAxisPresent = true;
@@ -693,9 +693,9 @@ void diPadInit()
         AllValidWinJoys.JoyStickNum[0].wProductID = SDL_GetGamepadProduct(pad);
     }
 
-    if (PSGLOBAL(m_field24))
+    if (PSGLOBAL(joy2))
     {
-        SDL_Gamepad* pad = (SDL_Gamepad*)PSGLOBAL(m_field24);
+        SDL_Gamepad* pad = (SDL_Gamepad*)PSGLOBAL(joy2);
 
         AllValidWinJoys.JoyStickNum[1].bZAxisPresent = true;
         AllValidWinJoys.JoyStickNum[1].bZRotPresent = true;

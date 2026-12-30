@@ -111,7 +111,7 @@ enum eRpc : uint8
     RPC_ScrStopObject = 122,
     RPC_ScrSetNumberPlate = 123,
     RPC_ScrTogglePlayerSpectating = 124,
-    RPC_ScrUnknown125 = 125,
+    RPC_Nop125 = 125,
     RPC_ScrPlayerSpectatePlayer = 126,
     RPC_ScrPlayerSpectateVehicle = 127,
     RPC_RequestClass = 128,

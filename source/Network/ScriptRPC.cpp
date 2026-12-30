@@ -619,7 +619,7 @@ static void Apply(const SDisableVehicleCollisions& call)
     pNetGame->m_bDisableVehicleCollisions = call.bDisable;
 }
 
-static void Apply(const SUnknown125&) {}
+static void Apply(const SNop125&) {}
 
 static void Apply(const SDestroyWeaponPickupEx&) {}
 
@@ -920,7 +920,7 @@ static const SCallHandler s_aScriptCalls[] = {
     HandleCall<SCreateExplosion>(),
     HandleCall<SSetGravity>(),
     HandleCall<SDisableVehicleCollisions>(),
-    HandleCall<SUnknown125>(),
+    HandleCall<SNop125>(),
     HandleCall<SDestroyWeaponPickupEx>(),
     HandleCall<SMoveVehicleComponent>(),
     HandleCall<SSetVehicleTires>(),

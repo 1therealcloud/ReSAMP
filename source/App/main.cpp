@@ -178,9 +178,9 @@ rw::bool32 RsInitialize()
     PsGlobal.lastMousePos.y = 0.0f;
     PsGlobal.lastMousePos.x = 0.0f;
     PsGlobal.fullScreen = FALSE;
-    PsGlobal.m_field1c = NULL;
-    PsGlobal.m_field20 = NULL;
-    PsGlobal.m_field24 = NULL;
+    PsGlobal.mouse = NULL;
+    PsGlobal.joy1 = NULL;
+    PsGlobal.joy2 = NULL;
     RsGlobal.ps = &PsGlobal;
 
     SDL_SetMainReady();
@@ -294,7 +294,7 @@ static float GetFrameLimit()
     float fps = 0.0f;
     if (FrontEndMenuManager.m_PrefsFrameLimiter == FRAME_LIMITER_FPSLIMIT)
         fps = (float)RsGlobal.maxFPS;
-    if (FrontEndMenuManager.IsField5cSet())
+    if (FrontEndMenuManager.IsMenuActive())
         fps = LowerLimit(fps, s_fpsMaxMenu.Get() ? (float)s_fpsMaxMenu.Get() : GetDisplayRefreshRate());
 #ifndef TRACY_ENABLE
     if (IsWindowedMode() && !WindowHasFocus())
@@ -387,9 +387,9 @@ static int GameMain(void* instance)
     // mod loader: a merged data file starts from samp.saa's version (its gta.dat has sa-mp's images, ides and ipl)
     CModLoader::InitData();
 
-    PSGLOBAL(m_field0) = InitInstance(instance);
+    PSGLOBAL(window) = InitInstance(instance);
 
-    if (!PSGLOBAL(m_field0))
+    if (!PSGLOBAL(window))
     {
         std::string error = SDL_GetError();
         CLog::Print("! the window couldn't be created: %s", error.c_str());
@@ -397,7 +397,7 @@ static int GameMain(void* instance)
         return StartFailed();
     }
 
-    PSGLOBAL(m_field4) = instance;
+    PSGLOBAL(instance) = instance;
 
     if (!CBinds::HasSaved())
     {
@@ -420,7 +420,7 @@ static int GameMain(void* instance)
     SDL_WaitThread(s_displayModesThread, NULL);
     s_displayModesThread = NULL;
 #endif
-    if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
+    if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(window)))
     {
         const char* reason = rw::getErrorText();
         CLog::Print("! renderer failed to start (Vulkan 1.3): %s", *reason ? reason : "unknown error");
@@ -498,7 +498,7 @@ static int GameMain(void* instance)
 
         // nvidia reflex: the playing game's frame waits before its events are pumped. the menu's and the background's
         // frames are the limiter's: the driver doesn't hold the menu to the cap, nor wake the background in time
-        bool bReflexPaced = bRWInitialised && gGameState == GS_PLAYING_GAME && ForegroundApp && !FrontEndMenuManager.IsField5cSet() && ReflexSleep();
+        bool bReflexPaced = bRWInitialised && gGameState == GS_PLAYING_GAME && ForegroundApp && !FrontEndMenuManager.IsMenuActive() && ReflexSleep();
 
         ProcessEvents();
         if (RsGlobal.quit)
@@ -527,8 +527,8 @@ static int GameMain(void* instance)
 
                     isAnisotropySupported();
 
-                    FrontEndMenuManager.m_field33 = false;
-                    FrontEndMenuManager.m_field5c = false;
+                    FrontEndMenuManager.m_bWantsToOpenMenu = false;
+                    FrontEndMenuManager.m_bMenuActive = false;
                     FrontEndMenuManager.DoSettingsBeforeStartingAGame();
                     CPluginManager::NewGame();
 

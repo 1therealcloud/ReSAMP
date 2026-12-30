@@ -188,10 +188,8 @@ public:
     int m_iDoCollisionChecksOnFrameNum;
     int m_iDoCollisionCheckEveryNumOfFrames;
     int m_iFrameNumWereAt;
-    uint8 _pad20[0x28 - 0x20];
     int32 DirectionWasLooking;
     float m_fSyphonModeTargetZOffSet;
-    uint8 _pad3c[0x40 - 0x3c];
     float m_fAlphaSpeedOverOneFrame;
     float m_fBetaSpeedOverOneFrame;
     float m_fCloseInPedHeightOffset;
@@ -199,7 +197,6 @@ public:
     float m_fCloseInCarHeightOffset;
     float m_fCloseInCarHeightOffsetSpeed;
     float m_fFovSpeedOverOneFrame;
-    uint8 _pad78[0x7c - 0x78];
     float m_fTransitionBeta;
     float m_fTrueBeta;
     float m_fTrueAlpha;
@@ -341,7 +338,8 @@ public:
     bool m_bCamDirectlyBehind;
     bool m_bCamDirectlyInFront;
     bool m_bCullZoneChecksOn;
-    uint8 _pad1f[0x21 - 0x1f];
+    bool m_bInFirstPersonOnFoot;
+    bool m_bLeftFirstPersonByTargeting;
     bool m_bIdleOn;
     bool m_bInATunnelAndABigVehicle;
     bool m_bIgnoreFadingStuffForMusic;

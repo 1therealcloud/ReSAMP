@@ -262,7 +262,6 @@ public:
         uint8 bHasBeenResprayed : 1;
         uint8 bUseCarCheats : 1;
         uint8 bDontSetColourWhenRemapping : 1;
-        uint8 bUnknown59 : 1;            // CReplay::RestoreStuffFromMem deletes a vehicle that has it
     };
     CVehicleFlags m_nVehicleFlags;
     uint8 m_colour1;

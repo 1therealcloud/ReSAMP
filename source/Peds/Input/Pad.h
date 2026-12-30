@@ -26,7 +26,7 @@ enum
 #define PAD_BUTTON_DOWN 255            // what a pressed button reads (CControllerState's buttons run from 0 to 255)
 #define PAD_NUM_FUNCTION_KEYS 12
 #define PAD_NUM_ASCII_KEYS 256
-// CPad's SteeringLeftRightBuffer (the drunk driving delay's frames) and its horn history (field_111)
+// CPad's SteeringLeftRightBuffer (the drunk driving delay's frames) and its horn history (HornHistory)
 #define PAD_DRUNK_BUFFER_SIZE 10
 #define PAD_HORN_HISTORY_SIZE 5
 #define PAD_SHAKE_MAX_DIST 70.0f
@@ -199,8 +199,8 @@ public:
     int16 ShakeDur;
     uint16 DisablePlayerControls;
     uint8 ShakeFreq;
-    uint8 field_111[PAD_HORN_HISTORY_SIZE];            // whether the horn was on, a frame each
-    uint8 field_116;                                   // where in it this frame goes
+    uint8 HornHistory[PAD_HORN_HISTORY_SIZE];            // whether the horn was on, a frame each
+    uint8 HornHistoryIndex;                              // where in it this frame goes
     uint8 JustOutOfFrontEnd;
     bool bApplyBrakes;
     bool bDisablePlayerEnterCar;

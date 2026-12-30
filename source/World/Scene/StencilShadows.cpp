@@ -128,7 +128,7 @@ bool AreStencilShadowsEnabled()
 static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreStencilShadowsEnabled;
 #endif
 
-bool InitUnknownRenderingSubsystem()
+bool InitStencilShadows()
 {
     pFreeStencilShadowObjects = aStencilShadowObjects;
     pStencilShadowObjects = NULL;

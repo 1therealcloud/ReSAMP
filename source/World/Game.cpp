@@ -166,7 +166,7 @@ bool CGame::Initialise(const char* pDatFile)
 
     CCarMod::Shutdown();
 
-    InitUnknownRenderingSubsystem();
+    InitStencilShadows();
 
     CScriptWorld::Init();
 
@@ -284,7 +284,7 @@ void CGame::Process()
     // sees a paused player
     // here, before the render list is built, so entities the server deletes are not left in it
     // a faded out screen still runs it
-    if (!FrontEndMenuManager.m_field5c)
+    if (!FrontEndMenuManager.m_bMenuActive)
         NetGameProcess();
 
     CWaterLevel::PreRenderWater();

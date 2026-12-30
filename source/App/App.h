@@ -69,13 +69,13 @@ enum
 
 typedef struct
 {
-    void* m_field0;            // the window (HWND)
-    void* m_field4;
+    void* window;            // HWND
+    void* instance;
     rw::bool32 fullScreen;
     rw::V2d lastMousePos;
-    void* m_field1c;            // non-null while the mouse is open
-    void* m_field20;            // the first pad's SDL_Gamepad
-    void* m_field24;            // the second pad's SDL_Gamepad
+    void* mouse;            // non-null while the mouse is open
+    void* joy1;             // the first pad's SDL_Gamepad
+    void* joy2;             // the second pad's SDL_Gamepad
 } psGlobalType;
 
 #define PSGLOBAL(var) (((psGlobalType*)(RsGlobal.ps))->var)

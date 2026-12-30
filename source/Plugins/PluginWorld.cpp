@@ -448,7 +448,7 @@ static sRadarTrace* GetTrace(int32 blip)
 // the menu's map keeps its blip
 static sRadarTrace* GetWaypointTrace()
 {
-    return FrontEndMenuManager.m_field2c ? GetTrace(FrontEndMenuManager.m_field2c) : NULL;
+    return FrontEndMenuManager.waypoint_blip ? GetTrace(FrontEndMenuManager.waypoint_blip) : NULL;
 }
 
 static bool MoveTrace(sRadarTrace* pTrace, const float* position)
@@ -514,18 +514,18 @@ public:
     bool SetWaypoint(const float* position) override
     {
         RemoveWaypoint();
-        FrontEndMenuManager.m_field2c = CRadar::SetCoordBlip(BLIPTYPE_COORDS, CVector(position[0], position[1], position[2]), 0, BLIPDISPLAY_BLIPONLY, NULL);
-        if (FrontEndMenuManager.m_field2c)
-            CRadar::SetBlipSprite(FrontEndMenuManager.m_field2c, RADAR_SPRITE_WAYPOINT);
-        return FrontEndMenuManager.m_field2c != 0;
+        FrontEndMenuManager.waypoint_blip = CRadar::SetCoordBlip(BLIPTYPE_COORDS, CVector(position[0], position[1], position[2]), 0, BLIPDISPLAY_BLIPONLY, NULL);
+        if (FrontEndMenuManager.waypoint_blip)
+            CRadar::SetBlipSprite(FrontEndMenuManager.waypoint_blip, RADAR_SPRITE_WAYPOINT);
+        return FrontEndMenuManager.waypoint_blip != 0;
     }
 
     bool RemoveWaypoint() override
     {
-        bool bHad = FrontEndMenuManager.m_field2c != 0;
+        bool bHad = FrontEndMenuManager.waypoint_blip != 0;
         if (bHad)
-            CRadar::ClearBlip(FrontEndMenuManager.m_field2c);
-        FrontEndMenuManager.m_field2c = 0;
+            CRadar::ClearBlip(FrontEndMenuManager.waypoint_blip);
+        FrontEndMenuManager.waypoint_blip = 0;
         return bHad;
     }
 

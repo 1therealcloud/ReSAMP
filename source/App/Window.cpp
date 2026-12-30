@@ -603,7 +603,7 @@ void ToggleWindowedMode()
 
 #if defined(PLATFORM_WINDOWS)
         // d3d9's exclusive mode left the window topmost, which sdl doesn't know about
-        SetWindowPos((HWND)PSGLOBAL(m_field0), HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        SetWindowPos((HWND)PSGLOBAL(window), HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 #endif
         UpdateWindowedStyle();
         SDL_SetWindowPosition(gWindow, rect.x, rect.y);
@@ -724,8 +724,8 @@ rw::bool32 RsSelectDevice()
 
     if (!multiMonitor)
     {
-        hWnd = PSGLOBAL(m_field0);
-        hInstance = PSGLOBAL(m_field4);
+        hWnd = PSGLOBAL(window);
+        hInstance = PSGLOBAL(instance);
 
         monitorCount = rw::Engine::getNumSubSystems();
         if (!monitorCount)

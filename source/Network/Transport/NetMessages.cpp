@@ -1340,7 +1340,7 @@ static const SMessageReader s_aCallReaders[] = {
     {SStopObject::ID, Make<SStopObject>},
     {SSetNumberPlate::ID, Make<SSetNumberPlate>},
     {STogglePlayerSpectating::ID, Make<STogglePlayerSpectating>},
-    {SUnknown125::ID, Make<SUnknown125>},
+    {SNop125::ID, Make<SNop125>},
     {SSpectatePlayer::ID, Make<SSpectatePlayer>},
     {SSpectateVehicle::ID, Make<SSpectateVehicle>},
     {SRequestClassReply::ID, Make<SRequestClassReply>},

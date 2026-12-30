@@ -233,7 +233,6 @@ public:
     unsigned int bJustGotOffTrain : 1;
     unsigned int bDeathPickupsPersist : 1;
     unsigned int bTestForShotInVehicle : 1;
-    unsigned int bUnknown117 : 1;            // ~CPlayerPed keeps the group when it's set
 };
 
 enum

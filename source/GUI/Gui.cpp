@@ -120,7 +120,7 @@ static void GuiRefreshDialogFonts()
 
 bool GuiIsMenuVisible()
 {
-    return FrontEndMenuManager.m_field5c != 0;
+    return FrontEndMenuManager.m_bMenuActive != 0;
 }
 
 void GuiInitialise()

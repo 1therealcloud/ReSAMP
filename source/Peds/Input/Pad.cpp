@@ -172,16 +172,16 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
 {
     CMouseControllerState MouseSetUp;
 
-    if (!PSGLOBAL(m_field1c))
+    if (!PSGLOBAL(mouse))
     {
         bool bExclusive = false;
-        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !GuiCursorVisible())            // sa-mp: the gui cursor needs windows mouse messages
+        if (!FrontEndMenuManager.m_bMenuActive && isCurrentModeFullscreen() && !GuiCursorVisible())            // sa-mp: the gui cursor needs windows mouse messages
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
     }
 
     // sdl doesn't tell a mouse's buttons and axes, it's taken to have three buttons and a wheel
-    if (PSGLOBAL(m_field1c))
+    if (PSGLOBAL(mouse))
     {
         MouseSetUp.m_bMiddleButton = true;
         MouseSetUp.m_bRightButton = true;
@@ -203,13 +203,13 @@ bool CPad::UpdateMouse()
     if (!IsForeground())
         return false;
 
-    if (!PsGlobal.m_field1c)
+    if (!PsGlobal.mouse)
     {
         bool bExclusive = false;
-        if (!FrontEndMenuManager.m_field5c && isCurrentModeFullscreen() && !GuiCursorVisible())            // sa-mp: the gui cursor needs windows mouse messages
+        if (!FrontEndMenuManager.m_bMenuActive && isCurrentModeFullscreen() && !GuiCursorVisible())            // sa-mp: the gui cursor needs windows mouse messages
             bExclusive = true;
         DInput_InitMouseDevice(bExclusive);
-        if (!PsGlobal.m_field1c)
+        if (!PsGlobal.mouse)
             return false;
     }
 
@@ -223,7 +223,7 @@ bool CPad::UpdateMouse()
 
     int32 xSign = 1;
     int32 ySign = 1;
-    if (!FrontEndMenuManager.m_field5c)
+    if (!FrontEndMenuManager.m_bMenuActive)
     {
         if (MousePointerStateHelper.GetUpAndDownInverted())
             ySign = -1;
@@ -1549,8 +1549,8 @@ void CPad::ClearPad(bool bOkToClearTheDisableFlag, bool bReinit)
     bApplyBrakes = false;
 
     for (int32 C = 0; C < PAD_HORN_HISTORY_SIZE; C++)
-        field_111[C] = 0;
-    field_116 = 0;
+        HornHistory[C] = 0;
+    HornHistoryIndex = 0;
 
     AverageWeapon = 0;
     AverageEntries = 0;
@@ -1579,11 +1579,11 @@ void CPad::Update(int16 PadNum)
     if (NewState.CheckForInput())
         LastTimeTouched = CTimer::GetTimeInMilliseconds();
 
-    field_116++;
-    if (field_116 >= PAD_HORN_HISTORY_SIZE)
-        field_116 = 0;
+    HornHistoryIndex++;
+    if (HornHistoryIndex >= PAD_HORN_HISTORY_SIZE)
+        HornHistoryIndex = 0;
 
-    field_111[field_116] = GetHorn();
+    HornHistory[HornHistoryIndex] = GetHorn();
 
     // shifted once per 30 Hz tick, so the drunk steering delay lasts as at 30 fps
     for (uint32 nTick = 0; nTick < CTimer::GetTicks30() && nTick < PAD_DRUNK_BUFFER_SIZE; nTick++)

@@ -104,7 +104,7 @@ static MenuInt s_tracksLast(FIELD(int32, s_menu.m_PrefsLastUserTrackID), "snd_tr
 
 static void ApplyBrightness(CConVarBase&)
 {
-    GammaTable.setGamma(s_menu.m_field3c / BRIGHTNESS_GAMMA_SCALE, false);
+    GammaTable.setGamma(s_menu.m_PrefsBrightness / BRIGHTNESS_GAMMA_SCALE, false);
 }
 
 static void ApplyDrawDistance(CConVarBase&)
@@ -133,9 +133,9 @@ static const char* const aFxQualities[] = {"low", "medium", "high", "very_high"}
 
 static MenuInt s_adapter(FIELD(int32, s_menu.m_PrefsSubSystem), "vid_adapter", 0, 0, 15, "The display the game is on", CVAR_SAVE | CVAR_RESTART);
 static MenuList s_aspect(FIELD(int32, s_menu.m_PrefsUseWideScreen), "vid_aspect", (int32)ASPECT_RATIO_DEFAULT, aAspects, "The picture's shape", CVAR_SAVE);
-static MenuFloat s_brightness([] { return Round(s_menu.m_field3c / (float)BRIGHTNESS_DEFAULT); },
-                              [](float value) { s_menu.m_field3c = static_cast<decltype(s_menu.m_field3c)>(roundf(value * BRIGHTNESS_DEFAULT)); }, "vid_brightness", 1.0f, 0.0f,
-                              BRIGHTNESS_MAX / BRIGHTNESS_DEFAULT, "The picture's brightness", CVAR_SAVE, ApplyBrightness);
+static MenuFloat s_brightness([] { return Round(s_menu.m_PrefsBrightness / (float)BRIGHTNESS_DEFAULT); },
+                              [](float value) { s_menu.m_PrefsBrightness = static_cast<decltype(s_menu.m_PrefsBrightness)>(roundf(value * BRIGHTNESS_DEFAULT)); }, "vid_brightness",
+                              1.0f, 0.0f, BRIGHTNESS_MAX / BRIGHTNESS_DEFAULT, "The picture's brightness", CVAR_SAVE, ApplyBrightness);
 static MenuFloat s_drawDistance(FIELD(float, s_menu.m_PrefsLOD), "r_draw_distance", LOD_DEFAULT, LOD_MIN, LOD_MAX, "How far things are drawn", CVAR_SAVE, ApplyDrawDistance);
 static MenuList s_fxQuality([] { return (int32)g_fx.GetFxQuality(); }, [](int32 value) { g_fx.SetFxQuality((FxQuality_e)value); }, "r_fx_quality", (int32)FX_QUALITY_HIGH,
                             aFxQualities, "The effects' and the shadows' quality", CVAR_SAVE);
@@ -170,7 +170,7 @@ static const char* const aLanguages[] = {"auto", "english", "french", "german", 
 
 static void ApplyLanguage(CConVarBase&);
 
-static MenuList s_radar(FIELD(int32, s_menu.m_field24), "cl_radar", RADAR_MODE_MAP_AND_BLIPS, aRadarModes, "The radar: with the map, its marks only or none", CVAR_SAVE);
+static MenuList s_radar(FIELD(int32, s_menu.m_PrefsRadarMode), "cl_radar", RADAR_MODE_MAP_AND_BLIPS, aRadarModes, "The radar: with the map, its marks only or none", CVAR_SAVE);
 static MenuBool s_drawHud(FIELD(bool, s_menu.m_PrefsDisplayHud), "cl_drawhud", true, "The hud", CVAR_SAVE);
 static MenuBool s_subtitles(FIELD(bool, s_menu.m_PrefsShowSubtitles), "cl_subtitles", false, "Subtitles", CVAR_SAVE);
 static MenuBool s_savePhotos(FIELD(bool, s_menu.m_PrefsSavePhotosToGallery), "cl_save_photos", true, "Keeps the camera's photos", CVAR_SAVE);
@@ -228,9 +228,9 @@ void CMenuSettings::Apply()
     ApplyRetune(s_retune);
     ApplyStation(s_station);
     ApplyDrawDistance(s_drawDistance);
-    GammaTable.setGamma(s_menu.m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
+    GammaTable.setGamma(s_menu.m_PrefsBrightness / BRIGHTNESS_GAMMA_SCALE, true);
     s_menu.m_PrefsAntiAliasingDisp = s_menu.GetAntialiasingChoice();
-    s_menu.m_field1ade = true;
+    s_menu.m_bApplyVideoSettings = true;
     ApplyControlMethod(s_joyEnable);
     ApplyLanguage(s_language);
 }

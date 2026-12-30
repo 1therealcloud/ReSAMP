@@ -594,14 +594,14 @@ void CHud::DrawWeaponAmmo(int32 x, int32 y, float fAlpha)
 
 static bool IsRadarShown()
 {
-    if (s_drawn.bTakePhoto || FrontEndMenuManager.m_field33 || CHud::bScriptDontDisplayRadar || s_drawn.bWideScreen || GuiHudHidden())
+    if (s_drawn.bTakePhoto || FrontEndMenuManager.m_bWantsToOpenMenu || CHud::bScriptDontDisplayRadar || s_drawn.bWideScreen || GuiHudHidden())
         return false;
 
     if (s_drawn.bEnterExit)
         return false;
 
     // the menu's radar mode: 2 is off, 1 the blips only
-    if (FrontEndMenuManager.m_field24 == 2)
+    if (FrontEndMenuManager.m_PrefsRadarMode == 2)
         return false;
 
     // flashing
@@ -700,7 +700,7 @@ void CHud::BeforeRender()
     s_drawn.bFading = TheCamera.GetFading();
     s_drawn.bDarkScreen = TheCamera.GetScreenFadeStatus() == DARK_SCREEN;
     s_drawn.bEnterExit = CEntryExitManager::GetEnterState() == EE_ENTERING || CEntryExitManager::GetEnterState() == EE_CAMERA_FADE;
-    s_drawn.bRadar = !FrontEndMenuManager.m_field5c && !s_drawn.bDarkScreen && IsRadarShown();
+    s_drawn.bRadar = !FrontEndMenuManager.m_bMenuActive && !s_drawn.bDarkScreen && IsRadarShown();
 
     if (CPlayerPed* pPlayerPed = FindPlayerPed())
         TakePlayer(pPlayerPed);
@@ -713,7 +713,7 @@ void CHud::DrawRadar()
 
     CRadar::DrawMap();
 
-    if (FrontEndMenuManager.m_field24 != 1)
+    if (FrontEndMenuManager.m_PrefsRadarMode != 1)
     {
         // a square round the radar, turned with the plane's roll (not the Vortex, 539)
         if (s_drawn.bInPlane)
@@ -1257,7 +1257,7 @@ void CHud::SetStatesAfterRadar()
 void CHud::Draw()
 {
     CRenderZone zone("CHud::Draw");
-    if (s_drawn.bTakePhoto || FrontEndMenuManager.m_field33)
+    if (s_drawn.bTakePhoto || FrontEndMenuManager.m_bWantsToOpenMenu)
         return;
 
     SetStatesBefore();
@@ -1487,7 +1487,7 @@ void CHud::DrawAfterFade()
     if (s_drawn.bUserPause || s_drawn.bTakePhoto)
         return;
 
-    if (!s_drawn.bNoAreaName && !FrontEndMenuManager.m_field5c && !s_drawn.bWideScreen && !bScriptDontDisplayAreaName)
+    if (!s_drawn.bNoAreaName && !FrontEndMenuManager.m_bMenuActive && !s_drawn.bWideScreen && !bScriptDontDisplayAreaName)
         DrawAreaName();
 
     if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0])

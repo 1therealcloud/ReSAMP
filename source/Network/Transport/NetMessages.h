@@ -930,9 +930,9 @@ struct STogglePlayerSpectating
     bool Read(RakNet::BitStream& bs);
 };
 
-struct SUnknown125 : SEmptyCall
+struct SNop125 : SEmptyCall
 {
-    static constexpr uint8 ID = RPC_ScrUnknown125;
+    static constexpr uint8 ID = RPC_Nop125;
 };
 
 struct SSpectatePlayer

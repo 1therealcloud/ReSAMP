@@ -55,7 +55,7 @@ const float g_VehicleAtRestSqr = 0.015625f;
 const float CTaskSimpleGoTo::ms_fTargetRadius = 0.5f;
 
 // a cosine ease from 1 down to 0 over s in [0, 1]
-#define UNK_MACRO_66E710(s) ((CMaths::Cos((s) * PI) * 0.5f) + 0.5f)
+#define COSINE_EASE_DOWN(s) ((CMaths::Cos((s) * PI) * 0.5f) + 0.5f)
 
 CTaskSimpleGoTo::CTaskSimpleGoTo(const int iMoveState, const CVector& vTarget, const float fTargetRadius) :
     CTaskSimple(), m_iMoveState(iMoveState), m_vTarget(vTarget), m_fTargetRadius(fTargetRadius), m_bDoingIK(false), m_bNewTarget(false), m_TargetSideFlags(0)
@@ -1030,7 +1030,7 @@ float CTaskComplexFollowPointRoute::CalcBlendRatio(CPed* ped, bool slowing)
             s = 0.0f;
         else if (s > 1.0f)
             s = 1.0f;
-        m = UNK_MACRO_66E710(s);
+        m = COSINE_EASE_DOWN(s);
         if (slowing)
             m *= m_SpeedDecreaseAmt;
         else

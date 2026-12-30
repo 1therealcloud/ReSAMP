@@ -777,12 +777,12 @@ public:
 
     bool IsPaused() override
     {
-        return FrontEndMenuManager.m_field5c || TIMER_PAUSED;
+        return FrontEndMenuManager.m_bMenuActive || TIMER_PAUSED;
     }
 
     bool IsMenuOpen() override
     {
-        return FrontEndMenuManager.m_field5c;
+        return FrontEndMenuManager.m_bMenuActive;
     }
 
     float GetTimeStep() override

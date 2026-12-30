@@ -152,7 +152,7 @@ enum
 
 #define USER_TRACK_SCAN_MIN_TIME 3000            // the user track scan's warning screen shows for at least this many ms
 
-// the front end's "none" (as MenuSystem.h's MENU_NONE, which m_field30 holds with no CMenuSystem menu open): no language
+// the front end's "none" (as MenuSystem.h's MENU_NONE, which m_nLegendMenu holds with no CMenuSystem menu open): no language
 // yet (m_previousLanguage, so that HasLanguageChanged reports a change), and no screen or option seen yet (the statics
 // that remember the last one)
 #define FRONTEND_NONE (-99)
@@ -163,12 +163,12 @@ enum
 #define CONTROL_METHOD_MOUSE_KEYBOARD 0
 #define CONTROL_METHOD_JOYPAD 1
 
-// m_field24's values, the radar's mode (MENUOPT_RADAR_MODE cycles through them): the map and blips, the blips only, off
+// m_PrefsRadarMode's values, the radar's mode (MENUOPT_RADAR_MODE cycles through them): the map and blips, the blips only, off
 #define RADAR_MODE_MAP_AND_BLIPS 0
 #define RADAR_MODE_BLIPS_ONLY 1
 #define RADAR_MODE_OFF 2
 
-// the settings' ranges. The brightness (m_field3c) runs from 0 to BRIGHTNESS_MAX in steps of BRIGHTNESS_STEP, and the
+// the settings' ranges. The brightness (m_PrefsBrightness) runs from 0 to BRIGHTNESS_MAX in steps of BRIGHTNESS_STEP, and the
 // gamma is it / BRIGHTNESS_GAMMA_SCALE; the volumes from 0 to VOLUME_MAX in steps of VOLUME_STEP; the draw distance
 // (m_PrefsLOD) from LOD_MIN to LOD_MAX in LOD_NUM_STEPS steps; the mouse's speed in MOUSE_ACCEL_NUM_STEPS steps of
 // MAX_HORIZ_MOUSE_ACCEL
@@ -283,26 +283,23 @@ bool IsAntialiasingChoiceSupported(int32 choice);
 class CMenuManager
 {
 public:
-    bool m_field0;             // reserved legacy frontend state
-    float m_field4;            // reserved legacy frontend state; stats scrolling removed
     bool m_PrefsUseVibration;
     uint8 m_PrefsDisplayHud;            // saved with the settings
-    int32 m_field24;                    // saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
-    uint8 _pad28[0x2c - 0x28];
-    int32 m_field2c;            // a blip, which DoSettingsBeforeStartingAGame clears (waypoint blip)
-    int8 m_field30;             // a CMenuSystem menu, MENU_NONE for none (SwitchMenuOnAndOff)
+    int32 m_PrefsRadarMode;             // saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
+    int32 waypoint_blip;                // DoSettingsBeforeStartingAGame clears it
+    int8 m_nLegendMenu;                 // a CMenuSystem menu, MENU_NONE for none (SwitchMenuOnAndOff)
     bool m_DisplayControllerOnFoot;
-    bool m_field32;
-    bool m_field33;
+    bool m_bWantsToCloseMenu;
+    bool m_bWantsToOpenMenu;
     bool bPauseWhenInWidescreen;            // lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
     int32 m_KeyPressedCode;
-    int32 m_field3c;            // the brightness, as CTimeCycle::CalcColoursForPoint reads it; LoadSettings sets
-                                // the gamma to it / 512
+    int32 m_PrefsBrightness;            // the brightness, as CTimeCycle::CalcColoursForPoint reads it; LoadSettings sets
+                                        // the gamma to it / 512
     float m_PrefsLOD;
     uint8 m_PrefsShowSubtitles;
-    bool m_field45[NUM_MAP_LEGEND_GROUPS];            // the legend's groups, which SetDefaultPreferences sets in a loop:
-                                                      // CRadar::DisplayThisBlip reads 0, 1 and 3, CRadar::DrawCoordBlip 2 (normal
-                                                      // blips on the frontend map) and CRadar::DrawRadarGangOverlay 4
+    bool m_bShowLegendGroup[NUM_MAP_LEGEND_GROUPS];            // the legend's groups, which SetDefaultPreferences sets in a loop:
+                                                               // CRadar::DisplayThisBlip reads 0, 1 and 3, CRadar::DrawCoordBlip 2 (normal
+                                                               // blips on the frontend map) and CRadar::DrawRadarGangOverlay 4
     // MENUOPT_ONOFF_LEGEND toggles it, SetDefaultPreferences clears it after m_PrefsUseWideScreen
     uint8 m_PrefsShowLegend;               // saved with the settings
     uint8 m_PrefsUseWideScreen;            // an eAspectRatioSetting
@@ -315,17 +312,15 @@ public:
     int32 CurrentOption;
     bool ExitToOS;
     bool DisplayingMap;
-    bool m_field5a;
-    bool m_field5b;
-    bool m_field5c;
-    bool m_field5d;            // was the restart request, unused (SA-MP still writes it)
-    int8 m_field5e;            // was WinMain's state after a restart, unused (SA-MP still writes it)
-    bool m_field5f;            // was the script save-menu request, unused
+    bool m_bHoldMapStreaming;
+    bool m_bLoadingMap;
+    bool m_bMenuActive;
+    bool m_bActivateSaveMenu;            // the scripts' request for the save menu, nothing opens it
     float NEW_MAP_SCALE;
     float MAP_OFFSET_X;
     float MAP_OFFSET_Y;
-    float m_field70;            // the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
-    float m_field74;
+    float MAP_AREA_X;            // the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
+    float MAP_AREA_Y;
     bool InOptionsMenu;
     int32 m_PrefsKeyboardLanguage;            // a LANGUAGE
     int8 m_PrefsLanguage;
@@ -365,13 +360,13 @@ private:
     bool bFrontEnd_ReloadObrTxtGxt;
 
 public:
-    void* m_fieldec;
+    void* m_pEditTarget;
 
 private:
     int32* pControlEdit;
 
 public:
-    bool m_fieldf4;
+    bool m_bSaveMenuFromScript;
 
 private:
     CSprite2d FrontEndSprites[SPRITEI_MAX_NUM];
@@ -380,7 +375,7 @@ private:
     int8 PreviousScreen;
 
 public:
-    bool m_field1ade;
+    bool m_bApplyVideoSettings;
 
 private:
     eMouseButtons MouseButtonJustClicked;
@@ -480,9 +475,9 @@ public:
     void DisplayHelperText(const char* passedHelper);
     bool CheckHover(int32 bleft, int32 bright, int32 btop, int32 bbottom);
     void DrawQuitGameScreen();
-    bool IsField5cSet()
+    bool IsMenuActive()
     {
-        return m_field5c ? true : false;
+        return m_bMenuActive ? true : false;
     }
     bool IsOnMapScreen();
 };

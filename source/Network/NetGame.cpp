@@ -1182,14 +1182,14 @@ static void NetProcessMapClick()
 {
     // the click is read every frame, so one from before the map was opened isn't taken for one on it
     const bool bClicked = (AsyncKeyState(VK_RBUTTON) & 1) != 0;
-    if (!bClicked || !FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c)
+    if (!bClicked || !FrontEndMenuManager.m_bMenuActive || !pNetGame || !FrontEndMenuManager.waypoint_blip)
         return;
     // sa-mp tests DrawStandardMenus's static background kind, 0 only on the map screen
     if (!FrontEndMenuManager.IsOnMapScreen())
         return;
     // the menu's own waypoint blip. sa-mp scans for the last blip with its flags, which other players' global
     // markers and the checkpoint's blip have too, so it could send one of those
-    const int iFound = CRadar::GetActualBlipArrayIndex(FrontEndMenuManager.m_field2c);
+    const int iFound = CRadar::GetActualBlipArrayIndex(FrontEndMenuManager.waypoint_blip);
     if (iFound < 0)
         return;
     float fX = CRadar::ms_RadarTrace[iFound].position.x;

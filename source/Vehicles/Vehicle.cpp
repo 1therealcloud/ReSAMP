@@ -188,7 +188,7 @@ static CCollisionData TestBladeColData;
 static CColSphere TestBladeColSphere;
 
 // a random value from lo to hi in steps of 1/10000
-#define UNK_MACRO_6DE880(lo, hi) (((rand() % 10000) * 0.0001f) * ((hi) - (lo)) + (lo))
+#define RANDOM_IN_RANGE(lo, hi) (((rand() % 10000) * 0.0001f) * ((hi) - (lo)) + (lo))
 
 CRideAnimData::CRideAnimData()
 {
@@ -280,7 +280,6 @@ CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
     m_nVehicleFlags.bHasBeenResprayed = false;
     m_nVehicleFlags.bUseCarCheats = false;
     m_nVehicleFlags.bDontSetColourWhenRemapping = false;
-    m_nVehicleFlags.bUnknown59 = false;
 
     m_nHealth = VEHICLE_HEALTH_FULL;
     pDriver = NULL;
@@ -3740,7 +3739,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                 rw::V3d vel;
                 vel.x = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.x * absGasPedal * -30.0f);
                 vel.y = CGeneral::GetRandomNumberInRange(0.0f, m_vecMoveSpeed.y * absGasPedal * -30.0f);
-                vel.z = UNK_MACRO_6DE880(0.0f, 0.8f);
+                vel.z = RANDOM_IN_RANGE(0.0f, 0.8f);
                 fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
                 fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
                 g_fx.m_fxSysSmoke2->AddParticle(pVecPos, &vel, 0.0f, &fxMults, FX_NO_ZROT, m_lightingFromCollision, FX_LIGHT_MULT_LIMIT, false);

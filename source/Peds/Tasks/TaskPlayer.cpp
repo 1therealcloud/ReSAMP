@@ -160,7 +160,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
 
     if (!pPlayerPed->m_pFire && pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_FIRSTPERSON))
     {
-        if (pPad->TargetJustDown() || (pPlayerPed->IsLocalPlayer() && TheCamera._pad1f[1]) || (pPad->GetTarget() && m_nLastFrameProcessed < pPlayerPed->GetTickFrame() - 1))
+        if (pPad->TargetJustDown() || (pPlayerPed->IsLocalPlayer() && TheCamera.m_bLeftFirstPersonByTargeting) ||
+            (pPad->GetTarget() && m_nLastFrameProcessed < pPlayerPed->GetTickFrame() - 1))
         {
             if (pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_ROCKETLAUNCHER)
                 pPlayerPed->SetWeaponCamMode(CCam::MODE_ROCKETLAUNCHER);
