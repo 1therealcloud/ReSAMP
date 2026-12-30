@@ -685,7 +685,7 @@ static LONG WINAPI CrashFilter(EXCEPTION_POINTERS* pointers)
     return s_previousFilter ? s_previousFilter(pointers) : EXCEPTION_CONTINUE_SEARCH;
 }
 
-#if !defined(_MSC_VER)
+#if defined(COMPILER_MINGW)
 // gcc has no __try: an access violation inside proc goes to this thread's jump. the vectored handler resumes at
 // GuardEscape, which jumps back to RunGuarded's frame (no unwinding)
 static thread_local void* s_guardJump[5];

@@ -1,9 +1,11 @@
 #pragma once
 
+#include "common.h"
+
 // bugtrap's crash window, windows only: what crashed, the registers and the stack, a zip with the minidump, the report
 // and the log, which is saved into crashes next to the log too
 
-#if defined(_MSC_VER)
+#if !defined(COMPILER_MINGW)
 void InitCrashWindow();            // before the game's own handler is installed
 // from the exception filter, waits until it's closed. reason is what the code said before it raised the error, texts in the
 // system's charset. False if it can't be shown
