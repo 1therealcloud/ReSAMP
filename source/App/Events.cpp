@@ -283,10 +283,22 @@ static void HandleKey(const SDL_KeyboardEvent& key)
             NoteKeyPressed(VK_RMENU);
     }
 
-    if (key.down && !key.repeat && key.scancode == SDL_SCANCODE_RETURN && (key.mod & SDL_KMOD_ALT))
+    // on the release, as sa-mp's WM_SYSKEYUP
+    static bool s_bAltEnter;
+    if (key.scancode == SDL_SCANCODE_RETURN)
     {
-        ToggleWindowedMode();
-        return;
+        if (key.down && !key.repeat)
+            s_bAltEnter = (key.mod & SDL_KMOD_ALT) != 0;
+        if (s_bAltEnter)
+        {
+            if (!key.down)
+            {
+                s_bAltEnter = false;
+                if (key.mod & SDL_KMOD_ALT)
+                    ToggleWindowedMode();
+            }
+            return;
+        }
     }
 
     s_bDropText = false;
