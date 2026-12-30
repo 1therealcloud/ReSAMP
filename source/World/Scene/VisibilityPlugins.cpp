@@ -7,6 +7,9 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Peds/Ped.h"
+#include "../../Renderer/Pipes/CustomBuildingDNPipeline.h"
+#include "../../Renderer/Pipes/CustomBuildingPipeline.h"
+#include "../../Renderer/Pipes/CustomCarEnvMapPipeline.h"
 #include "../../Renderer/Pipes/CustomPipelinesCommon.h"
 #include "../../Renderer/RenderZone.h"
 #include "../../Renderer/RwStuff/Lights.h"
@@ -25,6 +28,7 @@
 #include <tracy/Tracy.hpp>
 
 #include <algorithm>
+#include <float.h>
 #include <new>
 #include <vector>
 
@@ -200,13 +204,14 @@ void CVisibilityPlugins::Initialise()
             scene.weapons = {0, 0};
             for (CLinkList<AlphaObjectInfo>* pList : {&scene.alphaAtomics, &scene.boatAtomics})
             {
-                pList->Init(20);
+                // the original's 20 parts were too few: a part past them was drawn at once, before what's behind it
+                pList->Init(pList == &scene.alphaAtomics ? 100 : 20);
                 pList->GetFirst()->item.dist = 0.0f;
                 pList->GetLast()->item.dist = 100000000.0f;
             }
         }
 
-    m_alphaEntityList.Init(200);
+    m_alphaEntityList.Init(1000);
     m_alphaEntityList.GetFirst()->item.dist = 0.0f;
     m_alphaEntityList.GetLast()->item.dist = 100000000.0f;
 
@@ -569,6 +574,16 @@ float CVisibilityPlugins::GetDotProductWithCameraVector(rw::Matrix* pMatrix, rw:
     return dotProduct;
 }
 
+// the main rotor's place in the list, squared as the parts', when it's behind the rest of the helicopter
+static const float ROTOR_BEHIND_DIST = 10000000.0f;
+
+// where a see-through part comes in its vehicle's list. The original took the vehicle's distance and moved it along its
+// length for some parts and its width for others, so a side window and a tail light changed places with the view
+static float GetPartDistance(rw::Atomic* pAtomic)
+{
+    return CVisibilityPlugins::GetDistanceSquaredFromCamera(&pAtomic->getWorldBoundingSphere()->center);
+}
+
 void CVisibilityPlugins::RenderVehicleHiDetailCB(rw::Atomic* pAtomic)
 {
     if (gVehicleDistanceFromCamera < ms_vehicleLod0Dist)
@@ -613,16 +628,8 @@ void CVisibilityPlugins::RenderVehicleHiDetailAlphaCB(rw::Atomic* pAtomic)
                 return;
         }
 
-        if (atomicId & VEHICLE_ATOMIC_ALPHA)
-        {
-            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera - 0.0001f))
-                rw::Atomic::defaultRenderCB(pAtomic);
-        }
-        else
-        {
-            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct))
-                rw::Atomic::defaultRenderCB(pAtomic);
-        }
+        if (!InsertAtomicIntoSortedList(pAtomic, GetPartDistance(pAtomic)))
+            rw::Atomic::defaultRenderCB(pAtomic);
     }
 
     return;
@@ -643,7 +650,8 @@ void CVisibilityPlugins::RenderHeliRotorAlphaCB(rw::Atomic* pAtomic)
         result = rw::sub(*(&pMatrix->pos), *ms_pCameraPosn);
         dotProduct = rw::dot(result, *(&pCarMatrix->at));
 
-        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct * 20.0f, RenderBlurredAtomic))
+        // over all of it or behind all of it, by the side of the disc the camera is on: its centre's distance doesn't tell
+        if (!InsertAtomicIntoSortedList(pAtomic, dotProduct < 0.0f ? 0.0f : ROTOR_BEHIND_DIST, RenderBlurredAtomic))
             RenderBlurredAtomic(pAtomic, 0.0f);
     }
 
@@ -654,18 +662,7 @@ void CVisibilityPlugins::RenderHeliTailRotorAlphaCB(rw::Atomic* pAtomic)
 {
     if (gVehicleDistanceFromCamera < ms_vehicleLod0Dist)
     {
-        rw::Clump* pClump = pAtomic->clump;
-        rw::Frame* pCarFrame = pClump->getFrame();
-        rw::V3d result;
-        float dotProduct;
-        rw::Frame* pFrame = pAtomic->getFrame();
-        rw::Matrix* pMatrix = pFrame->getLTM();
-        rw::Matrix* pCarMatrix = pCarFrame->getLTM();
-
-        result = rw::sub(*(&pMatrix->pos), *ms_pCameraPosn);
-        dotProduct = -rw::dot(result, *(&pCarMatrix->right)) - rw::dot(result, *(&pCarMatrix->up));
-
-        if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct, RenderBlurredAtomic))
+        if (!InsertAtomicIntoSortedList(pAtomic, GetPartDistance(pAtomic), RenderBlurredAtomic))
             RenderBlurredAtomic(pAtomic, 0.0f);
     }
 
@@ -716,16 +713,8 @@ void CVisibilityPlugins::RenderTrainHiDetailAlphaCB(rw::Atomic* pAtomic)
                 return;
         }
 
-        if (atomicId & VEHICLE_ATOMIC_ALPHA)
-        {
-            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera))
-                rw::Atomic::defaultRenderCB(pAtomic);
-        }
-        else
-        {
-            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct))
-                rw::Atomic::defaultRenderCB(pAtomic);
-        }
+        if (!InsertAtomicIntoSortedList(pAtomic, GetPartDistance(pAtomic)))
+            rw::Atomic::defaultRenderCB(pAtomic);
     }
 
     return;
@@ -792,16 +781,8 @@ void CVisibilityPlugins::RenderBigVehicleAlpha(rw::Atomic* pAtomic, RenderFuncti
                 return;
         }
 
-        if (atomicId & VEHICLE_ATOMIC_ALPHA)
-        {
-            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera - 0.0001f, renderFn))
-                renderFn(pAtomic, 0.0f);
-        }
-        else
-        {
-            if (!InsertAtomicIntoSortedList(pAtomic, gVehicleDistanceFromCamera + dotProduct, renderFn))
-                renderFn(pAtomic, 0.0f);
-        }
+        if (!InsertAtomicIntoSortedList(pAtomic, GetPartDistance(pAtomic), renderFn))
+            renderFn(pAtomic, 0.0f);
     }
 }
 
@@ -912,8 +893,10 @@ void CVisibilityPlugins::SetRenderWareCamera(rw::Camera* pCamera)
     ms_pCamera = pCamera;
     ms_pCameraPosn = (&pCamera->getFrame()->matrix.pos);
 
-    ms_cullCompsDist = SQR(TheCamera.LODDistMultiplier * 20.0f);
-    ms_cullBigCompsDist = SQR(TheCamera.LODDistMultiplier * 50.0f);
+    // a car's far side shows through its windows: the original left its doors and windows out from 20 m on, 50 m for a big
+    // vehicle
+    ms_cullCompsDist = FLT_MAX;
+    ms_cullBigCompsDist = FLT_MAX;
 
     ms_vehicleLod0RenderMultiPassDist = 2.0f * SQR(TheCamera.GenerationDistMultiplier * 45.0f);
     ms_vehicleLod0Dist = 2.0f * SQR(TheCamera.GenerationDistMultiplier * 70.0f);
@@ -1071,9 +1054,41 @@ bool CVisibilityPlugins::InsertEntityIntoReallyDrawLastList(CEntity* pEntity, fl
     return m_alphaReallyDrawLastList.InsertSorted(info) != NULL;
 }
 
-void CVisibilityPlugins::RenderAlphaAtomics()
+// whether CustomPipeRender draws it, and so only the meshes CustomPipeSetMeshes chose
+static bool IsCustomPiped(const rw::Atomic* pAtomic)
 {
-    RenderOrderedList(GetSceneList().alphaAtomics);
+    const uint32 pipeId = pAtomic->pipeline ? pAtomic->pipeline->pluginID : 0;
+    return pipeId == CUSTOM_CAR_ENVMAP_PIPE_ID || pipeId == CUSTOM_BUILDING_PIPE_ID || pipeId == CUSTOM_BUILDING_DN_PIPE_ID;
+}
+
+void CVisibilityPlugins::RenderAlphaAtomics(bool bGlassWritesDepth)
+{
+    CLinkList<AlphaObjectInfo>& atomics = GetSceneList().alphaAtomics;
+    if (atomics.GetFirst()->GetNext() == atomics.GetLast())
+        return;
+
+    // all the parts' solid meshes, then their glass. A door is its panel and its window in one part and the body has the
+    // windscreen, so no order of the parts is right from every side: a panel was drawn over a window in front of it, or left
+    // out behind it
+    CustomPipeSetMeshes(PIPE_MESHES_OPAQUE);
+    RenderOrderedList(atomics);
+    const bool bGlass = CustomPipeSkippedAlpha();
+    CustomPipeSetMeshes(PIPE_MESHES_ALPHA);
+    if (bGlass)
+    {
+        // no window hides another behind it, in whatever order they come
+        const uint32 zWrite = rw::GetRenderState(rw::ZWRITEENABLE);
+        if (!bGlassWritesDepth)
+            rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+        for (CLink<AlphaObjectInfo>* pLink = atomics.GetLast()->GetPrevious(); pLink != atomics.GetFirst(); pLink = pLink->GetPrevious())
+        {
+            // another pipeline's part was drawn whole above
+            if (IsCustomPiped((rw::Atomic*)pLink->item.pObj))
+                pLink->item.RenderFn(pLink->item.pObj, pLink->item.dist);
+        }
+        rw::SetRenderState(rw::ZWRITEENABLE, zWrite);
+    }
+    CustomPipeSetMeshes(PIPE_MESHES_ALL);
 }
 
 void CVisibilityPlugins::CollectBoatAlphaAtomics()

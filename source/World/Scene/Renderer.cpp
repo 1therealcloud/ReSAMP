@@ -821,7 +821,8 @@ void CRenderer::RenderOneNonRoad(CEntity* pEntity)
     {
         ZoneScopedN("rnr vehicle alpha");
         pEntity->m_nFlags.bImBeingRendered = true;
-        CVisibilityPlugins::RenderAlphaAtomics();
+        // one drawn before the water keeps it from being drawn over its glass
+        CVisibilityPlugins::RenderAlphaAtomics(((CPhysical*)pEntity)->m_nPhysicalFlags.bForceFullWaterCheck);
         pEntity->m_nFlags.bImBeingRendered = false;
         ((CVehicle*)pEntity)->ResetAfterRender();
     }

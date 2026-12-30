@@ -624,11 +624,23 @@ static bool BatchCar(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHeader* 
     const bool noLighting = !lighting && !(flags & rw::Geometry::PRELIT);
     rwpipe::lightingCB(pItem);
 
+    // the solid ones or the blended ones only, as CustomPipeRender's order below has them
+    uint32 meshes = pItem->appFlags & PIPE_ITEM_MESHES;
+    if (pHeader->numMeshes > MAX_ORDERED_MESHES)
+    {
+        if (meshes == PIPE_MESHES_ALPHA)
+            return true;
+        meshes = PIPE_MESHES_ALL;
+    }
+
     const size_t firstBlended = s_carBlended.size();
     for (int32 i = 0; i < (int32)pHeader->numMeshes; i++)
     {
         rwpipe::InstanceData* pInst = &pHeader->inst[i];
         const rwpipe::DrawMesh* pDrawn = &pItem->meshes[i];
+        const bool bBlended = IsMeshAlpha(pInst, pDrawn, flags, noLighting, false);
+        if (meshes != PIPE_MESHES_ALL && bBlended != (meshes == PIPE_MESHES_ALPHA))
+            continue;
         CPipeMeshParams params;
         memset(&params, 0, sizeof(params));
         rw::RGBA colour = pDrawn->color;
@@ -656,7 +668,6 @@ static bool BatchCar(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHeader* 
         }
 
         SCarBlended blended;
-        const bool bBlended = IsMeshAlpha(pInst, pDrawn, flags, noLighting, false);
         if (!rw::vk::batchMesh(pItem, pHeader, pInst, &mesh, bBlended ? &blended.record : NULL))
         {
             s_carBlended.resize(firstBlended);

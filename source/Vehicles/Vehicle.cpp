@@ -5788,6 +5788,9 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
 
     float dotProd = DotProduct(lightToCam, matVehicle.GetForward());
 
+    // put back at the end: the original left backface culling on, and the car's glass drawn after it lost its far side
+    const uint32 cullMode = rw::GetRenderState(rw::CULLMODE);
+
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 
@@ -5848,7 +5851,7 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
+    rw::SetRenderState(rw::CULLMODE, cullMode);
 }
 
 void CVehicle::DoHeadLightReflectionSingle(CMatrix& matVehicle, bool isRight)
