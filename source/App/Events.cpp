@@ -242,7 +242,7 @@ static void KeyToBinds(const SDL_KeyboardEvent& key, eKeyTaker taker)
     if (!key.down)
     {
         if (s_aKeyOfScancode[key.scancode] != BIND_KEY_NONE)
-            CBinds::KeyUp(s_aKeyOfScancode[key.scancode]);
+            CBinds::KeyUp(s_aKeyOfScancode[key.scancode], taker == KEY_TAKEN_BY_PLUGIN);
         s_aKeyOfScancode[key.scancode] = BIND_KEY_NONE;
         return;
     }

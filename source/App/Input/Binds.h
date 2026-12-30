@@ -10,7 +10,7 @@ struct SDL_KeyboardEvent;
 struct JoyState;
 
 // the keys' binds: a key runs its console line when it goes down, and what it started with a '+' command it ends with the
-// '-' one when it goes up. They're kept in console.cfg, docs/binds.md tells how
+// '-' one when it goes up. Sa-mp's windows open on the release, as there. They're kept in console.cfg, docs/binds.md tells how
 // it's used
 
 // a key is its character (the layout's unshifted one, latin letters in capitals), a RsKeyCodes, or a mouse's or a
@@ -59,7 +59,8 @@ public:
 
     // bTaken: sa-mp's gui used the press. A repeated one runs only if the first couldn't, and only what's held
     static void KeyDown(int32 key, bool bRepeat, bool bTaken);
-    static void KeyUp(int32 key);
+    // bTaken: only what's held ends
+    static void KeyUp(int32 key, bool bTaken);
     // once a frame, before the pad is filled: the mouse's and the joypad's buttons, bWheel if the wheel's move is a new one
     static void Update(const CMouseControllerState& mouse, bool bWheel, const JoyState& joy);
     static void ReleaseAll();

@@ -156,6 +156,9 @@ static const DefaultBind s_aClientDefaults[] = {
     {"+netstats", {"f5"}},   {"+netstats_server", {"f10"}}, {"toggleconsole", {"grave"}},
 };
 
+// sa-mp runs these on WM_KEYUP: tab held to aim doesn't open the scoreboard
+static const char* const s_apReleaseCommands[] = {"scoreboard", "chat_toggle", "chat_mode", "screenshot", "deathwindow", "chat_pageup", "chat_pagedown"};
+
 struct HeldKey
 {
     int32 key;
@@ -163,6 +166,7 @@ struct HeldKey
     // it runs once the game takes keys again
     bool bPending;
     std::vector<std::string> aHolds;
+    std::vector<std::string> aOnRelease;
 };
 
 static std::vector<KeyBind> s_binds;
@@ -556,6 +560,12 @@ void CBinds::RunConsoleKey(int32 key)
     ExecuteFor(key, false, lines);
 }
 
+static bool RunsOnRelease(const std::string& line)
+{
+    const std::string name = CConsole::GetLineName(line);
+    return std::any_of(std::begin(s_apReleaseCommands), std::end(s_apReleaseCommands), [&name](const char* pCommand) { return name == pCommand; });
+}
+
 // bLate: the press was before, only what lasts starts now
 static void Run(HeldKey& held, bool bLate)
 {
@@ -571,7 +581,12 @@ static void Run(HeldKey& held, bool bLate)
     {
         if (line[0] == '+')
             held.aHolds.push_back(CConsole::GetLineName(line));
-        if (line[0] == '+' || !bLate)
+        if (line[0] != '+' && RunsOnRelease(line))
+        {
+            if (!bLate)
+                held.aOnRelease.push_back(line);
+        }
+        else if (line[0] == '+' || !bLate)
             run.push_back(line);
     }
     // the last thing here, a command can release every key
@@ -598,7 +613,7 @@ void CBinds::KeyDown(int32 key, bool bRepeat, bool bTaken)
         return;
     if (!held)
     {
-        s_held.push_back({key, false, false, {}});
+        s_held.push_back({key, false, false, {}, {}});
         held = &s_held.back();
     }
 
@@ -609,7 +624,7 @@ void CBinds::KeyDown(int32 key, bool bRepeat, bool bTaken)
         held->bPending = true;
 }
 
-void CBinds::KeyUp(int32 key)
+void CBinds::KeyUp(int32 key, bool bTaken)
 {
     HeldKey* held = FindHeld(key);
     if (!held)
@@ -617,6 +632,8 @@ void CBinds::KeyUp(int32 key)
     HeldKey released = std::move(*held);
     s_held.erase(s_held.begin() + (held - s_held.data()));
     Release(released);
+    if (!bTaken && !released.aOnRelease.empty() && CanRun(key, false))
+        ExecuteFor(key, false, released.aOnRelease);
 }
 
 void CBinds::Update(const CMouseControllerState& mouse, bool bWheel, const JoyState& joy)
@@ -629,7 +646,7 @@ void CBinds::Update(const CMouseControllerState& mouse, bool bWheel, const JoySt
 
     auto update = [](int32 key, bool bDown) {
         if (!bDown)
-            KeyUp(key);
+            KeyUp(key, false);
         else if (!FindHeld(key))
             KeyDown(key, false, false);
     };
@@ -646,7 +663,7 @@ void CBinds::Update(const CMouseControllerState& mouse, bool bWheel, const JoySt
     if (wheelKey != BIND_KEY_NONE)
     {
         KeyDown(wheelKey, false, false);
-        KeyUp(wheelKey);
+        KeyUp(wheelKey, false);
     }
     for (int32 button = JOYBUTTON_ONE; button <= JOYBUTTON_SIXTEEN; button++)
         update(BIND_KEY_JOY + button, joy.rgbButtons[button - JOYBUTTON_ONE] & PAD_DI_BUTTON_DOWN);
@@ -662,5 +679,5 @@ void CBinds::Update(const CMouseControllerState& mouse, bool bWheel, const JoySt
 void CBinds::ReleaseAll()
 {
     while (!s_held.empty())
-        KeyUp(s_held.back().key);
+        KeyUp(s_held.back().key, true);
 }

@@ -307,7 +307,7 @@ static void CmdScoreboard(const char* params)
         return;
     if (pScoreBoard->m_bToggle)
         pScoreBoard->Close(true);
-    else if (pNetGame)
+    else if (pNetGame && !pSpawnScreen->IsVisible())
         pScoreBoard->Enable();
 }
 

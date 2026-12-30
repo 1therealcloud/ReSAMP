@@ -122,6 +122,8 @@ SA-MP and the game itself:
 | `+netstats` | show the connection's statistics | `f5` |
 | `+netstats_server` | show the server's network statistics | `f10` |
 
+As in SA-MP, `scoreboard`, `chat_toggle`, `chat_mode`, `chat_pageup`, `chat_pagedown`, `deathwindow` and `screenshot` run when the key goes up, so `tab` held to aim doesn't open the scoreboard. The others run when it goes down.
+
 ## Keys
 
 | Key | Name |
