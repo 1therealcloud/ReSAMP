@@ -31,6 +31,9 @@
 #define CUSTOM_MODEL_IDLE_TIMEOUT 30
 #define CUSTOM_MODEL_MAX_RECORDS 0x10000
 #define CUSTOM_MODEL_MAX_TEXTURES 1024
+#define CUSTOM_MODEL_ANSWER_TIMEOUT 15000            // ms. open.mp says nothing of a file it doesn't know, sa-mp waited for good
+#define CUSTOM_MODEL_SILENT_TIMEOUT 3000             // after one that wasn't answered
+#define CUSTOM_MODEL_MAX_SILENCES 3                  // in a row, no more are asked for then
 
 // what the download window shows by a file that failed, sa-mp's numbers
 enum
@@ -42,6 +45,7 @@ enum
     ERROR_FILE = 105,            // ours: it can't be written
     ERROR_LZMA = 5001,
     ERROR_REFUSED = 6001,
+    ERROR_SILENT = 6002,            // ours: no answer came
 };
 
 static bool RemoveFile(const std::string& path)
@@ -165,6 +169,8 @@ void CCustomModels::SetExpectedRecordCount(uint32 nCount)
         return;
     m_bRecordsComplete = true;
     // one added later is to be here as well
+    m_nSilences = 0;
+    m_nDeadDownloads = 0;
     m_bRequestsFinished = false;
     m_bStopRequested = false;
     RefreshCachedFiles();
@@ -347,6 +353,7 @@ void CCustomModels::Process()
 {
     ZoneScopedN("CCustomModels::Process");
     ProcessWorkers();
+    CheckAnswer();
     if (m_bRequestsFinished || !m_bRecordsComplete)
         return;
     const bool bReady = !m_bWaitingForServer && HasReadyWorker();
@@ -379,7 +386,39 @@ bool CCustomModels::RequestFile(uint8 nType, uint32 nHash)
     if (!FillDownloadInfo(nType, nHash, m_DirectDownload) || !CNetSend::RequestModelFile(nType == SModelFile::FILE_TXD, nHash))
         return false;
     m_bWaitingForServer = true;
+    m_bTransferring = false;
+    m_nAnswerTick = TickCount();
     return true;
+}
+
+void CCustomModels::OnAnswer()
+{
+    m_nSilences = 0;
+    m_nAnswerTick = TickCount();
+}
+
+void CCustomModels::CheckAnswer()
+{
+    if (!m_bWaitingForServer || TickCount() - m_nAnswerTick <= (uint32)(m_nSilences ? CUSTOM_MODEL_SILENT_TIMEOUT : CUSTOM_MODEL_ANSWER_TIMEOUT))
+        return;
+    m_bWaitingForServer = false;
+    m_bTransferring = false;
+    AbortDownload(m_DirectDownload, ERROR_SILENT, nullptr);
+    if (++m_nSilences >= CUSTOM_MODEL_MAX_SILENCES)
+        GiveUp("The server doesn't send its models.");
+}
+
+// what isn't here yet won't be, each file would only take as long to fail
+void CCustomModels::GiveUp(const char* szReason)
+{
+    if (CountMissingFiles() <= 0)
+        return;
+    StopWorkers();
+    for (const auto& pRecord : m_Records)
+        if (IsNeeded(pRecord.get()) && (!pRecord->bDffCached || !pRecord->bTxdCached))
+            pRecord->bFailed = true;
+    if (pChatWindow)
+        pChatWindow->AddInfoMessage("[warning] %s Some of them won't be seen.", szReason);
 }
 
 // nothing's taken that wasn't asked for
@@ -392,7 +431,9 @@ void CCustomModels::OnRequestRefused()
 {
     if (!m_bWaitingForServer)
         return;
+    OnAnswer();
     m_bWaitingForServer = false;
+    m_bTransferring = false;
     AbortDownload(m_DirectDownload, ERROR_REFUSED, nullptr);
 }
 
@@ -547,6 +588,8 @@ void CCustomModels::BeginDirectDownload(uint8 nType, uint32 nHash)
 {
     if (!IsAwaited(nType, nHash))
         return;
+    OnAnswer();
+    m_bTransferring = true;
     m_Compressed.clear();
     // the chunks come even if there's nowhere to put them, it waits for the last one
     OpenDownload(m_DirectDownload);
@@ -557,7 +600,10 @@ void CCustomModels::ProcessCompressedChunk(const SModelFile& chunk)
     static const uint8 aProperties[LZMA_PROPS_SIZE] = {0x5D, 0, 0, 1, 0};
     static const ISzAlloc allocator = {[](ISzAllocPtr, size_t size) { return malloc(size); }, [](ISzAllocPtr, void* pMemory) { free(pMemory); }};
 
-    if (!m_bWaitingForServer || !m_DirectDownload.pFile || m_DirectDownload.nError)
+    if (!m_bTransferring)
+        return;
+    OnAnswer();
+    if (!m_DirectDownload.pFile || m_DirectDownload.nError)
         return;
     if (m_Compressed.size() + chunk.aChunk.size() > SModelFile::MAX_CHUNK)
     {
@@ -584,8 +630,10 @@ void CCustomModels::ProcessCompressedChunk(const SModelFile& chunk)
 
 void CCustomModels::FinishDirectDownload()
 {
-    if (!m_bWaitingForServer)
+    // not the end of one that was given up
+    if (!m_bTransferring)
         return;
+    m_bTransferring = false;
     m_bWaitingForServer = false;
     // it couldn't be opened, that's told already
     if (m_DirectDownload.pFile)
@@ -598,6 +646,7 @@ void CCustomModels::BeginUrlDownload(uint8 nType, uint32 nHash, const char* szUr
 {
     if (!IsAwaited(nType, nHash))
         return;
+    OnAnswer();
     m_bWaitingForServer = false;
     if (g_pConfig && g_pConfig->GetIntValue("logurls") && pChatWindow)
         pChatWindow->AddInfoMessage("[url 0x%X]: %s", nHash, szUrl);
@@ -689,12 +738,21 @@ void CCustomModels::ProcessWorkers()
                 continue;
             const CURLcode result = pMessage->data.result;
             CloseWorker(worker);
+            // one that answers, whatever it says, works
+            const bool bDead = result != CURLE_OK && result != CURLE_HTTP_RETURNED_ERROR && result != CURLE_WRITE_ERROR;
+            m_nDeadDownloads = bDead ? m_nDeadDownloads + 1 : 0;
             if (result == CURLE_OK || worker.download.nError)
                 FinishDownload(worker.download);
             else
                 AbortDownload(worker.download, result, curl_easy_strerror(result));
             break;
         }
+    }
+    // as many as there are at once
+    if (m_nDeadDownloads >= CUSTOM_MODEL_WORKERS)
+    {
+        m_nDeadDownloads = 0;
+        GiveUp("The place with the server's models doesn't answer.");
     }
 }
 

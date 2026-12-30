@@ -89,6 +89,9 @@ private:
     std::string GetFilePath(const std::string& directory, uint8 nType, uint32 nHash) const;
 
     bool RequestFile(uint8 nType, uint32 nHash);
+    void OnAnswer();
+    void CheckAnswer();
+    void GiveUp(const char* szReason);
     bool IsAwaited(uint8 nType, uint32 nHash) const;
     bool FillDownloadInfo(uint8 nType, uint32 nHash, SCustomModelDownload& download) const;
     bool OpenDownload(SCustomModelDownload& download);
@@ -112,6 +115,10 @@ private:
     bool m_bStopRequested = false;
 
     bool m_bWaitingForServer = false;            // it has a request to answer, or sends its file
+    bool m_bTransferring = false;                // it sends the file
+    uint32 m_nAnswerTick = 0;
+    int32 m_nSilences = 0;                 // requests in a row without an answer
+    int32 m_nDeadDownloads = 0;            // urls in a row that got nothing
     SCustomModelDownload m_DirectDownload;
     std::vector<uint8> m_Compressed;
 
