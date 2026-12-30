@@ -704,13 +704,13 @@ static void GuiHandleKeyRelease(WPARAM key)
     }
 }
 
-// samp's ClientWindowProcedure, true where it returns 0 instead of calling the game's procedure
 bool GuiTakesEscape()
 {
     return pCmdWindow->IsActive() || pScoreBoard->m_bToggle || pDialog->IsActive() || pSpawnScreen->IsVisible() || pObjectEdit->IsActive() || pObjectSelection->IsActive() ||
            pTextDrawSelection->IsActive();
 }
 
+// samp's ClientWindowProcedure, true where it returns 0 instead of calling the game's procedure
 bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!s_initialised)
