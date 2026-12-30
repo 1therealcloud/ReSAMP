@@ -463,8 +463,6 @@ static void Apply(const SConnectionRejected& call)
     switch (call.nReason)
     {
         case 1:
-            if (pNetGame->JoinAsOtherVersion())
-                return;
             pChatWindow->AddInfoMessage("CONNECTION REJECTED: Incorrect Version.");
             break;
         case 2:

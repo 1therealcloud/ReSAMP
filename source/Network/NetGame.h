@@ -119,7 +119,6 @@ public:
     void Reconnect(const char* szHostOrIp, int iPort);
     void Disconnect();            // stays off the server until Reconnect
     void SetPassword(const char* szPass);
-    bool JoinAsOtherVersion();            // the server didn't take ours: joins it again as 0.3.DL or 0.3.7, false if it was tried
     bool IsDL()
     {
         return m_bDL;
@@ -211,7 +210,6 @@ private:
     int m_iPort;
     bool m_bLanMode;
     bool m_bDL;            // joins as 0.3.DL
-    bool m_bTriedOtherVersion;
     std::unique_ptr<CCustomModels> m_pCustomModels;
     int32 m_nVirtualWorld;
     bool m_bModelWaitActive;            // the player stands still till the new virtual world's models are here

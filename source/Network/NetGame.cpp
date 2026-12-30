@@ -202,6 +202,8 @@ static void SetDefaultSettings(NETGAME_SETTINGS* s)
     s->fWorldBoundaries[3] = -20000.0f;
 }
 
+static CConVar<bool> s_customModels("cl_custommodels", false, "Joins as 0.3.DL instead of 0.3.7, for the servers with their own models", CVAR_SAVE);
+
 CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, const char* szPass)
 {
     CCarMod::ms_EventHandler = NetCarModEvent;
@@ -245,8 +247,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     m_dwLastScoreUpdate = 0;
     m_iGameState = GAMESTATE_WAIT_CONNECT;
     m_bLanMode = false;
-    m_bDL = false;
-    m_bTriedOtherVersion = false;
+    m_bDL = s_customModels.Get();
     m_bModelWaitActive = false;
     m_nVirtualWorld = 0;
 
@@ -561,8 +562,7 @@ void CNetGame::Reconnect(const char* szHostOrIp, int iPort)
     if (szHostOrIp != m_szHostOrIp)
         StrCopy(m_szHostOrIp, szHostOrIp);
     m_iPort = iPort;
-    m_bDL = false;
-    m_bTriedOtherVersion = false;
+    m_bDL = s_customModels.Get();
     Disconnect();
     m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
@@ -623,7 +623,6 @@ void CNetGame::OnDisconnected()
 
 // sa-mp tries every 3 seconds and waits as long before the first time
 static CConVar<int32> s_connectInterval("cl_connect_interval", 1000, 150, 3000, "Milliseconds between the attempts to connect to a server", CVAR_SAVE);
-static CConVar<bool> s_customModels("cl_custommodels", true, "Joins 0.3.DL's servers, the ones with their own models", CVAR_SAVE);
 
 void CNetGame::Connect()
 {
@@ -637,19 +636,6 @@ void CNetGame::Connect()
         m_dwLastConnectAttempt = TickCount();
         m_iGameState = GAMESTATE_CONNECTING;
     }
-}
-
-bool CNetGame::JoinAsOtherVersion()
-{
-    if (m_bTriedOtherVersion || (!m_bDL && !s_customModels.Get()))
-        return false;
-    m_bTriedOtherVersion = true;
-    m_bDL = !m_bDL;
-    if (pChatWindow)
-        pChatWindow->AddDebugMessage("The server is of another version, joining as %s...", m_bDL ? NETGAME_CLIENT_VERSION_STRING_DL : NETGAME_CLIENT_VERSION_STRING);
-    CNetClient::Disconnect(0);
-    m_iGameState = GAMESTATE_WAIT_CONNECT;
-    return true;
 }
 
 void CNetGame::ResetModels()
