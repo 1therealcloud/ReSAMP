@@ -36,6 +36,7 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     uint8 nHourOn = 0, nHourOff = 0;
     if (const CCustomModels* pModels = pNetGame->GetCustomModels())
         pModels->GetObjectHours(iModel, nHourOn, nHourOff);
+    const int iServerModel = iModel;
     iModel = LoadObjectModel(iModel);
     if (iModel < 0)
         return false;
@@ -51,6 +52,7 @@ bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector v
     pNet->pObject = pObject;
     pObject->m_wNetPoolID = wObjectID;
     pNet->iModel = iModel;
+    pNet->iServerModel = iServerModel;
     pNet->fDrawDistance = fDrawDistance;
     pNet->wAttachedVehicleID = INVALID_VEHICLE_ID;
     pNet->wAttachedObjectID = INVALID_OBJECT_ID;
@@ -81,6 +83,28 @@ bool CNetObjectPool::Delete(uint16 wObjectID)
         delete[] pNet->Materials[i].szText;
     FreeSlot(wObjectID);
     return true;
+}
+
+void CNetObjectPool::RefreshCustomModels()
+{
+    for (int i = 0; i <= GetLastId(); i++)
+    {
+        NetObject* pNet = GetSlot(i);
+        const int iModel = pNet && pNet->pObject ? LoadLateObjectModel(pNet->iServerModel, pNet->iModel) : -1;
+        if (iModel < 0)
+            continue;
+        if (pNet->fDrawDistance != 0.0f)
+            CModelInfo::GetModelInfo(iModel)->SetLodDistance(pNet->fDrawDistance);
+        const bool bNoCameraCol = pNet->pObject->m_pObjectInfo == &pNet->ObjectInfo;
+        CVehicle::WakeOnObject(pNet->pObject);
+        pNet->pObject->ChangeModel(iModel);
+        pNet->iModel = iModel;
+        if (bNoCameraCol)
+            SetNoCameraCol((uint16)i);
+        if (const CCustomModels* pModels = pNetGame->GetCustomModels())
+            pModels->GetObjectHours(pNet->iServerModel, pNet->nHourOn, pNet->nHourOff);
+        ProcessHours(pNet);
+    }
 }
 
 uint16 CNetObjectPool::FindIDFromGtaPtr(CEntity* pGtaObject)

@@ -54,6 +54,13 @@ void CTextDrawPool::PrepareModelPreviews()
             draw->PrepareModelPreview();
 }
 
+void CTextDrawPool::RefreshCustomModels()
+{
+    for (int i = 0; i <= GetLastId(); i++)
+        if (CTextDraw* draw = GetAt((uint16)i))
+            draw->RefreshCustomModel();
+}
+
 void CTextDrawPool::OnLostDevice()
 {
     for (int i = 0; i <= GetLastId(); i++)

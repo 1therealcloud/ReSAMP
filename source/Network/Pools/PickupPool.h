@@ -18,6 +18,7 @@ public:
 
     void New(const PICKUP* pPickup, int iPickup);
     void Destroy(int iPickup);
+    void RefreshCustomModels();            // the ones that were made before their models came
     void DestroyDropped(uint16 wFromPlayer);
 
     void PickedUp(int iEnginePickupIndex);            // engine notification, CPickups slot index that the local player collected
@@ -35,4 +36,5 @@ private:
     uint32 m_nNextReport[MAX_PICKUPS];            // when the pickup may be reported again
     DROPPED_WEAPON m_droppedWeapon[MAX_PICKUPS];
     PICKUP m_Pickups[MAX_PICKUPS];
+    int m_iModels[MAX_PICKUPS];            // what they're shown as
 };

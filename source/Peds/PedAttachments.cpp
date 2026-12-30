@@ -1,7 +1,6 @@
 #include "PedAttachments.h"
 
 #include "../Animation/AnimBlendClumpData.h"
-#include "../ModelInfo/CustomModelSlots.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Network/NetGame.h"
@@ -112,8 +111,9 @@ void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT*
 
     NetPedAttachment* pAttach = new NetPedAttachment;
     pAttach->info = *pInfo;
-    // it goes back to the server when it's edited
-    pAttach->info.iModel = CCustomModelSlots::GetServerId(iModel);
+    // it goes back to the server when it's edited, its own model is the server's id even if it isn't here
+    if (pInfo->iModel >= 0)
+        pAttach->info.iModel = iModel;
     pAttach->iPedRef = CPools::GetPedRef(pPed);
     s_aCarriers[CPools::GetObjectPool().GetJustIndex(pObject)] = pAttach->iPedRef + 1;
     pAttach->pNet = new NetObject;
@@ -197,6 +197,21 @@ void RemoveStaleAttachedObjects()
             NetPedAttachment* pAttach = s_pAttachments[p][i];
             if (pAttach && (!pPed || CPools::GetPedRef(pPed) != pAttach->iPedRef))
                 PlayerRemoveAttachedObject(wPlayerID, i);
+        }
+    }
+}
+
+void RefreshAttachedObjects()
+{
+    for (int p = 0; p <= s_iHighestPlayer; p++)
+    {
+        for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
+        {
+            NetPedAttachment* pAttach = s_pAttachments[p][i];
+            if (!pAttach || LoadLateObjectModel(pAttach->info.iModel, pAttach->pNet->iModel) < 0)
+                continue;
+            const NET_ATTACHED_OBJECT info = pAttach->info;
+            PlayerAttachObject((uint16)p, i, &info);
         }
     }
 }

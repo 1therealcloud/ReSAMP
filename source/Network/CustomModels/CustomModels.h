@@ -113,6 +113,7 @@ private:
     bool m_bRecordsComplete = false;
     bool m_bRequestsFinished = false;
     bool m_bStopRequested = false;
+    bool m_bAddedToGame = false;            // since the last RefreshCustomModels
 
     bool m_bWaitingForServer = false;            // it has a request to answer, or sends its file
     bool m_bTransferring = false;                // it sends the file

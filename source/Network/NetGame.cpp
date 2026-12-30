@@ -674,6 +674,15 @@ void CNetGame::SetVirtualWorld(int32 nWorld)
     FinishWithoutModels();
 }
 
+void CNetGame::RefreshCustomModels()
+{
+    // sa-mp leaves the question marks
+    m_pObjectPool->RefreshCustomModels();
+    m_pPickupPool->RefreshCustomModels();
+    m_pTextDrawPool->RefreshCustomModels();
+    RefreshAttachedObjects();
+}
+
 // a server that may have models holds its objects back till it's told they're here, and streams nothing in a new world. its
 // list comes before the game's init. sa-mp says nothing without one and gets no objects
 void CNetGame::FinishWithoutModels()

@@ -285,6 +285,22 @@ void CTextDraw::LoadTexture()
     g_textDrawTextures[data.format.textureSlot] = GameLoadDictionaryTexture(selected, texture);
 }
 
+void CTextDraw::RefreshCustomModel()
+{
+    const bool isPreview = data.format.style == 5 && (data.format.model < 0 || data.format.model > NUM_STOCK_MODEL_INFOS);
+    const bool isSprite = data.format.style == 4 && !strncmp(data.text, "mdl", 3);
+    if ((!isPreview && !isSprite) || data.format.textureSlot == -1)
+        return;
+    GameReleaseTextDrawTexture(data.format.textureSlot);
+    // PrepareModelPreview makes a preview again
+    data.format.textureSlot = -1;
+    if (isSprite)
+    {
+        data.format.textureSlot = GameAllocateTextDrawTexture();
+        LoadTexture();
+    }
+}
+
 void CTextDraw::Draw()
 {
     if (data.format.textureSlot != -1)

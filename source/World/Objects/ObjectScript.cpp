@@ -1,3 +1,4 @@
+#include "../../Collision/ColStore.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../World.h"
@@ -35,6 +36,29 @@ void CObject::DestroyScriptObject(CObject* pObject)
     CWorld::Remove(pObject);
     CWorld::RemoveReferencesToDeletedObject(pObject);
     delete pObject;
+}
+
+void CObject::ChangeModel(int iModel)
+{
+    CWorld::Remove(this);
+    if (m_nObjectFlags.bReferencedCollision)
+        CColStore::RemoveRef(CModelInfo::GetColModel(m_nModelIndex).GetLevel());
+    m_nObjectFlags.bReferencedCollision = false;
+    DeleteRwObject();
+    m_nModelIndex = -1;
+    CModelInfo::GetModelInfo(iModel)->SetAlpha(255);
+    SetModelIndex(iModel);
+    // as Init
+    CObjectData::SetObjectData(m_nModelIndex, *this);
+    CColModel& colModel = CModelInfo::GetColModel(m_nModelIndex);
+    if (colModel.m_hasCollisionVolumes)
+    {
+        CColStore::AddRef(colModel.GetLevel());
+        m_nObjectFlags.bReferencedCollision = true;
+    }
+    UpdateRwMatrix();
+    UpdateRwFrame();
+    CWorld::Add(this);
 }
 
 void CObject::ApplyScriptMatrix(const CMatrix& mat)

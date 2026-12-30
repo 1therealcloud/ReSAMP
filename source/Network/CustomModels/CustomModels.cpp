@@ -8,6 +8,7 @@
 #include "../../GUI/Gui.h"
 #include "../../GUI/Windows/DownloadWindow.h"
 #include "../../ModelInfo/CustomModelSlots.h"
+#include "../NetGame.h"
 #include "../Transport/NetSend.h"
 #include "ModelFile.h"
 
@@ -271,6 +272,7 @@ void CCustomModels::AddToGame()
         const SModelInfo& info = pRecord->info;
         const std::string dff = FindFile(SModelFile::FILE_DFF, info.nDffCrc, info.nDffSize), txd = FindFile(SModelFile::FILE_TXD, info.nTxdCrc, info.nTxdSize);
         pRecord->bInGame = true;
+        m_bAddedToGame = true;
         if (dff.empty() || txd.empty() ||
             CCustomModelSlots::Add(info.nModel, info.nBaseModel, info.nType == SModelInfo::MODEL_SKIN, {dff.c_str(), info.nDffSize, info.nDffCrc},
                                    {txd.c_str(), info.nTxdSize, info.nTxdCrc}) < 0)
@@ -377,6 +379,11 @@ void CCustomModels::Process()
     }
     if (CountMissingFiles() <= 0)
         m_bRequestsFinished = CNetSend::ModelsFinished();
+    if (m_bRequestsFinished && m_bAddedToGame)
+    {
+        m_bAddedToGame = false;
+        pNetGame->RefreshCustomModels();
+    }
 }
 
 bool CCustomModels::RequestFile(uint8 nType, uint32 nHash)

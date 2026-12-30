@@ -70,6 +70,7 @@ public:
     void LoadTexture();
     void Draw();
     void PrepareModelPreview();
+    void RefreshCustomModel();
     void OnLostDevice();
     void DrawTexture();
     void DrawText();

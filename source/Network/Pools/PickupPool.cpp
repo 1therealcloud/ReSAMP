@@ -44,10 +44,22 @@ void CPickupPool::New(const PICKUP* pPickup, int iPickup)
         return;
 
     memcpy(&m_Pickups[iPickup], pPickup, sizeof(PICKUP));
+    m_iModels[iPickup] = iModel;
     m_dwHnd[iPickup] = CPickups::GenerateNewOne(CVector(pPickup->fX, pPickup->fY, pPickup->fZ), iModel, (uint8)pPickup->iType, 0, 0, false, NULL);
     m_nNextReport[iPickup] = nNextReport;
     m_droppedWeapon[iPickup].bDroppedWeapon = false;
     m_droppedWeapon[iPickup].fromPlayer = INVALID_PLAYER_ID;
+}
+
+void CPickupPool::RefreshCustomModels()
+{
+    for (int i = 0; i < MAX_PICKUPS; i++)
+    {
+        if (!m_dwHnd[i] || LoadLateObjectModel(m_Pickups[i].iModel, m_iModels[i]) < 0)
+            continue;
+        const PICKUP pickup = m_Pickups[i];
+        New(&pickup, i);
+    }
 }
 
 void CPickupPool::Destroy(int iPickup)

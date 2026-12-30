@@ -50,6 +50,14 @@ int LoadObjectModel(int iServerModel)
     return CCustomModelSlots::IsCustomModel(iModel) && LoadModel(MODEL_QUESTION_MARK) ? MODEL_QUESTION_MARK : -1;
 }
 
+int LoadLateObjectModel(int iServerModel, int iModel)
+{
+    if (iServerModel >= 0 || iModel != MODEL_QUESTION_MARK || CCustomModelSlots::Find(iServerModel) < 0)
+        return -1;
+    const int iLate = LoadObjectModel(iServerModel);
+    return iLate != MODEL_QUESTION_MARK ? iLate : -1;
+}
+
 int GetSkinModel(int iBaseSkin, int iCustomSkin)
 {
     // AddPlayerClass sends a custom one as the base

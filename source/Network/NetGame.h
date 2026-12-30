@@ -131,6 +131,7 @@ public:
     }
     CCustomModels* CreateCustomModels();
     void FinishWithoutModels();
+    void RefreshCustomModels();            // what was made before its model came gets it
     void SetVirtualWorld(int32 nWorld);
     void SetPlayerControllable(bool bControllable);            // the server's word, the wait for the models is over it
     void SetHostName(const char* szName);

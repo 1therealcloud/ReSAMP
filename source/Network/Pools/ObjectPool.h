@@ -36,6 +36,7 @@ struct NetObject
 {
     CObject* pObject;
     int iModel;
+    int iServerModel;            // what the server said, iModel can be the question mark for it
     float fDrawDistance;
     CObjectInfo ObjectInfo;            // per-object copy of the model's object info, camera avoidance off for SetObjectNoCameraCol
     // MoveObject, as sa-mp's CObject motion state
@@ -74,6 +75,7 @@ public:
 
     bool New(uint16 wObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance);
     bool Delete(uint16 wObjectID);
+    void RefreshCustomModels();            // the ones that were made before their models came
 
     CObject* GetAt(uint16 wObjectID)
     {

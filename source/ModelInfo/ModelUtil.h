@@ -4,9 +4,10 @@ bool LoadModel(int iModel);            // streams a model in synchronously, fals
 bool LoadVehicleUpgrade(int iModel);
 
 // the models the server's ids stand for, its custom ones have their own (CCustomModelSlots). the first two load nothing
-int GetObjectModel(int iServerModel);                            // sa-mp's question mark (18631) for an id that has none
-int GetSkinModel(int iBaseSkin, int iCustomSkin = 0);            // the base for a custom one that isn't here, -1 if that's no skin either
-int LoadObjectModel(int iServerModel);                           // loaded, -1 if even the question mark can't be
+int GetObjectModel(int iServerModel);                             // sa-mp's question mark (18631) for an id that has none
+int LoadLateObjectModel(int iServerModel, int iModel);            // the server's own model for what was made without it, -1 if it isn't here or iModel is it already
+int GetSkinModel(int iBaseSkin, int iCustomSkin = 0);             // the base for a custom one that isn't here, -1 if that's no skin either
+int LoadObjectModel(int iServerModel);                            // loaded, -1 if even the question mark can't be
 int LoadSkinModel(int iBaseSkin, int iCustomSkin = 0);
 
 bool IsValidPedModel(int iModel);

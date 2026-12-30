@@ -18,6 +18,7 @@ public:
     CTextDraw* Create(uint16 id, const TextDrawTransmit* info, const char* text);
     void Draw();
     void PrepareModelPreviews();
+    void RefreshCustomModels();            // the server's models came, what shows them is made again
     void OnLostDevice();
 
     CTextDraw* GetAt(uint16 id)

@@ -15,6 +15,7 @@ void PlayerRemoveAttachedObject(uint16 wPlayerID, int iIndex);
 void PlayerRemoveAllAttachedObjects(uint16 wPlayerID);
 void RemoveAllAttachedObjects();
 void RemoveStaleAttachedObjects();
+void RefreshAttachedObjects();            // the ones that were made before the server's models came
 void ProcessAttachedObjects();
 CPed* GetAttachedObjectPed(CObject* pObject);            // the ped that carries the object, null if none does
 // local player's slot for the object editor, the info is live and moves the object next frame
