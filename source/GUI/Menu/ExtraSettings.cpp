@@ -31,7 +31,7 @@ static_assert(SDL_arraysize(aCharsets) == SDL_arraysize(aCharsetNames), "charset
 
 static const char* const aReflexModes[] = {"off", "on", "boost"};
 static const char* const aAoModes[] = {"off", "ssao", "gtao", "rtao"};
-static const char* const aSkyModes[] = {"default", "low", "high", "skybox"};
+static const char* const aSkyModes[] = {"default", "low", "high", "skybox", "noclouds"};
 static const char* const aReflectionModes[] = {"off", "screen", "raytraced"};
 static const char* const aSwapchainFormats[] = {"bgra8", "rgba8"};
 
@@ -42,7 +42,7 @@ static CConVarList s_aSettings[] = {
     {"r_raytracing", false, "Ray traced shadows from the sun and the moon", CVAR_SAVE, OnSettingChanged},
     {"r_ao", AO_MODE_OFF, aAoModes, "Darker corners and gaps, rtao with r_raytracing only", CVAR_SAVE, OnSettingChanged},
     {"r_rt_lights", false, "Ray traced lights, with r_raytracing", CVAR_SAVE, OnSettingChanged},
-    {"r_sky", SKY_DEFAULT, aSkyModes, "The sky: the game's, volumetric clouds or RealSkybox", CVAR_SAVE, OnSettingChanged},
+    {"r_sky", SKY_DEFAULT, aSkyModes, "The sky: the game's, volumetric clouds, RealSkybox or no clouds", CVAR_SAVE, OnSettingChanged},
     {"r_reflections", 0, aReflectionModes, "Reflections, of the screen or ray traced", CVAR_SAVE, OnSettingChanged},
     {"r_grass", false, "Grass on the ground", CVAR_SAVE, OnSettingChanged},
     {"r_rt_volumetric_lights", false, "Lights glow in the fog and the rain, with r_rt_lights", CVAR_SAVE, OnSettingChanged},
@@ -52,6 +52,7 @@ static CConVarList s_aSettings[] = {
     {"r_vegetation_wind", true, "Trees and plants sway in the wind", CVAR_SAVE, OnSettingChanged},
     {"r_soft_shadows", true, "Soft shadows under people, lamp posts and cars, where there's no volumetric one", CVAR_SAVE, OnSettingChanged},
     {"r_volumetric_shadows", true, "Volumetric shadows of cars, trees and lamp posts, with medium effects quality or higher", CVAR_SAVE, OnSettingChanged},
+    {"r_heat_haze", true, "The air shimmers in the heat, over fire and under water", CVAR_SAVE, OnSettingChanged},
     {"r_speed_blur", true, "The view blurs when driving fast", CVAR_SAVE, OnSettingChanged},
     {"r_nitro_blur", true, "The view blurs when the nitro fires", CVAR_SAVE, OnSettingChanged},
     {"snd_reverb", false, "Rooms, tunnels and streets reverberate", CVAR_SAVE, OnSettingChanged},
@@ -60,6 +61,8 @@ static CConVarList s_aSettings[] = {
     {"snd_hrtf", false, "3D sound for headphones", CVAR_SAVE, OnSettingChanged},
     {"vid_swapchain_format", 0, aSwapchainFormats, "The format of the images the game shows", CVAR_SAVE | CVAR_RESTART, OnSettingChanged},
     {"cl_charset", 0, aCharsets, "What the servers' text is in", CVAR_SAVE, OnSettingChanged},
+    {"cl_switch_reload", true, "Changing to a weapon fills its clip", CVAR_SAVE, OnSettingChanged},
+    {"cl_focus_menu", false, "The pause menu opens when you come back to the game's window", CVAR_SAVE, OnSettingChanged},
 };
 static_assert(SDL_arraysize(s_aSettings) == NUM_EXTRA_SETTINGS, "settings");
 

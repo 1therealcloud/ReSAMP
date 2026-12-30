@@ -705,6 +705,12 @@ static void GuiHandleKeyRelease(WPARAM key)
 }
 
 // samp's ClientWindowProcedure, true where it returns 0 instead of calling the game's procedure
+bool GuiTakesEscape()
+{
+    return pCmdWindow->IsActive() || pScoreBoard->m_bToggle || pDialog->IsActive() || pSpawnScreen->IsVisible() || pObjectEdit->IsActive() || pObjectSelection->IsActive() ||
+           pTextDrawSelection->IsActive();
+}
+
 bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!s_initialised)
@@ -784,8 +790,7 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
             break;
         case WM_KEYDOWN:
             // escape would open the pause menu
-            if (wparam == VK_ESCAPE && (pCmdWindow->IsActive() || pScoreBoard->m_bToggle || pDialog->IsActive() || pSpawnScreen->IsVisible() || pObjectEdit->IsActive() ||
-                                        pObjectSelection->IsActive() || pTextDrawSelection->IsActive()))
+            if (wparam == VK_ESCAPE && GuiTakesEscape())
                 return true;
             break;
         case WM_KEYUP:

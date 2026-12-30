@@ -21,6 +21,7 @@ enum eExtraSetting
     EXTRA_SETTING_VEGETATION_WIND,              // the wind plugin's swaying of the models: off, on
     EXTRA_SETTING_SOFT_SHADOWS,                 // the peds', vehicles' and poles' shadow textures and the peds' real time shadows: off, on
     EXTRA_SETTING_STENCIL_SHADOWS,              // the vehicles', trees' and poles' stencil shadows, from medium effects quality on: off, on
+    EXTRA_SETTING_HEAT_HAZE,                    // the air's shimmer in the heat, over fire and under water: off, on
     EXTRA_SETTING_SPEED_BLUR,                   // SpeedFX at the player vehicle's speed: off, on
     EXTRA_SETTING_NITRO_BLUR,                   // SpeedFX with the nos boost: off, on
     EXTRA_SETTING_REVERB,                       // the reverb from the rays around the listener, and under water: off, on
@@ -29,6 +30,8 @@ enum eExtraSetting
     EXTRA_SETTING_HRTF,                         // openal's hrtf: off, on
     EXTRA_SETTING_SWAPCHAIN_FORMAT,             // the vulkan swapchain's, at startup: bgra8, rgba8, the other one if it can't
     EXTRA_SETTING_CHARSET,                      // the servers' strings: CExtraSettings::GetCharsetName's
+    EXTRA_SETTING_SWITCH_RELOAD,                // changing to a weapon fills its clip, as in the original: off, on
+    EXTRA_SETTING_FOCUS_MENU,                   // the pause menu opens when the window gets the focus back, as in single player: off, on
     NUM_EXTRA_SETTINGS,
 };
 
@@ -48,6 +51,7 @@ enum eSkyMode
     SKY_VOLUMETRIC_LOW,            // vulkan only
     SKY_VOLUMETRIC_HIGH,
     SKY_REAL_SKYBOX,            // needs the mod's files
+    SKY_NO_CLOUDS,              // the default one without its clouds
 };
 
 // fine tuning sliders, 1 is the default look

@@ -47,5 +47,7 @@ void GuiSetScriptHooks(void (*render)(bool draw), bool (*msgProc)(UINT message, 
 void GuiInitialise();
 void GuiRecreateFonts();
 bool GuiIsMenuVisible();
+// whether something of the gui is up that escape closes, the pause menu doesn't open over it
+bool GuiTakesEscape();
 
 bool GuiHudHidden();            // the hud and the radar are off while sa-mp's EnableHUD(FALSE) state holds

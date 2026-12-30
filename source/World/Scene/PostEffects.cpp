@@ -778,8 +778,26 @@ void CPostEffects::HeatHazeFXInit()
     }
 }
 
+// the frame as it's drawn so far, for an effect that draws it again
+static void CopyFrame(rw::Raster* pTo)
+{
+    Scene.camera->endUpdate();
+    rw::Raster::pushContext(pTo);
+    Scene.camera->frameBuffer->renderFast(0, 0);
+    rw::Raster::popContext();
+    RsCameraBeginUpdate(Scene.camera);
+}
+
 void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
 {
+    if (CExtraSettings::Get(EXTRA_SETTING_HEAT_HAZE) == 0)
+    {
+        // the water's ripple draws the copy of the frame made here
+        if (g_view.weather.UnderWaterness >= GetWaterFXStartUnderWaterness())
+            CopyFrame(pRasterFrontBuffer);
+        return;
+    }
+
     bool bStencil = true;
 
     if (Scene.camera->frameBuffer->depth == 16)
@@ -815,11 +833,7 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
         fIntensity = 1.0f;
 
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
-    Scene.camera->endUpdate();
-    rw::Raster::pushContext(pRasterFrontBuffer);
-    Scene.camera->frameBuffer->renderFast(0, 0);
-    rw::Raster::popContext();
-    RsCameraBeginUpdate(Scene.camera);
+    CopyFrame(pRasterFrontBuffer);
 
     TempBufferVerticesStored = 0;
     TempBufferIndicesStored = 0;
