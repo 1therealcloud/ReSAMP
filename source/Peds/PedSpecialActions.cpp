@@ -197,8 +197,7 @@ bool CPed::ApplyStuff(bool bLocal, bool bFire)
         return false;
     if (s->iStuffType == STUFF_CIGAR)
     {
-        // blended in and played to its end as the drinks: sa-mp's 700.0f and 2750 ms had it snap in and drop out
-        ApplyAnimation("GANGS", "smkcig_prtl", 4.0f, false, false, false, false, -1);
+        ApplyAnimation("GANGS", "smkcig_prtl", 700.0f, false, false, false, false, 2750);
         return true;
     }
     ApplyAnimation("BAR", IsFemale(this) ? "dnk_stndF_loop" : "dnk_stndM_loop", 4.0f, false, false, false, false, -1);
