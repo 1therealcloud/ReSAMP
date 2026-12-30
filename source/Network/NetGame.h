@@ -130,6 +130,7 @@ public:
         return m_pCustomModels.get();
     }
     CCustomModels* CreateCustomModels();
+    void FinishWithoutModels();
     void SetVirtualWorld(int32 nWorld);
     void SetPlayerControllable(bool bControllable);            // the server's word, the wait for the models is over it
     void SetHostName(const char* szName);

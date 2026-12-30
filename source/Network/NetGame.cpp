@@ -671,6 +671,15 @@ void CNetGame::SetVirtualWorld(int32 nWorld)
     m_nVirtualWorld = nWorld;
     if (m_pCustomModels)
         m_pCustomModels->SetActiveVirtualWorld(nWorld);
+    FinishWithoutModels();
+}
+
+// a server that may have models holds its objects back till it's told they're here, and streams nothing in a new world. its
+// list comes before the game's init. sa-mp says nothing without one and gets no objects
+void CNetGame::FinishWithoutModels()
+{
+    if (m_bDL && !m_pCustomModels && m_iGameState == GAMESTATE_CONNECTED)
+        CNetSend::ModelsFinished();
 }
 
 void CNetGame::ProcessCustomModelWait()

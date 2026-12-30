@@ -111,6 +111,7 @@ static void Apply(const SInitGame& call)
     Utf8Copy(szShortHostName, sizeof(szShortHostName), pNetGame->GetHostName(), 64);
     pChatWindow->AddDebugMessage("Connected to {B9C9BF}%s", szShortHostName);
     pNetGame->SetGameState(GAMESTATE_CONNECTED);
+    pNetGame->FinishWithoutModels();
     pPlayerPool->GetLocalPlayer()->HandleClassSelection();
 }
 
