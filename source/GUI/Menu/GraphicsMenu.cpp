@@ -114,8 +114,6 @@ static const sGraphicsSetting aMisc[] = {
      {},
      {},
      CExtraSettings::GetCharsetName},
-    {EXTRA_SETTING_SWITCH_RELOAD, "Reload by Switching", "Changing to a weapon fills its clip. Off, it has what was left in it and a reload isn't skipped.",
-     GRAPHICS_MENU_NO_DEVICE},
     {EXTRA_SETTING_FOCUS_MENU, "Menu on Return", "The pause menu opens when you come back to the game's window.", GRAPHICS_MENU_NO_DEVICE},
 };
 

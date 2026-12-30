@@ -30,7 +30,6 @@ enum eExtraSetting
     EXTRA_SETTING_HRTF,                         // openal's hrtf: off, on
     EXTRA_SETTING_SWAPCHAIN_FORMAT,             // the vulkan swapchain's, at startup: bgra8, rgba8, the other one if it can't
     EXTRA_SETTING_CHARSET,                      // the servers' strings: CExtraSettings::GetCharsetName's
-    EXTRA_SETTING_SWITCH_RELOAD,                // changing to a weapon fills its clip, as in the original: off, on
     EXTRA_SETTING_FOCUS_MENU,                   // the pause menu opens when the window gets the focus back, as in single player: off, on
     NUM_EXTRA_SETTINGS,
 };

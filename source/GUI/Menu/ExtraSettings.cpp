@@ -61,7 +61,6 @@ static CConVarList s_aSettings[] = {
     {"snd_hrtf", false, "3D sound for headphones", CVAR_SAVE, OnSettingChanged},
     {"vid_swapchain_format", 0, aSwapchainFormats, "The format of the images the game shows", CVAR_SAVE | CVAR_RESTART, OnSettingChanged},
     {"cl_charset", 0, aCharsets, "What the servers' text is in", CVAR_SAVE, OnSettingChanged},
-    {"cl_switch_reload", true, "Changing to a weapon fills its clip", CVAR_SAVE, OnSettingChanged},
     {"cl_focus_menu", false, "The pause menu opens when you come back to the game's window", CVAR_SAVE, OnSettingChanged},
 };
 static_assert(SDL_arraysize(s_aSettings) == NUM_EXTRA_SETTINGS, "settings");
