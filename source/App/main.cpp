@@ -441,7 +441,9 @@ static int GameMain(void* instance)
         snprintf(message, sizeof(message), "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with Vulkan 1.1 support, update your graphics driver.\n\n%s",
                  *reason ? reason : "");
         ExceptionsMinimizeWindow();
-        ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
+        // closed while it waited for the screen, nobody to tell
+        if (!SDL_HasEvent(SDL_EVENT_QUIT))
+            ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
         ExceptionsSetWindow(NULL);
         SDL_DestroyWindow(gWindow);
         gWindow = NULL;
