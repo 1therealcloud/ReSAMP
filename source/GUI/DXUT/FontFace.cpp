@@ -348,6 +348,8 @@ static void FontListSystemFiles(std::vector<FontSystemFile>& out)
     FontListFolder("/Library/Fonts", 0, out);
     if (const char* home = getenv("HOME"))
         FontListFolder(std::string(home) + "/Library/Fonts", 0, out);
+#elif defined(PLATFORM_ANDROID)
+    FontListFolder("/system/fonts", 0, out);
 #else
     FontListFolder("/usr/share/fonts", 0, out);
     FontListFolder("/usr/local/share/fonts", 0, out);
@@ -487,14 +489,14 @@ static bool FontPickFace(const std::vector<FontFaceInfo>& faces, int weight, Fon
 }
 
 // metric compatible stand-ins where the microsoft fonts aren't installed
-static const char* const s_fontAliases[][4] = {
-    {"arial", "liberation sans", "arimo", "dejavu sans"},
-    {"tahoma", "dejavu sans", "liberation sans", "verdana"},
-    {"verdana", "dejavu sans", "liberation sans", nullptr},
-    {"times new roman", "liberation serif", "tinos", "dejavu serif"},
-    {"courier new", "liberation mono", "cousine", "dejavu sans mono"},
-    {"consolas", "dejavu sans mono", "liberation mono", "cousine"},
-    {"lucida console", "dejavu sans mono", "liberation mono", "cousine"},
+static const char* const s_fontAliases[][5] = {
+    {"arial", "liberation sans", "arimo", "dejavu sans", "roboto"},
+    {"tahoma", "dejavu sans", "liberation sans", "verdana", "roboto"},
+    {"verdana", "dejavu sans", "liberation sans", "roboto", nullptr},
+    {"times new roman", "liberation serif", "tinos", "dejavu serif", "noto serif"},
+    {"courier new", "liberation mono", "cousine", "dejavu sans mono", "droid sans mono"},
+    {"consolas", "dejavu sans mono", "liberation mono", "cousine", "droid sans mono"},
+    {"lucida console", "dejavu sans mono", "liberation mono", "cousine", "droid sans mono"},
 };
 
 static bool FontPickAlias(const std::string& family, int weight, FontMatch& match)
@@ -503,7 +505,7 @@ static bool FontPickAlias(const std::string& family, int weight, FontMatch& matc
     {
         if (family != s_fontAliases[i][0])
             continue;
-        for (int j = 1; j < 4; j++)
+        for (int j = 1; j < 5; j++)
             if (s_fontAliases[i][j] && FontPickFace(FontFindFamily(s_fontAliases[i][j]), weight, match))
                 return true;
     }
