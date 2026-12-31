@@ -912,6 +912,10 @@ public:
     virtual bool CanHaveFocus();
     virtual void OnHotkey();
     virtual bool ContainsPoint(POINT point);
+    void SetPressed(bool bPressed)
+    {
+        m_bPressed = bPressed;
+    }
 
 protected:
     bool m_bPressed;

@@ -19,6 +19,7 @@
 #include "Windows/NetStats.h"
 #include "Windows/ScoreBoard.h"
 #include "Windows/SpawnScreen.h"
+#include "Windows/TouchBar.h"
 
 class CDXUTDialog;
 class CDXUTDialogResourceManager;

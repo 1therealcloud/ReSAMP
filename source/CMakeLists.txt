@@ -407,6 +407,7 @@ target_sources(gta_sa PRIVATE
 	GUI/Windows/ScoreBoard.cpp
 	GUI/Screenshot.cpp
 	GUI/Windows/SpawnScreen.cpp
+	GUI/Windows/TouchBar.cpp
 	GUI/TextDraw/TextDraw.cpp
 	GUI/TextDraw/ModelPreview.cpp
 	GUI/TextDraw/TextDrawSelection.cpp

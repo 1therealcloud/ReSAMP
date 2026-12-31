@@ -41,6 +41,7 @@ CDXUTDialog* g_pSpawnDialog;
 CDXUTDialog* g_pScoreboardDialog;
 CDXUTDialog* g_pServerDialog;
 CDXUTDialog* g_pDownloadDialog;
+static CDXUTDialog* s_pTouchBarDialog;
 
 // samp's dialog callbacks (gui.cpp ClientGui*Event)
 
@@ -112,7 +113,7 @@ static CDXUTDialog* GuiCreateDialog(PCALLBACKDXUTGUIEVENT callback, int width, i
 
 static void GuiRefreshDialogFonts()
 {
-    CDXUTDialog* dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog, g_pDownloadDialog};
+    CDXUTDialog* dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog, g_pDownloadDialog, s_pTouchBarDialog};
     for (CDXUTDialog* dialog : dialogs)
         if (dialog)
             dialog->InitFont();
@@ -173,6 +174,9 @@ void GuiInitialise()
     pDownloadWindow = new CDownloadWindow;
     g_pDownloadDialog = GuiCreateDialog(nullptr, 500, 160, 0xdc050505, false, false);
     pDownloadWindow->ResetDialogControls(g_pDownloadDialog);
+    pTouchBar = new CTouchBar;
+    s_pTouchBarDialog = GuiCreateDialog(nullptr, 0, 0, 0, false, true);
+    pTouchBar->ResetDialogControls(s_pTouchBarDialog);
     SetupCommands();
     CSyncRecord::Init();
     // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (App/Events.cpp)
@@ -188,11 +192,13 @@ void GuiShutdown()
     delete g_pSpawnDialog;
     delete g_pServerDialog;
     delete g_pDownloadDialog;
+    delete s_pTouchBarDialog;
     delete g_pDialogResources;
-    g_pScoreboardDialog = g_pGameUiDialog = g_pSpawnDialog = g_pServerDialog = g_pDownloadDialog = nullptr;
+    g_pScoreboardDialog = g_pGameUiDialog = g_pSpawnDialog = g_pServerDialog = g_pDownloadDialog = s_pTouchBarDialog = nullptr;
     g_pDialogResources = nullptr;
     CDXUTIMEEditBox::Uninitialize();
     GuiReleaseCursor();
+    delete pTouchBar;
     delete pDownloadWindow;
     delete pHelpDialog;
     delete pSvrNetStats;
@@ -211,6 +217,7 @@ void GuiShutdown()
     delete pCmdWindow;
     delete pChatWindow;
     delete pDefaultFont;
+    pTouchBar = nullptr;
     pDownloadWindow = nullptr;
     pHelpDialog = nullptr;
     pSvrNetStats = nullptr;
@@ -579,6 +586,7 @@ static void GuiDrawOverlay()
         pDialog->Draw();
         pDownloadWindow->Draw();
     }
+    pTouchBar->Draw();
     if (g_pGameUiDialog)
         g_pGameUiDialog->OnRender(10.0f);
     if (g_pSpawnDialog && g_pSpawnDialog->GetVisible())

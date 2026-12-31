@@ -10,6 +10,7 @@
 #include "../../GUI/Gui.h"
 #include "../../GUI/Menu/ImGuiMenu.h"
 #include "../../GUI/Windows/ScoreBoard.h"
+#include "../../GUI/Windows/TouchBar.h"
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Renderer/Font.h"
@@ -41,7 +42,13 @@
 #define TOUCH_WIDE_ASPECT 1.5f              // narrower screens have a layout of their own
 #define TOUCH_PULSE_TIME 100                // a tap's press, long enough for the server's sync to see it
 #define TOUCH_LOOK_SPEED 1150.0f            // the mouse's movement for a swipe over the whole width
-#define TOUCH_ENTER_RANGE 10.0f             // a vehicle this near is in the enter button's picture
+#define TOUCH_BAR_LEFT 8.0f
+#define TOUCH_BAR_TOP 180.0f            // under ten lines of the chat
+#define TOUCH_BAR_WIDTH 28.0f
+#define TOUCH_BAR_HEIGHT 36.0f
+#define TOUCH_BAR_GAP 2.0f
+#define TOUCH_CHAT_WIDTH 550               // the gui's units, as wide as the chat's lines
+#define TOUCH_ENTER_RANGE 10.0f            // a vehicle this near is in the enter button's picture
 
 enum eTouchWidget
 {
@@ -77,13 +84,13 @@ enum eTouchWidget
     TOUCH_NOZZLE_DOWN,
     TOUCH_HORN,
     TOUCH_CAMERA,
-    // sa-mp's, the mobile game has none
-    TOUCH_CHAT,
+    // sa-mp's, the mobile game has none: they're in the bar, CTouchBar
+    TOUCH_FIRST_BAR_BUTTON,
+    TOUCH_BAR_TOGGLE = TOUCH_FIRST_BAR_BUTTON,
     TOUCH_YES,
     TOUCH_NO,
     TOUCH_GROUP_BACK,
     TOUCH_WALK,
-    TOUCH_ACTION,
     TOUCH_SUBMISSION,
 
     NUM_TOUCH_WIDGETS
@@ -137,15 +144,16 @@ static const TouchButton s_aButtons[] = {
     {{500, 310, TOUCH_MEDIUM}, {476, 315, TOUCH_LARGE}, VEHICLE_TURRETDOWN, "menu_down", "DOWN"},
     {{614, 191, TOUCH_SMALL}, {606, 139, TOUCH_MEDIUM}, VEHICLE_HORN, "horn", "H"},
     {{613, 143, TOUCH_SMALL}, {606, 192, TOUCH_MEDIUM}, CAMERA_CHANGE_VIEW_ALL_SITUATIONS, "cam-toggle", "V"},
-    {{20, 124, TOUCH_SMALLER}, {20, 124, TOUCH_SMALLER}, -1, NULL, "T"},
-    {{52, 124, TOUCH_SMALLER}, {55, 124, TOUCH_SMALLER}, CONVERSATION_YES, NULL, "Y"},
-    {{84, 124, TOUCH_SMALLER}, {90, 124, TOUCH_SMALLER}, CONVERSATION_NO, NULL, "N"},
-    {{20, 166, TOUCH_SMALLER}, {20, 164, TOUCH_SMALLER}, GROUP_CONTROL_BWD, NULL, "H"},
-    {{52, 166, TOUCH_SMALLER}, {55, 164, TOUCH_SMALLER}, PED_WALK, NULL, "ALT"},
-    {{84, 166, TOUCH_SMALLER}, {90, 164, TOUCH_SMALLER}, PED_ANSWER_PHONE, NULL, "TAB"},
-    {{20, 166, TOUCH_SMALLER}, {20, 164, TOUCH_SMALLER}, TOGGLE_SUBMISSIONS, NULL, "2"},
+    // PlaceBar has the places of these
+    {{}, {}, -1, NULL, NULL},
+    {{}, {}, CONVERSATION_YES, NULL, "Y"},
+    {{}, {}, CONVERSATION_NO, NULL, "N"},
+    {{}, {}, GROUP_CONTROL_BWD, NULL, "H"},
+    {{}, {}, PED_WALK, NULL, "ALT"},
+    {{}, {}, TOGGLE_SUBMISSIONS, NULL, "2"},
 };
 static_assert(std::size(s_aButtons) == NUM_TOUCH_WIDGETS - TOUCH_FIRST_BUTTON, "a place for each button");
+static_assert(NUM_TOUCH_WIDGETS - TOUCH_FIRST_BAR_BUTTON == CTouchBar::NUM_BUTTONS, "the bar has the same buttons");
 
 static const float s_aButtonSizes[] = {14.0f, 17.0f, 24.0f, 29.0f, 32.0f};
 
@@ -258,6 +266,7 @@ struct DrawnItem
 static CConVar<bool> s_touch("cl_touch", TOUCH_DEFAULT, "The mobile game's buttons on a touch screen", CVAR_SAVE | CVAR_OPTION | CVAR_RESTART);
 static CConVar<int32> s_steering("cl_touch_steering", 0, 0, 1, "Steering on a touch screen: 0 a stick, 1 two buttons", CVAR_SAVE);
 static CConVar<float> s_lookSpeed("cl_touch_look", 1.0f, 0.1f, 5.0f, "How far a swipe turns the camera", CVAR_SAVE);
+static CConVar<bool> s_barOpen("cl_touch_bar", true, "The bar of sa-mp's keys on a touch screen is open", CVAR_SAVE);
 
 static bool s_bEnabled;
 static bool s_bPadUsed;
@@ -265,6 +274,8 @@ static bool s_bAiming;
 static Finger s_aFingers[TOUCH_MAX_FINGERS];
 static int32 s_nFingers;
 static Widget s_aWidgets[NUM_TOUCH_WIDGETS];
+static bool s_bScoreboardHeld;            // a finger on the radar has the scoreboard up
+static SDL_FingerID s_scoreboardFinger;
 static CVector2D s_look;            // the camera's movement since the last update, in widths
 static float s_fPinch;              // two fingers going apart, in widths
 static bool s_abActions[NUM_OF_CONTROLLER_ACTIONS];
@@ -456,6 +467,17 @@ static void Pressed(int32 widget)
         Pulse(PED_JUMPING);
 }
 
+// the chat isn't a widget: a swipe over it still turns the camera
+static bool IsChatTap(const Finger& finger)
+{
+    if (finger.widget != TOUCH_LOOK || !pChatWindow || SDL_GetTicks() - finger.startTime > TOUCH_HOLD_TIME)
+        return false;
+    if ((finger.pos - finger.anchor).Magnitude() > ScreenWidth() * TOUCH_SWIPE_DISTANCE)
+        return false;
+    const float fLeft = (float)CTouchInterface::GetChatLeft();
+    return finger.anchor.x >= fLeft && finger.anchor.x < fLeft + TOUCH_CHAT_WIDTH * GuiScale() && finger.anchor.y < pChatWindow->m_nWindowBottom * GuiScale();
+}
+
 static void Released(const Finger& finger)
 {
     const float fSwipe = finger.pos.x - finger.anchor.x;
@@ -474,10 +496,15 @@ static void Released(const Finger& finger)
                 Pulse(fSwipe < 0.0f ? VEHICLE_RADIO_STATION_DOWN : VEHICLE_RADIO_STATION_UP);
             break;
         case TOUCH_RADAR:
-            FrontEndMenuManager.m_bWantsToOpenMenu = true;
+            if (SDL_GetTicks() - finger.startTime < TOUCH_HOLD_TIME)
+                FrontEndMenuManager.m_bWantsToOpenMenu = true;
             break;
-        case TOUCH_CHAT:
-            CConsole::Execute("chat_open");
+        case TOUCH_LOOK:
+            if (IsChatTap(finger))
+                CConsole::Execute("chat_open");
+            break;
+        case TOUCH_BAR_TOGGLE:
+            s_barOpen.Set(!s_barOpen.Get());
             break;
     }
 }
@@ -490,6 +517,14 @@ void CTouchInterface::FingerEvent(const SDL_TouchFingerEvent& event)
     const CVector2D pos(event.x * ScreenWidth(), event.y * ScreenHeight());
     Finger* pFinger = std::find_if(s_aFingers, s_aFingers + s_nFingers, [&event](const Finger& finger) { return finger.id == event.fingerID; });
     const bool bKnown = pFinger != s_aFingers + s_nFingers;
+    const bool bUp = event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED;
+
+    if (bUp && s_bScoreboardHeld && event.fingerID == s_scoreboardFinger)
+    {
+        s_bScoreboardHeld = false;
+        if (pScoreBoard && pScoreBoard->m_bToggle)
+            CConsole::Execute("scoreboard");
+    }
 
     if (event.type == SDL_EVENT_FINGER_DOWN)
     {
@@ -535,7 +570,7 @@ void CTouchInterface::FingerEvent(const SDL_TouchFingerEvent& event)
     if ((pos - pFinger->anchor).Magnitude() > TOUCH_HOLD_DISTANCE)
         pFinger->bMoved = true;
 
-    if (event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED)
+    if (bUp)
     {
         const Finger finger = *pFinger;
         *pFinger = s_aFingers[--s_nFingers];
@@ -563,7 +598,7 @@ static void PlaceWidgets()
     radar.centre = CVector2D(HUD_SCALE_X(RADAR_LEFT) + radar.halfSize.x, ScreenHeight() - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + radar.halfSize.y);
 
     // round ones, the width is what scales them
-    for (int32 i = TOUCH_FIRST_BUTTON; i < NUM_TOUCH_WIDGETS; i++)
+    for (int32 i = TOUCH_FIRST_BUTTON; i < TOUCH_FIRST_BAR_BUTTON; i++)
     {
         const TouchPlace& place = IsWide() ? s_aButtons[i - TOUCH_FIRST_BUTTON].wide : s_aButtons[i - TOUCH_FIRST_BUTTON].narrow;
         const float fSize = SCREEN_SCALE_X(s_aButtonSizes[place.size] * (IsWide() ? 0.85f : 1.0f));
@@ -577,6 +612,21 @@ static void PlaceWidgets()
     {
         s_aWidgets[TOUCH_VEHICLE_LEFT].centre.y = SCREEN_SCALE_Y(310.0f);
         s_aWidgets[TOUCH_VEHICLE_RIGHT].centre.y = SCREEN_SCALE_Y(310.0f);
+    }
+}
+
+// the shown ones, side by side
+static void PlaceBar()
+{
+    float x = TOUCH_BAR_LEFT + TOUCH_BAR_WIDTH * 0.5f;
+    for (int32 i = TOUCH_FIRST_BAR_BUTTON; i < NUM_TOUCH_WIDGETS; i++)
+    {
+        if (i != TOUCH_BAR_TOGGLE && !s_barOpen.Get())
+            s_aWidgets[i].bShown = false;
+        if (!s_aWidgets[i].bShown)
+            continue;
+        PlaceArea(i, x, TOUCH_BAR_TOP + TOUCH_BAR_HEIGHT * 0.5f, TOUCH_BAR_WIDTH * 0.5f, TOUCH_BAR_HEIGHT * 0.5f);
+        x += TOUCH_BAR_WIDTH + TOUCH_BAR_GAP;
     }
 }
 
@@ -696,7 +746,6 @@ static void ShowOnFoot(CPlayerPed* pPed)
 
     Show(TOUCH_GROUP_BACK);
     Show(TOUCH_WALK);
-    Show(TOUCH_ACTION);
 }
 
 static void ShowDriving(CPlayerPed* pPed, CVehicle* pVehicle)
@@ -763,7 +812,7 @@ static void ShowWidgets()
     Show(TOUCH_LOOK);
     Show(TOUCH_RADAR);
     Show(TOUCH_PLAYER_INFO);
-    Show(TOUCH_CHAT);
+    Show(TOUCH_BAR_TOGGLE);
     Show(TOUCH_YES);
     Show(TOUCH_NO);
 
@@ -818,6 +867,7 @@ void CTouchInterface::Update()
         return;
 
     ShowWidgets();
+    PlaceBar();
     if (!TakesFingers())
     {
         s_nFingers = 0;
@@ -844,6 +894,19 @@ void CTouchInterface::Update()
             const Finger* pFinger = GetFingerOf(widget);
             if (pFinger && IsDown(widget) && now - pFinger->startTime > TOUCH_HOLD_TIME)
                 s_abActions[VEHICLE_FIREWEAPON] = true;
+        }
+    }
+
+    // tab: the server gets the key first, the scoreboard's cursor takes the fingers
+    const Finger* pRadar = GetFingerOf(TOUCH_RADAR);
+    if (pRadar && !s_bScoreboardHeld && now - pRadar->startTime > TOUCH_HOLD_TIME)
+    {
+        s_abActions[PED_ANSWER_PHONE] = true;
+        if (now - pRadar->startTime > TOUCH_HOLD_TIME + TOUCH_PULSE_TIME)
+        {
+            s_bScoreboardHeld = true;
+            s_scoreboardFinger = pRadar->id;
+            CConsole::Execute("scoreboard");
         }
     }
 
@@ -896,7 +959,18 @@ void CTouchInterface::BeforeRender()
     s_lastTime = now;
     const bool bHidden = IsMenuUp();
 
-    for (int32 i = TOUCH_FIRST_BUTTON; i < NUM_TOUCH_WIDGETS; i++)
+    if (pTouchBar)
+    {
+        for (int32 i = TOUCH_FIRST_BAR_BUTTON; i < NUM_TOUCH_WIDGETS; i++)
+        {
+            const Widget& widget = s_aWidgets[i];
+            const char* pText = i == TOUCH_BAR_TOGGLE ? (s_barOpen.Get() ? "<<" : ">>") : s_aButtons[i - TOUCH_FIRST_BUTTON].pLabel;
+            pTouchBar->SetButton(i - TOUCH_FIRST_BAR_BUTTON, pText, widget.bShown && !bHidden, IsDown(i), widget.centre.x - widget.halfSize.x, widget.centre.y - widget.halfSize.y,
+                                 widget.halfSize.x * 2.0f, widget.halfSize.y * 2.0f);
+        }
+    }
+
+    for (int32 i = TOUCH_FIRST_BUTTON; i < TOUCH_FIRST_BAR_BUTTON; i++)
     {
         Widget& widget = s_aWidgets[i];
         widget.fAlpha = CMaths::Clamp(widget.fAlpha + (widget.bShown ? fFade : -fFade), 0.0f, 255.0f);
