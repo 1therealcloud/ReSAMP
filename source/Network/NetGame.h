@@ -54,6 +54,7 @@ public:
 
     void Process();
     void ProcessGameStuff();
+    void UpdateNetwork();
 
     CPlayerPool* GetPlayerPool()
     {
@@ -177,7 +178,6 @@ public:
     bool m_bUpdateCameraTarget;
 
 private:
-    void UpdateNetwork();
     void Connect();
     void SpawnScreen();
     void ApplyHeldWorldTime();
@@ -228,6 +228,7 @@ bool NetIsNetworkLaunch();             // -c -h -p -n [-z] on the command line
 bool NetCheckClientFiles();            // false (after telling the user) when a file the client loads from the game folder is missing
 void NetGameProcess();
 void NetGameProcessFrame();
+void NetGameProcessInBackground();            // only takes what came, the player's away as in the pause menu
 void NetGameProcessPedsAfterPreRender();
 void NetGameShutdown();
 

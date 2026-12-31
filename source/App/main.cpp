@@ -612,6 +612,9 @@ static int GameMain(void* instance)
                 bWindowActive = FALSE;
             }
 
+#if defined(PLATFORM_ANDROID)
+            ProcessInBackground();
+#endif
             SDL_Delay(100);
         }
     }

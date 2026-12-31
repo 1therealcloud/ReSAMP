@@ -4,12 +4,15 @@
 #include "../Audio/Hardware/AEAudioMixer.h"
 #include "../Core/Charset.h"
 #include "../Core/Platform/platform.h"
+#include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../GUI/DXUT/DXUTGui.h"
 #include "../GUI/Gui.h"
 #include "../GUI/Menu/ExtraSettings.h"
 #include "../GUI/Menu/ImGuiMenu.h"
 #include "../GUI/WinTypes.h"
+#include "../Network/NetGame.h"
+#include "../Network/Transport/NetClient.h"
 #include "../Peds/Input/ControllerConfig.h"
 #include "../Peds/Input/Pad.h"
 #include "../Peds/Input/Touch.h"
@@ -22,6 +25,9 @@
 
 #include <SDL3/SDL.h>
 
+#if defined(PLATFORM_ANDROID)
+#include <jni.h>
+#endif
 #include <string.h>
 
 rw::bool32 gInSizeMove;
@@ -120,7 +126,7 @@ static void WindowFocused(bool focused)
             ReleaseMouse();
             SDL_ShowCursor();
         }
-#if !defined(PLATFORM_WINDOWS)
+#if !defined(PLATFORM_WINDOWS) && !defined(PLATFORM_ANDROID)
         else
         {
             // the super key's launcher or another window takes a fullscreen game to the taskbar, as d3d9's
@@ -129,7 +135,10 @@ static void WindowFocused(bool focused)
             SDL_MinimizeWindow(gWindow);
         }
 #endif
-        AEAudioMixer.SetMuted(true);
+#if defined(PLATFORM_ANDROID)
+        if (!gOnScreen)
+#endif
+            AEAudioMixer.SetMuted(true);
         // fullscreen stops the loop, so its sounds pause where they are. windowed runs on, and the next frame's
         // RescaleChannelVolumes would resume them, so it is only muted
         if (!gSoundsPaused && !RunsInBackground())
@@ -725,10 +734,79 @@ bool SDLCALL SizeMoveHook(void* userdata, MSG* msg)
 }
 #endif
 
+#if defined(PLATFORM_ANDROID)
+static bool s_bPausedHere, s_bKeptRunning;
+
+// android freezes a game in the background without it
+static void KeepRunning(bool bOn)
+{
+    if (s_bKeptRunning == bOn)
+        return;
+    JNIEnv* env = (JNIEnv*)SDL_GetAndroidJNIEnv();
+    jobject activity = (jobject)SDL_GetAndroidActivity();
+    if (!env || !activity)
+        return;
+    jclass type = env->GetObjectClass(activity);
+    env->CallVoidMethod(activity, env->GetMethodID(type, "keepRunning", "(Z)V"), (jboolean)bOn);
+    env->DeleteLocalRef(type);
+    env->DeleteLocalRef(activity);
+    s_bKeptRunning = bOn;
+}
+
+// the player stays on the server and is away there, as in the pause menu
+static void EnterBackground()
+{
+    if (gGameState != GS_PLAYING_GAME)
+        return;
+    if (!CTimer::m_UserPause)
+    {
+        CTimer::StartUserPause();
+        s_bPausedHere = true;
+    }
+    KeepRunning(CNetClient::IsConnected());
+}
+
+static void LeaveBackground()
+{
+    if (s_bPausedHere)
+        CTimer::EndUserPause();
+    s_bPausedHere = false;
+    KeepRunning(false);
+}
+
+// ten times a second. what the server sends is taken as it comes, hours of it would fill the memory
+void ProcessInBackground()
+{
+    static uint32 s_nTurn;
+    if (gGameState != GS_PLAYING_GAME || !bRWInitialised)
+        return;
+    NetGameProcessInBackground();
+    // a frame nobody sees: the models that wait are loaded, the gpu frees what's gone
+    if (++s_nTurn % 10 == 0)
+        RsEventHandler(rsIDLE, (void*)TRUE);
+    if (s_bKeptRunning && !CNetClient::IsConnected())
+        KeepRunning(false);
+}
+#endif
+
 // inside the drag sdl sends the window's expose on a timer: the game (and the netcode) keeps running on it, as the
 // original's WM_TIMER did
 bool SDLCALL EventWatch(void* userdata, SDL_Event* event)
 {
+#if defined(PLATFORM_ANDROID)
+    // the sounds stop at once, ahead of the event's turn
+    if (event->type == SDL_EVENT_WILL_ENTER_BACKGROUND)
+    {
+        gOnScreen = false;
+        WindowFocused(false);
+        EnterBackground();
+    }
+    else if (event->type == SDL_EVENT_WILL_ENTER_FOREGROUND)
+    {
+        gOnScreen = true;
+        LeaveBackground();
+    }
+#endif
     if (!s_inPump || !gInSizeMove || !gWindow || event->window.windowID != SDL_GetWindowID(gWindow))
         return true;
 

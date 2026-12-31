@@ -23,6 +23,8 @@ extern rw::bool32 gbStartWindowed;
 extern rw::bool32 gToggling;
 extern rw::bool32 gSoundsPaused;
 bool RunsInBackground();
+extern bool gOnScreen;
+void ProcessInBackground();
 void ScreenSizeChanged(rw::bool32 fonts);
 void SaveWindowedRect();
 void ApplyWindowOptions();

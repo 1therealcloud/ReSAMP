@@ -1214,6 +1214,13 @@ void NetGameProcessFrame()
         AudioStreamProcess();
 }
 
+void NetGameProcessInBackground()
+{
+    ZoneScopedN("NetGameProcessInBackground");
+    if (pNetGame)
+        pNetGame->UpdateNetwork();
+}
+
 void NetGameShutdown()
 {
     delete pNetGame;

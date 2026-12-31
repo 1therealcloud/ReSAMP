@@ -266,8 +266,15 @@ float GetDisplayRefreshRate()
     return mode ? mode->refresh_rate : 0.0f;
 }
 
+// android's: a panel over the game takes its focus, but it's still on the screen
+bool gOnScreen = true;
+
 bool RunsInBackground()
 {
+#if defined(PLATFORM_ANDROID)
+    if (gOnScreen)
+        return true;
+#endif
     return IsWindowedMode() && gGameState == GS_PLAYING_GAME;
 }
 
