@@ -3,15 +3,26 @@
 #include "../../Core/KeyGen.h"
 #include "../../Core/Log.h"
 
+#include <mutex>
+
 #include <map>
 #include <stdio.h>
 
 #define rwID_TXDPARENTPLUGIN 0x0253F2F5
 
+#include "Handy.h"
+#include "MobileTextures.h"
 #include "TexDb.h"
 #include "TxdLoad.h"
 
+struct STxdPlugin
+{
+    rw::TexDictionary* pParent;
+    int32 mobileSlot;            // its slot if its textures are the mobile game's, else -1
+};
 static int32 ms_txdPluginOffset;
+// the streaming's thread puts the mobile game's textures in the txds while the game looks in them
+static std::mutex s_mobileLock;
 // the slots by their names' keys, of the same names the first added is found
 static std::multimap<uint32, int32> s_slots;
 static thread_local rw::TexDictionary* s_pStoredTxd;
@@ -20,9 +31,15 @@ CPool<TxdDef, TxdDef>* CTxdStore::ms_pTxdPool;
 static int16 gSpecialSlots[4];
 static void (*s_pUnusedCB)(int32 index);
 
+static STxdPlugin* GetTxdPlugin(void* pTxd)
+{
+    return (STxdPlugin*)((uint8*)pTxd + ms_txdPluginOffset);
+}
+
 void* TxdParentConstructor(void* pTxd, int32 offset, int32 size)
 {
-    *(rw::TexDictionary**)((uint8*)pTxd + ms_txdPluginOffset) = NULL;
+    GetTxdPlugin(pTxd)->pParent = NULL;
+    GetTxdPlugin(pTxd)->mobileSlot = -1;
     return pTxd;
 }
 
@@ -33,7 +50,7 @@ void* TxdParentDestructor(void* pTxd, int32 offset, int32 size)
 
 void* TxdParentCopyConstructor(void* pDestTxd, void* pSrcTxd, int32 offset, int32 size)
 {
-    *(rw::TexDictionary**)((uint8*)pDestTxd + ms_txdPluginOffset) = *(rw::TexDictionary* const*)((const uint8*)pSrcTxd + ms_txdPluginOffset);
+    *GetTxdPlugin(pDestTxd) = *GetTxdPlugin(pSrcTxd);
     return pDestTxd;
 }
 
@@ -50,11 +67,12 @@ void CTxdStore::Initialise(void (*pUnusedCB)(int32 index))
 
     rw::Texture::findCB = TxdStoreFindCB;
     rw::Texture::readCB = TxdStoreLoadCB;
+    CMobileTextures::Initialise();
 }
 
 bool CTxdStore::PluginAttach()
 {
-    int plugInSize = sizeof(rw::TexDictionary*);
+    int plugInSize = sizeof(STxdPlugin);
     ms_txdPluginOffset = rw::TexDictionary::registerPlugin(plugInSize, rwID_TXDPARENTPLUGIN, TxdParentConstructor, TxdParentDestructor, TxdParentCopyConstructor);
 
     return ms_txdPluginOffset != -1;
@@ -63,6 +81,7 @@ bool CTxdStore::PluginAttach()
 void CTxdStore::Shutdown()
 {
     delete ms_pTxdPool;
+    CMobileTextures::Shutdown();
 }
 
 void CTxdStore::GameShutdown()
@@ -81,6 +100,7 @@ int32 CTxdStore::AddTxdSlot(const char* pName)
     pTxdDef->pTxd = NULL;
     pTxdDef->refCount = 0;
     pTxdDef->parentId = -1;
+    pTxdDef->bInterface = false;
 
     pTxdDef->m_hashKey = CKeyGen::GetUppercaseKey(pName);
     StrCopy(pTxdDef->name, pName);
@@ -138,7 +158,11 @@ bool CTxdStore::LoadTxd(int32 index, const char* pFilename)
 
     // an empty one, the callers make it current and look for textures in it
     if (!bResult)
+    {
         ms_pTxdPool->GetSlot(index)->pTxd = rw::TexDictionary::create();
+        ms_pTxdPool->GetSlot(index)->bInterface = true;
+        SetMobileTextures(index);
+    }
 
     return bResult;
 }
@@ -186,6 +210,20 @@ void CTxdStore::CreateEmpty(int32 index)
 {
     Create(index);
     SetupTxdParent(index);
+    SetMobileTextures(index);
+}
+
+void CTxdStore::SetMobileTextures(int32 index)
+{
+    if (!CMobileTextures::IsActive())
+        return;
+    TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
+    GetTxdPlugin(pTxdDef->pTxd)->mobileSlot = index;
+
+    // what's asked for its first texture has it from the start
+    char buffer[32];
+    if (const char* pName = CMobileTextures::GetTxdTexture(pTxdDef->name, buffer, sizeof(buffer)))
+        FindTexture(pTxdDef->pTxd, pName);
 }
 
 rw::Texture* RemoveIfRefCountIsGreaterThanOne(rw::Texture* pTexture, void* pData)
@@ -289,12 +327,12 @@ int32 CTxdStore::GetSpecialTxdSlot(int32 index)
 
 void CTxdStore::SetTxdParent(rw::TexDictionary* pTxd, rw::TexDictionary* pParent)
 {
-    *(rw::TexDictionary**)((uint8*)pTxd + ms_txdPluginOffset) = pParent;
+    GetTxdPlugin(pTxd)->pParent = pParent;
 }
 
 rw::TexDictionary* CTxdStore::GetTxdParent(rw::TexDictionary* pTxd)
 {
-    return *(rw::TexDictionary**)((uint8*)pTxd + ms_txdPluginOffset);
+    return GetTxdPlugin(pTxd)->pParent;
 }
 
 rw::Texture* TxdStoreLoadCB(const char* pTexname, const char* pMaskName)
@@ -318,6 +356,47 @@ void CTxdStore::SetFindTexture(rw::Texture* (*pFind)(const char* pTexname))
     s_pFindTexture = pFind;
 }
 
+// unless the other thread was first
+static rw::Texture* AddMobileTexture(rw::TexDictionary* pTxd, rw::Texture* pTexture)
+{
+    if (!pTexture)
+        return NULL;
+    std::lock_guard<std::mutex> lock(s_mobileLock);
+    if (rw::Texture* pFound = pTxd->find(pTexture->name))
+    {
+        pTexture->destroy();
+        return pFound;
+    }
+    pTxd->addFront(pTexture);
+    return pTexture;
+}
+
+rw::Texture* CTxdStore::FindTexture(rw::TexDictionary* pTxd, const char* pTexname)
+{
+    const int32 slot = GetTxdPlugin(pTxd)->mobileSlot;
+    if (slot == -1)
+        return pTxd->find(pTexname);
+    {
+        std::lock_guard<std::mutex> lock(s_mobileLock);
+        if (rw::Texture* pTexture = pTxd->find(pTexname))
+            return pTexture;
+    }
+    const TxdDef* pTxdDef = ms_pTxdPool->GetSlot(slot);
+    return AddMobileTexture(pTxd, CMobileTextures::Load(pTexname, pTxdDef->name, pTxdDef->bInterface));
+}
+
+rw::Texture* CTxdStore::FindTexture(rw::TexDictionary* pTxd, uint32 nameKey)
+{
+    if (GetTxdPlugin(pTxd)->mobileSlot == -1)
+        return RwTexDictionaryFindHashNamedTexture(pTxd, nameKey);
+    {
+        std::lock_guard<std::mutex> lock(s_mobileLock);
+        if (rw::Texture* pTexture = RwTexDictionaryFindHashNamedTexture(pTxd, nameKey))
+            return pTexture;
+    }
+    return AddMobileTexture(pTxd, CMobileTextures::Load(nameKey));
+}
+
 rw::Texture* CTxdStore::TxdStoreFindCB(const char* pTexname)
 {
     if (s_pFindTexture)
@@ -327,7 +406,7 @@ rw::Texture* CTxdStore::TxdStoreFindCB(const char* pTexname)
 
     while (pCurrent)
     {
-        rw::Texture* pTexture = pCurrent->find(pTexname);
+        rw::Texture* pTexture = FindTexture(pCurrent, pTexname);
 
         if (pTexture)
         {

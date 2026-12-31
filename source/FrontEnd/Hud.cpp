@@ -1515,7 +1515,7 @@ void CHud::DrawWeaponIcon(int32 x, int32 y, float fAlpha)
 
         if (pTxd)
         {
-            rw::Texture* pTexture = RwTexDictionaryFindHashNamedTexture(pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "ICON"));
+            rw::Texture* pTexture = CTxdStore::FindTexture(pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "ICON"));
 
             if (pTexture)
             {
@@ -1801,7 +1801,7 @@ void CHud::DrawCrossHairs()
                     rw::TexDictionary* pTxd = CTxdStore::GetTxd(pModelInfo->GetTexDictionary());
 
                     if (pTxd)
-                        pTexture = RwTexDictionaryFindHashNamedTexture(pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "CROSSHAIR"));
+                        pTexture = CTxdStore::FindTexture(pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "CROSSHAIR"));
                 }
             }
             else if (mode == CCam::MODE_ROCKETLAUNCHER || mode == CCam::MODE_1STPERSON || mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || mode == CCam::MODE_ROCKETLAUNCHER_HS ||

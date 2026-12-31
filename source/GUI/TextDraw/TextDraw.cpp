@@ -9,6 +9,7 @@
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/ModelUtil.h"
 #include "../../Renderer/Font.h"
+#include "../../Renderer/RwStuff/MobileTextures.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Renderer/ScreenScale.h"
 #include "../../Renderer/Sprite2d.h"
@@ -56,6 +57,13 @@ static bool GameLoadTextureDictionary(const char* name, const char* filename, ui
     index = CTxdStore::AddTxdSlot(name);
     snprintf(path, sizeof(path), "%s\\%s.txd", directory, filename);
     if (GameFileExists(path))
+    {
+        CTxdStore::LoadTxd(index, path);
+        CTxdStore::AddRef(index);
+        return TRUE;
+    }
+    // the mobile game has the ld_ ones' textures without their files
+    if (!fromSamp && CMobileTextures::IsActive() && !StrNICmp(filename, "ld_", 3))
     {
         CTxdStore::LoadTxd(index, path);
         CTxdStore::AddRef(index);

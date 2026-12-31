@@ -35,6 +35,7 @@
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Peds/Wanted.h"
+#include "../../Renderer/RwStuff/MobileTextures.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../2dEffect.h"
@@ -114,6 +115,8 @@ struct SLoadingFile
     int32 nAnimBlock;
 };
 static SLoadingFile s_aLoadingFiles[NUM_STREAMING_CHANNELS][NUM_STREAMING_CHANNEL_MODELS];
+// what a txd took with no file of its own, its models bring the mobile game's textures to it
+static uint32 s_anTexturesSize[TXDSTORE_SIZE];
 static int32 gGta3ImageIndex;
 static int32 gGtaIntImageIndex;
 static CLink<CEntity*>* pCurrentRenderLink;
@@ -515,6 +518,13 @@ void CStreaming::Init2()
     ms_numPriorityRequests = 0;
 
     LoadCdDirectory();
+    if (CMobileTextures::IsActive())
+    {
+        CMobileTextures::ForAllTxds([](const char* pName) {
+            if (CTxdStore::FindTxdSlot(pName) == -1)
+                AddVehicleRemapTxd(pName, CTxdStore::AddTxdSlot(pName));
+        });
+    }
     // the buffer also fits player.img's largest file, the original sized it by the registered images only
     // and a clothes txd larger than their largest file (stripped gta3.imgs) ran past it
     ms_streamingBufferSize = MAX(ms_streamingBufferSize, (int32)CClothesBuilder::LoadCdDirectory());
@@ -1109,7 +1119,11 @@ void CStreaming::RemoveModel(int32 index)
                 RemoveCarModel(index);
         }
         else if (index < RESOURCE_ID_COL)
+        {
             CTxdStore::RemoveTxd(index - RESOURCE_ID_TXD);
+            ms_memoryUsed -= s_anTexturesSize[index - RESOURCE_ID_TXD];
+            s_anTexturesSize[index - RESOURCE_ID_TXD] = 0;
+        }
         else if (index < RESOURCE_ID_IPL)
             CColStore::RemoveCol(index - RESOURCE_ID_COL);
         else if (index < RESOURCE_ID_DAT)
@@ -1187,6 +1201,7 @@ bool CStreaming::GiveFile(int32 ch, int32 i)
     SStreamedFile& file = loading.file;
     file.pTextures = NULL;
     file.bVehicleTextures = false;
+    file.nTexturesSize = 0;
     loading.nTxd = -1;
     loading.nAnimBlock = -1;
 
@@ -1276,6 +1291,11 @@ void CStreaming::PutInFile(int32 ch, int32 i)
     SStreamedFile& file = loading.file;
     const int32 index = ms_channel[ch].currentLoading[i];
     loading.bGiven = false;
+    if (file.nTexturesSize)
+    {
+        ms_memoryUsed += file.nTexturesSize;
+        s_anTexturesSize[loading.nTxd] += file.nTexturesSize;
+    }
 
     // removed since
     if (index == -1)
@@ -1595,7 +1615,7 @@ bool CStreaming::HandleMissingFile(int32 index)
         if (parent != -1 && !CTxdStore::GetTxd(parent))
             return false;
 
-        if (!bCustom)
+        if (!bCustom && !CMobileTextures::IsActive())
             CFileMgr::LogError("streaming: no txd \"%s\", its models have no textures", CTxdStore::GetTxdName(txd));
         uint32 flags = ms_aInfoForModel[index].GetFlags();
         RemoveModel(index);

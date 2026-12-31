@@ -4,6 +4,7 @@
 #include "../../Core/CRC32.h"
 #include "../../ModelInfo/ModelCheck.h"
 #include "../../ModelInfo/VehicleModelInfo.h"
+#include "../../Renderer/RwStuff/MobileTextures.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 
 #include <SDL3/SDL_timer.h>
@@ -128,6 +129,7 @@ void SStreamedFile::Read()
         else if (rw::findChunk(&stream, rw::ID_CLUMP, NULL, NULL))
             pClump = rw::Clump::streamRead(&stream);
 
+        nTexturesSize = CMobileTextures::TakeLoadedSize();
         CCollisionPlugin::ReadInto(NULL);
         if (bVehicleTextures)
             CVehicleModelInfo::StopUsingCommonVehicleTexDicationary();

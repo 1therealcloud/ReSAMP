@@ -105,7 +105,7 @@ static uint64 HashRaster(rw::Texture* pTexture)
     return hash;
 }
 
-static bool ShareRaster(rw::Texture* pTexture, uint64 key)
+bool ShareRaster(rw::Texture* pTexture, uint64 key)
 {
     std::lock_guard<std::mutex> lock(s_sharedLock);
     auto it = s_sharedRasters.find(key);
@@ -121,15 +121,14 @@ static bool ShareRaster(rw::Texture* pTexture, uint64 key)
     return true;
 }
 
-static void AddSharedRaster(rw::Raster* pRaster, uint64 key)
+void AddSharedRaster(rw::Raster* pRaster, uint64 key)
 {
     std::lock_guard<std::mutex> lock(s_sharedLock);
     GetSharedRasterKey(pRaster) = key;
     s_sharedRasters[key] = pRaster;
 }
 
-// no texel has alpha under half, as librw's dxtSolidAlpha
-static bool IsDxtAlphaSolid(int32 dxt, const uint8* pBlocks, int32 numBlocks)
+bool IsDxtAlphaSolid(int32 dxt, const uint8* pBlocks, int32 numBlocks)
 {
     for (int32 i = 0; i < numBlocks; i++)
     {

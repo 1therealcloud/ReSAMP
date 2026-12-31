@@ -8,6 +8,7 @@
 #include "../../ModelInfo/ModelIds.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Renderer/RwStuff/Handy.h"
+#include "../../Renderer/RwStuff/MobileTextures.h"
 #include "../../Renderer/RwStuff/NodeNamePlugin.h"
 #include "../../Renderer/RwStuff/TxdStore.h"
 #include "../../World/Streaming/Streaming.h"
@@ -55,8 +56,15 @@ static int32 LoadClothesTxd(uint32 key)
 }
 
 // a copy of the txd's named texture (or its first), the txd then dropped
-static rw::Texture* CopyClothesTexture(int32 txd, const char* pName)
+static rw::Texture* CopyClothesTexture(uint32 key, const char* pName)
 {
+    if (rw::Texture* pMobile = CMobileTextures::LoadClothes(key, pName))
+    {
+        rw::Texture* pTexture = TextureCopyAs8888(pMobile);
+        pMobile->destroy();
+        return pTexture;
+    }
+    const int32 txd = LoadClothesTxd(key);
     if (txd == -1)
         return NULL;
     rw::TexDictionary* pTxd = CTxdStore::GetTxd(txd);
@@ -70,6 +78,12 @@ static rw::Texture* CopyClothesTexture(int32 txd, const char* pName)
 
 static void PutOnClothes(rw::Texture* pDest, uint32 key)
 {
+    if (rw::Texture* pMobile = CMobileTextures::LoadClothes(key, NULL))
+    {
+        CClothesBuilder::PlaceTextureOnTopOfTexture(pDest, pMobile);
+        pMobile->destroy();
+        return;
+    }
     int32 txd = LoadClothesTxd(key);
     if (txd == -1)
         return;
@@ -93,26 +107,26 @@ void CClothesBuilder::ConstructTextures(rw::TexDictionary* pTargetTxd, uint32* p
 {
     rw::Texture* pTexture;
 
-    pTexture = CopyClothesTexture(LoadClothesTxd(CKeyGen::GetUppercaseKey(torsoTxdName)), torsoTex);
+    pTexture = CopyClothesTexture(CKeyGen::GetUppercaseKey(torsoTxdName), torsoTex);
     if (pTexture)
         PutOnClothes(pTexture, pTextureKeys[CLOTHES_TEX_SHIRT]);
     AddClothesTexture(pTargetTxd, pTexture, CLOTHES_SHIRT);
 
-    pTexture = CopyClothesTexture(LoadClothesTxd(CKeyGen::GetUppercaseKey(legsTxdName)), legsTex);
+    pTexture = CopyClothesTexture(CKeyGen::GetUppercaseKey(legsTxdName), legsTex);
     if (pTexture)
         PutOnClothes(pTexture, pTextureKeys[CLOTHES_TEX_TROUSERS]);
     AddClothesTexture(pTargetTxd, pTexture, CLOTHES_TROUSERS);
 
     uint32 key = pTextureKeys[CLOTHES_TEX_HEAD] ? pTextureKeys[CLOTHES_TEX_HEAD] : CKeyGen::GetUppercaseKey(faceTxdName);
-    AddClothesTexture(pTargetTxd, CopyClothesTexture(LoadClothesTxd(key), faceTex), CLOTHES_HEAD);
+    AddClothesTexture(pTargetTxd, CopyClothesTexture(key, faceTex), CLOTHES_HEAD);
 
     key = pTextureKeys[CLOTHES_TEX_SHOES] ? pTextureKeys[CLOTHES_TEX_SHOES] : CKeyGen::GetUppercaseKey(feetTxdName);
-    AddClothesTexture(pTargetTxd, CopyClothesTexture(LoadClothesTxd(key), NULL), CLOTHES_SHOES);
+    AddClothesTexture(pTargetTxd, CopyClothesTexture(key, NULL), CLOTHES_SHOES);
 
     for (int32 model = CLOTHES_NECKLACE; model < CLOTHES_MAX_MODELS; model++)
     {
         key = pTextureKeys[CClothes::GetDependentTexture(model)];
-        AddClothesTexture(pTargetTxd, CopyClothesTexture(LoadClothesTxd(key), NULL), model);
+        AddClothesTexture(pTargetTxd, CopyClothesTexture(key, NULL), model);
     }
 }
 

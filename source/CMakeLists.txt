@@ -310,6 +310,7 @@ target_sources(gta_sa PRIVATE
 	Renderer/RwStuff/Handy.cpp
 	Renderer/RwStuff/Lights.cpp
 	Core/MemoryMgr.cpp
+	Renderer/RwStuff/MobileTextures.cpp
 	Renderer/RwStuff/NodeNamePlugin.cpp
 	Renderer/RwStuff/PipelinePlugin.cpp
 	Renderer/RwStuff/RwCam.cpp

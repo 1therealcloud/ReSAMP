@@ -9,7 +9,8 @@ typedef struct
     int16 refCount;
     int16 parentId;
     uint32 m_hashKey;
-    char name[24];            // for the log, cut to an image entry's length
+    char name[24];              // for the log and the mobile game's textures, cut to an image entry's length
+    bool bInterface;            // its file is loaded by its path: the hud's, the fonts', the particles'
 } TxdDef;
 
 #define TXDSTORE_SIZE 15000            // the texture dictionary slots, a custom model may have its own
@@ -70,10 +71,13 @@ public:
     }
     static int32 GetSpecialTxdSlot(int32 index);
     static rw::Texture* TxdStoreFindCB(const char* pTexname);
-    static void SetFindTexture(rw::Texture* (*pFind)(const char* pTexname));            // what the thread looks for textures with instead, null for the above
+    static rw::Texture* FindTexture(rw::TexDictionary* pTxd, const char* pTexname);            // in it only, not in its parents
+    static rw::Texture* FindTexture(rw::TexDictionary* pTxd, uint32 nameKey);                  // by the upper case name's key
+    static void SetFindTexture(rw::Texture* (*pFind)(const char* pTexname));                   // what the thread looks for textures with instead, null for the above
 
 private:
     static void SetTxdParent(rw::TexDictionary* pTxd, rw::TexDictionary* pParent);
     static rw::TexDictionary* GetTxdParent(rw::TexDictionary* pTxd);
     static void SetupTxdParent(int32 index);
+    static void SetMobileTextures(int32 index);            // the txd isn't there, its textures are the mobile game's
 };

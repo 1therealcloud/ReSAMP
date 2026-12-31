@@ -29,6 +29,7 @@ struct SStreamedFile
     // where a model's textures are, and whether the vehicles' common ones come first
     rw::TexDictionary* pTextures;
     bool bVehicleTextures;
+    uint32 nTexturesSize;            // of those it brought to pTextures (CMobileTextures)
     // a server's file (CCustomModelSlots): it's checked before it's read, nSize is its own then and not the sectors'
     bool bCustom;
     uint32 nCrc;

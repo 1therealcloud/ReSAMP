@@ -827,8 +827,8 @@ void CVehicleModelInfo::SetupCommonData()
 
     if (txdSlot != -1)
         vehicleTxd = CTxdStore::GetTxd(txdSlot);
-    ms_pLightsTexture = vehicleTxd->find("vehiclelights128");
-    ms_pLightsOnTexture = vehicleTxd->find("vehiclelightson128");
+    ms_pLightsTexture = CTxdStore::FindTexture(vehicleTxd, "vehiclelights128");
+    ms_pLightsOnTexture = CTxdStore::FindTexture(vehicleTxd, "vehiclelightson128");
     // fix: they're destroyed in ShutdownLightTexture, the dictionary's references aren't ours to drop
     if (ms_pLightsTexture)
         ms_pLightsTexture->addRef();
@@ -882,11 +882,11 @@ int16 CVehicleModelInfo::CLinkedUpgradeList::FindOtherUpgrade(int16 modelId) con
 
 rw::Texture* CVehicleModelInfo::FindTextureCB(const char* pTexname)
 {
-    rw::Texture* pFound = vehicleTxd->find(pTexname);
+    rw::Texture* pFound = CTxdStore::FindTexture(vehicleTxd, pTexname);
 
     if (pFound == NULL)
     {
-        rw::Texture* pTexture = rw::TexDictionary::getCurrent()->find(pTexname);
+        rw::Texture* pTexture = CTxdStore::FindTexture(rw::TexDictionary::getCurrent(), pTexname);
 
         if (!strncmp(pTexname, "remap", 5))
         {
@@ -895,7 +895,7 @@ rw::Texture* CVehicleModelInfo::FindTextureCB(const char* pTexname)
                 char name[32];
 
                 snprintf(name, sizeof(name), "#%s", pTexname + 1);
-                return rw::TexDictionary::getCurrent()->find(name);
+                return CTxdStore::FindTexture(rw::TexDictionary::getCurrent(), name);
             }
 
             pTexture->name[0] = '#';

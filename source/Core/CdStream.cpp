@@ -224,7 +224,11 @@ SDL_IOStream* CdStream::OpenImage(const char* pFilename)
     if (pStream || !extension || StrICmp(extension, ".img"))
         return pStream;
     char resolved[MAX_RESOLVED_PATH];
-    return ZstdIOFromFile(ResolveGamePath((std::string(pFilename) + ".zst").c_str(), resolved, sizeof(resolved)));
+    pStream = ZstdIOFromFile(ResolveGamePath((std::string(pFilename) + ".zst").c_str(), resolved, sizeof(resolved)));
+    // the mobile game has models' in texdb
+    if (!pStream && !StrNICmp(pFilename, "MODELS\\", 7))
+        pStream = ArchiveIOFromFile((std::string("texdb\\") + (pFilename + 7)).c_str(), "rb");
+    return pStream;
 }
 
 int CdStream::Open(const char* pFilename)
