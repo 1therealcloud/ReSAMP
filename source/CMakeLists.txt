@@ -86,6 +86,7 @@ target_sources(gta_sa PRIVATE
 	Audio/Radio/AEUserRadioTrackManager.cpp
 	Audio/Entities/AEVehicleAudioEntity.cpp
 	Audio/Hardware/AEVorbisDecoder.cpp
+	Audio/Hardware/AEMobileFiles.cpp
 	Audio/Entities/AEWaterCannonAudioEntity.cpp
 	Audio/Entities/AEWeaponAudioEntity.cpp
 	Audio/Entities/AEWeatherAudioEntity.cpp

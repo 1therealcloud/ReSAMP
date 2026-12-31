@@ -21,6 +21,12 @@ public:
         return NULL;
     }
 
+    // the stream packs are mp3s, .osw ones: the track lookups are the mp3s' places in them
+    virtual bool HasMp3Tracks()
+    {
+        return false;
+    }
+
     // the banks are read through here, in place of the cd stream; the rest is only called then
     virtual bool HasBankFiles()
     {

@@ -6,6 +6,8 @@
 #include "../../Core/Platform/platform.h"
 #include "AEDataStream.h"
 #include "AEModFiles.h"
+#include "AEUserTrackDecoder.h"
+#include "AEVorbisDecoder.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -120,7 +122,14 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
         strcpy(fileName, pModPack);
     }
 
-    CAEDataStream* stream = new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset + sizeof(tTrackHeader), m_pTrackLookupTable[TrackID].NumBytes, true);
+    CAEDataStream* stream;
+    if (g_pAEModFiles->HasMp3Tracks())
+    {
+        strcat(fileName, ".osw");
+        stream = new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset, m_pTrackLookupTable[TrackID].NumBytes, false);
+    }
+    else
+        stream = new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset + sizeof(tTrackHeader), m_pTrackLookupTable[TrackID].NumBytes, true);
 
     if (!stream->Initialise())
     {
@@ -131,4 +140,14 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
     }
 
     return stream;
+}
+
+CAEStreamingDecoder* CAETrackLoader::CreateDecoder(unsigned int TrackID)
+{
+    CAEDataStream* pStream = GetDataStream(TrackID);
+    if (!pStream)
+        return NULL;
+    if (g_pAEModFiles->HasMp3Tracks())
+        return new CAEUserTrackDecoder(pStream, CAEUserTrackDecoder::FORMAT_MP3, false);
+    return new CAEVorbisDecoder(pStream, false);
 }

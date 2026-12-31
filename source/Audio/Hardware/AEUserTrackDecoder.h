@@ -22,7 +22,8 @@ public:
 private:
     eFormat m_Format;
     bool m_bInitialised;
-    void* m_pDecoder;            // the format's drmp3, drflac or drwav
+    bool m_bCheckLength;            // a track shorter than 7 seconds doesn't initialise
+    void* m_pDecoder;               // the format's drmp3, drflac or drwav
     uint32 m_nChannels;
     uint32 m_nSampleRate;
     uint64 m_nTotalFrames;
@@ -33,7 +34,7 @@ private:
     bool SeekToFrame(uint64 frame);
 
 public:
-    CAEUserTrackDecoder(CAEDataStream* dataStream, eFormat format);
+    CAEUserTrackDecoder(CAEDataStream* dataStream, eFormat format, bool bCheckLength = true);
     virtual ~CAEUserTrackDecoder();
     virtual bool Initialise();
     virtual long FillBuffer(void* pBuffer, unsigned long size);            // 16-bit stereo, as the streaming channel plays it

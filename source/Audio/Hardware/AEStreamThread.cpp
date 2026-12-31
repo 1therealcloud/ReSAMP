@@ -6,7 +6,6 @@
 #include "AEStreamingChannel.h"
 #include "AEStreamingDecoder.h"
 #include "AETrackLoader.h"
-#include "AEVorbisDecoder.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -190,7 +189,7 @@ void CAEStreamThread::Service()
         if (bUserNextTrack)
             nextTrack = m_callbacks.CreateUserTrackDecoder(NextTrackID);
         else
-            nextTrack = new CAEVorbisDecoder(m_pTrackLoader->GetDataStream(NextTrackID), false);
+            nextTrack = m_pTrackLoader->CreateDecoder(NextTrackID);
 
         if (nextTrack && !nextTrack->Initialise())
         {
@@ -213,7 +212,7 @@ void CAEStreamThread::Service()
         if (bUserTrack)
             track = m_callbacks.CreateUserTrackDecoder(TrackID);
         else
-            track = new CAEVorbisDecoder(m_pTrackLoader->GetDataStream(TrackID), false);
+            track = m_pTrackLoader->CreateDecoder(TrackID);
 
         if (track && track->Initialise())
         {

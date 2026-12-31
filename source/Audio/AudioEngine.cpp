@@ -28,6 +28,7 @@
 #include "GameAudioEvents.h"
 #include "Hardware/AEAudioHardware.h"
 #include "Hardware/AEAudioUtility.h"
+#include "Hardware/AEMobileFiles.h"
 #include "Hardware/AEModFiles.h"
 #include "Radio/AEAmbienceTrackManager.h"
 #include "Radio/AERadioTrackManager.h"
@@ -485,6 +486,7 @@ bool CAudioEngine::Initialise()
     int BytesRead = 0;
 
     CAEAudioUtility::StaticInitialise();
+    CAEMobileFiles::Initialise();
 
     if (FrontEndMenuManager.m_PrefsAutoMediaScan)
     {

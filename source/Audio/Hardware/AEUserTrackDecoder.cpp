@@ -12,7 +12,7 @@
 
 #include <stdio.h>
 
-// as CAEVorbisDecoder's: a shorter track doesn't initialise
+// as CAEVorbisDecoder's: a shorter user track doesn't initialise
 #define MIN_STREAM_LENGTH_MS 7000
 
 // the streaming channel's frequencies are 16-bit (CAEAudioChannel::SetFrequency)
@@ -78,8 +78,9 @@ static drwav_bool32 WavTell(void* pUserData, drwav_int64* pCursor)
     return StreamTell(pUserData, pCursor);
 }
 
-CAEUserTrackDecoder::CAEUserTrackDecoder(CAEDataStream* dataStream, eFormat format) :
-    CAEStreamingDecoder(dataStream), m_Format(format), m_bInitialised(false), m_pDecoder(NULL), m_nChannels(0), m_nSampleRate(0), m_nTotalFrames(0), m_nCurrentFrame(0)
+CAEUserTrackDecoder::CAEUserTrackDecoder(CAEDataStream* dataStream, eFormat format, bool bCheckLength) :
+    CAEStreamingDecoder(dataStream), m_Format(format), m_bInitialised(false), m_bCheckLength(bCheckLength), m_pDecoder(NULL), m_nChannels(0), m_nSampleRate(0), m_nTotalFrames(0),
+    m_nCurrentFrame(0)
 {}
 
 CAEUserTrackDecoder::~CAEUserTrackDecoder()
@@ -161,7 +162,7 @@ bool CAEUserTrackDecoder::Initialise()
     m_nCurrentFrame = 0;
     m_bInitialised = true;
 
-    if (GetStreamLengthMs() < MIN_STREAM_LENGTH_MS)
+    if (m_bCheckLength && GetStreamLengthMs() < MIN_STREAM_LENGTH_MS)
         m_bInitialised = false;
 
     return m_bInitialised;

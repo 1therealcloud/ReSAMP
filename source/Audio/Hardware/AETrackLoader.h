@@ -9,6 +9,7 @@ typedef struct
 } tBeatInfoBeat;
 
 class CAEDataStream;
+class CAEStreamingDecoder;
 
 typedef struct
 {
@@ -51,9 +52,10 @@ public:
     CAETrackLoader();
     ~CAETrackLoader();
     bool Initialise();
-    CAEDataStream* GetDataStream(unsigned int TrackID);
+    CAEStreamingDecoder* CreateDecoder(unsigned int TrackID);            // NULL when the track isn't there
 
 private:
+    CAEDataStream* GetDataStream(unsigned int TrackID);
     bool LoadStreamPackTable();
     bool LoadTrackLookupTable();
 };
