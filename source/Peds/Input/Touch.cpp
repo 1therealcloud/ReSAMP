@@ -6,6 +6,7 @@
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
 #include "../../FrontEnd/Hud.h"
+#include "../../FrontEnd/MobileMenu.h"
 #include "../../FrontEnd/Radar.h"
 #include "../../GUI/Gui.h"
 #include "../../GUI/Menu/ImGuiMenu.h"
@@ -558,6 +559,14 @@ void CTouchInterface::FingerEvent(const SDL_TouchFingerEvent& event)
         s_bScoreboardHeld = false;
         if (pScoreBoard && pScoreBoard->m_bToggle)
             CConsole::Execute("scoreboard");
+    }
+
+    if (CMobileMenu::IsOpen())
+    {
+        // an up is always its, a finger that's gone would stay down there
+        if (bUp || (!CImGuiMenu::IsOpen() && !GuiCursorVisible()))
+            CMobileMenu::FingerEvent(event.fingerID, event.type, pos);
+        return;
     }
 
     if (event.type == SDL_EVENT_FINGER_DOWN)

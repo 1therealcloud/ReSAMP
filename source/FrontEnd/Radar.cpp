@@ -38,6 +38,7 @@
 #include "Frontend.h"
 #include "Hud.h"
 #include "HudColour.h"
+#include "MobileMenu.h"
 #include "Text.h"
 
 #include <tracy/Tracy.hpp>
@@ -672,10 +673,12 @@ void CRadar::LimitToMap(float* pXPos, float* pYPos)
     else
         limit_amount = FrontEndMenuManager.NEW_MAP_SCALE;
 
-    if (*pXPos < (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth * gfHudScaleX))
-        *pXPos = (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth * gfHudScaleX);
-    if (*pXPos > (FrontEndMenuManager.MAP_OFFSET_X + limit_amount) * (RsGlobal.screenWidth * gfHudScaleX))
-        *pXPos = (FrontEndMenuManager.MAP_OFFSET_X + limit_amount) * (RsGlobal.screenWidth * gfHudScaleX);
+    const float limit_x = limit_amount * FrontEndMenuManager.m_fMapWidthScale;
+
+    if (*pXPos < (FrontEndMenuManager.MAP_OFFSET_X - limit_x) * (RsGlobal.screenWidth * gfHudScaleX))
+        *pXPos = (FrontEndMenuManager.MAP_OFFSET_X - limit_x) * (RsGlobal.screenWidth * gfHudScaleX);
+    if (*pXPos > (FrontEndMenuManager.MAP_OFFSET_X + limit_x) * (RsGlobal.screenWidth * gfHudScaleX))
+        *pXPos = (FrontEndMenuManager.MAP_OFFSET_X + limit_x) * (RsGlobal.screenWidth * gfHudScaleX);
     if (*pYPos < (FrontEndMenuManager.MAP_OFFSET_Y - limit_amount) * (RsGlobal.screenHeight * gfHudScaleY))
         *pYPos = (FrontEndMenuManager.MAP_OFFSET_Y - limit_amount) * (RsGlobal.screenHeight * gfHudScaleY);
     if (*pYPos > (RsGlobal.screenHeight * gfHudScaleY) * (limit_amount + FrontEndMenuManager.MAP_OFFSET_Y))
@@ -695,7 +698,7 @@ void CRadar::TransformRadarPointToScreenSpace(CVector2D& screenPt, const CVector
 {
     if (FrontEndMenuManager.DisplayingMap)
     {
-        screenPt.x = FrontEndMenuManager.NEW_MAP_SCALE * radarPt.x + FrontEndMenuManager.MAP_OFFSET_X;
+        screenPt.x = FrontEndMenuManager.NEW_MAP_SCALE * FrontEndMenuManager.m_fMapWidthScale * radarPt.x + FrontEndMenuManager.MAP_OFFSET_X;
         screenPt.y = FrontEndMenuManager.MAP_OFFSET_Y - FrontEndMenuManager.NEW_MAP_SCALE * radarPt.y;
     }
     else
@@ -1157,7 +1160,7 @@ void CRadar::DrawYouAreHereSprite(float fXPos, float fYPos)
     if (ToDisplayPlayer)
     {
         float new_dir2 = s_drawn.aPlayers[0].fHeading + PI;
-        float xa = fXPos + CMaths::Cos(new_dir2 + HALFPI) * 17.0f;
+        float xa = fXPos + CMaths::Cos(new_dir2 + HALFPI) * 17.0f * FrontEndMenuManager.m_fMapWidthScale;
         float ya = fYPos - CMaths::Sin(new_dir2 + HALFPI) * 17.0f;
         DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_MAP_HERE], xa, ya, new_dir2, HUD_SCALE_SQUARE(25.0f), HUD_SCALE_Y(25.0f), CRGBA(255, 255, 255, 255));
     }
@@ -1497,7 +1500,7 @@ void CRadar::SetMapCentreToPlayerCoords()
     TransformRealWorldPointToRadarSpace(radarPt, CVector2D(playerPosn));
     LimitRadarPoint(radarPt);
 
-    x = 320.0f - radarPt.x * FrontEndMenuManager.NEW_MAP_SCALE;
+    x = 320.0f - radarPt.x * FrontEndMenuManager.NEW_MAP_SCALE * FrontEndMenuManager.m_fMapWidthScale;
     y = radarPt.y * FrontEndMenuManager.NEW_MAP_SCALE + 224.0f;
 
     FrontEndMenuManager.MAP_AREA_X = playerPosn.x;
@@ -2369,7 +2372,8 @@ void CRadar::DrawBlips()
         TransformRadarPointToScreenSpace(screenPt, radarPt);
         DrawRadarSprite(RADAR_SPRITE_NORTH, screenPt.x, screenPt.y, 255);
     }
-    else if (FrontEndMenuManager.InOptionsMenu)
+    // the cross is the mouse's
+    else if (FrontEndMenuManager.InOptionsMenu && !CMobileMenu::IsOpen())
     {
         if ((!CPad::GetPad(0)->GetLeftMouseButtonOn() && FrontEndMenuManager.MousePosY > top && FrontEndMenuManager.MousePosY < bottom && FrontEndMenuManager.MousePosX > left &&
              FrontEndMenuManager.MousePosX < right) ||

@@ -1183,15 +1183,9 @@ void NetGameProcessPedsAfterPreRender()
     ProcessAttachedObjects();
 }
 
-// sa-mp's Present hook: right click in the pause menu while a waypoint exists sends the waypoint, ground z + 2
-static void NetProcessMapClick()
+void NetSendMapWaypoint()
 {
-    // the click is read every frame, so one from before the map was opened isn't taken for one on it
-    const bool bClicked = (AsyncKeyState(VK_RBUTTON) & 1) != 0;
-    if (!bClicked || !FrontEndMenuManager.m_bMenuActive || !pNetGame || !FrontEndMenuManager.waypoint_blip)
-        return;
-    // sa-mp tests DrawStandardMenus's static background kind, 0 only on the map screen
-    if (!FrontEndMenuManager.IsOnMapScreen())
+    if (!pNetGame || !FrontEndMenuManager.waypoint_blip)
         return;
     // the menu's own waypoint blip. sa-mp scans for the last blip with its flags, which other players' global
     // markers and the checkpoint's blip have too, so it could send one of those
@@ -1202,6 +1196,18 @@ static void NetProcessMapClick()
     float fY = CRadar::ms_RadarTrace[iFound].position.y;
     float fZ = CWorld::FindGroundZForCoord(fX, fY) + 2.0f;
     CNetSend::MapMarker(CVector(fX, fY, fZ));
+}
+
+// sa-mp's Present hook: right click in the pause menu while a waypoint exists sends the waypoint, ground z + 2
+static void NetProcessMapClick()
+{
+    // the click is read every frame, so one from before the map was opened isn't taken for one on it
+    const bool bClicked = (AsyncKeyState(VK_RBUTTON) & 1) != 0;
+    if (!bClicked || !FrontEndMenuManager.m_bMenuActive)
+        return;
+    // sa-mp tests DrawStandardMenus's static background kind, 0 only on the map screen
+    if (FrontEndMenuManager.IsOnMapScreen())
+        NetSendMapWaypoint();
 }
 
 // sa-mp's Present hook, every frame, the menu's too

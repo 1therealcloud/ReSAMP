@@ -70,9 +70,10 @@ enum
     DB_TXD,
     DB_MOBILE,
     DB_PLAYER,
+    DB_MENU,
     NUM_DBS
 };
-static SDatabase s_databases[NUM_DBS] = {{"gta3"}, {"gta_int"}, {"txd"}, {"mobile"}, {"player"}};
+static SDatabase s_databases[NUM_DBS] = {{"gta3"}, {"gta_int"}, {"txd"}, {"mobile"}, {"player"}, {"menu"}};
 #define NUM_NAMED_DBS 4            // that are looked in by a texture's name
 static const int32 s_worldOrder[NUM_NAMED_DBS] = {DB_GTA3, DB_GTA_INT, DB_TXD, DB_MOBILE};
 static const int32 s_interfaceOrder[NUM_NAMED_DBS] = {DB_TXD, DB_MOBILE, DB_GTA3, DB_GTA_INT};
@@ -589,6 +590,12 @@ rw::Texture* CMobileTextures::LoadControl(const char* pName)
 {
     const SEntry* pEntry = s_bActive ? FindEntry(s_databases[DB_MOBILE], CKeyGen::GetUppercaseKey(pName)) : NULL;
     return pEntry ? LoadEntry(DB_MOBILE, pEntry, pName) : NULL;
+}
+
+rw::Texture* CMobileTextures::LoadMenuTexture(const char* pName)
+{
+    const SEntry* pEntry = s_bActive ? FindEntry(s_databases[DB_MENU], CKeyGen::GetUppercaseKey(pName)) : NULL;
+    return pEntry ? LoadEntry(DB_MENU, pEntry, pName) : NULL;
 }
 
 rw::Texture* CMobileTextures::Load(uint32 nameKey)

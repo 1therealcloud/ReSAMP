@@ -200,6 +200,7 @@ target_sources(gta_sa PRIVATE
 	FrontEnd/Menus.cpp
 	FrontEnd/MenuSettings.cpp
 	FrontEnd/MenuSystem.cpp
+	FrontEnd/MobileMenu.cpp
 	FrontEnd/Radar.cpp
 	ModLoader/DataMerge.cpp
 	ModLoader/DataTraits.cpp

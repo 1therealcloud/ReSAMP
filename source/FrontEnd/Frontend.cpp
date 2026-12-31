@@ -44,6 +44,7 @@
 #include "MenuSystem.h"
 #include "Menus.h"
 #include "Messages.h"
+#include "MobileMenu.h"
 #include "Radar.h"
 #include "Text.h"
 
@@ -112,6 +113,7 @@ CMenuManager::CMenuManager()
     m_PrefsRadioStation = RS_CLASSIC_HIP_HOP;
     m_bHoldMapStreaming = false;
     m_bLoadingMap = false;
+    m_fMapWidthScale = 1.0f;
     bFrontEnd_ReloadObrTxtGxt = false;
     m_PrefsLanguage = LANGUAGE_ENGLISH;
     m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
@@ -346,6 +348,11 @@ void CMenuManager::DrawFrontEnd()
     MenuIsAbleToQuit = true;
     if (AudioEngine.IsRadioRetuneInProgress())
         MenuIsAbleToQuit = false;
+    if (CMobileMenu::IsOpen())
+    {
+        CMobileMenu::Draw();
+        return;
+    }
     if (CurrentScreen == SCR_MAIN)
     {
         CurrentScreen = SCR_PAUSEMENU;
@@ -1158,7 +1165,7 @@ void CMenuManager::PrintRadioStationList()
 // until the menu is open (InOptionsMenu) the map is a small frame round the player; then the whole map, with the
 // zones not yet visited shaded, the blips, the place under the cursor and the legend. Z hides the menu
 // the zone at a point of the map, at the player's height
-static char* GetZoneNameForMap(float x, float y)
+const char* GetZoneNameForMap(float x, float y)
 {
     CPed* pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
     CVector PlayerPos;
@@ -1171,7 +1178,7 @@ static char* GetZoneNameForMap(float x, float y)
     }
 
     CVector CursorPos(x, y, PlayerPos.z);
-    return (char*)CTheZones::FindSmallestZoneForPosition(&CursorPos, false)->GetTranslatedName();
+    return (const char*)CTheZones::FindSmallestZoneForPosition(&CursorPos, false)->GetTranslatedName();
 }
 
 void CMenuManager::PrintMap()
@@ -1299,7 +1306,7 @@ void CMenuManager::PrintMap()
 
     if (InOptionsMenu)
     {
-        char* AreaName = GetZoneNameForMap(MAP_AREA_X, MAP_AREA_Y);
+        const char* AreaName = GetZoneNameForMap(MAP_AREA_X, MAP_AREA_Y);
         uint8 BorderX = StretchX(MAP_BORDER_SIZE);
         uint8 BorderY = StretchY(MAP_BORDER_SIZE);
 
@@ -1324,7 +1331,7 @@ void CMenuManager::PrintMap()
                 CFont::SetColor(CRGBA(225, 225, 225, 255));
                 CFont::SetEdge(2);
                 CFont::SetOrientation(FO_RIGHT);
-                CFont::PrintString(max_e - StretchX(30.0f), max_s - StretchY(30.0f), AreaName);
+                CFont::PrintString(max_e - StretchX(30.0f), max_s - StretchY(30.0f), (char*)AreaName);
             }
 
             if (m_PrefsShowLegend)
@@ -1415,7 +1422,9 @@ int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeigh
 void CMenuManager::Process()
 {
     ZoneScopedN("CMenuManager::Process");
-    if (m_bMenuActive)
+    if (CMobileMenu::IsOpen())
+        CMobileMenu::Process();
+    else if (m_bMenuActive)
     {
         ProcessStreaming(m_bLoadingMap);
         UserInput();
@@ -1514,7 +1523,8 @@ void CMenuManager::SwitchMenuOnAndOff()
 {
     static uint16 SavedDisablePlayerControls;
 
-    if (((!m_bMenuActive || CurrentScreen == SCR_PAUSEMENU) && CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && (!TheCamera.m_WideScreenOn || bPauseWhenInWidescreen)) ||
+    if (((!m_bMenuActive || (CurrentScreen == SCR_PAUSEMENU && !CMobileMenu::IsOpen())) && CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() &&
+         (!TheCamera.m_WideScreenOn || bPauseWhenInWidescreen)) ||
         m_bWantsToCloseMenu || m_bWantsToOpenMenu)
     {
         if (!AudioEngine.IsRadioRetuneInProgress())
@@ -1549,6 +1559,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 m_bWantsToOpenMenu = false;
                 m_EditingControlOptions = false;
                 UnloadTextures();
+                CMobileMenu::Close();
                 CTimer::EndUserPause();
                 CTimer::Update();
                 CPad::GetPad(CurrentPadInUse)->JustOutOfFrontEnd = true;
@@ -1586,7 +1597,8 @@ void CMenuManager::SwitchMenuOnAndOff()
                     DInput_InitMouseDevice(false);
                 }
                 Initialise();
-                LoadAllTextures();
+                if (!CMobileMenu::Open())
+                    LoadAllTextures();
                 GammaTable.setGamma(m_PrefsBrightness / BRIGHTNESS_GAMMA_SCALE, true);
             }
         }

@@ -319,7 +319,8 @@ public:
     float NEW_MAP_SCALE;
     float MAP_OFFSET_X;
     float MAP_OFFSET_Y;
-    float MAP_AREA_X;            // the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
+    float m_fMapWidthScale;            // of its size, not 1 where the map isn't stretched with the screen (the touch menu's)
+    float MAP_AREA_X;                  // the player's position, set with MAP_OFFSET_X by CRadar::SetMapCentreToPlayerCoords
     float MAP_AREA_Y;
     bool InOptionsMenu;
     int32 m_PrefsKeyboardLanguage;            // a LANGUAGE
@@ -483,4 +484,5 @@ public:
 };
 
 extern CMenuManager FrontEndMenuManager;
+const char* GetZoneNameForMap(float x, float y);            // at the player's height
 extern bool gbModelViewer;
