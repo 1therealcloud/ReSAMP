@@ -682,6 +682,13 @@ void ProcessEvents()
     while (SDL_PollEvent(&event))
     {
         s_inPump = FALSE;
+#if defined(PLATFORM_ANDROID)
+        if ((event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) && event.key.scancode == SDL_SCANCODE_AC_BACK)
+        {
+            event.key.scancode = SDL_SCANCODE_ESCAPE;
+            event.key.key = SDLK_ESCAPE;
+        }
+#endif
         HandleEvent(event);
         s_inPump = TRUE;
     }

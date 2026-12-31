@@ -1,8 +1,10 @@
 #include "../GUI/WinTypes.h"
 
 #include <SDL3/SDL.h>
+#if !defined(PLATFORM_ANDROID)
 // WinMain is the game's own, sdl only registers the window class
 #define SDL_MAIN_HANDLED
+#endif
 #include "../Audio/AudioEngine.h"
 #include "../Audio/Hardware/AEAudioHardware.h"
 #include "../Audio/Hardware/AEAudioMixer.h"
@@ -198,6 +200,15 @@ rw::bool32 RsInitialize()
 #else
     // fullscreen is the game's own, sdl mustn't minimize the window on focus loss for it
     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
+#endif
+#if defined(PLATFORM_ANDROID)
+    // in the background the game goes on slowly, or the server would drop it
+    SDL_SetHint(SDL_HINT_ANDROID_BLOCK_ON_PAUSE, "0");
+    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
+    // the back button is escape, not the way out
+    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+    // text input is always on here, the keyboard would cover the screen for good
+    SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0");
 #endif
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
@@ -655,6 +666,10 @@ int main(int argc, char** argv)
     std::string vulkan = std::string(folder ? folder : "./") + "libMoltenVK.dylib";
     if (PathExists(vulkan.c_str()))
         SDL_SetHint(SDL_HINT_VULKAN_LIBRARY, vulkan.c_str());
+#elif defined(PLATFORM_ANDROID)
+    // the game's files are in the app's folder, /sdcard/Android/data/<app>/files
+    if (const char* folder = SDL_GetAndroidExternalStoragePath())
+        SetWorkingDirectory(folder);
 #endif
     return GameMain(NULL);
 }

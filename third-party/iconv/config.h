@@ -29,6 +29,7 @@
 /* x86 and x64 */
 #define WORDS_LITTLEENDIAN 1
 
+#ifdef _MSC_VER
 #ifndef __cplusplus
 #define inline __inline
 #endif
@@ -38,6 +39,11 @@
 #define ssize_t __int64
 #else
 #define ssize_t int
+#endif
+#else
+/* android, whose own iconv only knows unicode */
+#define HAVE_LANGINFO_CODESET 1
+#define HAVE_UNISTD_H 1
 #endif
 
 #endif

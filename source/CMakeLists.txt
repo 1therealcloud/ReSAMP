@@ -1,4 +1,11 @@
-add_executable(gta_sa WIN32
+# android's java side loads the game as a library
+if(ANDROID)
+	add_library(gta_sa SHARED)
+	set_target_properties(gta_sa PROPERTIES OUTPUT_NAME main)
+else()
+	add_executable(gta_sa WIN32)
+endif()
+target_sources(gta_sa PRIVATE
 	Network/Checkpoints.cpp
 	Core/Archive/ArchiveFiles.cpp
 	Core/Archive/ArchiveFS.cpp
@@ -405,7 +412,7 @@ add_executable(gta_sa WIN32
 
 if(WIN32)
 	target_sources(gta_sa PRIVATE App/gta_sa.rc App/DeviceDialog.cpp $<$<BOOL:${MSVC}>:Core/Platform/CrashWindow.cpp> Core/Platform/windows.cpp)
-elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR ANDROID)
 	target_sources(gta_sa PRIVATE Core/Platform/posix.cpp Core/Platform/linux.cpp)
 elseif(APPLE)
 	target_sources(gta_sa PRIVATE Core/Platform/posix.cpp Core/Platform/macos.cpp)
@@ -476,6 +483,8 @@ if(WIN32)
 		VS_DEBUGGER_COMMAND_ARGUMENTS "${GTA_DEBUG_ARGS}")
 elseif(APPLE)
 	target_link_libraries(gta_sa PRIVATE Iconv::Iconv "-framework CoreFoundation" "-framework CoreServices")
+elseif(ANDROID)
+	target_link_libraries(gta_sa PRIVATE iconv log android)
 else()
 	find_package(Threads REQUIRED)
 	target_compile_definitions(gta_sa PRIVATE HAVE_FONTCONFIG)

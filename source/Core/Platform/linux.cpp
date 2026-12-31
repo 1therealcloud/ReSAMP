@@ -298,13 +298,19 @@ bool IsMemoryReadable(const void* memory, size_t size)
 
 const char* CrashProcessName()
 {
+#if defined(PLATFORM_ANDROID)
+    return getprogname();
+#else
     return program_invocation_short_name;
+#endif
 }
 
 const void* CrashInstruction(const void* userContext)
 {
 #if defined(ARCH_X64)
     return (const void*)((const ucontext_t*)userContext)->uc_mcontext.gregs[REG_RIP];
+#elif defined(ARCH_ARM64)
+    return (const void*)((const ucontext_t*)userContext)->uc_mcontext.pc;
 #else
     (void)userContext;
     return NULL;
@@ -321,6 +327,11 @@ void CrashWriteRegisters(FILE* file, const void* userContext)
     fprintf(file, "R8:  %016llx    R9:  %016llx    R10: %016llx\n", r[REG_R8], r[REG_R9], r[REG_R10]);
     fprintf(file, "R11: %016llx    R12: %016llx    R13: %016llx\n", r[REG_R11], r[REG_R12], r[REG_R13]);
     fprintf(file, "R14: %016llx    R15: %016llx    EFlags: %08llx\n", r[REG_R14], r[REG_R15], r[REG_EFL]);
+#elif defined(ARCH_ARM64)
+    const mcontext_t& context = ((const ucontext_t*)userContext)->uc_mcontext;
+    for (int i = 0; i < 31; i++)
+        fprintf(file, "X%d: %016llx%s", i, (unsigned long long)context.regs[i], i % 3 == 2 ? "\n" : "    ");
+    fprintf(file, "\nSP: %016llx    PC: %016llx    PSTATE: %08llx\n", (unsigned long long)context.sp, (unsigned long long)context.pc, (unsigned long long)context.pstate);
 #else
     (void)file;
     (void)userContext;
@@ -329,7 +340,7 @@ void CrashWriteRegisters(FILE* file, const void* userContext)
 
 static int CrashWriteModule(struct dl_phdr_info* info, size_t size, void* data)
 {
-    fprintf((FILE*)data, "%s    %p\n", info->dlpi_name[0] ? info->dlpi_name : program_invocation_short_name, (void*)info->dlpi_addr);
+    fprintf((FILE*)data, "%s    %p\n", info->dlpi_name[0] ? info->dlpi_name : CrashProcessName(), (void*)info->dlpi_addr);
     return 0;
 }
 

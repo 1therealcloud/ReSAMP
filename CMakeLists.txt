@@ -37,6 +37,11 @@ if(NOT WIN32)
 endif()
 
 set(GTA_OUT_DIR ${GTA_ARCH}-vulkan)
+if(ANDROID)
+	string(APPEND GTA_OUT_DIR -android)
+	# char has no sign on arm linux, the game's code counts on the sign
+	add_compile_options(-fsigned-char)
+endif()
 if(GTA_SHARED_LIBS)
 	# apart from the usual build, the import libraries have the static ones' names
 	string(APPEND GTA_OUT_DIR -shared)
@@ -107,6 +112,11 @@ set(GTA_MSVC_WARNINGS /W4 /wd4100 /wd4201 /wd4324)
 
 add_subdirectory(third-party)
 add_subdirectory(source)
+# neither the tools nor the plugins are for android
+if(ANDROID)
+	add_subdirectory(android)
+	return()
+endif()
 add_subdirectory(tools/imgzst)
 
 include(plugins/plugin.cmake)

@@ -5,7 +5,11 @@
 #include <SDL3/SDL.h>
 #include <dirent.h>
 #include <dlfcn.h>
+#if defined(PLATFORM_ANDROID)
+#include <unwind.h>
+#else
 #include <execinfo.h>
+#endif
 #include <fcntl.h>
 #include <mutex>
 #include <setjmp.h>
@@ -30,8 +34,8 @@ static const char* GetLocaleName(const char* category)
         locale = getenv(category);
     if (!locale || !*locale)
         locale = getenv("LANG");
-#if defined(PLATFORM_MACOS)
-    // started from the finder there's no environment, only the user's languages
+#if defined(PLATFORM_MACOS) || defined(PLATFORM_ANDROID)
+    // started from the finder or on android there's no environment, only the user's languages
     if (!locale || !*locale)
     {
         static char name[32];
@@ -172,7 +176,12 @@ bool GetUserDataDirectory(char* buffer, size_t size)
 {
     // the xdg spec ignores a relative XDG_DATA_HOME
     const char* data = getenv("XDG_DATA_HOME");
+#if defined(PLATFORM_ANDROID)
+    // the app's own folder, where the game's files are too
+    const char* home = SDL_GetAndroidExternalStoragePath();
+#else
     const char* home = getenv("HOME");
+#endif
     int written;
 
     if (size == 0)
@@ -182,6 +191,8 @@ bool GetUserDataDirectory(char* buffer, size_t size)
     else if (home && home[0])
 #if defined(PLATFORM_MACOS)
         written = snprintf(buffer, size, "%s/Library/Application Support", home);
+#elif defined(PLATFORM_ANDROID)
+        written = snprintf(buffer, size, "%s/user", home);
 #else
         written = snprintf(buffer, size, "%s/.local/share", home);
 #endif
@@ -297,6 +308,12 @@ const char* ResolveGamePath(const char* path, char* buffer, size_t size)
     while (slashed.size() > 1 && (slashed.back() == ' ' || slashed.back() == '.'))
         slashed.pop_back();
     std::string result = EntryExists(slashed) ? slashed : ResolveCase(slashed);
+#if defined(PLATFORM_ANDROID)
+    // sdl's file functions take a relative path for one in the app's internal storage or the apk
+    char folder[GAME_MAX_PATH];
+    if (result[0] != '/' && getcwd(folder, sizeof(folder)))
+        result = std::string(folder) + "/" + result;
+#endif
     if (result.size() + 1 > size)
         return path;
     memcpy(buffer, result.c_str(), result.size() + 1);
@@ -491,6 +508,32 @@ static bool IsSignalSent(const siginfo_t* info)
     return info->si_code <= 0;
 #endif
 }
+
+#if defined(PLATFORM_ANDROID)
+// execinfo.h's, which is there from android 13 on
+struct BacktraceState
+{
+    void** frames;
+    int count, size;
+};
+
+static _Unwind_Reason_Code BacktraceFrame(struct _Unwind_Context* context, void* data)
+{
+    BacktraceState* state = (BacktraceState*)data;
+    if (state->count == state->size)
+        return _URC_END_OF_STACK;
+    if (void* address = (void*)_Unwind_GetIP(context))
+        state->frames[state->count++] = address;
+    return _URC_NO_REASON;
+}
+
+static int backtrace(void** frames, int size)
+{
+    BacktraceState state = {frames, 0, size};
+    _Unwind_Backtrace(BacktraceFrame, &state);
+    return state.count;
+}
+#endif
 
 static void CrashHandler(int signal, siginfo_t* info, void* userContext)
 {
