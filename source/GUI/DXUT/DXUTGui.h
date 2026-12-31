@@ -1011,6 +1011,8 @@ public:
     uint32 m_dwStyle;
     int m_nSelected, m_nSelStart;
     bool m_bDrag;
+    bool m_bTouchDrag = false;            // a finger moves the rows
+    int m_nTouchY = 0, m_nTouchPosition = 0;
     CGrowableArray<DXUTListBoxItem*> m_Items;
 
     void SetColumnWidth(int column, int value)

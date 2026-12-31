@@ -88,3 +88,5 @@ bool GuiMouseIn(float x, float y, float w, float h);
 void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, uint32 argb);
 
 bool GuiCursorVisible();
+void GuiSetTouched(bool touched);
+bool GuiIsTouched();            // the pointer is a finger, no cursor is drawn for it

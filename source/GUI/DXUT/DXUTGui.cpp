@@ -2747,6 +2747,9 @@ bool CDXUTListBox::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM lp
                 if (clicked < m_ScrollBar.m_nPosition || clicked >= m_Items.GetSize() || clicked >= m_ScrollBar.m_nPosition + m_ScrollBar.m_nPageSize)
                     return true;
                 DXUTSetCapture();
+                m_bTouchDrag = GuiIsTouched();
+                m_nTouchY = point.y;
+                m_nTouchPosition = m_ScrollBar.m_nPosition;
                 if (message == WM_LBUTTONDBLCLK)
                 {
                     m_pDialog->SendEvent(EVENT_LISTBOX_ITEM_DBLCLK, true, this);
@@ -2807,6 +2810,7 @@ bool CDXUTListBox::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM lp
         case WM_LBUTTONUP:
             DXUTReleaseCapture();
             m_bDrag = false;
+            m_bTouchDrag = false;
             if (m_nSelected < m_Items.GetSize() && m_nSelected != -1)
             {
                 int first = m_nSelStart, last = m_nSelected;
@@ -2825,6 +2829,11 @@ bool CDXUTListBox::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM lp
             break;
 
         case WM_MOUSEMOVE:
+            if (m_bTouchDrag && m_nTextHeight)
+            {
+                m_ScrollBar.Scroll(m_nTouchPosition - (point.y - m_nTouchY) / m_nTextHeight - m_ScrollBar.m_nPosition);
+                return true;
+            }
             if (m_bDrag)
             {
                 int item = m_nTextHeight ? m_ScrollBar.m_nPosition + (point.y - m_rcText.top) / m_nTextHeight : -1;

@@ -53,6 +53,7 @@ public:
     CDXUTScrollBar* m_pScrollbar;
     uint32 m_textColor, m_infoColor, m_debugColor;
     long m_nWindowBottom;
+    int m_nRaised;            // how far the screen's keyboard pushes the chat up
     ChatEntry m_entry[MAX_MESSAGES];
     CFonts* m_pFontRenderer;
     long m_nCharHeight, m_nTimestampWidth;
@@ -61,7 +62,7 @@ public:
     rw::Raster* m_pCacheRaster;
     rw::Camera* m_pCacheCamera;
     uint32 m_nContentVersion;
-    uintptr_t m_cacheKey[9];
+    uintptr_t m_cacheKey[10];
     bool m_bCacheValid;
 
     CChatWindow(CFonts* fonts, const char* logPath);
@@ -93,6 +94,7 @@ public:
     void PageDown();
     void ScrollToBottom();
     void Scroll(int delta);
+    void ScrollLines(int lines);            // positive to the newer ones
 
     void FilterOutInvalidChars(char* text);
     void PushBack();

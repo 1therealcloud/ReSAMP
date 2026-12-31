@@ -510,7 +510,7 @@ void CMenuManager::DrawBackground()
             }
         }
     }
-    else if (DisplayTheMouse)
+    else if (DisplayTheMouse && !GuiIsTouched())
     {
         CFont::RenderFontBuffer();
         int32 MouseTop = SCREEN_SCALE_Y(MAP_WINDOW_TOP);

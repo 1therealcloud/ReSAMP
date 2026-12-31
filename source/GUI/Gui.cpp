@@ -662,6 +662,9 @@ void GuiRenderCursor()
 
 // a press outside the chat input or the scoreboard closes it on the release
 static bool s_inputOutsideClick, s_scoreboardOutsideClick;
+// a finger scrolls the chat instead
+static bool s_bChatPressed, s_bChatDragged;
+static int s_chatDragY;
 
 static void GuiHandleCharacter(WPARAM character)
 {
@@ -801,9 +804,11 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
             GuiHandleCharacter(wparam);
             break;
         case WM_LBUTTONUP:
+            s_bChatPressed = false;
             if (s_inputOutsideClick)
             {
-                pCmdWindow->Close();
+                if (!s_bChatDragged)
+                    pCmdWindow->Close();
                 s_inputOutsideClick = false;
                 return true;
             }
@@ -829,6 +834,9 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
             }
             else if (pCmdWindow->IsActive() && !pObjectEdit->IsActive() && !pObjectSelection->IsActive())
             {
+                s_bChatPressed = GuiIsTouched();
+                s_bChatDragged = false;
+                s_chatDragY = point.y;
                 pCmdWindow->GetRect(&rect);
                 if (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom)
                 {
@@ -838,6 +846,20 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
             }
             break;
         }
+        case WM_MOUSEMOVE:
+            if (s_bChatPressed && pCmdWindow->IsActive() && pChatWindow->GetMode())
+            {
+                const int lineHeight = pChatWindow->m_nCharHeight + 1;
+                const int lines = (GuiMessagePoint(lparam).y - s_chatDragY) / lineHeight;
+                if (lines != 0)
+                {
+                    pChatWindow->ScrollLines(-lines);
+                    s_chatDragY += lines * lineHeight;
+                    s_bChatDragged = true;
+                }
+                return true;
+            }
+            break;
         case WM_MOUSEWHEEL:
             if (pCmdWindow->IsActive() && pChatWindow->GetMode())
             {

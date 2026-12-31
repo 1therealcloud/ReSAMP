@@ -34,6 +34,7 @@ CChatWindow::CChatWindow(CFonts* fonts, const char* logPath)
     m_bDoesLogExist = FALSE;
     m_szLogPath[0] = 0;
     m_nWindowBottom = 0;
+    m_nRaised = 0;
     if (logPath && *logPath)
     {
         StrCopy(m_szLogPath, logPath);
@@ -104,7 +105,7 @@ void CChatWindow::UpdateScrollbar()
 {
     if (!m_pScrollbar)
         return;
-    m_pScrollbar->SetLocation(CTouchInterface::GetChatLeft() + 10, 40);
+    m_pScrollbar->SetLocation(CTouchInterface::GetChatLeft() / GuiScale() + 10, 40);
     m_pScrollbar->SetSize(20, (m_nCharHeight + 1) * m_nPageSize - 60);
     m_pScrollbar->SetTrackRange(1, MAX_MESSAGES);
     m_pScrollbar->SetPageSize(m_nPageSize);
@@ -157,11 +158,13 @@ void CChatWindow::ScrollToBottom()
 
 void CChatWindow::Scroll(int delta)
 {
+    ScrollLines(-(int)(GetWheelScrollLines() * delta));
+}
+
+void CChatWindow::ScrollLines(int lines)
+{
     if (m_nMode && m_pScrollbar)
-    {
-        UINT lines = GetWheelScrollLines();
-        m_pScrollbar->Scroll(-(int)(lines * delta));
-    }
+        m_pScrollbar->Scroll(lines);
 }
 
 void CChatWindow::FilterOutInvalidChars(char* text)
@@ -317,8 +320,8 @@ void CChatWindow::RenderEntry(const char* text, RECT rect, uint32 color)
 
 void CChatWindow::Render()
 {
-    const int32 left = CTouchInterface::GetChatLeft();
-    RECT rect = {left + 45, 10, left + 550, 110}, measure;
+    const int32 left = CTouchInterface::GetChatLeft() / GuiScale();
+    RECT rect = {left + 45, 10 - m_nRaised, left + 550, 110 - m_nRaised}, measure;
     char stamp[65];
     if (m_pScrollbar->GetTrackPos() < 1)
         m_pScrollbar->SetTrackPos(1);
@@ -380,6 +383,20 @@ void CChatWindow::Draw()
         m_pScrollbar->SetVisible(true);
     if (!m_nMode)
         return;
+#if defined(PLATFORM_ANDROID)
+    // the screen's keyboard takes the lower part, the input under the last line stays above it
+    const int lineHeight = m_nCharHeight + 1;
+    const int inputBottom = 10 + ((int)m_nPageSize + 1) * lineHeight + 14 + m_nCharHeight * 3 / 2;
+    const int raised = inputOpen ? SDL_max(0, inputBottom - (int)(GuiScreenHeight() * 0.3f)) : 0;
+    if (raised != m_nRaised)
+    {
+        m_nWindowBottom += m_nRaised - raised;
+        m_nRaised = raised;
+        m_pScrollbar->SetLocation(CTouchInterface::GetChatLeft() / GuiScale() + 10, 40 - raised);
+        if (inputOpen)
+            pCmdWindow->ResetLayout();
+    }
+#endif
     // samp's default mode draws the page into a surface only when it changed, directmode 1 every frame
     if (!g_guiSettings.directMode && UpdateCache())
     {
@@ -442,10 +459,11 @@ bool CChatWindow::UpdateCache()
     if (m_pScrollbar->GetTrackPos() < 1)
         m_pScrollbar->SetTrackPos(1);
     // the page reaches 10 + pagesize lines down, the outline and descenders a little further
-    int width = GuiScreenWidth();
+    int width = GuiScreenWidth() * GuiScale();
     int height = 10 + ((int)m_nPageSize + 1) * (m_nCharHeight + 1) + 4;
     if (height > GuiScreenHeight())
         height = GuiScreenHeight();
+    height *= GuiScale();
     if (width <= 0 || height <= 0)
         return false;
     if (m_pCacheRaster && (m_pCacheRaster->width != width || m_pCacheRaster->height != height))
@@ -466,8 +484,9 @@ bool CChatWindow::UpdateCache()
         m_pCacheCamera->setProjection(rw::Camera::PARALLEL);
     }
 
-    uintptr_t key[9] = {m_nContentVersion,        (uintptr_t)m_pScrollbar->GetTrackPos(), (uintptr_t)m_nMode, m_nPageSize, m_bTimestamps, (uintptr_t)m_pFontRenderer->m_pFont,
-                        (uintptr_t)m_nCharHeight, (uintptr_t)(GuiScreenWidth() > 1280),   (uintptr_t)height};
+    uintptr_t key[10] = {
+        m_nContentVersion,        (uintptr_t)m_pScrollbar->GetTrackPos(), (uintptr_t)m_nMode, m_nPageSize,         m_bTimestamps, (uintptr_t)m_pFontRenderer->m_pFont,
+        (uintptr_t)m_nCharHeight, (uintptr_t)(GuiScreenWidth() > 1280),   (uintptr_t)height,  (uintptr_t)m_nRaised};
     if (m_bCacheValid && memcmp(key, m_cacheKey, sizeof(key)) == 0)
         return true;
     memcpy(m_cacheKey, key, sizeof(key));

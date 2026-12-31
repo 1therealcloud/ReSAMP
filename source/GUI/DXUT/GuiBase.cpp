@@ -195,6 +195,22 @@ void GuiShowCursor(bool show)
     g_guiMouse.visible = show;
 }
 
+#if defined(PLATFORM_ANDROID)
+static bool s_touched = true;
+#else
+static bool s_touched;
+#endif
+
+void GuiSetTouched(bool touched)
+{
+    s_touched = touched;
+}
+
+bool GuiIsTouched()
+{
+    return s_touched;
+}
+
 bool GuiCursorVisible()
 {
     return g_guiMouse.visible;
@@ -579,7 +595,7 @@ void GuiDrawCursor()
     bool bClaimed = s_cursorClaimed;
     s_cursorClaimed = false;
     GuiUpdateSystemCursor(bClaimed);
-    if (!g_guiMouse.visible || bClaimed)
+    if (!g_guiMouse.visible || bClaimed || s_touched)
         return;
     if (!s_cursorLoaded)
     {

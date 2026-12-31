@@ -561,8 +561,29 @@ static void MenuToggled()
     UpdateRelativeMouse();
 }
 
+// a finger needs no cursor, it comes back with a mouse. id 0 is the game's own warps
+static void NotePointer(const SDL_Event& event)
+{
+    SDL_MouseID id;
+    if (event.type == SDL_EVENT_MOUSE_MOTION)
+        id = event.motion.which;
+    else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+        id = event.button.which;
+    else
+        return;
+    if (id == SDL_TOUCH_MOUSEID)
+        GuiSetTouched(true);
+#if defined(PLATFORM_ANDROID)
+    else if (id != 0)
+#else
+    else
+#endif
+        GuiSetTouched(false);
+}
+
 static void HandleEvent(const SDL_Event& event)
 {
+    NotePointer(event);
     if (CImGuiMenu::ProcessEvent(event))
         return;
 
