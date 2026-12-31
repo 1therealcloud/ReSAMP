@@ -763,6 +763,7 @@ static void EnterBackground()
         CTimer::StartUserPause();
         s_bPausedHere = true;
     }
+    CNetClient::SetInBackground(true);
     KeepRunning(CNetClient::IsConnected());
 }
 
@@ -771,6 +772,7 @@ static void LeaveBackground()
     if (s_bPausedHere)
         CTimer::EndUserPause();
     s_bPausedHere = false;
+    CNetClient::SetInBackground(false);
     KeepRunning(false);
 }
 

@@ -37,6 +37,7 @@ public:
 
     static void Connect(const char* szHost, uint16 nPort);            // the thread looks the host up and connects, the answer comes as a message
     static void Disconnect(uint32 nMs);                               // tells the server for up to nMs, then nothing that came before is received any more
+    static void SetInBackground(bool bOn);                            // the threads wake less often, what arrives still wakes them at once
     static bool IsConnected();
     static bool GetStatistics(RakNetStatisticsStruct& statistics);
 

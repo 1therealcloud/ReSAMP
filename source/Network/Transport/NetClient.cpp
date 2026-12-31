@@ -23,6 +23,7 @@
 static const std::chrono::milliseconds POLL_TIME(50);
 // how long raknet's thread waits with nothing to send and nothing coming, its timers are checked then
 static const int RAKNET_SLEEP_MS = 10;
+static const int BACKGROUND_SLEEP_MS = 100;
 
 static void OnLagChanged(CConVarBase& variable);
 // what goes out waits in raknet, what has come waits in the queue here: the server sees only the first half in the ping
@@ -247,6 +248,13 @@ void CNetClient::Stop()
     RakNetworkFactory::DestroyRakClientInterface(s_pClient);
     s_pClient = nullptr;
     s_aOutgoing.clear();
+}
+
+void CNetClient::SetInBackground(bool bOn)
+{
+    std::lock_guard<std::mutex> lock(s_clientLock);
+    if (s_pClient)
+        s_pClient->SetThreadSleepTimer(bOn ? BACKGROUND_SLEEP_MS : RAKNET_SLEEP_MS);
 }
 
 void CNetClient::SetPassword(const char* szPassword)

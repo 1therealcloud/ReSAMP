@@ -980,7 +980,8 @@ class CStreamOutput
         {
             if (s_Control.m_bStopRequested)
                 return false;
-            conn.Idle(10);
+            // seconds are queued, a paused device takes none of them
+            conn.Idle(AEAudioMixer.IsPaused() ? 200 : 10);
             Service(false);
         }
         ALuint buffer = m_FreeBuffers.back();

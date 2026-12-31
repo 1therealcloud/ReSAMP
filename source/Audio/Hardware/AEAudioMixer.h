@@ -13,6 +13,7 @@
 
 #include "../../Core/_types.h"
 
+#include <atomic>
 #include <mutex>
 
 #include <vector>
@@ -151,6 +152,7 @@ class CAEAudioMixer
     uint32 m_nEchoSlot;                 // ALuint, the sources' second send
     float m_fEchoGain;
     bool m_bMuted;
+    std::atomic<bool> m_bPaused{false};
     int32 m_aAttributes[7];            // ALCint, the context's, to reopen the device with
 
 public:
@@ -164,7 +166,11 @@ public:
     }
     void SetMuted(bool bMuted);              // muted, everything plays on (buffers play out, the stream drains) but the output is silence
     void SetPaused(bool bPaused);            // the device stops: nothing's mixed, the buffers' cursors stand still
-    void SetHrtf(bool bOn);                  // the device is reset with it, the sources staying
+    bool IsPaused()
+    {
+        return m_bPaused;
+    }
+    void SetHrtf(bool bOn);            // the device is reset with it, the sources staying
     // on the game thread: a change of the system's default device moves the output to it, the sources, buffers and
     // reverb going along
     void Service();

@@ -630,6 +630,7 @@ void CAEAudioMixer::SetPaused(bool bPaused)
 {
     if (!m_pDevice)
         return;
+    m_bPaused = bPaused;
     if (bPaused)
         alcDevicePauseSOFT((ALCdevice*)m_pDevice);
     else
