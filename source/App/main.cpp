@@ -660,7 +660,7 @@ int main(int argc, char** argv)
     SetAppDefaults();
     // the finder starts it in the home folder, the game's files are next to it
     const char* folder = SDL_GetBasePath();
-    if (folder && !PathExists("models/gta3.img") && !PathExists("models/gta3.img.zst"))
+    if (folder && !PathExists("models/gta3.img") && !PathExists("models/gta3.img.zst") && !PathExists("texdb/gta3.img"))
         SetWorkingDirectory(folder);
     // vulkan is moltenvk's, next to the game; without it sdl looks for an installed one
     std::string vulkan = std::string(folder ? folder : "./") + "libMoltenVK.dylib";
