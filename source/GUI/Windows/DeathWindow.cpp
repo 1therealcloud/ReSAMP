@@ -2,6 +2,7 @@
 
 #include "../../Core/Charset.h"
 #include "../../Core/Platform/platform.h"
+#include "../../Peds/Input/Touch.h"
 #include "../DXUT/FontRender.h"
 #include "../DXUT/GuiBase.h"
 
@@ -115,6 +116,8 @@ void CDeathWindow::Draw()
     int totalWidth = m_nWeaponWidth + m_nLongestNickWidth * 2;
     if (x + totalWidth > GuiScreenWidth())
         x = GuiScreenWidth() - totalWidth;
+    if (CTouchInterface::IsEnabled())
+        x = (int)(CTouchInterface::GetButtonsLeft() / GuiScale()) - totalWidth;
     int base = x, right = x + 60, bottom = y + 30;
     if (!m_pFont || !m_pWeaponFont || !m_bEnabled)
         return;

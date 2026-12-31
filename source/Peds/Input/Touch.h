@@ -30,4 +30,5 @@ public:
     static void GetPlayerInfoPlace(CVector2D& centre, CVector2D& halfSize);            // the health, the money and the weapon
 
     static int32 GetChatLeft();            // pixels the chat moves right, past the radar
+    static int32 GetButtonsLeft();            // the left edge of the buttons on the right
 };

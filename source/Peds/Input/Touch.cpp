@@ -146,7 +146,8 @@ static const TouchButton s_aButtons[] = {
     {{500, 245, TOUCH_MEDIUM}, {476, 249, TOUCH_LARGE}, VEHICLE_TURRETUP, "menu_up", "UP"},
     {{500, 310, TOUCH_MEDIUM}, {476, 315, TOUCH_LARGE}, VEHICLE_TURRETDOWN, "menu_down", "DOWN"},
     {{614, 191, TOUCH_SMALL}, {606, 139, TOUCH_MEDIUM}, VEHICLE_HORN, "horn", "H"},
-    {{613, 143, TOUCH_SMALL}, {606, 192, TOUCH_MEDIUM}, CAMERA_CHANGE_VIEW_ALL_SITUATIONS, "cam-toggle", "V"},
+    // beside the horn, over it as in the mobile game it touches the wanted stars
+    {{573, 191, TOUCH_SMALL}, {606, 192, TOUCH_MEDIUM}, CAMERA_CHANGE_VIEW_ALL_SITUATIONS, "cam-toggle", "V"},
     // PlaceBar has the places of these
     {{}, {}, -1, NULL, NULL},
     {{}, {}, CONVERSATION_YES, NULL, "Y"},
@@ -393,6 +394,11 @@ int32 CTouchInterface::GetChatLeft()
     float fRadius;
     GetRadarPlace(centre, fRadius);
     return (int32)(centre.x + fRadius * (CHud::IsAltimeterDrawn() ? 1.4f : 1.0f) + HUD_SCALE_SQUARE(8.0f));
+}
+
+int32 CTouchInterface::GetButtonsLeft()
+{
+    return (int32)SCREEN_SCALE_X(IsWide() ? 530.0f : 505.0f);
 }
 
 void CTouchInterface::PadUsed()
