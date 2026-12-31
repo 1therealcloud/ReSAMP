@@ -11,6 +11,9 @@
 #include <math.h>
 #include <string.h>
 
+// the mobile game's models with night colours have this much added to both tables
+#define MOBILE_BRIGHTNESS 18
+
 #define DNGEOMEXTENSION(_geometry) ((CDNGeomExtension*)((uint8*)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))
 #define DNGEOMNIGHTCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pNightColTable)
 #define DNGEOMDAYCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pDayColTable)
@@ -198,6 +201,18 @@ int32 CCustomBuildingDNPipeline::pluginExtraVertColourStreamGetSizeCB(void* pDat
     return uiSize;
 }
 
+static void RemoveMobileBrightness(rw::RGBA* pColours, int32 count)
+{
+    // 255 is what it was cut to, those were 255 nearly always
+    auto remove = [](uint8 value) { return value == 255 ? value : (uint8)MAX(value - MOBILE_BRIGHTNESS, 0); };
+    for (int32 i = 0; i < count; i++)
+    {
+        pColours[i].red = remove(pColours[i].red);
+        pColours[i].green = remove(pColours[i].green);
+        pColours[i].blue = remove(pColours[i].blue);
+    }
+}
+
 rw::Stream* CCustomBuildingDNPipeline::pluginExtraVertColourStreamReadCB(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
     rw::Geometry* pGeom = (rw::Geometry*)pData;
@@ -216,6 +231,13 @@ rw::Stream* CCustomBuildingDNPipeline::pluginExtraVertColourStreamReadCB(rw::Str
 
         const int32 tableSize = pGeom->numVertices;
         rw::RGBA* pColourTable = pGeom->colors;
+
+        if (pGeom->instData && pGeom->instData->platform == rw::PLATFORM_WDGL)
+        {
+            RemoveMobileBrightness(pGeomExtension->m_pNightColTable, tableSize);
+            if (pColourTable)
+                RemoveMobileBrightness(pColourTable, tableSize);
+        }
 
         if (pColourTable)
         {
