@@ -423,9 +423,9 @@ static int GameMain(void* instance)
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(window)))
     {
         const char* reason = rw::getErrorText();
-        CLog::Print("! renderer failed to start (Vulkan 1.3): %s", *reason ? reason : "unknown error");
+        CLog::Print("! renderer failed to start (Vulkan 1.1): %s", *reason ? reason : "unknown error");
         char message[1024];
-        snprintf(message, sizeof(message), "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with Vulkan 1.3 support, update your graphics driver.\n\n%s",
+        snprintf(message, sizeof(message), "Couldn't start the renderer.\n\nThe game needs a graphics card and driver with Vulkan 1.1 support, update your graphics driver.\n\n%s",
                  *reason ? reason : "");
         ExceptionsMinimizeWindow();
         ShowMessageBox(RsGlobal.appName, message, MESSAGEBOX_ERROR);
