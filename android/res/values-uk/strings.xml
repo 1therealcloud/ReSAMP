@@ -46,6 +46,7 @@
     <string name="steering">Кермо</string>
     <string name="steering_stick">Стік</string>
     <string name="steering_buttons">Кнопки</string>
+    <string name="steering_flick">Свайп</string>
     <string name="look_speed">Чутливість камери</string>
     <string name="key_bar">Полоса кнопок (Y, N, H, ALT)</string>
     <string name="charset">Кодування тексту серверів</string>

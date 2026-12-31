@@ -702,8 +702,8 @@ public class LauncherActivity extends Activity {
         addSlider(config, R.string.draw_distance, "r_draw_distance", 1.2f, 0.8f, 3.0f);
         addChoice(config, R.string.gui_scale, "cl_gui_scale", "0", new String[] {"0", "1", "2", "3", "4"},
                 new String[] {getString(R.string.auto), "x1", "x2", "x3", "x4"});
-        addChoice(config, R.string.steering, "cl_touch_steering", "0", new String[] {"0", "1"},
-                new String[] {getString(R.string.steering_stick), getString(R.string.steering_buttons)});
+        addChoice(config, R.string.steering, "cl_touch_steering", "0", new String[] {"0", "1", "2"},
+                new String[] {getString(R.string.steering_stick), getString(R.string.steering_buttons), getString(R.string.steering_flick)});
         addSlider(config, R.string.look_speed, "cl_touch_look", 1.0f, 0.2f, 3.0f);
         addSwitch(config, R.string.key_bar, "cl_touch_bar", true);
         addChoice(config, R.string.charset, "cl_charset", "system",

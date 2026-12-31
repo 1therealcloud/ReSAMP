@@ -46,6 +46,7 @@
     <string name="steering">Steering</string>
     <string name="steering_stick">Stick</string>
     <string name="steering_buttons">Buttons</string>
+    <string name="steering_flick">Flick</string>
     <string name="look_speed">Camera sensitivity</string>
     <string name="key_bar">Key bar (Y, N, H, ALT)</string>
     <string name="charset">Servers\' text encoding</string>
