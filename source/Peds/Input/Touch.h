@@ -1,10 +1,28 @@
 #pragma once
 
+#include "../../Core/Maths/Vector2D.h"
 #include "../../Core/_types.h"
 
 class CControllerState;
-class CVector2D;
 struct SDL_TouchFingerEvent;
+class CRGBA;
+
+enum eTouchLayoutScreen
+{
+    TOUCH_LAYOUT_ON_FOOT = 1 << 0,
+    TOUCH_LAYOUT_DRIVING = 1 << 1,
+};
+
+#define TOUCH_LAYOUT_MAX_BUTTONS 32
+
+// a button the layout's editor moves
+struct TouchLayoutButton
+{
+    int32 entry;
+    int32 screens;               // eTouchLayoutScreen
+    CVector2D centre;            // on a 640 x 448 screen
+    float fSize;
+};
 
 // the touch screen's buttons and sticks, placed, drawn and working as the mobile game's. They press the pad's actions, so the
 // game and the server see a common pad
@@ -29,6 +47,11 @@ public:
     static void GetRadarPlace(CVector2D& centre, float& fRadius);
     static void GetPlayerInfoPlace(CVector2D& centre, CVector2D& halfSize);            // the health, the money and the weapon
 
-    static int32 GetChatLeft();            // pixels the chat moves right, past the radar
+    static int32 GetLayout(TouchLayoutButton* aButtons, bool bDefault);            // the buttons the controls have now, returns their number
+    static void SetLayout(const TouchLayoutButton* aButtons, int32 count);
+    static void GetLayoutPlace(const TouchLayoutButton& button, CVector2D& centre, float& fRadius);
+    static void DrawLayoutButton(const TouchLayoutButton& button, const CRGBA& colour);
+
+    static int32 GetChatLeft();               // pixels the chat moves right, past the radar
     static int32 GetButtonsLeft();            // the left edge of the buttons on the right
 };

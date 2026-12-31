@@ -22,6 +22,7 @@
 #include "Radar.h"
 #include "Text.h"
 
+#include <algorithm>
 #include <iterator>
 #include <math.h>
 #include <stdlib.h>
@@ -58,6 +59,13 @@
 #define PAUSE_DARK_TOP 0.85f            // of the height, it's all black from there
 #define MAP_DARK_TOP 0.7f
 
+// the layout's editor: its bars, the buttons stay between them
+#define LAYOUT_TOP 36.0f
+#define LAYOUT_BOTTOM 448.0f
+#define LAYOUT_TAB_WIDTH 170.0f
+#define LAYOUT_PUSH_STEP 0.0023f            // of the screen's width
+#define LAYOUT_PUSH_STEPS 100
+
 #define TAP_TIME 250
 #define TAP_DISTANCE 8.0f
 #define FADE_SPEED 5.0f
@@ -76,6 +84,7 @@ enum eScreen
     SCREEN_AUDIO,
     SCREEN_LANGUAGE,
     SCREEN_QUIT,
+    SCREEN_LAYOUT,
     NUM_SCREENS,
     SCREEN_RESUME,
     SCREEN_QUITTING,
@@ -97,6 +106,7 @@ enum eRow
     ROW_STATION,
     ROW_ANTIALIASING,
     ROW_LANGUAGE,
+    ROW_LAYOUT,
     ROW_DEFAULTS,
     ROW_QUIT,
     ROW_BACK,
@@ -141,7 +151,8 @@ static const WheelItem s_aSettingsItems[] = {
     {"FEO_AUD", "menu_mainaudio", SCREEN_AUDIO},       {"FEO_LAN", "menu_mainlanguage", SCREEN_LANGUAGE},
 };
 
-static const Value s_aSteering[] = {{"0", NULL, "Stick"}, {"1", NULL, "Buttons"}};
+static const Value s_aSteering[] = {{"0", "FET_ALG", "Stick"}, {"1", "FET_DIG", "Buttons"}, {"2", "FET_FLI", "Flick"}};
+static const Value s_aTouchLayouts[] = {{"0", "MOB_CLA", "Classic"}, {"1", "MOB_ADA", "Adapted"}};
 static const Value s_aRadarModes[] = {{"full", "FED_RDM", NULL}, {"blips", "FED_RDB", NULL}, {"off", "FEM_OFF", NULL}};
 static const Value s_aGuiScales[] = {{"0", NULL, "Auto"}, {"1", NULL, "1x"}, {"2", NULL, "2x"}, {"3", NULL, "3x"}, {"4", NULL, "4x"}};
 static const Value s_aFpsLimits[] = {{"0", "FEM_OFF", NULL}, {"30", NULL, "30"}, {"45", NULL, "45"}, {"60", NULL, "60"}, {"90", NULL, "90"}, {"120", NULL, "120"}};
@@ -150,8 +161,14 @@ static const Value s_aFxQualities[] = {{"low", "FED_FXL", NULL}, {"medium", "FED
 #define VALUES(aValues) aValues, (int32)std::size(aValues)
 
 static const Row s_aControls[] = {
-    {ROW_LIST, NULL, "Steering", "cl_touch_steering", VALUES(s_aSteering)},
+    {ROW_LAYOUT, "FEC_ADJ", "Move the buttons", "cl_touch_layout"},
+    {ROW_LIST, "FEC_TOU", "Touch layout", "cl_touch_adapted", VALUES(s_aTouchLayouts)},
+    {ROW_LIST, "FEC_STE", "Steering", "cl_touch_steering", VALUES(s_aSteering)},
+    {ROW_SWITCH, "MOB_BIK", "Stick on bikes", "cl_touch_bike_stick"},
+    {ROW_SLIDER, "MOB_ANA", "Stick sensitivity", "cl_touch_stick", NULL, 0, 0.2f, 0.45f},
     {ROW_SLIDER, NULL, "Camera speed", "cl_touch_look", NULL, 0, 0.2f, 3.0f},
+    {ROW_SWITCH, "FEC_ILU", "Invert look", "m_invert_y"},
+    {ROW_SWITCH, "MOB_ATC", "Climb up by itself", "cl_touch_climb"},
     {ROW_SWITCH, NULL, "SA-MP's keys bar", "cl_touch_bar"},
     {ROW_DEFAULTS, "MOB_RTD", "Restore defaults"},
 };
@@ -206,6 +223,7 @@ static const Screen s_aScreens[] = {
     {"FEO_AUD", "Audio", SCREEN_SETTINGS, ROWS(s_aAudio)},
     {"FEO_LAN", "Language", SCREEN_SETTINGS, ROWS(s_aLanguageRows)},
     {"FEP_QUI", "Quit", SCREEN_PAUSE, ROWS(s_aQuitRows)},
+    {NULL, NULL, SCREEN_CONTROLS, NULL, NULL, 0},
 };
 static_assert(std::size(s_aScreens) == NUM_SCREENS, "screens");
 
@@ -229,6 +247,13 @@ static float s_fMapMode;               // how far it has come, the wheel fades w
 static int32 s_slider = -1;            // the row a finger drags
 static float s_fHighlight;
 static uint32 s_restartRow = ~0u;
+
+static TouchLayoutButton s_aLayout[TOUCH_LAYOUT_MAX_BUTTONS];
+static int32 s_numLayout;
+static int32 s_layoutScreen;
+static int32 s_dragged = -1;
+static CVector2D s_vecDragStart;            // where the dragged one was
+
 static uint64 s_lastTime;
 static CVector2D s_vecBackground, s_vecBackgroundStart, s_vecBackgroundTarget;
 
@@ -622,6 +647,12 @@ static void GoTo(int32 screen)
     s_fHighlight = 0.0f;
     s_slider = -1;
     s_restartRow = ~0u;
+    if (screen == SCREEN_LAYOUT)
+    {
+        s_numLayout = CTouchInterface::GetLayout(s_aLayout, false);
+        s_layoutScreen = TOUCH_LAYOUT_ON_FOOT;
+        s_dragged = -1;
+    }
     if (screen == SCREEN_AUDIO)
         AudioEngine.StartRadio(Menu().m_PrefsRadioStation, 0);
 }
@@ -663,6 +694,9 @@ static void Activate()
     switch (row.type)
     {
         case ROW_SLIDER:
+            break;
+        case ROW_LAYOUT:
+            GoTo(SCREEN_LAYOUT);
             break;
         case ROW_DEFAULTS:
             ResetRows(screen);
@@ -711,7 +745,7 @@ static int32 FindRow(float x, float y)
 
 static bool IsBackShown()
 {
-    return s_screen != SCREEN_PAUSE || s_bMapMode;
+    return s_screen != SCREEN_LAYOUT && (s_screen != SCREEN_PAUSE || s_bMapMode);
 }
 
 // a finger's height and more is taken around the text
@@ -725,8 +759,195 @@ static bool IsScreenShown()
     return s_screen < NUM_SCREENS;
 }
 
+// the layout's editor
+
+enum eLayoutPlace
+{
+    LAYOUT_NOWHERE,
+    LAYOUT_TAB_ON_FOOT,
+    LAYOUT_TAB_DRIVING,
+    LAYOUT_SAVE,
+    LAYOUT_DEFAULTS,
+    LAYOUT_CANCEL,
+};
+
+struct LayoutTab
+{
+    eLayoutPlace place;
+    float x;            // its middle
+    bool bBottom;
+    const char* pKey;
+    const char* pName;
+};
+
+static const LayoutTab s_aLayoutTabs[] = {
+    {LAYOUT_TAB_ON_FOOT, 230.0f, false, "HUD_FOT", "On foot"}, {LAYOUT_TAB_DRIVING, 410.0f, false, "HUD_VEH", "In vehicle"}, {LAYOUT_SAVE, 140.0f, true, "HUD_SAV", "Save"},
+    {LAYOUT_DEFAULTS, 320.0f, true, "HUD_DEF", "Defaults"},    {LAYOUT_CANCEL, 500.0f, true, "HUD_CAN", "Cancel"},
+};
+
+static bool IsLayoutButtonShown(int32 index)
+{
+    return (s_aLayout[index].screens & s_layoutScreen) != 0;
+}
+
+static void LimitLayoutButton(TouchLayoutButton& button)
+{
+    CVector2D centre;
+    float fRadius;
+    CTouchInterface::GetLayoutPlace(button, centre, fRadius);
+    centre.x = CMaths::Min(CMaths::Max(centre.x, fRadius), Width() - fRadius);
+    centre.y = CMaths::Min(CMaths::Max(centre.y, Size(LAYOUT_TOP) + fRadius), Size(LAYOUT_BOTTOM) - fRadius);
+    button.centre = CVector2D(centre.x / SCREEN_SCALE_X(1.0f), centre.y / SCREEN_SCALE_Y(1.0f));
+}
+
+// the one it lies on, -1 if it's free. A button of both screens has to be free on both
+static int32 FindLayoutOverlap(int32 index, CVector2D& away)
+{
+    CVector2D centre;
+    float fRadius;
+    CTouchInterface::GetLayoutPlace(s_aLayout[index], centre, fRadius);
+    int32 nearest = -1;
+    float fNearest = 0.0f;
+    for (int32 i = 0; i < s_numLayout; i++)
+    {
+        if (i == index || !(s_aLayout[i].screens & s_aLayout[index].screens))
+            continue;
+        CVector2D other;
+        float fOther;
+        CTouchInterface::GetLayoutPlace(s_aLayout[i], other, fOther);
+        const float fDistance = (centre - other).Magnitude();
+        if (fDistance >= (fRadius + fOther) * 0.98f || (nearest >= 0 && fDistance >= fNearest))
+            continue;
+        nearest = i;
+        fNearest = fDistance;
+        away = fDistance > 1.0f ? (centre - other) * (1.0f / fDistance) : CVector2D(-1.0f, 0.0f);
+    }
+    return nearest;
+}
+
+// off the others, false if there's no room near
+static bool SettleLayoutButton(int32 index)
+{
+    TouchLayoutButton& button = s_aLayout[index];
+    LimitLayoutButton(button);
+    CVector2D away;
+    for (int32 i = 0; FindLayoutOverlap(index, away) >= 0; i++)
+    {
+        if (i == LAYOUT_PUSH_STEPS)
+            return false;
+        const CVector2D push = away * (Width() * LAYOUT_PUSH_STEP);
+        button.centre += CVector2D(push.x / SCREEN_SCALE_X(1.0f), push.y / SCREEN_SCALE_Y(1.0f));
+        LimitLayoutButton(button);
+    }
+    return true;
+}
+
+// the next size, the smallest after the largest
+static void GrowLayoutButton(int32 index)
+{
+    static const float s_aSizes[] = {11.5f, 14.0f, 17.0f, 24.0f, 29.0f, 32.0f, 36.0f, 42.0f};
+    TouchLayoutButton& button = s_aLayout[index];
+    const TouchLayoutButton old = button;
+    const float* pSize = std::find_if(std::begin(s_aSizes), std::end(s_aSizes), [&button](float fSize) { return fSize > button.fSize + 0.1f; });
+    button.fSize = pSize != std::end(s_aSizes) ? *pSize : s_aSizes[0];
+    if (SettleLayoutButton(index))
+        return;
+    button = old;
+    button.fSize = s_aSizes[0];
+}
+
+static eLayoutPlace FindLayoutTab(float x, float y)
+{
+    for (const LayoutTab& tab : s_aLayoutTabs)
+    {
+        if (fabsf(x - tab.x) < LAYOUT_TAB_WIDTH * 0.5f && (tab.bBottom ? y > LAYOUT_BOTTOM : y < LAYOUT_TOP))
+            return tab.place;
+    }
+    return LAYOUT_NOWHERE;
+}
+
+static void LayoutFingerDown(const Finger& finger)
+{
+    s_dragged = -1;
+    float fNearest = 0.0f;
+    for (int32 i = 0; i < s_numLayout; i++)
+    {
+        CVector2D centre;
+        float fRadius;
+        CTouchInterface::GetLayoutPlace(s_aLayout[i], centre, fRadius);
+        const float fDistance = (finger.pos - centre).Magnitude();
+        if (IsLayoutButtonShown(i) && fDistance < fRadius * 1.1f && (s_dragged < 0 || fDistance < fNearest))
+        {
+            s_dragged = i;
+            fNearest = fDistance;
+        }
+    }
+    if (s_dragged >= 0)
+        s_vecDragStart = s_aLayout[s_dragged].centre;
+}
+
+static void LayoutFingerMoved(const Finger& finger, const CVector2D& pos)
+{
+    if (s_dragged < 0 || !finger.bMoved)
+        return;
+    TouchLayoutButton& button = s_aLayout[s_dragged];
+    button.centre = s_vecDragStart + CVector2D((pos.x - finger.start.x) / SCREEN_SCALE_X(1.0f), (pos.y - finger.start.y) / SCREEN_SCALE_Y(1.0f));
+    LimitLayoutButton(button);
+}
+
+static void LayoutReleased(const Finger& finger)
+{
+    if (s_dragged >= 0)
+    {
+        if (!finger.bMoved)
+        {
+            PlaySound(AUDIO_EVENT_FRONTEND_HIGHLIGHT);
+            GrowLayoutButton(s_dragged);
+        }
+        else if (!SettleLayoutButton(s_dragged))
+        {
+            PlaySound(AUDIO_EVENT_FRONTEND_ERROR);
+            s_aLayout[s_dragged].centre = s_vecDragStart;
+        }
+        s_dragged = -1;
+        return;
+    }
+    if (finger.bMoved)
+        return;
+
+    const eLayoutPlace place = FindLayoutTab(ToMenuX(finger.pos.x), ToMenuY(finger.pos.y));
+    if (place != LAYOUT_NOWHERE && place != LAYOUT_CANCEL)
+        PlaySound(AUDIO_EVENT_FRONTEND_SELECT);
+    switch (place)
+    {
+        case LAYOUT_TAB_ON_FOOT:
+            s_layoutScreen = TOUCH_LAYOUT_ON_FOOT;
+            break;
+        case LAYOUT_TAB_DRIVING:
+            s_layoutScreen = TOUCH_LAYOUT_DRIVING;
+            break;
+        case LAYOUT_SAVE:
+            CTouchInterface::SetLayout(s_aLayout, s_numLayout);
+            GoTo(SCREEN_CONTROLS);
+            break;
+        case LAYOUT_DEFAULTS:
+            s_numLayout = CTouchInterface::GetLayout(s_aLayout, true);
+            break;
+        case LAYOUT_CANCEL:
+            GoBack();
+            break;
+        default:
+            break;
+    }
+}
+
 static void FingerDown(const Finger& finger)
 {
+    if (s_screen == SCREEN_LAYOUT)
+    {
+        LayoutFingerDown(finger);
+        return;
+    }
     const float x = ToMenuX(finger.pos.x);
     const float y = ToMenuY(finger.pos.y);
     if (IsWheel() || IsOnBack(x, y))
@@ -745,6 +966,11 @@ static void FingerDown(const Finger& finger)
 
 static void FingerMoved(Finger& finger, const CVector2D& pos)
 {
+    if (s_screen == SCREEN_LAYOUT)
+    {
+        LayoutFingerMoved(finger, pos);
+        return;
+    }
     const CVector2D delta = pos - finger.pos;
     if (s_bMapMode)
     {
@@ -864,6 +1090,11 @@ void CMobileMenu::FingerEvent(uint64 id, int32 type, const CVector2D& pos)
 
     const Finger released = finger;
     s_aFingers[index] = s_aFingers[--s_nFingers];
+    if (s_screen == SCREEN_LAYOUT)
+    {
+        LayoutReleased(released);
+        return;
+    }
     if (type == SDL_EVENT_FINGER_UP && !released.bMoved && SDL_GetTicks() - released.startTime < TAP_TIME)
         Tapped(released);
     else if (s_slider >= 0)
@@ -880,7 +1111,7 @@ static void ProcessKeys()
         GoBack();
         return;
     }
-    if (s_bMapMode)
+    if (s_bMapMode || s_screen == SCREEN_LAYOUT)
         return;
 
     const bool bEnter = pPad->GetReturnJustDown() || pPad->ButtonCrossJustDown();
@@ -1186,7 +1417,7 @@ static void DrawList(float fAlpha)
         // the languages: the one that's on stands out
         const bool bOn = row.type != ROW_LANGUAGE || (pVariable && FindValue(row, pVariable) == 0);
         const CRGBA colour = Grey(bOn ? 0xF0 : 0x80, 255.0f * fAlpha);
-        const bool bWhole = !pVariable || row.type == ROW_LANGUAGE;
+        const bool bWhole = !pVariable || row.type == ROW_LANGUAGE || row.type == ROW_LAYOUT;
         DrawText(GetText(row.pKey, row.pName, buffer), FO_LEFT, left, y - fTextHeight * 0.5f, bWhole ? right - left : fSplit - left - 10.0f, fTextHeight, colour);
         if (bWhole)
             continue;
@@ -1200,6 +1431,35 @@ static void DrawList(float fAlpha)
     {
         AsciiToGxtChar("Takes effect on the next start", buffer);
         DrawText(buffer, FO_LEFT, left, BACK_Y + 5.0f, 400.0f, 14.0f, Grey(0xB4, 255.0f * fAlpha));
+    }
+}
+
+static void DrawLayout(float fAlpha)
+{
+    char buffer[TEXT_LENGTH];
+    for (const LayoutTab& tab : s_aLayoutTabs)
+    {
+        const bool bOn = (tab.place == LAYOUT_TAB_ON_FOOT && s_layoutScreen == TOUCH_LAYOUT_ON_FOOT) || (tab.place == LAYOUT_TAB_DRIVING && s_layoutScreen == TOUCH_LAYOUT_DRIVING);
+        const float top = tab.bBottom ? LAYOUT_BOTTOM + 2.0f : 2.0f;
+        const float bottom = tab.bBottom ? MENU_SCREEN_HEIGHT - 2.0f : LAYOUT_TOP - 2.0f;
+        const float fHalf = LAYOUT_TAB_WIDTH * 0.5f - 3.0f;
+        const CRGBA light(153, 204, 153, (uint8)((bOn ? 0x99 : 0x40) * fAlpha));
+        const CRGBA dark(153, 204, 153, (uint8)((bOn ? 0x66 : 0x20) * fAlpha));
+        DrawGradient(ToScreenX(tab.x - fHalf), Size(top), ToScreenX(tab.x + fHalf), Size(bottom), light, light, dark, dark);
+        DrawText(GetText(tab.pKey, tab.pName, buffer), FO_CENTRE, tab.x, (top + bottom) * 0.5f - 8.0f, LAYOUT_TAB_WIDTH - 20.0f, 16.0f, Grey(0xF0, 255.0f * fAlpha), 1);
+    }
+
+    const uint8 alpha = (uint8)(255.0f * fAlpha);
+    for (int32 i = 0; i < s_numLayout; i++)
+    {
+        if (!IsLayoutButtonShown(i) || i == s_dragged)
+            continue;
+        CTouchInterface::DrawLayoutButton(s_aLayout[i], CRGBA(255, 255, 255, alpha));
+    }
+    if (s_dragged >= 0)
+    {
+        CVector2D away;
+        CTouchInterface::DrawLayoutButton(s_aLayout[s_dragged], FindLayoutOverlap(s_dragged, away) >= 0 ? CRGBA(255, 80, 80, alpha) : CRGBA(153, 204, 153, alpha));
     }
 }
 
@@ -1227,7 +1487,8 @@ static void DrawBackgroundPicture()
     }
     // it comes out of the dark at a new place and goes back into it
     const float fEnds = CMaths::Min((s_vecBackground - s_vecBackgroundStart).Magnitude(), (s_vecBackgroundTarget - s_vecBackground).Magnitude());
-    const float fBrightness = CMaths::Min(fEnds * 35.0f, 1.0f);
+    // the buttons' black rings need it lit while they are moved
+    const float fBrightness = s_screen == SCREEN_LAYOUT ? 1.0f : CMaths::Min(fEnds * 35.0f, 1.0f);
     const float u1 = s_vecBackground.x, v1 = s_vecBackground.y;
     const float u2 = CMaths::Min(u1 + 0.4f * Width() / Height(), 1.0f), v2 = v1 + 0.4f;
     s_background.Draw(CRect(0.0f, 0.0f, Width(), Height()), Grey((int32)(fBrightness * fBrightness * 50.0f), 255.0f), u1, v1, u2, v1, u1, v2, u2, v2);
@@ -1272,6 +1533,11 @@ void CMobileMenu::Draw()
         return;
     }
     DrawBackgroundPicture();
+    if (s_screen == SCREEN_LAYOUT)
+    {
+        DrawLayout(s_fFade);
+        return;
+    }
     if (IsWheel())
         DrawWheel(s_fFade);
     else
