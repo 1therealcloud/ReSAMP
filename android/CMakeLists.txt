@@ -1,0 +1,78 @@
+# the apk, without gradle: cmake --build <folder> --target apk
+# the sdk is ANDROID_SDK's (a cache variable) or ANDROID_HOME's, java is the system's
+
+if(NOT ANDROID_SDK)
+	file(TO_CMAKE_PATH "$ENV{ANDROID_HOME}" sdk)
+	set(ANDROID_SDK "${sdk}" CACHE PATH "the android sdk" FORCE)
+endif()
+file(GLOB platforms "${ANDROID_SDK}/platforms/*/android.jar")
+file(GLOB build_tools LIST_DIRECTORIES true "${ANDROID_SDK}/build-tools/*")
+# only some of the jdk's tools may be in the path (oracle's installer), java itself knows where the rest are
+find_program(JAVA java HINTS "$ENV{JAVA_HOME}/bin")
+if(JAVA)
+	execute_process(COMMAND "${JAVA}" -XshowSettings:properties -version ERROR_VARIABLE java_settings OUTPUT_QUIET)
+	if(java_settings MATCHES "java\\.home = ([^\r\n]+)")
+		file(TO_CMAKE_PATH "${CMAKE_MATCH_1}" java_home)
+	endif()
+endif()
+foreach(tool javac jar keytool)
+	string(TOUPPER ${tool} var)
+	find_program(${var} ${tool} HINTS "${java_home}/bin")
+endforeach()
+if(NOT platforms OR NOT build_tools OR NOT JAVAC OR NOT JAR OR NOT KEYTOOL)
+	message(STATUS "no android sdk or java, the apk isn't built")
+	return()
+endif()
+list(SORT platforms COMPARE NATURAL)
+list(SORT build_tools COMPARE NATURAL)
+list(GET platforms -1 android_jar)
+list(GET build_tools -1 build_tools)
+if(CMAKE_HOST_WIN32)
+	set(exe .exe)
+	set(bat .bat)
+endif()
+
+set(sdl_java "${THIRDPARTY_DIR}/SDL/android-project/app/src/main/java")
+file(GLOB_RECURSE java_sources CONFIGURE_DEPENDS "${sdl_java}/*.java" "${CMAKE_CURRENT_SOURCE_DIR}/java/*.java")
+file(GLOB_RECURSE resources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/res/*")
+string(REPLACE "android-" "" min_sdk "${ANDROID_PLATFORM}")
+
+# one key for all the builds here, android updates an app only by the same key
+set(keystore "${CMAKE_BINARY_DIR}/debug.keystore")
+add_custom_command(OUTPUT "${keystore}"
+	COMMAND "${KEYTOOL}" -genkeypair -keystore "${keystore}" -storepass android -keypass android -alias debug
+		-keyalg RSA -keysize 2048 -validity 10000 -dname CN=Debug
+	VERBATIM)
+
+set(work "${CMAKE_CURRENT_BINARY_DIR}")
+set(classes "${work}/classes.jar")
+string(REPLACE ";" "\n" java_list "${java_sources}")
+file(CONFIGURE OUTPUT "${work}/sources.txt" CONTENT "${java_list}\n" @ONLY)
+add_custom_command(OUTPUT "${work}/classes.dex"
+	COMMAND "${CMAKE_COMMAND}" -E rm -rf "${work}/classes"
+	COMMAND "${JAVAC}" -nowarn -Xlint:none --release 11 -encoding UTF-8 -classpath "${android_jar}"
+		-d "${work}/classes" "@${work}/sources.txt"
+	COMMAND "${JAR}" cf "${classes}" -C "${work}/classes" .
+	COMMAND "${build_tools}/d8${bat}" --min-api ${min_sdk} --lib "${android_jar}" --output "${work}" "${classes}"
+	DEPENDS ${java_sources} "${work}/sources.txt"
+	VERBATIM)
+
+set(out "${CMAKE_SOURCE_DIR}/build/binaries/${GTA_OUT_DIR}/${CMAKE_BUILD_TYPE}")
+set(apk "${out}/ReSAMP.apk")
+set(libs "${work}/apk/lib/${ANDROID_ABI}")
+add_custom_command(OUTPUT "${apk}"
+	COMMAND "${build_tools}/aapt2${exe}" compile --dir "${CMAKE_CURRENT_SOURCE_DIR}/res" -o "${work}/res.zip"
+	COMMAND "${build_tools}/aapt2${exe}" link $<$<NOT:$<CONFIG:Release>>:--debug-mode> -I "${android_jar}"
+		--manifest "${CMAKE_CURRENT_SOURCE_DIR}/AndroidManifest.xml" --min-sdk-version ${min_sdk} --target-sdk-version 34
+		--version-code 1 --version-name 1.0 -o "${work}/game.apk" "${work}/res.zip"
+	COMMAND "${CMAKE_COMMAND}" -E make_directory "${libs}" "${out}"
+	# the symbols stay in the build folder for ndk-stack
+	COMMAND "${CMAKE_STRIP}" -o "${libs}/libmain.so" "$<TARGET_FILE:gta_sa>"
+	COMMAND "${CMAKE_STRIP}" -o "${libs}/libSDL3.so" "$<TARGET_FILE:SDL3::SDL3>"
+	COMMAND "${CMAKE_COMMAND}" -E copy "${work}/classes.dex" "${work}/apk/classes.dex"
+	COMMAND "${CMAKE_COMMAND}" -E chdir "${work}/apk" "${JAR}" uf "${work}/game.apk" classes.dex lib
+	COMMAND "${build_tools}/zipalign${exe}" -f 4 "${work}/game.apk" "${apk}"
+	COMMAND "${build_tools}/apksigner${bat}" sign --ks "${keystore}" --ks-pass pass:android "${apk}"
+	DEPENDS gta_sa SDL3::SDL3 "${work}/classes.dex" "${keystore}" AndroidManifest.xml ${resources}
+	VERBATIM)
+add_custom_target(apk DEPENDS "${apk}")
