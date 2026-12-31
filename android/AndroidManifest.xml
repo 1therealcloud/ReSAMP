@@ -25,21 +25,32 @@
         android:hardwareAccelerated="true">
 
         <activity
-            android:name=".GameActivity"
+            android:name=".LauncherActivity"
             android:exported="true"
-            android:launchMode="singleInstance"
-            android:alwaysRetainTaskState="true"
-            android:screenOrientation="userLandscape"
-            android:configChanges="layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
-            android:preferMinimalPostProcessing="true">
+            android:launchMode="singleTask"
+            android:theme="@style/LauncherTheme"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
+        <!-- the launcher outlives it in its own process. exported for adb -->
+        <activity
+            android:name=".GameActivity"
+            android:process=":game"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:alwaysRetainTaskState="true"
+            android:screenOrientation="userLandscape"
+            android:configChanges="layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:preferMinimalPostProcessing="true" />
+
         <service
             android:name=".GameService"
+            android:process=":game"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property

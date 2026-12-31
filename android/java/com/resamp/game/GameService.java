@@ -15,6 +15,7 @@ import android.os.PowerManager;
 
 // android freezes an app in the background, and the server drops the player for the timeout. one with a notification goes on
 public class GameService extends Service {
+    static final String QUIT = "quit";            // the launcher's: the game ends as by its menu
     private static final String CHANNEL = "online";
 
     private PowerManager.WakeLock wakeLock;
@@ -33,13 +34,19 @@ public class GameService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && QUIT.equals(intent.getAction())) {
+            if (GameActivity.instance != null)
+                GameActivity.instance.finishAndRemoveTask();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        manager.createNotificationChannel(new NotificationChannel(CHANNEL, "On a server", NotificationManager.IMPORTANCE_LOW));
+        manager.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.service_channel), NotificationManager.IMPORTANCE_LOW));
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, GameActivity.class), PendingIntent.FLAG_IMMUTABLE);
         Notification notification = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.presence_online)
                 .setContentTitle("ReSAMP")
-                .setContentText("You're still on the server, away")
+                .setContentText(getString(R.string.service_text))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .build();

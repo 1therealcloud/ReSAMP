@@ -45,7 +45,17 @@ add_custom_command(OUTPUT "${keystore}"
 	VERBATIM)
 
 set(work "${CMAKE_CURRENT_BINARY_DIR}")
+# the resources and R.java of their numbers
+add_custom_command(OUTPUT "${work}/res.apk" "${work}/gen/com/resamp/game/R.java"
+	COMMAND "${build_tools}/aapt2${exe}" compile --dir "${CMAKE_CURRENT_SOURCE_DIR}/res" -o "${work}/res.zip"
+	COMMAND "${build_tools}/aapt2${exe}" link $<$<NOT:$<CONFIG:Release>>:--debug-mode> -I "${android_jar}"
+		--manifest "${CMAKE_CURRENT_SOURCE_DIR}/AndroidManifest.xml" --min-sdk-version ${min_sdk} --target-sdk-version 34
+		--version-code 1 --version-name 1.0 --java "${work}/gen" -o "${work}/res.apk" "${work}/res.zip"
+	DEPENDS AndroidManifest.xml ${resources}
+	VERBATIM)
+
 set(classes "${work}/classes.jar")
+list(APPEND java_sources "${work}/gen/com/resamp/game/R.java")
 string(REPLACE ";" "\n" java_list "${java_sources}")
 file(CONFIGURE OUTPUT "${work}/sources.txt" CONTENT "${java_list}\n" @ONLY)
 add_custom_command(OUTPUT "${work}/classes.dex"
@@ -61,10 +71,7 @@ set(out "${CMAKE_SOURCE_DIR}/build/binaries/${GTA_OUT_DIR}/${CMAKE_BUILD_TYPE}")
 set(apk "${out}/ReSAMP.apk")
 set(libs "${work}/apk/lib/${ANDROID_ABI}")
 add_custom_command(OUTPUT "${apk}"
-	COMMAND "${build_tools}/aapt2${exe}" compile --dir "${CMAKE_CURRENT_SOURCE_DIR}/res" -o "${work}/res.zip"
-	COMMAND "${build_tools}/aapt2${exe}" link $<$<NOT:$<CONFIG:Release>>:--debug-mode> -I "${android_jar}"
-		--manifest "${CMAKE_CURRENT_SOURCE_DIR}/AndroidManifest.xml" --min-sdk-version ${min_sdk} --target-sdk-version 34
-		--version-code 1 --version-name 1.0 -o "${work}/game.apk" "${work}/res.zip"
+	COMMAND "${CMAKE_COMMAND}" -E copy "${work}/res.apk" "${work}/game.apk"
 	COMMAND "${CMAKE_COMMAND}" -E make_directory "${libs}" "${out}"
 	# the symbols stay in the build folder for ndk-stack
 	COMMAND "${CMAKE_STRIP}" -o "${libs}/libmain.so" "$<TARGET_FILE:gta_sa>"
@@ -73,6 +80,6 @@ add_custom_command(OUTPUT "${apk}"
 	COMMAND "${CMAKE_COMMAND}" -E chdir "${work}/apk" "${JAR}" uf "${work}/game.apk" classes.dex lib
 	COMMAND "${build_tools}/zipalign${exe}" -f 4 "${work}/game.apk" "${apk}"
 	COMMAND "${build_tools}/apksigner${bat}" sign --ks "${keystore}" --ks-pass pass:android "${apk}"
-	DEPENDS gta_sa SDL3::SDL3 "${work}/classes.dex" "${keystore}" AndroidManifest.xml ${resources}
+	DEPENDS gta_sa SDL3::SDL3 "${work}/classes.dex" "${keystore}" "${work}/res.apk"
 	VERBATIM)
 add_custom_target(apk DEPENDS "${apk}")

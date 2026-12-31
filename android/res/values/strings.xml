@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saved">Saved</string>
+    <string name="internet">Internet</string>
+    <string name="settings">Settings</string>
+    <string name="nick">Nick</string>
+    <string name="wrong_nick">3-20 characters: latin letters, digits and [ ] ( ) $ @ . _ =</string>
+    <string name="add_server">Add by address</string>
+    <string name="add">Add</string>
+    <string name="address">Address: 127.0.0.1:7777</string>
+    <string name="wrong_address">It isn\'t an address</string>
+    <string name="no_saved">No saved servers yet.\nAdd one by its address or pick it in the internet list.</string>
+    <string name="search">Search</string>
+    <string name="refresh">Refresh</string>
+    <string name="loading">Loading...</string>
+    <string name="no_internet">Couldn\'t load the list of servers</string>
+    <string name="not_found">Nothing found</string>
+    <string name="ping">%d ms</string>
+    <string name="offline">no answer</string>
+    <string name="players">Players: %1$d of %2$d</string>
+    <string name="password">Server\'s password</string>
+    <string name="play">Play</string>
+    <string name="save">Save</string>
+    <string name="remove">Remove</string>
+    <string name="server_saved">Saved</string>
+    <string name="game_runs">The game is running</string>
+    <string name="back_to_game">Return</string>
+    <string name="quit_game">Quit</string>
+    <string name="quit_first">Quit the running game first</string>
+    <string name="files_missing">Some of the game\'s files are missing</string>
+    <string name="more">More</string>
+    <string name="files_help">The game\'s files aren\'t part of the app. Pick a folder with them (the mobile GTA San Andreas plus SA-MP\'s files). Android allows no root of the storage and no Download itself, only a folder in them. Or copy them from a computer to\n%s\n\nMissing:</string>
+    <string name="pick_folder">Pick a folder</string>
+    <string name="copying">Copying the files</string>
+    <string name="copied">%1$d of %2$d MB\n%3$s</string>
+    <string name="no_game_there">There\'s no game in this folder. It should have the folders texdb, data, audio and SAMP.</string>
+    <string name="no_space">Not enough free space</string>
+    <string name="copy_failed">The files weren\'t copied, try again: what is copied stays</string>
+    <string name="settings_locked">The settings can be changed here once you quit the game. In the game they are in its menu and console.</string>
+    <string name="auto">Auto</string>
+    <string name="no_limit">No limit</string>
+    <string name="fps_max">Frame rate limit</string>
+    <string name="show_fps">Show fps</string>
+    <string name="draw_distance">Draw distance</string>
+    <string name="gui_scale">Size of chat and dialogs</string>
+    <string name="steering">Steering</string>
+    <string name="steering_stick">Stick</string>
+    <string name="steering_buttons">Buttons</string>
+    <string name="look_speed">Camera sensitivity</string>
+    <string name="key_bar">Key bar (Y, N, H, ALT)</string>
+    <string name="charset">Servers\' text encoding</string>
+    <string name="language">Game\'s language</string>
+    <string name="custom_models">Custom models (0.3.DL)</string>
+    <string name="service_channel">On a server</string>
+    <string name="service_text">You\'re still on the server, away</string>
+
+    <!-- cl_charset's, in its order -->
+    <string-array name="charsets">
+        <item>System default</item>
+        <item>Cyrillic (1251)</item>
+        <item>Western European (1252)</item>
+        <item>Central European (1250)</item>
+        <item>Greek (1253)</item>
+        <item>Turkish (1254)</item>
+        <item>Hebrew (1255)</item>
+        <item>Arabic (1256)</item>
+        <item>Baltic (1257)</item>
+        <item>Vietnamese (1258)</item>
+        <item>Thai (874)</item>
+        <item>Japanese (932)</item>
+        <item>Chinese Simplified (936)</item>
+        <item>Korean (949)</item>
+        <item>Chinese Traditional (950)</item>
+        <item>Unicode (UTF-8)</item>
+    </string-array>
+</resources>

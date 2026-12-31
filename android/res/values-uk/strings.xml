@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saved">Збережені</string>
+    <string name="internet">Інтернет</string>
+    <string name="settings">Налаштування</string>
+    <string name="nick">Нік</string>
+    <string name="wrong_nick">3-20 символів: латиниця, цифри та [ ] ( ) $ @ . _ =</string>
+    <string name="add_server">Додати за адресою</string>
+    <string name="add">Додати</string>
+    <string name="address">Адреса: 127.0.0.1:7777</string>
+    <string name="wrong_address">Це не адреса</string>
+    <string name="no_saved">Збережених серверів ще немає.\nДодай за адресою або вибери в інтернет-списку.</string>
+    <string name="search">Пошук</string>
+    <string name="refresh">Оновити</string>
+    <string name="loading">Завантаження...</string>
+    <string name="no_internet">Не вдалося завантажити список серверів</string>
+    <string name="not_found">Нічого не знайдено</string>
+    <string name="ping">%d мс</string>
+    <string name="offline">не відповідає</string>
+    <string name="players">Гравців: %1$d з %2$d</string>
+    <string name="password">Пароль сервера</string>
+    <string name="play">Грати</string>
+    <string name="save">Зберегти</string>
+    <string name="remove">Прибрати</string>
+    <string name="server_saved">Збережено</string>
+    <string name="game_runs">Гра запущена</string>
+    <string name="back_to_game">Повернутись</string>
+    <string name="quit_game">Вийти</string>
+    <string name="quit_first">Спершу вийди із запущеної гри</string>
+    <string name="files_missing">Бракує файлів гри</string>
+    <string name="more">Докладніше</string>
+    <string name="files_help">Файли гри не входять у застосунок. Вибери теку з ними (мобільна GTA San Andreas плюс файли SA-MP). Корінь пам\'яті й саму Download Android вибрати не дасть, лише теку всередині. Або скопіюй їх з комп\'ютера в\n%s\n\nБракує:</string>
+    <string name="pick_folder">Вибрати теку</string>
+    <string name="copying">Копіювання файлів</string>
+    <string name="copied">%1$d з %2$d МБ\n%3$s</string>
+    <string name="no_game_there">У цій теці немає гри. Там мають бути теки texdb, data, audio та SAMP.</string>
+    <string name="no_space">Не вистачає вільного місця</string>
+    <string name="copy_failed">Скопіювати не вдалося, спробуй ще раз: уже скопійоване залишиться</string>
+    <string name="settings_locked">Тут їх можна змінити, коли вийдеш із гри. У самій грі вони в меню та консолі.</string>
+    <string name="auto">Авто</string>
+    <string name="no_limit">Без ліміту</string>
+    <string name="fps_max">Ліміт fps</string>
+    <string name="show_fps">Показувати fps</string>
+    <string name="draw_distance">Дальність промальовки</string>
+    <string name="gui_scale">Розмір чату й діалогів</string>
+    <string name="steering">Кермо</string>
+    <string name="steering_stick">Стік</string>
+    <string name="steering_buttons">Кнопки</string>
+    <string name="look_speed">Чутливість камери</string>
+    <string name="key_bar">Полоса кнопок (Y, N, H, ALT)</string>
+    <string name="charset">Кодування тексту серверів</string>
+    <string name="language">Мова гри</string>
+    <string name="custom_models">Власні моделі серверів (0.3.DL)</string>
+    <string name="service_channel">На сервері</string>
+    <string name="service_text">Ти ще на сервері, AFK</string>
+
+    <!-- cl_charset's, in its order -->
+    <string-array name="charsets">
+        <item>Системне</item>
+        <item>Кирилиця (1251)</item>
+        <item>Західноєвропейське (1252)</item>
+        <item>Центральноєвропейське (1250)</item>
+        <item>Грецьке (1253)</item>
+        <item>Турецьке (1254)</item>
+        <item>Іврит (1255)</item>
+        <item>Арабське (1256)</item>
+        <item>Балтійське (1257)</item>
+        <item>В\'єтнамське (1258)</item>
+        <item>Тайське (874)</item>
+        <item>Японське (932)</item>
+        <item>Китайське спрощене (936)</item>
+        <item>Корейське (949)</item>
+        <item>Китайське традиційне (950)</item>
+        <item>Юнікод (UTF-8)</item>
+    </string-array>
+</resources>
