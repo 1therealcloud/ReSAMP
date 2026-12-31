@@ -47,3 +47,6 @@
 [submodule "third-party/7zip"]
 	path = third-party/7zip
 	url = https://github.com/ip7z/7zip
+[submodule "third-party/mbedtls"]
+	path = third-party/mbedtls
+	url = https://github.com/Mbed-TLS/mbedtls.git

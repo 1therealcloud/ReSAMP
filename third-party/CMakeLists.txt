@@ -87,8 +87,22 @@ if(WIN32 OR ANDROID)
 	if(WIN32)
 		set(CURL_USE_SCHANNEL ON CACHE BOOL "" FORCE)
 	else()
-		# android gives apps no tls library, only http till one is brought
-		set(CURL_ENABLE_SSL OFF CACHE BOOL "" FORCE)
+		# android gives apps no tls library. built here: its own cmake wants a submodule of its tests
+		file(GLOB mbedtls_sources ${CMAKE_CURRENT_SOURCE_DIR}/mbedtls/library/*.c)
+		add_library(mbedtls STATIC EXCLUDE_FROM_ALL ${mbedtls_sources})
+		target_include_directories(mbedtls PUBLIC mbedtls/include PRIVATE mbedtls/library)
+		# the streams and the custom models are on two threads
+		target_compile_definitions(mbedtls PUBLIC MBEDTLS_THREADING_C MBEDTLS_THREADING_PTHREAD)
+
+		set(CURL_ENABLE_SSL ON CACHE BOOL "" FORCE)
+		set(CURL_USE_MBEDTLS ON CACHE BOOL "" FORCE)
+		set(CURL_CA_PATH /system/etc/security/cacerts CACHE STRING "" FORCE)
+		# the target in place of the files curl looks for, and the check that would link them
+		set(MBEDTLS_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/mbedtls/include CACHE PATH "" FORCE)
+		foreach(library MBEDTLS MBEDX509 MBEDCRYPTO)
+			set(${library}_LIBRARY mbedtls CACHE STRING "" FORCE)
+		endforeach()
+		set(HAVE_MBEDTLS_DES_CRYPT_ECB 1)
 	endif()
 	add_subdirectory(curl EXCLUDE_FROM_ALL)
 
