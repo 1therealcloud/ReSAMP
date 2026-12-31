@@ -320,11 +320,11 @@ void CControllerConfigManager::AffectPad(bool bKeyboard)
     if (bKeyboard && CTouchInterface::GetActions(pTouched, fStickX, fStickY))
     {
         FillState(pTouched, pPad->PCTempJoyState);
-        if (fStickX != 0.0f || fStickY != 0.0f)
-        {
+        // the steering buttons have the other axis
+        if (fStickX != 0.0f)
             pPad->PCTempJoyState.LeftStickX = (int16)(fStickX * PAD_STICK_RANGE);
+        if (fStickY != 0.0f)
             pPad->PCTempJoyState.LeftStickY = (int16)(fStickY * PAD_STICK_RANGE);
-        }
     }
 }
 

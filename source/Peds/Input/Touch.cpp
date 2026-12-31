@@ -43,6 +43,12 @@
 #define TOUCH_STEER_RADIUS 0.65f                // less the sensitivity
 #define TOUCH_FLICK_DISTANCE 0.0049f            // of the screen's width
 #define TOUCH_BURNOUT_SPEED 15.0f               // km/h
+#define TOUCH_STANDING_SPEED 0.42f              // km/h
+#define TOUCH_WHEELIE_SPEED 15.0f
+#define TOUCH_WHEELIE_ANGLE 0.5f            // of the vehicle's forward z, a stoppie has it negative
+#define TOUCH_WHEELIE_UP_ANGLE 0.2f
+#define TOUCH_WHEELIE_TIME 1.5f            // it ends if the wheel isn't up by then
+#define TOUCH_HOP_TIME 120                 // a second tap this long is a hop's, pedalling has shorter ones
 #define TOUCH_HYDRAULICS_LOCK_TIME 2000
 #define TOUCH_CLIMB_STICK 0.5f
 #define TOUCH_NUB_SIZE 0.15f
@@ -291,7 +297,7 @@ private:
         const std::string text = pText;
         for (size_t start = 0; text != "default" && start < text.size();)
         {
-            const size_t end = std::min(text.find('|', start), text.size());
+            const size_t end = CMaths::Min(text.find('|', start), text.size());
             const std::string entry = text.substr(start, end - start);
             start = end + 1;
             const size_t colon = entry.find(':');
@@ -456,6 +462,11 @@ static float s_fStickRadius, s_fNubSize;               // the radius is 0 while 
 static int32 s_flick;                                  // -1 left, 1 right
 static bool s_bFlickSteering;
 static bool s_bBurnout;
+static bool s_bHandbrakeBurnout;
+static bool s_bWheelie, s_bStoppie;
+static float s_fWheelieTime;            // with the wheel still down
+static bool s_bHop;
+static bool s_bSecondHit;            // the attack button's second tap
 static int32 s_hydraulicsX, s_hydraulicsY;
 static bool s_bHydraulicsLocked;            // they stay after the finger's gone
 static Uint64 s_hydraulicsTime;             // since when they're there
@@ -651,6 +662,38 @@ static void Pulse(int32 action)
     s_aPulseEnd[action] = SDL_GetTicks() + TOUCH_PULSE_TIME;
 }
 
+static bool IsMelee(eWeaponType type)
+{
+    return type < WEAPONTYPE_GRENADE;
+}
+
+static float GetForwardSpeed(const CVehicle* pVehicle)
+{
+    return DotProduct(pVehicle->m_vecMoveSpeed, pVehicle->GetForward()) * 180.0f;            // km/h
+}
+
+static void DoubleTappedPedal(int32 widget)
+{
+    const CVehicle* pVehicle = FindPlayerVehicle();
+    if (!pVehicle)
+        return;
+    const int32 type = pVehicle->GetVehicleType();
+    const bool bArea = widget == TOUCH_ACCELERATE_AREA;
+
+    if (bArea)
+        s_bBurnout = pVehicle->m_vecMoveSpeed.Magnitude() * 180.0f < TOUCH_BURNOUT_SPEED;
+    if (type != VEHICLE_TYPE_BIKE && type != VEHICLE_TYPE_BMX)
+        return;
+    if (widget == TOUCH_BRAKE)
+        s_bStoppie = true;
+    else
+    {
+        s_bHop = type == VEHICLE_TYPE_BMX;
+        s_bWheelie = bArea || fabs(GetForwardSpeed(pVehicle)) > TOUCH_WHEELIE_SPEED;
+        s_fWheelieTime = 0.0f;
+    }
+}
+
 static void Pressed(int32 widget)
 {
     const Uint64 now = SDL_GetTicks();
@@ -660,17 +703,17 @@ static void Pressed(int32 widget)
     if (widget >= TOUCH_FIRST_BUTTON && s_aButtons[widget - TOUCH_FIRST_BUTTON].action >= 0)
         Pulse(s_aButtons[widget - TOUCH_FIRST_BUTTON].action);            // a tap that's over within a frame
 
+    if (widget == TOUCH_ATTACK)
+        s_bSecondHit = bDoubleTap;
+    else if (bDoubleTap && (widget == TOUCH_ACCELERATE || widget == TOUCH_ACCELERATE_AREA || widget == TOUCH_BRAKE))
+        DoubleTappedPedal(widget);
+
     if (widget == TOUCH_TARGET)
         s_bAiming = !s_bAiming;
     else if (widget == TOUCH_MOVE && bDoubleTap)
         Pulse(PED_DUCK);
     else if ((widget == TOUCH_SPRINT || widget == TOUCH_SPRINT_AREA) && bDoubleTap)
         Pulse(PED_JUMPING);
-    else if (widget == TOUCH_ACCELERATE_AREA && bDoubleTap)
-    {
-        const CVehicle* pVehicle = FindPlayerVehicle();
-        s_bBurnout = pVehicle && pVehicle->m_vecMoveSpeed.Magnitude() * 180.0f < TOUCH_BURNOUT_SPEED;
-    }
 }
 
 // the lines follow the finger, on the scrollbar it's the bar that does
@@ -715,6 +758,18 @@ static void Released(const Finger& finger)
         case TOUCH_BAR_TOGGLE:
             s_barOpen.Set(!s_barOpen.Get());
             break;
+        case TOUCH_ATTACK:
+        {
+            // the second hit is the pc's enter key with the aim one
+            CPlayerPed* pPed = FindPlayerPed();
+            if (s_bSecondHit && pPed && IsMelee(pPed->GetWeapon()->m_eWeaponType) && !pPed->GetPedIntelligence()->GetTaskSwim() &&
+                SDL_GetTicks() - finger.startTime < TOUCH_DOUBLE_TAP_TIME)
+            {
+                Pulse(PED_LOCK_TARGET);
+                Pulse(VEHICLE_ENTER_EXIT);
+            }
+            break;
+        }
         case TOUCH_HYDRAULICS:
             if (!finger.bMoved)
                 s_bHydraulicsLocked = !s_bHydraulicsLocked;
@@ -863,10 +918,10 @@ static void PlaceWidgets()
     for (int32 i = TOUCH_FIRST_BUTTON; i < TOUCH_FIRST_BAR_BUTTON; i++)
     {
         CVector2D place;
-        float fSize, fRadius;
+        float fSize, fHalfSize;
         GetDefaultPlace(i, place, fSize);
-        GetButtonOnScreen(place, fSize, s_aWidgets[i].centre, fRadius);
-        s_aWidgets[i].halfSize = CVector2D(fRadius, fRadius);
+        GetButtonOnScreen(place, fSize, s_aWidgets[i].centre, fHalfSize);
+        s_aWidgets[i].halfSize = CVector2D(fHalfSize, fHalfSize);
         s_aWidgets[i].pPicture = s_aButtons[i - TOUCH_FIRST_BUTTON].pTexture;
     }
     for (size_t i = 0; i < std::size(s_aLayoutEntries); i++)
@@ -875,9 +930,9 @@ static void PlaceWidgets()
         if (!place.bMoved || !IsLayoutEntryUsed(s_aLayoutEntries[i]))
             continue;
         Widget& widget = s_aWidgets[s_aLayoutEntries[i].widget];
-        float fRadius;
-        GetButtonOnScreen(place.centre, place.fSize, widget.centre, fRadius);
-        widget.halfSize = CVector2D(fRadius, fRadius);
+        float fHalfSize;
+        GetButtonOnScreen(place.centre, place.fSize, widget.centre, fHalfSize);
+        widget.halfSize = CVector2D(fHalfSize, fHalfSize);
     }
     // these are never up together
     for (const auto& [follower, leader] : {std::pair(TOUCH_TARGET, TOUCH_ATTACK), std::pair(TOUCH_HYDRAULICS, TOUCH_VEHICLE_SHOOT_ALT)})
@@ -1142,7 +1197,9 @@ static void ShowDriving(CPlayerPed* pPed, CVehicle* pVehicle)
     if (pVehicle->hFlagsLocal & HF_HYDRAULICS_INSTALLED)
         Show(TOUCH_HYDRAULICS);
 
-    // the drive-by's
+    // the drive-by's, these have a water cannon instead
+    if (model == MODEL_FIRETRUK || model == MODEL_SWATVAN)
+        return;
     const CWeapon* pWeapon = &pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG];
     if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED && pWeapon->m_nAmmoTotal > 0)
     {
@@ -1223,8 +1280,11 @@ static void UpdateStick()
     // weaker round the middle
     if (bSteer)
     {
-        const float fSteer = fabs(s_stick.x);
-        s_stick.x *= fSteer < 0.35f ? fSteer * (0.7f / 0.35f) : 1.0f - (1.0f - fSteer) * (0.3f / 0.65f);
+        for (float* pAxis : {&s_stick.x, &s_stick.y})
+        {
+            const float fSteer = fabs(*pAxis);
+            *pAxis *= fSteer < 0.35f ? fSteer * (0.7f / 0.35f) : 1.0f - (1.0f - fSteer) * (0.3f / 0.65f);
+        }
     }
 }
 
@@ -1255,6 +1315,57 @@ static void UpdateHydraulics()
     s_abActions[VEHICLE_TURRETRIGHT] |= s_hydraulicsX > 0;
     s_abActions[VEHICLE_TURRETDOWN] |= s_hydraulicsY < 0;
     s_abActions[VEHICLE_TURRETUP] |= s_hydraulicsY > 0;
+}
+
+// held in a standing car it spins the wheels
+static void UpdateHandbrake()
+{
+    const CVehicle* pVehicle = FindPlayerVehicle();
+    if (!pVehicle || !IsDown(TOUCH_HANDBRAKE))
+    {
+        s_bHandbrakeBurnout = false;
+        return;
+    }
+    const bool bCanSpin = !(pVehicle->hFlagsLocal & HF_HANDBRAKE_REARWHEELSTEER) || pVehicle->pHandling->Transmission.m_nDriveType == 'R';
+    const bool bStanding = bCanSpin && pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX && fabs(GetForwardSpeed(pVehicle)) < TOUCH_STANDING_SPEED;
+    if (bStanding)
+    {
+        s_bHandbrakeBurnout = true;
+        s_abActions[VEHICLE_HANDBRAKE] = false;
+        s_aPulseEnd[VEHICLE_HANDBRAKE] = 0;
+    }
+    if (s_bHandbrakeBurnout)
+        s_abActions[VEHICLE_ACCELERATE] = s_abActions[VEHICLE_BRAKE] = true;
+}
+
+// a bike's double taps, the stick leans by itself
+static void UpdateLean()
+{
+    const Finger* pPedal = GetFingerOf(s_aWidgets[TOUCH_ACCELERATE_AREA].bShown ? TOUCH_ACCELERATE_AREA : TOUCH_ACCELERATE);
+    const CVehicle* pVehicle = FindPlayerVehicle();
+    if (!pVehicle || !pPedal)
+        s_bWheelie = s_bHop = false;
+    if (!pVehicle || !IsDown(TOUCH_BRAKE))
+        s_bStoppie = false;
+    if (!pVehicle)
+        return;
+
+    if (s_bHop && SDL_GetTicks() - pPedal->startTime > TOUCH_HOP_TIME)
+        s_abActions[VEHICLE_FIREWEAPON_ALT] = true;
+
+    if (s_aWidgets[TOUCH_STEER].bShown && !s_bFlickSteering)
+        return;
+    const float fUp = pVehicle->GetForward().z;
+    if (s_bWheelie)
+    {
+        if (fUp < TOUCH_WHEELIE_ANGLE)
+            s_stick.y = 1.0f;
+        s_fWheelieTime = fUp < TOUCH_WHEELIE_UP_ANGLE ? s_fWheelieTime + CTimer::GetTimeStepInSeconds() : 0.0f;
+        if (s_fWheelieTime > TOUCH_WHEELIE_TIME)
+            s_bWheelie = false;
+    }
+    if (s_bStoppie && fUp > -TOUCH_WHEELIE_ANGLE)
+        s_stick.y = -1.0f;
 }
 
 void CTouchInterface::Update()
@@ -1296,6 +1407,18 @@ void CTouchInterface::Update()
     else
         s_bBurnout = false;
 
+    UpdateHandbrake();
+
+    // held it goes on hitting, each hit is a new press
+    const Finger* pAttack = GetFingerOf(TOUCH_ATTACK);
+    if (pAttack && s_aWidgets[TOUCH_ATTACK].bShown)
+    {
+        CPlayerPed* pPed = FindPlayerPed();
+        const eWeaponType weapon = pPed->GetWeapon()->m_eWeaponType;
+        if (IsMelee(weapon) && weapon != WEAPONTYPE_CHAINSAW && !pPed->GetPedIntelligence()->GetTaskSwim() && (now - pAttack->startTime) / TOUCH_PULSE_TIME % 2)
+            s_abActions[PED_FIREWEAPON] = false;
+    }
+
     // the drive-by looks to the side at once, and fires while it's held
     if (s_aWidgets[TOUCH_HANDBRAKE].bShown)
     {
@@ -1333,6 +1456,7 @@ void CTouchInterface::Update()
     s_fPinch = 0.0f;
 
     UpdateStick();
+    UpdateLean();
 
     // the climb up waits for a new press of the jump
     if (s_autoClimb.Get() && s_aWidgets[TOUCH_MOVE].bShown && s_stick.y < -TOUCH_CLIMB_STICK)
@@ -1341,7 +1465,8 @@ void CTouchInterface::Update()
         if (pPed && pPed->GetPedIntelligence()->GetTaskClimb() && now / TOUCH_PULSE_TIME % 2)
             s_abActions[PED_JUMPING] = true;
     }
-    s_bAny = s_flick != 0 || s_fStickRadius > 0.0f || std::find(s_abActions, s_abActions + NUM_OF_CONTROLLER_ACTIONS, true) != s_abActions + NUM_OF_CONTROLLER_ACTIONS;
+    s_bAny = s_flick != 0 || s_stick.y != 0.0f || s_fStickRadius > 0.0f ||
+             std::find(s_abActions, s_abActions + NUM_OF_CONTROLLER_ACTIONS, true) != s_abActions + NUM_OF_CONTROLLER_ACTIONS;
 
     gMouseDeltaX += s_look.x * TOUCH_LOOK_SPEED * s_lookSpeed.Get();
     gMouseDeltaY += s_look.y * TOUCH_LOOK_SPEED * s_lookSpeed.Get();
