@@ -19,6 +19,7 @@
 
 // the version and the character size, two uint16s
 #define GXT_HEADER_SIZE 4
+#define GXT_WIDE_CHAR_BITS 16
 #define CUSTOM_TEXT_KEY_LENGTH 7
 #define GXT_TABL_ENTRY_SIZE 12            // a table's 8 byte name and 32-bit offset
 
@@ -111,6 +112,15 @@ bool CText::LoadData(FILE* FileId, uint32 Size)
     return BytesRead > 0;
 }
 
+void CText::Narrow(uint32 Size)
+{
+    for (uint32 I = 0; I < Size / 2; I++)
+        m_pData[I] = m_pData[I * 2 + 1] ? '#' : m_pData[I * 2];
+    m_pData[Size / 2] = 0;
+    for (int32 I = 0; I < m_NumKeys; I++)
+        m_pKeys[I].Offset /= 2;
+}
+
 char* CText::Search(const char* pKey)
 {
     uint32 HashKey = CKeyGen::GetUppercaseKey(pKey);
@@ -164,7 +174,9 @@ void CText::Load()
         ChunkHeader Head;
         bool bKeysLoaded = false, bDataLoaded = false;
 
-        CFileMgr::Seek(FileId, GXT_HEADER_SIZE, SEEK_SET);
+        uint16 aHeader[GXT_HEADER_SIZE / sizeof(uint16)] = {};
+        CFileMgr::Read(FileId, (char*)aHeader, GXT_HEADER_SIZE);
+        uint32 DataSize = 0;
 
         while (!bKeysLoaded || !bDataLoaded)
         {
@@ -182,6 +194,7 @@ void CText::Load()
                 if (!LoadData(FileId, Head.Size))
                     break;
                 bDataLoaded = true;
+                DataSize = Head.Size;
             }
             else
             {
@@ -199,6 +212,8 @@ void CText::Load()
             CFileMgr::LogError("text file is broken: %s", pFilename);
             Unload();
         }
+        else if (aHeader[1] == GXT_WIDE_CHAR_BITS)
+            Narrow(DataSize);
 
         CFileMgr::CloseFile(FileId);
     }

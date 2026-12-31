@@ -23,6 +23,7 @@ class CText
 
     bool LoadKeys(FILE* FileId, uint32 Size);
     bool LoadData(FILE* FileId, uint32 Size);
+    void Narrow(uint32 Size);            // the mobile game's 16-bit texts to the 8-bit ones they are otherwise
     char* Search(const char* pKey);
 
 public:
