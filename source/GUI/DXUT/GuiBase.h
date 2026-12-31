@@ -22,6 +22,10 @@ struct GuiSettings
 };
 extern GuiSettings g_guiSettings;
 
+// sa-mp's windows are laid out in pixels, too small for a phone's screen: everything here is in the gui's units, GuiScale
+// of the screen's pixels each. GuiSetVertex and GuiMenu's imgui are in pixels
+void GuiInitialiseScale();
+int GuiScale();
 int GuiScreenWidth();
 int GuiScreenHeight();
 

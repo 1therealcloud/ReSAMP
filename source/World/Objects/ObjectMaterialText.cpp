@@ -39,7 +39,7 @@ static CGuiFont* GetFont(const char* pFace, uint8 nSize, bool bBold)
         return s_aFonts.back().pFont.get();
     }
     auto pFont = std::make_unique<CGuiFont>();
-    if (!pFont->Create(nSize, 0, bBold ? 700 : 400, FONT_CHARSET_DEFAULT, FONT_QUALITY_DEFAULT, pFace, false))
+    if (!pFont->Create(nSize, 0, bBold ? 700 : 400, FONT_CHARSET_DEFAULT, FONT_QUALITY_DEFAULT, pFace, false, 1))
         return nullptr;
     if (s_aFonts.size() == MOST_FONTS)
         s_aFonts.erase(s_aFonts.begin());

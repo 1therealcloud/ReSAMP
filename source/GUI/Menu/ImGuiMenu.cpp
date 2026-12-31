@@ -733,7 +733,7 @@ bool CImGuiMenu::ProcessEvent(const SDL_Event& event)
 // the font follows sa-mp's chat font's height (by the screen's width and /fontsize), the style's sizes go with it
 static void UpdateScale()
 {
-    float fFontSize = SDL_roundf((float)FontGetHeight() * IMGUI_MENU_FONT_SCALE);
+    float fFontSize = SDL_roundf((float)(FontGetHeight() * GuiScale()) * IMGUI_MENU_FONT_SCALE);
     if (fFontSize == s_fScale)
         return;
     s_fScale = fFontSize;

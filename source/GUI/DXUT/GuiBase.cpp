@@ -3,6 +3,7 @@
 #include "../../App/App.h"
 #include "../../App/Skeleton.h"
 #include "../../Core/Archive/ArchiveFiles.h"
+#include "../../Core/Console.h"
 #include "../../Core/FileMgr.h"
 #include "../../Core/Maths/Rect.h"
 #include "../../Core/Platform/platform.h"
@@ -23,20 +24,43 @@ GuiMouse g_guiMouse;
 static int s_cursorMode;
 static int s_inputEnableWaitFrames;
 
+// a whole number, the glyphs' places stay whole in both units
+#define GUI_AUTO_SCALE_HEIGHT 540.0f
+#if defined(PLATFORM_ANDROID)
+#define GUI_SCALE_DEFAULT 0
+#else
+#define GUI_SCALE_DEFAULT 1
+#endif
+static CConVar<int32> s_scaleVar("cl_gui_scale", GUI_SCALE_DEFAULT, 0, 4, "How many times larger sa-mp's windows and texts are, 0: by the screen's height",
+                                 CVAR_SAVE | CVAR_RESTART);
+static int s_scale = 1;
+
+void GuiInitialiseScale()
+{
+    s_scale = s_scaleVar.Get();
+    if (s_scale == 0)
+        s_scale = SDL_max(1, (int)SDL_lroundf(SDL_min(RsGlobal.screenWidth, RsGlobal.screenHeight) / GUI_AUTO_SCALE_HEIGHT));
+}
+
+int GuiScale()
+{
+    return s_scale;
+}
+
 int GuiScreenWidth()
 {
-    return RsGlobal.screenWidth;
+    return RsGlobal.screenWidth / s_scale;
 }
 
 int GuiScreenHeight()
 {
-    return RsGlobal.screenHeight;
+    return RsGlobal.screenHeight / s_scale;
 }
 
 void GuiDrawRect(float x, float y, float w, float h, uint32 argb)
 {
     CRGBA color((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
-    CSprite2d::DrawRect(CRect(x, y, x + w, y + h), color);
+    CSprite2d::DrawRect(CRect(x * s_scale, y * s_scale, (x + w) * s_scale, (y + h) * s_scale), color);
     // DrawRect leaves vertex alpha off, the rest of the gui relies on it
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
 }
@@ -55,7 +79,7 @@ void GuiDrawRects(const GuiRect* rects, int count)
     for (int i = 0; i < count; i++)
     {
         const GuiRect& r = rects[i];
-        float x0 = r.x, y0 = r.y, x1 = r.x + r.w, y1 = r.y + r.h;
+        float x0 = r.x * s_scale, y0 = r.y * s_scale, x1 = (r.x + r.w) * s_scale, y1 = (r.y + r.h) * s_scale;
         GuiSetVertex(verts[n + 0], x0, y0, 0.0f, 0.0f, r.argb);
         GuiSetVertex(verts[n + 1], x1, y0, 0.0f, 0.0f, r.argb);
         GuiSetVertex(verts[n + 2], x1, y1, 0.0f, 0.0f, r.argb);
@@ -92,8 +116,8 @@ void GuiDrawTexture(rw::Texture* texture, float x, float y, float w, float h, ui
     float pv[4] = {v0, v0, v1, v1};
     for (int i = 0; i < 4; i++)
     {
-        verts[i].setScreenX(px[i]);
-        verts[i].setScreenY(py[i]);
+        verts[i].setScreenX(px[i] * s_scale);
+        verts[i].setScreenY(py[i] * s_scale);
         verts[i].setScreenZ(z);
         verts[i].setRecipCameraZ(rz);
         verts[i].setU(pu[i], rz);
@@ -112,8 +136,8 @@ bool GuiWorldToScreen(const rw::V3d& world, float* sx, float* sy, float* depth)
     float w, h;
     if (!CSprite::CalcScreenCoors(world, &out, &w, &h, true, true))
         return false;
-    *sx = out.x;
-    *sy = out.y;
+    *sx = out.x / s_scale;
+    *sy = out.y / s_scale;
     if (depth)
         *depth = out.z;
     return true;
@@ -575,13 +599,14 @@ void GuiDrawCursor()
     }
     if (!s_cursorRaster)
         return;
-    // hardware cursor, hotspot 0,0, drawn 1:1
-    float x = (float)(int)g_guiMouse.x + GuiPixelOffset(), y = (float)(int)g_guiMouse.y + GuiPixelOffset();
+    // hardware cursor, hotspot 0,0
+    float x = (float)((int)g_guiMouse.x * s_scale) + GuiPixelOffset(), y = (float)((int)g_guiMouse.y * s_scale) + GuiPixelOffset();
+    const float size = 32.0f * s_scale;
     rw::RWDEVICE::Im2DVertex verts[4];
     GuiSetVertex(verts[0], x, y, 0.0f, 0.0f, 0xffffffff);
-    GuiSetVertex(verts[1], x + 32, y, 1.0f, 0.0f, 0xffffffff);
-    GuiSetVertex(verts[2], x + 32, y + 32, 1.0f, 1.0f, 0xffffffff);
-    GuiSetVertex(verts[3], x, y + 32, 0.0f, 1.0f, 0xffffffff);
+    GuiSetVertex(verts[1], x + size, y, 1.0f, 0.0f, 0xffffffff);
+    GuiSetVertex(verts[2], x + size, y + size, 1.0f, 1.0f, 0xffffffff);
+    GuiSetVertex(verts[3], x, y + size, 0.0f, 1.0f, 0xffffffff);
     rw::SetRenderStatePtr(rw::TEXTURERASTER, s_cursorRaster);
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
@@ -599,6 +624,7 @@ bool GuiMouseIn(float x, float y, float w, float h)
 void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, uint32 argb)
 {
     CRGBA color((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
-    CSprite2d::Draw2DPolygon(x0, y0, x0, y0, x1, y1, x2, y2, color);
+    const float s = (float)s_scale;
+    CSprite2d::Draw2DPolygon(x0 * s, y0 * s, x0 * s, y0 * s, x1 * s, y1 * s, x2 * s, y2 * s, color);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
 }

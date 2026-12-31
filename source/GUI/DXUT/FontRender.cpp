@@ -44,7 +44,7 @@ static INT FontDecode(const char* text, INT count, bool tags, bool colors, uint3
     return (INT)s_fontCodes.size();
 }
 
-CGuiFont::CGuiFont() : m_nHeight(0), m_nCharset(FONT_CHARSET_DEFAULT), m_bAntialiased(true), m_bColorTags(false), m_nPages(0), m_nBatchDepth(0), m_nId(0)
+CGuiFont::CGuiFont() : m_nHeight(0), m_nScale(1), m_nCharset(FONT_CHARSET_DEFAULT), m_bAntialiased(true), m_bColorTags(false), m_nPages(0), m_nBatchDepth(0), m_nId(0)
 {
     memset(m_pGlyphBlocks, 0, sizeof(m_pGlyphBlocks));
     memset(m_pages, 0, sizeof(m_pages));
@@ -74,7 +74,7 @@ void CGuiFont::Release()
     m_face.Release();
 }
 
-bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face, bool bCommonGlyphs)
+bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face, bool bCommonGlyphs, int scale)
 {
     Release();
     static uint32 s_lastId;
@@ -95,9 +95,10 @@ bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 qu
 #endif
     }
     m_nHeight = height;
+    m_nScale = scale ? scale : GuiScale();
     m_nCharset = charset;
     // deviation: cleartype qualities get gdi's grayscale glyphs, as before
-    if (!m_face.Create(height, width, weight, charset == FONT_CHARSET_SYMBOL, m_bAntialiased, face))
+    if (!m_face.Create(height * m_nScale, width * m_nScale, weight, charset == FONT_CHARSET_SYMBOL, m_bAntialiased, face))
         return false;
     if (!bCommonGlyphs)
         return true;
@@ -165,7 +166,8 @@ const CGuiFont::Glyph& CGuiFont::GetGlyph(uint32 ch)
     FontFaceGlyph rendered;
     if (!m_face.RenderGlyph(ch, rendered))
         return glyph;
-    glyph.advance = (short)rendered.advance;
+    // a whole number of units, or the edit box's caret would drift off the text
+    glyph.advance = (short)((rendered.advance + m_nScale / 2) / m_nScale * m_nScale);
     glyph.originX = (short)rendered.originX;
     glyph.originY = (short)rendered.originY;
     int w = rendered.width, h = rendered.height;
@@ -191,7 +193,7 @@ int CGuiFont::GetAdvance(uint32 codepoint)
 {
     if (!m_face.IsValid() || codepoint == '\n' || codepoint == '\r' || codepoint == '\t')
         return 0;
-    return GetGlyph(codepoint).advance;
+    return GetGlyph(codepoint).advance / m_nScale;
 }
 
 INT CGuiFont::Layout(const uint32* text, const uint32* colors, INT count, RECT* rect, uint32 format, uint32 color)
@@ -209,7 +211,9 @@ INT CGuiFont::Layout(const uint32* text, const uint32* colors, INT count, RECT* 
     const FontFaceMetrics& metrics = m_face.GetMetrics();
     bool singleLine = (format & DT_SINGLELINE) != 0;
     bool expandTabs = (format & DT_EXPANDTABS) != 0;
-    int tabWidth = 8 * metrics.aveCharWidth;
+    // in the glyphs' pixels from here
+    const RECT area = {rect->left * m_nScale, rect->top * m_nScale, rect->right * m_nScale, rect->bottom * m_nScale};
+    int tabWidth = 8 * (metrics.aveCharWidth / m_nScale * m_nScale);
     int maxWidth = 0;
     int pos = 0;
     while (pos < count)
@@ -245,31 +249,31 @@ INT CGuiFont::Layout(const uint32* text, const uint32* colors, INT count, RECT* 
         }
     }
 
-    int lineHeight = metrics.height;
+    int lineHeight = (metrics.height + m_nScale - 1) / m_nScale * m_nScale;
     int textHeight = (int)lines.size() * lineHeight;
     if (format & DT_CALCRECT)
     {
-        rect->right = rect->left + maxWidth;
-        rect->bottom = rect->top + textHeight;
-        return textHeight;
+        rect->right = rect->left + maxWidth / m_nScale;
+        rect->bottom = rect->top + textHeight / m_nScale;
+        return textHeight / m_nScale;
     }
 
-    int y = rect->top;
+    int y = area.top;
     if (format & DT_BOTTOM)
-        y = rect->bottom - textHeight;
+        y = area.bottom - textHeight;
     else if (format & DT_VCENTER)
-        y = rect->top + (rect->bottom - rect->top - textHeight) / 2;
+        y = area.top + (area.bottom - area.top - textHeight) / 2;
     bool clip = !(format & DT_NOCLIP);
     float texel = 1.0f / PAGE_SIZE;
 
     for (size_t l = 0; l < lines.size(); l++, y += lineHeight)
     {
         const Line& line = lines[l];
-        int x = rect->left;
+        int x = area.left;
         if (format & DT_CENTER)
-            x = (rect->left + rect->right - line.width) / 2;
+            x = (area.left + area.right - line.width) / 2;
         else if (format & DT_RIGHT)
-            x = rect->right - line.width;
+            x = area.right - line.width;
         int penX = x;
         for (int i = line.start; i < line.start + line.length; i++)
         {
@@ -300,25 +304,25 @@ INT CGuiFont::Layout(const uint32* text, const uint32* colors, INT count, RECT* 
                 if (clip)
                 {
                     // the quads are whole pixels, so clipping the uvs keeps the texels 1:1
-                    if (quad.x0 < rect->left)
+                    if (quad.x0 < area.left)
                     {
-                        quad.u0 += (rect->left - quad.x0) * texel;
-                        quad.x0 = (float)rect->left;
+                        quad.u0 += (area.left - quad.x0) * texel;
+                        quad.x0 = (float)area.left;
                     }
-                    if (quad.y0 < rect->top)
+                    if (quad.y0 < area.top)
                     {
-                        quad.v0 += (rect->top - quad.y0) * texel;
-                        quad.y0 = (float)rect->top;
+                        quad.v0 += (area.top - quad.y0) * texel;
+                        quad.y0 = (float)area.top;
                     }
-                    if (quad.x1 > rect->right)
+                    if (quad.x1 > area.right)
                     {
-                        quad.u1 -= (quad.x1 - rect->right) * texel;
-                        quad.x1 = (float)rect->right;
+                        quad.u1 -= (quad.x1 - area.right) * texel;
+                        quad.x1 = (float)area.right;
                     }
-                    if (quad.y1 > rect->bottom)
+                    if (quad.y1 > area.bottom)
                     {
-                        quad.v1 -= (quad.y1 - rect->bottom) * texel;
-                        quad.y1 = (float)rect->bottom;
+                        quad.v1 -= (quad.y1 - area.bottom) * texel;
+                        quad.y1 = (float)area.bottom;
                     }
                     visible = quad.x0 < quad.x1 && quad.y0 < quad.y1;
                 }
@@ -330,7 +334,7 @@ INT CGuiFont::Layout(const uint32* text, const uint32* colors, INT count, RECT* 
     }
     if (!m_nBatchDepth)
         Flush();
-    return textHeight;
+    return textHeight / m_nScale;
 }
 
 void CGuiFont::Flush()
@@ -552,7 +556,7 @@ void CGuiFont::LayoutQuads(bool plain, const char* text, uint32 color, std::vect
 
 void CGuiFont::DrawQuads(const std::vector<GlyphQuad>& quads, int x, int y)
 {
-    float dx = (float)x, dy = (float)y;
+    float dx = (float)(x * m_nScale), dy = (float)(y * m_nScale);
     for (const GlyphQuad& quad : quads)
     {
         GlyphQuad moved = quad;
@@ -603,7 +607,7 @@ void CFonts::Reset()
     m_pLittleShadow = new CGuiFont;
     m_pLittleShadow->Create(smallHeight, 0, weight, FONT_CHARSET_DEFAULT, FONT_QUALITY_ANTIALIASED, face);
     m_pLicensePlateFont = new CGuiFont;
-    m_pLicensePlateFont->Create(38, 10, 700, FONT_CHARSET_DEFAULT, FONT_QUALITY_ANTIALIASED, "Arial");
+    m_pLicensePlateFont->Create(38, 10, 700, FONT_CHARSET_DEFAULT, FONT_QUALITY_ANTIALIASED, "Arial", true, 1);
     m_pLicensePlateFont->SetColorTags(true);
     m_nFontHeight = GetTextScreenSize("Y", 0).cy;
     m_nLittleFontHeight = GetLittleTextScreenSize("Y", 0).cy;

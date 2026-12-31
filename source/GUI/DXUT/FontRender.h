@@ -46,8 +46,9 @@ public:
     ~CGuiFont();
 
     // D3DXCreateFontA arguments, mip levels / italic / precision / pitch are fixed like samp passes them. bCommonGlyphs renders
-    // ascii and cyrillic up front, for a font that's drawn on the screen
-    bool Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face, bool bCommonGlyphs = true);
+    // ascii and cyrillic up front, for a font that's drawn on the screen. scale: the glyphs are that many times larger than
+    // the units the font measures and places in, 0 for the gui's
+    bool Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face, bool bCommonGlyphs = true, int scale = 0);
     void Release();
 
     // samp's CFontWrapper: DrawTextA through a sprite applies {RRGGBB} colour tags
@@ -130,6 +131,7 @@ private:
 
     CFontFace m_face;
     int m_nHeight;
+    int m_nScale;
     uint8 m_nCharset;
     bool m_bAntialiased;
     bool m_bColorTags;

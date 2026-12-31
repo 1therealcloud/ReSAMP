@@ -474,7 +474,7 @@ public:
     void* LoadFont(const char* face, int32_t height, int32_t weight) override
     {
         CGuiFont* pFont = new CGuiFont;
-        if (!pFont->Create(-height, 0, weight, FONT_CHARSET_DEFAULT, FONT_QUALITY_ANTIALIASED, face))
+        if (!pFont->Create(-height, 0, weight, FONT_CHARSET_DEFAULT, FONT_QUALITY_ANTIALIASED, face, true, 1))
         {
             delete pFont;
             return NULL;

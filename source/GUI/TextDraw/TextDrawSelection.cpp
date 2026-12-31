@@ -53,6 +53,9 @@ void CTextDrawSelection::UpdateHovered()
     // samp reads the system cursor here
     POINT point;
     GuiGetCursorPos(&point);
+    // the textdraws' rects are in the screen's pixels
+    point.x *= GuiScale();
+    point.y *= GuiScale();
     CTextDrawPool* pool = pNetGame ? pNetGame->GetTextDrawPool() : nullptr;
     if (!pool)
         return;

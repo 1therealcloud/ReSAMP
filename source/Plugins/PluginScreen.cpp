@@ -149,13 +149,13 @@ public:
     {
         POINT point;
         GuiGetCursorPos(&point);
-        *x = point.x;
-        *y = point.y;
+        *x = point.x * GuiScale();
+        *y = point.y * GuiScale();
     }
 
     void SetCursorPos(int32_t x, int32_t y) override
     {
-        GuiSetMousePos(x, y);
+        GuiSetMousePos(x / GuiScale(), y / GuiScale());
     }
 
     bool ClaimCursor() override

@@ -133,6 +133,7 @@ void GuiInitialise()
     FontAddPrivateFile("gtaweap3.ttf");
     FontAddPrivateFile("sampaux3.ttf");
 
+    GuiInitialiseScale();
     ClientConfigInitialise();
     char chatLog[GAME_MAX_PATH];
     snprintf(chatLog, sizeof(chatLog), "%s\\chatlog.txt", ClientGetDataDirectory());

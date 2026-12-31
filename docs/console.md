@@ -74,6 +74,7 @@ The names' beginnings tell what they are about:
 | `cl_connect_interval` | milliseconds between the attempts to connect to a server, 150 to 3000 |
 | `cl_custommodels` | joins as 0.3.DL instead of 0.3.7, from the next connection on, off by default. The servers' own models are downloaded into `SAMP\cache` in the user files |
 | `cl_remote_tickrate` | how often a second the remote players are updated |
+| `cl_gui_scale` | how many times larger sa-mp's windows and texts are, 0 by the screen's height (the default on Android), 1 elsewhere, after a restart |
 | `cl_touch` | the touch screen's buttons, on by default on Android only, after a restart |
 | `cl_touch_steering` | how a vehicle is steered by touch: 0 (the default) a stick, 1 two buttons |
 | `cl_touch_look` | how fast a finger turns the camera, 1 by default |

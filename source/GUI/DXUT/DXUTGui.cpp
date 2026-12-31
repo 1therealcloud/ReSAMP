@@ -62,6 +62,11 @@ DXUTColor::operator uint32() const
 static void DXUTDrawQuad(rw::Raster* raster, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, uint32 topLeft, uint32 topRight, uint32 bottomRight,
                          uint32 bottomLeft)
 {
+    const float scale = (float)GuiScale();
+    x0 *= scale;
+    y0 *= scale;
+    x1 *= scale;
+    y1 *= scale;
     rw::RWDEVICE::Im2DVertex verts[4];
     GuiSetVertex(verts[0], x0, y0, u0, v0, topLeft);
     GuiSetVertex(verts[1], x1, y0, u1, v0, topRight);

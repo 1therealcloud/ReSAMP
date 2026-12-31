@@ -37,6 +37,9 @@ CScoreBoard::CScoreBoard() : m_bToggle(FALSE), m_nPlayerCount(0), m_pDialog(null
         m_fWidth = 800.0f;
         m_fHeight = 600.0f;
     }
+    // larger than a phone's screen with cl_gui_scale
+    if (m_fHeight > GuiScreenHeight())
+        m_fHeight = GuiScreenHeight() - 40.0f;
     m_fHeaderHeight = 60.0f;
     m_fIdWidthRatio = 0.085f;
     m_fScoreWidthRatio = 0.265625f;
