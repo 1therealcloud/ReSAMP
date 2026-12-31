@@ -74,6 +74,11 @@ void CCmdWindow::Open()
     m_bEnabled = TRUE;
 }
 
+int CCmdWindow::GetHeight()
+{
+    return m_pGameUi ? 14 - (int)(m_pGameUi->GetFont(0)->nHeight * -1.5f) : 0;
+}
+
 void CCmdWindow::ResetLayout()
 {
     if (!m_pEditbox)
@@ -82,10 +87,18 @@ void CCmdWindow::ResetLayout()
     if (width > 800)
         width = 800;
     int bottom = pChatWindow ? pChatWindow->m_nWindowBottom : 0;
-    const int left = CTouchInterface::GetChatLeft() / GuiScale();
-    m_pEditbox->SetLocation(left + 40, bottom);
-    m_pEditbox->SetSize(width, 14 - (int)(m_pGameUi->GetFont(0)->nHeight * -1.5f));
-    m_pGameUi->SetSize(left + width + 100, bottom + 50);
+    int left = 40;
+    if (pChatWindow && CTouchInterface::IsEnabled())
+    {
+        // up to the health and the money
+        CVector2D centre, halfSize;
+        CTouchInterface::GetPlayerInfoPlace(centre, halfSize);
+        left = pChatWindow->m_nTextLeft - 5;
+        width = SDL_min(width, (int)(centre.x - halfSize.x) / GuiScale() - left - 5);
+    }
+    m_pEditbox->SetLocation(left, bottom);
+    m_pEditbox->SetSize(width, GetHeight());
+    m_pGameUi->SetSize(left + width + 60, bottom + 50);
 }
 
 void CCmdWindow::Close()

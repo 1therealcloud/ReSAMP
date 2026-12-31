@@ -44,17 +44,19 @@
 #define TOUCH_LOOK_SPEED 1150.0f            // the mouse's movement for a swipe over the whole width
 #define TOUCH_RADAR_MARGIN 10.0f            // over the radar for its north blip, a long screen would cut it
 #define TOUCH_BAR_LEFT 8.0f
-#define TOUCH_BAR_TOP 180.0f            // under ten lines of the chat
+#define TOUCH_BAR_LOWEST 180.0f            // a longer chat goes over it, there's the stick under it
 #define TOUCH_BAR_WIDTH 28.0f
 #define TOUCH_BAR_HEIGHT 36.0f
 #define TOUCH_BAR_GAP 2.0f
-#define TOUCH_CHAT_WIDTH 550               // the gui's units, as wide as the chat's lines
+#define TOUCH_BAR_MARGIN 4.0f
+#define TOUCH_CHAT_WIDTH 400               // the gui's units
 #define TOUCH_ENTER_RANGE 10.0f            // a vehicle this near is in the enter button's picture
 
 enum eTouchWidget
 {
     // the areas are under the buttons
     TOUCH_LOOK,
+    TOUCH_CHAT,
     TOUCH_MOVE,
     TOUCH_STEER,
     TOUCH_RADIO,
@@ -238,6 +240,8 @@ struct Finger
     CVector2D pos;
     CVector2D anchor;
     Uint64 startTime;
+    float fScrollY;            // how far it has scrolled the chat
+    bool bScrolled;
     bool bMoved;            // it left the hold's distance
 };
 
@@ -488,15 +492,18 @@ static void Pressed(int32 widget)
         Pulse(PED_JUMPING);
 }
 
-// the chat isn't a widget: a swipe over it still turns the camera
-static bool IsChatTap(const Finger& finger)
+// the lines follow the finger, on the scrollbar it's the bar that does
+static void DragChat(Finger& finger)
 {
-    if (finger.widget != TOUCH_LOOK || !pChatWindow || SDL_GetTicks() - finger.startTime > TOUCH_HOLD_TIME)
-        return false;
-    if ((finger.pos - finger.anchor).Magnitude() > ScreenWidth() * TOUCH_SWIPE_DISTANCE)
-        return false;
-    const float fLeft = (float)CTouchInterface::GetChatLeft();
-    return finger.anchor.x >= fLeft && finger.anchor.x < fLeft + TOUCH_CHAT_WIDTH * GuiScale() && finger.anchor.y < pChatWindow->m_nWindowBottom * GuiScale();
+    const float fLine = (float)((pChatWindow->m_nCharHeight + 1) * GuiScale());
+    const bool bScrollbar = finger.anchor.x < pChatWindow->m_nTextLeft * GuiScale();
+    const float fStep = bScrollbar ? -fLine * pChatWindow->m_nShownLines / CChatWindow::MAX_MESSAGES : fLine;
+    const int32 lines = (int32)((finger.pos.y - finger.fScrollY) / fStep);
+    if (lines == 0)
+        return;
+    pChatWindow->ScrollLines(-lines);
+    finger.fScrollY += lines * fStep;
+    finger.bScrolled = true;
 }
 
 static void Released(const Finger& finger)
@@ -520,8 +527,8 @@ static void Released(const Finger& finger)
             if (SDL_GetTicks() - finger.startTime < TOUCH_HOLD_TIME)
                 FrontEndMenuManager.m_bWantsToOpenMenu = true;
             break;
-        case TOUCH_LOOK:
-            if (IsChatTap(finger))
+        case TOUCH_CHAT:
+            if (!finger.bScrolled && !bSwiped && SDL_GetTicks() - finger.startTime < TOUCH_HOLD_TIME)
                 CConsole::Execute("chat_open");
             break;
         case TOUCH_BAR_TOGGLE:
@@ -564,6 +571,8 @@ void CTouchInterface::FingerEvent(const SDL_TouchFingerEvent& event)
         finger.pos = finger.anchor = pos;
         finger.startTime = SDL_GetTicks();
         finger.bMoved = false;
+        finger.fScrollY = pos.y;
+        finger.bScrolled = false;
         if (finger.widget >= 0)
             Pressed(finger.widget);
         return;
@@ -588,6 +597,8 @@ void CTouchInterface::FingerEvent(const SDL_TouchFingerEvent& event)
         }
     }
     pFinger->pos = pos;
+    if (pFinger->widget == TOUCH_CHAT && pChatWindow)
+        DragChat(*pFinger);
     if ((pos - pFinger->anchor).Magnitude() > TOUCH_HOLD_DISTANCE)
         pFinger->bMoved = true;
 
@@ -613,6 +624,13 @@ static void PlaceWidgets()
     PlaceArea(TOUCH_STEER, 130.0f, 338.0f, 130.0f, 90.0f);
     PlaceArea(TOUCH_RADIO, 130.0f, 438.0f, 130.0f, 10.0f);
     CTouchInterface::GetPlayerInfoPlace(s_aWidgets[TOUCH_PLAYER_INFO].centre, s_aWidgets[TOUCH_PLAYER_INFO].halfSize);
+
+    if (pChatWindow)
+    {
+        Widget& chat = s_aWidgets[TOUCH_CHAT];
+        chat.halfSize = CVector2D(TOUCH_CHAT_WIDTH * GuiScale() * 0.5f, pChatWindow->m_nWindowBottom * GuiScale() * 0.5f);
+        chat.centre = CVector2D(CTouchInterface::GetChatLeft() + chat.halfSize.x, chat.halfSize.y);
+    }
 
     Widget& radar = s_aWidgets[TOUCH_RADAR];
     float fRadius;
@@ -640,6 +658,13 @@ static void PlaceWidgets()
 // the shown ones, side by side
 static void PlaceBar()
 {
+    // under the radar and the chat, where the chat's input opens
+    const Widget& radar = s_aWidgets[TOUCH_RADAR];
+    float fTop = (radar.centre.y + radar.halfSize.y) / SCREEN_SCALE_Y(1.0f) + TOUCH_BAR_MARGIN;
+    if (s_aWidgets[TOUCH_CHAT].bShown)
+        fTop = CMaths::Max(fTop, pChatWindow->m_nWindowBottom * GuiScale() / SCREEN_SCALE_Y(1.0f));
+    fTop = CMaths::Min(fTop, TOUCH_BAR_LOWEST);
+
     float x = TOUCH_BAR_LEFT + TOUCH_BAR_WIDTH * 0.5f;
     for (int32 i = TOUCH_FIRST_BAR_BUTTON; i < NUM_TOUCH_WIDGETS; i++)
     {
@@ -647,7 +672,7 @@ static void PlaceBar()
             s_aWidgets[i].bShown = false;
         if (!s_aWidgets[i].bShown)
             continue;
-        PlaceArea(i, x, TOUCH_BAR_TOP + TOUCH_BAR_HEIGHT * 0.5f, TOUCH_BAR_WIDTH * 0.5f, TOUCH_BAR_HEIGHT * 0.5f);
+        PlaceArea(i, x, fTop + TOUCH_BAR_HEIGHT * 0.5f, TOUCH_BAR_WIDTH * 0.5f, TOUCH_BAR_HEIGHT * 0.5f);
         x += TOUCH_BAR_WIDTH + TOUCH_BAR_GAP;
     }
 }
@@ -832,6 +857,8 @@ static void ShowWidgets()
 
     PlaceWidgets();
     Show(TOUCH_LOOK);
+    if (pChatWindow && pChatWindow->GetMode())
+        Show(TOUCH_CHAT);
     Show(TOUCH_RADAR);
     Show(TOUCH_PLAYER_INFO);
     Show(TOUCH_BAR_TOGGLE);

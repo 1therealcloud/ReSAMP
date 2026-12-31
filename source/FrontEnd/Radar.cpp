@@ -1020,6 +1020,21 @@ void CRadar::SetBlipEntryExit(int32 nIndex, CEntryExit* pEntryExit)
         ms_RadarTrace[ActualIndex].pEntryExit = pEntryExit;
 }
 
+// a blip's size in pixels, 8 for a sprite. The touch screen's radar has them as big a part of it as the mobile game's
+static float BlipSizeX(float fSize)
+{
+    if (CTouchInterface::IsEnabled() && !FrontEndMenuManager.DisplayingMap)
+        return HUD_SCALE_X(RADAR_WIDTH) * 0.1f * fSize / 8.0f;
+    return HUD_SCALE_SQUARE(fSize);
+}
+
+static float BlipSizeY(float fSize)
+{
+    if (CTouchInterface::IsEnabled() && !FrontEndMenuManager.DisplayingMap)
+        return HUD_SCALE_Y(RADAR_HEIGHT) * 0.1f * fSize / 8.0f;
+    return HUD_SCALE_Y(fSize);
+}
+
 void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uint8 R, uint8 G, uint8 B, uint8 A, uint8 h)
 {
     if (FrontEndMenuManager.DisplayingMap)
@@ -1033,21 +1048,21 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uin
     switch (h)
     {
         case BLIP_HEIGHER_THAN_PLAYER:
-            AddRadarTraceQuad(fXPos + HUD_SCALE_SQUARE(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos - HUD_SCALE_SQUARE(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos,
-                              fYPos - HUD_SCALE_Y(Size + 3), fXPos, fYPos - HUD_SCALE_Y(Size + 3), CRGBA(0, 0, 0, A), A != 255);
-            AddRadarTraceQuad(fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos,
-                              fYPos - HUD_SCALE_Y(Size + 1), fXPos, fYPos - HUD_SCALE_Y(Size + 1), CRGBA(R, G, B, A), A != 255);
+            AddRadarTraceQuad(fXPos + BlipSizeX(Size + 3), fYPos + BlipSizeY(Size + 2), fXPos - BlipSizeX(Size + 3), fYPos + BlipSizeY(Size + 2), fXPos,
+                              fYPos - BlipSizeY(Size + 3), fXPos, fYPos - BlipSizeY(Size + 3), CRGBA(0, 0, 0, A), A != 255);
+            AddRadarTraceQuad(fXPos + BlipSizeX(Size + 1), fYPos + BlipSizeY(Size + 1), fXPos - BlipSizeX(Size + 1), fYPos + BlipSizeY(Size + 1), fXPos,
+                              fYPos - BlipSizeY(Size + 1), fXPos, fYPos - BlipSizeY(Size + 1), CRGBA(R, G, B, A), A != 255);
             break;
         case BLIP_LOWER_THAN_PLAYER:
-            AddRadarTraceQuad(fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos + HUD_SCALE_SQUARE(Size + 3), fYPos - HUD_SCALE_Y(Size + 2),
-                              fXPos - HUD_SCALE_SQUARE(Size + 3), fYPos - HUD_SCALE_Y(Size + 2), CRGBA(0, 0, 0, A), A != 255);
-            AddRadarTraceQuad(fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1),
-                              fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), CRGBA(R, G, B, A), A != 255);
+            AddRadarTraceQuad(fXPos, fYPos + BlipSizeY(Size + 3), fXPos, fYPos + BlipSizeY(Size + 3), fXPos + BlipSizeX(Size + 3), fYPos - BlipSizeY(Size + 2),
+                              fXPos - BlipSizeX(Size + 3), fYPos - BlipSizeY(Size + 2), CRGBA(0, 0, 0, A), A != 255);
+            AddRadarTraceQuad(fXPos, fYPos + BlipSizeY(Size + 1), fXPos, fYPos + BlipSizeY(Size + 1), fXPos + BlipSizeX(Size + 1), fYPos - BlipSizeY(Size + 1),
+                              fXPos - BlipSizeX(Size + 1), fYPos - BlipSizeY(Size + 1), CRGBA(R, G, B, A), A != 255);
             break;
         case BLIP_LEVEL_TO_PLAYER:
         {
-            CRect outer(fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1));
-            CRect inner(fXPos - HUD_SCALE_SQUARE(Size), fYPos - HUD_SCALE_Y(Size), fXPos + HUD_SCALE_SQUARE(Size), fYPos + HUD_SCALE_Y(Size));
+            CRect outer(fXPos - BlipSizeX(Size + 1), fYPos - BlipSizeY(Size + 1), fXPos + BlipSizeX(Size + 1), fYPos + BlipSizeY(Size + 1));
+            CRect inner(fXPos - BlipSizeX(Size), fYPos - BlipSizeY(Size), fXPos + BlipSizeX(Size), fYPos + BlipSizeY(Size));
             AddRadarTraceQuad(outer.left, outer.top, outer.right, outer.top, outer.left, outer.bottom, outer.right, outer.bottom, CRGBA(0, 0, 0, A), false);
             AddRadarTraceQuad(inner.left, inner.top, inner.right, inner.top, inner.left, inner.bottom, inner.right, inner.bottom, CRGBA(R, G, B, A), false);
             break;
@@ -1625,8 +1640,8 @@ void CRadar::DrawRadarSprite(uint16 SpriteID, float fXPos, float fYPos, uint8 Al
         LimitToMap(&fXPos, &fYPos);
     }
 
-    uint32 SizeX = HUD_SCALE_SQUARE(8.0f);
-    uint32 SizeY = HUD_SCALE_Y(8.0f);
+    uint32 SizeX = BlipSizeX(8.0f);
+    uint32 SizeY = BlipSizeY(8.0f);
 
     if (DisplayThisBlip(SpriteID, -99))
     {
@@ -2135,7 +2150,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
             else
             {
                 float angle = g_view.camMode == CCam::MODE_TOPDOWN ? entity_dir + PI : entity_dir - (gTransformHeading + PI);
-                DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, angle, HUD_SCALE_SQUARE(8.0f), HUD_SCALE_Y(8.0f),
+                DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, angle, BlipSizeX(8.0f), BlipSizeY(8.0f),
                                         CRGBA(blip.nColour >> 24, blip.nColour >> 16, blip.nColour >> 8, 255));
             }
         }
@@ -2161,7 +2176,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                 else if (bAirStrip)
                 {
                     if (!FrontEndMenuManager.DisplayingMap && radarPt.Magnitude() < 0.9f && Distance < 500.0f)
-                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY_LIGHT], screenPt.x, screenPt.y, 0.0f, HUD_SCALE_SQUARE(8.0f), HUD_SCALE_Y(8.0f),
+                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY_LIGHT], screenPt.x, screenPt.y, 0.0f, BlipSizeX(8.0f), BlipSizeY(8.0f),
                                                 CRGBA(255, 255, 255, 255));
 
                     TransformRealWorldPointToRadarSpace(radarPt, CVector2D(blip.vecPosition));
@@ -2174,14 +2189,14 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                         float dir = airstrip.direction;
                         if (s_drawn.nAirstrip != RADAR_AIRSTRIP_SF)
                             dir -= 90.0f;
-                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY], screenPt.x, screenPt.y, DEGTORAD(dir), HUD_SCALE_SQUARE(16.0f), HUD_SCALE_Y(16.0f),
+                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY], screenPt.x, screenPt.y, DEGTORAD(dir), BlipSizeX(16.0f), BlipSizeY(16.0f),
                                                 CRGBA(255, 255, 255, 255));
                         AddBlipToLegendList(false, RADAR_SPRITE_RUNWAY);
                     }
                     else if (!dont_display)
                     {
                         DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY], screenPt.x, screenPt.y, -gTransformHeading - DEGTORAD(airstrip.direction - 90.0f),
-                                                HUD_SCALE_SQUARE(16.0f), HUD_SCALE_Y(16.0f), CRGBA(255, 255, 255, 255));
+                                                BlipSizeX(16.0f), BlipSizeY(16.0f), CRGBA(255, 255, 255, 255));
                     }
                 }
                 else

@@ -39,6 +39,7 @@ public:
     void GetRect(RECT* rect);            // samp's game ui dialog rect, (0, 0) to its size takes clicks without closing
     void Open();
     void Close();
+    int GetHeight();
     void ResetLayout();            // the box under the chat and the dialog around both for the screen size, as open sizes them
     // the game ui dialog is drawn by the gui, kept for callers
     void Draw() {}

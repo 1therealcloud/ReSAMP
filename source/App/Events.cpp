@@ -531,7 +531,12 @@ static void UpdateTextInput()
     const bool bWanted = CImGuiMenu::WantsTextInput() || (pCmdWindow && pCmdWindow->IsActive()) ||
                          (pDialog && pDialog->IsActive() && (pDialog->m_nType == DIALOG_STYLE_INPUT || pDialog->m_nType == DIALOG_STYLE_PASSWORD));
     if (bWanted == s_bWanted)
+    {
+        // back hides the keyboard first, the chat's input goes with it
+        if (bWanted && !SDL_TextInputActive(gWindow) && pCmdWindow && pCmdWindow->IsActive())
+            pCmdWindow->Close();
         return;
+    }
     s_bWanted = bWanted;
     if (bWanted)
         SDL_StartTextInput(gWindow);
