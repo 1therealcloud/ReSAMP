@@ -27,6 +27,7 @@
 #include "../../Peds/IK/IKChain.h"
 #include "../../Peds/Input/ControllerConfig.h"
 #include "../../Peds/Input/Pad.h"
+#include "../../Peds/Input/Touch.h"
 #include "../../Peds/Ped.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
@@ -9291,6 +9292,9 @@ void CCamera::CamControl()
                                 m_nCarZoom = ZOOM_ONE;
                         }
                     }
+                    int32 touchZoom = m_nCarZoom;
+                    if (CTouchInterface::GetCameraZoom(touchZoom) && !m_WideScreenOn && m_bLookingAtPlayer)
+                        m_nCarZoom = touchZoom;
 
                     if (m_bFailedCullZoneTestPreviously && m_nCarZoom != ZOOM_FOUR && m_nCarZoom != ZOOM_ZERO)
                     {
@@ -9619,6 +9623,9 @@ void CCamera::CamControl()
                     else if (m_nPedZoom < ZOOM_ONE)
                         m_nPedZoom = ZOOM_THREE;
                 }
+                int32 touchZoom = m_nPedZoom;
+                if (CTouchInterface::GetCameraZoom(touchZoom) && !m_WideScreenOn && !m_bInFirstPersonOnFoot && m_bLookingAtPlayer)
+                    m_nPedZoom = touchZoom;
 
                 ReqMode = CCam::MODE_FOLLOWPED;
 

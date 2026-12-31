@@ -20,6 +20,7 @@
 #include "../../Renderer/Sprite2d.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../World/Camera/Camera.h"
+#include "../../World/Pickups.h"
 #include "../../World/Pools.h"
 #include "../PedIntelligence.h"
 #include "../PlayerPed.h"
@@ -38,12 +39,13 @@
 #define TOUCH_DOUBLE_TAP_TIME 330
 #define TOUCH_HOLD_TIME 500
 #define TOUCH_HOLD_DISTANCE 10.0f
-#define TOUCH_FADE_SPEED 768.0f                 // alpha a second
-#define TOUCH_MOVE_RADIUS 0.45f                 // the sticks' of their area's width
-#define TOUCH_STEER_RADIUS 0.65f                // less the sensitivity
-#define TOUCH_FLICK_DISTANCE 0.0049f            // of the screen's width
-#define TOUCH_BURNOUT_SPEED 15.0f               // km/h
-#define TOUCH_STANDING_SPEED 0.42f              // km/h
+#define TOUCH_FADE_SPEED 768.0f                  // alpha a second
+#define TOUCH_MOVE_RADIUS 0.45f                  // the sticks' of their area's width
+#define TOUCH_STEER_RADIUS 0.65f                 // less the sensitivity
+#define TOUCH_CAMERA_ZOOM_STEP 0.065f            // two fingers going apart this far of the screen's width bring the camera a step closer
+#define TOUCH_FLICK_DISTANCE 0.0049f             // of the screen's width
+#define TOUCH_BURNOUT_SPEED 15.0f                // km/h
+#define TOUCH_STANDING_SPEED 0.42f               // km/h
 #define TOUCH_WHEELIE_SPEED 15.0f
 #define TOUCH_WHEELIE_ANGLE 0.5f            // of the vehicle's forward z, a stoppie has it negative
 #define TOUCH_WHEELIE_UP_ANGLE 0.2f
@@ -81,6 +83,7 @@ enum eTouchWidget
 
     TOUCH_ENTER_CAR = TOUCH_FIRST_BUTTON,
     TOUCH_PASSENGER,
+    TOUCH_SWAP_WEAPON,
     TOUCH_ATTACK,
     TOUCH_TARGET,
     TOUCH_SHOOT,
@@ -142,6 +145,7 @@ struct TouchButton
 static const TouchButton s_aButtons[] = {
     {{607, 246, TOUCH_MEDIUM}, {600, 251, TOUCH_LARGE}, VEHICLE_ENTER_EXIT, "hud_car", "F"},
     {{554, 246, TOUCH_MEDIUM}, {606, 192, TOUCH_MEDIUM}, GROUP_CONTROL_FWD, "enterandexit", "G"},
+    {{554, 246, TOUCH_MEDIUM}, {606, 192, TOUCH_MEDIUM}, PED_ANSWER_PHONE, "hud_swapgun", "TAB"},
     {{607, 310, TOUCH_MEDIUM}, {599, 315, TOUCH_LARGE}, PED_FIREWEAPON, "punch", "HIT"},
     {{607, 310, TOUCH_MEDIUM}, {599, 315, TOUCH_LARGE}, -1, "hud_lockon", "AIM"},
     {{553, 310, TOUCH_MEDIUM}, {538, 315, TOUCH_LARGE}, PED_FIREWEAPON, "shoot", "FIRE"},
@@ -453,6 +457,9 @@ static bool s_bScoreboardHeld;            // a finger on the radar has the score
 static SDL_FingerID s_scoreboardFinger;
 static CVector2D s_look;            // the camera's movement since the last update, in widths
 static float s_fPinch;              // two fingers going apart, in widths
+static bool s_bCameraPinch;
+static float s_fPinchStart;            // the camera's pinch
+static int32 s_pinchStartZoom;
 static bool s_abActions[NUM_OF_CONTROLLER_ACTIONS];
 static Uint64 s_aPulseEnd[NUM_OF_CONTROLLER_ACTIONS];
 static CVector2D s_stick;
@@ -647,6 +654,51 @@ static bool IsDown(int32 widget)
     return false;
 }
 
+static bool IsScope()
+{
+    const int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+    return mode == CCam::MODE_SNIPER || mode == CCam::MODE_CAMERA;
+}
+
+// in widths, false without two fingers
+static bool GetPinchDistance(float& fDistance)
+{
+    const Finger* pFirst = NULL;
+    for (int32 i = 0; i < s_nFingers; i++)
+    {
+        if (s_aFingers[i].widget != TOUCH_LOOK)
+            continue;
+        if (pFirst)
+        {
+            fDistance = (s_aFingers[i].pos - pFirst->pos).Magnitude() / ScreenWidth();
+            return true;
+        }
+        pFirst = &s_aFingers[i];
+    }
+    return false;
+}
+
+bool CTouchInterface::GetCameraZoom(int32& zoom)
+{
+    float fDistance;
+    if (!s_aWidgets[TOUCH_LOOK].bShown || IsScope() || !GetPinchDistance(fDistance))
+    {
+        s_bCameraPinch = false;
+        return false;
+    }
+    if (!s_bCameraPinch)
+    {
+        s_bCameraPinch = true;
+        s_fPinchStart = fDistance;
+        s_pinchStartZoom = zoom;
+    }
+    const int32 steps = CMaths::Max(-2, CMaths::Min((int32)((fDistance - s_fPinchStart) / TOUCH_CAMERA_ZOOM_STEP), 2));
+    if (steps == 0)
+        return false;
+    zoom = CMaths::Max(1, CMaths::Min(s_pinchStartZoom - steps, 3));
+    return true;
+}
+
 static const Finger* GetFingerOf(int32 widget)
 {
     for (int32 i = 0; i < s_nFingers; i++)
@@ -710,7 +762,7 @@ static void Pressed(int32 widget)
 
     if (widget == TOUCH_TARGET)
         s_bAiming = !s_bAiming;
-    else if (widget == TOUCH_MOVE && bDoubleTap)
+    else if (widget == TOUCH_MOVE && bDoubleTap && !IsScope())
         Pulse(PED_DUCK);
     else if ((widget == TOUCH_SPRINT || widget == TOUCH_SPRINT_AREA) && bDoubleTap)
         Pulse(PED_JUMPING);
@@ -935,7 +987,8 @@ static void PlaceWidgets()
         widget.halfSize = CVector2D(fHalfSize, fHalfSize);
     }
     // these are never up together
-    for (const auto& [follower, leader] : {std::pair(TOUCH_TARGET, TOUCH_ATTACK), std::pair(TOUCH_HYDRAULICS, TOUCH_VEHICLE_SHOOT_ALT)})
+    for (const auto& [follower, leader] :
+         {std::pair(TOUCH_TARGET, TOUCH_ATTACK), std::pair(TOUCH_HYDRAULICS, TOUCH_VEHICLE_SHOOT_ALT), std::pair(TOUCH_SWAP_WEAPON, TOUCH_PASSENGER)})
     {
         s_aWidgets[follower].centre = s_aWidgets[leader].centre;
         s_aWidgets[follower].halfSize = s_aWidgets[leader].halfSize;
@@ -1088,12 +1141,6 @@ static CVehicle* FindNearVehicle(const CVector& pos)
     return pNearest;
 }
 
-static bool IsScope()
-{
-    const int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-    return mode == CCam::MODE_SNIPER || mode == CCam::MODE_CAMERA;
-}
-
 static void ShowOnFoot(CPlayerPed* pPed)
 {
     const eWeaponType weapon = pPed->GetWeapon()->m_eWeaponType;
@@ -1136,7 +1183,10 @@ static void ShowOnFoot(CPlayerPed* pPed)
         Show(TOUCH_ENTER_CAR, "hud_drop_jetpack");
     else
         Show(TOUCH_ENTER_CAR, pVehicle ? GetVehiclePicture(pVehicle) : "hud_car");
-    if (pVehicle && !s_bAiming && !bSwimming && !bJetPack)
+    // it stands on a weapon of a slot that has one
+    if (CPickups::PlayerOnWeaponPickup && !s_bAiming)
+        Show(TOUCH_SWAP_WEAPON);
+    else if (pVehicle && !s_bAiming && !bSwimming && !bJetPack)
         Show(TOUCH_PASSENGER);
 
     Show(TOUCH_GROUP_BACK);
@@ -1445,7 +1495,8 @@ void CTouchInterface::Update()
 
     // a still finger on the screen looks behind
     const Finger* pLook = GetFingerOf(TOUCH_LOOK);
-    if (pLook && !pLook->bMoved && !s_bAiming && now - pLook->startTime > TOUCH_HOLD_TIME)
+    float fPinch;
+    if (pLook && !pLook->bMoved && !s_bAiming && !GetPinchDistance(fPinch) && now - pLook->startTime > TOUCH_HOLD_TIME)
     {
         s_abActions[PED_LOOKBEHIND] = true;
         s_abActions[VEHICLE_LOOKBEHIND] = true;
