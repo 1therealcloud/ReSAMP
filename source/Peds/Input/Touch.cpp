@@ -42,6 +42,7 @@
 #define TOUCH_WIDE_ASPECT 1.5f              // narrower screens have a layout of their own
 #define TOUCH_PULSE_TIME 100                // a tap's press, long enough for the server's sync to see it
 #define TOUCH_LOOK_SPEED 1150.0f            // the mouse's movement for a swipe over the whole width
+#define TOUCH_RADAR_MARGIN 10.0f            // over the radar for its north blip, a long screen would cut it
 #define TOUCH_BAR_LEFT 8.0f
 #define TOUCH_BAR_TOP 180.0f            // under ten lines of the chat
 #define TOUCH_BAR_WIDTH 28.0f
@@ -365,9 +366,29 @@ bool CTouchInterface::TakesFingers()
     return s_bEnabled && !IsMenuUp() && !GuiCursorVisible();
 }
 
+// the width scales the heights too: a longer screen has them bigger
+void CTouchInterface::GetRadarPlace(CVector2D& centre, float& fRadius)
+{
+    fRadius = SCREEN_SCALE_X(45.0f);
+    centre.x = SCREEN_SCALE_X(50.0f);
+    centre.y = CMaths::Max(SCREEN_SCALE_Y(IsWide() ? 70.0f : 60.0f), fRadius + SCREEN_SCALE_Y(TOUCH_RADAR_MARGIN));
+}
+
+void CTouchInterface::GetPlayerInfoPlace(CVector2D& centre, CVector2D& halfSize)
+{
+    halfSize = CVector2D(SCREEN_SCALE_X(75.0f), SCREEN_SCALE_X(45.0f));
+    centre.x = SCREEN_SCALE_X(555.0f);
+    centre.y = CMaths::Max(SCREEN_SCALE_Y(IsWide() ? 70.0f : 62.0f), halfSize.y);
+}
+
 int32 CTouchInterface::GetChatLeft()
 {
-    return s_bEnabled ? (int32)(HUD_SCALE_X(RADAR_LEFT + RADAR_WIDTH) + HUD_SCALE_SQUARE(8.0f)) : 0;
+    if (!s_bEnabled)
+        return 0;
+    CVector2D centre;
+    float fRadius;
+    GetRadarPlace(centre, fRadius);
+    return (int32)(centre.x + fRadius * (CHud::IsAltimeterDrawn() ? 1.4f : 1.0f) + HUD_SCALE_SQUARE(8.0f));
 }
 
 void CTouchInterface::PadUsed()
@@ -591,11 +612,12 @@ static void PlaceWidgets()
     PlaceArea(TOUCH_MOVE, 120.0f, 348.0f, 120.0f, 100.0f);
     PlaceArea(TOUCH_STEER, 130.0f, 338.0f, 130.0f, 90.0f);
     PlaceArea(TOUCH_RADIO, 130.0f, 438.0f, 130.0f, 10.0f);
-    PlaceArea(TOUCH_PLAYER_INFO, 555.0f, IsWide() ? 70.0f : 62.0f, 75.0f, 45.0f);
+    CTouchInterface::GetPlayerInfoPlace(s_aWidgets[TOUCH_PLAYER_INFO].centre, s_aWidgets[TOUCH_PLAYER_INFO].halfSize);
 
     Widget& radar = s_aWidgets[TOUCH_RADAR];
-    radar.halfSize = CVector2D(HUD_SCALE_X(RADAR_WIDTH) * 0.5f, HUD_SCALE_Y(RADAR_HEIGHT) * 0.5f);
-    radar.centre = CVector2D(HUD_SCALE_X(RADAR_LEFT) + radar.halfSize.x, ScreenHeight() - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + radar.halfSize.y);
+    float fRadius;
+    CTouchInterface::GetRadarPlace(radar.centre, fRadius);
+    radar.halfSize = CVector2D(fRadius, fRadius);
 
     // round ones, the width is what scales them
     for (int32 i = TOUCH_FIRST_BUTTON; i < TOUCH_FIRST_BAR_BUTTON; i++)

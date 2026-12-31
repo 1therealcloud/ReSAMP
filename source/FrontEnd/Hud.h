@@ -113,10 +113,10 @@ public:
     static void SetMessage(char* pMessage);
     static void SetBigMessage(char* pMessage, uint16 Row);
     static void ResetWastedText();
-    static void PrintArmour(int32 x, int32 y);
-    static void PrintBreath(int32 x, int32 y);
-    static void PrintHealth(int32 x, int32 y);
-    static void DrawWeaponAmmo(int32 x, int32 y, float fAlpha);
+    static void PrintArmour(int32 x, int32 y, float fWidth, float fHeight);
+    static void PrintBreath(int32 x, int32 y, float fWidth, float fHeight);
+    static void PrintHealth(int32 x, int32 y, float fWidth, float fHeight);            // the width at the highest maximum health
+    static void DrawWeaponAmmo(int32 x, int32 y, const CVector2D& scale, float fMaxWidth, float fAlpha);
     static void Initialise();
     static void InitialiseFont();
     static void BeforeRender();            // once a frame, before anything is drawn: copies what it shows of the player, his vehicle and the camera
@@ -128,6 +128,7 @@ public:
     static void DrawMissionTimers();
     static void DrawRadar();            // after CRadar::BeforeRender, with the states Draw begins with. leaves those of SetStatesAfterRadar
     static bool IsRadarDrawn();
+    static bool IsAltimeterDrawn();            // beside the radar
     static void SetStatesBefore();
     static void SetStatesAfterRadar();
     static void DrawHelpText();
@@ -139,7 +140,7 @@ public:
     static void DrawMissionTitle();
     static void DrawPlayerInfo();
     static void DrawWanted();
-    static void DrawWeaponIcon(int32 x, int32 y, float fAlpha);
+    static void DrawWeaponIcon(int32 x, int32 y, const CVector2D& size, float fAlpha);
 
     static char* m_pZoneName;
     static char* m_pLastZoneName;

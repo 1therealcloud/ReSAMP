@@ -17,10 +17,23 @@
 
 // the radar's place on the 640 x 448 screen that SCREEN_SCALE_X and SCREEN_SCALE_Y scale from: its left edge, its top
 // as a distance up from the screen's bottom, and its size
-// the touch screen's left stick is there, so the radar is at the top, as the mobile game's
-#define RADAR_LEFT (CTouchInterface::IsEnabled() ? 30.0f : 40.0f)
-#define RADAR_TOP_FROM_BOTTOM (CTouchInterface::IsEnabled() ? CDraw::GetScreenHeight() / ScreenScale() - 12.0f : 104.0f)
-#define RADAR_HEIGHT 76.0f            // round, as many pixels wide as high under HUD_SCALE_X, where the original was 94 wide
+// the touch screen has it at the top, where and as big as the mobile game's
+struct RadarPlace
+{
+    float fLeft, fTopFromBottom, fHeight;
+};
+inline RadarPlace GetHudRadarPlace()
+{
+    if (!CTouchInterface::IsEnabled())
+        return {40.0f, 104.0f, 76.0f};
+    CVector2D centre;
+    float fRadius;
+    CTouchInterface::GetRadarPlace(centre, fRadius);
+    return {(centre.x - fRadius) / ScreenSizeX(1.0f), (CDraw::GetScreenHeight() - centre.y + fRadius) / ScreenScale(), fRadius * 2.0f / ScreenScale()};
+}
+#define RADAR_LEFT (GetHudRadarPlace().fLeft)
+#define RADAR_TOP_FROM_BOTTOM (GetHudRadarPlace().fTopFromBottom)
+#define RADAR_HEIGHT (GetHudRadarPlace().fHeight)            // round, as many pixels wide as high under HUD_SCALE_X, where the original was 94 wide
 #define RADAR_WIDTH (RADAR_HEIGHT / SCREEN_UNIT_ASPECT)
 
 // CRadar::m_radarRange, in world units: on foot, zooming out with the vehicle's speed (or a plane's height / 200) from

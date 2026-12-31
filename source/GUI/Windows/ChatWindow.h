@@ -53,6 +53,7 @@ public:
     CDXUTScrollBar* m_pScrollbar;
     uint32 m_textColor, m_infoColor, m_debugColor;
     long m_nWindowBottom;
+    int m_nTextLeft;
     int m_nRaised;            // how far the screen's keyboard pushes the chat up
     ChatEntry m_entry[MAX_MESSAGES];
     CFonts* m_pFontRenderer;
@@ -111,6 +112,7 @@ public:
     void AddDebugMessage(const char* format, ...);
 
     void RenderEntry(const char* text, RECT rect, uint32 color);
+    void PlaceText();
     void Render();
     void Draw();
     bool UpdateCache();

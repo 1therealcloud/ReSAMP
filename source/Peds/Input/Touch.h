@@ -3,6 +3,7 @@
 #include "../../Core/_types.h"
 
 class CControllerState;
+class CVector2D;
 struct SDL_TouchFingerEvent;
 
 // the touch screen's buttons and sticks, placed, drawn and working as the mobile game's. They press the pad's actions, so the
@@ -23,6 +24,10 @@ public:
 
     static void BeforeRender();
     static void Draw();
+
+    // the mobile game's places of them, in the screen's pixels
+    static void GetRadarPlace(CVector2D& centre, float& fRadius);
+    static void GetPlayerInfoPlace(CVector2D& centre, CVector2D& halfSize);            // the health, the money and the weapon
 
     static int32 GetChatLeft();            // pixels the chat moves right, past the radar
 };

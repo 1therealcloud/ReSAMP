@@ -13,6 +13,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Input/Pad.h"
+#include "../Peds/Input/Touch.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
 #include "../Peds/PlayerPed.h"
@@ -511,46 +512,131 @@ void CHud::ResetWastedText()
     m_BigMessage[BIG_MESSAGE_COMPLETE][0] = 0;
 }
 
-void CHud::PrintArmour(int32 x, int32 y)
+// where the player's things are, in pixels. The strings that end at an x are right justified
+struct PlayerInfoPlaces
+{
+    CVector2D clock, clockScale;
+    CVector2D money, moneyScale;
+    CVector2D health, armour, breath;
+    float fHealthWidth, fArmourWidth, fBreathWidth, fBarHeight;
+    CVector2D icon, iconSize;
+    CVector2D ammo, ammoScale;            // the middle
+    float fAmmoMaxWidth;                  // 0: any
+    CVector2D wanted, wantedScale;
+    CVector2D noStar, noStarScale;
+    float fStarSpacing;
+};
+
+// the mobile game's CWidgetPlayerInfo: parts of its rectangle's width and height
+static PlayerInfoPlaces GetTouchPlaces()
+{
+    CVector2D centre, halfSize;
+    CTouchInterface::GetPlayerInfoPlace(centre, halfSize);
+    const float fLeft = centre.x - halfSize.x, fRight = centre.x + halfSize.x, fTop = centre.y - halfSize.y;
+    const float fWidth = halfSize.x * 2.0f, fHeight = halfSize.y * 2.0f;
+    const bool bLong = (float)RsGlobal.screenWidth / RsGlobal.screenHeight > 1.9f;
+    const float fTextRight = fLeft + fWidth * 0.55f;
+    auto scale = [fWidth](float f) { return CVector2D(fWidth * f * 0.54f, fWidth * f); };
+
+    PlayerInfoPlaces places;
+    places.clock = CVector2D(fTextRight, fTop + fHeight * 0.05f);
+    places.clockScale = scale(0.006f);
+    places.money = CVector2D(fTextRight, fTop + fHeight * 0.255f);
+    places.moneyScale = scale(s_drawn.nDisplayScore >= 10000000 ? 0.00485f : 0.00525f);
+
+    places.fHealthWidth = places.fBreathWidth = fWidth * 0.55f;
+    places.fArmourWidth = fWidth * 0.55f * CMaths::Min(s_drawn.fMaxArmour / 150.0f, 1.0f);
+    places.fBarHeight = fHeight * 0.095f;
+    places.health = CVector2D(fLeft, fTop + fHeight * 0.455f);
+    places.armour = CVector2D(fTextRight - places.fArmourWidth, fTop + fHeight * 0.565f);
+    places.breath = CVector2D(fLeft, fTop + fHeight * 0.675f);
+
+    const float fIcon = fWidth * (bLong ? 0.35f : 0.4f);
+    places.icon = CVector2D(fRight - fIcon, fTop);
+    places.iconSize = CVector2D(fIcon, fIcon);
+    places.ammo = CVector2D(fRight - fIcon * 0.5f, fTop + fIcon * 0.9f);
+    places.ammoScale = scale(0.0055f);
+    places.fAmmoMaxWidth = fWidth * 0.425f;
+
+    // a line of the ammo's font over the bottom
+    places.wanted = CVector2D(fRight, fTop + fHeight - places.ammoScale.y * 18.0f - (bLong ? RsGlobal.screenHeight / 36.0f : 0.0f));
+    places.wantedScale = scale(0.007f);
+    places.noStar = places.wanted;
+    places.noStarScale = scale(0.0075f);
+    places.fStarSpacing = fWidth * 0.15f;
+    return places;
+}
+
+static PlayerInfoPlaces GetPlaces()
+{
+    if (CTouchInterface::IsEnabled())
+        return GetTouchPlaces();
+
+    const float fScreenWidth = (float)RsGlobal.screenWidth;
+    PlayerInfoPlaces places;
+    places.clock = CVector2D(fScreenWidth - HUD_SCALE_X(HUD_RIGHT_MARGIN), HUD_SCALE_Y(HUD_CLOCK_Y));
+    places.clockScale = places.moneyScale = CVector2D(HUD_SCALE_X(HUD_NUMBERS_SCALE_X), HUD_SCALE_Y(HUD_NUMBERS_SCALE_Y));
+    places.money = CVector2D(fScreenWidth - HUD_SCALE_X(HUD_RIGHT_MARGIN), CHud::GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_MONEY_Y), 12));
+
+    places.health = CVector2D(fScreenWidth - HUD_SCALE_X(HUD_HEALTH_X), CHud::GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_HEALTH_Y), 10));
+    places.armour = CVector2D(fScreenWidth - HUD_SCALE_X(HUD_ARMOUR_X), CHud::GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_ARMOUR_Y), 3));
+    places.breath = CVector2D(fScreenWidth - HUD_SCALE_X(HUD_BREATH_X), CHud::GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_BREATH_Y), 6));
+    places.fHealthWidth = HUD_SCALE_X(HUD_HEALTH_BAR_WIDTH);
+    places.fArmourWidth = HUD_SCALE_X(HUD_ARMOUR_BAR_WIDTH);
+    places.fBreathWidth = HUD_SCALE_X(HUD_BREATH_BAR_WIDTH);
+    places.fBarHeight = HUD_SCALE_Y(HUD_BAR_HEIGHT);
+
+    places.icon = CVector2D(fScreenWidth - (HUD_SCALE_X(HUD_RIGHT_MARGIN) + HUD_SCALE_X(DEFAULT_SCREEN_WIDTH * 0.17343046f)), HUD_SCALE_Y(HUD_WEAPON_Y));
+    places.iconSize = CVector2D(HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH), HUD_SCALE_Y(HUD_WEAPON_ICON_HEIGHT));
+    places.ammo = CVector2D(places.icon.x + places.iconSize.x * 0.5f, places.icon.y + HUD_SCALE_Y(HUD_AMMO_Y_OFFSET));
+    places.ammoScale = CVector2D(0.3f * HUD_SCALE_X(1.0f), 0.7f * HUD_SCALE_Y(1.0f));
+    places.fAmmoMaxWidth = 0.0f;
+
+    places.wanted = CVector2D(fScreenWidth - HUD_SCALE_X(HUD_WANTED_X), CHud::GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_WANTED_Y), 12));
+    places.wantedScale = CVector2D(HUD_SCALE_X(HUD_WANTED_SCALE_X), HUD_SCALE_Y(HUD_WANTED_SCALE_Y));
+    places.noStar = CVector2D(places.wanted.x, places.wanted.y - HUD_SCALE_Y(2.0f));
+    places.noStarScale = CVector2D(places.wantedScale.x * 1.2f, places.wantedScale.y * 1.2f);
+    places.fStarSpacing = HUD_SCALE_X(HUD_WANTED_STAR_SPACING);
+    return places;
+}
+
+void CHud::PrintArmour(int32 x, int32 y, float fWidth, float fHeight)
 {
     // the flashes here and below count 30 Hz ticks, to blink at any frame rate as at 30 fps
     if (m_ItemToFlash != HUD_FLASH_ARMOUR || s_drawn.nRealFrameCounter30 & 8)
     {
         if (s_drawn.fArmour > 1.0f)
         {
-            CSprite2d::DrawBarChart(x, y, HUD_ARMOUR_BAR_WIDTH * HUD_SCALE_X(1.0f), HUD_BAR_HEIGHT * HUD_SCALE_Y(1.0f), s_drawn.fArmour / s_drawn.fMaxArmour * 100.0f, 0, false,
-                                    true, HudColour.GetRGBA(HUD_COLOUR_WHITE), CRGBA(0, 0, 0, 0));
+            CSprite2d::DrawBarChart(x, y, fWidth, fHeight, s_drawn.fArmour / s_drawn.fMaxArmour * 100.0f, 0, false, true, HudColour.GetRGBA(HUD_COLOUR_WHITE), CRGBA(0, 0, 0, 0));
         }
     }
 }
 
-void CHud::PrintBreath(int32 x, int32 y)
+void CHud::PrintBreath(int32 x, int32 y, float fWidth, float fHeight)
 {
     if (m_ItemToFlash != HUD_FLASH_BREATH || s_drawn.nRealFrameCounter30 & 8)
     {
         float breath = s_drawn.fBreath / s_drawn.fMaxBreath;
 
-        CSprite2d::DrawBarChart(x, y, HUD_BREATH_BAR_WIDTH * HUD_SCALE_X(1.0f), HUD_BAR_HEIGHT * HUD_SCALE_Y(1.0f), breath * 100.0f, 0, false, true,
-                                HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE), CRGBA(0, 0, 0, 0));
+        CSprite2d::DrawBarChart(x, y, fWidth, fHeight, breath * 100.0f, 0, false, true, HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE), CRGBA(0, 0, 0, 0));
     }
 }
 
-void CHud::PrintHealth(int32 x, int32 y)
+void CHud::PrintHealth(int32 x, int32 y, float fWidth, float fHeight)
 {
     if (m_ItemToFlash != HUD_FLASH_HEALTH || s_drawn.nRealFrameCounter30 & 8)
     {
         if ((int16)s_drawn.fHealth >= HUD_HEALTH_FLASH_LEVEL || s_drawn.nRealFrameCounter30 & 8)
         {
-            uint16 width = s_drawn.fMaxHealth * HUD_SCALE_X(1.0f) * HUD_HEALTH_BAR_WIDTH / s_drawn.fMaxHealthLimit;
+            uint16 width = s_drawn.fMaxHealth * fWidth / s_drawn.fMaxHealthLimit;
             float health = s_drawn.fHealth * 100.0f / s_drawn.fMaxHealth;
 
-            CSprite2d::DrawBarChart(HUD_HEALTH_BAR_WIDTH * HUD_SCALE_X(1.0f) - width + x, y, width, HUD_BAR_HEIGHT * HUD_SCALE_Y(1.0f), health, 0, false, true,
-                                    HudColour.GetRGBA(HUD_COLOUR_RED), CRGBA(0, 0, 0, 0));
+            CSprite2d::DrawBarChart(fWidth - width + x, y, width, fHeight, health, 0, false, true, HudColour.GetRGBA(HUD_COLOUR_RED), CRGBA(0, 0, 0, 0));
         }
     }
 }
 
-void CHud::DrawWeaponAmmo(int32 x, int32 y, float fAlpha)
+void CHud::DrawWeaponAmmo(int32 x, int32 y, const CVector2D& scale, float fMaxWidth, float fAlpha)
 {
     const eWeaponType weaponType = s_drawn.weaponType;
     const int32 nAmmo = s_drawn.nAmmo;
@@ -574,13 +660,19 @@ void CHud::DrawWeaponAmmo(int32 x, int32 y, float fAlpha)
     AsciiToGxtChar(ammo, gGxtString);
 
     CFont::SetBackground(false, false);
-    CFont::SetScale(0.3f * HUD_SCALE_X(1.0f), 0.7f * HUD_SCALE_Y(1.0f));
+    CFont::SetScale(scale.x, scale.y);
     CFont::SetOrientation(FO_CENTRE);
     CFont::SetCentreSize(DEFAULT_SCREEN_WIDTH * HUD_SCALE_X(1.0f));
     CFont::SetProportional(true);
     CFont::SetEdge(1);
     CFont::SetDropColor(CRGBA(0, 0, 0, 255));
     CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+    if (fMaxWidth > 0.0f)
+    {
+        const float fWidth = CFont::GetStringWidth(gGxtString, true);
+        if (fWidth > fMaxWidth)
+            CFont::SetScale(scale.x * fMaxWidth / fWidth, scale.y * fMaxWidth / fWidth);
+    }
 
     // no count for infinite ammo (9999 or more), or for weapons without ammo
     if (CMaths::Min((float)HUD_MAX_AMMO_SHOWN, nAmmo - nAmmoInClip) != (float)HUD_MAX_AMMO_SHOWN && weaponType != WEAPONTYPE_UNARMED && weaponType != WEAPONTYPE_DETONATOR &&
@@ -709,6 +801,33 @@ void CHud::BeforeRender()
     CTouchInterface::BeforeRender();
 }
 
+// in an aircraft other than the Vortex or with the parachute
+bool CHud::IsAltimeterDrawn()
+{
+    return s_drawn.bInAircraft || s_drawn.weaponType == WEAPONTYPE_PARACHUTE;
+}
+
+// the mobile game's, on the right of the radar: there's no place on the left
+static void DrawTouchAltimeter()
+{
+    CVector2D centre;
+    float fRadius;
+    CTouchInterface::GetRadarPlace(centre, fRadius);
+    const float fLeft = centre.x + fRadius * 1.25f, fRight = centre.x + fRadius * 1.35f;
+    const float fTop = centre.y - fRadius * 0.75f, fBottom = centre.y + fRadius * 0.75f;
+    const float fHeight = CMaths::Clamp(s_drawn.fHeight / (s_drawn.fHeight > 200.0f ? 950.0f : 200.0f), 0.0f, 1.0f);
+    const float fLevel = fBottom - (fBottom - fTop) * fHeight;
+
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    CSprite2d::DrawRect(CRect(fLeft - 2.0f, fTop - 2.0f, fRight + 2.0f, fBottom + 2.0f), CRGBA(0, 0, 0, 255));
+    CSprite2d::DrawRect(CRect(fLeft, fTop, fRight, fBottom), CRGBA(96, 96, 96, 255));
+    CSprite2d::DrawRect(CRect(fLeft, fLevel, fRight, fBottom), CRGBA(240, 240, 240, 255));
+
+    const float fMarkLeft = centre.x + fRadius * 1.2f, fMarkRight = centre.x + fRadius * 1.4f, fMarkBottom = fLevel + (int32)(fRadius * 0.05f);
+    CSprite2d::DrawRect(CRect(fMarkLeft, fLevel, fMarkRight, fMarkBottom), CRGBA(0, 0, 0, 255));
+    CSprite2d::DrawRect(CRect(fMarkLeft + 1.0f, fLevel + 1.0f, fMarkRight - 1.0f, fMarkBottom - 1.0f), CRGBA(255, 255, 255, 255));
+}
+
 void CHud::DrawRadar()
 {
     ZoneScopedN("CHud::DrawRadar");
@@ -738,9 +857,10 @@ void CHud::DrawRadar()
             Sprites[HUD_AVIATION_RADAR].Draw(verts[1].x, verts[1].y, verts[0].x, verts[0].y, verts[2].x, verts[2].y, verts[3].x, verts[3].y, CRGBA(255, 255, 255, 255));
         }
 
-        // the altimeter beside the radar, in an aircraft other than the Vortex or with the parachute: the scale runs
-        // to 200, or 950 above 200
-        if (s_drawn.bInAircraft || s_drawn.weaponType == WEAPONTYPE_PARACHUTE)
+        // the scale runs to 200, or 950 above 200
+        if (IsAltimeterDrawn() && CTouchInterface::IsEnabled())
+            DrawTouchAltimeter();
+        else if (IsAltimeterDrawn())
         {
             CSprite2d::DrawRect(CRect(HUD_SCALE_X(RADAR_LEFT) - HUD_SCALE_X(20.0f), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM),
                                       HUD_SCALE_X(RADAR_LEFT) - HUD_SCALE_X(10.0f), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + HUD_SCALE_Y(RADAR_HEIGHT)),
@@ -1504,7 +1624,7 @@ void CHud::DrawAfterFade()
     DrawOddJobMessage(false);
 }
 
-void CHud::DrawWeaponIcon(int32 x, int32 y, float fAlpha)
+void CHud::DrawWeaponIcon(int32 x, int32 y, const CVector2D& size, float fAlpha)
 {
     // silentpatch: mipmapped, the icons are downscaled a lot
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::MIPLINEAR);
@@ -1526,8 +1646,7 @@ void CHud::DrawWeaponIcon(int32 x, int32 y, float fAlpha)
                 rw::SetRenderStatePtr(rw::TEXTURERASTER, pTexture->raster);
 
                 // on the near plane, flying vehicle cams push it past 1.0 and the icon got depth clipped
-                CSprite::RenderOneXLUSprite(x + HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f, y + HUD_SCALE_Y(HUD_WEAPON_ICON_HEIGHT) * 0.5f, CDraw::GetNearClipZ(),
-                                            HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f, HUD_SCALE_Y(HUD_WEAPON_ICON_HEIGHT) * 0.5f, 255, 255, 255, 255, 1.0f, 255, 0, 0);
+                CSprite::RenderOneXLUSprite(x + size.x * 0.5f, y + size.y * 0.5f, CDraw::GetNearClipZ(), size.x * 0.5f, size.y * 0.5f, 255, 255, 255, 255, 1.0f, 255, 0, 0);
 
                 rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
             }
@@ -1535,7 +1654,7 @@ void CHud::DrawWeaponIcon(int32 x, int32 y, float fAlpha)
     }
     else
     {
-        Sprites[HUD_FIST].Draw(CRect(x, y, x + HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH), y + HUD_SCALE_Y(HUD_WEAPON_ICON_HEIGHT)), CRGBA(255, 255, 255, fAlpha));
+        Sprites[HUD_FIST].Draw(CRect(x, y, x + size.x, y + size.y), CRGBA(255, 255, 255, fAlpha));
     }
 }
 
@@ -1563,8 +1682,8 @@ void CHud::DrawWanted()
     if (m_WantedState == ZONE_OFF)
         return;
 
+    const PlayerInfoPlaces places = GetPlaces();
     CFont::SetBackground(false, false);
-    CFont::SetScale(HUD_SCALE_X(HUD_WANTED_SCALE_X), HUD_SCALE_Y(HUD_WANTED_SCALE_Y));
     CFont::SetOrientation(FO_RIGHT);
     CFont::SetProportional(true);
     CFont::SetFontStyle(FO_FONT_STYLE_BANK);
@@ -1576,7 +1695,7 @@ void CHud::DrawWanted()
     TempString[1] = '\0';
     AsciiToGxtChar(TempString, GxtTempString);
 
-    float fTextX = RsGlobal.screenWidth - HUD_SCALE_X(HUD_WANTED_X);
+    float fTextX = places.wanted.x;
 
     if (nWantedLevel > 0 && wait_frame)
     {
@@ -1585,22 +1704,22 @@ void CHud::DrawWanted()
         {
             CFont::SetEdge(1);
             CFont::SetDropColor(CRGBA(0, 0, 0, alpha));
-            CFont::SetScale(HUD_SCALE_X(HUD_WANTED_SCALE_X), HUD_SCALE_Y(HUD_WANTED_SCALE_Y));
+            CFont::SetScale(places.wantedScale.x, places.wantedScale.y);
 
             if (nWantedLevel > ndxStar)
             {
                 CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, alpha));
-                CFont::PrintString(fTextX, GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_WANTED_Y), 12), GxtTempString);
+                CFont::PrintString(fTextX, places.wanted.y, GxtTempString);
             }
             else
             {
                 CFont::SetEdge(0);
                 CFont::SetColor(CRGBA(0, 0, 0, alpha * 0.7f));
-                CFont::SetScale(HUD_SCALE_X(HUD_WANTED_SCALE_X) * 1.2f, HUD_SCALE_Y(HUD_WANTED_SCALE_Y) * 1.2f);
-                CFont::PrintString(fTextX, GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_WANTED_Y), 12) - HUD_SCALE_Y(2.0f), GxtTempString);
+                CFont::SetScale(places.noStarScale.x, places.noStarScale.y);
+                CFont::PrintString(fTextX, places.noStar.y, GxtTempString);
             }
 
-            fTextX -= HUD_SCALE_X(HUD_WANTED_STAR_SPACING);
+            fTextX -= places.fStarSpacing;
         }
 
         CFont::SetEdge(0);
@@ -1849,11 +1968,12 @@ void CHud::DrawPlayerInfo()
 
     char TempString[200];
     char GxtTempString[200];
+    const PlayerInfoPlaces places = GetPlaces();
 
     if (m_ClockState == 1)
     {
         CFont::SetBackground(false, false);
-        CFont::SetScale(HUD_SCALE_X(HUD_NUMBERS_SCALE_X), HUD_SCALE_Y(HUD_NUMBERS_SCALE_Y));
+        CFont::SetScale(places.clockScale.x, places.clockScale.y);
         CFont::SetProportional(false);
         CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
         CFont::SetOrientation(FO_RIGHT);
@@ -1865,7 +1985,7 @@ void CHud::DrawPlayerInfo()
         AsciiToGxtChar(TempString, GxtTempString);
 
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
-        CFont::PrintString(RsGlobal.screenWidth - HUD_SCALE_X(HUD_RIGHT_MARGIN), HUD_SCALE_Y(HUD_CLOCK_Y), GxtTempString);
+        CFont::PrintString(places.clock.x, places.clock.y, GxtTempString);
         CFont::SetEdge(0);
     }
 
@@ -1882,9 +2002,9 @@ void CHud::DrawPlayerInfo()
 
     if (m_EnergyLostState != ZONE_OFF)
     {
-        PrintHealth(RsGlobal.screenWidth - HUD_SCALE_X(HUD_HEALTH_X), GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_HEALTH_Y), 10));
+        PrintHealth(places.health.x, places.health.y, places.fHealthWidth, places.fBarHeight);
 
-        PrintArmour(RsGlobal.screenWidth - HUD_SCALE_X(HUD_ARMOUR_X), GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_ARMOUR_Y), 3));
+        PrintArmour(places.armour.x, places.armour.y, places.fArmourWidth, places.fBarHeight);
 
         // breath while swimming, in a sinking vehicle, or for half a second after it was last used
         bool bDrawBreath = false;
@@ -1896,7 +2016,7 @@ void CHud::DrawPlayerInfo()
         }
 
         if (bDrawBreath)
-            PrintBreath(RsGlobal.screenWidth - HUD_SCALE_X(HUD_BREATH_X), GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_BREATH_Y), 6));
+            PrintBreath(places.breath.x, places.breath.y, places.fBreathWidth, places.fBarHeight);
     }
 
     if (m_LastDisplayScore != s_drawn.nDisplayScore)
@@ -1914,26 +2034,26 @@ void CHud::DrawPlayerInfo()
         if (s_drawn.nDisplayScore >= 0)
         {
             CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_GREEN, alpha));
-            StrPrintf(TempString, "$%08d", ABS(s_drawn.nDisplayScore));
+            StrPrintf(TempString, CTouchInterface::IsEnabled() ? "$%d" : "$%08d", ABS(s_drawn.nDisplayScore));
         }
         else
         {
             CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_RED, alpha));
-            StrPrintf(TempString, "-$%07d", ABS(s_drawn.nDisplayScore));
+            StrPrintf(TempString, CTouchInterface::IsEnabled() ? "-$%d" : "-$%07d", ABS(s_drawn.nDisplayScore));
         }
 
         AsciiToGxtChar(TempString, GxtTempString);
 
         CFont::SetProportional(false);
         CFont::SetBackground(false, false);
-        CFont::SetScale(HUD_SCALE_X(HUD_NUMBERS_SCALE_X), HUD_SCALE_Y(HUD_NUMBERS_SCALE_Y));
+        CFont::SetScale(places.moneyScale.x, places.moneyScale.y);
         CFont::SetOrientation(FO_RIGHT);
         CFont::SetRightJustifyWrap(0.0f);
         CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
         CFont::SetDropShadowPosition(0);
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, alpha));
-        CFont::PrintString(RsGlobal.screenWidth - HUD_SCALE_X(HUD_RIGHT_MARGIN), GetYPosBasedOnHealth(HUD_SCALE_Y(HUD_MONEY_Y), 12), GxtTempString);
+        CFont::PrintString(places.money.x, places.money.y, GxtTempString);
         CFont::SetEdge(0);
     }
 
@@ -1949,9 +2069,8 @@ void CHud::DrawPlayerInfo()
 
     if (m_WeaponState != ZONE_OFF)
     {
-        DrawWeaponIcon(RsGlobal.screenWidth - (HUD_SCALE_X(HUD_RIGHT_MARGIN) + HUD_SCALE_X(DEFAULT_SCREEN_WIDTH * 0.17343046f)), HUD_SCALE_Y(HUD_WEAPON_Y), alpha);
+        DrawWeaponIcon(places.icon.x, places.icon.y, places.iconSize, alpha);
 
-        DrawWeaponAmmo(RsGlobal.screenWidth - ((HUD_SCALE_X(DEFAULT_SCREEN_WIDTH * 0.17343046f)) + HUD_SCALE_X(HUD_RIGHT_MARGIN)) + (HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f),
-                       HUD_SCALE_Y(HUD_WEAPON_Y) + HUD_SCALE_Y(HUD_AMMO_Y_OFFSET), alpha);
+        DrawWeaponAmmo(places.ammo.x, places.ammo.y, places.ammoScale, places.fAmmoMaxWidth, alpha);
     }
 }

@@ -34,6 +34,7 @@ CChatWindow::CChatWindow(CFonts* fonts, const char* logPath)
     m_bDoesLogExist = FALSE;
     m_szLogPath[0] = 0;
     m_nWindowBottom = 0;
+    m_nTextLeft = 45;
     m_nRaised = 0;
     if (logPath && *logPath)
     {
@@ -318,10 +319,22 @@ void CChatWindow::RenderEntry(const char* text, RECT rect, uint32 color)
     font->DrawTextA(true, text, (int)strlen(text), &rect, format, color | 0xff000000);
 }
 
+// the touch screen's radar moves the text right, the scrollbar's place there is empty until it's shown
+void CChatWindow::PlaceText()
+{
+    const int left = CTouchInterface::GetChatLeft() / GuiScale() + (CTouchInterface::IsEnabled() && !m_pScrollbar->GetVisible() ? 5 : 45);
+    if (left == m_nTextLeft)
+        return;
+    m_nTextLeft = left;
+    ++m_nContentVersion;
+    m_pScrollbar->SetLocation(CTouchInterface::GetChatLeft() / GuiScale() + 10, 40 - m_nRaised);
+    if (pCmdWindow && pCmdWindow->m_bEnabled)
+        pCmdWindow->ResetLayout();
+}
+
 void CChatWindow::Render()
 {
-    const int32 left = CTouchInterface::GetChatLeft() / GuiScale();
-    RECT rect = {left + 45, 10 - m_nRaised, left + 550, 110 - m_nRaised}, measure;
+    RECT rect = {m_nTextLeft, 10 - m_nRaised, m_nTextLeft + 505, 110 - m_nRaised}, measure;
     char stamp[65];
     if (m_pScrollbar->GetTrackPos() < 1)
         m_pScrollbar->SetTrackPos(1);
@@ -344,7 +357,7 @@ void CChatWindow::Render()
                 if (m_bTimestamps && stamp[0] && entry.prefix[0])
                 {
                     RenderEntry(stamp, rect, entry.textColor);
-                    rect.left = left + m_nTimestampWidth + 50;
+                    rect.left = m_nTextLeft + m_nTimestampWidth + 5;
                 }
                 if (entry.prefix[0])
                 {
@@ -360,14 +373,14 @@ void CChatWindow::Render()
                 if (m_bTimestamps && stamp[0])
                 {
                     RenderEntry(stamp, rect, entry.textColor);
-                    rect.left = left + m_nTimestampWidth + 50;
+                    rect.left = m_nTextLeft + m_nTimestampWidth + 5;
                 }
                 RenderEntry(entry.text, rect, entry.textColor);
                 break;
         }
         rect.top += m_nCharHeight + 1;
         rect.bottom = rect.top + m_nCharHeight + 1;
-        rect.left = left + 45;
+        rect.left = m_nTextLeft;
     }
     m_nWindowBottom = rect.bottom;
 }
@@ -397,6 +410,7 @@ void CChatWindow::Draw()
             pCmdWindow->ResetLayout();
     }
 #endif
+    PlaceText();
     // samp's default mode draws the page into a surface only when it changed, directmode 1 every frame
     if (!g_guiSettings.directMode && UpdateCache())
     {
