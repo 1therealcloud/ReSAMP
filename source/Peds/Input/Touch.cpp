@@ -293,7 +293,7 @@ static float s_fStickRadius, s_fNubSize;               // the radius is 0 while 
 static rw::Texture* s_apTextures[std::size(s_aButtons) + std::size(s_apPictures)];
 
 // the render thread's
-static DrawnItem s_aDrawn[NUM_TOUCH_WIDGETS + 3];
+static DrawnItem s_aDrawn[NUM_TOUCH_WIDGETS + 9];
 static int32 s_nDrawn;
 
 static float ScreenWidth()
@@ -1031,7 +1031,16 @@ void CTouchInterface::BeforeRender()
         // the mobile game's running and swimming have no ring
         if (i == TOUCH_SPRINT && pTexture && strcmp(widget.pPicture, "accelerate") != 0)
             AddDrawn(widget.centre, widget.halfSize, GetPicture("hud_circle"), NULL, colour);
+        // the door's picture is half transparent with a grey ring, unlike the others
+        const bool bDoor = pTexture && strcmp(widget.pPicture, "enterandexit") == 0;
+        if (bDoor)
+        {
+            AddDrawn(widget.centre, widget.halfSize, pTexture, NULL, colour);
+            AddDrawn(widget.centre, widget.halfSize, pTexture, NULL, colour);
+        }
         AddDrawn(widget.centre, widget.halfSize, pTexture ? pTexture : GetPicture("hud_circle"), pTexture ? NULL : s_aButtons[i - TOUCH_FIRST_BUTTON].pLabel, colour);
+        if (bDoor)
+            AddDrawn(widget.centre, widget.halfSize, GetPicture("hud_circle"), NULL, colour);
     }
 
     if (s_fStickRadius > 0.0f && !bHidden)
