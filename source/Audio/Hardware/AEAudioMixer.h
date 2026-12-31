@@ -162,8 +162,9 @@ public:
     {
         return m_pDevice != NULL;
     }
-    void SetMuted(bool bMuted);            // muted, everything plays on (buffers play out, the stream drains) but the output is silence
-    void SetHrtf(bool bOn);                // the device is reset with it, the sources staying
+    void SetMuted(bool bMuted);              // muted, everything plays on (buffers play out, the stream drains) but the output is silence
+    void SetPaused(bool bPaused);            // the device stops: nothing's mixed, the buffers' cursors stand still
+    void SetHrtf(bool bOn);                  // the device is reset with it, the sources staying
     // on the game thread: a change of the system's default device moves the output to it, the sources, buffers and
     // reverb going along
     void Service();

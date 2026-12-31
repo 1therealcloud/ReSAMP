@@ -781,9 +781,9 @@ void ProcessInBackground()
     if (gGameState != GS_PLAYING_GAME || !bRWInitialised)
         return;
     NetGameProcessInBackground();
-    // a frame nobody sees: the models that wait are loaded, the gpu frees what's gone
-    if (++s_nTurn % 10 == 0)
-        RsEventHandler(rsIDLE, (void*)TRUE);
+    // a frame that isn't drawn: the models that wait are loaded, the gpu frees what's gone
+    if (++s_nTurn % 20 == 0)
+        RsEventHandler(rsIDLE, (void*)FALSE);
     if (s_bKeptRunning && !CNetClient::IsConnected())
         KeepRunning(false);
 }
@@ -799,11 +799,14 @@ bool SDLCALL EventWatch(void* userdata, SDL_Event* event)
     {
         gOnScreen = false;
         WindowFocused(false);
+        // mixing silence takes most of the cpu there and keeps the phone awake
+        AEAudioMixer.SetPaused(true);
         EnterBackground();
     }
     else if (event->type == SDL_EVENT_WILL_ENTER_FOREGROUND)
     {
         gOnScreen = true;
+        AEAudioMixer.SetPaused(false);
         LeaveBackground();
     }
 #endif

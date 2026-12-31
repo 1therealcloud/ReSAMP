@@ -626,6 +626,16 @@ void CAEAudioMixer::SetUnderwaterReverb()
 }
 
 // the listener's gain doesn't reach the reverb's tail, the slot is muted too
+void CAEAudioMixer::SetPaused(bool bPaused)
+{
+    if (!m_pDevice)
+        return;
+    if (bPaused)
+        alcDevicePauseSOFT((ALCdevice*)m_pDevice);
+    else
+        alcDeviceResumeSOFT((ALCdevice*)m_pDevice);
+}
+
 void CAEAudioMixer::SetMuted(bool bMuted)
 {
     if (!m_pContext)
