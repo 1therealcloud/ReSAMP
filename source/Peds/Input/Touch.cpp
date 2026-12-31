@@ -125,7 +125,7 @@ struct TouchButton
 // from TOUCH_FIRST_BUTTON
 static const TouchButton s_aButtons[] = {
     {{607, 246, TOUCH_MEDIUM}, {600, 251, TOUCH_LARGE}, VEHICLE_ENTER_EXIT, "enterandexit", "F"},
-    {{554, 246, TOUCH_MEDIUM}, {606, 192, TOUCH_MEDIUM}, GROUP_CONTROL_FWD, NULL, "G"},
+    {{554, 246, TOUCH_MEDIUM}, {606, 192, TOUCH_MEDIUM}, GROUP_CONTROL_FWD, "enterandexit", "G"},
     {{607, 310, TOUCH_MEDIUM}, {599, 315, TOUCH_LARGE}, PED_FIREWEAPON, "punch", "HIT"},
     {{607, 310, TOUCH_MEDIUM}, {599, 315, TOUCH_LARGE}, -1, "hud_lockon", "AIM"},
     {{553, 310, TOUCH_MEDIUM}, {538, 315, TOUCH_LARGE}, PED_FIREWEAPON, "shoot", "FIRE"},
@@ -293,7 +293,7 @@ static float s_fStickRadius, s_fNubSize;               // the radius is 0 while 
 static rw::Texture* s_apTextures[std::size(s_aButtons) + std::size(s_apPictures)];
 
 // the render thread's
-static DrawnItem s_aDrawn[NUM_TOUCH_WIDGETS + 2];
+static DrawnItem s_aDrawn[NUM_TOUCH_WIDGETS + 3];
 static int32 s_nDrawn;
 
 static float ScreenWidth()
@@ -1028,6 +1028,9 @@ void CTouchInterface::BeforeRender()
 
         rw::Texture* pTexture = GetPicture(widget.pPicture);
         const CRGBA colour = IsDown(i) ? CRGBA(153, 204, 153, (uint8)widget.fAlpha) : CRGBA(255, 255, 255, (uint8)widget.fAlpha);
+        // the mobile game's running and swimming have no ring
+        if (i == TOUCH_SPRINT && pTexture && strcmp(widget.pPicture, "accelerate") != 0)
+            AddDrawn(widget.centre, widget.halfSize, GetPicture("hud_circle"), NULL, colour);
         AddDrawn(widget.centre, widget.halfSize, pTexture ? pTexture : GetPicture("hud_circle"), pTexture ? NULL : s_aButtons[i - TOUCH_FIRST_BUTTON].pLabel, colour);
     }
 
