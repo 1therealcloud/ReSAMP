@@ -5,10 +5,18 @@
 
 class CPed;
 
+struct NetActorAnimation
+{
+    char szLibrary[32], szName[32];
+    float fDelta;
+    bool bLoop, bLockX, bLockY, bFreeze;
+};
+
 struct NetActor
 {
     CPed* pPed;
     int iSkin;
+    NetActorAnimation animation;            // what it's in for good, no library for none. a new skin starts it again
     float fHealth;
     bool bInvulnerable;
 };
@@ -32,4 +40,5 @@ public:
     void SetFacingAngle(uint16 wActorID, float fAngle);
     void SetPos(uint16 wActorID, CVector vecPos);
     void SetHealth(uint16 wActorID, float fHealth);
+    void ShowLateSkins();            // the ones that came after their actors
 };

@@ -2,6 +2,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/PedAnims.h"
 #include "../Collision/ColPoint.h"
+#include "../ModelInfo/CustomModelSlots.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Scripts/Commands.h"
@@ -65,8 +66,28 @@ void CPed::WarpFromVehicle(CVector vecPos)
     Teleport(vecPos, false);
 }
 
+void CPed::SetServerSkin(int iBaseSkin, int iCustomSkin)
+{
+    SetSkin(LoadSkinModel(iBaseSkin, iCustomSkin));
+    m_nMissingSkin = GetMissingSkin(iBaseSkin, iCustomSkin);
+}
+
+bool CPed::ShowLateSkin()
+{
+    // a dead one would get up, its next skin comes with the respawn
+    if (!m_nMissingSkin || GetMissingSkin(0, m_nMissingSkin) || !IsAlive())
+        return false;
+    const int iModel = LoadSkinModel(0, m_nMissingSkin);
+    // the base's for a file that is no good
+    if (!CCustomModelSlots::IsCustomModel(iModel))
+        return false;
+    SetSkin(iModel);
+    return true;
+}
+
 void CPed::SetSkin(int iSkin)
 {
+    m_nMissingSkin = 0;
     if (!LoadModel(iSkin) || !IsValidPedModel(iSkin))
         return;
     if (m_nModelIndex == iSkin)

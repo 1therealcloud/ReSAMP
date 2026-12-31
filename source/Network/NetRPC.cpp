@@ -137,8 +137,11 @@ static void Apply(const SWorldPlayerAdd& call)
     }
     CPlayerPed* pPed = pRemote->GetPlayerPed();
     if (pPed)
+    {
+        pPed->m_nMissingSkin = GetMissingSkin(call.nSkin, call.nCustomSkin);
         for (int i = 0; i < NUM_WEAPON_SKILLS; i++)
             pPed->SetWeaponSkillLevel(i, call.aSkills[i]);
+    }
     if (call.nTeam != 0xFF)
         pRemote->SetTeam(call.nTeam);
     // npcs are fire and explosion proof (COMMAND_SET_CHAR_PROOFS 0 1 1 0 0)
@@ -589,8 +592,8 @@ static void Apply(const SCreateActor& call)
     CActorPool* pActorPool = pNetGame->GetActorPool();
     NEW_ACTOR actor = call.actor;
     actor.iSkinID = LoadSkinModel(call.actor.iSkinID, call.nCustomSkin);
-    if (pActorPool && actor.iSkinID >= 0)
-        pActorPool->New(&actor);
+    if (pActorPool && actor.iSkinID >= 0 && pActorPool->New(&actor))
+        pActorPool->GetAt(actor.wActorID)->m_nMissingSkin = GetMissingSkin(call.actor.iSkinID, call.nCustomSkin);
 }
 
 static void Apply(const SDestroyActor& call)

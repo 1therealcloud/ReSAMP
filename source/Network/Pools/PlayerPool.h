@@ -110,6 +110,7 @@ public:
     }
 
     CRemotePlayer* GetAt(uint16 wPlayerID);
+    void ShowLateSkins();                                  // the ones that came after their players
     CPed* GetRemotePlayerPed(uint16 wPlayerID);            // the ped of remote player wPlayerID, null when there is none
 
     const char* GetPlayerName(uint16 wPlayerID);

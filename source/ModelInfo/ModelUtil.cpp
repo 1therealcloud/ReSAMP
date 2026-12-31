@@ -82,6 +82,13 @@ int LoadSkinModel(int iBaseSkin, int iCustomSkin)
     return LoadModel(iBase) ? iBase : -1;
 }
 
+int GetMissingSkin(int iBaseSkin, int iCustomSkin)
+{
+    if (iCustomSkin == 0)
+        iCustomSkin = iBaseSkin;
+    return iCustomSkin >= NUM_STOCK_MODEL_INFOS && CCustomModelSlots::Find(iCustomSkin) < 0 ? iCustomSkin : 0;
+}
+
 static bool IsModelOfType(int iModel, int iType)
 {
     if (iModel < 0 || iModel >= NUM_MODEL_INFOS)

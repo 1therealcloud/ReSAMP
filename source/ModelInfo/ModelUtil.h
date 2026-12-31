@@ -9,6 +9,7 @@ int LoadLateObjectModel(int iServerModel, int iModel);            // the server'
 int GetSkinModel(int iBaseSkin, int iCustomSkin = 0);             // the base for a custom one that isn't here, -1 if that's no skin either
 int LoadObjectModel(int iServerModel);                            // loaded, -1 if even the question mark can't be
 int LoadSkinModel(int iBaseSkin, int iCustomSkin = 0);
+int GetMissingSkin(int iBaseSkin, int iCustomSkin);            // the server's id of the custom one the base stands in for, 0 if it doesn't
 
 bool IsValidPedModel(int iModel);
 bool IsValidVehicleModel(int iModel);

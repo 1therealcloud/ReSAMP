@@ -1157,7 +1157,7 @@ bool CLocalPlayer::Spawn()
     if (pPed->IsCuffed())
         pPed->SetCuffed(false);
 
-    pPed->SetSkin(LoadSkinModel(m_SpawnInfo.iSkin, m_iCustomSpawnSkin));
+    pPed->SetServerSkin(m_SpawnInfo.iSkin, m_iCustomSpawnSkin);
     pPed->ClearWeapons();
     // sa-mp's CPed::ResetDamageEntity
     pPed->LastDamagedWeaponType = -1;
@@ -1252,7 +1252,7 @@ void CLocalPlayer::HandleClassSelectionOutcome(bool bOutcome)
     if (pPed)
     {
         pPed->ClearWeapons();
-        pPed->SetSkin(LoadSkinModel(m_SpawnInfo.iSkin, m_iCustomSpawnSkin));
+        pPed->SetServerSkin(m_SpawnInfo.iSkin, m_iCustomSpawnSkin);
     }
     m_bClearedToSpawn = true;
 }

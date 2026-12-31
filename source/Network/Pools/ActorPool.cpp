@@ -83,8 +83,19 @@ uint16 CActorPool::FindIDFromGtaPtr(CPed* pGtaPed)
 void CActorPool::ApplyAnimation(uint16 wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
 {
     CPed* pPed = GetAt(wActorID);
-    if (pPed)
-        pPed->ApplyScriptAnimation(szAnimLib, szAnimName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
+    if (!pPed || !pPed->ApplyScriptAnimation(szAnimLib, szAnimName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime))
+        return;
+    NetActorAnimation& animation = m_aSlots[wActorID].animation;
+    animation = {};
+    if (!bFreeze && (!bLoop || iTime > 0))
+        return;
+    StrCopy(animation.szLibrary, szAnimLib);
+    StrCopy(animation.szName, szAnimName);
+    animation.fDelta = fDelta;
+    animation.bLoop = bLoop;
+    animation.bLockX = bLockX;
+    animation.bLockY = bLockY;
+    animation.bFreeze = bFreeze;
 }
 
 void CActorPool::ClearAnimations(uint16 wActorID)
@@ -93,6 +104,7 @@ void CActorPool::ClearAnimations(uint16 wActorID)
     if (!pPed)
         return;
     pPed->ClearTasksImmediately();
+    m_aSlots[wActorID].animation = {};
 }
 
 void CActorPool::SetFacingAngle(uint16 wActorID, float fAngle)
@@ -108,6 +120,20 @@ void CActorPool::SetPos(uint16 wActorID, CVector vecPos)
     CPed* pPed = GetAt(wActorID);
     if (pPed)
         pPed->TeleportTo(vecPos);
+}
+
+void CActorPool::ShowLateSkins()
+{
+    for (int i = 0; i <= GetLastId(); i++)
+    {
+        NetActor* pNet = GetSlot(i);
+        if (!pNet || !pNet->pPed || !pNet->pPed->ShowLateSkin())
+            continue;
+        pNet->iSkin = pNet->pPed->m_nModelIndex;
+        const NetActorAnimation& animation = pNet->animation;
+        if (animation.szLibrary[0])
+            pNet->pPed->ApplyScriptAnimation(animation.szLibrary, animation.szName, animation.fDelta, animation.bLoop, animation.bLockX, animation.bLockY, animation.bFreeze, 0);
+    }
 }
 
 void CActorPool::SetHealth(uint16 wActorID, float fHealth)

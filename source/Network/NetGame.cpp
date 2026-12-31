@@ -662,7 +662,9 @@ void CNetGame::SetVirtualWorld(int32 nWorld)
 
 void CNetGame::RefreshCustomModels()
 {
-    // sa-mp leaves the question marks
+    // sa-mp leaves the question marks and the base skins
+    m_pPlayerPool->ShowLateSkins();
+    m_pActorPool->ShowLateSkins();
     m_pObjectPool->RefreshCustomModels();
     m_pPickupPool->RefreshCustomModels();
     m_pTextDrawPool->RefreshCustomModels();

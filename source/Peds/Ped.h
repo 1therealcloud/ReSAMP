@@ -309,6 +309,7 @@ public:
     eMoveState m_eMoveStateAnim;
     float m_nHealth;
     float m_nMaxHealth;
+    int32 m_nMissingSkin = 0;            // the server's id of the skin that wasn't here when it was set
     float m_nArmour;
     CVector2D m_vecCurrentVelocity;
     float m_fCurrentHeading;
@@ -571,6 +572,8 @@ public:
     void TeleportTo(const CVector& vecPos);
     void WarpFromVehicle(CVector vecPos);
     void SetSkin(int iSkin);
+    void SetServerSkin(int iBaseSkin, int iCustomSkin);            // a custom one that isn't here yet comes with ShowLateSkin
+    bool ShowLateSkin();
     void RemoveFromVehicle();
     void PutIntoVehicle(CVehicle* pVehicle, int iSeat);
     void ExitVehicle();

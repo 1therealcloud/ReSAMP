@@ -217,6 +217,15 @@ void CPlayerPool::DeactivateAll()
     }
 }
 
+void CPlayerPool::ShowLateSkins()
+{
+    if (CPed* pPed = GetLocalPed())
+        pPed->ShowLateSkin();
+    for (int i = 0; i <= GetLastId(); i++)
+        if (CPed* pPed = GetRemotePlayerPed((uint16)i))
+            pPed->ShowLateSkin();
+}
+
 CPed* CPlayerPool::GetRemotePlayerPed(uint16 wPlayerID)
 {
     CRemotePlayer* pRemote = GetAt(wPlayerID);
