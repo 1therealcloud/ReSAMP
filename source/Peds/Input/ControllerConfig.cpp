@@ -14,6 +14,7 @@
 #include "../Player.h"
 #include "../PlayerPed.h"
 #include "Pad.h"
+#include "Touch.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -189,7 +190,7 @@ static bool IsInFirstPersonMode()
     return false;
 }
 
-static void FillState(const bool (&abDown)[NUM_OF_CONTROLLER_ACTIONS], CControllerState& state)
+static void FillState(const bool* abDown, CControllerState& state)
 {
     auto press = [&abDown](int32 action, int16& button) {
         if (abDown[action])
@@ -310,6 +311,21 @@ void CControllerConfigManager::AffectPad(bool bKeyboard)
         FillState(abDown[MOUSE], pPad->PCTempMouseState);
     if (abAny[JOY_STICK])
         FillState(abDown[JOY_STICK], pPad->PCTempJoyState);
+
+    // with the joypad's, the server gets the same keys
+    if (pPad->PCTempJoyState.CheckForInput())
+        CTouchInterface::PadUsed();
+    const bool* pTouched;
+    float fStickX, fStickY;
+    if (bKeyboard && CTouchInterface::GetActions(pTouched, fStickX, fStickY))
+    {
+        FillState(pTouched, pPad->PCTempJoyState);
+        if (fStickX != 0.0f || fStickY != 0.0f)
+        {
+            pPad->PCTempJoyState.LeftStickX = (int16)(fStickX * PAD_STICK_RANGE);
+            pPad->PCTempJoyState.LeftStickY = (int16)(fStickY * PAD_STICK_RANGE);
+        }
+    }
 }
 
 // the menu's own buttons, whatever they're bound to

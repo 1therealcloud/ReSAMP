@@ -183,6 +183,7 @@ void CHud::Initialise()
     }
 
     CTxdStore::PopCurrentTxd();
+    CTouchInterface::Initialise();
     ReInitialise();
 }
 
@@ -193,6 +194,7 @@ void CHud::Shutdown()
 
     for (i = 0; i < HUD_END; i++)
         Sprites[i].Delete();
+    CTouchInterface::Shutdown();
 
     hudTxdId = CTxdStore::FindTxdSlot("hud");
     CTxdStore::RemoveTxdSlot(hudTxdId);
@@ -704,6 +706,7 @@ void CHud::BeforeRender()
 
     if (CPlayerPed* pPlayerPed = FindPlayerPed())
         TakePlayer(pPlayerPed);
+    CTouchInterface::BeforeRender();
 }
 
 void CHud::DrawRadar()

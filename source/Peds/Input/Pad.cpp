@@ -19,6 +19,7 @@
 #include "../Tasks/TaskTypes.h"
 #include "ControllerConfig.h"
 #include "PadState.h"
+#include "Touch.h"
 
 #include <tracy/Tracy.hpp>
 
@@ -1617,6 +1618,7 @@ void CPad::Initialise()
 void CPad::UpdatePads()
 {
     ZoneScopedN("CPad::UpdatePads");
+    CTouchInterface::Update();
     const bool bNewMouse = Pads[0].UpdateMouse();
     CapturePad(0);
 

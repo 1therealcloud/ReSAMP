@@ -9,6 +9,8 @@
 #include "CmdWindow.h"
 #include "ScoreBoard.h"
 
+#include <SDL3/SDL.h>
+
 #include <string.h>
 
 CDialog* pDialog;
@@ -179,6 +181,15 @@ void CDialog::Recalc()
     m_pInput->SetSize(m_nWidth - 10, editHeight);
     int editFontOffset = (int)(m_pDialog->GetFont(0)->nHeight * 1.5f);
     m_pInput->SetLocation(5, contentHeight - editFontOffset - m_nButtonHeight - 24);
+#if defined(PLATFORM_ANDROID)
+    // the screen's keyboard takes the lower part, the input stays above it
+    if (m_nType == DIALOG_STYLE_INPUT || m_nType == DIALOG_STYLE_PASSWORD)
+    {
+        const int inputBottom = m_nHeight - editFontOffset - m_nButtonHeight - 24 + editHeight;
+        m_nY = SDL_min(m_nY, (int)(GuiScreenHeight() * 0.25f) - inputBottom);
+        m_pDialog->SetLocation(m_nX, m_nY);
+    }
+#endif
 }
 
 void CDialog::Draw()

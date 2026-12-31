@@ -4,6 +4,8 @@
 #include "../Core/Maths/Vector.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/_types.h"
+#include "../Peds/Input/Touch.h"
+#include "../Renderer/ScreenScale.h"
 
 #define NUM_RADAR_TRACES 175
 
@@ -15,8 +17,9 @@
 
 // the radar's place on the 640 x 448 screen that SCREEN_SCALE_X and SCREEN_SCALE_Y scale from: its left edge, its top
 // as a distance up from the screen's bottom, and its size
-#define RADAR_LEFT 40.0f
-#define RADAR_TOP_FROM_BOTTOM 104.0f
+// the touch screen's left stick is there, so the radar is at the top, as the mobile game's
+#define RADAR_LEFT (CTouchInterface::IsEnabled() ? 30.0f : 40.0f)
+#define RADAR_TOP_FROM_BOTTOM (CTouchInterface::IsEnabled() ? CDraw::GetScreenHeight() / ScreenScale() - 12.0f : 104.0f)
 #define RADAR_HEIGHT 76.0f            // round, as many pixels wide as high under HUD_SCALE_X, where the original was 94 wide
 #define RADAR_WIDTH (RADAR_HEIGHT / SCREEN_UNIT_ASPECT)
 

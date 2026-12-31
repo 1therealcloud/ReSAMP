@@ -14,6 +14,7 @@
 #include "../../GUI/Gui.h"
 #include "../../GUI/Menu/ExtraSettings.h"
 #include "../../Peds/Input/Pad.h"
+#include "../../Peds/Input/Touch.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Renderer/Color.h"
@@ -765,6 +766,7 @@ void Render2dStuff()
     AudioEngine.DisplayRadioStationName();
 
     CHud::Draw();
+    CTouchInterface::Draw();
 
     OnscreenTimer.ProcessForDisplay();
     CMessages::Display(true);

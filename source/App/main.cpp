@@ -207,8 +207,8 @@ rw::bool32 RsInitialize()
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
     // the back button is escape, not the way out
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
-    // text input is always on here, the keyboard would cover the screen for good
-    SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0");
+    // with the text input, which Events.cpp has on only while something is typed
+    SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "1");
 #endif
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
@@ -425,7 +425,9 @@ static int GameMain(void* instance)
 #endif
     SDL_AddEventWatch(EventWatch, NULL);
     // the gui's typing: sdl's text input, on for as long as the game runs as TranslateMessage's WM_CHARs were
+#if !defined(PLATFORM_ANDROID)            // it would bring the screen's keyboard up, Events.cpp does it when there's an input
     SDL_StartTextInput(gWindow);
+#endif
 
 #if defined(PLATFORM_WINDOWS)
     SDL_WaitThread(s_displayModesThread, NULL);

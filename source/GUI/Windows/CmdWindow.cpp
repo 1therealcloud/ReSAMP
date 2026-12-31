@@ -1,5 +1,6 @@
 #include "CmdWindow.h"
 
+#include "../../Peds/Input/Touch.h"
 #include "../ClientConfig.h"
 #include "../DXUT/DXUTGui.h"
 #include "../DXUT/FontRender.h"
@@ -81,9 +82,10 @@ void CCmdWindow::ResetLayout()
     if (width > 800)
         width = 800;
     int bottom = pChatWindow ? pChatWindow->m_nWindowBottom : 0;
-    m_pEditbox->SetLocation(40, bottom);
+    const int left = CTouchInterface::GetChatLeft();
+    m_pEditbox->SetLocation(left + 40, bottom);
     m_pEditbox->SetSize(width, 14 - (int)(m_pGameUi->GetFont(0)->nHeight * -1.5f));
-    m_pGameUi->SetSize(width + 100, bottom + 50);
+    m_pGameUi->SetSize(left + width + 100, bottom + 50);
 }
 
 void CCmdWindow::Close()

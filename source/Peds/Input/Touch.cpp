@@ -1,0 +1,964 @@
+#include "Touch.h"
+
+#include "../../App/Internal.h"
+#include "../../Core/Console.h"
+#include "../../Core/Maths/Maths.h"
+#include "../../Core/Timer.h"
+#include "../../FrontEnd/Frontend.h"
+#include "../../FrontEnd/Hud.h"
+#include "../../FrontEnd/Radar.h"
+#include "../../GUI/Gui.h"
+#include "../../GUI/Menu/ImGuiMenu.h"
+#include "../../GUI/Windows/ScoreBoard.h"
+#include "../../ModelInfo/ModelIds.h"
+#include "../../ModelInfo/VehicleModelInfo.h"
+#include "../../Renderer/Font.h"
+#include "../../Renderer/RwStuff/MobileTextures.h"
+#include "../../Renderer/ScreenScale.h"
+#include "../../Renderer/Sprite2d.h"
+#include "../../Vehicles/Vehicle.h"
+#include "../../World/Camera/Camera.h"
+#include "../../World/Pools.h"
+#include "../PedIntelligence.h"
+#include "../PlayerPed.h"
+#include "ControllerConfig.h"
+
+#include <algorithm>
+#include <iterator>
+#include <string.h>
+
+// the numbers are the mobile game's, its places are on a 640 x 448 screen: a centre and a half size
+#define TOUCH_MAX_FINGERS 8
+#define TOUCH_BUTTON_MARGIN 1.2f               // a touch beside a button still counts in its enlarged area
+#define TOUCH_SWIPE_DISTANCE 0.015f            // of the screen's width
+#define TOUCH_DOUBLE_TAP_TIME 330
+#define TOUCH_HOLD_TIME 500
+#define TOUCH_HOLD_DISTANCE 10.0f
+#define TOUCH_FADE_SPEED 768.0f            // alpha a second
+#define TOUCH_MOVE_RADIUS 0.45f            // the sticks' of their area's width
+#define TOUCH_STEER_RADIUS 0.275f
+#define TOUCH_NUB_SIZE 0.15f
+#define TOUCH_WIDE_ASPECT 1.5f              // narrower screens have a layout of their own
+#define TOUCH_PULSE_TIME 100                // a tap's press, long enough for the server's sync to see it
+#define TOUCH_LOOK_SPEED 1150.0f            // the mouse's movement for a swipe over the whole width
+#define TOUCH_ENTER_RANGE 10.0f             // a vehicle this near is in the enter button's picture
+
+enum eTouchWidget
+{
+    // the areas are under the buttons
+    TOUCH_LOOK,
+    TOUCH_MOVE,
+    TOUCH_STEER,
+    TOUCH_RADIO,
+    TOUCH_PLAYER_INFO,
+    TOUCH_RADAR,
+    TOUCH_FIRST_BUTTON,
+
+    TOUCH_ENTER_CAR = TOUCH_FIRST_BUTTON,
+    TOUCH_PASSENGER,
+    TOUCH_ATTACK,
+    TOUCH_TARGET,
+    TOUCH_SHOOT,
+    TOUCH_SHOOT_ALT,
+    TOUCH_SPRINT,
+    TOUCH_JETPACK_DOWN,
+    TOUCH_ZOOM_IN,
+    TOUCH_ZOOM_OUT,
+    TOUCH_ACCELERATE,
+    TOUCH_BRAKE,
+    TOUCH_HANDBRAKE,
+    TOUCH_STEER_LEFT,
+    TOUCH_STEER_RIGHT,
+    TOUCH_VEHICLE_LEFT,
+    TOUCH_VEHICLE_RIGHT,
+    TOUCH_VEHICLE_SHOOT,
+    TOUCH_VEHICLE_SHOOT_ALT,
+    TOUCH_NOZZLE_UP,
+    TOUCH_NOZZLE_DOWN,
+    TOUCH_HORN,
+    TOUCH_CAMERA,
+    // sa-mp's, the mobile game has none
+    TOUCH_CHAT,
+    TOUCH_YES,
+    TOUCH_NO,
+    TOUCH_GROUP_BACK,
+    TOUCH_WALK,
+    TOUCH_ACTION,
+    TOUCH_SUBMISSION,
+
+    NUM_TOUCH_WIDGETS
+};
+
+enum eTouchSize
+{
+    TOUCH_SMALLER,
+    TOUCH_SMALL,
+    TOUCH_MEDIUM,
+    TOUCH_LARGE,
+    TOUCH_LARGER,
+};
+
+struct TouchPlace
+{
+    int16 x, y;
+    eTouchSize size;
+};
+
+struct TouchButton
+{
+    TouchPlace wide, narrow;
+    int32 action;                    // -1 for the ones that do something else
+    const char* pTexture;            // NULL: a circle with the label
+    const char* pLabel;
+};
+
+// from TOUCH_FIRST_BUTTON
+static const TouchButton s_aButtons[] = {
+    {{607, 246, TOUCH_MEDIUM}, {600, 251, TOUCH_LARGE}, VEHICLE_ENTER_EXIT, "enterandexit", "F"},
+    {{554, 246, TOUCH_MEDIUM}, {606, 192, TOUCH_MEDIUM}, GROUP_CONTROL_FWD, NULL, "G"},
+    {{607, 310, TOUCH_MEDIUM}, {599, 315, TOUCH_LARGE}, PED_FIREWEAPON, "punch", "HIT"},
+    {{607, 310, TOUCH_MEDIUM}, {599, 315, TOUCH_LARGE}, -1, "hud_lockon", "AIM"},
+    {{553, 310, TOUCH_MEDIUM}, {538, 315, TOUCH_LARGE}, PED_FIREWEAPON, "shoot", "FIRE"},
+    {{31, 247, TOUCH_MEDIUM}, {37, 240, TOUCH_LARGE}, PED_FIREWEAPON, "leftshoot", "FIRE"},
+    {{603, 381, TOUCH_LARGE}, {598, 383, TOUCH_LARGER}, PED_SPRINT, "sprint", "RUN"},
+    {{541, 381, TOUCH_LARGE}, {529, 383, TOUCH_LARGER}, PED_JUMPING, "brake", "DOWN"},
+    {{614, 143, TOUCH_SMALL}, {606, 139, TOUCH_SMALL}, PED_SNIPER_ZOOM_IN, "hud_plus", "+"},
+    {{614, 191, TOUCH_SMALL}, {606, 192, TOUCH_SMALL}, PED_SNIPER_ZOOM_OUT, "hud_minus", "-"},
+    {{602, 380, TOUCH_LARGE}, {598, 383, TOUCH_LARGER}, VEHICLE_ACCELERATE, "accelerate", "GAS"},
+    {{541, 381, TOUCH_LARGE}, {529, 383, TOUCH_LARGER}, VEHICLE_BRAKE, "brake", "BRAKE"},
+    {{607, 310, TOUCH_MEDIUM}, {601, 315, TOUCH_LARGE}, VEHICLE_HANDBRAKE, "handbrake", "HAND"},
+    {{36, 380, TOUCH_LARGE}, {41, 383, TOUCH_LARGER}, VEHICLE_STEER_LEFT, "hud_left", "<"},
+    {{99, 381, TOUCH_LARGE}, {111, 383, TOUCH_LARGER}, VEHICLE_STEER_RIGHT, "hud_right", ">"},
+    {{42, 389, TOUCH_MEDIUM}, {41, 389, TOUCH_LARGE}, VEHICLE_LOOKLEFT, "leftshoot", "<"},
+    {{97, 389, TOUCH_MEDIUM}, {106, 389, TOUCH_LARGE}, VEHICLE_LOOKRIGHT, "shoot", ">"},
+    {{554, 310, TOUCH_MEDIUM}, {538, 315, TOUCH_LARGE}, VEHICLE_FIREWEAPON, "shoot", "FIRE"},
+    {{554, 245, TOUCH_MEDIUM}, {538, 249, TOUCH_LARGE}, VEHICLE_FIREWEAPON_ALT, "hud_rockets", "FIRE2"},
+    {{500, 245, TOUCH_MEDIUM}, {476, 249, TOUCH_LARGE}, VEHICLE_TURRETUP, "menu_up", "UP"},
+    {{500, 310, TOUCH_MEDIUM}, {476, 315, TOUCH_LARGE}, VEHICLE_TURRETDOWN, "menu_down", "DOWN"},
+    {{614, 191, TOUCH_SMALL}, {606, 139, TOUCH_MEDIUM}, VEHICLE_HORN, "horn", "H"},
+    {{613, 143, TOUCH_SMALL}, {606, 192, TOUCH_MEDIUM}, CAMERA_CHANGE_VIEW_ALL_SITUATIONS, "cam-toggle", "V"},
+    {{20, 124, TOUCH_SMALLER}, {20, 124, TOUCH_SMALLER}, -1, NULL, "T"},
+    {{52, 124, TOUCH_SMALLER}, {55, 124, TOUCH_SMALLER}, CONVERSATION_YES, NULL, "Y"},
+    {{84, 124, TOUCH_SMALLER}, {90, 124, TOUCH_SMALLER}, CONVERSATION_NO, NULL, "N"},
+    {{20, 166, TOUCH_SMALLER}, {20, 164, TOUCH_SMALLER}, GROUP_CONTROL_BWD, NULL, "H"},
+    {{52, 166, TOUCH_SMALLER}, {55, 164, TOUCH_SMALLER}, PED_WALK, NULL, "ALT"},
+    {{84, 166, TOUCH_SMALLER}, {90, 164, TOUCH_SMALLER}, PED_ANSWER_PHONE, NULL, "TAB"},
+    {{20, 166, TOUCH_SMALLER}, {20, 164, TOUCH_SMALLER}, TOGGLE_SUBMISSIONS, NULL, "2"},
+};
+static_assert(std::size(s_aButtons) == NUM_TOUCH_WIDGETS - TOUCH_FIRST_BUTTON, "a place for each button");
+
+static const float s_aButtonSizes[] = {14.0f, 17.0f, 24.0f, 29.0f, 32.0f};
+
+// the pictures that take a button's place, after the buttons' own ones
+static const char* const s_apPictures[] = {
+    "hud_circle",
+    "hud_analognub",
+    "hud_car",
+    "hud_bike",
+    "hud_bicycle",
+    "hud_boat",
+    "hud_chopper",
+    "hud_plane",
+    "hud_monstertruck",
+    "hud_train",
+    "hud_trailer",
+    "hud_nitro",
+    "hud_swim",
+    "hud_dive",
+    "hud_parachute",
+    "hud_drop_jetpack",
+    "hud_x",
+    "hud_left",
+    "hud_right",
+    // the weapons'
+    "brassknuckle",
+    "hud_golfclub",
+    "hud_nightstick",
+    "hud_knife",
+    "hud_bat",
+    "shovel",
+    "hud_poolcue",
+    "hud_katana",
+    "hud_chainsaw",
+    "hud_dildo1",
+    "hud_dildo2",
+    "hud_flowers",
+    "hud_cane",
+    "hud_throw",
+    "hud_teargas",
+    "flamethrower",
+    "hud_detonator",
+    "hud_spraycan",
+    "hud_extinguisher",
+    "goggles",
+};
+
+static const char* GetWeaponPicture(eWeaponType type)
+{
+    static const char* const s_apMelee[] = {"punch",       "brassknuckle", "hud_golfclub", "hud_nightstick", "hud_knife",  "hud_bat",    "shovel",
+                                            "hud_poolcue", "hud_katana",   "hud_chainsaw", "hud_dildo1",     "hud_dildo1", "hud_dildo2", "hud_dildo2",
+                                            "hud_flowers", "hud_cane",     "hud_throw",    "hud_teargas",    "hud_throw"};
+    if (type >= 0 && type < (int32)std::size(s_apMelee))
+        return s_apMelee[type];
+    switch (type)
+    {
+        case WEAPONTYPE_FLAMETHROWER:
+            return "flamethrower";
+        case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
+            return "hud_throw";
+        case WEAPONTYPE_DETONATOR:
+            return "hud_detonator";
+        case WEAPONTYPE_SPRAYCAN:
+            return "hud_spraycan";
+        case WEAPONTYPE_EXTINGUISHER:
+            return "hud_extinguisher";
+        case WEAPONTYPE_NIGHTVISION:
+        case WEAPONTYPE_INFRARED:
+            return "goggles";
+        case WEAPONTYPE_PARACHUTE:
+            return "hud_parachute";
+        default:
+            return "shoot";
+    }
+}
+
+struct Finger
+{
+    SDL_FingerID id;
+    int32 widget;            // where it began, -1 for a finger nothing takes
+    CVector2D pos;
+    CVector2D anchor;
+    Uint64 startTime;
+    bool bMoved;            // it left the hold's distance
+};
+
+struct Widget
+{
+    bool bShown;
+    CVector2D centre;
+    CVector2D halfSize;
+    float fAlpha;
+    const char* pPicture;
+    Uint64 lastTap;
+};
+
+struct DrawnItem
+{
+    CRect rect;
+    rw::Texture* pTexture;
+    const char* pLabel;
+    CRGBA colour;
+};
+
+#if defined(PLATFORM_ANDROID)
+#define TOUCH_DEFAULT true
+#else
+#define TOUCH_DEFAULT false
+#endif
+static CConVar<bool> s_touch("cl_touch", TOUCH_DEFAULT, "The mobile game's buttons on a touch screen", CVAR_SAVE | CVAR_OPTION | CVAR_RESTART);
+static CConVar<int32> s_steering("cl_touch_steering", 0, 0, 1, "Steering on a touch screen: 0 a stick, 1 two buttons", CVAR_SAVE);
+static CConVar<float> s_lookSpeed("cl_touch_look", 1.0f, 0.1f, 5.0f, "How far a swipe turns the camera", CVAR_SAVE);
+
+static bool s_bEnabled;
+static bool s_bPadUsed;
+static bool s_bAiming;
+static Finger s_aFingers[TOUCH_MAX_FINGERS];
+static int32 s_nFingers;
+static Widget s_aWidgets[NUM_TOUCH_WIDGETS];
+static CVector2D s_look;            // the camera's movement since the last update, in widths
+static float s_fPinch;              // two fingers going apart, in widths
+static bool s_abActions[NUM_OF_CONTROLLER_ACTIONS];
+static Uint64 s_aPulseEnd[NUM_OF_CONTROLLER_ACTIONS];
+static CVector2D s_stick;
+static bool s_bAny;
+static CVector2D s_stickCentre, s_stickNub;            // on the screen
+static float s_fStickRadius, s_fNubSize;               // the radius is 0 while it isn't held
+
+static rw::Texture* s_apTextures[std::size(s_aButtons) + std::size(s_apPictures)];
+
+// the render thread's
+static DrawnItem s_aDrawn[NUM_TOUCH_WIDGETS + 2];
+static int32 s_nDrawn;
+
+static float ScreenWidth()
+{
+    return (float)RsGlobal.screenWidth;
+}
+
+static float ScreenHeight()
+{
+    return (float)RsGlobal.screenHeight;
+}
+
+static bool IsWide()
+{
+    return ScreenWidth() / ScreenHeight() >= TOUCH_WIDE_ASPECT;
+}
+
+static rw::Texture* GetPicture(const char* pName)
+{
+    if (!pName)
+        return NULL;
+    for (size_t i = 0; i < std::size(s_aButtons); i++)
+    {
+        if (s_aButtons[i].pTexture && strcmp(s_aButtons[i].pTexture, pName) == 0)
+            return s_apTextures[i];
+    }
+    for (size_t i = 0; i < std::size(s_apPictures); i++)
+    {
+        if (strcmp(s_apPictures[i], pName) == 0)
+            return s_apTextures[std::size(s_aButtons) + i];
+    }
+    return NULL;
+}
+
+void CTouchInterface::Initialise()
+{
+    s_bEnabled = s_touch.Get();
+    if (!s_bEnabled || !CMobileTextures::IsActive())
+        return;
+    for (size_t i = 0; i < std::size(s_aButtons); i++)
+    {
+        // some share one
+        if (s_aButtons[i].pTexture && !GetPicture(s_aButtons[i].pTexture))
+            s_apTextures[i] = CMobileTextures::LoadControl(s_aButtons[i].pTexture);
+        else
+            s_apTextures[i] = NULL;
+    }
+    for (size_t i = 0; i < std::size(s_apPictures); i++)
+        s_apTextures[std::size(s_aButtons) + i] = CMobileTextures::LoadControl(s_apPictures[i]);
+}
+
+void CTouchInterface::Shutdown()
+{
+    for (rw::Texture*& pTexture : s_apTextures)
+    {
+        if (pTexture)
+            pTexture->destroy();
+        pTexture = NULL;
+    }
+}
+
+bool CTouchInterface::IsEnabled()
+{
+    return s_bEnabled;
+}
+
+static bool IsMenuUp()
+{
+    return FrontEndMenuManager.m_bMenuActive || CImGuiMenu::IsOpen() || gGameState != GS_PLAYING_GAME;
+}
+
+bool CTouchInterface::TakesFingers()
+{
+    return s_bEnabled && !IsMenuUp() && !GuiCursorVisible();
+}
+
+int32 CTouchInterface::GetChatLeft()
+{
+    return s_bEnabled ? (int32)(HUD_SCALE_X(RADAR_LEFT + RADAR_WIDTH) + HUD_SCALE_SQUARE(8.0f)) : 0;
+}
+
+void CTouchInterface::PadUsed()
+{
+    if (s_nFingers == 0)
+        s_bPadUsed = true;
+}
+
+static bool IsInside(const Widget& widget, const CVector2D& pos, float fMargin)
+{
+    return fabs(pos.x - widget.centre.x) <= widget.halfSize.x * fMargin && fabs(pos.y - widget.centre.y) <= widget.halfSize.y * fMargin;
+}
+
+// the buttons that a drag on turns the camera too, so one thumb can fire and aim
+static bool IsLookButton(int32 widget)
+{
+    return widget == TOUCH_SHOOT || widget == TOUCH_SHOOT_ALT || widget == TOUCH_VEHICLE_SHOOT;
+}
+
+// a finger may slide onto these from another button
+static bool IsSlideButton(int32 widget)
+{
+    return widget == TOUCH_SPRINT || widget == TOUCH_ACCELERATE || widget == TOUCH_BRAKE || widget == TOUCH_STEER_LEFT || widget == TOUCH_STEER_RIGHT;
+}
+
+static int32 FindWidget(const CVector2D& pos)
+{
+    int32 found = -1;
+    for (int32 i = 0; i < NUM_TOUCH_WIDGETS; i++)
+    {
+        if (s_aWidgets[i].bShown && IsInside(s_aWidgets[i], pos, 1.0f))
+            found = i;
+    }
+    if (found >= TOUCH_FIRST_BUTTON)
+        return found;
+
+    float fNearest = 0.0f;
+    int32 nearest = -1;
+    for (int32 i = TOUCH_FIRST_BUTTON; i < NUM_TOUCH_WIDGETS; i++)
+    {
+        if (!s_aWidgets[i].bShown || !IsInside(s_aWidgets[i], pos, TOUCH_BUTTON_MARGIN))
+            continue;
+        const float fDistance = (pos - s_aWidgets[i].centre).Magnitude();
+        if (nearest < 0 || fDistance < fNearest)
+        {
+            nearest = i;
+            fNearest = fDistance;
+        }
+    }
+    return nearest >= 0 ? nearest : found;
+}
+
+static bool IsDown(int32 widget)
+{
+    if (!s_aWidgets[widget].bShown)
+        return false;
+    for (int32 i = 0; i < s_nFingers; i++)
+    {
+        const Finger& finger = s_aFingers[i];
+        if (finger.widget == widget && (IsLookButton(widget) || IsInside(s_aWidgets[widget], finger.pos, TOUCH_BUTTON_MARGIN)))
+            return true;
+        if (IsSlideButton(widget) && finger.widget >= TOUCH_FIRST_BUTTON && !IsLookButton(finger.widget) && IsInside(s_aWidgets[widget], finger.pos, 1.0f))
+            return true;
+    }
+    return false;
+}
+
+static const Finger* GetFingerOf(int32 widget)
+{
+    for (int32 i = 0; i < s_nFingers; i++)
+    {
+        if (s_aFingers[i].widget == widget)
+            return &s_aFingers[i];
+    }
+    return NULL;
+}
+
+static void Pulse(int32 action)
+{
+    s_aPulseEnd[action] = SDL_GetTicks() + TOUCH_PULSE_TIME;
+}
+
+static void Pressed(int32 widget)
+{
+    const Uint64 now = SDL_GetTicks();
+    const bool bDoubleTap = now - s_aWidgets[widget].lastTap < TOUCH_DOUBLE_TAP_TIME;
+    s_aWidgets[widget].lastTap = bDoubleTap ? 0 : now;
+
+    if (widget >= TOUCH_FIRST_BUTTON && s_aButtons[widget - TOUCH_FIRST_BUTTON].action >= 0)
+        Pulse(s_aButtons[widget - TOUCH_FIRST_BUTTON].action);            // a tap that's over within a frame
+
+    if (widget == TOUCH_TARGET)
+        s_bAiming = !s_bAiming;
+    else if (widget == TOUCH_MOVE && bDoubleTap)
+        Pulse(PED_DUCK);
+    else if (widget == TOUCH_SPRINT && bDoubleTap)
+        Pulse(PED_JUMPING);
+}
+
+static void Released(const Finger& finger)
+{
+    const float fSwipe = finger.pos.x - finger.anchor.x;
+    const bool bSwiped = fabs(fSwipe) > ScreenWidth() * TOUCH_SWIPE_DISTANCE;
+
+    switch (finger.widget)
+    {
+        case TOUCH_PLAYER_INFO:
+            if (bSwiped)
+                Pulse(fSwipe < 0.0f ? PED_CYCLE_WEAPON_LEFT : PED_CYCLE_WEAPON_RIGHT);
+            else
+                CConsole::Execute("scoreboard");
+            break;
+        case TOUCH_RADIO:
+            if (bSwiped)
+                Pulse(fSwipe < 0.0f ? VEHICLE_RADIO_STATION_DOWN : VEHICLE_RADIO_STATION_UP);
+            break;
+        case TOUCH_RADAR:
+            FrontEndMenuManager.m_bWantsToOpenMenu = true;
+            break;
+        case TOUCH_CHAT:
+            CConsole::Execute("chat_open");
+            break;
+    }
+}
+
+void CTouchInterface::FingerEvent(const SDL_TouchFingerEvent& event)
+{
+    if (!s_bEnabled)
+        return;
+
+    const CVector2D pos(event.x * ScreenWidth(), event.y * ScreenHeight());
+    Finger* pFinger = std::find_if(s_aFingers, s_aFingers + s_nFingers, [&event](const Finger& finger) { return finger.id == event.fingerID; });
+    const bool bKnown = pFinger != s_aFingers + s_nFingers;
+
+    if (event.type == SDL_EVENT_FINGER_DOWN)
+    {
+        // the scoreboard's cursor is up with it, the place that opened it closes it
+        if (pScoreBoard && pScoreBoard->m_bToggle && !IsMenuUp() && IsInside(s_aWidgets[TOUCH_PLAYER_INFO], pos, 1.0f))
+        {
+            CConsole::Execute("scoreboard");
+            return;
+        }
+        if (bKnown || s_nFingers == TOUCH_MAX_FINGERS || !TakesFingers())
+            return;
+        s_bPadUsed = false;
+        Finger& finger = s_aFingers[s_nFingers++];
+        finger.id = event.fingerID;
+        finger.widget = FindWidget(pos);
+        finger.pos = finger.anchor = pos;
+        finger.startTime = SDL_GetTicks();
+        finger.bMoved = false;
+        if (finger.widget >= 0)
+            Pressed(finger.widget);
+        return;
+    }
+    if (!bKnown)
+        return;
+
+    if (pFinger->widget == TOUCH_LOOK || IsLookButton(pFinger->widget))
+    {
+        const Finger* pOther = NULL;
+        for (int32 i = 0; i < s_nFingers; i++)
+        {
+            if (&s_aFingers[i] != pFinger && s_aFingers[i].widget == TOUCH_LOOK && pFinger->widget == TOUCH_LOOK)
+                pOther = &s_aFingers[i];
+        }
+        if (pOther)
+            s_fPinch += ((pos - pOther->pos).Magnitude() - (pFinger->pos - pOther->pos).Magnitude()) / ScreenWidth();
+        else
+        {
+            s_look.x += (pos.x - pFinger->pos.x) / ScreenWidth();
+            s_look.y += (pos.y - pFinger->pos.y) / ScreenWidth();
+        }
+    }
+    pFinger->pos = pos;
+    if ((pos - pFinger->anchor).Magnitude() > TOUCH_HOLD_DISTANCE)
+        pFinger->bMoved = true;
+
+    if (event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED)
+    {
+        const Finger finger = *pFinger;
+        *pFinger = s_aFingers[--s_nFingers];
+        if (event.type == SDL_EVENT_FINGER_UP && finger.widget >= 0 && CTouchInterface::TakesFingers())
+            Released(finger);
+    }
+}
+
+static void PlaceArea(int32 widget, float x, float y, float fHalfWidth, float fHalfHeight)
+{
+    s_aWidgets[widget].centre = CVector2D(SCREEN_SCALE_X(x), SCREEN_SCALE_Y(y));
+    s_aWidgets[widget].halfSize = CVector2D(SCREEN_SCALE_X(fHalfWidth), SCREEN_SCALE_Y(fHalfHeight));
+}
+
+static void PlaceWidgets()
+{
+    PlaceArea(TOUCH_LOOK, 320.0f, 224.0f, 320.0f, 224.0f);
+    PlaceArea(TOUCH_MOVE, 120.0f, 348.0f, 120.0f, 100.0f);
+    PlaceArea(TOUCH_STEER, 130.0f, 338.0f, 130.0f, 90.0f);
+    PlaceArea(TOUCH_RADIO, 130.0f, 438.0f, 130.0f, 10.0f);
+    PlaceArea(TOUCH_PLAYER_INFO, 555.0f, IsWide() ? 70.0f : 62.0f, 75.0f, 45.0f);
+
+    Widget& radar = s_aWidgets[TOUCH_RADAR];
+    radar.halfSize = CVector2D(HUD_SCALE_X(RADAR_WIDTH) * 0.5f, HUD_SCALE_Y(RADAR_HEIGHT) * 0.5f);
+    radar.centre = CVector2D(HUD_SCALE_X(RADAR_LEFT) + radar.halfSize.x, ScreenHeight() - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + radar.halfSize.y);
+
+    // round ones, the width is what scales them
+    for (int32 i = TOUCH_FIRST_BUTTON; i < NUM_TOUCH_WIDGETS; i++)
+    {
+        const TouchPlace& place = IsWide() ? s_aButtons[i - TOUCH_FIRST_BUTTON].wide : s_aButtons[i - TOUCH_FIRST_BUTTON].narrow;
+        const float fSize = SCREEN_SCALE_X(s_aButtonSizes[place.size] * (IsWide() ? 0.85f : 1.0f));
+        s_aWidgets[i].centre = CVector2D(SCREEN_SCALE_X((float)place.x), SCREEN_SCALE_Y((float)place.y));
+        s_aWidgets[i].halfSize = CVector2D(fSize, fSize);
+        s_aWidgets[i].pPicture = s_aButtons[i - TOUCH_FIRST_BUTTON].pTexture;
+    }
+
+    // over the two steering buttons
+    if (s_steering.Get() == 1)
+    {
+        s_aWidgets[TOUCH_VEHICLE_LEFT].centre.y = SCREEN_SCALE_Y(310.0f);
+        s_aWidgets[TOUCH_VEHICLE_RIGHT].centre.y = SCREEN_SCALE_Y(310.0f);
+    }
+}
+
+static void Show(int32 widget)
+{
+    s_aWidgets[widget].bShown = true;
+}
+
+static void Show(int32 widget, const char* pPicture)
+{
+    s_aWidgets[widget].bShown = true;
+    s_aWidgets[widget].pPicture = pPicture;
+}
+
+// a weapon that fires from the hip or strikes, the others are aimed first
+static bool UsesAttackButton(eWeaponType type)
+{
+    return type <= WEAPONTYPE_MOLOTOV || type == WEAPONTYPE_FLAMETHROWER || (type >= WEAPONTYPE_REMOTE_SATCHEL_CHARGE && type <= WEAPONTYPE_EXTINGUISHER) ||
+           type == WEAPONTYPE_NIGHTVISION || type == WEAPONTYPE_INFRARED || type == WEAPONTYPE_PARACHUTE;
+}
+
+static const char* GetVehiclePicture(CVehicle* pVehicle)
+{
+    switch (pVehicle->GetVehicleType())
+    {
+        case VEHICLE_TYPE_MONSTERTRUCK:
+            return "hud_monstertruck";
+        case VEHICLE_TYPE_HELI:
+            return "hud_chopper";
+        case VEHICLE_TYPE_PLANE:
+            return "hud_plane";
+        case VEHICLE_TYPE_BOAT:
+            return "hud_boat";
+        case VEHICLE_TYPE_TRAIN:
+            return "hud_train";
+        case VEHICLE_TYPE_BIKE:
+            return "hud_bike";
+        case VEHICLE_TYPE_BMX:
+            return "hud_bicycle";
+        case VEHICLE_TYPE_TRAILER:
+            return "hud_trailer";
+        default:
+            return "hud_car";
+    }
+}
+
+static CVehicle* FindNearVehicle(const CVector& pos)
+{
+    CVehicle* pNearest = NULL;
+    float fNearest = TOUCH_ENTER_RANGE;
+    CVehiclePool& pool = CPools::GetVehiclePool();
+    for (int32 i = pool.GetSize() - 1; i >= 0; i--)
+    {
+        CVehicle* pVehicle = pool.GetSlot(i);
+        if (!pVehicle || pVehicle->GetStatus() == STATUS_WRECKED)
+            continue;
+        const float fDistance = (pVehicle->GetPosition() - pos).Magnitude();
+        if (fDistance < fNearest)
+        {
+            fNearest = fDistance;
+            pNearest = pVehicle;
+        }
+    }
+    return pNearest;
+}
+
+static bool IsScope()
+{
+    const int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+    return mode == CCam::MODE_SNIPER || mode == CCam::MODE_CAMERA;
+}
+
+static void ShowOnFoot(CPlayerPed* pPed)
+{
+    const eWeaponType weapon = pPed->GetWeapon()->m_eWeaponType;
+    const bool bSwimming = pPed->GetPedIntelligence()->GetTaskSwim() != NULL;
+    const bool bJetPack = pPed->GetPedIntelligence()->GetTaskJetPack() != NULL;
+
+    Show(TOUCH_MOVE);
+
+    if (bSwimming || UsesAttackButton(weapon))
+        s_bAiming = false;
+    if (bSwimming)
+        Show(TOUCH_ATTACK, "hud_dive");
+    else if (UsesAttackButton(weapon))
+        Show(TOUCH_ATTACK, GetWeaponPicture(weapon));
+    else
+        Show(TOUCH_TARGET, s_bAiming ? "hud_x" : "hud_lockon");
+
+    if (s_bAiming)
+    {
+        Show(TOUCH_SHOOT);
+        Show(TOUCH_SHOOT_ALT);
+    }
+    if (IsScope())
+    {
+        Show(TOUCH_ZOOM_IN);
+        Show(TOUCH_ZOOM_OUT);
+        return;
+    }
+
+    if (bJetPack)
+    {
+        Show(TOUCH_SPRINT, "accelerate");
+        Show(TOUCH_JETPACK_DOWN);
+    }
+    else if (!s_bAiming)
+        Show(TOUCH_SPRINT, bSwimming ? "hud_swim" : "sprint");
+
+    CVehicle* pVehicle = FindNearVehicle(pPed->GetPosition());
+    if (bJetPack)
+        Show(TOUCH_ENTER_CAR, "hud_drop_jetpack");
+    else
+        Show(TOUCH_ENTER_CAR, pVehicle ? GetVehiclePicture(pVehicle) : "enterandexit");
+    if (pVehicle && !s_bAiming && !bSwimming && !bJetPack)
+        Show(TOUCH_PASSENGER);
+
+    Show(TOUCH_GROUP_BACK);
+    Show(TOUCH_WALK);
+    Show(TOUCH_ACTION);
+}
+
+static void ShowDriving(CPlayerPed* pPed, CVehicle* pVehicle)
+{
+    const int32 type = pVehicle->GetVehicleType();
+    const bool bAir = type == VEHICLE_TYPE_HELI || type == VEHICLE_TYPE_PLANE;
+
+    s_bAiming = false;
+    Show(TOUCH_ENTER_CAR, "enterandexit");
+    Show(TOUCH_CAMERA);
+    Show(TOUCH_RADIO);
+    Show(TOUCH_VEHICLE_SHOOT, pVehicle->m_nNitroBoosts > 0 ? "hud_nitro" : "shoot");
+    Show(TOUCH_HORN);
+    if (pVehicle->pDriver != pPed)
+        return;
+
+    Show(TOUCH_ACCELERATE);
+    Show(TOUCH_BRAKE);
+    Show(TOUCH_SUBMISSION);
+    // leaning and flying need the stick
+    if (s_steering.Get() == 1 && !bAir && type != VEHICLE_TYPE_BIKE && type != VEHICLE_TYPE_BMX)
+    {
+        Show(TOUCH_STEER_LEFT);
+        Show(TOUCH_STEER_RIGHT);
+    }
+    else
+        Show(TOUCH_STEER);
+
+    if (bAir)
+    {
+        // the rudder
+        Show(TOUCH_VEHICLE_LEFT, "hud_left");
+        Show(TOUCH_VEHICLE_RIGHT, "hud_right");
+        Show(TOUCH_VEHICLE_SHOOT_ALT);
+        if (pVehicle->GetModelIndex() == MODEL_HYDRA)
+        {
+            Show(TOUCH_NOZZLE_UP);
+            Show(TOUCH_NOZZLE_DOWN);
+        }
+        return;
+    }
+    Show(TOUCH_HANDBRAKE);
+
+    // the drive-by's
+    const CWeapon* pWeapon = &pPed->m_WeaponSlots[WEAPONSLOT_TYPE_SMG];
+    if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED && pWeapon->m_nAmmoTotal > 0)
+    {
+        Show(TOUCH_VEHICLE_LEFT);
+        Show(TOUCH_VEHICLE_RIGHT);
+    }
+}
+
+static void ShowWidgets()
+{
+    for (Widget& widget : s_aWidgets)
+        widget.bShown = false;
+    if (!CTouchInterface::TakesFingers() || s_bPadUsed || CTimer::m_UserPause)
+    {
+        s_bAiming = false;
+        return;
+    }
+
+    PlaceWidgets();
+    Show(TOUCH_LOOK);
+    Show(TOUCH_RADAR);
+    Show(TOUCH_PLAYER_INFO);
+    Show(TOUCH_CHAT);
+    Show(TOUCH_YES);
+    Show(TOUCH_NO);
+
+    CPlayerPed* pPed = FindPlayerPed();
+    if (!pPed || !pPed->IsAlive() || CPad::GetPad(0)->DisablePlayerControls || TheCamera.m_WideScreenOn)
+    {
+        s_bAiming = false;
+        return;
+    }
+    CVehicle* pVehicle = FindPlayerVehicle();
+    if (pVehicle)
+        ShowDriving(pPed, pVehicle);
+    else
+        ShowOnFoot(pPed);
+}
+
+static void UpdateStick()
+{
+    const bool bSteer = s_aWidgets[TOUCH_STEER].bShown;
+    const Finger* pFinger = GetFingerOf(bSteer ? TOUCH_STEER : TOUCH_MOVE);
+
+    s_stick = CVector2D(0.0f, 0.0f);
+    s_fStickRadius = 0.0f;
+    if (!pFinger || (!bSteer && !s_aWidgets[TOUCH_MOVE].bShown))
+        return;
+
+    // it's where the finger went down
+    const float fHalfWidth = s_aWidgets[pFinger->widget].halfSize.x;
+    s_fStickRadius = fHalfWidth * (bSteer ? TOUCH_STEER_RADIUS : TOUCH_MOVE_RADIUS);
+    s_fNubSize = fHalfWidth * TOUCH_NUB_SIZE;
+    s_stickCentre.x = CMaths::Max(pFinger->anchor.x, s_fStickRadius);
+    s_stickCentre.y = CMaths::Min(pFinger->anchor.y, ScreenHeight() - s_fStickRadius);
+
+    CVector2D offset = pFinger->pos - s_stickCentre;
+    const float fDistance = offset.Magnitude();
+    if (fDistance > s_fStickRadius)
+        offset = CVector2D(offset.x * s_fStickRadius / fDistance, offset.y * s_fStickRadius / fDistance);
+    s_stickNub = CVector2D(s_stickCentre.x + offset.x, s_stickCentre.y + offset.y);
+    s_stick = CVector2D(offset.x / s_fStickRadius, offset.y / s_fStickRadius);
+
+    // weaker round the middle
+    if (bSteer)
+    {
+        const float fSteer = fabs(s_stick.x);
+        s_stick.x *= fSteer < 0.35f ? fSteer * (0.7f / 0.35f) : 1.0f - (1.0f - fSteer) * (0.3f / 0.65f);
+    }
+}
+
+void CTouchInterface::Update()
+{
+    if (!s_bEnabled)
+        return;
+
+    ShowWidgets();
+    if (!TakesFingers())
+    {
+        s_nFingers = 0;
+        memset(s_aPulseEnd, 0, sizeof(s_aPulseEnd));
+    }
+
+    const Uint64 now = SDL_GetTicks();
+    for (int32 i = 0; i < NUM_OF_CONTROLLER_ACTIONS; i++)
+        s_abActions[i] = now < s_aPulseEnd[i];
+    for (int32 i = TOUCH_FIRST_BUTTON; i < NUM_TOUCH_WIDGETS; i++)
+    {
+        const int32 action = s_aButtons[i - TOUCH_FIRST_BUTTON].action;
+        if (action >= 0 && IsDown(i))
+            s_abActions[action] = true;
+    }
+    if (s_bAiming)
+        s_abActions[PED_LOCK_TARGET] = true;
+
+    // the drive-by looks to the side at once, and fires while it's held
+    if (s_aWidgets[TOUCH_HANDBRAKE].bShown)
+    {
+        for (int32 widget : {TOUCH_VEHICLE_LEFT, TOUCH_VEHICLE_RIGHT})
+        {
+            const Finger* pFinger = GetFingerOf(widget);
+            if (pFinger && IsDown(widget) && now - pFinger->startTime > TOUCH_HOLD_TIME)
+                s_abActions[VEHICLE_FIREWEAPON] = true;
+        }
+    }
+
+    // a still finger on the screen looks behind
+    const Finger* pLook = GetFingerOf(TOUCH_LOOK);
+    if (pLook && !pLook->bMoved && !s_bAiming && now - pLook->startTime > TOUCH_HOLD_TIME)
+    {
+        s_abActions[PED_LOOKBEHIND] = true;
+        s_abActions[VEHICLE_LOOKBEHIND] = true;
+    }
+
+    if (s_fPinch != 0.0f && s_aWidgets[TOUCH_ZOOM_IN].bShown)
+        Pulse(s_fPinch > 0.0f ? PED_SNIPER_ZOOM_IN : PED_SNIPER_ZOOM_OUT);
+    s_fPinch = 0.0f;
+
+    UpdateStick();
+    s_bAny = s_fStickRadius > 0.0f || std::find(s_abActions, s_abActions + NUM_OF_CONTROLLER_ACTIONS, true) != s_abActions + NUM_OF_CONTROLLER_ACTIONS;
+
+    gMouseDeltaX += s_look.x * TOUCH_LOOK_SPEED * s_lookSpeed.Get();
+    gMouseDeltaY += s_look.y * TOUCH_LOOK_SPEED * s_lookSpeed.Get();
+    s_look = CVector2D(0.0f, 0.0f);
+}
+
+bool CTouchInterface::GetActions(const bool*& pActions, float& fStickX, float& fStickY)
+{
+    pActions = s_abActions;
+    fStickX = s_stick.x;
+    fStickY = s_stick.y;
+    return s_bEnabled && s_bAny;
+}
+
+static void AddDrawn(const CVector2D& centre, const CVector2D& halfSize, rw::Texture* pTexture, const char* pText, const CRGBA& colour)
+{
+    DrawnItem& item = s_aDrawn[s_nDrawn++];
+    item.rect = CRect(centre.x - halfSize.x, centre.y - halfSize.y, centre.x + halfSize.x, centre.y + halfSize.y);
+    item.pTexture = pTexture;
+    item.pLabel = pText;
+    item.colour = colour;
+}
+
+void CTouchInterface::BeforeRender()
+{
+    s_nDrawn = 0;
+    if (!s_bEnabled)
+        return;
+
+    static Uint64 s_lastTime;
+    const Uint64 now = SDL_GetTicks();
+    const float fFade = CMaths::Min((now - s_lastTime) / 1000.0f, 0.1f) * TOUCH_FADE_SPEED;
+    s_lastTime = now;
+    const bool bHidden = IsMenuUp();
+
+    for (int32 i = TOUCH_FIRST_BUTTON; i < NUM_TOUCH_WIDGETS; i++)
+    {
+        Widget& widget = s_aWidgets[i];
+        widget.fAlpha = CMaths::Clamp(widget.fAlpha + (widget.bShown ? fFade : -fFade), 0.0f, 255.0f);
+        if (widget.fAlpha <= 0.0f || bHidden)
+            continue;
+
+        rw::Texture* pTexture = GetPicture(widget.pPicture);
+        const CRGBA colour = IsDown(i) ? CRGBA(153, 204, 153, (uint8)widget.fAlpha) : CRGBA(255, 255, 255, (uint8)widget.fAlpha);
+        AddDrawn(widget.centre, widget.halfSize, pTexture ? pTexture : GetPicture("hud_circle"), pTexture ? NULL : s_aButtons[i - TOUCH_FIRST_BUTTON].pLabel, colour);
+    }
+
+    if (s_fStickRadius > 0.0f && !bHidden)
+    {
+        const CRGBA white(255, 255, 255, 255);
+        AddDrawn(s_stickCentre, CVector2D(s_fStickRadius, s_fStickRadius), GetPicture("hud_circle"), NULL, white);
+        AddDrawn(s_stickNub, CVector2D(s_fNubSize, s_fNubSize), GetPicture("hud_analognub"), NULL, white);
+    }
+}
+
+void CTouchInterface::Draw()
+{
+    if (s_nDrawn == 0)
+        return;
+
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    for (int32 i = 0; i < s_nDrawn; i++)
+    {
+        const DrawnItem& item = s_aDrawn[i];
+        if (item.pTexture)
+        {
+            CSprite2d sprite;
+            sprite.mpTexture = item.pTexture;
+            sprite.Draw(item.rect, item.colour);
+            sprite.mpTexture = NULL;
+        }
+        else
+        {
+            const CVector2D centre((item.rect.left + item.rect.right) * 0.5f, (item.rect.top + item.rect.bottom) * 0.5f);
+            CSprite2d::DrawCircleAtNearClip(centre, item.rect.right - centre.x, CRGBA(item.colour.red / 4, item.colour.green / 4, item.colour.blue / 4, item.colour.alpha / 2), 32);
+        }
+    }
+
+    CFont::SetBackground(false, false);
+    CFont::SetProportional(true);
+    CFont::SetOrientation(FO_CENTRE);
+    CFont::SetCentreSize(ScreenWidth());
+    CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
+    CFont::SetEdge(1);
+    for (int32 i = 0; i < s_nDrawn; i++)
+    {
+        const DrawnItem& item = s_aDrawn[i];
+        if (!item.pLabel)
+            continue;
+        // a letter's height is 18 units of the scale
+        const float fHeight = (item.rect.top - item.rect.bottom) * (strlen(item.pLabel) > 2 ? 0.3f : 0.45f);
+        CFont::SetScale(fHeight / 36.0f, fHeight / 18.0f);
+        CFont::SetDropColor(CRGBA(0, 0, 0, item.colour.alpha));
+        CFont::SetColor(item.colour);
+        char label[8];
+        strcpy(label, item.pLabel);
+        CFont::PrintString((item.rect.left + item.rect.right) * 0.5f, (item.rect.top + item.rect.bottom - fHeight) * 0.5f, label);
+    }
+    CFont::SetEdge(0);
+    CFont::RenderFontBuffer();
+}

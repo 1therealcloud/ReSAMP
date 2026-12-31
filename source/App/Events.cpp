@@ -12,6 +12,7 @@
 #include "../GUI/WinTypes.h"
 #include "../Peds/Input/ControllerConfig.h"
 #include "../Peds/Input/Pad.h"
+#include "../Peds/Input/Touch.h"
 #include "../Plugins/PluginManager.h"
 #include "App.h"
 #include "Input/Binds.h"
@@ -493,6 +494,43 @@ static void HandleMouseWheel(const SDL_MouseWheelEvent& wheel)
     GuiMessage(WM_MOUSEWHEEL, wParam, point);
 }
 
+// sdl's mouse of the first finger: the menus' and the windows', the rest of the time the touch screen's buttons have the fingers
+static bool TakeTouchMouse(const SDL_Event& event)
+{
+    if (event.type == SDL_EVENT_MOUSE_MOTION)
+        return event.motion.which == SDL_TOUCH_MOUSEID && CTouchInterface::TakesFingers();
+    if (event.button.which != SDL_TOUCH_MOUSEID)
+        return false;
+
+    static bool s_bTaken;
+    if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+    {
+        s_bTaken = CTouchInterface::TakesFingers();
+        if (s_bTaken)
+            gMouseButtonsHeldOver |= SDL_BUTTON_MASK(event.button.button);
+        return s_bTaken;
+    }
+    gMouseButtonsHeldOver &= ~SDL_BUTTON_MASK(event.button.button);
+    return s_bTaken;
+}
+
+#if defined(PLATFORM_ANDROID)
+// the screen's keyboard is up while something is typed
+static void UpdateTextInput()
+{
+    static bool s_bWanted;
+    const bool bWanted = CImGuiMenu::WantsTextInput() || (pCmdWindow && pCmdWindow->IsActive()) ||
+                         (pDialog && pDialog->IsActive() && (pDialog->m_nType == DIALOG_STYLE_INPUT || pDialog->m_nType == DIALOG_STYLE_PASSWORD));
+    if (bWanted == s_bWanted)
+        return;
+    s_bWanted = bWanted;
+    if (bWanted)
+        SDL_StartTextInput(gWindow);
+    else
+        SDL_StopTextInput(gWindow);
+}
+#endif
+
 static bool s_menuWasOpen;
 
 // the imgui menu opened or closed: like sa-mp's scoreboard (cursor mode 3) the game keeps the keyboard, not the mouse.
@@ -601,12 +639,23 @@ static void HandleEvent(const SDL_Event& event)
 #endif
             break;
 
+        case SDL_EVENT_FINGER_DOWN:
+        case SDL_EVENT_FINGER_UP:
+        case SDL_EVENT_FINGER_MOTION:
+        case SDL_EVENT_FINGER_CANCELED:
+            CTouchInterface::FingerEvent(event.tfinger);
+            break;
+
         case SDL_EVENT_MOUSE_MOTION:
+            if (TakeTouchMouse(event))
+                break;
             HandleMouseMotion(event.motion);
             break;
 
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP:
+            if (TakeTouchMouse(event))
+                break;
             HandleMouseButton(event.button);
             break;
 
@@ -698,6 +747,9 @@ void ProcessEvents()
         MenuToggled();
     SetInputBlocked(CImGuiMenu::WantsTextInput(), CImGuiMenu::IsOpen());
     ApplyWindowOptions();
+#if defined(PLATFORM_ANDROID)
+    UpdateTextInput();
+#endif
 
     if (s_focusLostTicks && SDL_GetTicks() - s_focusLostTicks >= 150)
     {

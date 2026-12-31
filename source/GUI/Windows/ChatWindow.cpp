@@ -3,6 +3,7 @@
 #include "../../Core/Charset.h"
 #include "../../Core/Platform/platform.h"
 #include "../../FrontEnd/Messages.h"
+#include "../../Peds/Input/Touch.h"
 #include "../../Renderer/RwStuff/Setup.h"
 #include "../DXUT/DXUTGui.h"
 #include "../DXUT/FontRender.h"
@@ -103,7 +104,7 @@ void CChatWindow::UpdateScrollbar()
 {
     if (!m_pScrollbar)
         return;
-    m_pScrollbar->SetLocation(10, 40);
+    m_pScrollbar->SetLocation(CTouchInterface::GetChatLeft() + 10, 40);
     m_pScrollbar->SetSize(20, (m_nCharHeight + 1) * m_nPageSize - 60);
     m_pScrollbar->SetTrackRange(1, MAX_MESSAGES);
     m_pScrollbar->SetPageSize(m_nPageSize);
@@ -316,7 +317,8 @@ void CChatWindow::RenderEntry(const char* text, RECT rect, uint32 color)
 
 void CChatWindow::Render()
 {
-    RECT rect = {45, 10, 550, 110}, measure;
+    const int32 left = CTouchInterface::GetChatLeft();
+    RECT rect = {left + 45, 10, left + 550, 110}, measure;
     char stamp[65];
     if (m_pScrollbar->GetTrackPos() < 1)
         m_pScrollbar->SetTrackPos(1);
@@ -339,7 +341,7 @@ void CChatWindow::Render()
                 if (m_bTimestamps && stamp[0] && entry.prefix[0])
                 {
                     RenderEntry(stamp, rect, entry.textColor);
-                    rect.left = m_nTimestampWidth + 50;
+                    rect.left = left + m_nTimestampWidth + 50;
                 }
                 if (entry.prefix[0])
                 {
@@ -355,14 +357,14 @@ void CChatWindow::Render()
                 if (m_bTimestamps && stamp[0])
                 {
                     RenderEntry(stamp, rect, entry.textColor);
-                    rect.left = m_nTimestampWidth + 50;
+                    rect.left = left + m_nTimestampWidth + 50;
                 }
                 RenderEntry(entry.text, rect, entry.textColor);
                 break;
         }
         rect.top += m_nCharHeight + 1;
         rect.bottom = rect.top + m_nCharHeight + 1;
-        rect.left = 45;
+        rect.left = left + 45;
     }
     m_nWindowBottom = rect.bottom;
 }

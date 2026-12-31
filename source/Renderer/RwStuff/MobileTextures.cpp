@@ -585,6 +585,12 @@ rw::Texture* CMobileTextures::Load(const char* pName, const char* pTxdName, bool
     return bInterface ? LoadBitmap(pName) : NULL;
 }
 
+rw::Texture* CMobileTextures::LoadControl(const char* pName)
+{
+    const SEntry* pEntry = s_bActive ? FindEntry(s_databases[DB_MOBILE], CKeyGen::GetUppercaseKey(pName)) : NULL;
+    return pEntry ? LoadEntry(DB_MOBILE, pEntry, pName) : NULL;
+}
+
 rw::Texture* CMobileTextures::Load(uint32 nameKey)
 {
     if (!s_bActive)

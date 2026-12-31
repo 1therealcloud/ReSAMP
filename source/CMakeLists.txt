@@ -374,6 +374,7 @@ target_sources(gta_sa PRIVATE
 	App/Events.cpp
 	App/Input/Keyboard.cpp
 	Peds/Input/PadState.cpp
+	Peds/Input/Touch.cpp
 	App/Skeleton.cpp
 	Scripts/ScriptConsole.cpp
 	Scripts/CustomScript.cpp
