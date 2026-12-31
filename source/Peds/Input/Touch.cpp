@@ -124,7 +124,7 @@ struct TouchButton
 
 // from TOUCH_FIRST_BUTTON
 static const TouchButton s_aButtons[] = {
-    {{607, 246, TOUCH_MEDIUM}, {600, 251, TOUCH_LARGE}, VEHICLE_ENTER_EXIT, "enterandexit", "F"},
+    {{607, 246, TOUCH_MEDIUM}, {600, 251, TOUCH_LARGE}, VEHICLE_ENTER_EXIT, "hud_car", "F"},
     {{554, 246, TOUCH_MEDIUM}, {606, 192, TOUCH_MEDIUM}, GROUP_CONTROL_FWD, "enterandexit", "G"},
     {{607, 310, TOUCH_MEDIUM}, {599, 315, TOUCH_LARGE}, PED_FIREWEAPON, "punch", "HIT"},
     {{607, 310, TOUCH_MEDIUM}, {599, 315, TOUCH_LARGE}, -1, "hud_lockon", "AIM"},
@@ -293,7 +293,7 @@ static float s_fStickRadius, s_fNubSize;               // the radius is 0 while 
 static rw::Texture* s_apTextures[std::size(s_aButtons) + std::size(s_apPictures)];
 
 // the render thread's
-static DrawnItem s_aDrawn[NUM_TOUCH_WIDGETS + 9];
+static DrawnItem s_aDrawn[NUM_TOUCH_WIDGETS + 6];
 static int32 s_nDrawn;
 
 static float ScreenWidth()
@@ -787,7 +787,7 @@ static void ShowOnFoot(CPlayerPed* pPed)
     if (bJetPack)
         Show(TOUCH_ENTER_CAR, "hud_drop_jetpack");
     else
-        Show(TOUCH_ENTER_CAR, pVehicle ? GetVehiclePicture(pVehicle) : "enterandexit");
+        Show(TOUCH_ENTER_CAR, pVehicle ? GetVehiclePicture(pVehicle) : "hud_car");
     if (pVehicle && !s_bAiming && !bSwimming && !bJetPack)
         Show(TOUCH_PASSENGER);
 
@@ -801,7 +801,7 @@ static void ShowDriving(CPlayerPed* pPed, CVehicle* pVehicle)
     const bool bAir = type == VEHICLE_TYPE_HELI || type == VEHICLE_TYPE_PLANE;
 
     s_bAiming = false;
-    Show(TOUCH_ENTER_CAR, "enterandexit");
+    Show(TOUCH_ENTER_CAR, GetVehiclePicture(pVehicle));
     Show(TOUCH_CAMERA);
     Show(TOUCH_RADIO);
     Show(TOUCH_VEHICLE_SHOOT, pVehicle->m_nNitroBoosts > 0 ? "hud_nitro" : "shoot");
