@@ -171,7 +171,8 @@ void CPed::EnterVehicle(CVehicle* pVehicle, bool bPassenger)
         pTask = new CTaskComplexEnterCarAsPassengerTimed(pVehicle, 0, 3000, false);            // the opcode's seat -1 is the task's 0, any seat
     else
         pTask = new CTaskComplexEnterCarAsDriverTimed(pVehicle, 3000);
-    GetPedIntelligence()->AddTaskPrimary(pTask, false);
+    // by the event, it waits until the ped is done getting in or out
+    GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(pTask, false);
 }
 
 void CPed::ExtinguishPedAndVehicleFire()

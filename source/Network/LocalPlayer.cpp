@@ -1671,6 +1671,11 @@ void CLocalPlayer::ProcessPassengerEntry()
     if (!pVehicle || !((pVehicle->GetPosition() - GetViewPosition()).Magnitude() < PASSENGER_ENTRY_RANGE))
         return;
 
+    // not in the middle of getting in or out, only on the way to a door
+    CTask* pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
+    if (pTask && !pTask->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
+        return;
+
     // weapon parachute gets in the way
     if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
         pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
