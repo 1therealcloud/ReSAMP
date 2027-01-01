@@ -430,7 +430,7 @@ void CChatWindow::Draw()
     if (!m_pScrollbar)
         return;
     bool inputOpen = pCmdWindow && pCmdWindow->m_bEnabled;
-    if (!m_nMode || (m_pScrollbar->GetTrackPos() == MAX_MESSAGES - m_nShownLines && !inputOpen && !CTouchInterface::IsEnabled()))
+    if (!m_nMode || (m_pScrollbar->GetTrackPos() == MAX_MESSAGES - m_nShownLines && !inputOpen))
         m_pScrollbar->SetVisible(false);
     else
         m_pScrollbar->SetVisible(true);
