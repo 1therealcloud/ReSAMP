@@ -125,7 +125,7 @@ enum AssocGroupId
     ANIM_NUM_ASSOCGROUPS,
 };
 
-enum AnimationId
+enum AnimationId : int32
 {
     ANIM_STD_WALK,
     ANIM_STD_RUN,

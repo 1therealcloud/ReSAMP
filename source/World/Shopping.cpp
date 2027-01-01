@@ -17,6 +17,8 @@
 #include "World.h"
 #include "Zones.h"
 
+#include <SDL3/SDL_stdinc.h>
+
 #include <iterator>
 #include <stdlib.h>
 #include <string.h>
@@ -80,6 +82,7 @@ void CShopping::LoadPrices(const char* pSectionName)
     const bool bFound = FindSectionInSection(fid, "prices", pSectionName);
 
     char* pLine;
+    char* pRest = NULL;
     char* pItem;
     char* pPrice;
     char* pNameTag;
@@ -92,11 +95,11 @@ void CShopping::LoadPrices(const char* pSectionName)
         if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
             break;
 
-        pItem = strtok(pLine, " \t,");
+        pItem = SDL_strtok_r(pLine, " \t,", &pRest);
 
         ms_prices[ms_numPrices].key = GetKey(pItem, ms_priceSectionLoaded);
 
-        pNameTag = strtok(NULL, " \t,");
+        pNameTag = SDL_strtok_r(NULL, " \t,", &pRest);
         strncpy(ms_prices[ms_numPrices].nameTag, pNameTag, 8);
 
         // sa-mp: only the car mods' prices and name tags are used; the section's own fields (ammo, clothes model,
@@ -107,9 +110,9 @@ void CShopping::LoadPrices(const char* pSectionName)
         else if (ms_priceSectionLoaded == ClothesPrices || ms_priceSectionLoaded == HaircutPrices || ms_priceSectionLoaded == TattoosPrices)
             numSkipped += 2;
         for (int32 i = 0; i < numSkipped; i++)
-            strtok(NULL, " \t,");
+            SDL_strtok_r(NULL, " \t,", &pRest);
 
-        pPrice = strtok(NULL, " \t,");
+        pPrice = SDL_strtok_r(NULL, " \t,", &pRest);
 
         ms_prices[ms_numPrices].price = atoi(pPrice);
 
@@ -182,6 +185,7 @@ void CShopping::LoadShop(const char* pShopName)
     char sectionName[32];
     int32 key;
     char* pLine;
+    char* pRest = NULL;
 
     while (bFound && ms_numItemsInShop < (int32)std::size(ms_shopContents) && (pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
@@ -191,18 +195,18 @@ void CShopping::LoadShop(const char* pShopName)
         if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
             break;
 
-        pToken = strtok(pLine, " \t");
+        pToken = SDL_strtok_r(pLine, " \t", &pRest);
 
         if (!strcmp("type", pToken))
         {
-            pToken = strtok(NULL, " \t");
+            pToken = SDL_strtok_r(NULL, " \t", &pRest);
 
             StrCopy(sectionName, pToken);
             LoadPrices(sectionName);
         }
         else if (!strcmp("item", pToken))
         {
-            pToken = strtok(NULL, " \t");
+            pToken = SDL_strtok_r(NULL, " \t", &pRest);
             key = GetKey(pToken, ms_priceSectionLoaded);
 
             if (ms_priceSectionLoaded == CarModsPrices)
@@ -275,6 +279,7 @@ bool CShopping::FindSection(FILE* fid, const char* pSectionName)
     char* pToken;
     int32 inSection = 0;
     char* pLine;
+    char* pRest = NULL;
 
     while ((pLine = CFileMgr::LoadLine(fid)) != NULL)
     {
@@ -285,8 +290,8 @@ bool CShopping::FindSection(FILE* fid, const char* pSectionName)
         {
             inSection++;
 
-            pToken = strtok(pLine, seps);
-            pToken = strtok(NULL, seps);
+            pToken = SDL_strtok_r(pLine, seps, &pRest);
+            pToken = SDL_strtok_r(NULL, seps, &pRest);
 
             if (inSection == 1 && !StrICmp(pSectionName, pToken))
                 return true;

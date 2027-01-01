@@ -307,6 +307,8 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
 
             TotalNumberOfMapZones++;
             break;
+        default:
+            break;
     }
 }
 
@@ -339,6 +341,8 @@ bool CTheZones::DoesPointLieWithinZoneWithGivenName(const CVector* pPoint, uint6
                 }
             }
             break;
+        default:
+            break;
     }
 
     return false;
@@ -361,6 +365,8 @@ int16 CTheZones::FindZoneByLabelAndReturnIndex(char* FindLabel, eZoneType ZType)
                 if (CurrZone->InfoLabel == FindInt)
                     return FindIndex;
             }
+            break;
+        default:
             break;
     }
 

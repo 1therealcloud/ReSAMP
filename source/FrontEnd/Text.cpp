@@ -34,7 +34,7 @@ char gGxtString[GXT_STRING_LENGTH];
 
 char* GxtCharToAscii(const char* pInString)
 {
-    const char* pU = pInString;
+    const uint8* pU = (const uint8*)pInString;
     static char aStr[GXT_ASCII_STRING_LENGTH];
     int32 I = 0;
 

@@ -612,6 +612,8 @@ void CAEPedAudioEntity::HandlePedSwing(tAudioEvent AudioEvent, tAudioEvent Secon
             SwingSoundID = SND_GENRL_WEAPONS_WEAPON_SWIPE_FIST;
             fSwingFrequencyScaling = 0.84f;
             break;
+        default:
+            break;
     }
 
     switch (SecondaryAudioEvent)

@@ -99,6 +99,8 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(eWeaponType WeaponType, CPhysica
             ScratchSound.RegisterWithPhysicalEntity(pParentPhysical);
             AESoundManager.RequestNewSound(&ScratchSound);
             break;
+        default:
+            break;
     }
 }
 

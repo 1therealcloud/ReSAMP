@@ -276,6 +276,8 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
                                 pEntity->Add();
                             IncludeEntity(index, pEntity);
                             break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -407,6 +409,8 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
                             IncludeEntity(index, pEntity);
 
                             pIplDef->bb += pEntity->GetBoundRect();
+                            break;
+                        default:
                             break;
                     }
                 }

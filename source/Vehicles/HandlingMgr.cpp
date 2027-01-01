@@ -6,6 +6,8 @@
 #include "../World/Camera/Camera.h"
 #include "VehicleAnimGroupData.h"
 
+#include <SDL3/SDL_stdinc.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,6 +46,7 @@ void cHandlingDataMgr::LoadHandlingData()
 
     int veh;
     char* pLine;
+    char* pRest = NULL;
     tHandlingData* pHand = NULL;
     tBikeHandlingData* pBikeHand = NULL;
     tFlyingHandlingData* pFlyingHand = NULL;
@@ -63,7 +66,7 @@ void cHandlingDataMgr::LoadHandlingData()
             char seps[] = " \t";
             char* token;
 
-            token = strtok(pLine, seps);
+            token = SDL_strtok_r(pLine, seps, &pRest);
             do
             {
                 switch (count)
@@ -119,7 +122,7 @@ void cHandlingDataMgr::LoadHandlingData()
                         pBikeHand->fFrontBalanceMult = atof(token);
                         break;
                 }
-                token = strtok(NULL, seps);
+                token = SDL_strtok_r(NULL, seps, &pRest);
                 count++;
             }
             while (token);
@@ -131,7 +134,7 @@ void cHandlingDataMgr::LoadHandlingData()
             char seps[] = " \t";
             char* token;
 
-            token = strtok(pLine, seps);
+            token = SDL_strtok_r(pLine, seps, &pRest);
             do
             {
                 switch (count)
@@ -205,7 +208,7 @@ void cHandlingDataMgr::LoadHandlingData()
                         pFlyingHand->vecSpeedRes.z = atof(token);
                         break;
                 }
-                token = strtok(NULL, seps);
+                token = SDL_strtok_r(NULL, seps, &pRest);
                 count++;
             }
             while (token);
@@ -216,7 +219,7 @@ void cHandlingDataMgr::LoadHandlingData()
             char seps[] = " \t";
             char* token;
 
-            token = strtok(pLine, seps);
+            token = SDL_strtok_r(pLine, seps, &pRest);
             do
             {
                 switch (count)
@@ -269,7 +272,7 @@ void cHandlingDataMgr::LoadHandlingData()
                         pBoatHand->Look_L_R_CamHeight = atof(token);
                         break;
                 }
-                token = strtok(NULL, seps);
+                token = SDL_strtok_r(NULL, seps, &pRest);
                 count++;
             }
             while (token);
@@ -289,7 +292,7 @@ void cHandlingDataMgr::LoadHandlingData()
             float processDoorStartTimes[CVehicleAnimGroup::MAX_DOOR_TIMES];
             float processDoorStopTimes[CVehicleAnimGroup::MAX_DOOR_TIMES];
 
-            token = strtok(pLine, seps);
+            token = SDL_strtok_r(pLine, seps, &pRest);
             flags = 0;
             specialFlags = 0;
             do
@@ -420,7 +423,7 @@ void cHandlingDataMgr::LoadHandlingData()
                         specialFlags = atoi(token);
                         break;
                 }
-                token = strtok(NULL, seps);
+                token = SDL_strtok_r(NULL, seps, &pRest);
                 count++;
             }
             while (token);
@@ -438,7 +441,7 @@ void cHandlingDataMgr::LoadHandlingData()
             char seps[] = " \t";
             char* token;
 
-            token = strtok(pLine, seps);
+            token = SDL_strtok_r(pLine, seps, &pRest);
             do
             {
                 switch (count)
@@ -555,7 +558,7 @@ void cHandlingDataMgr::LoadHandlingData()
                         pHand->AnimGroup = atoi(token);
                         break;
                 }
-                token = strtok(NULL, seps);
+                token = SDL_strtok_r(NULL, seps, &pRest);
                 count++;
             }
             while (token);

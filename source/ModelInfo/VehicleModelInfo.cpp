@@ -21,6 +21,8 @@
 #include "ModelInfo.h"
 #include "TimeModelInfo.h"
 
+#include <SDL3/SDL_stdinc.h>
+
 #include <algorithm>
 #include <ctype.h>
 #include <math.h>
@@ -590,6 +592,7 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
 
     ModLoadingState loadingState = LOADING_NOTHING;
     char* pLine;
+    char* pRest = NULL;
     const char whitespace[] = " \t,";
     FILE* fd;
     char* pToken;
@@ -622,7 +625,7 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
             switch (loadingState)
             {
                 case LOADING_MODS:
-                    pToken = strtok(pLine, whitespace);
+                    pToken = SDL_strtok_r(pLine, whitespace, &pRest);
                     if (pToken)
                     {
                         int32 index = -1;
@@ -632,7 +635,7 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
                             break;
 
                         i = 0;
-                        for (pToken = strtok(NULL, whitespace); pToken; pToken = strtok(NULL, whitespace))
+                        for (pToken = SDL_strtok_r(NULL, whitespace, &pRest); pToken; pToken = SDL_strtok_r(NULL, whitespace, &pRest))
                         {
                             CAtomicModelInfo* pUpgradeInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &index);
                             if (!pUpgradeInfo)
@@ -656,12 +659,12 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
                 case LOADING_LINKS:
                 {
                     int32 id1 = -1, id2 = -1;
-                    pToken = strtok(pLine, whitespace);
+                    pToken = SDL_strtok_r(pLine, whitespace, &pRest);
                     if (pToken)
                     {
                         CAtomicModelInfo* pUpgradeInfo1 = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &id1);
                         const char* pName1 = pToken;
-                        pToken = strtok(NULL, whitespace);
+                        pToken = SDL_strtok_r(NULL, whitespace, &pRest);
                         CAtomicModelInfo* pUpgradeInfo2 = pToken ? (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &id2) : NULL;
                         if (pUpgradeInfo1 && pUpgradeInfo2)
                         {
@@ -677,8 +680,8 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
                     int32 wheelClass;
                     int32 index = -1;
                     sscanf(pLine, "%d", &wheelClass);
-                    strtok(pLine, whitespace);
-                    for (pToken = strtok(NULL, whitespace); pToken; pToken = strtok(NULL, whitespace))
+                    SDL_strtok_r(pLine, whitespace, &pRest);
+                    for (pToken = SDL_strtok_r(NULL, whitespace, &pRest); pToken; pToken = SDL_strtok_r(NULL, whitespace, &pRest))
                     {
                         CAtomicModelInfo* pWheelInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(pToken, &index);
                         if (!pWheelInfo)
@@ -688,6 +691,8 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
                     }
                     break;
                 }
+                default:
+                    break;
             }
         }
     }

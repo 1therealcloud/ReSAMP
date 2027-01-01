@@ -339,6 +339,8 @@ int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
             case WEAPONTYPE_COUNTRYRIFLE:
                 nWeaponIndex = WEAPONTYPE_SNIPERRIFLE - WEAPONTYPE_PISTOL;
                 break;
+            default:
+                break;
         }
     }
     else

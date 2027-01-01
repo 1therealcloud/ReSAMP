@@ -15,6 +15,8 @@
 #include "../Stats.h"
 #include "ClothesBuilder.h"
 
+#include <SDL3/SDL_stdinc.h>
+
 #include <string.h>
 
 #define STAT_FAT 21
@@ -102,6 +104,7 @@ void CClothes::LoadClothesFile()
     };
     ClothesLoadingState loadingState = LOADING_NOTHING;
     char* pLine;
+    char* pRest = NULL;
     const char whitespace[] = " \t,";
     FILE* fd;
     char* pToken1;
@@ -129,7 +132,7 @@ void CClothes::LoadClothesFile()
         }
         else
         {
-            pToken1 = strtok(pLine, whitespace);
+            pToken1 = SDL_strtok_r(pLine, whitespace, &pRest);
             if (pToken1)
             {
                 if (!StrICmp(pToken1, "cuts"))
@@ -153,8 +156,8 @@ void CClothes::LoadClothesFile()
 
                 ms_clothesRules[ms_numRuleTags++] = rule;
 
-                pToken1 = strtok(NULL, whitespace);
-                pToken2 = strtok(NULL, whitespace);
+                pToken1 = SDL_strtok_r(NULL, whitespace, &pRest);
+                pToken2 = SDL_strtok_r(NULL, whitespace, &pRest);
 
                 switch (rule)
                 {
@@ -163,8 +166,8 @@ void CClothes::LoadClothesFile()
                         ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
                         break;
                     case CLOTHES_REPLACE:
-                        pToken3 = strtok(NULL, whitespace);
-                        pToken4 = strtok(NULL, whitespace);
+                        pToken3 = SDL_strtok_r(NULL, whitespace, &pRest);
+                        pToken4 = SDL_strtok_r(NULL, whitespace, &pRest);
                         ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
                         ms_clothesRules[ms_numRuleTags++] = GetClothesModelFromName(pToken2);
                         if (strcmp("-", pToken3))

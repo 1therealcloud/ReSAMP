@@ -449,6 +449,8 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
                 case LOADING_TXDPARENTS:
                     LoadTXDParent(pLine);
                     break;
+                default:
+                    break;
             }
             if (index != -1)
             {
@@ -1349,6 +1351,8 @@ void CFileLoader::LoadScene(const char* pFilename)
                         break;
                     case LOADING_TIMECYCLEMODS:
                         LoadTimeCyclesModifier(pLine);
+                        break;
+                    default:
                         break;
                 }
 

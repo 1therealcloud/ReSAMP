@@ -737,37 +737,22 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet* pResult)
         float Inter = currentTCB->m_percentage * BoxStrength;
         float InterOld = 1.0f - Inter;
 
-        if (m_nSkyTopRed[extraSample][extraWeather] != -1)
-        {
-            pResult->m_nSkyTopRed = InterpColorInt(pResult->m_nSkyTopRed, InterOld, m_nSkyTopRed[extraSample][extraWeather], Inter);
-            pResult->m_nSkyTopGreen = InterpColorInt(pResult->m_nSkyTopGreen, InterOld, m_nSkyTopGreen[extraSample][extraWeather], Inter);
-            pResult->m_nSkyTopBlue = InterpColorInt(pResult->m_nSkyTopBlue, InterOld, m_nSkyTopBlue[extraSample][extraWeather], Inter);
-        }
-        if (m_nSkyBottomRed[extraSample][extraWeather] != -1)
-        {
-            pResult->m_nSkyBottomRed = InterpColorInt(m_nSkyBottomRed[extraSample][extraWeather], Inter, pResult->m_nSkyBottomRed, InterOld);
-            pResult->m_nSkyBottomGreen = InterpColorInt(pResult->m_nSkyBottomGreen, InterOld, m_nSkyBottomGreen[extraSample][extraWeather], Inter);
-            pResult->m_nSkyBottomBlue = InterpColorInt(pResult->m_nSkyBottomBlue, InterOld, m_nSkyBottomBlue[extraSample][extraWeather], Inter);
-        }
-        if (m_fWaterRed[extraSample][extraWeather] != -1)
-        {
-            pResult->m_fWaterRed = InterpColorFloat(m_fWaterRed[extraSample][extraWeather], Inter, pResult->m_fWaterRed, InterOld);
-            pResult->m_fWaterGreen = InterpColorFloat(pResult->m_fWaterGreen, InterOld, m_fWaterGreen[extraSample][extraWeather], Inter);
-            pResult->m_fWaterBlue = InterpColorFloat(pResult->m_fWaterBlue, InterOld, m_fWaterBlue[extraSample][extraWeather], Inter);
-            pResult->m_fWaterAlpha = InterpColorFloat(pResult->m_fWaterAlpha, InterOld, m_fWaterAlpha[extraSample][extraWeather], Inter);
-        }
-        if (m_nAmbientRed[extraSample][extraWeather] != -1)
-        {
-            pResult->m_fAmbientRed = InterpColorFloat(m_nAmbientRed[extraSample][extraWeather], Inter, pResult->m_fAmbientRed, InterOld);
-            pResult->m_fAmbientGreen = InterpColorFloat(pResult->m_fAmbientGreen, InterOld, m_nAmbientGreen[extraSample][extraWeather], Inter);
-            pResult->m_fAmbientBlue = InterpColorFloat(pResult->m_fAmbientBlue, InterOld, m_nAmbientBlue[extraSample][extraWeather], Inter);
-        }
-        if (m_nAmbientRed_Obj[extraSample][extraWeather] != -1)
-        {
-            pResult->m_fAmbientRed_Obj = InterpColorFloat(m_nAmbientRed_Obj[extraSample][extraWeather], Inter, pResult->m_fAmbientRed_Obj, InterOld);
-            pResult->m_fAmbientGreen_Obj = InterpColorFloat(pResult->m_fAmbientGreen_Obj, InterOld, m_nAmbientGreen_Obj[extraSample][extraWeather], Inter);
-            pResult->m_fAmbientBlue_Obj = InterpColorFloat(pResult->m_fAmbientBlue_Obj, InterOld, m_nAmbientBlue_Obj[extraSample][extraWeather], Inter);
-        }
+        pResult->m_nSkyTopRed = InterpColorInt(pResult->m_nSkyTopRed, InterOld, m_nSkyTopRed[extraSample][extraWeather], Inter);
+        pResult->m_nSkyTopGreen = InterpColorInt(pResult->m_nSkyTopGreen, InterOld, m_nSkyTopGreen[extraSample][extraWeather], Inter);
+        pResult->m_nSkyTopBlue = InterpColorInt(pResult->m_nSkyTopBlue, InterOld, m_nSkyTopBlue[extraSample][extraWeather], Inter);
+        pResult->m_nSkyBottomRed = InterpColorInt(m_nSkyBottomRed[extraSample][extraWeather], Inter, pResult->m_nSkyBottomRed, InterOld);
+        pResult->m_nSkyBottomGreen = InterpColorInt(pResult->m_nSkyBottomGreen, InterOld, m_nSkyBottomGreen[extraSample][extraWeather], Inter);
+        pResult->m_nSkyBottomBlue = InterpColorInt(pResult->m_nSkyBottomBlue, InterOld, m_nSkyBottomBlue[extraSample][extraWeather], Inter);
+        pResult->m_fWaterRed = InterpColorFloat(m_fWaterRed[extraSample][extraWeather], Inter, pResult->m_fWaterRed, InterOld);
+        pResult->m_fWaterGreen = InterpColorFloat(pResult->m_fWaterGreen, InterOld, m_fWaterGreen[extraSample][extraWeather], Inter);
+        pResult->m_fWaterBlue = InterpColorFloat(pResult->m_fWaterBlue, InterOld, m_fWaterBlue[extraSample][extraWeather], Inter);
+        pResult->m_fWaterAlpha = InterpColorFloat(pResult->m_fWaterAlpha, InterOld, m_fWaterAlpha[extraSample][extraWeather], Inter);
+        pResult->m_fAmbientRed = InterpColorFloat(m_nAmbientRed[extraSample][extraWeather], Inter, pResult->m_fAmbientRed, InterOld);
+        pResult->m_fAmbientGreen = InterpColorFloat(pResult->m_fAmbientGreen, InterOld, m_nAmbientGreen[extraSample][extraWeather], Inter);
+        pResult->m_fAmbientBlue = InterpColorFloat(pResult->m_fAmbientBlue, InterOld, m_nAmbientBlue[extraSample][extraWeather], Inter);
+        pResult->m_fAmbientRed_Obj = InterpColorFloat(m_nAmbientRed_Obj[extraSample][extraWeather], Inter, pResult->m_fAmbientRed_Obj, InterOld);
+        pResult->m_fAmbientGreen_Obj = InterpColorFloat(pResult->m_fAmbientGreen_Obj, InterOld, m_nAmbientGreen_Obj[extraSample][extraWeather], Inter);
+        pResult->m_fAmbientBlue_Obj = InterpColorFloat(pResult->m_fAmbientBlue_Obj, InterOld, m_nAmbientBlue_Obj[extraSample][extraWeather], Inter);
         if (m_fFarClip[extraSample][extraWeather] != -1)
         {
             pResult->m_fFarClip = InterpValFloat(pResult->m_fFarClip > m_fFarClip[extraSample][extraWeather] ? m_fFarClip[extraSample][extraWeather] : pResult->m_fFarClip, Inter,
@@ -777,20 +762,14 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet* pResult)
         {
             pResult->m_fFogStart = InterpValFloat(m_fFogStart[extraSample][extraWeather], Inter, pResult->m_fFogStart, InterOld);
         }
-        if (m_fPostFx1Red[extraSample][extraWeather] != -1)
-        {
-            pResult->m_fPostFx1Red = InterpColorFloat(m_fPostFx1Red[extraSample][extraWeather], Inter, pResult->m_fPostFx1Red, InterOld);
-            pResult->m_fPostFx1Green = InterpColorFloat(pResult->m_fPostFx1Green, InterOld, m_fPostFx1Green[extraSample][extraWeather], Inter);
-            pResult->m_fPostFx1Blue = InterpColorFloat(pResult->m_fPostFx1Blue, InterOld, m_fPostFx1Blue[extraSample][extraWeather], Inter);
-            pResult->m_fPostFx1Alpha = InterpColorFloat(pResult->m_fPostFx1Alpha, InterOld, m_fPostFx1Alpha[extraSample][extraWeather], Inter);
-        }
-        if (m_fPostFx2Red[extraSample][extraWeather] != -1)
-        {
-            pResult->m_fPostFx2Red = InterpColorFloat(m_fPostFx2Red[extraSample][extraWeather], Inter, pResult->m_fPostFx2Red, InterOld);
-            pResult->m_fPostFx2Green = InterpColorFloat(pResult->m_fPostFx2Green, InterOld, m_fPostFx2Green[extraSample][extraWeather], Inter);
-            pResult->m_fPostFx2Blue = InterpColorFloat(pResult->m_fPostFx2Blue, InterOld, m_fPostFx2Blue[extraSample][extraWeather], Inter);
-            pResult->m_fPostFx2Alpha = InterpColorFloat(pResult->m_fPostFx2Alpha, InterOld, m_fPostFx2Alpha[extraSample][extraWeather], Inter);
-        }
+        pResult->m_fPostFx1Red = InterpColorFloat(m_fPostFx1Red[extraSample][extraWeather], Inter, pResult->m_fPostFx1Red, InterOld);
+        pResult->m_fPostFx1Green = InterpColorFloat(pResult->m_fPostFx1Green, InterOld, m_fPostFx1Green[extraSample][extraWeather], Inter);
+        pResult->m_fPostFx1Blue = InterpColorFloat(pResult->m_fPostFx1Blue, InterOld, m_fPostFx1Blue[extraSample][extraWeather], Inter);
+        pResult->m_fPostFx1Alpha = InterpColorFloat(pResult->m_fPostFx1Alpha, InterOld, m_fPostFx1Alpha[extraSample][extraWeather], Inter);
+        pResult->m_fPostFx2Red = InterpColorFloat(m_fPostFx2Red[extraSample][extraWeather], Inter, pResult->m_fPostFx2Red, InterOld);
+        pResult->m_fPostFx2Green = InterpColorFloat(pResult->m_fPostFx2Green, InterOld, m_fPostFx2Green[extraSample][extraWeather], Inter);
+        pResult->m_fPostFx2Blue = InterpColorFloat(pResult->m_fPostFx2Blue, InterOld, m_fPostFx2Blue[extraSample][extraWeather], Inter);
+        pResult->m_fPostFx2Alpha = InterpColorFloat(pResult->m_fPostFx2Alpha, InterOld, m_fPostFx2Alpha[extraSample][extraWeather], Inter);
     }
 
     if (currentTCBLOD)

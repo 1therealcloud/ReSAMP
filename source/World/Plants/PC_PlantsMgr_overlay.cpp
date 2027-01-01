@@ -9,6 +9,8 @@
 #include "PC_PlantsMgr.h"
 #include "PlantSurfPropMgr.h"
 
+#include <SDL3/SDL_stdinc.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -201,6 +203,7 @@ bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
 
     bool bLoaded = true;
     char* pLine;
+    char* pRest = NULL;
     while ((pLine = CFileMgr::LoadLine(fd)) != NULL)
     {
         if (!strcmp(pLine, ";the end"))
@@ -212,7 +215,7 @@ bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
 
         uint32 field = 0;
         char delimiters[] = " \t";
-        char* pToken = strtok(pLine, delimiters);
+        char* pToken = SDL_strtok_r(pLine, delimiters, &pRest);
         CPlantSurfProp* pSurfProp = NULL;
         CPlantSurfPropPlantData* pPlantData = NULL;
         do
@@ -298,7 +301,7 @@ bool CPlantSurfPropMgr::LoadPlantsDat(const char* pFilename)
             if (!bLoaded)
                 break;
 
-            pToken = strtok(NULL, delimiters);
+            pToken = SDL_strtok_r(NULL, delimiters, &pRest);
             field++;
         }
         while (pToken);

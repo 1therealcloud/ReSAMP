@@ -554,6 +554,7 @@ void CStreaming::Init()
 void CStreaming::ReadIniFile()
 {
     char* pLine;
+    char* pRest = NULL;
     char* pToken1;
     char* pToken2;
     bool memFound = false;
@@ -565,8 +566,8 @@ void CStreaming::ReadIniFile()
         if (*pLine == '#' || *pLine == '\0')
             continue;
 
-        pToken1 = strtok(pLine, " ,\t");
-        pToken2 = strtok(NULL, " ,\t");
+        pToken1 = SDL_strtok_r(pLine, " ,\t", &pRest);
+        pToken2 = SDL_strtok_r(NULL, " ,\t", &pRest);
         if (!StrICmp(pToken1, "memory") && !memFound)
         {
             ms_memoryAvailable = atoi(pToken2) * 1024;

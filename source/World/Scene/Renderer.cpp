@@ -1595,6 +1595,8 @@ void CRenderer::ScanBigBuildingList(int32 BlockX, int32 BlockY)
                     AddEntityToRenderList(pEntity, distance + 0.01f);
                     pEntity->m_nFlags.bOffscreen = false;
                     break;
+                default:
+                    break;
             }
         }
     }

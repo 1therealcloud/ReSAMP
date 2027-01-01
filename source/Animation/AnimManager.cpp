@@ -516,7 +516,7 @@ CAnimManager::AnimAssocDefinition* CAnimManager::AddAnimAssocDefinition(const ch
 
 void CAnimManager::AddAnimToAssocDefinition(CAnimManager::AnimAssocDefinition* pDef, const char* pName)
 {
-    uint32 i = 0;
+    int32 i = 0;
     while (i < pDef->numReqAnims && pDef->aReqAnims[i][0] != '\0')
         i++;
 

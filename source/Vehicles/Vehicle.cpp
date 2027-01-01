@@ -1349,6 +1349,8 @@ void CVehicle::InflictDamage(CEntity* pInflictor, eWeaponType WeaponUsed, float 
             case WEAPONTYPE_M4:
                 nHitTyreChance = 10;
                 break;
+            default:
+                break;
         }
 
         if (((CPed*)pInflictor)->IsPlayer())
@@ -2421,6 +2423,8 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             ApplyTurnForce(fYawControl * GetMatrix().GetForward() * pFlyingHandling->fYawMult * m_fTurnMass * CTimer::GetTimeStep(), GetMatrix().GetRight() + vecCOM);
             break;
         }
+        default:
+            break;
     }
 
     CVector vecSpeedDampForce(0.0f, 0.0f, 0.0f);
@@ -5178,6 +5182,8 @@ void CVehicle::SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance)
                     break;
                 case ORDNANCE_TYPE_SECONDARY:
                     m_SelectedWeapon = SELECTEDWEAPON_HSMISSILES;
+                    break;
+                default:
                     break;
             }
             break;

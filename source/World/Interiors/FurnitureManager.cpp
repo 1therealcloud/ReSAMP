@@ -34,54 +34,6 @@ Furniture_c* FurnitureSubGroup_c::GetFurniture(int16 refId, uint8 rating)
     }
     else
     {
-        int32 itemReqd;
-
-        if (rating == -1)
-        {
-            int32 numItems = m_furnitureList.GetNumItems();
-            return (Furniture_c*)m_furnitureList.GetItemOffset(true, CGeneral::GetRandomNumberInRange(0, numItems));
-        }
-        else
-        {
-            Furniture_c* pFurn = (Furniture_c*)m_furnitureList.GetHead();
-            int32 numItems = 0;
-            while (pFurn)
-            {
-                if (rating >= pFurn->m_ratingMin && rating <= pFurn->m_ratingMax)
-                    numItems++;
-                pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
-            }
-
-            itemReqd = CGeneral::GetRandomNumberInRange(0, numItems);
-
-            pFurn = (Furniture_c*)m_furnitureList.GetHead();
-            int32 currItem = 0;
-            while (pFurn)
-            {
-                if (rating >= pFurn->m_ratingMin && rating <= pFurn->m_ratingMax)
-                {
-                    if (currItem == itemReqd)
-                        return pFurn;
-                    currItem++;
-                }
-                pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
-            }
-        }
-    }
-
-    return NULL;
-}
-
-int32 FurnitureSubGroup_c::GetRandomId(uint8 rating)
-{
-    if (rating == -1)
-    {
-        int32 numItems = m_furnitureList.GetNumItems();
-        int32 itemReqd = CGeneral::GetRandomNumberInRange(0, numItems);
-        return ((Furniture_c*)m_furnitureList.GetItemOffset(true, itemReqd))->m_refId;
-    }
-    else
-    {
         Furniture_c* pFurn = (Furniture_c*)m_furnitureList.GetHead();
         int32 numItems = 0;
         while (pFurn)
@@ -100,14 +52,43 @@ int32 FurnitureSubGroup_c::GetRandomId(uint8 rating)
             if (rating >= pFurn->m_ratingMin && rating <= pFurn->m_ratingMax)
             {
                 if (currItem == itemReqd)
-                    return pFurn->m_refId;
+                    return pFurn;
                 currItem++;
             }
             pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
         }
-
-        return -1;
     }
+
+    return NULL;
+}
+
+int32 FurnitureSubGroup_c::GetRandomId(uint8 rating)
+{
+    Furniture_c* pFurn = (Furniture_c*)m_furnitureList.GetHead();
+    int32 numItems = 0;
+    while (pFurn)
+    {
+        if (rating >= pFurn->m_ratingMin && rating <= pFurn->m_ratingMax)
+            numItems++;
+        pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
+    }
+
+    int32 itemReqd = CGeneral::GetRandomNumberInRange(0, numItems);
+
+    pFurn = (Furniture_c*)m_furnitureList.GetHead();
+    int32 currItem = 0;
+    while (pFurn)
+    {
+        if (rating >= pFurn->m_ratingMin && rating <= pFurn->m_ratingMax)
+        {
+            if (currItem == itemReqd)
+                return pFurn->m_refId;
+            currItem++;
+        }
+        pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
+    }
+
+    return -1;
 }
 
 int32 FurnitureGroup_c::Init()
