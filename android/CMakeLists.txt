@@ -44,6 +44,15 @@ add_custom_command(OUTPUT "${keystore}"
 		-keyalg RSA -keysize 2048 -validity 10000 -dname CN=Debug
 	VERBATIM)
 
+# sa-mp's files come in a 7z
+set(7zip "${THIRDPARTY_DIR}/7zip/C")
+add_library(unpack SHARED unpack.c "${7zip}/7zAlloc.c" "${7zip}/7zArcIn.c" "${7zip}/7zBuf.c" "${7zip}/7zCrc.c" "${7zip}/7zCrcOpt.c"
+	"${7zip}/7zDec.c" "${7zip}/7zFile.c" "${7zip}/7zStream.c" "${7zip}/Bcj2.c" "${7zip}/CpuArch.c" "${7zip}/Lzma2Dec.c" "${7zip}/LzmaDec.c")
+target_include_directories(unpack PRIVATE "${7zip}")
+# arm64's branch filters and the like aren't in the archive
+target_compile_definitions(unpack PRIVATE Z7_NO_METHODS_FILTERS)
+set_target_properties(unpack PROPERTIES C_VISIBILITY_PRESET hidden)
+
 set(work "${CMAKE_CURRENT_BINARY_DIR}")
 # the resources and R.java of their numbers
 add_custom_command(OUTPUT "${work}/res.apk" "${work}/gen/com/resamp/game/R.java"
@@ -76,10 +85,11 @@ add_custom_command(OUTPUT "${apk}"
 	# the symbols stay in the build folder for ndk-stack
 	COMMAND "${CMAKE_STRIP}" -o "${libs}/libmain.so" "$<TARGET_FILE:gta_sa>"
 	COMMAND "${CMAKE_STRIP}" -o "${libs}/libSDL3.so" "$<TARGET_FILE:SDL3::SDL3>"
+	COMMAND "${CMAKE_STRIP}" -o "${libs}/libunpack.so" "$<TARGET_FILE:unpack>"
 	COMMAND "${CMAKE_COMMAND}" -E copy "${work}/classes.dex" "${work}/apk/classes.dex"
 	COMMAND "${CMAKE_COMMAND}" -E chdir "${work}/apk" "${JAR}" uf "${work}/game.apk" classes.dex lib
 	COMMAND "${build_tools}/zipalign${exe}" -f 4 "${work}/game.apk" "${apk}"
 	COMMAND "${build_tools}/apksigner${bat}" sign --ks "${keystore}" --ks-pass pass:android "${apk}"
-	DEPENDS gta_sa SDL3::SDL3 "${work}/classes.dex" "${keystore}" "${work}/res.apk"
+	DEPENDS gta_sa SDL3::SDL3 unpack "${work}/classes.dex" "${keystore}" "${work}/res.apk"
 	VERBATIM)
 add_custom_target(apk DEPENDS "${apk}")

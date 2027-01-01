@@ -25,6 +25,7 @@
 #include <sys/file.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <vector>
 
 // the locale's name (language_territory.charset@modifier) for a category, NULL if it isn't set
 static const char* GetLocaleName(const char* category)
@@ -177,7 +178,7 @@ bool GetUserDataDirectory(char* buffer, size_t size)
     // the xdg spec ignores a relative XDG_DATA_HOME
     const char* data = getenv("XDG_DATA_HOME");
 #if defined(PLATFORM_ANDROID)
-    // the app's own folder, where the game's files are too
+    // the app's own folder, /sdcard/Android/data/<app>/files
     const char* home = SDL_GetAndroidExternalStoragePath();
 #else
     const char* home = getenv("HOME");
@@ -294,6 +295,39 @@ static std::string ResolveCase(const std::string& path)
     return result;
 }
 
+#if defined(PLATFORM_ANDROID)
+// sa-mp's files the launcher downloaded (ClientFiles.java), they come before the picked folder's. "" if it isn't one of them
+static std::string FindClientFile(const std::string& path)
+{
+    static const std::string s_folder = std::string(SDL_GetAndroidExternalStoragePath()) + "/client/";
+    // optimisation: nearly all paths aren't for it, the first part of theirs tells
+    static const std::vector<std::string> s_names = []() {
+        std::vector<std::string> names;
+        if (DIR* directory = opendir(s_folder.c_str()))
+        {
+            while (struct dirent* entry = readdir(directory))
+            {
+                if (entry->d_name[0] != '.')
+                    names.push_back(entry->d_name);
+            }
+            closedir(directory);
+        }
+        return names;
+    }();
+
+    std::string first = path.substr(0, path.find('/'));
+    for (const std::string& name : s_names)
+    {
+        if (SDL_strcasecmp(name.c_str(), first.c_str()) == 0)
+        {
+            std::string found = ResolveCase(s_folder + path);
+            return EntryExists(found) ? found : "";
+        }
+    }
+    return "";
+}
+#endif
+
 const char* ResolveGamePath(const char* path, char* buffer, size_t size)
 {
     if (!path || !path[0])
@@ -307,12 +341,16 @@ const char* ResolveGamePath(const char* path, char* buffer, size_t size)
     // windows drops a name's trailing spaces and dots, the data's lists have names with them (gta.dat)
     while (slashed.size() > 1 && (slashed.back() == ' ' || slashed.back() == '.'))
         slashed.pop_back();
-    std::string result = EntryExists(slashed) ? slashed : ResolveCase(slashed);
 #if defined(PLATFORM_ANDROID)
+    std::string result = slashed[0] != '/' ? FindClientFile(slashed) : "";
+    if (result.empty())
+        result = EntryExists(slashed) ? slashed : ResolveCase(slashed);
     // sdl's file functions take a relative path for one in the app's internal storage or the apk
     char folder[GAME_MAX_PATH];
     if (result[0] != '/' && getcwd(folder, sizeof(folder)))
         result = std::string(folder) + "/" + result;
+#else
+    std::string result = EntryExists(slashed) ? slashed : ResolveCase(slashed);
 #endif
     if (result.size() + 1 > size)
         return path;

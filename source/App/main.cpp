@@ -674,8 +674,8 @@ int main(int argc, char** argv)
     if (PathExists(vulkan.c_str()))
         SDL_SetHint(SDL_HINT_VULKAN_LIBRARY, vulkan.c_str());
 #elif defined(PLATFORM_ANDROID)
-    // the game's files are in the app's folder, /sdcard/Android/data/<app>/files
-    if (const char* folder = SDL_GetAndroidExternalStoragePath())
+    // GameActivity's, the folder picked in the launcher
+    if (const char* folder = getenv("RESAMP_FOLDER"))
         SetWorkingDirectory(folder);
 #endif
     return GameMain(NULL);

@@ -13,7 +13,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -75,12 +74,8 @@ class ServerLists {
 
     // not on the ui thread
     List<Server> download() throws IOException, JSONException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(INTERNET_URL).openConnection();
-        connection.setConnectTimeout(10000);
-        connection.setReadTimeout(15000);
+        HttpURLConnection connection = Http.open(INTERNET_URL);
         try {
-            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK)
-                throw new IOException("http " + connection.getResponseCode());
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             try (InputStream in = connection.getInputStream()) {
                 byte[] part = new byte[16384];

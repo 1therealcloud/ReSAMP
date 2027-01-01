@@ -1,6 +1,7 @@
 #include "CustomModels.h"
 
 #include "../../Core/CRC32.h"
+#include "../../Core/FileMgr.h"
 #include "../../Core/Log.h"
 #include "../../Core/Platform/platform.h"
 #include "../../Core/_crt_extensions.h"
@@ -87,7 +88,11 @@ static std::string GetProxy()
 
 CCustomModels::CCustomModels(const char* szHost, int32 nPort, int32 nVirtualWorld) : m_nVirtualWorld(nVirtualWorld)
 {
+#if defined(PLATFORM_ANDROID)            // the launcher empties it
+    const std::string cache = CFileMgr::GetCacheDirectory() + "\\models";
+#else
     const std::string cache = std::string(ClientGetDataDirectory()) + "\\cache";
+#endif
     m_LocalDirectory = cache + "\\local";
     m_CacheDirectory = cache + "\\" + SanitizeCacheHost(szHost) + "." + std::to_string(nPort);
     MakeDirectory(m_LocalDirectory.c_str());

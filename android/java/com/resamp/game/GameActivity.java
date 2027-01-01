@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
+import android.system.ErrnoException;
+import android.system.Os;
 import android.util.Log;
 
 import org.libsdl.app.SDLActivity;
@@ -14,6 +16,12 @@ public class GameActivity extends SDLActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        try {
+            Os.setenv("RESAMP_FOLDER", GameFiles.getFolder(this).getPath(), true);
+            Os.setenv("RESAMP_CACHE", GameFiles.getCacheFolder(this).getPath(), true);
+        } catch (ErrnoException e) {
+            Log.w("ReSAMP", "no folders for the game: " + e);
+        }
         super.onCreate(savedInstanceState);
         instance = this;
         // the frame the system draws around the focused view once a key is pressed

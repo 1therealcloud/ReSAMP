@@ -17,7 +17,7 @@ class GameConfig {
     private final List<String> lines = new ArrayList<>();
 
     GameConfig(Context context) {
-        file = new File(GameFiles.getFolder(context), "user/GTA San Andreas User Files/console.cfg");
+        file = new File(GameFiles.getUserFolder(context), "console.cfg");
         try {
             for (String line : new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8).split("\r?\n")) {
                 if (!line.isEmpty())

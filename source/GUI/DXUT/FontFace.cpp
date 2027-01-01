@@ -2,6 +2,7 @@
 
 #include "../../Core/Charset.h"
 #include "../../Core/Log.h"
+#include "../../Core/Platform/platform.h"
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -440,6 +441,8 @@ static const std::vector<FontFaceInfo>& FontFindFamily(const std::string& family
 
 void FontAddPrivateFile(const char* path)
 {
+    char resolved[MAX_RESOLVED_PATH];
+    path = ResolveGamePath(path, resolved, sizeof(resolved));
     size_t count = s_fontPrivateFaces.size();
     FontScanFile(path, s_fontPrivateFaces);
     if (s_fontPrivateFaces.size() == count)
@@ -449,6 +452,8 @@ void FontAddPrivateFile(const char* path)
 
 void FontRemovePrivateFile(const char* path)
 {
+    char resolved[MAX_RESOLVED_PATH];
+    path = ResolveGamePath(path, resolved, sizeof(resolved));
     for (size_t i = 0; i < s_fontPrivateFaces.size();)
     {
         if (s_fontPrivateFaces[i].path == path)

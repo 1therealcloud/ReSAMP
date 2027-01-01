@@ -3,11 +3,13 @@ package com.resamp.game;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
-import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -17,6 +19,7 @@ import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.text.format.Formatter;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -39,23 +42,25 @@ import android.widget.Toast;
 
 import org.json.JSONException;
 
-import java.io.FileNotFoundException;
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-// what the icon opens: the servers, the nick, the settings. the game has a process of its own
+// what the icon opens: the servers, the nick, the settings, the last log. the game has a process of its own
 public class LauncherActivity extends Activity {
     private static final int TAB_SAVED = 0;
     private static final int TAB_INTERNET = 1;
     private static final int TAB_SETTINGS = 2;
+    private static final int TAB_LOG = 3;
 
-    private static final int REQUEST_FOLDER = 1;
+    private static final int PICK_FOLDER = 1;
     private static final int UPDATE_INTERVAL = 2000;
     private static final long INTERNET_LIFETIME = 60000;            // the list is loaded anew after it
     private static final String NICK = "nick";
     private static final String TAB = "tab";
+    private static final String PICKING = "picking";
     // sa-mp's own rule
     private static final String NICK_PATTERN = "[0-9A-Za-z\\[\\]()$@._=]{3,20}";
 
@@ -70,8 +75,8 @@ public class LauncherActivity extends Activity {
     private String filter = "";
 
     private int tab;
-    private final TextView[] tabs = new TextView[3];
-    private final View[] pages = new View[3];
+    private final TextView[] tabs = new TextView[4];
+    private final View[] pages = new View[4];
     private EditText nick;
     private LinearLayout banner;
     private TextView bannerText;
@@ -80,16 +85,19 @@ public class LauncherActivity extends Activity {
     private TextView savedEmpty, internetEmpty;
     private LinearLayout settings;
     private boolean settingsLocked;
+    private LogView log;
+    private Button logRefresh, logCancel, logCopy;
 
     private Server shown;            // the dialog's
     private Runnable updateDialog;
-    private volatile boolean stopCopying;
+    private boolean picking;            // a folder, once the access is given in the system's settings
 
     // the life cycle
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        picking = state != null && state.getBoolean(PICKING);
         preferences = getSharedPreferences("launcher", MODE_PRIVATE);
         lists = new ServerLists(this, preferences);
         internet = lists.loadCached();
@@ -108,24 +116,35 @@ public class LauncherActivity extends Activity {
         }
         // the game could have changed them
         fillSettings();
+        if (tab == TAB_LOG)
+            fillLog();
         update.run();
+        ClientFiles.setListener(() -> {
+            updateBanner();
+            if (ClientFiles.getProgress() == ClientFiles.IDLE)
+                fillSettings();
+        });
+        if (picking && GameFiles.hasAccess(this))
+            pickFolder();
+        picking = false;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean(PICKING, picking);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        ClientFiles.setListener(null);
         handler.removeCallbacks(update);
         if (query != null)
             query.close();
         query = null;
         preferences.edit().putString(NICK, nick.getText().toString()).putInt(TAB, tab).apply();
         lists.save();
-    }
-
-    @Override
-    protected void onDestroy() {
-        stopCopying = true;
-        super.onDestroy();
     }
 
     private final Runnable update = new Runnable() {
@@ -225,7 +244,7 @@ public class LauncherActivity extends Activity {
         root.addView(banner, fill(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0));
 
         LinearLayout bar = createLayout(LinearLayout.HORIZONTAL);
-        int[] names = {R.string.saved, R.string.internet, R.string.settings};
+        int[] names = {R.string.saved, R.string.internet, R.string.settings, R.string.log};
         for (int i = 0; i < tabs.length; i++) {
             int index = i;
             tabs[i] = createText(getString(names[i]), 15, R.color.dim);
@@ -240,6 +259,7 @@ public class LauncherActivity extends Activity {
         pages[TAB_SAVED] = createSaved();
         pages[TAB_INTERNET] = createInternet();
         pages[TAB_SETTINGS] = createSettings();
+        pages[TAB_LOG] = createLog();
         for (View page : pages)
             content.addView(page);
         root.addView(content, fill(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
@@ -267,6 +287,8 @@ public class LauncherActivity extends Activity {
             loadInternet();
         else if (index == TAB_SETTINGS)
             fillSettings();
+        else if (index == TAB_LOG)
+            fillLog();
     }
 
     // the servers
@@ -371,7 +393,16 @@ public class LauncherActivity extends Activity {
     private View createSaved() {
         LinearLayout page = createLayout(LinearLayout.VERTICAL);
         LinearLayout tools = createLayout(LinearLayout.HORIZONTAL);
-        tools.setGravity(Gravity.END);
+        Button offline = createButton(R.string.play_offline, view -> {
+            if (canStart())
+                startGame(new ArrayList<>());
+        });
+        // in line with the servers' names
+        offline.setMinimumWidth(0);
+        offline.setMinWidth(0);
+        offline.setPadding(dp(16), offline.getPaddingTop(), dp(16), offline.getPaddingBottom());
+        tools.addView(offline);
+        tools.addView(new View(this), fill(0, 0, 1));
         tools.addView(createButton(R.string.add_server, view -> addServer()));
         page.addView(tools);
         savedAdapter = new ServerAdapter();
@@ -566,21 +597,35 @@ public class LauncherActivity extends Activity {
     }
 
     private void updateBanner() {
+        int progress = ClientFiles.getProgress();
+        if (findGame() != 0) {
+            showBanner(getString(R.string.game_runs), R.string.back_to_game, () -> startActivity(new Intent(this, GameActivity.class)));
+            bannerSecond.setVisibility(View.VISIBLE);
+        } else if (progress == ClientFiles.UNPACKING)
+            showBanner(getString(R.string.client_unpacking), 0, null);
+        else if (progress != ClientFiles.IDLE)
+            showBanner(getString(R.string.client_loading, progress), android.R.string.cancel, ClientFiles::cancel);
+        else if (!GameFiles.hasGame(this))
+            showBanner(getString(R.string.files_missing), R.string.more, this::showMissing);
+        else if (!GameFiles.hasClient(this))
+            showBanner(getString(ClientFiles.hasFailed() ? R.string.client_failed : R.string.client_missing), R.string.more, this::showMissing);
+        else
+            banner.setVisibility(View.GONE);
         boolean running = findGame() != 0;
-        boolean missing = !running && !GameFiles.getMissing(this).isEmpty();
-        banner.setVisibility(running || missing ? View.VISIBLE : View.GONE);
-        bannerSecond.setVisibility(running ? View.VISIBLE : View.GONE);
-        if (running) {
-            bannerText.setText(R.string.game_runs);
-            bannerButton.setText(R.string.back_to_game);
-            bannerButton.setOnClickListener(view -> startActivity(new Intent(this, GameActivity.class)));
-        } else if (missing) {
-            bannerText.setText(R.string.files_missing);
-            bannerButton.setText(R.string.more);
-            bannerButton.setOnClickListener(view -> showMissing());
-        }
         if (running != settingsLocked)
             fillSettings();
+    }
+
+    // button 0 for none
+    private void showBanner(String text, int button, Runnable action) {
+        banner.setVisibility(View.VISIBLE);
+        bannerSecond.setVisibility(View.GONE);
+        bannerText.setText(text);
+        bannerButton.setVisibility(button == 0 ? View.INVISIBLE : View.VISIBLE);
+        if (button != 0) {
+            bannerButton.setText(button);
+            bannerButton.setOnClickListener(view -> action.run());
+        }
     }
 
     // the game leaves the server and writes its settings
@@ -595,14 +640,8 @@ public class LauncherActivity extends Activity {
             nick.requestFocus();
             return;
         }
-        if (findGame() != 0) {
-            Toast.makeText(this, R.string.quit_first, Toast.LENGTH_LONG).show();
+        if (!canStart())
             return;
-        }
-        if (!GameFiles.getMissing(this).isEmpty()) {
-            showMissing();
-            return;
-        }
         Server saved = lists.findSaved(server);
         if (saved != null) {
             // the last played is the first
@@ -614,65 +653,150 @@ public class LauncherActivity extends Activity {
         Collections.addAll(arguments, "-c", "-h", server.host, "-p", String.valueOf(server.port), "-n", name);
         if (server.locked && !password.isEmpty())
             Collections.addAll(arguments, "-z", password);
+        startGame(arguments);
+    }
+
+    private boolean canStart() {
+        if (findGame() != 0)
+            Toast.makeText(this, R.string.quit_first, Toast.LENGTH_LONG).show();
+        else if (!GameFiles.hasGame(this) || !GameFiles.hasClient(this))
+            showMissing();
+        else if (GameFiles.isPicked(this) && !GameFiles.hasAccess(this))            // turned off later: the files are seen even so, but can't be read
+            askAccess(false);
+        else
+            return true;
+        return false;
+    }
+
+    // without a server's address it's offline
+    private void startGame(List<String> arguments) {
         startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.ARGUMENTS, arguments.toArray(new String[0])));
     }
 
     // the files
 
     private void showMissing() {
-        String text = getString(R.string.files_help, GameFiles.getFolder(this)) + "\n\n" + String.join("\n", GameFiles.getMissing(this));
-        new AlertDialog.Builder(this).setTitle(R.string.files_missing).setMessage(text)
-                .setPositiveButton(R.string.pick_folder, (dialog, which) -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_FOLDER))
+        if (GameFiles.hasGame(this)) {
+            showClientFiles();
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.files_missing).setMessage(R.string.files_help)
+                .setPositiveButton(R.string.pick_folder, (dialog, which) -> pickFolder())
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void showClientFiles() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this).setTitle(R.string.client_files).setNegativeButton(android.R.string.cancel, null);
+        if (ClientFiles.getProgress() != ClientFiles.IDLE) {
+            Toast.makeText(this, R.string.client_wait, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (ClientFiles.isDownloaded(this))
+            builder.setMessage(R.string.client_delete).setPositiveButton(R.string.delete, (dialog, which) -> {
+                GameFiles.delete(ClientFiles.getFolder(this));
+                updateBanner();
+                fillSettings();
+            });
+        else
+            builder.setMessage(getString(R.string.client_help, ClientFiles.DOWNLOAD_MEGABYTES)).setPositiveButton(R.string.download, (dialog, which) -> ClientFiles.download(this));
+        builder.show();
+    }
+
+    private void askDelete(int title, int question, File file) {
+        new AlertDialog.Builder(this).setTitle(title).setMessage(question)
+                .setPositiveButton(R.string.delete, (dialog, which) -> {
+                    GameFiles.delete(file);
+                    fillSettings();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void pickFolder() {
+        if (!GameFiles.hasAccess(this)) {
+            askAccess(true);
+            return;
+        }
+        startActivityForResult(GameFiles.createPicker(this), PICK_FOLDER);
+    }
+
+    private void askAccess(boolean pick) {
+        new AlertDialog.Builder(this).setTitle(R.string.access).setMessage(R.string.access_help)
+                .setPositiveButton(R.string.allow, (dialog, which) -> {
+                    picking = pick;
+                    GameFiles.askAccess(this);
+                })
                 .setNegativeButton(android.R.string.cancel, null).show();
     }
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
-        if (request == REQUEST_FOLDER && result == RESULT_OK && data != null && data.getData() != null)
-            copyFiles(data.getData());
+        if (request != PICK_FOLDER || result != RESULT_OK || data == null)
+            return;
+        File folder = GameFiles.getPicked(data.getData());
+        if (folder == null || !GameFiles.isGame(folder)) {
+            new AlertDialog.Builder(this).setTitle(R.string.no_game_there).setMessage((folder == null ? "" : folder.getPath() + "\n\n") + getString(R.string.no_game_help))
+                    .setPositiveButton(R.string.pick_folder, (dialog, which) -> pickFolder())
+                    .setNegativeButton(android.R.string.cancel, null).show();
+            return;
+        }
+        GameFiles.setFolder(this, folder);
+        updateBanner();
+        fillSettings();
+        if (!GameFiles.hasClient(this))
+            showMissing();
     }
 
-    private void copyFiles(Uri folder) {
-        TextView text = createText(getString(R.string.loading), 14, R.color.text);
-        text.setPadding(dp(24), dp(16), dp(24), 0);
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.copying).setView(text).setCancelable(false)
-                .setNegativeButton(android.R.string.cancel, (d, which) -> stopCopying = true).create();
-        dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        dialog.show();
-        stopCopying = false;
-        new Thread(() -> {
-            int message = 0;
-            try {
-                long[] told = new long[1];
-                GameFiles.copy(getApplicationContext(), folder, (file, done, total) -> {
-                    long now = SystemClock.elapsedRealtime();
-                    if (now - told[0] > 200) {
-                        told[0] = now;
-                        handler.post(() -> text.setText(getString(R.string.copied, done >> 20, total >> 20, file)));
-                    }
-                    return !stopCopying;
-                });
-            } catch (FileNotFoundException e) {
-                message = R.string.no_game_there;
-            } catch (GameFiles.NoSpaceException e) {
-                message = R.string.no_space;
-            } catch (IOException | RuntimeException e) {
-                // a card taken out ends as an exception of the provider
-                Log.w("ReSAMP", "the files aren't copied: " + e);
-                message = R.string.copy_failed;
-            }
-            int shownMessage = message;
-            handler.post(() -> {
-                if (isDestroyed())
-                    return;
-                dialog.dismiss();
-                updateBanner();
-                if (shownMessage != 0)
-                    new AlertDialog.Builder(this).setMessage(shownMessage).setPositiveButton(android.R.string.ok, null).show();
-                else if (!stopCopying && !GameFiles.getMissing(this).isEmpty())
-                    showMissing();
-            });
-        }, "copy").start();
+    // the log
+
+    private View createLog() {
+        LinearLayout page = createLayout(LinearLayout.VERTICAL);
+        LinearLayout tools = createLayout(LinearLayout.HORIZONTAL);
+        tools.setGravity(Gravity.END);
+        logRefresh = createButton(R.string.refresh, view -> fillLog());
+        logCancel = createButton(android.R.string.cancel, view -> log.clearSelected());
+        logCopy = createButton(R.string.copy, view -> {
+            ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("ReSAMP", log.getText()));
+            log.clearSelected();
+            // the later ones say it themselves
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+                Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show();
+        });
+        tools.addView(logRefresh);
+        tools.addView(logCancel);
+        tools.addView(logCopy);
+        tools.addView(createButton(R.string.share, view -> {
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, log.getText());
+            startActivity(Intent.createChooser(send, null));
+        }));
+        page.addView(tools);
+        log = new LogView(this, this::updateLogTools);
+        TextView empty = createText(getString(R.string.no_log), 14, R.color.dim);
+        empty.setPadding(dp(16), 0, dp(16), 0);
+        log.setEmptyView(empty);
+        page.addView(empty);
+        page.addView(log, fill(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        updateLogTools();
+        return page;
+    }
+
+    private void fillLog() {
+        log.setLines(GameLog.read(this));
+    }
+
+    private void updateLogTools() {
+        // the view's constructor is before it
+        int selected = log == null ? 0 : log.getSelectedCount();
+        logRefresh.setVisibility(selected == 0 ? View.VISIBLE : View.GONE);
+        logCancel.setVisibility(selected == 0 ? View.GONE : View.VISIBLE);
+        logCopy.setText(getString(R.string.copy) + (selected == 0 ? "" : " (" + selected + ")"));
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (tab == TAB_LOG && log.getSelectedCount() != 0)
+            log.clearSelected();
+        else
+            super.onBackPressed();
     }
 
     // the settings
@@ -693,6 +817,13 @@ public class LauncherActivity extends Activity {
             settings.addView(createText(getString(R.string.settings_locked), 14, R.color.dim));
             return;
         }
+        addValue(R.string.game_folder, GameFiles.getFolder(this).getPath(), this::pickFolder);
+        String client = ClientFiles.isDownloaded(this) ? getString(R.string.client_downloaded, getSize(ClientFiles.getFolder(this)))
+                                                       : getString(GameFiles.hasClient(this) ? R.string.client_in_game : R.string.client_none);
+        addValue(R.string.client_files, client, this::showClientFiles);
+        File models = GameFiles.getModelsFolder(this), textures = GameFiles.getTexturesFile(this);
+        addValue(R.string.models, getSize(models), () -> askDelete(R.string.models, R.string.models_delete, models));
+        addValue(R.string.textures, getSize(textures), () -> askDelete(R.string.textures, R.string.textures_delete, textures));
         GameConfig config = new GameConfig(this);
         // the rest are in the game's menu, these matter before a server is joined
         addChoice(config, R.string.charset, "cl_charset", "system",
@@ -709,6 +840,18 @@ public class LauncherActivity extends Activity {
         row.addView(createText(getString(name), 15, R.color.text), fill(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         settings.addView(row);
         return row;
+    }
+
+    private void addValue(int name, String value, Runnable action) {
+        LinearLayout row = addSetting(name);
+        TextView text = createText(value, 13, R.color.dim);
+        text.setGravity(Gravity.END);
+        row.addView(text, fill(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.5f));
+        row.setOnClickListener(view -> action.run());
+    }
+
+    private String getSize(File file) {
+        return Formatter.formatShortFileSize(this, GameFiles.getSize(file));
     }
 
     private void addSwitch(GameConfig config, int name, String variable, boolean byDefault) {
