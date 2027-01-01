@@ -12,6 +12,7 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.Process;
 
 // android freezes an app in the background, and the server drops the player for the timeout. one with a notification goes on
 public class GameService extends Service {
@@ -34,7 +35,7 @@ public class GameService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && QUIT.equals(intent.getAction())) {
+        if (GameActivity.instance == null || (intent != null && QUIT.equals(intent.getAction()))) {
             if (GameActivity.instance != null)
                 GameActivity.instance.finishAndRemoveTask();
             stopSelf();
@@ -68,6 +69,9 @@ public class GameService extends Service {
         wifiLock.release();
         wakeLock.release();
         super.onDestroy();
+        // no game in this process, the launcher would take it for a running one
+        if (GameActivity.instance == null)
+            Process.killProcess(Process.myPid());
     }
 
     @Override

@@ -33,6 +33,8 @@ public class GameActivity extends SDLActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // else android takes the service for a crashed one and starts an empty process for it
+        stopService(new Intent(this, GameService.class));
         Process.killProcess(Process.myPid());
     }
 
