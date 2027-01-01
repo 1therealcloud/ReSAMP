@@ -1159,25 +1159,6 @@ void CPostEffects::ColourFilter(rw::RGBA col1, rw::RGBA col2)
 
 void CPostEffects::Grain(int32 strengthMask)
 {
-    static int32 grainSeed;
-
-    // nofetch, every pixel is written; a lock without it would read the texture back first, stalling on the gpu
-    uint8* pPixels = m_pGrainRaster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
-    uint32 count = 0;
-    srand((unsigned int)(time(NULL) + g_view.time));
-    srand(CTimer::GetCurrentTimeInMilleseconds());
-    for (int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
-    {
-        if (++count >= 100)
-        {
-            count = 0;
-            grainSeed++;
-            srand((unsigned int)(time(NULL) + grainSeed + g_view.time));
-        }
-        pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
-    }
-    m_pGrainRaster->unlock(0);
-
     ImmediateModeRenderStatesStore();
     ImmediateModeRenderStatesSet();
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::WRAP);
@@ -1189,7 +1170,10 @@ void CPostEffects::Grain(int32 strengthMask)
     float h = RsGlobal.screenHeight;
     float w = RsGlobal.screenWidth;
     float v = h / w * scale;
-    DrawQuadSetUVs(0.0f, 0.0f, scale, 0.0f, scale, v, 0.0f, v);
+    // optimisation: the same noise from another place each frame. it was made again, a rand and its lock for each of its pixels
+    const float u0 = (rand() % GRAIN_RASTER_SIZE) / (float)GRAIN_RASTER_SIZE;
+    const float v0 = (rand() % GRAIN_RASTER_SIZE) / (float)GRAIN_RASTER_SIZE;
+    DrawQuadSetUVs(u0, v0, u0 + scale, v0, u0 + scale, v0 + v, u0, v0 + v);
     DrawQuad(0.0f, 0.0f, w, h, 255, 255, 255, strengthMask, m_pGrainRaster);
     DrawQuadSetDefaultUVs();
     ImmediateModeRenderStatesReStore();
