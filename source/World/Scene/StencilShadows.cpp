@@ -1,5 +1,6 @@
 #include "../../App/Skeleton.h"
 #include "../../Collision/ColModel.h"
+#include "../../Collision/ColPoint.h"
 #include "../../Collision/ColTriangle.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Vector.h"
@@ -35,6 +36,12 @@
 #define STENCIL_SHADOW_FLYING_EXTRUDE 40.0f
 #define STENCIL_SHADOW_VEHICLE_EXTRUDE 5.0f
 #define STENCIL_SHADOW_BUILDING_EXTRUDE 60.0f
+// a building's volume ends this much below the lowest ground its shadow falls on, looked for with so many lines from its
+// points. they start above the point, which may be in the ground
+#define STENCIL_SHADOW_FLOOR_MARGIN 4.0f
+#define STENCIL_SHADOW_FLOOR_LINES 24
+#define STENCIL_SHADOW_FLOOR_LINE_BACK 5.0f
+#define STENCIL_SHADOW_FLOOR_LINE_UP 20.0f
 // the entities within this get their shadows
 #define STENCIL_SHADOW_RANGE 50.0f
 #define STENCIL_SHADOW_RANGE_SQR 2500.0f
@@ -52,6 +59,10 @@ public:
     int32 m_nMaxIndices;
     int32 m_nNumIndices;
     uint16* m_pIndices;
+    // a building's: where its volume ends, found with two of its points there. no frame: not found yet
+    uint32 m_nFloorFrame;
+    float m_fFloor;
+    CVector m_avecFloorPoints[2];
     CStencilShadowObject* m_pNext;
     CStencilShadowObject* m_pPrev;
 
@@ -145,6 +156,7 @@ bool InitStencilShadows()
         pObject->m_nNumIndices = 0;
         pObject->m_nMaxIndices = 0;
         pObject->m_pIndices = NULL;
+        pObject->m_nFloorFrame = 0;
         if (i == 0)
             pObject->m_pPrev = NULL;
         else
@@ -205,6 +217,57 @@ static float GetStencilShadowExtrude(CEntity* pEntity)
     return type == VEHICLE_TYPE_PLANE || type == VEHICLE_TYPE_HELI ? STENCIL_SHADOW_FLYING_EXTRUDE : STENCIL_SHADOW_VEHICLE_EXTRUDE;
 }
 
+static bool IsStencilShadowFloorValid(const CStencilShadowObject* pObject)
+{
+    const CVector* pVertices = pObject->m_pVertices;
+    return pObject->m_nFloorFrame && (pVertices[0] - pObject->m_avecFloorPoints[0]).MagnitudeSqr() < 0.01f &&
+           (pVertices[pObject->m_nNumPoints / 2] - pObject->m_avecFloorPoints[1]).MagnitudeSqr() < 0.01f;
+}
+
+static bool FindGroundOnLine(const CVector& vecStart, const CVector& vecEnd, float& fGround)
+{
+    CColPoint colPoint;
+    CEntity* pGround;
+    if (!CWorld::ProcessLineOfSight(vecStart, vecEnd, colPoint, pGround, true, false, false, false, false, false, false, false))
+        return false;
+    fGround = colPoint.GetPosition().z;
+    return true;
+}
+
+/* Finds the lowest ground a built shadow falls on */
+static void FindStencilShadowFloor(CStencilShadowObject* pObject, uint32 nFrame)
+{
+    const CVector* pVertices = pObject->m_pVertices;
+    const CVector vecLight = vecStencilShadowLightDirection;
+    const int32 numLines = MIN(pObject->m_nNumPoints, STENCIL_SHADOW_FLOOR_LINES);
+    CEntity* const pOldIgnored = CWorld::pIgnoreEntity;
+    float fFloor = pVertices[0].z;
+
+    CWorld::pIgnoreEntity = pObject->m_pOwner;
+    for (int32 i = 0; i < numLines; i++)
+    {
+        const CVector& vecPoint = pVertices[i * pObject->m_nNumPoints / numLines];
+        const CVector vecEnd = vecPoint + vecLight * STENCIL_SHADOW_BUILDING_EXTRUDE;
+        float fGround;
+        if (FindGroundOnLine(vecPoint - vecLight * STENCIL_SHADOW_FLOOR_LINE_BACK, vecEnd, fGround))
+        {
+            // what's above it is a roof or, with nothing under the point, the ground it's in
+            if (fGround > vecPoint.z + 0.5f)
+                FindGroundOnLine(vecPoint, vecEnd, fGround);
+        }
+        else if (FindGroundOnLine(vecPoint + CVector(0.0f, 0.0f, STENCIL_SHADOW_FLOOR_LINE_UP), vecPoint, fGround))
+            fGround = vecPoint.z;
+        else
+            fGround = vecEnd.z;
+        fFloor = MIN(fFloor, fGround);
+    }
+    CWorld::pIgnoreEntity = pOldIgnored;
+    pObject->m_fFloor = fFloor - STENCIL_SHADOW_FLOOR_MARGIN;
+    pObject->m_nFloorFrame = nFrame;
+    pObject->m_avecFloorPoints[0] = pVertices[0];
+    pObject->m_avecFloorPoints[1] = pVertices[pObject->m_nNumPoints / 2];
+}
+
 /* Builds an entity's shadow volume from its collision model's shadow mesh: the triangles facing the light as they are,
    the others pushed away from it, and the silhouette's edges joining the two */
 static bool BuildStencilShadowVolume(CStencilShadowObject* pObject)
@@ -248,9 +311,15 @@ static bool BuildStencilShadowVolume(CStencilShadowObject* pObject)
     for (int32 i = 0; i < numPoints; i++)
         pColData->GetShadTrianglePoint(pPointsIn[i], i);
     TransformPoints(pVertices, numPoints, *pMatrix, pPointsIn);
-    const CVector vecPush = CVector(vecStencilShadowLightDirection) * GetStencilShadowExtrude(pEntity);
+    const CVector vecLight = vecStencilShadowLightDirection;
+    const float fExtrude = GetStencilShadowExtrude(pEntity);
+    // optimisation: a building's goes down to the ground, not far into it: what's under is filled for nothing
+    const bool bFloor = pObject->m_nType == STENCIL_SHADOW_TYPE_BUILDING && vecLight.z < -0.1f && IsStencilShadowFloorValid(pObject);
     for (int32 i = 0; i < numPoints; i++)
-        pVertices[numPoints + i] = pVertices[i] + vecPush;
+    {
+        const float fLength = bFloor ? CLAMP((pObject->m_fFloor - pVertices[i].z) / vecLight.z, 0.0f, fExtrude) : fExtrude;
+        pVertices[numPoints + i] = pVertices[i] + vecLight * fLength;
+    }
 
     CStencilShadowEdge* pEdges = pStencilShadowEdges;
     uint16 numEdges = 0;
@@ -404,6 +473,7 @@ CStencilShadowObject* CStencilShadowObject::Init(CEntity* pEntity, uint8 type)
             m_pVertices = (CVector*)CMemoryMgr::Malloc(m_nNumPoints * 2 * sizeof(CVector), 0);
             m_nMaxIndices = numTriangles * 15;
             m_nNumIndices = 0;
+            m_nFloorFrame = 0;
             m_pIndices = (uint16*)CMemoryMgr::Malloc(m_nMaxIndices * sizeof(uint16), 0);
             m_pOwner->RegisterReference(&m_pOwner);
             MoveStencilShadowObject(&pFreeStencilShadowObjects, &pStencilShadowObjects, this);
@@ -459,7 +529,7 @@ void ShutdownStencilShadows()
 bool RenderStencilShadows()
 {
     CRenderZone zone("RenderStencilShadows");
-    if (!AreStencilShadowsEnabled() || AreRtShadowsEnabled())
+    if (!AreStencilShadowsEnabled() || AreRtShadowsEnabled() || s_nNumParts == 0)
         return false;
 
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
@@ -780,6 +850,19 @@ bool CStencilShadows__Process(const CVector& vecCentre)
 
     pStencilShadowEdges = (CStencilShadowEdge*)CMemoryMgr::Malloc(MAX_STENCIL_SHADOW_EDGES * sizeof(CStencilShadowEdge), 0);
     pointIn = (CVector*)CMemoryMgr::Malloc(MAX_STENCIL_SHADOW_POINTS * sizeof(CVector), 0);
+
+    // one a frame, the one whose ground was looked for the longest ago
+    static uint32 nFloorFrame;
+    CStencilShadowObject* pFloorObject = NULL;
+    if (++nFloorFrame == 0)
+        nFloorFrame = 1;
+    for (CStencilShadowObject* pBuilt = pStencilShadowObjects; pBuilt; pBuilt = pBuilt->m_pNext)
+    {
+        if (pBuilt->m_nType == STENCIL_SHADOW_TYPE_BUILDING && pBuilt->m_nNumIndices && (!pFloorObject || pBuilt->m_nFloorFrame < pFloorObject->m_nFloorFrame))
+            pFloorObject = pBuilt;
+    }
+    if (pFloorObject)
+        FindStencilShadowFloor(pFloorObject, nFloorFrame);
 
     int32 numType1 = 0;
     CStencilShadowObject* pObject = pStencilShadowObjects;
