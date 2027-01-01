@@ -1217,7 +1217,6 @@ void CVisibilityPlugins::RenderEntity(void* pObj, float dist)
 }
 
 static void RenderEntityAlphaMeshes(void* pObj, float dist);
-static void RenderEntityNothing(void* pObj, float dist);
 
 static const int32 MAX_PREFETCH_ENTITIES = 256;
 
@@ -1248,7 +1247,7 @@ void CVisibilityPlugins::RenderOrderedList(CLinkList<AlphaObjectInfo>& list)
     }
 }
 
-// a sorted entity whose opaque meshes CollectSortedEntitiesOpaqueMeshes took
+// a sorted entity whose opaque meshes CollectSortedEntitiesOpaqueMeshes takes
 static void RenderEntityAlphaMeshes(void* pObj, float dist)
 {
     CustomPipeSetMeshes(PIPE_MESHES_ALPHA);
@@ -1256,59 +1255,93 @@ static void RenderEntityAlphaMeshes(void* pObj, float dist)
     CustomPipeSetMeshes(PIPE_MESHES_ALL);
 }
 
-// one that had no others
-static void RenderEntityNothing(void* pObj, float dist) {}
+void CVisibilityPlugins::SplitSortedEntities()
+{
+    // optimisation: a tree's trunk with the rest of the world, not between the blended meshes back to front with a
+    // shader and blend change each. an atomic's, as RenderEverythingBarRoads' blended meshes after the rest. before the
+    // workers collect the blended ones
+    for (CLink<AlphaObjectInfo>* pLink = m_alphaEntityList.GetFirst()->GetNext(); pLink != m_alphaEntityList.GetLast(); pLink = pLink->GetNext())
+    {
+        AlphaObjectInfo& info = pLink->item;
+        if (info.RenderFn != RenderEntity)
+            continue;
+        CEntity* pEntity = (CEntity*)info.pObj;
+        if (!(pEntity->GetIsTypeBuilding() || pEntity->GetIsTypeObject() || pEntity->GetIsTypeDummy()) || !pEntity->GetRwObject() ||
+            pEntity->GetRwObject()->type != rw::Atomic::ID || !IsCustomPiped((rw::Atomic*)pEntity->GetRwObject()))
+            continue;
+        CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
+        // one that fades is blended whole
+        if (pModelInfo->GetDontWriteZBuffer() || (pEntity->m_nFlags.bDistanceFade && CalculateFadingAtomicAlpha(pModelInfo, pEntity, info.dist) != 255))
+            continue;
+        info.RenderFn = RenderEntityAlphaMeshes;
+    }
+}
 
 void CVisibilityPlugins::CollectSortedEntitiesOpaqueMeshes()
 {
     ZoneScopedN("CVisibilityPlugins::CollectSortedEntitiesOpaqueMeshes");
-    // optimisation: a tree's trunk with the rest of the world, not between the blended meshes back to front with a
-    // shader and blend change each. an atomic's, as RenderEverythingBarRoads' blended meshes after the rest. a mirror's
-    // render of the lists before has set the render functions already
     CLink<AlphaObjectInfo>* pLink;
     CEntity* apEntities[MAX_PREFETCH_ENTITIES];
     int32 n = 0;
     for (pLink = m_alphaEntityList.GetFirst()->GetNext(); pLink != m_alphaEntityList.GetLast() && n < MAX_PREFETCH_ENTITIES; pLink = pLink->GetNext())
-        apEntities[n++] = pLink->item.RenderFn == RenderEntityNothing ? (CEntity*)pLink->item.pObj : GetRenderedEntity(pLink->item);
+        apEntities[n++] = GetRenderedEntity(pLink->item);
 
+    CustomPipeSetMeshes(PIPE_MESHES_OPAQUE);
     int32 i = 0;
     for (pLink = m_alphaEntityList.GetFirst()->GetNext(); pLink != m_alphaEntityList.GetLast(); pLink = pLink->GetNext(), i++)
     {
         CRenderer::PrefetchRenderData(apEntities, i, n);
-        AlphaObjectInfo& info = pLink->item;
-        if (info.RenderFn != RenderEntity && info.RenderFn != RenderEntityAlphaMeshes && info.RenderFn != RenderEntityNothing)
-            continue;
-        CEntity* pEntity = (CEntity*)info.pObj;
-        if (pEntity->m_nFlags.bDistanceFade || !(pEntity->GetIsTypeBuilding() || pEntity->GetIsTypeObject()) || !pEntity->GetRwObject() ||
-            pEntity->GetRwObject()->type != rw::Atomic::ID || CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetDontWriteZBuffer())
-            continue;
-
-        CustomPipeSetMeshes(PIPE_MESHES_OPAQUE);
-        CRenderer::RenderOneNonRoad(pEntity);
-        info.RenderFn = CustomPipeSkippedAlpha() ? RenderEntityAlphaMeshes : RenderEntityNothing;
+        if (pLink->item.RenderFn == RenderEntityAlphaMeshes)
+            CRenderer::RenderOneNonRoad((CEntity*)pLink->item.pObj);
     }
     CustomPipeSetMeshes(PIPE_MESHES_ALL);
 }
 
-// draws of a half of the sorted entities one after another, batched vehicles' or not
-struct SFadingRun
+enum eFadingDraw
+{
+    FADING_DRAW_PLAIN,
+    FADING_DRAW_VEHICLE,
+    FADING_DRAW_VEHICLE_REST,            // more of the last one
+    FADING_DRAW_BUILDING                 // an atomic's blended meshes, or all of it while it fades
+};
+// an entity's draws, or the plain ones of some
+struct SFadingDraw
 {
     SDrawRange range;
+    eFadingDraw type;
+    uint32 modelIndex;
+};
+static std::vector<SFadingDraw> s_aFadingDraws[NUM_SCENE_SETS][NUM_SCENE_PART_JOBS];
+// a half's draws one after another, batched or not
+struct SFadingRun
+{
     bool bBatched;
+    SDrawRange range;
     // the batched ones' blended meshes
     int32 firstBlended, lastBlended;
 };
 static std::vector<SFadingRun> s_aFadingRuns[NUM_SCENE_SETS][NUM_SCENE_PART_JOBS];
-// the batched vehicles' draws, for the devices where each one's meshes are merged
-struct SFadingVehicle
-{
-    SDrawRange range;
-    uint32 modelIndex;
-    bool bFirst;            // else more of the last one
-};
-static std::vector<SFadingVehicle> s_aFadingVehicles[NUM_SCENE_SETS][NUM_SCENE_PART_JOBS];
 // the half's vehicles' solid meshes are drawn, by the batch
 static bool s_bFadingBatched[NUM_SCENE_SETS][NUM_SCENE_PART_JOBS];
+
+// the buildings' groups past the vehicles' models, of this many meshes at most
+#define FADING_BUILDING_GROUP 0x10000
+#define MAX_FADING_BUILDING_GROUP_MESHES 100
+
+// optimisation: the trees' leaves and what fades in the distance
+static bool IsBuildingBatched(const CVisibilityPlugins::AlphaObjectInfo& info)
+{
+    CEntity* pEntity = (CEntity*)info.pObj;
+    if (info.RenderFn != RenderEntityAlphaMeshes && info.RenderFn != CVisibilityPlugins::RenderEntity)
+        return false;
+    if (pEntity->GetIsTypePed() || pEntity->GetIsTypeVehicle() || !pEntity->GetRwObject() || pEntity->GetRwObject()->type != rw::Atomic::ID)
+        return false;
+    const rw::ObjPipeline* pPipe = ((rw::Atomic*)pEntity->GetRwObject())->pipeline;
+    if (!pPipe || (pPipe->pluginID != CUSTOM_BUILDING_PIPE_ID && pPipe->pluginID != CUSTOM_BUILDING_DN_PIPE_ID))
+        return false;
+    // a sign's text has another pipeline
+    return !pEntity->m_nFlags.bHasRoadsignText && !CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetDrawAdditive();
+}
 
 // optimisation: whether a vehicle's opaque meshes are drawn at once with the half's others before the list, only the
 // blended ones back to front with the rest of it
@@ -1339,8 +1372,6 @@ void CVisibilityPlugins::EndVehicleBeam()
 // about how long an entity of the list takes to draw
 static int32 GetFadingEntityCost(const CVisibilityPlugins::AlphaObjectInfo& info)
 {
-    if (info.RenderFn == RenderEntityNothing)
-        return 0;
     if (!((CEntity*)info.pObj)->GetIsTypeVehicle())
         return 1;
     // the near ones have more of their parts drawn
@@ -1362,10 +1393,8 @@ void CVisibilityPlugins::SplitFadingEntities(int32 nWithFar)
 
 void CVisibilityPlugins::CollectFadingEntities(int32 half)
 {
-    std::vector<SFadingRun>& runs = s_aFadingRuns[s_nSceneSet][half];
-    runs.clear();
-    std::vector<SFadingVehicle>& vehicles = s_aFadingVehicles[s_nSceneSet][half];
-    vehicles.clear();
+    std::vector<SFadingDraw>& draws = s_aFadingDraws[s_nSceneSet][half];
+    draws.clear();
 
     CLink<AlphaObjectInfo>* pNear = s_pNearFadingEntities ? s_pNearFadingEntities : m_alphaEntityList.GetFirst();
     CLink<AlphaObjectInfo>* pFrom = half == 0 ? m_alphaEntityList.GetLast()->GetPrevious() : pNear;
@@ -1377,84 +1406,100 @@ void CVisibilityPlugins::CollectFadingEntities(int32 half)
     for (pLink = pFrom; pLink != pEnd && n < MAX_PREFETCH_ENTITIES; pLink = pLink->GetPrevious())
         apEntities[n++] = GetRenderedEntity(pLink->item);
 
-    const bool bBatchVehicles = !CPostEffects::IsVisionFXActive();
+    const bool bBatch = !CPostEffects::IsVisionFXActive();
+    const bool bGroups = rw::vk::batchBindsTextures();
     int32 i = 0;
     for (pLink = pFrom; pLink != pEnd; pLink = pLink->GetPrevious(), i++)
     {
         CRenderer::PrefetchRenderData(apEntities, i, n);
         const AlphaObjectInfo& info = pLink->item;
-        const bool bBatched = bBatchVehicles && IsVehicleBatched(info);
+        const bool bVehicle = bBatch && IsVehicleBatched(info);
         const int32 first = GetSceneListLength();
         s_beams.first = -1;
         info.RenderFn(info.pObj, info.dist);
         const int32 last = GetSceneListLength();
-        if (first == last)
-            continue;
-        auto addRun = [&runs](const SDrawRange& range, bool bBatched) {
+        const uint32 modelIndex = ((CEntity*)info.pObj)->GetModelIndex();
+        auto addDraw = [&draws, modelIndex](const SDrawRange& range, eFadingDraw type, bool bMore) {
             if (range.first == range.last)
                 return;
-            if (!runs.empty() && runs.back().bBatched == bBatched)
-                runs.back().range.last = range.last;
+            if (bMore && !draws.empty() && draws.back().type == type)
+                draws.back().range.last = range.last;
             else
-                runs.push_back({range, bBatched, 0, 0});
+                draws.push_back({range, type, modelIndex});
         };
-        if (!bBatched)
+        if (!bVehicle)
         {
-            addRun({first, last}, false);
+            if (bBatch && IsBuildingBatched(info))
+                addDraw({first, last}, FADING_DRAW_BUILDING, false);
+            else
+                addDraw({first, last}, FADING_DRAW_PLAIN, true);
             continue;
         }
         // the lights' beams are between its opaque atomics and the ones with blended meshes, in their place and not batched
         const SDrawRange beams = s_beams.first >= 0 ? s_beams : SDrawRange{last, last};
-        addRun({first, beams.first}, true);
-        addRun(beams, false);
-        addRun({beams.last, last}, true);
-        if (rw::vk::batchBindsTextures())
-        {
-            const uint32 modelIndex = ((CEntity*)info.pObj)->GetModelIndex();
-            vehicles.push_back({{first, beams.first}, modelIndex, true});
-            if (beams.last != last)
-                vehicles.push_back({{beams.last, last}, modelIndex, false});
-        }
+        addDraw({first, beams.first}, FADING_DRAW_VEHICLE, !bGroups);
+        addDraw(beams, FADING_DRAW_PLAIN, true);
+        addDraw({beams.last, last}, bGroups ? FADING_DRAW_VEHICLE_REST : FADING_DRAW_VEHICLE, !bGroups);
     }
 }
 
 void CVisibilityPlugins::RenderFadingVehiclesSolid(int32 half)
 {
-    std::vector<SFadingRun>& runs = s_aFadingRuns[s_nSceneSet][half];
-    s_bFadingBatched[s_nSceneSet][half] = std::any_of(runs.begin(), runs.end(), [](const SFadingRun& run) { return run.bBatched; }) && CustomPipeCarBatchBegin();
+    const std::vector<SFadingDraw>& draws = s_aFadingDraws[s_nSceneSet][half];
+    s_bFadingBatched[s_nSceneSet][half] =
+        std::any_of(draws.begin(), draws.end(), [](const SFadingDraw& draw) { return draw.type != FADING_DRAW_PLAIN; }) && CustomPipeCarBatchBegin();
     if (!s_bFadingBatched[s_nSceneSet][half])
         return;
-    const std::vector<SFadingVehicle>& vehicles = s_aFadingVehicles[s_nSceneSet][half];
-    size_t vehicle = 0;
-    for (SFadingRun& run : runs)
+    std::vector<SFadingRun>& runs = s_aFadingRuns[s_nSceneSet][half];
+    runs.clear();
+    int32 numBuildingMeshes = 0, buildingGroup = -1;
+    for (const SFadingDraw& draw : draws)
     {
-        if (!run.bBatched)
-            continue;
-        run.firstBlended = CustomPipeGetNumCarBlended();
-        if (vehicles.empty())
-            DrawSceneList(half, run.range);
-        for (; vehicle < vehicles.size() && vehicles[vehicle].range.last <= run.range.last; vehicle++)
+        bool bBatched = draw.type != FADING_DRAW_PLAIN;
+        const int32 firstBlended = CustomPipeGetNumCarBlended();
+        if (bBatched)
         {
-            if (vehicles[vehicle].bFirst)
-                CustomPipeCarBatchVehicle(vehicles[vehicle].modelIndex);
-            DrawSceneList(half, vehicles[vehicle].range);
+            const int32 group = numBuildingMeshes / MAX_FADING_BUILDING_GROUP_MESHES;
+            if (draw.type == FADING_DRAW_VEHICLE)
+            {
+                CustomPipeCarBatchGroup(draw.modelIndex, false);
+                buildingGroup = -1;
+            }
+            else if (draw.type == FADING_DRAW_BUILDING && buildingGroup != group)
+            {
+                CustomPipeCarBatchGroup(FADING_BUILDING_GROUP + group * NUM_SCENE_PART_JOBS + half, true);
+                buildingGroup = group;
+            }
+            DrawSceneList(half, draw.range);
+            if (draw.type == FADING_DRAW_BUILDING)
+            {
+                bBatched = !CustomPipeCarBatchTurnedDown();
+                numBuildingMeshes += CustomPipeGetNumCarBlended() - firstBlended;
+            }
         }
-        run.lastBlended = CustomPipeGetNumCarBlended();
+        const int32 lastBlended = CustomPipeGetNumCarBlended();
+        if (!runs.empty() && runs.back().bBatched == bBatched)
+        {
+            runs.back().range.last = draw.range.last;
+            runs.back().lastBlended = lastBlended;
+        }
+        else
+            runs.push_back({bBatched, draw.range, firstBlended, lastBlended});
     }
     CustomPipeCarBatchEnd();
 }
 
 void CVisibilityPlugins::RenderFadingEntities(int32 half)
 {
-    const std::vector<SFadingRun>& runs = s_aFadingRuns[s_nSceneSet][half];
-    if (runs.empty())
+    const std::vector<SFadingDraw>& draws = s_aFadingDraws[s_nSceneSet][half];
+    if (draws.empty())
         return;
     if (!s_bFadingBatched[s_nSceneSet][half])
     {
-        DrawSceneList(half, {runs.front().range.first, runs.back().range.last});
+        DrawSceneList(half, {draws.front().range.first, draws.back().range.last});
         return;
     }
-    for (const SFadingRun& run : runs)
+    for (const SFadingRun& run : s_aFadingRuns[s_nSceneSet][half])
     {
         if (run.bBatched)
             CustomPipeRenderCarBlended(run.firstBlended, run.lastBlended);

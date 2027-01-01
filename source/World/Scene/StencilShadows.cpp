@@ -23,6 +23,7 @@
 #include "../World.h"
 #include "Effects/Fx.h"
 #include "FrameView.h"
+#include "Renderer.h"
 #include "RtShadows.h"
 
 #include <vector>
@@ -343,7 +344,7 @@ float GetStencilShadowBottom(CEntity* pEntity)
 }
 
 inline void MoveStencilShadowObject(CStencilShadowObject** ppFrom, CStencilShadowObject** ppTo, CStencilShadowObject* pObject);
-static void RenderStencilShadowVolumes(bool bFirstPass);
+static void RenderStencilShadowVolumes();
 
 /* The signed square of an entity's distance from its bounding sphere: negative inside it. Two copies, one for each
    type of shadow */
@@ -453,7 +454,7 @@ void ShutdownStencilShadows()
     }
 }
 
-/* Renders the shadows: the volumes into the stencil buffer, front faces counting up and back faces down, then a
+/* Renders the shadows: the volumes into the stencil buffer, back faces counting up and front faces down, then a
    darkening rectangle over the screen wherever the count isn't zero */
 bool RenderStencilShadows()
 {
@@ -469,27 +470,25 @@ bool RenderStencilShadows()
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDZERO);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
     rw::SetRenderState(rw::STENCILFUNCTIONMASK, 0xffffffff);
-    rw::SetRenderState(rw::STENCILFUNCTIONWRITEMASK, 0xffffffff);
+    const uint32 alphaFunc = rw::GetRenderState(rw::ALPHATESTFUNC);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAALWAYS);
+    // optimisation: counted beside the peds' marks, no rectangle over the screen to drop them. The counts wrap, so a mark
+    // doesn't keep them from going back to 0
+    rw::SetRenderState(rw::STENCILFUNCTIONWRITEMASK, 0xff & ~STENCIL_PED_MARK);
     rw::SetRenderState(rw::STENCILFUNCTION, rw::STENCILALWAYS);
     rw::SetRenderState(rw::STENCILFAIL, rw::STENCILKEEP);
     rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILKEEP);
     rw::SetRenderState(rw::STENCILPASS, rw::STENCILKEEP);
     rw::SetRenderState(rw::STENCILFUNCTIONREF, 0);
-    // the peds' marks go, the volumes are counted from 0
-    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-    rw::SetRenderState(rw::STENCILPASS, rw::STENCILZERO);
-    CSprite2d::InitPerFrame();
-    const CRGBA black(0, 0, 0, 255);
-    CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), black, black, black, black);
-    rw::SetRenderState(rw::STENCILPASS, rw::STENCILKEEP);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
-    rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILINCSAT);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLFRONT);
-    RenderStencilShadowVolumes(true);
-    rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILDECSAT);
-    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
-    RenderStencilShadowVolumes(false);
+    // optimisation: both sides at once, the counts wrap so their order doesn't matter
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILDEC);
+    rw::vk::setStencilBackZFail(rw::STENCILINC);
+    RenderStencilShadowVolumes();
+    rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILKEEP);
+    rw::SetRenderState(rw::ALPHATESTFUNC, alphaFunc);
+    rw::SetRenderState(rw::STENCILFUNCTIONWRITEMASK, 0xffffffff);
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
@@ -505,8 +504,9 @@ bool RenderStencilShadows()
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
-    rw::SetRenderState(rw::STENCILFUNCTIONREF, 1);
-    rw::SetRenderState(rw::STENCILFUNCTION, rw::STENCILLESSEQUAL);
+    rw::SetRenderState(rw::STENCILFUNCTIONREF, 0);
+    rw::SetRenderState(rw::STENCILFUNCTIONMASK, 0xff & ~STENCIL_PED_MARK);
+    rw::SetRenderState(rw::STENCILFUNCTION, rw::STENCILNOTEQUAL);
     rw::SetRenderState(rw::STENCILFAIL, rw::STENCILKEEP);
     rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILKEEP);
     rw::SetRenderState(rw::STENCILPASS, rw::STENCILKEEP);
@@ -516,6 +516,7 @@ bool RenderStencilShadows()
 
     colour.alpha = (colour.alpha * g_view.colours.m_nShadowStrength) >> 8;
     CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), colour);
+    rw::SetRenderState(rw::STENCILFUNCTIONMASK, 0xffffffff);
     rw::SetRenderState(rw::STENCILENABLE, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
@@ -596,17 +597,14 @@ void StencilShadowsBeforeRender()
     }
 }
 
-/* Draws them. A single part, the usual case, is sent for the first pass only */
-static void RenderStencilShadowVolumes(bool bFirstPass)
+static void RenderStencilShadowVolumes()
 {
     for (size_t i = 0; i < s_nNumParts; i++)
     {
         tStencilShadowPart& part = s_aParts[i];
-        if (bFirstPass || s_nNumParts > 1)
-            rw::im3d::Transform(part.aVertices.data(), (int32)part.aVertices.size(), NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
+        rw::im3d::Transform(part.aVertices.data(), (int32)part.aVertices.size(), NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
         rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, part.aIndices.data(), (int32)part.aIndices.size());
-        if (!bFirstPass || s_nNumParts > 1)
-            rw::im3d::End();
+        rw::im3d::End();
     }
 }
 

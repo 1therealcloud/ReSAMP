@@ -60,7 +60,7 @@ struct MergeRecord
 	vec4 world[3];	// right, up and at, the position in w
 	uint color;
 	uint surfProps0, surfProps1;	// halves: ambient, specular, diffuse, its power
-	uint flags;
+	uint flags;	// BATCH_*, the textures' places in the draw's set from bits 8 and 12
 	uvec2 envFactor;
 	uvec2 envXform;
 };
@@ -208,7 +208,9 @@ main(void)
 #endif
 	v_color = clamp(v_color, 0.0, 1.0);
 	v_color *= d.matColor;
-#ifdef BOUND
+#ifdef MERGED
+	v_flags = r.flags;
+#elif defined(BOUND)
 	v_flags = d.slots.x >> 24;
 #else
 	v_texture = uvec4(d.slots.yzw, d.slots.x >> 24);

@@ -30,7 +30,11 @@
 #include "../shaders/vk/spv/pipe_batch_car_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_depth_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_depth_vert.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_merged_car_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_merged_car_noAT_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_merged_car_vert.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_merged_noAT_frag.spv.inc"
+#include "../shaders/vk/spv/pipe_batch_merged_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_noAT_frag.spv.inc"
 #include "../shaders/vk/spv/pipe_batch_vert.spv.inc"
 #include "../shaders/vk/spv/pipe_frag.spv.inc"
@@ -83,11 +87,12 @@ static const int32 NUM_PIPE_TESS_SHADERS = sizeof(s_pipeTessShaders) / sizeof(rw
 static bool s_bTessShaders;
 // the batched opaque meshes' (rw::vk::batchBegin)
 static rwpipe::Shader* s_pBatchShader;
+static rwpipe::Shader* s_pMergeShader;
 static rwpipe::Shader* s_pBatchDepthShader;
 // the vehicles', the second tests the alpha
 static rwpipe::Shader* s_pCarBatchShaders[2];
-// a vehicle's merged opaque meshes', without bindless only
-static rwpipe::Shader* s_pCarMergeShader;
+// a vehicle's merged meshes', the opaque and the blended ones, without bindless only
+static rwpipe::Shader* s_pCarMergeShaders[2];
 
 // a blended mesh of a vehicle, its record's drawn in its order
 struct SCarBlended
@@ -98,7 +103,7 @@ struct SCarBlended
     int32 cullMode;
 };
 static thread_local std::vector<SCarBlended> s_carBlended;
-static thread_local bool s_bCarBatching;
+static thread_local bool s_bCarBatching, s_bCarBatchBuildings, s_bCarBatchTurnedDown;
 static bool s_bBatching;
 static bool s_bBatchStochastic;
 static bool s_bBatchWind;
@@ -288,12 +293,16 @@ bool CustomPipeOpen()
     {
         s_pBatchShader =
             rwpipe::Shader::create(pipe_batch_bound_vert_spv, sizeof(pipe_batch_bound_vert_spv), pipe_batch_bound_noAT_frag_spv, sizeof(pipe_batch_bound_noAT_frag_spv));
+        s_pMergeShader =
+            rwpipe::Shader::createMerged(pipe_batch_merged_vert_spv, sizeof(pipe_batch_merged_vert_spv), pipe_batch_merged_noAT_frag_spv, sizeof(pipe_batch_merged_noAT_frag_spv));
         s_pCarBatchShaders[0] = rwpipe::Shader::create(pipe_batch_bound_car_vert_spv, sizeof(pipe_batch_bound_car_vert_spv), pipe_batch_bound_car_noAT_frag_spv,
                                                        sizeof(pipe_batch_bound_car_noAT_frag_spv));
         s_pCarBatchShaders[1] =
             rwpipe::Shader::create(pipe_batch_bound_car_vert_spv, sizeof(pipe_batch_bound_car_vert_spv), pipe_batch_bound_car_frag_spv, sizeof(pipe_batch_bound_car_frag_spv));
-        s_pCarMergeShader = rwpipe::Shader::create(pipe_batch_merged_car_vert_spv, sizeof(pipe_batch_merged_car_vert_spv), pipe_batch_bound_car_noAT_frag_spv,
-                                                   sizeof(pipe_batch_bound_car_noAT_frag_spv));
+        s_pCarMergeShaders[0] = rwpipe::Shader::createMerged(pipe_batch_merged_car_vert_spv, sizeof(pipe_batch_merged_car_vert_spv), pipe_batch_merged_car_noAT_frag_spv,
+                                                             sizeof(pipe_batch_merged_car_noAT_frag_spv));
+        s_pCarMergeShaders[1] = rwpipe::Shader::createMerged(pipe_batch_merged_car_vert_spv, sizeof(pipe_batch_merged_car_vert_spv), pipe_batch_merged_car_frag_spv,
+                                                             sizeof(pipe_batch_merged_car_frag_spv));
     }
     else if (rw::vk::batchSupported())
     {
@@ -360,15 +369,21 @@ void CustomPipeClose()
         s_pBatchShader->destroy();
         s_pBatchShader = NULL;
     }
+    if (s_pMergeShader)
+    {
+        s_pMergeShader->destroy();
+        s_pMergeShader = NULL;
+    }
     if (s_pBatchDepthShader)
     {
         s_pBatchDepthShader->destroy();
         s_pBatchDepthShader = NULL;
     }
-    if (s_pCarMergeShader)
+    for (rwpipe::Shader*& pShader : s_pCarMergeShaders)
     {
-        s_pCarMergeShader->destroy();
-        s_pCarMergeShader = NULL;
+        if (pShader)
+            pShader->destroy();
+        pShader = NULL;
     }
     for (rwpipe::Shader*& pShader : s_pCarBatchShaders)
     {
@@ -519,12 +534,15 @@ void CustomPipeTake(rw::Atomic* pAtomic, rwpipe::DrawItem* pItem)
 
 void CustomPipeBatchBegin()
 {
-    s_bBatching = s_pBatchShader && rw::vk::batchBegin(s_pBatchShader);
+    s_bBatching = s_pBatchShader && rw::vk::batchBegin(s_pBatchShader, s_pMergeShader);
     s_bBatchStochastic = g_renderSettings.bTextureVariation;
     s_bBatchWind = g_renderSettings.bVegetationWind;
     s_bBatchTrace = CustomPipeCanTraceReflections();
     if (s_bBatching)
+    {
         SetCameraNormalMatrix();
+        rw::vk::batchDefaults();
+    }
 }
 
 void CustomPipeBatchEnd()
@@ -572,7 +590,7 @@ static int32 BatchMeshCB(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHead
         pMesh->color = white;
     pMesh->texture = (flags & (rw::Geometry::TEXTURED | rw::Geometry::TEXTURED2)) ? pDrawn->texture : NULL;
     if (s_bBatchStochastic && IsTextureStochastic(pDrawn->texture))
-        pMesh->flags = BATCH_STOCHASTIC;
+        pMesh->flags = BATCH_STOCHASTIC, pMesh->noMerge = TRUE;
     return rwpipe::BATCH_MESH_DRAW;
 }
 
@@ -604,11 +622,14 @@ bool CustomPipeCarBatchBegin()
 {
     s_carBlended.clear();
     // the reflections that need more than a record's
-    if (!s_pCarBatchShaders[0] || !s_pCarBatchShaders[1] || CustomPipeGetReflectionMode() != 0 || !rw::vk::batchBegin(s_pCarBatchShaders[0], s_pCarMergeShader))
+    if (!s_pCarBatchShaders[0] || !s_pCarBatchShaders[1] || CustomPipeGetReflectionMode() != 0 ||
+        !rw::vk::batchBegin(s_pCarBatchShaders[0], s_pCarMergeShaders[0], s_pCarMergeShaders[1]))
         return false;
     SetCameraNormalMatrix();
     rwpipe::setUniform(u_pipeSpecDir, s_specularDir);
     s_bCarBatching = true;
+    s_bCarBatchBuildings = false;
+    s_bCarBatchTurnedDown = false;
     return true;
 }
 
@@ -618,9 +639,17 @@ void CustomPipeCarBatchEnd()
     rw::vk::batchEnd();
 }
 
-void CustomPipeCarBatchVehicle(uint32 modelIndex)
+void CustomPipeCarBatchGroup(uint32 key, bool bBuildings)
 {
-    rw::vk::batchGroup(modelIndex);
+    s_bCarBatchBuildings = bBuildings;
+    rw::vk::batchGroup(key);
+}
+
+bool CustomPipeCarBatchTurnedDown()
+{
+    const bool bTurnedDown = s_bCarBatchTurnedDown;
+    s_bCarBatchTurnedDown = false;
+    return bTurnedDown;
 }
 
 int32 CustomPipeGetNumCarBlended()
@@ -683,6 +712,12 @@ static bool BatchCar(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHeader* 
         memset(&params, 0, sizeof(params));
         rw::RGBA colour = pDrawn->color;
         getParams(pItem, pInst, &params, &colour);
+        // a building's others would be drawn before its neighbours in the list, with their render state
+        if ((s_bCarBatchBuildings && !bBlended) || params.envMode > PIPE_ENV_UV1_BLEND || (params.envMode != PIPE_ENV_NONE && params.envFactorDiffuse))
+        {
+            s_carBlended.resize(firstBlended);
+            return false;
+        }
 
         rwpipe::BatchMesh mesh = {};
         mesh.color = (flags & rw::Geometry::MODULATE) ? colour : white;
@@ -702,7 +737,7 @@ static bool BatchCar(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHeader* 
             memcpy(mesh.envXform, params.envXform, sizeof(mesh.envXform));
             mesh.flags = params.envMode << BATCH_ENV_SHIFT;
             if (g_renderSettings.bTextureVariation && IsTextureStochastic(mesh.texture))
-                mesh.flags |= BATCH_STOCHASTIC;
+                mesh.flags |= BATCH_STOCHASTIC, mesh.noMerge = TRUE;
             mesh.noEnvTexture = params.envMode == PIPE_ENV_NONE;
         }
         if (!mesh.texture)
@@ -810,6 +845,12 @@ void CustomPipeRender(const rwpipe::DrawItem* pItem, rwpipe::InstanceDataHeader*
     if (s_bCarBatching && bCar && BatchCar(pItem, pHeader, getParams))
         return;
     const uint32 meshes = pItem->appFlags & PIPE_ITEM_MESHES;
+    if (s_bCarBatching && s_bCarBatchBuildings && !bCar)
+    {
+        if (IsSwaying(pItem) || !BatchCar(pItem, pHeader, getParams))
+            s_bCarBatchTurnedDown = true;
+        return;
+    }
     // a part's go where it is, the batch is the main thread's
     if (!rw::vk::inPart() && s_bBatching && meshes == PIPE_MESHES_OPAQUE && BatchItem(pItem, pHeader, getParams))
         return;

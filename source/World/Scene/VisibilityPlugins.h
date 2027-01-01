@@ -70,7 +70,8 @@ public:
     static void EndVehicleBeam();
     static void RenderFadingVehiclesSolid(int32 half);
     static void RenderFadingEntities(int32 half);
-    static void CollectSortedEntitiesOpaqueMeshes();            // the opaque meshes of the sorted buildings and objects that aren't fading, with the rest of the world
+    static void SplitSortedEntities();                          // leaves only the blended meshes of the buildings and objects that aren't fading to the sorted list
+    static void CollectSortedEntitiesOpaqueMeshes();            // the others, with the rest of the world
     static void CollectFadingUnderwaterEntities();
     static void CollectReallyDrawLastObjects();
     static void RenderReallyDrawLastObjects();

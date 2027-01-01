@@ -59,7 +59,11 @@ vk = [
 	("pipe_batch_bound_vert", "pipe_batch.vert", ["-DBOUND"]),
 	("pipe_batch_bound_noAT_frag", "pipe_batch.frag", ["-DBOUND", "-DNO_ALPHATEST"]),
 	("pipe_batch_bound_car_vert", "pipe_batch.vert", ["-DBOUND", "-DCAR"]),
+	("pipe_batch_merged_vert", "pipe_batch.vert", ["-DBOUND", "-DMERGED"]),
+	("pipe_batch_merged_noAT_frag", "pipe_batch.frag", ["-DBOUND", "-DMERGED", "-DNO_ALPHATEST"]),
 	("pipe_batch_merged_car_vert", "pipe_batch.vert", ["-DBOUND", "-DMERGED", "-DCAR"]),
+	("pipe_batch_merged_car_frag", "pipe_batch.frag", ["-DBOUND", "-DMERGED", "-DCAR"]),
+	("pipe_batch_merged_car_noAT_frag", "pipe_batch.frag", ["-DBOUND", "-DMERGED", "-DCAR", "-DNO_ALPHATEST"]),
 	("pipe_batch_bound_car_frag", "pipe_batch.frag", ["-DBOUND", "-DCAR"]),
 	("pipe_batch_bound_car_noAT_frag", "pipe_batch.frag", ["-DBOUND", "-DCAR", "-DNO_ALPHATEST"]),
 	# the gpu culled buildings and objects, with draw indirect count

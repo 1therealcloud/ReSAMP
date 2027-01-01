@@ -503,6 +503,7 @@ void CRenderer::SortMovingEntities(bool bDeferPeds)
         }
     }
     s_bSortedListsMade = true;
+    CVisibilityPlugins::SplitSortedEntities();
 }
 
 void CRenderer::CollectSortedOpaqueMeshes()

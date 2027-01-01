@@ -100,12 +100,16 @@ bool CustomPipeSkippedAlpha();            // whether blended meshes are left out
 // with the render state then, the cull mode each one's
 void CustomPipeBatchBegin();
 void CustomPipeBatchEnd();
-// the vehicles' meshes from here on are batched, false if they can't be now. the opaque ones are drawn at the end, the
-// blended ones, numbered from 0, by CustomPipeRenderCarBlended after it, in their order among the rest
+// the vehicles' meshes and the buildings' blended ones from here on are batched, false if they can't be now. the opaque
+// ones are drawn at the end, the blended ones, numbered from 0, by CustomPipeRenderCarBlended after it, in their order
+// among the rest
 bool CustomPipeCarBatchBegin();
 void CustomPipeCarBatchEnd();
-// what's drawn until the next one is a vehicle of the model (rw::vk::batchGroup)
-void CustomPipeCarBatchVehicle(uint32 modelIndex);
+// what's drawn until the next one is merged, the same key for what's mostly of the same meshes (rw::vk::batchGroup).
+// bBuildings if it's buildings
+void CustomPipeCarBatchGroup(uint32 key, bool bBuildings);
+// whether a building's meshes since the last call can't be batched, they aren't drawn then
+bool CustomPipeCarBatchTurnedDown();
 int32 CustomPipeGetNumCarBlended();
 void CustomPipeRenderCarBlended(int32 first, int32 last);
 bool CustomPipeIsTessellated(float dist);            // whether what's this far from the camera may have curved triangles, those aren't batched

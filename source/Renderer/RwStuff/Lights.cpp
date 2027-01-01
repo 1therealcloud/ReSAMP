@@ -242,6 +242,11 @@ void AddAnExtraDirectionalLight(rw::World* world, float DirX, float DirY, float 
 
     OurStrength = CMaths::Max(CMaths::Max(R, G), B);
 
+    // optimisation: the headlights' by day are too dark to see, each is a pass of the vertex shader's loop and the
+    // objects near them can't be one draw
+    if (OurStrength < 1.0f / 2048.0f)
+        return;
+
     SlotToBeAdded = -1;
 
     NumExtraDirectionalsWeCanHave = 4;
