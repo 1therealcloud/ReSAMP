@@ -1,6 +1,8 @@
 #include "TxdLoad.h"
 
 #include "../../Core/_types.h"
+#include "DxtToEtc.h"
+#include "EtcCache.h"
 #include "RenderEnv.h"
 
 // zstd's own, its dll doesn't export it
@@ -8,6 +10,8 @@
 #include <common/xxhash.h>
 #include <mutex>
 #include <unordered_map>
+
+#include <vector>
 
 #define rwID_SHAREDRASTERPLUGIN 0x0253F203
 
@@ -223,6 +227,36 @@ struct SNativeTexture
 };
 VALIDATE_SIZE(SNativeTexture, 0x58);
 
+static uint32 GetEtcSize(uint32 width, uint32 height, bool bAlpha)
+{
+    return (width + 3) / 4 * ((height + 3) / 4) * (bAlpha ? 16 : 8);
+}
+
+// all the levels of a dxt texture as etc2
+static void ReadEtcBlocks(std::vector<uint8>& blocks, uint64 key, const uint8* const* apLevels, uint32 numLevels, int32 dxt, bool bAlpha, uint32 width, uint32 height)
+{
+    // a smaller one is converted as fast as it's read
+    constexpr uint32 MIN_CACHED_SIZE = 4096;
+
+    uint32 size = 0;
+    for (uint32 i = 0; i < numLevels; i++)
+        size += GetEtcSize(MAX(width >> i, 1u), MAX(height >> i, 1u), bAlpha);
+    blocks.resize(size);
+    const bool bCached = key && size >= MIN_CACHED_SIZE;
+    if (bCached && ReadEtcCache(key, blocks.data(), size))
+        return;
+
+    uint8* pDst = blocks.data();
+    for (uint32 i = 0; i < numLevels; i++)
+    {
+        const uint32 levelWidth = MAX(width >> i, 1u), levelHeight = MAX(height >> i, 1u);
+        ConvertDxtToEtc(pDst, apLevels[i], dxt, bAlpha, levelWidth, levelHeight);
+        pDst += GetEtcSize(levelWidth, levelHeight, bAlpha);
+    }
+    if (bCached)
+        AddToEtcCache(key, blocks.data(), size);
+}
+
 // the pixels go from the file's data right into the memory the gpu copies them from. librw's way makes a d3d raster
 // first and takes uncompressed ones through an image pixel by pixel.
 // only the formats the game's files have, NULL with the stream where it was for the rest
@@ -253,6 +287,8 @@ static rw::Texture* ReadTextureFromMemory(rw::Stream* pStream)
     const uint32 pixelFormat = format & 0xF00;
     const bool bMipmaps = (format & Raster::MIPMAP) != 0;
     const uint32 numLevels = bMipmaps ? header.numLevels : 1;
+    // phones' gpus have no dxt
+    const bool bEtc = dxt && !rw::vk::vkCaps.dxtSupported && rw::vk::vkCaps.etcSupported;
     const uint8* apLevels[16];
     uint32 aSizes[16];
     uint32 position = pMemory->tell();
@@ -260,7 +296,7 @@ static rw::Texture* ReadTextureFromMemory(rw::Stream* pStream)
     bool bCanRead = (bD3d9 || header.platform == rw::PLATFORM_D3D8) && header.width && header.height && header.numLevels && numLevels <= 16 && (format & 0xFF) == Raster::TEXTURE &&
                     !(format & (Raster::AUTOMIPMAP | Raster::PAL4 | Raster::PAL8)) && !(bD3d9 && header.flags & 2);
     if (dxt)
-        bCanRead = bCanRead && (dxt == 1 || dxt == 3 || dxt == 5) && rw::vk::vkCaps.dxtSupported;
+        bCanRead = bCanRead && (dxt == 1 || dxt == 3 || dxt == 5) && (rw::vk::vkCaps.dxtSupported || bEtc);
     else
         bCanRead = bCanRead && (pixelFormat == Raster::C8888 || pixelFormat == Raster::C888) && !bMipmaps;
     if (bCanRead)
@@ -280,10 +316,10 @@ static rw::Texture* ReadTextureFromMemory(rw::Stream* pStream)
             {
                 apLevels[i] = pMemory->data + position;
                 aSizes[i] = dxt ? (width + 3) / 4 * ((height + 3) / 4) * (dxt == 1 ? 8 : 16) : width * height * 4;
-                bCanRead = size == aSizes[i];
+                bCanRead = size == aSizes[i] && (!bEtc || CanConvertDxtToEtc(height));
                 // many files have no data for the levels under 4 pixels: the last one's blocks stand in for them,
                 // librw leaves whatever was in the memory
-                if (size == 0 && i > 0 && dxt)
+                if (size == 0 && i > 0 && dxt && (!bEtc || CanConvertDxtToEtc(height)))
                 {
                     apLevels[i] = apLevels[i - 1];
                     bCanRead = true;
@@ -333,7 +369,10 @@ static rw::Texture* ReadTextureFromMemory(rw::Stream* pStream)
         pRaster = Raster::create(header.width, header.height, 16, (format & 0xFF00) | Raster::TEXTURE | Raster::DONTALLOCATE);
         if (pRaster)
         {
-            rw::vk::allocateDXT(pRaster, dxt, numLevels, desc.hasAlpha);
+            if (bEtc)
+                rw::vk::allocateETC(pRaster, numLevels, desc.hasAlpha);
+            else
+                rw::vk::allocateDXT(pRaster, dxt, numLevels, desc.hasAlpha);
             if (desc.hasAlpha)
                 rw::vk::setSolidAlpha(pRaster, IsDxtAlphaSolid(dxt, apLevels[0], aSizes[0] / (dxt == 1 ? 8 : 16)));
         }
@@ -348,11 +387,22 @@ static rw::Texture* ReadTextureFromMemory(rw::Stream* pStream)
             rw::vk::setSolidAlpha(pRaster, bAlpha && allPixels >> 31);
     }
 
+    std::vector<uint8> etcBlocks;
+    if (bEtc && pRaster)
+        ReadEtcBlocks(etcBlocks, key, apLevels, numLevels, dxt, desc.hasAlpha, header.width, header.height);
+    const uint8* pEtcBlocks = etcBlocks.data();
+
     for (uint32 i = 0; pRaster && i < numLevels; i++)
     {
         // the lock gives the raster this level's size
         uint8* pPixels = pRaster->lock(i, Raster::LOCKWRITE | Raster::LOCKNOFETCH);
-        if (dxt)
+        if (bEtc)
+        {
+            const uint32 size = GetEtcSize(pRaster->width, pRaster->height, desc.hasAlpha);
+            memcpy(pPixels, pEtcBlocks, size);
+            pEtcBlocks += size;
+        }
+        else if (dxt)
             rw::flipDXT(dxt, pPixels, (uint8*)apLevels[i], pRaster->width, pRaster->height);
         else
             CopyPixelsFlipped(pPixels, pRaster->stride, apLevels[i], pRaster->width, pRaster->height, desc.hasAlpha ? 0 : 0xFF000000);

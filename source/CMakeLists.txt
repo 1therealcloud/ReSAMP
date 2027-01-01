@@ -319,6 +319,8 @@ target_sources(gta_sa PRIVATE
 	App/RwPlugins.cpp
 	Renderer/RwStuff/TexDb.cpp
 	Renderer/RwStuff/TxdLoad.cpp
+	Renderer/RwStuff/DxtToEtc.cpp
+	Renderer/RwStuff/EtcCache.cpp
 	Renderer/RwStuff/TxdStore.cpp
 	World/Scene/VisibilityPlugins.cpp
 	Renderer/RwStuff/WindPlugin.cpp

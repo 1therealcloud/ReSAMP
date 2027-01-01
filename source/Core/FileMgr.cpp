@@ -10,6 +10,7 @@
 #include <set>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <string>
 
@@ -37,13 +38,26 @@ const char* CFileMgr::GetUserDirectory()
         if (!GetUserDataDirectory(documents, sizeof(documents)))
             return "data";
 
-        std::string path = std::string(documents) + PATH_SEPARATOR_STRING "GTA San Andreas User Files";
+        std::string path = documents;
+#if !defined(PLATFORM_ANDROID)            // it's the app's own there
+        path += PATH_SEPARATOR_STRING "GTA San Andreas User Files";
+#endif
         MakeUserDirectory(path.c_str());
         MakeUserDirectory((path + PATH_SEPARATOR_STRING "Gallery").c_str());
         MakeUserDirectory((path + PATH_SEPARATOR_STRING "User Tracks").c_str());
         return path;
     }();
     return s_path.c_str();
+}
+
+std::string CFileMgr::GetCacheDirectory()
+{
+#if defined(PLATFORM_ANDROID)
+    // the app's cache, GameActivity's. the system's settings have a button that empties it
+    if (const char* pCache = getenv("RESAMP_CACHE"))
+        return pCache;
+#endif
+    return GetUserPath("cache");
 }
 
 std::string CFileMgr::GetUserPath(const char* pFilename)

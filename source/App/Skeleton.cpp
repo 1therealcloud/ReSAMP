@@ -167,7 +167,7 @@ rw::bool32 RsRwInitialize(void* /*displayID*/)
     openParams.height = RsGlobal.screenHeight;
     openParams.windowtitle = RsGlobal.appName;
 
-    const std::string cacheDir = CFileMgr::GetUserPath("cache");
+    const std::string cacheDir = CFileMgr::GetCacheDirectory();
     char utf8CacheDir[GAME_MAX_PATH * UTF8_MAX_CHAR + 1];
     SystemToUtf8(cacheDir.c_str(), utf8CacheDir, sizeof(utf8CacheDir));
     if (MakeDirectory(cacheDir.c_str()))

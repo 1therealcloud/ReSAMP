@@ -420,7 +420,7 @@ static rw::Raster* MakeCompressed(const STextureHeader& header, uint32 numLevels
     if (dxt)
         rw::vk::allocateDXT(pRaster, dxt, numLevels, bAlpha);
     else
-        rw::vk::allocateETC(pRaster, numLevels);
+        rw::vk::allocateETC(pRaster, numLevels, false);
     if (bAlpha)
         rw::vk::setSolidAlpha(pRaster, IsDxtAlphaSolid(dxt, pPixels, GetLevelSize(header.format, header.width, header.height) / GetBlockSize(header.format)));
 

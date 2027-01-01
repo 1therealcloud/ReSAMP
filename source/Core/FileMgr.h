@@ -39,6 +39,7 @@ public:
 
     static const char* GetUserDirectory();            // the user's files (settings, gallery, user tracks), its folders are made at the first call
     static std::string GetUserPath(const char* pFilename);
+    static std::string GetCacheDirectory();            // what can be made or downloaded again
 
 private:
     static char ms_rootDirName[];
