@@ -32,7 +32,7 @@ jobs:
       SCCACHE_GHA_ENABLED: "true"
       OUT: build/binaries/${{ matrix.arch }}-vulkan/${{ matrix.config }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # by hand: of the nested ones only librw's are needed, its vulkan backend's (headers, volk, vma, vk-bootstrap)
       - name: submodules
@@ -44,7 +44,7 @@ jobs:
         with:
           arch: x64
 
-      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: mozilla-actions/sccache-action@v0.0.11
 
       # ninja for the compiler launcher, which the vs generator has no use for. sccache can't cache a shared pdb, the symbols
       # stay in the objects (/Z7) and the link still writes gta_sa.pdb
@@ -80,7 +80,7 @@ jobs:
         shell: bash
         run: cp -r resource/moonloader $OUT/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.config }}-Windows-Vulkan-${{ matrix.arch }}
           path: |
@@ -89,7 +89,7 @@ jobs:
             !${{ env.OUT }}/**/*.ilk
             ${{ matrix.config == 'Release' && format('!{0}/**/*.pdb', env.OUT) || '' }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.config == 'Release'
         with:
           name: symbols-Windows-Vulkan-${{ matrix.arch }}
@@ -109,7 +109,7 @@ jobs:
       CONFIG: ${{ matrix.config }}
       OUT: build/binaries/${{ matrix.arch }}-vulkan/${{ matrix.config }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # by hand: of the nested ones only librw's are needed, its vulkan backend's (headers, volk, vma, vk-bootstrap)
       - name: submodules
@@ -129,7 +129,7 @@ jobs:
       - name: moonloader folder
         run: cp -r resource/moonloader $OUT/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.config }}-Linux-Vulkan-${{ matrix.arch }}
           path: |
@@ -137,7 +137,7 @@ jobs:
             !${{ env.OUT }}/luajit_*
             ${{ matrix.config == 'Release' && format('!{0}/**/*.debug', env.OUT) || '' }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.config == 'Release'
         with:
           name: symbols-Linux-Vulkan-${{ matrix.arch }}
@@ -153,7 +153,7 @@ jobs:
       OUT: build/binaries/arm64-vulkan-android/Release
     steps:
       # all the commits, without their files: the apk's version is their number
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           filter: blob:none
@@ -209,13 +209,13 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Release-Android-Vulkan-arm64
           path: ${{ env.OUT }}/ReSAMP.apk
 
       # for ndk-stack
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: symbols-Android-Vulkan-arm64
           path: build/ci/source/libmain.so
@@ -228,7 +228,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
 
