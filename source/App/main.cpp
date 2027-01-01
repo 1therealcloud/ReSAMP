@@ -63,7 +63,7 @@ psGlobalType PsGlobal;
 
 uint32 gGameState;
 
-static CConVar s_multiprocess("cl_multiprocess", false, "Several copies of the game run at once", CVAR_SAVE | CVAR_OPTION | CVAR_RESTART);
+static CConVar s_multiprocess("cl_multiprocess", false, "Several copies of the game run at once", CVAR_SAVE | CVAR_DESKTOP_OPTION | CVAR_RESTART);
 static bool s_bAutoexec;
 
 rw::bool32 bRWInitialised;

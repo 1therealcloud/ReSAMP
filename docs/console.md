@@ -1,6 +1,6 @@
 # Console
 
-`` ` `` opens and closes it, `bind <key> toggleconsole` gives it another key. It takes commands and variables, several on a line with `;` between them, and it completes their names.
+`` ` `` opens and closes it, `bind <key> toggleconsole` gives it another key. On a touch screen hold `<<` by the radar. It takes commands and variables, several on a line with `;` between them, and it completes their names.
 
 | Typed | What it does |
 |---|---|

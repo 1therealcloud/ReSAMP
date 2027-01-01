@@ -383,7 +383,7 @@ static void OnOptionChanged(CConVarBase&)
     s_bOptionsChanged = true;
 }
 
-static CConVar s_windowMode("vid_windowed", false, "Window mode", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
+static CConVar s_windowMode("vid_windowed", false, "Window mode", CVAR_SAVE | CVAR_DESKTOP_OPTION, OnOptionChanged);
 #if defined(PLATFORM_ANDROID)
 #define RESOLUTION_APPLY_TIME 400            // the menu's slider changes it all the way, each one makes the picture's images again
 
@@ -409,8 +409,8 @@ float GetPictureScale()
     return 1.0f;
 }
 #endif
-static CConVar s_windowTopmost("vid_topmost", false, "Window topmost", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
-static CConVar s_windowNoBorder("vid_borderless", false, "Window mode without titlebar", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
+static CConVar s_windowTopmost("vid_topmost", false, "Window topmost", CVAR_SAVE | CVAR_DESKTOP_OPTION, OnOptionChanged);
+static CConVar s_windowNoBorder("vid_borderless", false, "Window mode without titlebar", CVAR_SAVE | CVAR_DESKTOP_OPTION, OnOptionChanged);
 
 class CVideoModeVar : public CConVarBase
 {

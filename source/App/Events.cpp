@@ -12,6 +12,8 @@
 #include "../GUI/Menu/ImGuiMenu.h"
 #include "../GUI/WinTypes.h"
 #include "../GUI/Windows/ChatWindow.h"
+#include "../GUI/Windows/CmdWindow.h"
+#include "../GUI/Windows/ConsoleWindow.h"
 #include "../Network/NetGame.h"
 #include "../Network/Transport/NetClient.h"
 #include "../Peds/Input/ControllerConfig.h"
@@ -558,13 +560,18 @@ static bool TakeTouchMouse(const SDL_Event& event)
 static void UpdateTextInput()
 {
     static bool s_bWanted;
-    const bool bWanted = CImGuiMenu::WantsTextInput() || (pCmdWindow && pCmdWindow->IsActive()) ||
+    const bool bWanted = (CConsoleWindow::IsOpen() ? CConsoleWindow::WantsScreenKeyboard() : CImGuiMenu::WantsTextInput()) || (pCmdWindow && pCmdWindow->IsActive()) ||
                          (pDialog && pDialog->IsActive() && (pDialog->m_nType == DIALOG_STYLE_INPUT || pDialog->m_nType == DIALOG_STYLE_PASSWORD));
     if (bWanted == s_bWanted)
     {
         // back hides the keyboard first, the chat's input goes with it
-        if (bWanted && !SDL_TextInputActive(gWindow) && pCmdWindow && pCmdWindow->IsActive())
-            pCmdWindow->Close();
+        if (bWanted && !SDL_TextInputActive(gWindow))
+        {
+            if (CConsoleWindow::IsOpen())
+                CConsoleWindow::ScreenKeyboardHidden();
+            else if (pCmdWindow && pCmdWindow->IsActive())
+                pCmdWindow->Close();
+        }
         return;
     }
     s_bWanted = bWanted;

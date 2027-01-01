@@ -13,6 +13,8 @@ public:
 
     static bool IsOpen();
     static void SetOpen(bool bOpen);
+    static bool WantsScreenKeyboard();             // a command is typed
+    static void ScreenKeyboardHidden();            // by the user
 
     static void Draw(float fFontSize);            // in imgui's frame, at the font size of the menu
 };

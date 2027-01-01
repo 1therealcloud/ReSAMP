@@ -13,6 +13,11 @@ enum eConVarFlags
     CVAR_SAVE = 1 << 0,               // kept in console.cfg
     CVAR_RESTART = 1 << 1,            // takes effect on the next start
     CVAR_OPTION = 1 << 2,             // a bool with a checkbox in the options window
+#ifdef __ANDROID__
+    CVAR_DESKTOP_OPTION = 0,            // windows and processes, a phone's system has its own
+#else
+    CVAR_DESKTOP_OPTION = CVAR_OPTION,
+#endif
 };
 
 class CConVarBase

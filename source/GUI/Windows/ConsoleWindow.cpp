@@ -4,6 +4,7 @@
 #include "../../Core/Console.h"
 #include "../../Core/IniFile.h"
 #include "../../Core/Log.h"
+#include "../../Peds/Input/Touch.h"
 #include "../Menu/ImGuiMenu.h"
 #include "CmdWindow.h"
 
@@ -29,9 +30,9 @@ enum : uint32
     COLOUR_LIST = 0xff262626,
     COLOUR_CLOSE = 0xff383838,
     COLOUR_TEXT = 0xffd5dadd,
-    COLOUR_COMMAND = 0xffced2d7,
     COLOUR_WARNING = 0xfff0d050,
     COLOUR_ERROR = 0xfff26b6b,
+    COLOUR_COMMAND = 0xffced2d7,
     COLOUR_SELECTION = 0x506482d2,
     COLOUR_BUTTON = 0xff3e3e3e,
     COLOUR_BUTTON_HOVERED = 0xff484f60,
@@ -84,6 +85,16 @@ static const float CONSOLE_FONT_SIZE = 16.0f;
 // a tab's column in font sizes, past the longest variable's name and value
 static const float CONSOLE_COLUMN = 13.0f;
 
+// on a touch screen: over the keyboard, bigger for fingers
+static const float CONSOLE_TOUCH_SCALE = 1.4f;
+static const float CONSOLE_TOUCH_MARGIN = 0.04f;                 // of the screen's width
+static const float CONSOLE_TOUCH_KEYBOARD_TOP = 0.4f;            // of its height
+static const float CONSOLE_TOUCH_BOTTOM = 0.95f;                 // without the keyboard
+static const float CONSOLE_TOUCH_BUTTON_SCALE = 1.4f;
+static const float CONSOLE_TOUCH_ROW = 12.0f;            // added to a suggestion's height
+static const float CONSOLE_TOUCH_OPTION_SCALE = 1.8f;
+static const float CONSOLE_TOUCH_DRAG = 0.5f;            // in font sizes, a shorter one is a tap
+
 // its options dialog's
 static const float OPTIONS_WIDTH = 300.0f;
 static const float OPTIONS_TITLE_HEIGHT = 24.0f;
@@ -123,6 +134,9 @@ static uint64 s_firstLine;
 static bool s_bNewLines;
 
 static bool s_bOpen;
+// the screen's keyboard takes more than half of it: it's up only while a command is typed
+static bool s_bKeyboard;
+static bool s_bToEnd;            // a finger's command shows what it printed
 static ImFont* s_pTextFont;
 static ImFont* s_pTitleFont;
 
@@ -332,11 +346,22 @@ bool CConsoleWindow::IsOpen()
     return s_bOpen;
 }
 
+bool CConsoleWindow::WantsScreenKeyboard()
+{
+    return s_bOpen && s_bKeyboard;
+}
+
+void CConsoleWindow::ScreenKeyboardHidden()
+{
+    s_bKeyboard = false;
+}
+
 void CConsoleWindow::SetOpen(bool bOpen)
 {
     if (bOpen == s_bOpen)
         return;
     s_bOpen = bOpen;
+    s_bKeyboard = false;
     if (bOpen)
     {
         s_bAppearing = true;
@@ -398,6 +423,29 @@ static std::string SelectedText()
     return text;
 }
 
+// a finger scrolls the window it began in, true if it did, for its tap to do nothing
+static bool DragScroll()
+{
+    static ImGuiID s_dragged;
+    static ImVec2 s_start;
+    ImGuiWindow* window = ImGui::GetCurrentWindow();
+    const ImGuiIO& io = ImGui::GetIO();
+    const float threshold = ImGui::GetFontSize() * CONSOLE_TOUCH_DRAG;
+    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem))
+    {
+        s_dragged = window->InnerRect.Contains(io.MousePos) ? window->ID : 0;
+        s_start = window->Scroll;
+    }
+    if (s_dragged != window->ID || io.MouseDragMaxDistanceSqr[ImGuiMouseButton_Left] < threshold * threshold)
+        return false;
+    if (ImGui::IsMouseDown(ImGuiMouseButton_Left))
+    {
+        ImGui::SetScrollX(SDL_clamp(s_start.x + io.MouseClickedPos[ImGuiMouseButton_Left].x - io.MousePos.x, 0.0f, ImGui::GetScrollMaxX()));
+        ImGui::SetScrollY(SDL_clamp(s_start.y + io.MouseClickedPos[ImGuiMouseButton_Left].y - io.MousePos.y, 0.0f, ImGui::GetScrollMaxY()));
+    }
+    return true;
+}
+
 // the lines, selected by the mouse, copied with ctrl+c
 static void DrawOutput(ImVec2 pos, ImVec2 size, float k)
 {
@@ -422,6 +470,12 @@ static void DrawOutput(ImVec2 pos, ImVec2 size, float k)
     ImVec2 origin = ImGui::GetCursorScreenPos();
     const ImRect& inner = window->InnerRect;
     bool bStick = ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 1.0f;
+    // the keyboard and a resize keep the last line
+    static float s_fHeight;
+    static bool s_bStuck;
+    const bool bResized = inner.GetHeight() != s_fHeight && s_bStuck;
+    s_fHeight = inner.GetHeight();
+    s_bStuck = bStick || bResized;
 
     UpdateLines();
     int numLines = (int)s_lines.size();
@@ -439,13 +493,18 @@ static void DrawOutput(ImVec2 pos, ImVec2 size, float k)
         s_fMaxWidth = SDL_max(s_fMaxWidth, line.width);
     }
 
-    // the mouse selects lines, shift+click to the anchor
+    // the mouse selects lines, shift+click to the anchor. a finger scrolls
+    const bool bTouch = CTouchInterface::IsEnabled();
+    if (bTouch)
+        DragScroll();
     ImGuiID id = window->GetID("##lines");
     ImGui::ItemAdd(inner, id);
     bool bHovered, bHeld;
     bool bPressed = ImGui::ButtonBehavior(inner, id, &bHovered, &bHeld, ImGuiButtonFlags_PressedOnClick);
     int mouseLine = numLines ? SDL_clamp((int)SDL_floorf((io.MousePos.y - origin.y) / lineHeight), 0, numLines - 1) : -1;
-    if (bPressed && mouseLine >= 0)
+    if (bTouch)
+        s_selectionAnchor = -1;
+    else if (bPressed && mouseLine >= 0)
     {
         if (!io.KeyShift || s_selectionAnchor < 0)
             s_selectionAnchor = mouseLine;
@@ -515,8 +574,9 @@ static void DrawOutput(ImVec2 pos, ImVec2 size, float k)
         ImGui::SetScrollX(ImGui::GetScrollX() + fontSize);
     if (bHome)
         ImGui::SetScrollY(0.0f);
-    if (bEnd || s_bAppearing || (s_bNewLines && bStick))
+    if (bEnd || s_bAppearing || bResized || s_bToEnd || (s_bNewLines && bStick))
         ImGui::SetScrollHereY(1.0f);
+    s_bToEnd = false;
 
     ImGui::EndChild();
     ImGui::PopStyleColor();
@@ -683,15 +743,32 @@ static void ProcessListKeys(ImGuiID id)
     }
 }
 
-static void DrawSuggestions(ImVec2 pos, float k)
+// under the window, a touch screen's over the input in the height that's there
+static void DrawSuggestions(ImVec2 pos, float k, float touchHeight)
 {
     if (s_suggestions.empty())
         return;
 
-    float rowHeight = SDL_roundf(ImGui::GetFontSize() + 4.0f * k);
+    const bool bTouch = CTouchInterface::IsEnabled();
+    float rowHeight = SDL_roundf(ImGui::GetFontSize() + (bTouch ? CONSOLE_TOUCH_ROW : 4.0f) * k);
     int numRows = SDL_min((int)s_suggestions.size(), CONSOLE_MAX_SUGGESTIONS);
+    float height = numRows * rowHeight;
+    if (bTouch)
+    {
+        // all of them, a finger scrolls
+        numRows = (int)s_suggestions.size();
+        height = SDL_min(numRows * rowHeight, touchHeight);
+        pos.y -= height;
+        // typing goes on with the best one
+        static std::string s_first;
+        if (s_first != s_suggestions[0].pText)
+        {
+            s_first = s_suggestions[0].pText;
+            ImGui::SetNextWindowScroll(ImVec2(0.0f, 0.0f));
+        }
+    }
     ImGui::SetNextWindowPos(pos);
-    ImGui::SetNextWindowSize(ImVec2(SDL_roundf(CONSOLE_LIST_WIDTH * k), numRows * rowHeight));
+    ImGui::SetNextWindowSize(ImVec2(SDL_roundf(CONSOLE_LIST_WIDTH * k), height));
     ImGui::PushStyleColor(ImGuiCol_WindowBg, Argb(COLOUR_LIST));
     ImGui::PushStyleColor(ImGuiCol_Border, Argb(COLOUR_FIELD_FRAME));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
@@ -704,8 +781,12 @@ static void DrawSuggestions(ImVec2 pos, float k)
     {
         // the selected row stays in view
         int firstRow = 0;
-        if (s_listIndex >= CONSOLE_MAX_SUGGESTIONS)
+        if (!bTouch && s_listIndex >= CONSOLE_MAX_SUGGESTIONS)
             firstRow = s_listIndex - CONSOLE_MAX_SUGGESTIONS + 1;
+        const bool bDragged = bTouch && DragScroll();
+        // over the console it covers
+        if (bTouch)
+            ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
         ImDrawList* drawList = ImGui::GetWindowDrawList();
         ImVec2 origin = ImGui::GetCursorScreenPos();
         float width = ImGui::GetContentRegionAvail().x;
@@ -715,7 +796,7 @@ static void DrawSuggestions(ImVec2 pos, float k)
             ImVec2 rowPos(origin.x, origin.y + row * rowHeight);
             ImGui::SetCursorScreenPos(rowPos);
             ImGui::PushID(i);
-            if (ImGui::InvisibleButton("##row", ImVec2(width, rowHeight)))
+            if (ImGui::InvisibleButton("##row", ImVec2(width, rowHeight)) && !bDragged)
                 AcceptSuggestion(i, true);
             ImGui::PopID();
             uint32 rowColour = i == s_listIndex ? COLOUR_LIST_SELECTED : (ImGui::IsItemHovered() ? COLOUR_LIST_HOVERED : COLOUR_LIST_ROW);
@@ -736,20 +817,38 @@ static void DrawSuggestions(ImVec2 pos, float k)
 }
 
 // sampfuncs' OptionsDialog: a window of its own over the console, a checkbox a row
+static std::string GetOptionLabel(const CConVarBase* variable)
+{
+    return std::string(variable->GetDescription()) + (variable->HasFlag(CVAR_RESTART) ? " *" : "");
+}
+
 static void DrawOptions(ImVec2 consolePos, ImVec2 consoleSize, float k)
 {
     float titleHeight = SDL_roundf(OPTIONS_TITLE_HEIGHT * k);
     float padding = SDL_roundf(OPTIONS_PADDING * k);
-    float rowHeight = SDL_roundf(OPTIONS_ROW_HEIGHT * k);
+    float rowHeight = SDL_roundf(OPTIONS_ROW_HEIGHT * (CTouchInterface::IsEnabled() ? CONSOLE_TOUCH_OPTION_SCALE : 1.0f) * k);
     float rowGap = SDL_roundf(OPTIONS_ROW_GAP * k);
     float boxSize = SDL_roundf(OPTIONS_BOX * k);
     float inset = SDL_roundf(OPTIONS_BOX_INSET * k);
     float fontSize = ImGui::GetFontSize();
+    float textOffset = boxSize + SDL_roundf(6.0f * k);
     int numOptions = 0;
+    float width = SDL_roundf(OPTIONS_WIDTH * k);
     for (CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
-        numOptions += variable->HasFlag(CVAR_OPTION);
-    ImVec2 size(SDL_roundf(OPTIONS_WIDTH * k), titleHeight + padding + numOptions * (rowHeight + rowGap) + SDL_roundf(3.0f * k) + fontSize + padding);
+    {
+        if (!variable->HasFlag(CVAR_OPTION))
+            continue;
+        numOptions++;
+        width = SDL_max(width, SDL_ceilf(ImGui::CalcTextSize(GetOptionLabel(variable).c_str()).x) + textOffset + 2.0f * padding);
+    }
+    ImVec2 size(width, titleHeight + padding + numOptions * (rowHeight + rowGap) + SDL_roundf(3.0f * k) + fontSize + padding);
 
+    if (CTouchInterface::IsEnabled())
+    {
+        const ImVec2& display = ImGui::GetIO().DisplaySize;
+        consolePos = ImVec2(0.0f, 0.0f);
+        consoleSize = ImVec2(display.x, SDL_max(display.y, size.y));
+    }
     if (s_bOptionsAppearing)
     {
         ImGui::SetNextWindowPos(ImVec2(SDL_roundf(consolePos.x + (consoleSize.x - size.x) * 0.5f), SDL_roundf(consolePos.y + (consoleSize.y - size.y) * 0.5f)));
@@ -784,14 +883,13 @@ static void DrawOptions(ImVec2 consolePos, ImVec2 consoleSize, float k)
             if (!variable->HasFlag(CVAR_OPTION))
                 continue;
             bool bValue = variable->GetText() != "0";
-            char label[128];
-            snprintf(label, sizeof(label), "%s%s", variable->GetDescription(), variable->HasFlag(CVAR_RESTART) ? " *" : "");
+            const std::string label = GetOptionLabel(variable);
             ImVec2 boxPos(pos.x + padding, SDL_roundf(y + (rowHeight - boxSize) * 0.5f));
-            ImVec2 textPos(boxPos.x + boxSize + SDL_roundf(6.0f * k), SDL_roundf(y + (rowHeight - fontSize) * 0.5f));
+            ImVec2 textPos(boxPos.x + textOffset, SDL_roundf(y + (rowHeight - fontSize) * 0.5f));
 
             ImGui::SetCursorScreenPos(ImVec2(boxPos.x, y));
             ImGui::PushID(variable);
-            if (ImGui::InvisibleButton("##option", ImVec2(textPos.x - boxPos.x + ImGui::CalcTextSize(label).x, rowHeight)))
+            if (ImGui::InvisibleButton("##option", ImVec2(textOffset + ImGui::CalcTextSize(label.c_str()).x, rowHeight)))
                 variable->Toggle();
             ImGui::PopID();
 
@@ -799,7 +897,7 @@ static void DrawOptions(ImVec2 consolePos, ImVec2 consoleSize, float k)
             drawList->AddRect(boxPos, ImVec2(boxPos.x + boxSize, boxPos.y + boxSize), Argb(COLOUR_CHECKBOX_FRAME));
             if (bValue)
                 drawList->AddRectFilled(ImVec2(boxPos.x + inset, boxPos.y + inset), ImVec2(boxPos.x + boxSize - inset, boxPos.y + boxSize - inset), Argb(COLOUR_CHECKBOX_CHECKED));
-            drawList->AddText(textPos, Argb(ImGui::IsItemHovered() ? COLOUR_TEXT : COLOUR_COMMAND), label);
+            drawList->AddText(textPos, Argb(ImGui::IsItemHovered() ? COLOUR_TEXT : COLOUR_COMMAND), label.c_str());
             y += rowHeight + rowGap;
         }
         y += SDL_roundf(3.0f * k);
@@ -814,12 +912,25 @@ static void DrawWindow(float k)
 {
     ImGuiIO& io = ImGui::GetIO();
     float padding = SDL_roundf(CONSOLE_PADDING * k);
-    float titleHeight = SDL_roundf(CONSOLE_TITLE_HEIGHT * k);
-    float inputHeight = SDL_roundf(CONSOLE_INPUT_HEIGHT * k);
+    const bool bTouch = CTouchInterface::IsEnabled();
+    const float buttonScale = bTouch ? CONSOLE_TOUCH_BUTTON_SCALE : 1.0f;
+    // the output needs the title's place over the keyboard
+    const bool bTitle = !bTouch || !s_bKeyboard;
+    float titleHeight = bTitle ? SDL_roundf(CONSOLE_TITLE_HEIGHT * buttonScale * k) : 0.0f;
+    float inputHeight = SDL_roundf(CONSOLE_INPUT_HEIGHT * buttonScale * k);
     float gap = SDL_roundf(CONSOLE_GAP * k);
 
-    bool bPlaced = s_bAppearing || k != s_fScale;
-    if (bPlaced)
+    bool bPlaced = bTouch || s_bAppearing || k != s_fScale;
+    if (bTouch)
+    {
+        // where the user left it is a mouse's
+        const float margin = SDL_roundf(io.DisplaySize.x * CONSOLE_TOUCH_MARGIN);
+        ImGui::SetNextWindowPos(ImVec2(margin, 0.0f));
+        ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x - 2.0f * margin, SDL_roundf(io.DisplaySize.y * (s_bKeyboard ? CONSOLE_TOUCH_KEYBOARD_TOP : CONSOLE_TOUCH_BOTTOM))));
+        if (s_bAppearing)
+            ImGui::SetNextWindowFocus();
+    }
+    else if (bPlaced)
     {
         StoreRect();
         // kept on the screen
@@ -832,7 +943,8 @@ static void DrawWindow(float k)
             ImGui::SetNextWindowFocus();
         s_fScale = k;
     }
-    ImGui::SetNextWindowSizeConstraints(ImVec2(SDL_roundf(CONSOLE_MIN_WIDTH * k), SDL_roundf(CONSOLE_MIN_HEIGHT * k)), ImVec2(FLT_MAX, FLT_MAX));
+    if (!bTouch)
+        ImGui::SetNextWindowSizeConstraints(ImVec2(SDL_roundf(CONSOLE_MIN_WIDTH * k), SDL_roundf(CONSOLE_MIN_HEIGHT * k)), ImVec2(FLT_MAX, FLT_MAX));
 
     ImGui::PushStyleColor(ImGuiCol_WindowBg, Argb(COLOUR_WINDOW));
     ImGui::PushStyleColor(ImGuiCol_Border, Argb(COLOUR_SHADOW));
@@ -858,6 +970,8 @@ static void DrawWindow(float k)
 
     ImGuiWindowFlags flags =
         ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoSavedSettings;
+    if (bTouch)
+        flags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
     std::string execute;
     bool bExecute = false;
     ImVec2 consolePos, consoleSize;
@@ -874,21 +988,24 @@ static void DrawWindow(float k)
         s_lastPos = pos;
         s_lastSize = size;
 
-        ImGui::PushFont(s_pTitleFont, 0.0f);
-        DrawColouredText(drawList, ImVec2(pos.x + padding + 2.0f * k, pos.y + SDL_roundf((titleHeight + padding - ImGui::GetFontSize()) * 0.5f)), CONSOLE_TITLE);
-        ImGui::PopFont();
-
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
-        ImVec2 buttonSize(SDL_roundf(CONSOLE_BUTTON_WIDTH * k), SDL_roundf(CONSOLE_BUTTON_HEIGHT * k));
-        ImVec2 closePos(pos.x + size.x - buttonSize.x - SDL_roundf(6.0f * k), pos.y + padding);
-        if (DrawButton("close", "x", closePos, buttonSize, COLOUR_CLOSE, COLOUR_CLOSE_HOVERED, COLOUR_CLOSE_ACTIVE))
-            CConsoleWindow::SetOpen(false);
-        if (DrawButton("options", "...", ImVec2(closePos.x - buttonSize.x, closePos.y), buttonSize, COLOUR_BUTTON, COLOUR_BUTTON_HOVERED, COLOUR_BUTTON_ACTIVE))
+        if (bTitle)
         {
-            s_bOptionsOpen = !s_bOptionsOpen;
-            s_bOptionsAppearing = s_bOptionsOpen;
+            ImGui::PushFont(s_pTitleFont, 0.0f);
+            DrawColouredText(drawList, ImVec2(pos.x + padding + 2.0f * k, pos.y + SDL_roundf((titleHeight + padding - ImGui::GetFontSize()) * 0.5f)), CONSOLE_TITLE);
+            ImGui::PopFont();
+
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
+            ImVec2 buttonSize(SDL_roundf(CONSOLE_BUTTON_WIDTH * buttonScale * k), SDL_roundf(CONSOLE_BUTTON_HEIGHT * buttonScale * k));
+            ImVec2 closePos(pos.x + size.x - buttonSize.x - SDL_roundf(6.0f * k), pos.y + padding);
+            if (DrawButton("close", "x", closePos, buttonSize, COLOUR_CLOSE, COLOUR_CLOSE_HOVERED, COLOUR_CLOSE_ACTIVE))
+                CConsoleWindow::SetOpen(false);
+            if (DrawButton("options", "...", ImVec2(closePos.x - buttonSize.x, closePos.y), buttonSize, COLOUR_BUTTON, COLOUR_BUTTON_HOVERED, COLOUR_BUTTON_ACTIVE))
+            {
+                s_bOptionsOpen = !s_bOptionsOpen;
+                s_bOptionsAppearing = s_bOptionsOpen;
+            }
+            ImGui::PopStyleVar();
         }
-        ImGui::PopStyleVar();
         consolePos = pos;
         consoleSize = size;
 
@@ -910,6 +1027,9 @@ static void DrawWindow(float k)
         CConsole::FindCompletions(s_szInput, s_suggestions);
         // a click off the windows gives the keyboard back to the input
         if (!ImGui::IsWindowFocused(ImGuiFocusedFlags_AnyWindow))
+            s_bFocusInput = true;
+        // a finger has only scrolled or pressed something
+        if (bTouch && !s_bOptionsOpen && !io.MouseDown[ImGuiMouseButton_Left] && !ImGui::GetActiveID())
             s_bFocusInput = true;
         // a click into the input takes the keyboard from the list
         if (s_listIndex >= 0 && ImGui::GetActiveID() == ImGui::GetID("##input"))
@@ -939,6 +1059,8 @@ static void DrawWindow(float k)
             ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackCompletion | ImGuiInputTextFlags_CallbackHistory | ImGuiInputTextFlags_CallbackAlways;
         if (ImGui::InputText("##input", s_szInput, sizeof(s_szInput), inputFlags, InputCallback))
             bExecute = true;
+        if (bTouch && ImGui::IsItemClicked())
+            s_bKeyboard = true;
         ImGui::PopStyleColor();
         style.InputTextCursorSize = caretSize;
         ImGui::PopStyleVar();
@@ -963,9 +1085,11 @@ static void DrawWindow(float k)
             s_historyIndex = -1;
             s_listIndex = -1;
             s_bFocusInput = true;
+            s_bKeyboard = false;
+            s_bToEnd = bTouch;
         }
         CConsole::FindCompletions(s_szInput, s_suggestions);
-        DrawSuggestions(ImVec2(pos.x + SDL_roundf(CONSOLE_LIST_X * k), pos.y + size.y + 2.0f), k);
+        DrawSuggestions(ImVec2(pos.x + SDL_roundf(CONSOLE_LIST_X * k), bTouch ? inputPos.y : pos.y + size.y + 2.0f), k, outputSize.y);
     }
     ImGui::End();
     ImGui::PopStyleVar(8);
@@ -987,6 +1111,8 @@ void CConsoleWindow::Draw(float fFontSize)
 
     // scaled as the menu, by sa-mp's chat font's height
     float k = fFontSize / CONSOLE_BASE_FONT_SIZE;
+    if (CTouchInterface::IsEnabled())
+        k *= CONSOLE_TOUCH_SCALE;
     ImGui::PushFont(s_pTextFont, SDL_roundf(CONSOLE_FONT_SIZE * k));
     DrawWindow(k);
     ImGui::PopFont();

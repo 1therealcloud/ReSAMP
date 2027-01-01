@@ -1668,6 +1668,14 @@ void CTouchInterface::Update()
         }
     }
 
+    // the console, its window has the screen then
+    const Finger* pBarToggle = GetFingerOf(TOUCH_BAR_TOGGLE);
+    if (pBarToggle && !pBarToggle->bMoved && now - pBarToggle->startTime > TOUCH_HOLD_TIME)
+    {
+        s_nFingers = 0;
+        CConsole::Execute("toggleconsole");
+    }
+
     UpdateLookBehind();
 
     if (s_fPinch != 0.0f && s_aWidgets[TOUCH_ZOOM_IN].bShown)
@@ -1831,6 +1839,9 @@ void CTouchInterface::BeforeRender()
             GetRadarPlace(centre, fRadius);
             AddHoldRing(centre, fRadius, pRadar->startTime, 255);
         }
+        const Finger* pBarToggle = GetFingerOf(TOUCH_BAR_TOGGLE);
+        if (pBarToggle && !pBarToggle->bMoved)
+            AddHoldRing(s_aWidgets[TOUCH_BAR_TOGGLE].centre, s_aWidgets[TOUCH_BAR_TOGGLE].halfSize.x * 1.3f, pBarToggle->startTime, 255);
         const Finger* pLook = GetFingerOf(TOUCH_LOOK);
         if (pLook && !pLook->bMoved && !pLook->bLooksBehind)
             AddHoldRing(pLook->pos, SCREEN_SCALE_X(20.0f), pLook->lookTime, 64);
