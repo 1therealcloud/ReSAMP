@@ -4255,7 +4255,8 @@ void CAEVehicleAudioEntity::ProcessRainOnVehicle(cVehicleParams& VehicleParams)
     {
         fVolume = AE_RAIN_ON_CAR_OFFSET + fVolume;
 
-        m_nRainHitCount++;
+        // per 30 Hz tick, it was per frame and at 100 fps the drops took all the sounds there are
+        m_nRainHitCount += (int16)CTimer::GetTicks30();
 
         if (m_nRainHitCount >= AE_VEHICLE_RAIN_MAX_COUNT)
         {
