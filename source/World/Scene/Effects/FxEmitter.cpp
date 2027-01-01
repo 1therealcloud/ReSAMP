@@ -37,7 +37,8 @@ static CConVar<bool> s_softParticles("r_soft_particles", true, "Smoke, dust and 
 #else
 #define FX_HALF_RES_DEFAULT false
 #endif
-static CConVar<bool> s_halfResParticles("r_half_res_particles", FX_HALF_RES_DEFAULT, "Smoke, fire and dust are drawn at half the resolution, much faster from up close", CVAR_SAVE);
+static CConVar<bool> s_halfResParticles("r_half_res_particles", FX_HALF_RES_DEFAULT,
+                                        "Smoke, fire and dust are drawn at half the resolution, or a quarter where there's a lot of it, much faster from up close", CVAR_SAVE);
 // soft particles: how deep a particle fades in where it meets what's behind it, by its size (half its width)
 static const float FX_SOFT_DEPTH_SCALE = 0.5f;
 // and at least and at most, in metres
@@ -59,10 +60,18 @@ static bool s_bSoftShaderTried;
 static rw::Texture* s_pSoftDistance;
 static std::atomic<bool> s_bSoftDistanceMade;
 
-// half the frame's size, the colour is multiplied by the alpha
+// how many screens the particles drawn at half the resolution cover for it to become a quarter, and to be half again. it's
+// the smoke right at the camera, dense and blurred
+static const float FX_QUARTER_RES_COVER = 120.0f;
+static const float FX_HALF_RES_COVER = 80.0f;
+
+// half the frame's size and a quarter of it, the colour is multiplied by the alpha
 static rwsoft::Shader* s_pHalfResShader;
-static rw::Raster* s_pHalfResRaster;
+static rw::Raster* s_apHalfResRasters[2];
 static rw::Camera* s_pHalfResCamera;
+static bool s_bQuarterRes;
+// by the last frame's particles, in screens
+static float s_fHalfResCover;
 // by the thread that draws the particles
 static bool s_bInHalfRes;
 
@@ -147,10 +156,11 @@ void FxEmitterBP_c::ReleaseHalfRes()
         s_pHalfResCamera->destroy();
         s_pHalfResCamera = NULL;
     }
-    if (s_pHalfResRaster)
+    for (rw::Raster*& pRaster : s_apHalfResRasters)
     {
-        s_pHalfResRaster->destroy();
-        s_pHalfResRaster = NULL;
+        if (pRaster)
+            pRaster->destroy();
+        pRaster = NULL;
     }
 }
 
@@ -162,12 +172,17 @@ bool FxEmitterBP_c::PrepareHalfRes(rw::Camera* camPtr)
         return false;
     }
     const int32 width = (camPtr->frameBuffer->width + 1) / 2, height = (camPtr->frameBuffer->height + 1) / 2;
-    if (s_pHalfResRaster && (s_pHalfResRaster->width != width || s_pHalfResRaster->height != height))
+    if (s_apHalfResRasters[0] && (s_apHalfResRasters[0]->width != width || s_apHalfResRasters[0]->height != height))
         ReleaseHalfRes();
-    if (!s_pHalfResRaster)
-        s_pHalfResRaster = rw::Raster::create(width, height, 32, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
-    if (!s_pHalfResRaster)
-        return false;
+    for (int32 i = 0; i < 2; i++)
+    {
+        if (!s_apHalfResRasters[i])
+            s_apHalfResRasters[i] = rw::Raster::create((width + i) >> i, (height + i) >> i, 32, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
+        if (!s_apHalfResRasters[i])
+            return false;
+    }
+    s_bQuarterRes = s_fHalfResCover > (s_bQuarterRes ? FX_HALF_RES_COVER : FX_QUARTER_RES_COVER);
+    s_fHalfResCover = 0.0f;
     if (!s_pHalfResCamera)
     {
         s_pHalfResCamera = rw::Camera::create();
@@ -177,7 +192,7 @@ bool FxEmitterBP_c::PrepareHalfRes(rw::Camera* camPtr)
     }
 
     rw::Camera* pCamera = s_pHalfResCamera;
-    pCamera->frameBuffer = s_pHalfResRaster;
+    pCamera->frameBuffer = s_apHalfResRasters[s_bQuarterRes];
     pCamera->zBuffer = NULL;
     pCamera->viewWindow = camPtr->viewWindow;
     pCamera->viewOffset = camPtr->viewOffset;
@@ -188,6 +203,19 @@ bool FxEmitterBP_c::PrepareHalfRes(rw::Camera* camPtr)
     pCamera->getFrame()->transform(camPtr->getFrame()->getLTM(), rw::COMBINEREPLACE);
     pCamera->getFrame()->getLTM();
     return true;
+}
+
+// the part of the screen a particle covers, as if it faced the camera
+static float GetScreenCover(const rw::Camera* camPtr, const rw::V3d& pos, float width, float height)
+{
+    const rw::Matrix& camMat = camPtr->getFrame()->matrix;
+    const rw::V3d offset = rw::sub(pos, camMat.pos);
+    const float depth = CMaths::Max(rw::dot(offset, camMat.at), camPtr->nearPlane);
+    const float scaleX = 1.0f / (depth * camPtr->viewWindow.x), scaleY = 1.0f / (depth * camPtr->viewWindow.y);
+    const float x = fabsf(rw::dot(offset, camMat.right)) * scaleX, y = fabsf(rw::dot(offset, camMat.up)) * scaleY;
+    const float across = CMaths::Min(x + width * scaleX, 1.0f) - CMaths::Max(x - width * scaleX, -1.0f);
+    const float down = CMaths::Min(y + height * scaleY, 1.0f) - CMaths::Max(y - height * scaleY, -1.0f);
+    return across > 0.0f && down > 0.0f ? across * down * 0.25f : 0.0f;
 }
 
 // optimisation: smoke near the camera covers the screen many times over, here a layer of it is a quarter of the pixels
@@ -239,7 +267,7 @@ void FxEmitterBP_c::EndHalfRes(rw::Camera* camPtr)
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
-    rw::SetRenderStatePtr(rw::TEXTURERASTER, s_pHalfResRaster);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, s_pHalfResCamera->frameBuffer);
     rw::im2d::RenderPrimitive(rw::PRIMTYPETRISTRIP, aVertices, 4);
     rw::SetRenderStatePtr(rw::TEXTURERASTER, NULL);
     rw::SetRenderState(rw::ZTESTENABLE, zTest);
@@ -1003,6 +1031,8 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
 
         if (skipClearQuads && renderInfo.colour.alpha == 0)
             continue;
+        if (s_bInHalfRes)
+            s_fHalfResCover += GetScreenCover(camPtr, prtPos, renderInfo.size.x, renderInfo.size.y);
 
         if (renderInfo.hasAnimTextures)
         {
