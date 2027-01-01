@@ -80,11 +80,12 @@ set(work "${CMAKE_CURRENT_BINARY_DIR}")
 # the resources and R.java of their numbers
 add_custom_command(OUTPUT "${work}/res.apk" "${work}/gen/com/resamp/game/R.java"
 	COMMAND "${build_tools}/aapt2${exe}" compile --dir "${CMAKE_CURRENT_SOURCE_DIR}/res" -o "${work}/res.zip"
-	COMMAND "${build_tools}/aapt2${exe}" link $<$<NOT:$<CONFIG:Release>>:--debug-mode> -I "${android_jar}"
+	COMMAND "${build_tools}/aapt2${exe}" link "$<$<NOT:$<CONFIG:Release>>:--debug-mode>" -I "${android_jar}"
 		--manifest "${CMAKE_CURRENT_SOURCE_DIR}/AndroidManifest.xml" --min-sdk-version ${min_sdk} --target-sdk-version 34
 		--version-code ${version_code} --version-name 1.0 --java "${work}/gen" -o "${work}/res.apk" "${work}/res.zip"
 	DEPENDS AndroidManifest.xml ${resources}
-	VERBATIM)
+	# without it release's no flag is an empty argument
+	COMMAND_EXPAND_LISTS VERBATIM)
 
 set(classes "${work}/classes.jar")
 list(APPEND java_sources "${work}/gen/com/resamp/game/R.java")
