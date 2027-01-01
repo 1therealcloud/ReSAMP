@@ -143,10 +143,87 @@ jobs:
           name: symbols-Linux-Vulkan-${{ matrix.arch }}
           path: ${{ env.OUT }}/**/*.debug
 
+  # the release only: the others are debuggable and signed by a key of their own each time, they can't update each other
+  android:
+    name: Android arm64 Release
+    if: ${{ !inputs.config || inputs.config == 'all' || inputs.config == 'Release' }}
+    runs-on: ubuntu-24.04
+    env:
+      NDK: 30.0.16248370
+      OUT: build/binaries/arm64-vulkan-android/Release
+    steps:
+      # all the commits, without their files: the apk's version is their number
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      # by hand: of the nested ones only librw's are needed, its vulkan backend's (headers, volk, vma, vk-bootstrap)
+      - name: submodules
+        run: |
+          git submodule update --init --depth 1
+          git -C third-party/librw submodule update --init --depth 1
+
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: android-vulkan-arm64-Release
+          max-size: 300M
+
+      - name: sdk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK" > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      # pull requests and forks don't have it, theirs is signed by a debug key
+      - name: key
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            (umask 077; printf %s "$KEYSTORE" | base64 -di > "$RUNNER_TEMP/release.keystore")
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          fi
+
+      - name: configure
+        run: |
+          cmake -S . -B build/ci -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/$NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: build
+        run: cmake --build build/ci --target gta_sa
+
+      # the password is only for the step that signs
+      - name: apk
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+        run: cmake --build build/ci --target apk
+
+      - name: without the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Release-Android-Vulkan-arm64
+          path: ${{ env.OUT }}/ReSAMP.apk
+
+      # for ndk-stack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: symbols-Android-Vulkan-arm64
+          path: build/ci/source/libmain.so
+
   # every master build that passes replaces the nightly release
   nightly:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [windows, linux]
+    needs: [windows, linux, android]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -164,6 +241,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y upx-ucl
           cd artifacts
+          # as it is, a phone installs it right from the page
+          mv Release-Android-*/ReSAMP.apk .
+          rm -r Release-Android-*
           chmod +x *-Linux-*/{gta_sa,samp,imgzst}
           upx --best *-Linux-*/samp *-Windows-*/samp.exe
           # each is deleted once packed, all of them unpacked and packed don't fit the disk
@@ -180,4 +260,4 @@ jobs:
           gh release delete nightly --cleanup-tag --yes || true
           gh release create nightly --prerelease --target "$GITHUB_SHA" --title "nightly" \
             --notes "built from $GITHUB_SHA" \
-            artifacts/*.zip
+            artifacts/*.zip artifacts/*.apk
