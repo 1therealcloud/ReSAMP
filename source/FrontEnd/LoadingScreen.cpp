@@ -13,11 +13,13 @@ void LoadingScreen()
     CSprite2d title;
 
     int32 txdId = CTxdStore::AddTxdSlot("loadscs");
-    CTxdStore::LoadTxd(txdId, "MODELS\\TXD\\LOADSCS.TXD");
+    const bool bLoaded = CTxdStore::LoadTxd(txdId, "MODELS\\TXD\\LOADSCS.TXD");
     CTxdStore::AddRef(txdId);
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(txdId);
-    title.SetTexture("title");
+    // without the file the mobile game's textures would give an arcade game's "title"
+    if (bLoaded)
+        title.SetTexture("title");
     CTxdStore::PopCurrentTxd();
 
     rw::RGBA black = {0, 0, 0, 255};
