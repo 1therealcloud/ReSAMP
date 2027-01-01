@@ -1299,6 +1299,14 @@ struct SFadingRun
     int32 firstBlended, lastBlended;
 };
 static std::vector<SFadingRun> s_aFadingRuns[NUM_SCENE_SETS][NUM_SCENE_PART_JOBS];
+// the batched vehicles' draws, for the devices where each one's meshes are merged
+struct SFadingVehicle
+{
+    SDrawRange range;
+    uint32 modelIndex;
+    bool bFirst;            // else more of the last one
+};
+static std::vector<SFadingVehicle> s_aFadingVehicles[NUM_SCENE_SETS][NUM_SCENE_PART_JOBS];
 // the half's vehicles' solid meshes are drawn, by the batch
 static bool s_bFadingBatched[NUM_SCENE_SETS][NUM_SCENE_PART_JOBS];
 
@@ -1309,9 +1317,23 @@ static bool IsVehicleBatched(const CVisibilityPlugins::AlphaObjectInfo& info)
     CEntity* pEntity = (CEntity*)info.pObj;
     if (info.RenderFn != CVisibilityPlugins::RenderEntity || !pEntity->GetIsTypeVehicle() || pEntity->m_nFlags.bDistanceFade || CustomPipeIsTessellated(info.dist))
         return false;
-    // the lights' beams and what keeps the water out of a boat are drawn along with them
-    CVehicle* pVehicle = (CVehicle*)pEntity;
-    return pVehicle->GetVehicleType() != VEHICLE_TYPE_BOAT && !pVehicle->m_bLightOnFR && !pVehicle->m_bLightOnFL;
+    // what keeps the water out of a boat is drawn along with it
+    return ((CVehicle*)pEntity)->GetVehicleType() != VEHICLE_TYPE_BOAT;
+}
+
+// where the vehicle being collected has its lights' beams, one after another, none if first is -1
+static thread_local SDrawRange s_beams = {-1, -1};
+
+void CVisibilityPlugins::BeginVehicleBeam()
+{
+    if (s_pSceneList && s_beams.first < 0)
+        s_beams.first = GetSceneListLength();
+}
+
+void CVisibilityPlugins::EndVehicleBeam()
+{
+    if (s_pSceneList)
+        s_beams.last = GetSceneListLength();
 }
 
 // about how long an entity of the list takes to draw
@@ -1342,6 +1364,8 @@ void CVisibilityPlugins::CollectFadingEntities(int32 half)
 {
     std::vector<SFadingRun>& runs = s_aFadingRuns[s_nSceneSet][half];
     runs.clear();
+    std::vector<SFadingVehicle>& vehicles = s_aFadingVehicles[s_nSceneSet][half];
+    vehicles.clear();
 
     CLink<AlphaObjectInfo>* pNear = s_pNearFadingEntities ? s_pNearFadingEntities : m_alphaEntityList.GetFirst();
     CLink<AlphaObjectInfo>* pFrom = half == 0 ? m_alphaEntityList.GetLast()->GetPrevious() : pNear;
@@ -1361,14 +1385,36 @@ void CVisibilityPlugins::CollectFadingEntities(int32 half)
         const AlphaObjectInfo& info = pLink->item;
         const bool bBatched = bBatchVehicles && IsVehicleBatched(info);
         const int32 first = GetSceneListLength();
+        s_beams.first = -1;
         info.RenderFn(info.pObj, info.dist);
         const int32 last = GetSceneListLength();
         if (first == last)
             continue;
-        if (!runs.empty() && runs.back().bBatched == bBatched)
-            runs.back().range.last = last;
-        else
-            runs.push_back({{first, last}, bBatched, 0, 0});
+        auto addRun = [&runs](const SDrawRange& range, bool bBatched) {
+            if (range.first == range.last)
+                return;
+            if (!runs.empty() && runs.back().bBatched == bBatched)
+                runs.back().range.last = range.last;
+            else
+                runs.push_back({range, bBatched, 0, 0});
+        };
+        if (!bBatched)
+        {
+            addRun({first, last}, false);
+            continue;
+        }
+        // the lights' beams are between its opaque atomics and the ones with blended meshes, in their place and not batched
+        const SDrawRange beams = s_beams.first >= 0 ? s_beams : SDrawRange{last, last};
+        addRun({first, beams.first}, true);
+        addRun(beams, false);
+        addRun({beams.last, last}, true);
+        if (rw::vk::batchBindsTextures())
+        {
+            const uint32 modelIndex = ((CEntity*)info.pObj)->GetModelIndex();
+            vehicles.push_back({{first, beams.first}, modelIndex, true});
+            if (beams.last != last)
+                vehicles.push_back({{beams.last, last}, modelIndex, false});
+        }
     }
 }
 
@@ -1378,12 +1424,21 @@ void CVisibilityPlugins::RenderFadingVehiclesSolid(int32 half)
     s_bFadingBatched[s_nSceneSet][half] = std::any_of(runs.begin(), runs.end(), [](const SFadingRun& run) { return run.bBatched; }) && CustomPipeCarBatchBegin();
     if (!s_bFadingBatched[s_nSceneSet][half])
         return;
+    const std::vector<SFadingVehicle>& vehicles = s_aFadingVehicles[s_nSceneSet][half];
+    size_t vehicle = 0;
     for (SFadingRun& run : runs)
     {
         if (!run.bBatched)
             continue;
         run.firstBlended = CustomPipeGetNumCarBlended();
-        DrawSceneList(half, run.range);
+        if (vehicles.empty())
+            DrawSceneList(half, run.range);
+        for (; vehicle < vehicles.size() && vehicles[vehicle].range.last <= run.range.last; vehicle++)
+        {
+            if (vehicles[vehicle].bFirst)
+                CustomPipeCarBatchVehicle(vehicles[vehicle].modelIndex);
+            DrawSceneList(half, vehicles[vehicle].range);
+        }
         run.lastBlended = CustomPipeGetNumCarBlended();
     }
     CustomPipeCarBatchEnd();

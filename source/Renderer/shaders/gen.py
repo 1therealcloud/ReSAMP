@@ -19,6 +19,7 @@ vk = [
 	("water_frag", "water.frag", []),
 	("softparticle_vert", "softparticle.vert", []),
 	("softparticle_frag", "softparticle.frag", []),
+	("softparticle_half_frag", "softparticle.frag", ["-DHALF_RES"]),
 	# the water's ray traced reflections, with ray queries
 	("water_rt_vert", "water.vert", []),
 	("water_rt_frag", "water.frag", ["-DRT"]),
@@ -44,7 +45,7 @@ vk = [
 	("pipe_rt_noAT_frag", "pipe.frag", ["-DRT", "-DNO_ALPHATEST"]),
 	("pipe_rt_stochastic_frag", "pipe.frag", ["-DRT", "-DSTOCHASTIC"]),
 	("pipe_rt_stochastic_noAT_frag", "pipe.frag", ["-DRT", "-DSTOCHASTIC", "-DNO_ALPHATEST"]),
-	# the opaque buildings batched, with multi draw indirect
+	# the opaque buildings batched
 	("pipe_batch_vert", "pipe_batch.vert", []),
 	("pipe_batch_noAT_frag", "pipe_batch.frag", ["-DNO_ALPHATEST"]),
 	# the same into the culling's depth
@@ -54,6 +55,13 @@ vk = [
 	("pipe_batch_car_vert", "pipe_batch.vert", ["-DCAR"]),
 	("pipe_batch_car_frag", "pipe_batch.frag", ["-DCAR"]),
 	("pipe_batch_car_noAT_frag", "pipe_batch.frag", ["-DCAR", "-DNO_ALPHATEST"]),
+	# both without descriptor indexing
+	("pipe_batch_bound_vert", "pipe_batch.vert", ["-DBOUND"]),
+	("pipe_batch_bound_noAT_frag", "pipe_batch.frag", ["-DBOUND", "-DNO_ALPHATEST"]),
+	("pipe_batch_bound_car_vert", "pipe_batch.vert", ["-DBOUND", "-DCAR"]),
+	("pipe_batch_merged_car_vert", "pipe_batch.vert", ["-DBOUND", "-DMERGED", "-DCAR"]),
+	("pipe_batch_bound_car_frag", "pipe_batch.frag", ["-DBOUND", "-DCAR"]),
+	("pipe_batch_bound_car_noAT_frag", "pipe_batch.frag", ["-DBOUND", "-DCAR", "-DNO_ALPHATEST"]),
 	# the gpu culled buildings and objects, with draw indirect count
 	("gpuscene_comp", "gpuscene.comp", []),
 	# the imgui overlay

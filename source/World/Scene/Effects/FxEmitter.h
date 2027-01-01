@@ -69,6 +69,13 @@ public:
     void RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness);
     bool HasSoftParticles();
     static void WarmUpSoft(rw::Camera* camPtr);
+    // the soft particles at half resolution, on top of the frame at once: made ready by the main thread before they're drawn,
+    // false where they aren't used
+    static bool PrepareHalfRes(rw::Camera* camPtr);
+    static bool BeginHalfRes(rw::Camera* camPtr);
+    static void EndHalfRes(rw::Camera* camPtr);
+    static void ReleaseHalfRes();
+    virtual bool CanBeHalfRes();
     virtual bool FreePrtFromPrim(FxSystem_c* pFxSys);
     bool UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr);
     bool IsFxInfoPresent(int32 type);

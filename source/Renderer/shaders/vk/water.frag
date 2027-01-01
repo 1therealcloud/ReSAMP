@@ -15,9 +15,9 @@
 #include "rtreflect.glsl"
 #endif
 
-layout(location = 0) in vec4 v_color;
+layout(location = 0) in mediump vec4 v_color;
 layout(location = 1) in vec2 v_tex0;
-layout(location = 2) in float v_fog;
+layout(location = 2) in mediump float v_fog;
 #ifdef RT
 layout(location = 3) in vec3 v_worldPos;
 layout(location = 4) in float v_layer;	// 1 on the second layer
@@ -97,7 +97,7 @@ WaterReflect(vec4 color, float footprint)
 void
 main(void)
 {
-	vec4 color = v_color*StochasticTexture(tex0, v_tex0 * 1.2);
+	mediump vec4 color = v_color*StochasticTexture(tex0, v_tex0 * 1.2);
 #ifdef RT
 	// the alpha test is the texture's, not the reflection's
 	float alpha = color.a;

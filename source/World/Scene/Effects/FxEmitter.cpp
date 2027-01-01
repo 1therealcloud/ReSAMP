@@ -31,6 +31,13 @@
 static const float FX_OUTLINE_MIN_SIZE = 0.03f;
 
 static CConVar<bool> s_softParticles("r_soft_particles", true, "Smoke, dust and splashes fade in where they meet the ground and the walls", CVAR_SAVE);
+// fill rate is what phones lack, and most of them can't shade coarser either (setCoarseShading)
+#if defined(PLATFORM_ANDROID)
+#define FX_HALF_RES_DEFAULT true
+#else
+#define FX_HALF_RES_DEFAULT false
+#endif
+static CConVar<bool> s_halfResParticles("r_half_res_particles", FX_HALF_RES_DEFAULT, "Smoke, fire and dust are drawn at half the resolution, much faster from up close", CVAR_SAVE);
 // soft particles: how deep a particle fades in where it meets what's behind it, by its size (half its width)
 static const float FX_SOFT_DEPTH_SCALE = 0.5f;
 // and at least and at most, in metres
@@ -43,6 +50,7 @@ static const int32 FX_NUM_SOFT_TEXTURES = sizeof(FX_SOFT_TEXTURES) / sizeof(FX_S
 
 // built from Renderer/shaders/vk/softparticle.vert and softparticle.frag by Renderer/shaders/gen.py
 #include "../../../Renderer/shaders/vk/spv/softparticle_frag.spv.inc"
+#include "../../../Renderer/shaders/vk/spv/softparticle_half_frag.spv.inc"
 #include "../../../Renderer/shaders/vk/spv/softparticle_vert.spv.inc"
 namespace rwsoft = rw::vk;
 
@@ -51,9 +59,18 @@ static bool s_bSoftShaderTried;
 static rw::Texture* s_pSoftDistance;
 static std::atomic<bool> s_bSoftDistanceMade;
 
+// half the frame's size, the colour is multiplied by the alpha
+static rwsoft::Shader* s_pHalfResShader;
+static rw::Raster* s_pHalfResRaster;
+static rw::Camera* s_pHalfResCamera;
+// by the thread that draws the particles
+static bool s_bInHalfRes;
+
 // the soft particles' shader and what's behind them for what's drawn until FxSoftEnd, false where they stay hard
-static bool FxSoftBegin(rw::Camera* camPtr)
+static bool FxSoftBegin(rw::Camera* camPtr, bool bHalfRes)
 {
+    if (s_bInHalfRes)
+        return true;
     if (!s_softParticles.Get() || camPtr != Scene.camera || !rw::vk::isCurrentCamera(camPtr))
         return false;
     if (rwsoft::inList() && !s_bSoftDistanceMade)
@@ -79,10 +96,10 @@ static bool FxSoftBegin(rw::Camera* camPtr)
 
     // the frame's first soft prim makes it, after the opaque scene
     if (rwsoft::inList())
-        rwsoft::later([] { s_pSoftDistance->raster = rwsoft::sceneDistance(); });
+        rwsoft::later([bHalfRes] { s_pSoftDistance->raster = rwsoft::sceneDistance(bHalfRes); });
     else
     {
-        rw::Raster* pRaster = rwsoft::sceneDistance();
+        rw::Raster* pRaster = rwsoft::sceneDistance(bHalfRes);
         s_bSoftDistanceMade = pRaster != NULL;
         if (!pRaster)
             return false;
@@ -104,11 +121,129 @@ bool FxEmitterBP_c::HasSoftParticles()
 
 static void FxSoftEnd()
 {
+    if (s_bInHalfRes)
+        return;
     rwsoft::setCoarseShading(FALSE);
     rwsoft::im3dOverrideShader = NULL;
     rwsoft::setTexture(1, NULL);
     // the raster is librw's, lent for the draws: librw's shutdown destroys the textures left, it mustn't take it
     rwsoft::later([] { s_pSoftDistance->raster = NULL; });
+}
+
+bool FxEmitterBP_c::CanBeHalfRes()
+{
+    const rw::BlendFunction dst = g_blendFunctions[m_dstBlendId];
+    return HasSoftParticles() && (dst == rw::BLENDONE || dst == rw::BLENDINVSRCALPHA);
+}
+
+void FxEmitterBP_c::ReleaseHalfRes()
+{
+    if (s_pHalfResCamera)
+    {
+        rw::Frame* pFrame = s_pHalfResCamera->getFrame();
+        s_pHalfResCamera->setFrame(NULL);
+        pFrame->destroy();
+        s_pHalfResCamera->frameBuffer = NULL;
+        s_pHalfResCamera->destroy();
+        s_pHalfResCamera = NULL;
+    }
+    if (s_pHalfResRaster)
+    {
+        s_pHalfResRaster->destroy();
+        s_pHalfResRaster = NULL;
+    }
+}
+
+bool FxEmitterBP_c::PrepareHalfRes(rw::Camera* camPtr)
+{
+    if (!s_halfResParticles.Get() || !s_softParticles.Get())
+    {
+        ReleaseHalfRes();
+        return false;
+    }
+    const int32 width = (camPtr->frameBuffer->width + 1) / 2, height = (camPtr->frameBuffer->height + 1) / 2;
+    if (s_pHalfResRaster && (s_pHalfResRaster->width != width || s_pHalfResRaster->height != height))
+        ReleaseHalfRes();
+    if (!s_pHalfResRaster)
+        s_pHalfResRaster = rw::Raster::create(width, height, 32, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
+    if (!s_pHalfResRaster)
+        return false;
+    if (!s_pHalfResCamera)
+    {
+        s_pHalfResCamera = rw::Camera::create();
+        if (!s_pHalfResCamera)
+            return false;
+        s_pHalfResCamera->setFrame(rw::Frame::create());
+    }
+
+    rw::Camera* pCamera = s_pHalfResCamera;
+    pCamera->frameBuffer = s_pHalfResRaster;
+    pCamera->zBuffer = NULL;
+    pCamera->viewWindow = camPtr->viewWindow;
+    pCamera->viewOffset = camPtr->viewOffset;
+    pCamera->nearPlane = camPtr->nearPlane;
+    pCamera->farPlane = camPtr->farPlane;
+    pCamera->fogPlane = camPtr->fogPlane;
+    pCamera->projection = camPtr->projection;
+    pCamera->getFrame()->transform(camPtr->getFrame()->getLTM(), rw::COMBINEREPLACE);
+    pCamera->getFrame()->getLTM();
+    return true;
+}
+
+// optimisation: smoke near the camera covers the screen many times over, here a layer of it is a quarter of the pixels
+bool FxEmitterBP_c::BeginHalfRes(rw::Camera* camPtr)
+{
+    if (!s_halfResParticles.Get() || !s_pHalfResCamera || !FxSoftBegin(camPtr, true))
+        return false;
+    if (!s_pHalfResShader)
+        s_pHalfResShader = rwsoft::Shader::create(softparticle_vert_spv, sizeof(softparticle_vert_spv), softparticle_half_frag_spv, sizeof(softparticle_half_frag_spv));
+    if (!s_pHalfResShader)
+    {
+        FxSoftEnd();
+        return false;
+    }
+
+    rwsoft::setCoarseShading(FALSE);
+    rw::RGBA clear = {0, 0, 0, 0};
+    s_pHalfResCamera->clear(&clear, rw::Camera::CLEARIMAGE);
+    s_pHalfResCamera->beginUpdate();
+    rwsoft::im3dOverrideShader = s_pHalfResShader;
+    s_bInHalfRes = true;
+    return true;
+}
+
+void FxEmitterBP_c::EndHalfRes(rw::Camera* camPtr)
+{
+    s_bInHalfRes = false;
+    s_pHalfResCamera->endUpdate();
+    camPtr->beginUpdate();
+    FxSoftEnd();
+
+    const float right = (float)camPtr->frameBuffer->width, bottom = (float)camPtr->frameBuffer->height;
+    rw::RWDEVICE::Im2DVertex aVertices[4];
+    for (int32 i = 0; i < 4; i++)
+    {
+        aVertices[i].setScreenX(i & 1 ? right : 0.0f);
+        aVertices[i].setScreenY(i & 2 ? bottom : 0.0f);
+        aVertices[i].setScreenZ(rw::im2d::GetNearZ());
+        aVertices[i].setCameraZ(camPtr->nearPlane);
+        aVertices[i].setRecipCameraZ(1.0f / camPtr->nearPlane);
+        aVertices[i].setU(i & 1 ? 1.0f : 0.0f, 1.0f);
+        aVertices[i].setV(i & 2 ? 1.0f : 0.0f, 1.0f);
+        aVertices[i].setColor(255, 255, 255, 255);
+    }
+    const uint32 zTest = rw::GetRenderState(rw::ZTESTENABLE), fog = rw::GetRenderState(rw::FOGENABLE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, s_pHalfResRaster);
+    rw::im2d::RenderPrimitive(rw::PRIMTYPETRISTRIP, aVertices, 4);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, NULL);
+    rw::SetRenderState(rw::ZTESTENABLE, zTest);
+    rw::SetRenderState(rw::FOGENABLE, fog);
 }
 
 // optimisation: the driver compiles the pipelines and the images are made at the first soft particles, that's 10 to 30 ms in
@@ -118,7 +253,9 @@ void FxEmitterBP_c::WarmUpSoft(rw::Camera* camPtr)
     if (s_bSoftDistanceMade)
         return;
     rwsoft::later([camPtr] {
-        if (FxSoftBegin(camPtr))
+        if (BeginHalfRes(camPtr))
+            EndHalfRes(camPtr);
+        else if (FxSoftBegin(camPtr, false))
             FxSoftEnd();
     });
 }
@@ -136,6 +273,8 @@ struct FxTriangles_t
     int32 m_nNumVertices;
     // how deep the particles RenderAddTri adds fade in, in their normals' x: 0 for not at all
     float m_fSoftDepth;
+    // they only add to what's behind them, in their normals' y
+    float m_fAdds;
 };
 
 static FxTriangles_t s_aTriangles[2];
@@ -173,6 +312,7 @@ void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, fl
     tris.m_pVertex->setY(y1);
     tris.m_pVertex->setZ(z1);
     tris.m_pVertex->setNormalX(tris.m_fSoftDepth);
+    tris.m_pVertex->setNormalY(tris.m_fAdds);
     tris.m_pVertex->setColor(r1, g1, b1, a1);
     tris.m_pVertex++;
     tris.m_nNumVertices++;
@@ -181,6 +321,7 @@ void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, fl
     tris.m_pVertex->setY(y2);
     tris.m_pVertex->setZ(z2);
     tris.m_pVertex->setNormalX(tris.m_fSoftDepth);
+    tris.m_pVertex->setNormalY(tris.m_fAdds);
     tris.m_pVertex->setColor(r2, g2, b2, a2);
     tris.m_pVertex++;
     tris.m_nNumVertices++;
@@ -189,6 +330,7 @@ void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, fl
     tris.m_pVertex->setY(y3);
     tris.m_pVertex->setZ(z3);
     tris.m_pVertex->setNormalX(tris.m_fSoftDepth);
+    tris.m_pVertex->setNormalY(tris.m_fAdds);
     tris.m_pVertex->setColor(r3, g3, b3, a3);
     tris.m_pVertex++;
     tris.m_nNumVertices++;
@@ -279,7 +421,9 @@ void AddFxOutline(rw::Texture* pTexture)
         return;
     FxOutline_t& outline = s_outlines[pRaster];
     outline.numCorners = 0;
-    if ((pRaster->format & 0xF00) != rw::Raster::C8888 || pRaster->depth != 32)
+    const int32 format = pRaster->format & 0xF00;
+    const bool b4444 = format == rw::Raster::C4444;            // the mobile game's
+    if (!b4444 && (format != rw::Raster::C8888 || pRaster->depth != 32))
         return;
     const uint8* pPixels = pRaster->lock(0, rw::Raster::LOCKREAD);
     if (!pPixels)
@@ -296,7 +440,8 @@ void AddFxOutline(rw::Texture* pTexture)
     {
         for (int32 x = 0; x < width; x++)
         {
-            if (pPixels[y * pRaster->stride + x * 4 + 3] == 0)
+            const uint8* pRow = pPixels + y * pRaster->stride;
+            if ((b4444 ? pRow[x * 2] & 15 : pRow[x * 4 + 3]) == 0)
                 continue;
             // the last row first
             const float left = CMaths::Max((x - margin) / width, 0.0f), right = CMaths::Min((x + 1 + margin) / width, 1.0f);
@@ -636,8 +781,14 @@ void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightne
     int32 numBatchedQuads = 0;
 
     // soft particles, of the blends that fade with the alpha
-    bool soft = HasSoftParticles() && FxSoftBegin(camPtr);
+    bool soft = HasSoftParticles() && FxSoftBegin(camPtr, false);
     GetTriangles().m_fSoftDepth = 0.0f;
+    if (s_bInHalfRes)
+    {
+        GetTriangles().m_fAdds = g_blendFunctions[m_dstBlendId] == rw::BLENDONE ? 1.0f : 0.0f;
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    }
 
     RenderBegin(pRaster, NULL, rw::im3d::VERTEXUV);
     const FxOutline_t* pOutline = skipClearQuads ? FindOutline(pRaster) : NULL;

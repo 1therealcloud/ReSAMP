@@ -10,7 +10,7 @@ vec2 StochasticHash(vec2 s)
 	return fract(sin(x) * 43758.5453);
 }
 
-vec4 StochasticSample(sampler2D tex, vec2 uv, vec2 dx, vec2 dy)
+mediump vec4 StochasticSample(mediump sampler2D tex, vec2 uv, vec2 dx, vec2 dy)
 {
 	return textureGrad(tex, vec2(uv.x, 1.0 - uv.y), vec2(dx.x, -dx.y), vec2(dy.x, -dy.y));
 }
@@ -43,15 +43,16 @@ void StochasticGrid(vec2 uv, out vec2 o0, out vec2 o1, out vec2 o2, out vec3 wei
 	o2 = StochasticHash(v2);
 }
 
-vec4 StochasticTexture(sampler2D tex, vec2 uv)
+mediump vec4 StochasticTexture(mediump sampler2D tex, vec2 uv)
 {
 	vec2 o0, o1, o2;
 	vec3 weights;
 	StochasticGrid(uv, o0, o1, o2, weights);
+	mediump vec3 w = weights;
 	// the derivatives of the unshifted uv, or the grid's edges would pick the smallest mip
 	vec2 dx = dFdx(uv);
 	vec2 dy = dFdy(uv);
-	return StochasticSample(tex, uv + o0, dx, dy) * weights.x +
-	       StochasticSample(tex, uv + o1, dx, dy) * weights.y +
-	       StochasticSample(tex, uv + o2, dx, dy) * weights.z;
+	return StochasticSample(tex, uv + o0, dx, dy) * w.x +
+	       StochasticSample(tex, uv + o1, dx, dy) * w.y +
+	       StochasticSample(tex, uv + o2, dx, dy) * w.z;
 }

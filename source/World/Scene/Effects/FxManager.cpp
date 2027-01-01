@@ -42,6 +42,7 @@ bool FxManager_c::Init()
 void FxManager_c::Exit()
 {
     DestroyAllFxSystems();
+    FxEmitterBP_c::ReleaseHalfRes();
 
     m_fxSystemBPList.RemoveAll();
 
@@ -153,8 +154,23 @@ void FxManager_c::Render(rw::Camera* camPtr, bool doHeatHaze)
 
     FxSystemBP_c* fxSysBPPtr;
 
+    // what's drawn at half resolution goes under the rest
+    bool bHalfRes = false;
+    if (!doHeatHaze)
+    {
+        for (fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetHead(); fxSysBPPtr && !bHalfRes; fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetNext(fxSysBPPtr))
+            bHalfRes = fxSysBPPtr->CanBeHalfRes();
+        bHalfRes = bHalfRes && FxEmitterBP_c::BeginHalfRes(camPtr);
+    }
+    if (bHalfRes)
+    {
+        for (fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetHead(); fxSysBPPtr; fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetNext(fxSysBPPtr))
+            fxSysBPPtr->Render(camPtr, brightness, false, FX_RENDER_HALF_RES);
+        FxEmitterBP_c::EndHalfRes(camPtr);
+    }
+
     for (fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetHead(); fxSysBPPtr; fxSysBPPtr = (FxSystemBP_c*)m_fxSystemBPList.GetNext(fxSysBPPtr))
-        fxSysBPPtr->Render(camPtr, brightness, doHeatHaze);
+        fxSysBPPtr->Render(camPtr, brightness, doHeatHaze, bHalfRes ? FX_RENDER_FULL_RES : FX_RENDER_ALL);
 
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);

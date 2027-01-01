@@ -104,6 +104,8 @@ void CustomPipeBatchEnd();
 // blended ones, numbered from 0, by CustomPipeRenderCarBlended after it, in their order among the rest
 bool CustomPipeCarBatchBegin();
 void CustomPipeCarBatchEnd();
+// what's drawn until the next one is a vehicle of the model (rw::vk::batchGroup)
+void CustomPipeCarBatchVehicle(uint32 modelIndex);
 int32 CustomPipeGetNumCarBlended();
 void CustomPipeRenderCarBlended(int32 first, int32 last);
 bool CustomPipeIsTessellated(float dist);            // whether what's this far from the camera may have curved triangles, those aren't batched

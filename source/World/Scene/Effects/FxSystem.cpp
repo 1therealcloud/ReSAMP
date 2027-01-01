@@ -101,10 +101,19 @@ void FxSystemBP_c::BeforeRender()
         m_fxPrimBPPtrs[i]->BeforeRender();
 }
 
-void FxSystemBP_c::Render(rw::Camera* camPtr, float brightness, bool doHeatHaze)
+void FxSystemBP_c::Render(rw::Camera* camPtr, float brightness, bool doHeatHaze, eFxRenderPart part)
 {
     for (int32 i = 0; i < m_numFxPrimBPs; i++)
-        m_fxPrimBPPtrs[i]->Render(camPtr, 0, brightness, doHeatHaze);
+        if (part == FX_RENDER_ALL || m_fxPrimBPPtrs[i]->CanBeHalfRes() == (part == FX_RENDER_HALF_RES))
+            m_fxPrimBPPtrs[i]->Render(camPtr, 0, brightness, doHeatHaze);
+}
+
+bool FxSystemBP_c::CanBeHalfRes()
+{
+    for (int32 i = 0; i < m_numFxPrimBPs; i++)
+        if (m_fxPrimBPPtrs[i]->CanBeHalfRes())
+            return true;
+    return false;
 }
 
 bool FxSystemBP_c::FreePrtFromSystem(FxSystem_c* pFxSys)

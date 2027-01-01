@@ -439,6 +439,67 @@ static rw::Raster* MakeCompressed(const STextureHeader& header, uint32 numLevels
     return pRaster;
 }
 
+// 0 if it has to be unpacked
+static int32 Get16BitFormat(uint32 format)
+{
+    switch (format)
+    {
+        case FORMAT_RGBA4444:
+            return rw::Raster::C4444;
+        case FORMAT_RGBA5551:
+            return rw::Raster::C1555;
+        case FORMAT_RGB565:
+            return rw::Raster::C565;
+    }
+    return 0;
+}
+
+// optimisation: kept at 16 bits, the trees and the fences are read over and over
+static rw::Raster* Make16Bit(const STextureHeader& header, uint32 numLevels, const uint8* pPixels)
+{
+    using rw::Raster;
+
+    const int32 format = Get16BitFormat(header.format);
+    Raster* pRaster = Raster::create(header.width, header.height, 16, format | (numLevels > 1 ? Raster::MIPMAP : 0) | Raster::TEXTURE | Raster::DONTALLOCATE);
+    if (!pRaster)
+        return NULL;
+
+    const uint32 alphaMask = format == Raster::C4444 ? 15 : format == Raster::C1555 ? 1 : 0;
+    uint32 allAlpha = alphaMask;
+    for (uint32 i = 0; i < (uint32)header.width * header.height; i++)
+        allAlpha &= pPixels[i * 2];
+    // one that's opaque everywhere is drawn as opaque
+    const bool bAlpha = allAlpha != alphaMask;
+    rw::vk::allocate16(pRaster, numLevels, bAlpha);
+    rw::vk::setSolidAlpha(pRaster, bAlpha && allAlpha & 8);
+
+    for (uint32 i = 0; i < numLevels; i++)
+    {
+        // the lock gives the raster this level's size
+        uint8* pDst = pRaster->lock(i, Raster::LOCKWRITE | Raster::LOCKNOFETCH);
+        const uint32 width = pRaster->width, height = pRaster->height;
+        for (uint32 y = 0; y < height; y++)
+        {
+            // the last row first, as librw has them
+            const uint8* pRow = pPixels + (size_t)(height - 1 - y) * width * 2;
+            uint16* pDstRow = (uint16*)(pDst + (size_t)y * pRaster->stride);
+            for (uint32 x = 0; x < width; x++)
+            {
+                const uint32 value = pRow[x * 2] | pRow[x * 2 + 1] << 8;
+                if (format == Raster::C4444)
+                    pDstRow[x] = (uint16)((value & 0x0F0F) | (value >> 8 & 0xF0) | (value & 0xF0) << 8);
+                else if (format == Raster::C1555)
+                    pDstRow[x] = (uint16)(value >> 1 | value << 15);
+                else
+                    pDstRow[x] = (uint16)value;
+            }
+        }
+        pRaster->unlock(i);
+        pPixels += GetLevelSize(header.format, width, height);
+    }
+    return pRaster;
+}
+
 static void UnpackLevel(uint32 format, const uint8* pSrc, uint32 width, uint32 height, std::vector<uint8>& dst)
 {
     dst.resize((size_t)width * height * 4);
@@ -523,11 +584,14 @@ static rw::Texture* LoadEntry(int32 dbIndex, const SEntry* pEntry, const char* p
     if (ReadPixels(db, *pEntry, header, numLevels, pixels))
     {
         const bool bCompressed = header.format == FORMAT_ETC1 ? rw::vk::vkCaps.etcSupported : GetDxt(header.format) && rw::vk::vkCaps.dxtSupported;
+        const bool b16Bit = Get16BitFormat(header.format) != 0;
         if (bCompressed)
             pTexture->raster = MakeCompressed(header, numLevels, pixels.data());
+        else if (b16Bit)
+            pTexture->raster = Make16Bit(header, numLevels, pixels.data());
         else if (header.format != FORMAT_ETC1)
             pTexture->raster = MakeUncompressed(header, numLevels, pixels.data());
-        const uint32 size = bCompressed ? GetLevelSize(header.format, header.width, header.height) : header.width * header.height * 4;
+        const uint32 size = bCompressed || b16Bit ? GetLevelSize(header.format, header.width, header.height) : header.width * header.height * 4;
         s_loadedSize += numLevels > 1 ? size + size / 3 : size;
     }
     if (!pTexture->raster)

@@ -387,6 +387,7 @@ static SWorkerList s_radarList;
 
 static void StartFxList()
 {
+    FxEmitterBP_c::PrepareHalfRes(TheCamera.m_pRwCamera);
     StartWorkerList(s_fxList, [] {
         rw::SetRenderState(rw::GSALPHATEST, FALSE);
         rw::SetRenderState(rw::FOGENABLE, FALSE);
@@ -398,6 +399,8 @@ static void StartFxList()
 
 static void RenderFx()
 {
+    if (!s_fxList.bStarted)
+        FxEmitterBP_c::PrepareHalfRes(TheCamera.m_pRwCamera);
     FxEmitterBP_c::WarmUpSoft(TheCamera.m_pRwCamera);
 
     if (!DrawWorkerList(s_fxList))

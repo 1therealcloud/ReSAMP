@@ -23,11 +23,11 @@
 #include "rtreflect.glsl"
 #endif
 
-layout(location = 0) in vec4 v_color;
+layout(location = 0) in mediump vec4 v_color;
 layout(location = 1) in vec2 v_tex0;
 layout(location = 2) in vec3 v_tex1;
-layout(location = 3) in vec3 v_spec;
-layout(location = 4) in float v_fog;
+layout(location = 3) in mediump vec3 v_spec;
+layout(location = 4) in mediump float v_fog;
 layout(location = 5) in vec3 v_worldPos;
 layout(location = 6) in vec3 v_worldNormal;
 #ifdef PIXEL_LIGHT
@@ -199,8 +199,8 @@ SsrReflect(vec3 P, vec3 N, vec3 R, vec3 miss, int maxSteps)
 void
 main(void)
 {
-	vec4 light = v_color;
-	vec3 spec = v_spec;
+	mediump vec4 light = v_color;
+	mediump vec3 spec = v_spec;
 #ifdef PIXEL_LIGHT
 	// the curved triangles fade out to the vertices' light with their curve
 	vec3 pixelLight = v_prelight.rgb;
@@ -210,11 +210,11 @@ main(void)
 #endif
 #ifdef STOCHASTIC
 	// skygfx extended samples it 1.2 times as dense
-	vec4 color = light * StochasticTexture(tex0, v_tex0 * 1.2);
+	mediump vec4 color = light * StochasticTexture(tex0, v_tex0 * 1.2);
 #else
-	vec4 color = light * texture(tex0, TEXCOORD(v_tex0));
+	mediump vec4 color = light * texture(tex0, TEXCOORD(v_tex0));
 #endif
-	float alpha = color.a;
+	mediump float alpha = color.a;
 	int mode = int(u_pipeEnv.x);
 #ifdef SSR
 	if(mode == 4){
@@ -290,7 +290,7 @@ main(void)
 #endif
 	if(mode != 0){
 		vec2 uv = mode == 2 ? v_tex1.xy / v_tex1.z : v_tex1.xy;
-		vec4 env = texture(tex1, TEXCOORD(uv));
+		mediump vec4 env = texture(tex1, TEXCOORD(uv));
 		if(mode == 3)
 			color.rgb = mix(color.rgb, env.rgb, u_pipeEnvFactor.a);
 		else

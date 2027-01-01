@@ -62,6 +62,13 @@ public:
     int32 IsCollision(FxSphere_c* sphere);
 };
 
+enum eFxRenderPart
+{
+    FX_RENDER_ALL,
+    FX_RENDER_HALF_RES,            // only what CanBeHalfRes
+    FX_RENDER_FULL_RES             // and the rest
+};
+
 // what a system does at the end of its length
 #define FX_PLAY_ONCE 0                 // stops (and is never culled by distance)
 #define FX_PLAY_ONCE_HOLD 1            // stays on its last frame
@@ -102,7 +109,8 @@ private:
     bool Load(const char* filename, FILE* fileId, int32 version);
     int32 Update(float deltaTime);
     void BeforeRender();
-    void Render(rw::Camera* camPtr, float brightness, bool doHeatHaze);
+    void Render(rw::Camera* camPtr, float brightness, bool doHeatHaze, eFxRenderPart part);
+    bool CanBeHalfRes();
     bool FreePrtFromSystem(FxSystem_c* pFxSys);
 
 public:

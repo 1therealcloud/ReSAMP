@@ -66,6 +66,8 @@ public:
     // drawn after nWithFar peds. without it all is in the far one
     static void SplitFadingEntities(int32 nWithFar);
     static void CollectFadingEntities(int32 half);            // a half in the list of the job of its number, then its draws: the vehicles' solid ones and the rest
+    static void BeginVehicleBeam();                           // around what a vehicle draws for a light's beam
+    static void EndVehicleBeam();
     static void RenderFadingVehiclesSolid(int32 half);
     static void RenderFadingEntities(int32 half);
     static void CollectSortedEntitiesOpaqueMeshes();            // the opaque meshes of the sorted buildings and objects that aren't fading, with the rest of the world
