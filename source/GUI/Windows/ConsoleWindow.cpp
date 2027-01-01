@@ -94,6 +94,7 @@ static const float CONSOLE_TOUCH_BUTTON_SCALE = 1.4f;
 static const float CONSOLE_TOUCH_ROW = 12.0f;            // added to a suggestion's height
 static const float CONSOLE_TOUCH_OPTION_SCALE = 1.8f;
 static const float CONSOLE_TOUCH_DRAG = 0.5f;            // in font sizes, a shorter one is a tap
+static const float CONSOLE_TOUCH_HOLD = 0.4f;            // seconds, then a finger selects
 
 // its options dialog's
 static const float OPTIONS_WIDTH = 300.0f;
@@ -446,7 +447,7 @@ static bool DragScroll()
     return true;
 }
 
-// the lines, selected by the mouse, copied with ctrl+c
+// the lines, selected by the mouse or a held finger, copied with ctrl+c or the touch screen's button
 static void DrawOutput(ImVec2 pos, ImVec2 size, float k)
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -493,18 +494,23 @@ static void DrawOutput(ImVec2 pos, ImVec2 size, float k)
         s_fMaxWidth = SDL_max(s_fMaxWidth, line.width);
     }
 
-    // the mouse selects lines, shift+click to the anchor. a finger scrolls
+    // the mouse selects lines, shift+click to the anchor. a finger scrolls, one held in its place first selects
     const bool bTouch = CTouchInterface::IsEnabled();
-    if (bTouch)
-        DragScroll();
+    static bool s_bHoldSelects;
+    if (!io.MouseDown[ImGuiMouseButton_Left])
+        s_bHoldSelects = false;
+    const bool bScrolled = bTouch && !s_bHoldSelects && DragScroll();
     ImGuiID id = window->GetID("##lines");
     ImGui::ItemAdd(inner, id);
     bool bHovered, bHeld;
     bool bPressed = ImGui::ButtonBehavior(inner, id, &bHovered, &bHeld, ImGuiButtonFlags_PressedOnClick);
     int mouseLine = numLines ? SDL_clamp((int)SDL_floorf((io.MousePos.y - origin.y) / lineHeight), 0, numLines - 1) : -1;
-    if (bTouch)
+    const bool bHold = bTouch && bHeld && !bScrolled && !s_bHoldSelects && io.MouseDownDuration[ImGuiMouseButton_Left] > CONSOLE_TOUCH_HOLD;
+    if (bHold)
+        s_bHoldSelects = true;
+    if (bTouch && bPressed)
         s_selectionAnchor = -1;
-    else if (bPressed && mouseLine >= 0)
+    else if ((bTouch ? bHold : bPressed) && mouseLine >= 0)
     {
         if (!io.KeyShift || s_selectionAnchor < 0)
             s_selectionAnchor = mouseLine;
@@ -1028,8 +1034,8 @@ static void DrawWindow(float k)
         // a click off the windows gives the keyboard back to the input
         if (!ImGui::IsWindowFocused(ImGuiFocusedFlags_AnyWindow))
             s_bFocusInput = true;
-        // a finger has only scrolled or pressed something
-        if (bTouch && !s_bOptionsOpen && !io.MouseDown[ImGuiMouseButton_Left] && !ImGui::GetActiveID())
+        // a finger has only scrolled or pressed something. ctrl+c is the selection's while there is one
+        if (bTouch && !s_bOptionsOpen && s_selectionAnchor < 0 && !io.MouseDown[ImGuiMouseButton_Left] && !ImGui::GetActiveID())
             s_bFocusInput = true;
         // a click into the input takes the keyboard from the list
         if (s_listIndex >= 0 && ImGui::GetActiveID() == ImGui::GetID("##input"))
@@ -1060,7 +1066,10 @@ static void DrawWindow(float k)
         if (ImGui::InputText("##input", s_szInput, sizeof(s_szInput), inputFlags, InputCallback))
             bExecute = true;
         if (bTouch && ImGui::IsItemClicked())
+        {
             s_bKeyboard = true;
+            s_selectionAnchor = -1;
+        }
         ImGui::PopStyleColor();
         style.InputTextCursorSize = caretSize;
         ImGui::PopStyleVar();
@@ -1074,8 +1083,18 @@ static void DrawWindow(float k)
         // sampfuncs': inside the frame, as high as the field
         ImVec2 submitPos(inputPos.x + size.x - 2.0f * padding - submitWidth - frame, inputPos.y + frame);
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
-        if (DrawButton("submit", "Submit", submitPos, ImVec2(submitWidth, inputHeight - 2.0f * frame), COLOUR_SUBMIT, COLOUR_SUBMIT_HOVERED, COLOUR_SUBMIT_ACTIVE))
-            bExecute = true;
+        const bool bCopy = bTouch && s_selectionAnchor >= 0;
+        if (DrawButton(bCopy ? "copy" : "submit", bCopy ? "Copy" : "Submit", submitPos, ImVec2(submitWidth, inputHeight - 2.0f * frame), COLOUR_SUBMIT, COLOUR_SUBMIT_HOVERED,
+                       COLOUR_SUBMIT_ACTIVE))
+        {
+            if (bCopy)
+            {
+                ImGui::SetClipboardText(SelectedText().c_str());
+                s_selectionAnchor = -1;
+            }
+            else
+                bExecute = true;
+        }
         ImGui::PopStyleVar();
 
         if (bExecute)
