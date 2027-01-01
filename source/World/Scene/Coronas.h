@@ -51,7 +51,7 @@ public:
     void Update();
 };
 
-#define MAX_NUM_CORONAS 64
+#define MAX_NUM_CORONAS 1024            // the original 64 are a few cars with neon, the street lamps stayed dark then
 // the ids are usually the owner's address, these two are the sun's
 #define SPECIALCORONA_SUNCORE 1
 #define SPECIALCORONA_SUNCORONA 2
@@ -81,6 +81,8 @@ float GetDayNightBalance();            // 0 by day, 1 at night
 #define CORONA_REFLECTION_MAX_HEIGHT 20.0f
 #define CORONA_REFLECTION_MAX_RANGE 55.0f
 #define CORONA_REFLECTION_BRIGHTNESS 230.0f
+#define CORONA_REFLECTED_DIST 100.0f            // a reflection past it isn't drawn
+#define CORONA_VISIBLE_MARGIN 2.0f              // the camera may still be the last frame's
 
 #define SUN_REFLECTION_FADE_DIST 100.0f
 #define SUN_REFLECTION_DIST 40.0f

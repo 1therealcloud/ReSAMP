@@ -33,6 +33,7 @@
 #include "Shadows.h"
 
 #include <tracy/Tracy.hpp>
+#include <unordered_map>
 
 #include <vector>
 
@@ -63,6 +64,23 @@ uint32 CCoronas::MoonSize = 3;
 rw::Texture* gpCoronaTexture[NUM_CORONA_TEXTURES];
 CRegisteredCorona CCoronas::aCoronas[MAX_NUM_CORONAS];
 static std::vector<CRegisteredCorona> s_aDrawnCoronas;
+
+// optimisation: the coronas by their ids, a busy street registers hundreds a frame
+static std::unordered_map<uintptr_t, uint16> s_coronaIndices;
+
+// MAX_NUM_CORONAS if there's none
+static uint16 FindCorona(uintptr_t ID)
+{
+    const auto it = s_coronaIndices.find(ID);
+    return it != s_coronaIndices.end() ? it->second : MAX_NUM_CORONAS;
+}
+
+static void FreeCorona(CRegisteredCorona& corona)
+{
+    s_coronaIndices.erase(corona.Identifier);
+    corona.Identifier = 0;
+    CCoronas::NumCoronas--;
+}
 
 CFlareDefinition SunFlareDef[MAX_NUM_FLARE_DEFINITIONS] = {
     {4.0f, 8.0f, 36, 30, 24, 200, 4},    {3.0f, 11.2f, 24, 18, 15, 200, 4},  {2.0f, 8.0f, 24, 12, 12, 200, 4},        {1.5f, 9.6f, 54, 54, 48, 200, 4},
@@ -103,6 +121,7 @@ void CCoronas::Init()
 
     for (C = 0; C < MAX_NUM_CORONAS; C++)
         aCoronas[C].Identifier = 0;
+    s_coronaIndices.clear();
 
     NumCoronas = 0;
 }
@@ -145,8 +164,7 @@ void CRegisteredCorona::Update()
 
     if (bIsAttachedToEntity && !pEntityAttachedTo)
     {
-        Identifier = 0;
-        CCoronas::NumCoronas--;
+        FreeCorona(*this);
         return;
     }
 
@@ -178,10 +196,10 @@ void CRegisteredCorona::Update()
             CCoronas::LightsMult = MAX(CORONA_LIGHTSMULT_MIN, CCoronas::LightsMult - CTimer::GetTimeStep() * CORONA_LIGHTSMULT_DIM_RATE);
     }
 
-    if (FadedIntensity == 0 && !JustCreated)
+    // optimisation: the hidden ones stay while they're registered, they were made again and looked for the ground each time
+    if (FadedIntensity == 0 && Intensity == 0 && !JustCreated)
     {
-        Identifier = 0;
-        CCoronas::NumCoronas--;
+        FreeCorona(*this);
     }
 
     JustCreated = false;
@@ -253,7 +271,11 @@ void CCoronas::BeforeRender()
                 corona.FlareVisible = !CWorld::ProcessLineOfSight(corona.DrawnAt, vecCam, colPoint, pHitEntity, false, true, true, false, false, false, false, true);
         }
 
-        if (bReflections && corona.ReflectionType && (!corona.bHasValidHeightAboveGround || ((g_view.frameCounter + Index) & 15) == 0) &&
+        // optimisation: a reflection is at most this much nearer than the corona, a far one isn't drawn
+        const float nearestReflection =
+            DotProduct(corona.ReflectedAt - vecCam, g_view.camMatrix.GetForward()) - 2.0f * CORONA_REFLECTION_MAX_HEIGHT * MAX(0.0f, g_view.camMatrix.GetForward().z);
+        if (bReflections && corona.ReflectionType && nearestReflection < CORONA_REFLECTION_MAX_RANGE &&
+            (!corona.bHasValidHeightAboveGround || ((g_view.frameCounter + Index) & 15) == 0) &&
             CWorld::ProcessVerticalLine(corona.ReflectedAt, CORONA_GROUND_TEST_DEPTH, colPoint, pHitEntity, true, false, false, false, true, false, NULL))
         {
             corona.HeightAboveGround = corona.ReflectedAt.z - colPoint.GetPosition().z;
@@ -277,6 +299,7 @@ void CCoronas::Render()
     int32 ScreenWidth, ScreenHeight;
     int32 HalfScreenWidth, HalfScreenHeight;
     bool bCurrentZTest;
+    rw::Texture* pBufferedTex = NULL;
 
     frameBuffer = Scene.camera->frameBuffer;
     ScreenWidth = frameBuffer->width;
@@ -319,6 +342,7 @@ void CCoronas::Render()
                         case LOSCHECK_OFF:
                             if (!bCurrentZTest)
                             {
+                                CSprite::FlushSpriteBuffer();
                                 rw::SetRenderState(rw::ZTESTENABLE, TRUE);
                                 bCurrentZTest = true;
                             }
@@ -326,6 +350,7 @@ void CCoronas::Render()
                         case LOSCHECK_ON:
                             if (bCurrentZTest)
                             {
+                                CSprite::FlushSpriteBuffer();
                                 rw::SetRenderState(rw::ZTESTENABLE, FALSE);
                                 bCurrentZTest = false;
                             }
@@ -340,7 +365,13 @@ void CCoronas::Render()
                             ShinyDudeScreen.z = Scene.camera->farPlane * 0.95f;
 
                         // the los check state above is kept, so the sun's corona glows over the geometry in front of it as on ps2
-                        rw::SetRenderStatePtr(rw::TEXTURERASTER, corona.pTex->raster);
+                        // optimisation: the ones one after another with the same texture are one draw
+                        if (corona.pTex != pBufferedTex)
+                        {
+                            CSprite::FlushSpriteBuffer();
+                            rw::SetRenderStatePtr(rw::TEXTURERASTER, corona.pTex->raster);
+                            pBufferedTex = corona.pTex;
+                        }
 
                         CVector Coordinates = coronaCoords;
                         CVector PullBack = Coordinates - g_view.GetCamPosition();
@@ -350,9 +381,11 @@ void CCoronas::Render()
                         if (CSprite::CalcScreenCoors(Coordinates, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
                         {
                             float SizeY = corona.Size * ScaleY * FogEffect;
-                            CSprite::RenderOneXLUSprite_Rotate_Aspect(ShinyDudeScreen.x, ShinyDudeScreen.y, ShinyDudeScreen.z, corona.Size * ScaleX, SizeY, corona.Red / FogEffect,
-                                                                      corona.Green / FogEffect, corona.Blue / FogEffect, Intensity16, RecipZ, 20.0f * RecipZ,
-                                                                      255);            // silentpatch: rotation as on ps2
+                            // the near ones fade, the buffered sprites don't
+                            auto pRender = ShinyDudeScreen.z < 2.3f ? CSprite::RenderOneXLUSprite_Rotate_Aspect : CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect;
+                            pRender(ShinyDudeScreen.x, ShinyDudeScreen.y, ShinyDudeScreen.z, corona.Size * ScaleX, SizeY, corona.Red / FogEffect, corona.Green / FogEffect,
+                                    corona.Blue / FogEffect, Intensity16, RecipZ, 20.0f * RecipZ,
+                                    255);            // silentpatch: rotation as on ps2
                         }
                     }
 
@@ -370,6 +403,8 @@ void CCoronas::Render()
                                 break;
                         }
 
+                        CSprite::FlushSpriteBuffer();
+                        pBufferedTex = NULL;
                         rw::SetRenderState(rw::ZTESTENABLE, FALSE);
                         float Mult = corona.FadedIntensity * CGeneral::GetRandomNumberInRange(0.7f, 1.0f) / 65536.0f;
                         rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CORONATYPE_SHINYSTAR]->raster);
@@ -693,6 +728,13 @@ void CCoronas::RegisterCorona(uintptr_t ID, CEntity* pAttachedToEntity, uint8 R,
         Range * Range)
         return;
 
+    // optimisation: what's off the screen fades the same unregistered, but its reflection on the wet road, up to twice the
+    // height below, may be on it
+    if (ID > SPECIALCORONA_SUNCORONA && !bFullBrightAtStart && !TheCamera.IsSphereVisible2d(coronaPos, CORONA_VISIBLE_MARGIN) &&
+        (ReflType == CORREFL_NONE || CWeather::WetRoads <= 0.0f || (TheCamera.GetPosition() - coronaPos).Magnitude() > CORONA_REFLECTED_DIST ||
+         !TheCamera.IsSphereVisible2d(coronaPos - CVector(0.0f, 0.0f, CORONA_REFLECTION_MAX_HEIGHT), CORONA_REFLECTION_MAX_HEIGHT + CORONA_VISIBLE_MARGIN)))
+        return;
+
     if (bNeonFade)
     {
         float Dist = (TheCamera.GetPosition() - coronaPos).Magnitude();
@@ -704,9 +746,7 @@ void CCoronas::RegisterCorona(uintptr_t ID, CEntity* pAttachedToEntity, uint8 R,
             Intensity = (Dist - CORONA_NEON_FADE_NEAR_DIST) / 15.0f * Intensity;
     }
 
-    Index = 0;
-    while (Index < MAX_NUM_CORONAS && aCoronas[Index].Identifier != ID)
-        Index++;
+    Index = FindCorona(ID);
 
     if (Index == MAX_NUM_CORONAS)
     {
@@ -728,14 +768,14 @@ void CCoronas::RegisterCorona(uintptr_t ID, CEntity* pAttachedToEntity, uint8 R,
         aCoronas[Index].JustCreated = true;
         aCoronas[Index].bHasValidHeightAboveGround = false;
         aCoronas[Index].Identifier = ID;
+        s_coronaIndices[ID] = Index;
         NumCoronas++;
     }
     else
     {
         if (aCoronas[Index].FadedIntensity == 0 && Intensity == 0)
         {
-            aCoronas[Index].Identifier = 0;
-            NumCoronas--;
+            FreeCorona(aCoronas[Index]);
             return;
         }
     }
@@ -780,9 +820,7 @@ void CCoronas::UpdateCoronaCoors(uintptr_t ID, const CVector& Coors, float Range
         Range * Range)
         return;
 
-    Index = 0;
-    while (Index < MAX_NUM_CORONAS && aCoronas[Index].Identifier != ID)
-        Index++;
+    Index = FindCorona(ID);
 
     if (Index != MAX_NUM_CORONAS)
     {
