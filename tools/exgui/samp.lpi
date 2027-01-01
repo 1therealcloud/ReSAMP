@@ -95,7 +95,7 @@
         </CompilerOptions>
       </Item>
       <SharedMatrixOptions Count="2">
-        <Item1 ID="501735922001" Modes="Release,Release64" Targets="*" Value="-CX -O2 -Os -g-"/>
+        <Item1 ID="501735922001" Modes="Release,Release64" Targets="*" Value="-CX -O2 -Os -g- -vm5023,5024,5057,5058,5091"/>
         <Item2 ID="501735922002" Modes="Release,Release64" Targets="*" Type="OutDir" Value="lib/$(TargetCPU)-$(TargetOS)-rel"/>
       </SharedMatrixOptions>
     </BuildModes>

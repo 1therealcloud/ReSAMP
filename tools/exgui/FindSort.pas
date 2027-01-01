@@ -46,7 +46,8 @@ begin
       repeat
         I := L;
         J := R;
-        Move(Pointer(PtrUInt(Base) + PtrUInt(((L + R) div 2) * ItemSize))^, P^, ItemSize);
+        Ip := Base; Inc(Ip, ((L + R) div 2) * ItemSize);
+        Move(Ip^, P^, ItemSize);
         repeat
           Ip := Base; Inc(Ip, I * ItemSize);
           Jp := Base; Inc(Jp, J * ItemSize);

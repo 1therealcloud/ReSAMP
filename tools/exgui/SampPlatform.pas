@@ -43,9 +43,12 @@ uses
   Process, LazUTF8, LConvEncoding;
 
 const
+{$IFDEF WINDOWS}
   CfgKey = 'SOFTWARE\SAMP';
+{$ELSE}
   CfgSection = 'SAMP';
   CfgFileName = 'settings.ini';
+{$ENDIF}
 
 var
   LockStream: TFileStream = nil;

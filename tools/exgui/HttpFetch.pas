@@ -55,6 +55,7 @@ begin
             raise Exception.CreateFmt('Read error %d', [GetLastError]);
           if Got > 0 then Body.WriteBuffer(Buf[0], Got);
         until Got = 0;
+        Result := '';
         SetLength(Result, Body.Size);
         if Body.Size > 0 then
           Move(Body.Memory^, Result[1], Body.Size);
