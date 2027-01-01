@@ -49,7 +49,10 @@
 #define LIST_TOP 70.0f
 #define LIST_BOTTOM 430.0f
 #define LIST_MIN_ROWS 9
-#define LIST_LABEL_PART 0.6f            // of the width, the value has the rest
+#define LIST_MAX_ROWS 10            // longer ones scroll
+#define NUM_STATION_PICTURES (SPRITEI_FE_RADIO_11 - SPRITEI_FE_RADIO_1 + 1)
+#define LIST_LABEL_PART 0.6f               // of the width, the value has the rest
+#define LIST_TOUCH_MARGIN 20.0f            // beside the list, a slider's nub is half out of it at the ends
 
 #define BACK_WIDTH 120.0f
 #define BACK_HEIGHT 27.0f
@@ -103,7 +106,9 @@ enum eRow
     ROW_LIST,
     ROW_NAMES,            // a list of the variable's own names
     ROW_SLIDER,
+    ROW_PRESET,            // a value is several variables', its pText is "variable value|variable value"
     ROW_STATION,
+    ROW_STATIONS,            // their pictures
     ROW_ANTIALIASING,
     ROW_LANGUAGE,
     ROW_LAYOUT,
@@ -156,7 +161,25 @@ static const Value s_aTouchLayouts[] = {{"0", "MOB_CLA", "Classic"}, {"1", "MOB_
 static const Value s_aRadarModes[] = {{"full", "FED_RDM", NULL}, {"blips", "FED_RDB", NULL}, {"off", "FEM_OFF", NULL}};
 static const Value s_aGuiScales[] = {{"0", NULL, "Auto"}, {"1", NULL, "1x"}, {"2", NULL, "2x"}, {"3", NULL, "3x"}, {"4", NULL, "4x"}};
 static const Value s_aFpsLimits[] = {{"0", "FEM_OFF", NULL}, {"30", NULL, "30"}, {"45", NULL, "45"}, {"60", NULL, "60"}, {"90", NULL, "90"}, {"120", NULL, "120"}};
-static const Value s_aFxQualities[] = {{"low", "FED_FXL", NULL}, {"medium", "FED_FXM", NULL}, {"high", "FED_FXH", NULL}, {"very_high", "FED_FXV", NULL}};
+
+static const Value s_aTilts[] = {{"0", "FEM_OFF", NULL}, {"1", "FEG_LIG", "Light"}, {"2", "FEG_HEA", "Heavy"}};
+static const Value s_aCameraHeights[] = {{"0", "MOB_LOW", "Low"}, {"1", "MOB_HIG", "High"}};
+static const Value s_aReflections[] = {{"off", "FEM_OFF", NULL}, {"screen", "FEM_ON", NULL}};
+static const Value s_aGraphics[] = {
+    {"r_fx_quality low|r_texture_variation 0|r_soft_particles 0|r_half_res_particles 1|r_heat_haze 0|r_speed_blur 0|r_nitro_blur 0|r_vegetation_wind 0|r_grass 0", "MOB_VS0",
+     "Low"},
+    {"r_fx_quality medium|r_texture_variation 0|r_soft_particles 1|r_half_res_particles 1|r_heat_haze 0|r_speed_blur 1|r_nitro_blur 1|r_vegetation_wind 1|r_grass 0", "MOB_VS1",
+     "Medium"},
+    {"r_fx_quality high|r_texture_variation 1|r_soft_particles 1|r_half_res_particles 1|r_heat_haze 1|r_speed_blur 1|r_nitro_blur 1|r_vegetation_wind 1|r_grass 0", "MOB_VS2",
+     "High"},
+    {"r_fx_quality very_high|r_texture_variation 1|r_soft_particles 1|r_half_res_particles 0|r_heat_haze 1|r_speed_blur 1|r_nitro_blur 1|r_vegetation_wind 1|r_grass 1", "MOB_VS3",
+     "Very high"},
+};
+static const Value s_aShadows[] = {
+    {"r_soft_shadows 0|r_volumetric_shadows 0", "FEM_OFF", NULL},
+    {"r_soft_shadows 1|r_volumetric_shadows 0", "FEG_CLA", "Classic"},
+    {"r_soft_shadows 1|r_volumetric_shadows 1", "MOB_SHA", "Realtime"},
+};
 
 #define VALUES(aValues) aValues, (int32)std::size(aValues)
 
@@ -164,9 +187,11 @@ static const Row s_aControls[] = {
     {ROW_LAYOUT, "FEC_ADJ", "Move the buttons", "cl_touch_layout"},
     {ROW_LIST, "FEC_TOU", "Touch layout", "cl_touch_adapted", VALUES(s_aTouchLayouts)},
     {ROW_LIST, "FEC_STE", "Steering", "cl_touch_steering", VALUES(s_aSteering)},
+    {ROW_LIST, "MOB_ACC", "Tilt steering", "cl_touch_tilt", VALUES(s_aTilts)},
     {ROW_SWITCH, "MOB_BIK", "Stick on bikes", "cl_touch_bike_stick"},
     {ROW_SLIDER, "MOB_ANA", "Stick sensitivity", "cl_touch_stick", NULL, 0, 0.2f, 0.45f},
     {ROW_SLIDER, NULL, "Camera speed", "cl_touch_look", NULL, 0, 0.2f, 3.0f},
+    {ROW_SLIDER, "MOB_MSX", "Mouse speed", "m_sensitivity", NULL, 0, 0.2f, 3.0f},
     {ROW_SWITCH, "FEC_ILU", "Invert look", "m_invert_y"},
     {ROW_SWITCH, "MOB_ATC", "Climb up by itself", "cl_touch_climb"},
     {ROW_SWITCH, NULL, "SA-MP's keys bar", "cl_touch_bar"},
@@ -176,6 +201,8 @@ static const Row s_aControls[] = {
 static const Row s_aGame[] = {
     {ROW_LIST, "FED_RDR", "Radar", "cl_radar", VALUES(s_aRadarModes)},
     {ROW_SWITCH, NULL, "HUD", "cl_drawhud"},
+    {ROW_LIST, "MOB_CAM", "Camera height", "cl_camera_high", VALUES(s_aCameraHeights)},
+    {ROW_SWITCH, "MOB_VIB", "Vibration", "cl_vibration"},
     {ROW_SWITCH, NULL, "FPS counter", "cl_showfps"},
     {ROW_LIST, NULL, "SA-MP's windows size", "cl_gui_scale", VALUES(s_aGuiScales)},
     {ROW_NAMES, NULL, "Servers' text encoding", "cl_charset"},
@@ -184,15 +211,21 @@ static const Row s_aGame[] = {
 };
 
 static const Row s_aDisplay[] = {
-    {ROW_SLIDER, "FED_BRI", "Brightness", "vid_brightness", NULL, 0, 0.0f, 1.5f}, {ROW_SLIDER, "FEM_LOD", "Draw distance", "r_draw_distance", NULL, 0, 0.93f, 1.8f},
-    {ROW_LIST, "FEM_FRM", "Frame limiter", "cl_fps_max", VALUES(s_aFpsLimits)},   {ROW_LIST, "FED_FXQ", "Effects quality", "r_fx_quality", VALUES(s_aFxQualities)},
-    {ROW_ANTIALIASING, "FED_AAS", "Antialiasing", "r_antialiasing_level"},        {ROW_DEFAULTS, "MOB_RTD", "Restore defaults"},
+    {ROW_SLIDER, "FED_BRI", "Brightness", "vid_brightness", NULL, 0, 0.0f, 1.5f},      {ROW_PRESET, "MOB_VS", "Graphics", NULL, VALUES(s_aGraphics)},
+#if defined(PLATFORM_ANDROID)
+    {ROW_SLIDER, "MOB_RES", "Resolution", "vid_resolution", NULL, 0, 0.3f, 1.0f},
+#endif
+    {ROW_SLIDER, "FEM_LOD", "Draw distance", "r_draw_distance", NULL, 0, 0.93f, 1.8f}, {ROW_PRESET, "MOB_SH", "Shadows", NULL, VALUES(s_aShadows)},
+    {ROW_LIST, NULL, "Reflections", "r_reflections", VALUES(s_aReflections)},          {ROW_ANTIALIASING, "FED_AAS", "Antialiasing", "r_antialiasing_level"},
+    {ROW_LIST, "FEM_FRM", "Frame limiter", "cl_fps_max", VALUES(s_aFpsLimits)},        {ROW_DEFAULTS, "MOB_RTD", "Restore defaults"},
 };
 
 static const Row s_aAudio[] = {
     {ROW_SLIDER, "FEA_MUS", "Radio", "snd_music_volume", NULL, 0, 0.0f, 1.0f},
     {ROW_SLIDER, "FEA_SFX", "Effects", "snd_volume", NULL, 0, 0.0f, 1.0f},
+    {ROW_SWITCH, "FEA_HRF", "3D sound for headphones", "snd_hrtf"},
     {ROW_STATION, "FEA_RSS", "Radio station", "snd_radio_station"},
+    {ROW_STATIONS, NULL, NULL, "snd_radio_station"},
     {ROW_SWITCH, "FEA_BAS", "Radio equaliser", "snd_bass"},
     {ROW_SWITCH, "FEA_ART", "Radio auto-tune", "snd_radio_retune"},
     {ROW_DEFAULTS, "MOB_RTD", "Restore defaults"},
@@ -245,6 +278,10 @@ static float s_fFade;
 static bool s_bMapMode;
 static float s_fMapMode;               // how far it has come, the wheel fades with it
 static int32 s_slider = -1;            // the row a finger drags
+static bool s_bSliderMoves;            // it went along it, not up or down the list
+static const Row* s_apRows[16];
+static int32 s_numRows;
+static float s_fScroll;            // of the list
 static float s_fHighlight;
 static uint32 s_restartRow = ~0u;
 
@@ -262,6 +299,7 @@ static int32 s_nFingers;
 
 static CSprite2d s_aIcons[2][5];
 static CSprite2d s_background, s_selector, s_sliderEmpty, s_sliderFull, s_sliderNub;
+static CSprite2d s_aStations[NUM_STATION_PICTURES];
 
 static float Width()
 {
@@ -512,8 +550,49 @@ static void NextAntialiasing()
     pLevel->SetText(std::to_string(choice ? (choice - 1) % ANTIALIASING_MAX_LEVEL + 1 : 0).c_str());
 }
 
+// calls pProc with each of a preset's variables until it returns false
+template <typename Proc>
+static bool ForAllPresetVariables(const char* pPreset, Proc proc)
+{
+    std::string text = pPreset;
+    for (size_t start = 0; start < text.size();)
+    {
+        const size_t end = (std::min)(text.find('|', start), text.size());
+        const size_t space = text.find(' ', start);
+        CConVarBase* pVariable = CConVarBase::Find(text.substr(start, space - start).c_str());
+        if (pVariable && !proc(pVariable, text.substr(space + 1, end - space - 1)))
+            return false;
+        start = end + 1;
+    }
+    return true;
+}
+
+// -1 for a mix of its own
+static int32 FindPreset(const Row& row)
+{
+    for (int32 i = 0; i < row.numValues; i++)
+    {
+        if (ForAllPresetVariables(row.pValues[i].pText, [](const CConVarBase* pVariable, const std::string& value) { return pVariable->GetText() == value; }))
+            return i;
+    }
+    return -1;
+}
+
+static void SetStation(int32 station)
+{
+    CConVarBase::Find("snd_radio_station")->SetText(std::to_string(station).c_str());
+}
+
 static void NextValue(const Row& row, uint32 index)
 {
+    if (row.type == ROW_PRESET)
+    {
+        ForAllPresetVariables(row.pValues[(FindPreset(row) + 1) % row.numValues].pText, [](CConVarBase* pVariable, const std::string& value) {
+            pVariable->SetText(value.c_str());
+            return true;
+        });
+        return;
+    }
     CConVarBase* pVariable = GetVariable(row);
     if (!pVariable)
         return;
@@ -539,6 +618,7 @@ static void NextValue(const Row& row, uint32 index)
             NextAntialiasing();
             break;
         case ROW_STATION:
+        case ROW_STATIONS:
             Menu().ScrollRadioStations(1);
             break;
         case ROW_LANGUAGE:
@@ -565,8 +645,14 @@ static void ResetRows(const Screen& screen)
 {
     for (int32 i = 0; i < screen.count; i++)
     {
-        if (CConVarBase* pVariable = GetVariable(screen.pRows[i]))
+        const Row& row = screen.pRows[i];
+        if (CConVarBase* pVariable = GetVariable(row))
             pVariable->Reset();
+        else if (row.type == ROW_PRESET)
+            ForAllPresetVariables(row.pValues[0].pText, [](CConVarBase* pVariable, const std::string&) {
+                pVariable->Reset();
+                return true;
+            });
     }
 }
 
@@ -587,6 +673,11 @@ static const char* GetValueText(const Row& row, char* pBuffer)
     static const char* const aAntialiasing[] = {NULL, "MSAA 2x", "MSAA 4x", "MSAA 8x", "CMAA2 Low", "CMAA2 Medium", "CMAA2 High", "TAA Low", "TAA Medium", "TAA High"};
     static_assert(std::size(aAntialiasing) == NUM_ANTIALIASING_CHOICES, "names");
 
+    if (row.type == ROW_PRESET)
+    {
+        const int32 preset = FindPreset(row);
+        return preset < 0 ? GetText(NULL, "Custom", pBuffer) : GetText(row.pValues[preset].pKey, row.pValues[preset].pName, pBuffer);
+    }
     const CConVarBase* pVariable = GetVariable(row);
     if (!pVariable)
         return "";
@@ -624,6 +715,11 @@ static bool IsWheel()
     return s_aScreens[s_screen].pItems != NULL;
 }
 
+static bool IsRowShown(const Row& row)
+{
+    return !row.pVariable || strcmp(row.pVariable, "m_sensitivity") != 0 || SDL_HasMouse();
+}
+
 static void GoTo(int32 screen)
 {
     if (screen == SCREEN_RESUME || screen == SCREEN_QUITTING)
@@ -647,6 +743,14 @@ static void GoTo(int32 screen)
     s_fHighlight = 0.0f;
     s_slider = -1;
     s_restartRow = ~0u;
+    s_fScroll = 0.0f;
+    s_numRows = 0;
+    for (int32 i = 0; s_aScreens[screen].pRows && i < s_aScreens[screen].count; i++)
+    {
+        ASSERT(s_numRows < (int32)std::size(s_apRows), "a longer menu screen");
+        if (IsRowShown(s_aScreens[screen].pRows[i]))
+            s_apRows[s_numRows++] = &s_aScreens[screen].pRows[i];
+    }
     if (screen == SCREEN_LAYOUT)
     {
         s_numLayout = CTouchInterface::GetLayout(s_aLayout, false);
@@ -655,6 +759,12 @@ static void GoTo(int32 screen)
     }
     if (screen == SCREEN_AUDIO)
         AudioEngine.StartRadio(Menu().m_PrefsRadioStation, 0);
+}
+
+// of the wheel's items or the list's rows
+static int32 GetCount()
+{
+    return IsWheel() ? s_aScreens[s_screen].count : s_numRows;
 }
 
 static void GoBack()
@@ -668,7 +778,7 @@ static void GoBack()
 
 static void Select(int32 item)
 {
-    if (item < 0 || item >= s_aScreens[s_screen].count)
+    if (item < 0 || item >= GetCount())
     {
         PlaySound(AUDIO_EVENT_FRONTEND_ERROR);
         return;
@@ -689,7 +799,7 @@ static void Activate()
         return;
     }
 
-    const Row& row = screen.pRows[selected];
+    const Row& row = *s_apRows[selected];
     s_fHighlight = 1.0f;
     switch (row.type)
     {
@@ -720,22 +830,34 @@ static float GetListTop()
 
 static float GetRowHeight()
 {
-    return (LIST_BOTTOM - LIST_TOP) / CMaths::Max(s_aScreens[s_screen].count, LIST_MIN_ROWS);
+    return (LIST_BOTTOM - LIST_TOP) / std::clamp(s_numRows, LIST_MIN_ROWS, LIST_MAX_ROWS);
+}
+
+static float GetMaxScroll()
+{
+    return CMaths::Max((s_numRows - LIST_MAX_ROWS) * GetRowHeight(), 0.0f);
 }
 
 // the defaults are at the bottom, away from the rest
 static float GetRowTop(int32 row)
 {
-    if (s_aScreens[s_screen].pRows[row].type == ROW_DEFAULTS)
+    if (s_apRows[row]->type == ROW_DEFAULTS && GetMaxScroll() == 0.0f)
         return LIST_BOTTOM - GetRowHeight();
-    return GetListTop() + GetRowHeight() * row;
+    return GetListTop() + GetRowHeight() * row - s_fScroll;
+}
+
+static void ScrollTo(int32 row)
+{
+    const float top = GetListTop() + GetRowHeight() * row;
+    s_fScroll = CMaths::Clamp(s_fScroll, top + GetRowHeight() - LIST_BOTTOM, top - LIST_TOP);
+    s_fScroll = CMaths::Clamp(s_fScroll, 0.0f, GetMaxScroll());
 }
 
 static int32 FindRow(float x, float y)
 {
-    if (x < ListLeft() || x > ListRight())
+    if (x < ListLeft() - LIST_TOUCH_MARGIN || x > ListRight() + LIST_TOUCH_MARGIN || y < LIST_TOP || y > LIST_BOTTOM)
         return -1;
-    for (int32 i = 0; i < s_aScreens[s_screen].count; i++)
+    for (int32 i = 0; i < s_numRows; i++)
     {
         if (y >= GetRowTop(i) && y < GetRowTop(i) + GetRowHeight())
             return i;
@@ -957,11 +1079,9 @@ static void FingerDown(const Finger& finger)
         return;
     s_selected[s_screen] = row;
     s_fHighlight = 1.0f;
-    if (s_aScreens[s_screen].pRows[row].type == ROW_SLIDER && x > ListLeft() + (ListRight() - ListLeft()) * LIST_LABEL_PART)
-    {
+    s_bSliderMoves = false;
+    if (s_apRows[row]->type == ROW_SLIDER && x > ListLeft() + (ListRight() - ListLeft()) * LIST_LABEL_PART - LIST_TOUCH_MARGIN)
         s_slider = row;
-        SetSlider(s_aScreens[s_screen].pRows[row], x);
-    }
 }
 
 static void FingerMoved(Finger& finger, const CVector2D& pos)
@@ -989,9 +1109,24 @@ static void FingerMoved(Finger& finger, const CVector2D& pos)
         return;
     }
 
-    if (s_slider >= 0)
-        SetSlider(s_aScreens[s_screen].pRows[s_slider], ToMenuX(pos.x));
-    else if (IsWheel() && finger.bMoved && s_nFingers == 1)
+    if (!IsWheel())
+    {
+        if (!finger.bMoved)
+            return;
+        if (s_slider >= 0 && !s_bSliderMoves)
+        {
+            const CVector2D moved = pos - finger.start;
+            if (fabsf(moved.x) >= fabsf(moved.y))
+                s_bSliderMoves = true;
+            else
+                s_slider = -1;
+        }
+        if (s_slider >= 0)
+            SetSlider(*s_apRows[s_slider], ToMenuX(pos.x));
+        else
+            s_fScroll = CMaths::Clamp(s_fScroll - delta.y * MENU_SCREEN_HEIGHT / Height(), 0.0f, GetMaxScroll());
+    }
+    else if (finger.bMoved && s_nFingers == 1)
     {
         if (s_screen == SCREEN_PAUSE && ToMenuY(finger.start.y) < WHEEL_TOP)
         {
@@ -1005,6 +1140,16 @@ static void FingerMoved(Finger& finger, const CVector2D& pos)
         if (nearest != s_selected[s_screen])
             Select(nearest);
     }
+}
+
+static float GetStationWidth()
+{
+    return CMaths::Min(GetRowHeight() - 2.0f, (ListRight() - ListLeft()) / NUM_STATION_PICTURES);
+}
+
+static float GetStationsLeft()
+{
+    return (ListLeft() + ListRight() - GetStationWidth() * NUM_STATION_PICTURES) * 0.5f;
 }
 
 static void Tapped(const Finger& finger)
@@ -1023,7 +1168,17 @@ static void Tapped(const Finger& finger)
     }
     if (!IsWheel())
     {
-        if (FindRow(x, y) >= 0 && s_slider < 0)
+        const int32 row = FindRow(x, y);
+        if (row < 0 || s_slider >= 0)
+            return;
+        if (s_apRows[row]->type == ROW_STATIONS)
+        {
+            const float fWidth = GetStationWidth();
+            const int32 station = (int32)floorf((x - GetStationsLeft()) / fWidth) + 1;
+            if (station >= SPRITEI_FE_RADIO_1 && station <= SPRITEI_FE_RADIO_11)
+                SetStation(station);
+        }
+        else
             Activate();
         return;
     }
@@ -1095,6 +1250,8 @@ void CMobileMenu::FingerEvent(uint64 id, int32 type, const CVector2D& pos)
         LayoutReleased(released);
         return;
     }
+    if (s_slider >= 0 && !s_bSliderMoves)
+        SetSlider(*s_apRows[s_slider], ToMenuX(pos.x));
     if (type == SDL_EVENT_FINGER_UP && !released.bMoved && SDL_GetTicks() - released.startTime < TAP_TIME)
         Tapped(released);
     else if (s_slider >= 0)
@@ -1130,10 +1287,11 @@ static void ProcessKeys()
     if (menu.CheckFrontEndUpInput() || menu.CheckFrontEndDownInput())
     {
         Select(selected + (menu.CheckFrontEndUpInput() ? -1 : 1));
+        ScrollTo(s_selected[s_screen]);
         s_fHighlight = 1.0f;
         return;
     }
-    const Row& row = s_aScreens[s_screen].pRows[selected];
+    const Row& row = *s_apRows[selected];
     if (row.type == ROW_SLIDER && (menu.CheckFrontEndLeftInput() || menu.CheckFrontEndRightInput()))
     {
         const float fPart = (GetSliderValue(row) - row.fMin) / (row.fMax - row.fMin) + (menu.CheckFrontEndLeftInput() ? -0.05f : 0.05f);
@@ -1386,7 +1544,28 @@ static void DrawSlider(const Row& row, float left, float right, float y, float f
     DrawText(text, FO_CENTRE, (left + right) * 0.5f, y - 7.0f, right - left, 14.0f, Grey(0xF0, 255.0f * fAlpha), 1);
 }
 
-static void DrawList(float fAlpha)
+static void DrawStations(float y, float fAlpha)
+{
+    const float fWidth = GetStationWidth();
+    for (int32 station = SPRITEI_FE_RADIO_1; station <= SPRITEI_FE_RADIO_11; station++)
+    {
+        const bool bOn = Menu().m_PrefsRadioStation == station;
+        const float x = GetStationsLeft() + fWidth * (station - SPRITEI_FE_RADIO_1 + 0.5f);
+        DrawSprite(s_aStations[station - SPRITEI_FE_RADIO_1], x, y, fWidth * 0.5f, fWidth * 0.5f, CRGBA(255, 255, 255, (uint8)((bOn ? 255.0f : 140.0f) * fAlpha)));
+        if (!bOn)
+            continue;
+        const float left = ToScreenX(x - fWidth * 0.5f), right = ToScreenX(x + fWidth * 0.5f), top = Size(y - fWidth * 0.5f), bottom = Size(y + fWidth * 0.5f);
+        const CRGBA clear = Grey(0xF0, 0.0f), light = Grey(0xF0, 96.0f * fAlpha), frame = Grey(0xFF, 128.0f * fAlpha);
+        DrawGradient(left, top, right, bottom, clear, clear, light, light);
+        const float fLine = Size(1.0f);
+        CSprite2d::DrawRect(CRect(left, top, right, top + fLine), frame);
+        CSprite2d::DrawRect(CRect(left, bottom - fLine, right, bottom), frame);
+        CSprite2d::DrawRect(CRect(left, top + fLine, left + fLine, bottom - fLine), frame);
+        CSprite2d::DrawRect(CRect(right - fLine, top + fLine, right, bottom - fLine), frame);
+    }
+}
+
+static void DrawList(float fScreenAlpha)
 {
     const Screen& screen = s_aScreens[s_screen];
     const float left = ListLeft();
@@ -1395,14 +1574,19 @@ static void DrawList(float fAlpha)
     const float fRowHeight = GetRowHeight();
     char buffer[TEXT_LENGTH];
 
-    DrawText(GetText(screen.pTitleKey, screen.pTitle, buffer), FO_LEFT, left, 30.0f - 6.0f, right - left, 38.0f, Grey(0xF0, 255.0f * fAlpha));
+    DrawText(GetText(screen.pTitleKey, screen.pTitle, buffer), FO_LEFT, left, 30.0f - 6.0f, right - left, 38.0f, Grey(0xF0, 255.0f * fScreenAlpha));
     if (s_screen == SCREEN_QUIT)
-        DrawText(GetText("FEQ_SRW", "Do you want to quit?", buffer), FO_LEFT, left, 100.0f, right - left, 18.0f, Grey(0xF0, 255.0f * fAlpha));
+        DrawText(GetText("FEQ_SRW", "Do you want to quit?", buffer), FO_LEFT, left, 100.0f, right - left, 18.0f, Grey(0xF0, 255.0f * fScreenAlpha));
 
-    for (int32 i = 0; i < screen.count; i++)
+    for (int32 i = 0; i < s_numRows; i++)
     {
-        const Row& row = screen.pRows[i];
+        const Row& row = *s_apRows[i];
         const float top = GetRowTop(i);
+        // what scrolls out of the list fades
+        const float fOut = CMaths::Max(LIST_TOP - top, top + fRowHeight - LIST_BOTTOM) / fRowHeight;
+        const float fAlpha = fScreenAlpha * CMaths::Clamp(1.0f - fOut * 1.5f, 0.0f, 1.0f);
+        if (fAlpha <= 0.0f)
+            continue;
         const bool bSelected = i == s_selected[s_screen];
         if (bSelected && s_fHighlight > 0.0f)
         {
@@ -1413,11 +1597,16 @@ static void DrawList(float fAlpha)
 
         const float fTextHeight = bSelected ? 18.0f : 16.0f;
         const float y = top + fRowHeight * 0.5f;
+        if (row.type == ROW_STATIONS)
+        {
+            DrawStations(y, fAlpha);
+            continue;
+        }
         const CConVarBase* pVariable = GetVariable(row);
         // the languages: the one that's on stands out
         const bool bOn = row.type != ROW_LANGUAGE || (pVariable && FindValue(row, pVariable) == 0);
         const CRGBA colour = Grey(bOn ? 0xF0 : 0x80, 255.0f * fAlpha);
-        const bool bWhole = !pVariable || row.type == ROW_LANGUAGE || row.type == ROW_LAYOUT;
+        const bool bWhole = (!pVariable && row.type != ROW_PRESET) || row.type == ROW_LANGUAGE || row.type == ROW_LAYOUT;
         DrawText(GetText(row.pKey, row.pName, buffer), FO_LEFT, left, y - fTextHeight * 0.5f, bWhole ? right - left : fSplit - left - 10.0f, fTextHeight, colour);
         if (bWhole)
             continue;
@@ -1430,7 +1619,7 @@ static void DrawList(float fAlpha)
     if (s_restartRow != ~0u)
     {
         AsciiToGxtChar("Takes effect on the next start", buffer);
-        DrawText(buffer, FO_LEFT, left, BACK_Y + 5.0f, 400.0f, 14.0f, Grey(0xB4, 255.0f * fAlpha));
+        DrawText(buffer, FO_LEFT, left, BACK_Y + 5.0f, 400.0f, 14.0f, Grey(0xB4, 255.0f * fScreenAlpha));
     }
 }
 
@@ -1575,6 +1764,11 @@ bool CMobileMenu::Open()
     LoadPicture(s_sliderEmpty, "menu_sliderempty");
     LoadPicture(s_sliderFull, "menu_sliderfull");
     LoadPicture(s_sliderNub, "menu_slidernub");
+    for (int32 i = 0; i < NUM_STATION_PICTURES; i++)
+    {
+        s_aStations[i].mpTexture = CMobileTextures::Load(FrontEndFilenames[SPRITEI_FE_RADIO_1 + i][0], "fronten1", true);
+        s_aStations[i].SetAddressing(rw::Texture::CLAMP);
+    }
 
     s_bOpen = true;
     s_screen = SCREEN_PAUSE;
@@ -1612,6 +1806,8 @@ void CMobileMenu::Close()
     s_sliderEmpty.Delete();
     s_sliderFull.Delete();
     s_sliderNub.Delete();
+    for (CSprite2d& station : s_aStations)
+        station.Delete();
     Menu().m_fMapWidthScale = 1.0f;
     s_bOpen = false;
     s_nFingers = 0;

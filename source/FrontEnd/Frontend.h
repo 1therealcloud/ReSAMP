@@ -369,8 +369,9 @@ private:
 public:
     bool m_bSaveMenuFromScript;
 
-private:
     CSprite2d FrontEndSprites[SPRITEI_MAX_NUM];
+
+private:
     bool TexturesLoaded;
     int8 CurrentScreen;
     int8 PreviousScreen;
@@ -484,5 +485,6 @@ public:
 };
 
 extern CMenuManager FrontEndMenuManager;
-const char* GetZoneNameForMap(float x, float y);            // at the player's height
+extern const char* FrontEndFilenames[SPRITEI_MAX_NUM][2];            // textures and their alphas
+const char* GetZoneNameForMap(float x, float y);                     // at the player's height
 extern bool gbModelViewer;
