@@ -130,8 +130,17 @@ void LogRenderDevice()
     rw::vk::DeviceInfo info;
     rw::vk::getDeviceInfo(&info);
     CLog::Print("* GPU [vendor:%04X]-[device:%04X]: %s", info.vendorId, info.deviceId, info.name);
+    // adreno's info is a few lines
+    std::string driver;
+    for (const char* p = info.driver; *p; p++)
+    {
+        if (*p != '\n')
+            driver += *p;
+        else if (p[1] && p[1] != '\n' && p[1] != ')')
+            driver += ", ";
+    }
     // vulkan.h's VK_API_VERSION_ packing, the header isn't in the game's
-    CLog::Print("* driver: %s, vulkan %u.%u.%u", info.driver, (info.apiVersion >> 22) & 0x7F, (info.apiVersion >> 12) & 0x3FF, info.apiVersion & 0xFFF);
+    CLog::Print("* driver: %s, vulkan %u.%u.%u", driver.c_str(), (info.apiVersion >> 22) & 0x7F, (info.apiVersion >> 12) & 0x3FF, info.apiVersion & 0xFFF);
     CLog::Print("* video memory: %u mb", (uint32)(info.memory / (1024 * 1024)));
     CLog::Print("* RAM: %d mb", SDL_GetSystemRAM());
     CLog::Print("");

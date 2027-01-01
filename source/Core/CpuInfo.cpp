@@ -7,6 +7,9 @@
 
 #if defined(PLATFORM_MACOS)
 #include <sys/sysctl.h>
+#elif defined(PLATFORM_ANDROID)
+#include <string.h>
+#include <sys/system_properties.h>
 #endif
 #if defined(ARCH_X64)
 #define HAVE_CPUID
@@ -26,6 +29,18 @@ static void ReadName(char* name, size_t size)
     size_t length = sizeof(brand);
     if (sysctlbyname("machdep.cpu.brand_string", brand, &length, NULL, 0) == 0)
         snprintf(name, size, "%s", brand);
+#elif defined(PLATFORM_ANDROID)
+    // arm's has no name, the system knows the chip's: since android 12, the older ones' makers have their own
+    char maker[PROP_VALUE_MAX] = "", model[PROP_VALUE_MAX] = "";
+    if (__system_property_get("ro.soc.model", model) > 0 && strcmp(model, "unknown") != 0)
+    {
+        __system_property_get("ro.soc.manufacturer", maker);
+        if (strcmp(maker, "QTI") == 0)
+            snprintf(maker, sizeof(maker), "Qualcomm");
+        snprintf(name, size, "%s%s%s", maker, *maker ? " " : "", model);
+    }
+    else if (__system_property_get("ro.hardware.chipname", model) > 0 || __system_property_get("ro.board.platform", model) > 0)
+        snprintf(name, size, "%s", model);
 #elif defined(HAVE_CPUID)
     uint32 regs[13] = {};
 #ifdef COMPILER_MSVC
