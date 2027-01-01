@@ -134,6 +134,7 @@ static void ResizeCameraToClient()
     rw::Rect rect;
 
     SDL_GetWindowSizeInPixels(gWindow, &width, &height);
+    rw::vk::scaleToSurface(&width, &height);
     rect.x = 0;
     rect.y = 0;
     rect.w = width > 0 ? width : 1;
@@ -383,6 +384,31 @@ static void OnOptionChanged(CConVarBase&)
 }
 
 static CConVar s_windowMode("vid_windowed", false, "Window mode", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
+#if defined(PLATFORM_ANDROID)
+#define RESOLUTION_APPLY_TIME 400            // the menu's slider changes it all the way, each one makes the picture's images again
+
+static Uint64 s_resolutionTime;
+static float s_fPictureScale = 1.0f;
+
+static CConVar<float> s_resolution("vid_resolution", 1.0f, 0.3f, 1.0f, "The picture's width and height, a part of the screen's", CVAR_SAVE,
+                                   [](CConVarBase&) { s_resolutionTime = SDL_GetTicks(); });
+
+static void SetPictureScale()
+{
+    s_fPictureScale = s_resolution.Get();
+    rw::vk::setSurfaceScale(s_fPictureScale);
+}
+
+float GetPictureScale()
+{
+    return s_fPictureScale;
+}
+#else
+float GetPictureScale()
+{
+    return 1.0f;
+}
+#endif
 static CConVar s_windowTopmost("vid_topmost", false, "Window topmost", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
 static CConVar s_windowNoBorder("vid_borderless", false, "Window mode without titlebar", CVAR_SAVE | CVAR_OPTION, OnOptionChanged);
 
@@ -545,6 +571,15 @@ static void UpdateWindowedStyle()
 
 void ApplyWindowOptions()
 {
+#if defined(PLATFORM_ANDROID)
+    if (s_resolutionTime && SDL_GetTicks() - s_resolutionTime > RESOLUTION_APPLY_TIME && bRWInitialised && Scene.camera)
+    {
+        s_resolutionTime = 0;
+        SetPictureScale();
+        ResizeCameraToClient();
+        ScreenSizeChanged(TRUE);
+    }
+#endif
     if (!s_bOptionsChanged)
         return;
     s_bOptionsChanged = false;
@@ -827,7 +862,12 @@ rw::bool32 RsSelectDevice()
 
     if (vm.flags & rw::VIDEOMODEEXCLUSIVE)
     {
-        RsSetScreenSize(vm.width, vm.height);
+        int width = vm.width, height = vm.height;
+#if defined(PLATFORM_ANDROID)
+        SetPictureScale();
+        rw::vk::scaleToSurface(&width, &height);
+#endif
+        RsSetScreenSize(width, height);
         PSGLOBAL(fullScreen) = TRUE;
         // optimisation: the hidden window takes the size it will be shown at (fullscreen, or the windowed start's
         // toggle) now, so the engine's start makes its swapchain at that size rather than again on the first frame

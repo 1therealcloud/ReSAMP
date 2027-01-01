@@ -117,7 +117,7 @@ void CDeathWindow::Draw()
     if (x + totalWidth > GuiScreenWidth())
         x = GuiScreenWidth() - totalWidth;
     if (CTouchInterface::IsEnabled())
-        x = (int)(CTouchInterface::GetButtonsLeft() / GuiScale()) - totalWidth;
+        x = (int)(CTouchInterface::GetButtonsLeft() / GuiPixelScale()) - totalWidth;
     int base = x, right = x + 60, bottom = y + 30;
     if (!m_pFont || !m_pWeaponFont || !m_bEnabled)
         return;

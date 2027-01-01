@@ -149,13 +149,13 @@ public:
     {
         POINT point;
         GuiGetCursorPos(&point);
-        *x = point.x * GuiScale();
-        *y = point.y * GuiScale();
+        *x = (int32_t)(point.x * GuiPixelScale());
+        *y = (int32_t)(point.y * GuiPixelScale());
     }
 
     void SetCursorPos(int32_t x, int32_t y) override
     {
-        GuiSetMousePos(x / GuiScale(), y / GuiScale());
+        GuiSetMousePos((int)(x / GuiPixelScale()), (int)(y / GuiPixelScale()));
     }
 
     bool ClaimCursor() override
@@ -436,7 +436,7 @@ private:
         for (uint32 i = 0; i < numVertices; i++)
         {
             const ReSAMPVertex& v = vertices[i];
-            GuiSetVertex(m_vertices[i], v.x + offset, v.y + offset, v.u, v.v, v.argb);
+            GuiSetPixelVertex(m_vertices[i], v.x + offset, v.y + offset, v.u, v.v, v.argb);
         }
         rw::SetRenderStatePtr(rw::TEXTURERASTER, texture);
     }

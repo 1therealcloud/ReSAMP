@@ -11,6 +11,7 @@
 #include "../GUI/Menu/ExtraSettings.h"
 #include "../GUI/Menu/ImGuiMenu.h"
 #include "../GUI/WinTypes.h"
+#include "../GUI/Windows/ChatWindow.h"
 #include "../Network/NetGame.h"
 #include "../Network/Transport/NetClient.h"
 #include "../Peds/Input/ControllerConfig.h"
@@ -88,6 +89,7 @@ static void WindowSized(int width, int height)
 {
     rw::Rect rect;
 
+    rw::vk::scaleToSurface(&width, &height);
     rect.x = 0;
     rect.y = 0;
     rect.w = width;
@@ -485,6 +487,28 @@ static void HandleMouseMotion(const SDL_MouseMotionEvent& motion)
 
     FrontEndMenuManager.WinMousePosX = (short)LOWORD(point);
     FrontEndMenuManager.WinMousePosY = (short)HIWORD(point);
+#if defined(PLATFORM_ANDROID)
+    // vid_resolution's picture is smaller than the window
+    int width = 0, height = 0;
+    SDL_GetWindowSize(gWindow, &width, &height);
+    if (width > 0 && height > 0)
+    {
+        FrontEndMenuManager.WinMousePosX = FrontEndMenuManager.WinMousePosX * RsGlobal.screenWidth / width;
+        FrontEndMenuManager.WinMousePosY = FrontEndMenuManager.WinMousePosY * RsGlobal.screenHeight / height;
+    }
+#endif
+}
+
+static bool IsWheelOverChat(const SDL_MouseWheelEvent& wheel)
+{
+    if (!pChatWindow || GuiIsMenuVisible())
+        return false;
+    bool bCursor = !SDL_GetWindowRelativeMouseMode(gWindow);
+#if defined(PLATFORM_ANDROID)
+    // a mouse that isn't held (scrcpy's) moves without the events in the relative mode
+    bCursor = bCursor || wheel.mouse_x != gCursorX || wheel.mouse_y != gCursorY;
+#endif
+    return bCursor && pChatWindow->IsOver((int)wheel.mouse_x / GuiScale(), (int)wheel.mouse_y / GuiScale());
 }
 
 static void HandleMouseWheel(const SDL_MouseWheelEvent& wheel)
@@ -498,6 +522,12 @@ static void HandleMouseWheel(const SDL_MouseWheelEvent& wheel)
     LPARAM point = PointParam(x, cursorY);
     if (CPluginManager::WindowMessage(WM_MOUSEWHEEL, wParam, point))
         return;
+
+    if (IsWheelOverChat(wheel))
+    {
+        pChatWindow->Scroll(delta / WHEEL_DELTA);
+        return;
+    }
 
     gMouseWheel += y * WHEEL_DELTA;
     GuiMessage(WM_MOUSEWHEEL, wParam, point);

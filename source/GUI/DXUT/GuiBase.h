@@ -23,9 +23,11 @@ struct GuiSettings
 extern GuiSettings g_guiSettings;
 
 // sa-mp's windows are laid out in pixels, too small for a phone's screen: everything here is in the gui's units, GuiScale
-// of the screen's pixels each. GuiSetVertex and GuiMenu's imgui are in pixels
+// of the window's pixels each. GuiSetVertex and GuiMenu's imgui are in those pixels
 void GuiInitialiseScale();
 int GuiScale();
+float GuiPixelScale();                            // the unit in the picture's pixels, a phone's picture can be smaller than its window
+void GuiSetOffscreen(bool bOffscreen);            // drawing into a texture, it's always of the window's size
 int GuiScreenWidth();
 int GuiScreenHeight();
 
@@ -40,6 +42,7 @@ void GuiDrawRects(const GuiRect* rects, int count);
 void GuiDrawFrame(float x, float y, float w, float h, uint32 argb);
 void GuiDrawTexture(rw::Texture* texture, float x, float y, float w, float h, uint32 argb, float u0 = 0.0f, float v0 = 0.0f, float u1 = 1.0f, float v1 = 1.0f);
 void GuiSetVertex(rw::RWDEVICE::Im2DVertex& vertex, float x, float y, float u, float v, uint32 argb);
+void GuiSetPixelVertex(rw::RWDEVICE::Im2DVertex& vertex, float x, float y, float u, float v, uint32 argb);            // in the picture's pixels
 
 struct GuiImage
 {

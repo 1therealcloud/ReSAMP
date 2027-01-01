@@ -18,6 +18,7 @@
 #include <string.h>
 
 // the gui's units
+#define CHAT_WIDTH 505
 #define CHAT_TOUCH_SCROLLBAR_WIDTH 16
 #define CHAT_TOUCH_TEXT_LEFT (CHAT_TOUCH_SCROLLBAR_WIDTH + 7)
 #define CHAT_TOUCH_INPUT_GAP 5
@@ -179,17 +180,13 @@ void CChatWindow::Scroll(int delta)
 
 void CChatWindow::ScrollLines(int lines)
 {
-    if (!m_nMode || !m_pScrollbar)
-        return;
-    m_pScrollbar->Scroll(lines);
-    if (!CTouchInterface::IsEnabled())
-        return;
-    // a finger easily scrolls past the oldest message
-    int first = 1;
-    while (first < MAX_MESSAGES - m_nShownLines && m_entry[first].type == ENTRY_TYPE_NONE)
-        ++first;
-    if (m_pScrollbar->GetTrackPos() < first)
-        m_pScrollbar->SetTrackPos(first);
+    if (m_nMode && m_pScrollbar)
+        m_pScrollbar->Scroll(lines);
+}
+
+bool CChatWindow::IsOver(int x, int y)
+{
+    return m_nMode && x >= m_nTextLeft - CHAT_TOUCH_TEXT_LEFT && x < m_nTextLeft + CHAT_WIDTH && y >= 0 && y < m_nWindowBottom;
 }
 
 void CChatWindow::FilterOutInvalidChars(char* text)
@@ -355,7 +352,7 @@ void CChatWindow::PlaceText()
         return;
     const bool inputOpen = pCmdWindow && pCmdWindow->m_bEnabled;
     const int lineHeight = m_nCharHeight + 1;
-    const int left = CTouchInterface::GetChatLeft() / GuiScale() + CHAT_TOUCH_TEXT_LEFT;
+    const int left = (int)(CTouchInterface::GetChatLeft() / GuiPixelScale()) + CHAT_TOUCH_TEXT_LEFT;
     int lines = m_nPageSize;
     if (inputOpen)
     {
@@ -377,7 +374,7 @@ void CChatWindow::PlaceText()
 
 void CChatWindow::Render()
 {
-    RECT rect = {m_nTextLeft, GetTop(), m_nTextLeft + 505, GetTop() + 100}, measure;
+    RECT rect = {m_nTextLeft, GetTop(), m_nTextLeft + CHAT_WIDTH, GetTop() + 100}, measure;
     char stamp[65];
     if (m_pScrollbar->GetTrackPos() < 1)
         m_pScrollbar->SetTrackPos(1);
@@ -456,7 +453,7 @@ void CChatWindow::Draw()
         rw::SetRenderState(rw::VERTEXALPHA, TRUE);
         rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
         rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-        rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
+        rw::SetRenderState(rw::TEXTUREFILTER, GuiPixelScale() == GuiScale() ? rw::Texture::NEAREST : rw::Texture::LINEAR);
         rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
         rw::SetRenderStatePtr(rw::TEXTURERASTER, m_pCacheRaster);
         rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, 6);
@@ -551,9 +548,11 @@ bool CChatWindow::UpdateCache()
     CGuiFont* font = m_pFontRenderer->m_pFont;
     shadow->BeginBatch();
     font->BeginBatch();
+    GuiSetOffscreen(true);
     Render();
     shadow->EndBatch();
     font->EndBatch();
+    GuiSetOffscreen(false);
     m_pCacheCamera->endUpdate();
     m_pCacheCamera->frameBuffer = nullptr;
     current->beginUpdate();

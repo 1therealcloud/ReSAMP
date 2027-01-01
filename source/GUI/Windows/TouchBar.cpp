@@ -27,12 +27,12 @@ void CTouchBar::SetButton(int button, const char* label, bool visible, bool pres
     control->SetVisible(visible);
     if (!visible)
         return;
-    const int scale = GuiScale();
+    const float scale = GuiPixelScale();
     if (strcmp(control->GetText(), label) != 0)
         control->SetText(label);
     control->SetPressed(pressed);
-    control->SetLocation((int)x / scale, (int)y / scale);
-    control->SetSize((int)width / scale, (int)height / scale);
+    control->SetLocation((int)(x / scale), (int)(y / scale));
+    control->SetSize((int)(width / scale), (int)(height / scale));
 }
 
 void CTouchBar::Draw()

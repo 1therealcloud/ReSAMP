@@ -63,6 +63,8 @@ static VkPipeline s_cachePipeline;
 // the frame built has to go into the image, the image has the last one
 static bool s_bCacheDirty;
 static bool s_bCacheValid;
+// optimisation: where the image has anything, only that is cleared and put over the frame
+static VkRect2D s_cacheRect;
 static uint64 s_nOverlayFrame;
 
 #include "../../Renderer/shaders/vk/spv/overlay_frag.spv.inc"
@@ -348,6 +350,26 @@ static void ImageBarrier(VkCommandBuffer cmd, VkImage image, VkImageLayout from,
     vkCmdPipelineBarrier2(cmd, &dep);
 }
 
+static VkRect2D GetDrawnRect(const ImDrawData* pData)
+{
+    ImVec2 low(pData->DisplaySize.x, pData->DisplaySize.y), high(0.0f, 0.0f);
+    for (const ImDrawList* pList : pData->CmdLists)
+    {
+        for (const ImDrawVert& vertex : pList->VtxBuffer)
+        {
+            const float x = vertex.pos.x - pData->DisplayPos.x, y = vertex.pos.y - pData->DisplayPos.y;
+            low = ImVec2(CMaths::Min(low.x, x), CMaths::Min(low.y, y));
+            high = ImVec2(CMaths::Max(high.x, x), CMaths::Max(high.y, y));
+        }
+    }
+    const ImVec2 scale = pData->FramebufferScale;
+    const int32 left = (int32)CMaths::Clamp(floorf(low.x * scale.x), 0.0f, (float)s_cache.width);
+    const int32 top = (int32)CMaths::Clamp(floorf(low.y * scale.y), 0.0f, (float)s_cache.height);
+    const int32 right = (int32)CMaths::Clamp(ceilf(high.x * scale.x), (float)left, (float)s_cache.width);
+    const int32 bottom = (int32)CMaths::Clamp(ceilf(high.y * scale.y), (float)top, (float)s_cache.height);
+    return {{left, top}, {(uint32)(right - left), (uint32)(bottom - top)}};
+}
+
 // librw's overlay prepare: the overlay alone drawn into its image when it changed, before the swapchain's rendering
 static void PrepareOverlay(VkCommandBuffer cmd)
 {
@@ -387,6 +409,13 @@ static void PrepareOverlay(VkCommandBuffer cmd)
 
     ImDrawData* pData = ImGui::GetDrawData();
     UpdateTextures(pData);
+    s_cacheRect = GetDrawnRect(pData);
+    if (!s_cacheRect.extent.width || !s_cacheRect.extent.height)
+    {
+        s_bCacheDirty = false;
+        s_bCacheValid = true;
+        return;
+    }
     // the last frames' reads of it are before this in the queue
     ImageBarrier(cmd, s_cache.image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, 0,
                  VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
@@ -396,7 +425,7 @@ static void PrepareOverlay(VkCommandBuffer cmd)
     color.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
     color.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
     VkRenderingInfo rinfo = {VK_STRUCTURE_TYPE_RENDERING_INFO};
-    rinfo.renderArea.extent = {s_cache.width, s_cache.height};
+    rinfo.renderArea = s_cacheRect;
     rinfo.layerCount = 1;
     rinfo.colorAttachmentCount = 1;
     rinfo.pColorAttachments = &color;
@@ -420,12 +449,12 @@ static void DrawOverlay(VkCommandBuffer cmd)
     if (s_bOverlayDrawn && s_bCacheValid)
     {
         VkViewport viewport = {0.0f, 0.0f, (float)s_cache.width, (float)s_cache.height, 0.0f, 1.0f};
-        VkRect2D scissor = {{0, 0}, {s_cache.width, s_cache.height}};
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s_cachePipeline);
         vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s_cacheLayout, 0, 1, &s_cache.set, 0, NULL);
         vkCmdSetViewport(cmd, 0, 1, &viewport);
-        vkCmdSetScissor(cmd, 0, 1, &scissor);
-        vkCmdDraw(cmd, 3, 1, 0, 0);
+        vkCmdSetScissor(cmd, 0, 1, &s_cacheRect);
+        if (s_cacheRect.extent.width && s_cacheRect.extent.height)
+            vkCmdDraw(cmd, 3, 1, 0, 0);
     }
     else
     {
@@ -733,7 +762,7 @@ bool CImGuiMenu::ProcessEvent(const SDL_Event& event)
 // the font follows sa-mp's chat font's height (by the screen's width and /fontsize), the style's sizes go with it
 static void UpdateScale()
 {
-    float fFontSize = SDL_roundf((float)(FontGetHeight() * GuiScale()) * IMGUI_MENU_FONT_SCALE);
+    const float fFontSize = SDL_roundf((float)(FontGetHeight() * GuiScale()) * IMGUI_MENU_FONT_SCALE);
     if (fFontSize == s_fScale)
         return;
     s_fScale = fFontSize;
@@ -799,6 +828,10 @@ void CImGuiMenu::Frame()
     else
         io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
     ImGui_ImplSDL3_NewFrame();
+#if defined(PLATFORM_ANDROID)
+    // vid_resolution's picture is smaller than the window
+    io.DisplayFramebufferScale = ImVec2(RsGlobal.screenWidth / io.DisplaySize.x, RsGlobal.screenHeight / io.DisplaySize.y);
+#endif
     UpdateScale();
     ImGui::NewFrame();
 

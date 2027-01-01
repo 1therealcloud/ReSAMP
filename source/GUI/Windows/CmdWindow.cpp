@@ -94,7 +94,7 @@ void CCmdWindow::ResetLayout()
         CVector2D centre, halfSize;
         CTouchInterface::GetPlayerInfoPlace(centre, halfSize);
         left = pChatWindow->m_nTextLeft - 5;
-        width = SDL_min(width, (int)(centre.x - halfSize.x) / GuiScale() - left - 5);
+        width = SDL_min(width, (int)((centre.x - halfSize.x) / GuiPixelScale()) - left - 5);
     }
     m_pEditbox->SetLocation(left, bottom);
     m_pEditbox->SetSize(width, GetHeight());

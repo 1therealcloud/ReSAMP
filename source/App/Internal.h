@@ -28,6 +28,7 @@ void ProcessInBackground();
 void ScreenSizeChanged(rw::bool32 fonts);
 void SaveWindowedRect();
 void ApplyWindowOptions();
+float GetPictureScale();            // the picture's pixels in the window's one, vid_resolution
 bool IsWindowModeOption();
 bool ShouldSkipDeviceSelection();
 void RememberDeviceSelection(bool bDoNotShowAgain);

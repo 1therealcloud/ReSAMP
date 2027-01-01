@@ -96,6 +96,7 @@ public:
     void ScrollToBottom();
     void Scroll(int delta);
     void ScrollLines(int lines);            // positive to the newer ones
+    bool IsOver(int x, int y);              // the gui's units, the scrollbar too
 
     void FilterOutInvalidChars(char* text);
     void PushBack();

@@ -15,6 +15,7 @@
 #include "../../ModelInfo/CustomModelSlots.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../Network/NetGame.h"
+#include "../../Peds/Input/Touch.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/Player.h"
 #include "../../Peds/PlayerPed.h"
@@ -377,6 +378,9 @@ static void DrawDebug(float k)
     if (pNetStats && pNetStats->m_bVisible && pChatWindow)
         top = SDL_max(top, 10.0f + 28.0f * pChatWindow->m_nCharHeight);
     ImVec2 pos(SDL_roundf(10.0f * k), SDL_roundf(top + 10.0f * k));
+    // the radar and the chat are where that is on a touch screen, the corner of the stick is free
+    if (CTouchInterface::IsEnabled())
+        pos.y = SDL_roundf(ImGui::GetIO().DisplaySize.y - pos.x - numLines * ImGui::GetFontSize());
     for (int i = 0; i < numLines; i++)
     {
         DrawOutlinedText(ImGui::GetForegroundDrawList(), pos, COLOUR_DEBUG, lines[i], ImGui::GetFontSize(), k);
