@@ -745,7 +745,7 @@ void CBoat::ProcessControlInputs(CPad* pPad)
         m_fGasPedal = -0.3f * m_fBrakePedal;
     }
 
-    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering && !HasRemoteDriver())
+    if (CVehicle::MouseSteers() && !HasRemoteDriver())
     {
         if (pPad->GetAmountMouseMoved().x != 0.0f || (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 && pPad->GetSteeringLeftRight() == 0))
         {

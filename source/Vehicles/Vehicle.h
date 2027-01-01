@@ -192,6 +192,8 @@ public:
     static constexpr float WHEELSPIN_RISE_RATE = 0.95f;
     static constexpr float WHEELSPIN_FALL_RATE = 0.7f;
     static bool m_bEnableMouseFlying;
+    static bool MouseSteers();
+    static bool MouseFlies();
     static int m_nLastControlInput;
     static CColModel m_aSpecialColModel[NUM_SPECIAL_COL_MODELS];
     static tHydraulicData m_aSpecialHydraulicData[NUM_SPECIAL_COL_MODELS];

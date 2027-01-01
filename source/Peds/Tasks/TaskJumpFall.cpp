@@ -42,6 +42,7 @@
 #include "../Events/Events.h"
 #include "../IK/PedIK.h"
 #include "../Input/Pad.h"
+#include "../Input/Touch.h"
 #include "../Ped.h"
 #include "../PedIntelligence.h"
 #include "../PedPlacement.h"
@@ -2596,8 +2597,10 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed* pPlayerPed)
 
     CVector2D vec2DStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
     float moveBlendRatio = vec2DStickVector.Magnitude() / 60.0f;
+    // on a touch screen the stick turns it, as a pad's, till it aims
+    const bool bMouse = CCamera::m_bUseMouse3rdPerson && !(pPlayerPed->IsLocalPlayer() && CTouchInterface::CameraFollows() && !pPad->GetTarget());
 
-    if (CCamera::m_bUseMouse3rdPerson && !pPlayerPed->GetIsStanding())
+    if (bMouse && !pPlayerPed->GetIsStanding())
     {
         vec2DStickVector = vec2DStickVector / PAD_STICK_RANGE;
 
@@ -2662,13 +2665,13 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed* pPlayerPed)
     }
 
     // silentpatch: checked first so hovering works with mouse steering too
-    if (pPad->GetLookBehindForCar())
+    if (pPad->GetLookBehindForCar() || (pPlayerPed->IsLocalPlayer() && CTouchInterface::IsJetpackHovering()))
     {
         m_nThrustStop = 1;
         m_nThrustFwd = 0;
         m_fThrustStrafe = 0.0f;
     }
-    else if (CCamera::m_bUseMouse3rdPerson && !pPlayerPed->GetIsStanding())
+    else if (bMouse && !pPlayerPed->GetIsStanding())
     {
         m_nThrustStop = 0;
         if (pPad->GetBrake())

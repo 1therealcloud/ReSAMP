@@ -4741,7 +4741,7 @@ void CAutomobile::ProcessControlInputs(CPad* pPad)
         SetIsHandbrakeOn(pPad->GetHandBrake() != 0);
     }
 
-    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering && !HasRemoteDriver())
+    if (CVehicle::MouseSteers() && !HasRemoteDriver())
     {
         if (pPad->GetAmountMouseMoved().x != 0.0f || (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 && pPad->GetSteeringLeftRight() == 0))
         {

@@ -2,6 +2,7 @@
 
 #include "../../App/Internal.h"
 #include "../../Core/Console.h"
+#include "../../Core/Log.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Timer.h"
 #include "../../FrontEnd/Frontend.h"
@@ -24,6 +25,7 @@
 #include "../../World/Pools.h"
 #include "../PedIntelligence.h"
 #include "../PlayerPed.h"
+#include "../Stats.h"
 #include "ControllerConfig.h"
 
 #include <algorithm>
@@ -64,7 +66,12 @@
 #define TOUCH_BAR_HEIGHT 36.0f
 #define TOUCH_BAR_GAP 2.0f
 #define TOUCH_BAR_MARGIN 4.0f
-#define TOUCH_CHAT_WIDTH 400               // the gui's units
+#define TOUCH_CHAT_WIDTH 400            // the gui's units
+#define TOUCH_TAP_EFFECTS 4
+#define TOUCH_TAP_EFFECT_TIME 0.4f            // seconds
+#define TOUCH_RING_SEGMENTS 16
+#define TOUCH_MIN_TILT 0.05f            // m/s^2
+#define TOUCH_MIN_SPRINT_ENERGY -150.0f
 #define TOUCH_ENTER_RANGE 10.0f            // a vehicle this near is in the enter button's picture
 
 enum eTouchWidget
@@ -340,6 +347,7 @@ static const char* const s_apPictures[] = {
     "hud_trailer",
     "hud_nitro",
     "hud_swim",
+    "hud_ticks",
     "hud_dive",
     "hud_parachute",
     "hud_drop_jetpack",
@@ -412,6 +420,9 @@ struct Finger
     float fScrollY;            // how far it has scrolled the chat
     bool bScrolled;
     bool bMoved;            // it left the hold's distance
+    bool bNearButton;
+    bool bLooksBehind;            // until it's up
+    Uint64 lookTime;              // since when it may
 };
 
 struct Widget
@@ -424,12 +435,21 @@ struct Widget
     Uint64 lastTap;
 };
 
+struct TapEffect
+{
+    CVector2D pos;
+    Uint64 startTime;            // 0 for none
+};
+
 struct DrawnItem
 {
     CRect rect;
     rw::Texture* pTexture;
     const char* pLabel;
     CRGBA colour;
+    bool bDoor;
+    float fTop, fBottom;            // the part of it that's drawn
+    float fRing;                    // how much of a circle it's drawn round, 0 for all of it
 };
 
 #if defined(PLATFORM_ANDROID)
@@ -445,6 +465,9 @@ static CConVar<bool> s_adapted("cl_touch_adapted", false, "The screen's lower ri
 static CConVar<bool> s_autoClimb("cl_touch_climb", true, "The stick held forward climbs up from a ledge", CVAR_SAVE);
 static CTouchLayoutVar s_layout("cl_touch_layout", "Places of the touch buttons the player has moved, the menu's editor sets it");
 static CConVar<float> s_lookSpeed("cl_touch_look", 1.0f, 0.1f, 5.0f, "How far a swipe turns the camera", CVAR_SAVE);
+static CConVar<bool> s_cameraFollows("cl_touch_camera_follow", true, "The camera turns behind the player by itself, as in the mobile game", CVAR_SAVE);
+static CConVar<int32> s_tilt("cl_touch_tilt", 0, 0, 2, "Tilting the phone steers: 0 no, 1 lightly, 2 strongly", CVAR_SAVE);
+static CConVar<bool> s_vibration("cl_vibration", true, "The phone vibrates from crashes, shots and explosions", CVAR_SAVE);
 static CConVar<bool> s_barOpen("cl_touch_bar", true, "The bar of sa-mp's keys on a touch screen is open", CVAR_SAVE);
 
 static bool s_bEnabled;
@@ -453,8 +476,6 @@ static bool s_bAiming;
 static Finger s_aFingers[TOUCH_MAX_FINGERS];
 static int32 s_nFingers;
 static Widget s_aWidgets[NUM_TOUCH_WIDGETS];
-static bool s_bScoreboardHeld;            // a finger on the radar has the scoreboard up
-static SDL_FingerID s_scoreboardFinger;
 static CVector2D s_look;            // the camera's movement since the last update, in widths
 static float s_fPinch;              // two fingers going apart, in widths
 static bool s_bCameraPinch;
@@ -478,11 +499,16 @@ static int32 s_hydraulicsX, s_hydraulicsY;
 static bool s_bHydraulicsLocked;            // they stay after the finger's gone
 static Uint64 s_hydraulicsTime;             // since when they're there
 static bool s_bLiftReversed;                // the stick's down is up for it
+static TapEffect s_aTapEffects[TOUCH_TAP_EFFECTS];
+static float s_fTired;            // of the running, 0 to 1
+static SDL_Sensor* s_pTiltSensor;
+static SDL_Haptic* s_pVibrator;
+static int16 s_vibrationLeft;
 
 static rw::Texture* s_apTextures[std::size(s_aButtons) + std::size(s_apPictures)];
 
 // the render thread's
-static DrawnItem s_aDrawn[NUM_TOUCH_WIDGETS + 12];
+static DrawnItem s_aDrawn[NUM_TOUCH_WIDGETS + 16 + TOUCH_TAP_EFFECTS];
 static int32 s_nDrawn;
 
 static float ScreenWidth()
@@ -536,6 +562,12 @@ void CTouchInterface::Initialise()
 
 void CTouchInterface::Shutdown()
 {
+    if (s_pTiltSensor)
+        SDL_CloseSensor(s_pTiltSensor);
+    s_pTiltSensor = NULL;
+    if (s_pVibrator)
+        SDL_CloseHaptic(s_pVibrator);
+    s_pVibrator = NULL;
     for (rw::Texture*& pTexture : s_apTextures)
     {
         if (pTexture)
@@ -598,6 +630,13 @@ void CTouchInterface::PadUsed()
 static bool IsInside(const Widget& widget, const CVector2D& pos, float fMargin)
 {
     return fabs(pos.x - widget.centre.x) <= widget.halfSize.x * fMargin && fabs(pos.y - widget.centre.y) <= widget.halfSize.y * fMargin;
+}
+
+// it's likely a miss
+static bool IsNearButton(const CVector2D& pos)
+{
+    return std::any_of(s_aWidgets + TOUCH_FIRST_BUTTON, s_aWidgets + NUM_TOUCH_WIDGETS,
+                       [&pos](const Widget& widget) { return widget.bShown && (pos - widget.centre).Magnitude() < widget.halfSize.x * 2.0f; });
 }
 
 // the buttons that a drag on turns the camera too, so one thumb can fire and aim
@@ -709,6 +748,31 @@ static const Finger* GetFingerOf(int32 widget)
     return NULL;
 }
 
+bool CTouchInterface::IsUsed()
+{
+    return s_bEnabled && !s_bPadUsed;
+}
+
+bool CTouchInterface::CameraFollows()
+{
+    return IsUsed() && s_cameraFollows.Get();
+}
+
+bool CTouchInterface::IsLooking()
+{
+    return std::any_of(s_aFingers, s_aFingers + s_nFingers, [](const Finger& finger) { return finger.widget == TOUCH_LOOK || IsLookButton(finger.widget); });
+}
+
+bool CTouchInterface::IsJetpackHovering()
+{
+    if (!s_aWidgets[TOUCH_JETPACK_DOWN].bShown)
+        return false;
+    const Finger* pLook = GetFingerOf(TOUCH_LOOK);
+    if (pLook && !pLook->bMoved && SDL_GetTicks() - pLook->startTime > TOUCH_HOLD_TIME)
+        return true;
+    return IsDown(TOUCH_JETPACK_DOWN) && IsDown(TOUCH_SPRINT);
+}
+
 static void Pulse(int32 action)
 {
     s_aPulseEnd[action] = SDL_GetTicks() + TOUCH_PULSE_TIME;
@@ -722,6 +786,13 @@ static bool IsMelee(eWeaponType type)
 static float GetForwardSpeed(const CVehicle* pVehicle)
 {
     return DotProduct(pVehicle->m_vecMoveSpeed, pVehicle->GetForward()) * 180.0f;            // km/h
+}
+
+static void AddTapEffect(const CVector2D& pos)
+{
+    TapEffect* pOldest = std::min_element(s_aTapEffects, s_aTapEffects + TOUCH_TAP_EFFECTS, [](const TapEffect& a, const TapEffect& b) { return a.startTime < b.startTime; });
+    pOldest->pos = pos;
+    pOldest->startTime = SDL_GetTicks();
 }
 
 static void DoubleTappedPedal(int32 widget)
@@ -746,11 +817,15 @@ static void DoubleTappedPedal(int32 widget)
     }
 }
 
-static void Pressed(int32 widget)
+static void Pressed(int32 widget, const CVector2D& pos)
 {
     const Uint64 now = SDL_GetTicks();
     const bool bDoubleTap = now - s_aWidgets[widget].lastTap < TOUCH_DOUBLE_TAP_TIME;
     s_aWidgets[widget].lastTap = bDoubleTap ? 0 : now;
+    // where a double tap is something of its own
+    if (bDoubleTap && (widget == TOUCH_ACCELERATE || widget == TOUCH_ACCELERATE_AREA || widget == TOUCH_BRAKE || widget == TOUCH_SPRINT || widget == TOUCH_SPRINT_AREA ||
+                       (widget == TOUCH_MOVE && !IsScope())))
+        AddTapEffect(pos);
 
     if (widget >= TOUCH_FIRST_BUTTON && s_aButtons[widget - TOUCH_FIRST_BUTTON].action >= 0)
         Pulse(s_aButtons[widget - TOUCH_FIRST_BUTTON].action);            // a tap that's over within a frame
@@ -771,8 +846,8 @@ static void Pressed(int32 widget)
 // the lines follow the finger, on the scrollbar it's the bar that does
 static void DragChat(Finger& finger)
 {
-    const float fLine = (float)((pChatWindow->m_nCharHeight + 1) * GuiScale());
-    const bool bScrollbar = finger.anchor.x < pChatWindow->m_nTextLeft * GuiScale();
+    const float fLine = (float)((pChatWindow->m_nCharHeight + 1) * GuiPixelScale());
+    const bool bScrollbar = finger.anchor.x < pChatWindow->m_nTextLeft * GuiPixelScale();
     const float fStep = bScrollbar ? -fLine * pChatWindow->m_nShownLines / CChatWindow::MAX_MESSAGES : fLine;
     const int32 lines = (int32)((finger.pos.y - finger.fScrollY) / fStep);
     if (lines == 0)
@@ -839,13 +914,6 @@ void CTouchInterface::FingerEvent(const SDL_TouchFingerEvent& event)
     const bool bKnown = pFinger != s_aFingers + s_nFingers;
     const bool bUp = event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED;
 
-    if (bUp && s_bScoreboardHeld && event.fingerID == s_scoreboardFinger)
-    {
-        s_bScoreboardHeld = false;
-        if (pScoreBoard && pScoreBoard->m_bToggle)
-            CConsole::Execute("scoreboard");
-    }
-
     if (CMobileMenu::IsOpen())
     {
         // an up is always its, a finger that's gone would stay down there
@@ -871,10 +939,13 @@ void CTouchInterface::FingerEvent(const SDL_TouchFingerEvent& event)
         finger.pos = finger.anchor = pos;
         finger.startTime = SDL_GetTicks();
         finger.bMoved = false;
+        finger.bNearButton = IsNearButton(pos);
+        finger.bLooksBehind = false;
+        finger.lookTime = finger.startTime;
         finger.fScrollY = pos.y;
         finger.bScrolled = false;
         if (finger.widget >= 0)
-            Pressed(finger.widget);
+            Pressed(finger.widget, pos);
         return;
     }
     if (!bKnown)
@@ -890,7 +961,7 @@ void CTouchInterface::FingerEvent(const SDL_TouchFingerEvent& event)
         }
         if (pOther)
             s_fPinch += ((pos - pOther->pos).Magnitude() - (pFinger->pos - pOther->pos).Magnitude()) / ScreenWidth();
-        else
+        else if (!pFinger->bLooksBehind)
         {
             s_look.x += (pos.x - pFinger->pos.x) / ScreenWidth();
             s_look.y += (pos.y - pFinger->pos.y) / ScreenWidth();
@@ -958,7 +1029,7 @@ static void PlaceWidgets()
     if (pChatWindow)
     {
         Widget& chat = s_aWidgets[TOUCH_CHAT];
-        chat.halfSize = CVector2D(TOUCH_CHAT_WIDTH * GuiScale() * 0.5f, pChatWindow->m_nWindowBottom * GuiScale() * 0.5f);
+        chat.halfSize = CVector2D(TOUCH_CHAT_WIDTH * GuiPixelScale() * 0.5f, pChatWindow->m_nWindowBottom * GuiPixelScale() * 0.5f);
         chat.centre = CVector2D(CTouchInterface::GetChatLeft() + chat.halfSize.x, chat.halfSize.y);
     }
 
@@ -1063,7 +1134,7 @@ static void PlaceBar()
     const Widget& radar = s_aWidgets[TOUCH_RADAR];
     float fTop = (radar.centre.y + radar.halfSize.y) / SCREEN_SCALE_Y(1.0f) + TOUCH_BAR_MARGIN;
     if (s_aWidgets[TOUCH_CHAT].bShown)
-        fTop = CMaths::Max(fTop, pChatWindow->m_nWindowBottom * GuiScale() / SCREEN_SCALE_Y(1.0f));
+        fTop = CMaths::Max(fTop, pChatWindow->m_nWindowBottom * GuiPixelScale() / SCREEN_SCALE_Y(1.0f));
     fTop = CMaths::Min(fTop, TOUCH_BAR_LOWEST);
 
     float x = TOUCH_BAR_LEFT + TOUCH_BAR_WIDTH * 0.5f;
@@ -1418,6 +1489,111 @@ static void UpdateLean()
         s_stick.y = -1.0f;
 }
 
+// a still finger on the screen looks behind
+static void UpdateLookBehind()
+{
+    Finger* pLook = std::find_if(s_aFingers, s_aFingers + s_nFingers, [](const Finger& finger) { return finger.widget == TOUCH_LOOK; });
+    if (pLook == s_aFingers + s_nFingers)
+        return;
+    const Uint64 now = SDL_GetTicks();
+    const CPlayerPed* pPed = FindPlayerPed();
+    const bool bJumping = pPed && !FindPlayerVehicle() && pPed->m_nPedFlags.bIsInTheAir;
+    float fPinch;
+    if (pLook->bNearButton || s_bAiming || bJumping || IsDown(TOUCH_SPRINT) || GetPinchDistance(fPinch) || s_aWidgets[TOUCH_JETPACK_DOWN].bShown)
+        pLook->lookTime = now;
+    else if (!pLook->bMoved && now - pLook->lookTime > TOUCH_HOLD_TIME)
+        pLook->bLooksBehind = true;
+    if (pLook->bLooksBehind)
+        s_abActions[PED_LOOKBEHIND] = s_abActions[VEHICLE_LOOKBEHIND] = true;
+}
+
+static SDL_Sensor* OpenTiltSensor()
+{
+    if (!SDL_InitSubSystem(SDL_INIT_SENSOR))
+        return NULL;
+    SDL_Sensor* pSensor = NULL;
+    int count = 0;
+    SDL_SensorID* aSensors = SDL_GetSensors(&count);
+    for (int i = 0; i < count && !pSensor; i++)
+    {
+        if (SDL_GetSensorTypeForID(aSensors[i]) == SDL_SENSOR_ACCEL)
+            pSensor = SDL_OpenSensor(aSensors[i]);
+    }
+    SDL_free(aSensors);
+    if (!pSensor)
+        CLog::Print("! the phone's tilt can't be read: %s", SDL_GetError());
+    return pSensor;
+}
+
+// the phone's held as a steering wheel
+static void UpdateTilt()
+{
+    const CVehicle* pVehicle = FindPlayerVehicle();
+    if (s_tilt.Get() == 0 || !pVehicle || pVehicle->pDriver != FindPlayerPed() || IsMenuUp())
+    {
+        if (s_pTiltSensor)
+            SDL_CloseSensor(s_pTiltSensor);
+        s_pTiltSensor = NULL;
+        return;
+    }
+    if (!s_pTiltSensor)
+    {
+        s_pTiltSensor = OpenTiltSensor();
+        if (!s_pTiltSensor)
+        {
+            s_tilt.Set(0);
+            return;
+        }
+    }
+    float aData[3] = {};            // m/s^2, upright the phone has the gravity in y
+    if (!SDL_GetSensorData(s_pTiltSensor, aData, 3))
+        return;
+    const float fRight = SDL_GetCurrentDisplayOrientation(SDL_GetDisplayForWindow(gWindow)) == SDL_ORIENTATION_LANDSCAPE_FLIPPED ? -aData[1] : aData[1];
+    if (fabs(fRight) > TOUCH_MIN_TILT)
+        s_stick.x = CMaths::Clamp(s_stick.x + CMaths::Clamp(fRight / (s_tilt.Get() == 1 ? 11.0f : 7.0f), -1.0f, 1.0f), -1.0f, 1.0f);
+}
+
+static SDL_Haptic* OpenVibrator()
+{
+    if (!SDL_InitSubSystem(SDL_INIT_HAPTIC))
+        return NULL;
+    SDL_Haptic* pVibrator = NULL;
+    int count = 0;
+    SDL_HapticID* aDevices = SDL_GetHaptics(&count);
+    for (int i = 0; i < count && !pVibrator; i++)
+    {
+        // the joypads have theirs in the list too
+        const char* pName = SDL_GetHapticNameForID(aDevices[i]);
+        if (pName && strcmp(pName, "VIBRATOR_SERVICE") == 0)
+            pVibrator = SDL_OpenHaptic(aDevices[i]);
+    }
+    SDL_free(aDevices);
+    if (pVibrator && !SDL_InitHapticRumble(pVibrator))
+    {
+        SDL_CloseHaptic(pVibrator);
+        pVibrator = NULL;
+    }
+    return pVibrator;
+}
+
+// what the game gives the pad's motors
+static void UpdateVibration()
+{
+    FrontEndMenuManager.m_PrefsUseVibration = s_vibration.Get();
+    CPad* pPad = CPad::GetPad(0);
+    if (pPad->ShakeDur > s_vibrationLeft && !IsMenuUp())
+    {
+        static bool s_bOpened;
+        if (!s_bOpened)
+            s_pVibrator = OpenVibrator();
+        s_bOpened = true;
+        // the mobile game's are half as long
+        if (s_pVibrator)
+            SDL_PlayHapticRumble(s_pVibrator, pPad->ShakeFreq / 255.0f, pPad->ShakeDur / 2);
+    }
+    s_vibrationLeft = pPad->ShakeDur = (int16)CMaths::Max((float)pPad->ShakeDur - (float)CTimer::GetTimeElapsedInMillisecondsNonClipped(), 0.0f);
+}
+
 void CTouchInterface::Update()
 {
     if (!s_bEnabled)
@@ -1480,27 +1656,19 @@ void CTouchInterface::Update()
         }
     }
 
-    // tab: the server gets the key first, the scoreboard's cursor takes the fingers
+    // tab: the server gets the key first, the scoreboard's cursor takes the fingers. a tap beside it closes it
     const Finger* pRadar = GetFingerOf(TOUCH_RADAR);
-    if (pRadar && !s_bScoreboardHeld && now - pRadar->startTime > TOUCH_HOLD_TIME)
+    if (pRadar && now - pRadar->startTime > TOUCH_HOLD_TIME)
     {
         s_abActions[PED_ANSWER_PHONE] = true;
         if (now - pRadar->startTime > TOUCH_HOLD_TIME + TOUCH_PULSE_TIME)
         {
-            s_bScoreboardHeld = true;
-            s_scoreboardFinger = pRadar->id;
+            s_nFingers = 0;
             CConsole::Execute("scoreboard");
         }
     }
 
-    // a still finger on the screen looks behind
-    const Finger* pLook = GetFingerOf(TOUCH_LOOK);
-    float fPinch;
-    if (pLook && !pLook->bMoved && !s_bAiming && !GetPinchDistance(fPinch) && now - pLook->startTime > TOUCH_HOLD_TIME)
-    {
-        s_abActions[PED_LOOKBEHIND] = true;
-        s_abActions[VEHICLE_LOOKBEHIND] = true;
-    }
+    UpdateLookBehind();
 
     if (s_fPinch != 0.0f && s_aWidgets[TOUCH_ZOOM_IN].bShown)
         Pulse(s_fPinch > 0.0f ? PED_SNIPER_ZOOM_IN : PED_SNIPER_ZOOM_OUT);
@@ -1508,6 +1676,13 @@ void CTouchInterface::Update()
 
     UpdateStick();
     UpdateLean();
+    UpdateTilt();
+    UpdateVibration();
+    if (CPlayerPed* pPed = FindPlayerPed())
+    {
+        const float fMax = CStats::GetFatAndMuscleModifier(STAT_MODIFIER_SPRINT_ENERGY);
+        s_fTired = 1.0f - CMaths::Clamp((pPed->GetPlayerData()->m_fSprintEnergy - TOUCH_MIN_SPRINT_ENERGY) / (fMax - TOUCH_MIN_SPRINT_ENERGY), 0.0f, 1.0f);
+    }
 
     // the climb up waits for a new press of the jump
     if (s_autoClimb.Get() && s_aWidgets[TOUCH_MOVE].bShown && s_stick.y < -TOUCH_CLIMB_STICK)
@@ -1516,7 +1691,7 @@ void CTouchInterface::Update()
         if (pPed && pPed->GetPedIntelligence()->GetTaskClimb() && now / TOUCH_PULSE_TIME % 2)
             s_abActions[PED_JUMPING] = true;
     }
-    s_bAny = s_flick != 0 || s_stick.y != 0.0f || s_fStickRadius > 0.0f ||
+    s_bAny = s_flick != 0 || s_stick.y != 0.0f || s_fStickRadius > 0.0f || s_pTiltSensor ||
              std::find(s_abActions, s_abActions + NUM_OF_CONTROLLER_ACTIONS, true) != s_abActions + NUM_OF_CONTROLLER_ACTIONS;
 
     gMouseDeltaX += s_look.x * TOUCH_LOOK_SPEED * s_lookSpeed.Get();
@@ -1539,6 +1714,31 @@ static void AddDrawn(const CVector2D& centre, const CVector2D& halfSize, rw::Tex
     item.pTexture = pTexture;
     item.pLabel = pText;
     item.colour = colour;
+    item.bDoor = false;
+    item.fTop = 0.0f;
+    item.fBottom = 1.0f;
+    item.fRing = 0.0f;
+}
+
+// green from the bottom, as tired as the player is. the picture is between its two rows
+static void AddTiredDrawn(const Widget& widget, rw::Texture* pTexture, float fPictureTop, float fPictureBottom, uint8 alpha)
+{
+    const float fSplit = 1.0f - (fPictureTop + (fPictureBottom - fPictureTop) * s_fTired);
+    AddDrawn(widget.centre, widget.halfSize, pTexture, NULL, CRGBA(255, 255, 255, alpha));
+    s_aDrawn[s_nDrawn - 1].fBottom = fSplit;
+    AddDrawn(widget.centre, widget.halfSize, pTexture, NULL, CRGBA(153, 204, 153, alpha));
+    s_aDrawn[s_nDrawn - 1].fTop = fSplit;
+}
+
+// how long a finger's been there, until the hold does something
+static void AddHoldRing(const CVector2D& centre, float fRadius, Uint64 startTime, uint8 alpha)
+{
+    const float fTime = (float)(SDL_GetTicks() - startTime);
+    const float fPart = (fTime - TOUCH_HOLD_TIME * 0.25f) / (TOUCH_HOLD_TIME * 0.625f);
+    if (fPart <= 0.0f || fTime > TOUCH_HOLD_TIME * 1.5f || !GetPicture("hud_ticks"))
+        return;
+    AddDrawn(centre, CVector2D(fRadius, fRadius), GetPicture("hud_ticks"), NULL, CRGBA(255, 255, 255, alpha));
+    s_aDrawn[s_nDrawn - 1].fRing = CMaths::Min(fPart, 1.0f);
 }
 
 void CTouchInterface::BeforeRender()
@@ -1576,16 +1776,22 @@ void CTouchInterface::BeforeRender()
         // the mobile game's running and swimming have no ring
         if (i == TOUCH_SPRINT && pTexture && strcmp(widget.pPicture, "accelerate") != 0)
             AddDrawn(widget.centre, widget.halfSize, GetPicture("hud_circle"), NULL, colour);
-        // the door's picture is half transparent with a grey ring, unlike the others
-        const bool bDoor = pTexture && strcmp(widget.pPicture, "enterandexit") == 0;
-        if (bDoor)
+        if (i == TOUCH_SPRINT && pTexture && !IsDown(i) && strcmp(widget.pPicture, "sprint") == 0)
         {
-            AddDrawn(widget.centre, widget.halfSize, pTexture, NULL, colour);
-            AddDrawn(widget.centre, widget.halfSize, pTexture, NULL, colour);
+            AddTiredDrawn(widget, pTexture, 0.12f, 0.88f, colour.alpha);
+            continue;
+        }
+        if (i == TOUCH_SPRINT && pTexture && !IsDown(i) && strcmp(widget.pPicture, "hud_swim") == 0)
+        {
+            AddTiredDrawn(widget, pTexture, 0.25f, 0.8f, colour.alpha);
+            continue;
         }
         AddDrawn(widget.centre, widget.halfSize, pTexture ? pTexture : GetPicture("hud_circle"), pTexture ? NULL : s_aButtons[i - TOUCH_FIRST_BUTTON].pLabel, colour);
-        if (bDoor)
+        if (pTexture && strcmp(widget.pPicture, "enterandexit") == 0)
+        {
+            s_aDrawn[s_nDrawn - 1].bDoor = true;
             AddDrawn(widget.centre, widget.halfSize, GetPicture("hud_circle"), NULL, colour);
+        }
     }
 
     if (s_aWidgets[TOUCH_HYDRAULICS].bShown && s_bHydraulicsLocked && !bHidden)
@@ -1615,12 +1821,77 @@ void CTouchInterface::BeforeRender()
                  NULL, CRGBA(255, 255, 255, 255));
     }
 
+    if (!bHidden)
+    {
+        const Finger* pRadar = GetFingerOf(TOUCH_RADAR);
+        if (pRadar)
+        {
+            CVector2D centre;
+            float fRadius;
+            GetRadarPlace(centre, fRadius);
+            AddHoldRing(centre, fRadius, pRadar->startTime, 255);
+        }
+        const Finger* pLook = GetFingerOf(TOUCH_LOOK);
+        if (pLook && !pLook->bMoved && !pLook->bLooksBehind)
+            AddHoldRing(pLook->pos, SCREEN_SCALE_X(20.0f), pLook->lookTime, 64);
+
+        for (const TapEffect& effect : s_aTapEffects)
+        {
+            const float fTime = (now - effect.startTime) / 1000.0f;
+            if (!effect.startTime || fTime > TOUCH_TAP_EFFECT_TIME)
+                continue;
+            // slower and slower, the last half fades
+            const float fSize = 200.0f * fTime - 125.0f * fTime * fTime;
+            const float fRadius = SCREEN_SCALE_X(fSize);
+            AddDrawn(effect.pos, CVector2D(fRadius, fRadius), GetPicture("hud_circle"), NULL,
+                     CRGBA(255, 255, 255, (uint8)(128.0f * CMaths::Clamp(2.0f - fSize / 30.0f, 0.0f, 1.0f))));
+        }
+    }
+
     if (s_fStickRadius > 0.0f && !bHidden)
     {
         const CRGBA white(255, 255, 255, 255);
         AddDrawn(s_stickCentre, CVector2D(s_fStickRadius, s_fStickRadius), GetPicture("hud_circle"), NULL, white);
         AddDrawn(s_stickNub, CVector2D(s_fNubSize, s_fNubSize), GetPicture("hud_analognub"), NULL, white);
     }
+}
+
+// its picture is half transparent, grey and with a dark ground, unlike the others: added up it's white and the ground is gone
+static void DrawDoor(CSprite2d& sprite, const DrawnItem& item)
+{
+    static const float DOOR_CUT = 0.18f;            // leaves the ring out
+    const float fCutX = (item.rect.right - item.rect.left) * DOOR_CUT;
+    const float fCutY = (item.rect.bottom - item.rect.top) * DOOR_CUT;
+    const CRect rect(item.rect.left + fCutX, item.rect.top + fCutY, item.rect.right - fCutX, item.rect.bottom - fCutY);
+
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+    for (int32 i = 0; i < 3; i++)
+        sprite.Draw(rect, item.colour, DOOR_CUT, 1.0f - DOOR_CUT, 1.0f - DOOR_CUT, 1.0f - DOOR_CUT, DOOR_CUT, DOOR_CUT, 1.0f - DOOR_CUT, DOOR_CUT);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+}
+
+static void DrawRing(const DrawnItem& item)
+{
+    const int32 count = CMaths::Max((int32)(item.fRing * TOUCH_RING_SEGMENTS), (int32)1);
+    const CVector2D centre((item.rect.left + item.rect.right) * 0.5f, (item.rect.top + item.rect.bottom) * 0.5f);
+    const float fRadius = item.rect.right - centre.x;
+    rw::RWDEVICE::Im2DVertex aVertices[TOUCH_RING_SEGMENTS + 2];
+    for (int32 i = 0; i < count + 2; i++)
+    {
+        // from the top, clockwise
+        const float fAngle = (i - 1) * TWOPI / TOUCH_RING_SEGMENTS - HALFPI;
+        const CVector2D offset = i == 0 ? CVector2D(0.0f, 0.0f) : CVector2D(CMaths::Cos(fAngle), CMaths::Sin(fAngle));
+        aVertices[i].setScreenX(centre.x + offset.x * fRadius);
+        aVertices[i].setScreenY(centre.y + offset.y * fRadius);
+        aVertices[i].setScreenZ(CSprite2d::NearScreenZ);
+        aVertices[i].setRecipCameraZ(CSprite2d::RecipNearClip);
+        aVertices[i].setU((offset.x + 1.0f) * 0.5f, CSprite2d::RecipNearClip);
+        aVertices[i].setV((offset.y + 1.0f) * 0.5f, CSprite2d::RecipNearClip);
+        aVertices[i].setColor(item.colour.red, item.colour.green, item.colour.blue, item.colour.alpha);
+    }
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, item.pTexture->raster);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, aVertices, count + 2);
 }
 
 void CTouchInterface::Draw()
@@ -1636,7 +1907,19 @@ void CTouchInterface::Draw()
         {
             CSprite2d sprite;
             sprite.mpTexture = item.pTexture;
-            sprite.Draw(item.rect, item.colour);
+            if (item.bDoor)
+                DrawDoor(sprite, item);
+            else if (item.fRing > 0.0f)
+                DrawRing(item);
+            else if (item.fTop > 0.0f || item.fBottom < 1.0f)
+            {
+                const float y = CMaths::Min(item.rect.top, item.rect.bottom);
+                const float fHeight = fabs(item.rect.top - item.rect.bottom);
+                sprite.Draw(CRect(item.rect.left, y + fHeight * item.fTop, item.rect.right, y + fHeight * item.fBottom), item.colour, 0.0f, item.fTop, 1.0f, item.fTop, 0.0f,
+                            item.fBottom, 1.0f, item.fBottom);
+            }
+            else
+                sprite.Draw(item.rect, item.colour);
             sprite.mpTexture = NULL;
         }
         else

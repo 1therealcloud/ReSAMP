@@ -8,6 +8,7 @@
 #include "../../Collision/ColPoint.h"
 #include "../../Collision/ColSphere.h"
 #include "../../Collision/Collision.h"
+#include "../../Core/Console.h"
 #include "../../Core/General.h"
 #include "../../Core/Maths/Maths.h"
 #include "../../Core/Maths/Matrix.h"
@@ -192,6 +193,17 @@ static TweakFloat SWIM_CAM_ALPHA_FORCE = 0.5f;
 static TweakFloat SWIM_CAM_ALPHA_EXTRA = -0.2617994f;
 static TweakFloat JETPACK_CAM_ALPHA_FORCE = 3.0f;
 static TweakFloat JETPACK_CAM_ALPHA_EXTRA = -0.34906587f;
+
+// the mobile game's
+#if defined(PLATFORM_ANDROID)
+#define HIGH_CAR_CAMERA_DEFAULT true
+#else
+#define HIGH_CAR_CAMERA_DEFAULT false
+#endif
+#define HIGH_CAR_CAMERA_TARGET 3.0f            // CARCAM_SET's fTargetOffsetZ with it
+#define HIGH_CAR_CAMERA_COLLISION_DROP 0.425f
+
+static CConVar<bool> s_highCarCamera("cl_camera_high", HIGH_CAR_CAMERA_DEFAULT, "The camera behind a car looks from higher, as in the mobile game", CVAR_SAVE);
 
 struct CamFollowPedData
 {
@@ -8148,7 +8160,8 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
         if (pPed->GetPedIntelligence()->GetTaskSwim()->m_nSwimState != SWIM_UNDERWATER)
             fForceCamAlphaMult = SWIM_CAM_ALPHA_FORCE;
     }
-    else if (pPed->GetPedIntelligence()->GetTaskJetPack())
+    // chased by it, a sideways stick on the ground would spin the player
+    else if (pPed->GetPedIntelligence()->GetTaskJetPack() && !(pPed->GetIsStanding() && CTouchInterface::CameraFollows()))
     {
         fForceCamBetaMult = 0.5f;
         if (!pPed->GetIsStanding())
@@ -8432,7 +8445,11 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     if (CMaths::Abs(BetaSpeed) < fPedBetaSpeedMin)
         BetaSpeed = 0.0f;
 
-    if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
+    // a finger moves it as the mouse does
+    const bool bTouchFollows = CTouchInterface::CameraFollows();
+    const bool bMouse = CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls && (!bTouchFollows || CTouchInterface::IsLooking());
+
+    if (bMouse)
     {
         StickBetaOffset = (pPad->GetAmountMouseMoved().x * -2.5f) * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
         Beta += StickBetaOffset;
@@ -8458,7 +8475,7 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
 
     fTargetAlpha += CTimer::GetTimeStep() * AlphaSpeed;
 
-    if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
+    if (bMouse)
     {
         // silentpatch: the vertical axis isn't locked during fades
         StickAlphaOffset = (pPad->GetAmountMouseMoved().y * 2.5f) * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
@@ -8481,6 +8498,9 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
         Alpha = -fDownLimit;
         AlphaSpeed = 0.0f;
     }
+    // it stays where the finger has left it
+    if (bMouse && bTouchFollows)
+        fTargetAlpha = Alpha;
 
     static float gOldAlpha = -9999.0f;
     static float gAlphaTol = 0.0001f;
@@ -8564,6 +8584,29 @@ void CCam::Process_FollowPed_SA(const CVector& ThisCamsTarget, float TargetOrien
     GetVectorsReadyForRW();
 
     ResetStatics = false;
+}
+
+static bool HasHighCamera(const CVehicle* pVehicle)
+{
+    if (!s_highCarCamera.Get() || pVehicle->GetVehicleType() != VEHICLE_TYPE_CAR || pVehicle->m_nVehicleFlags.bIsVan || pVehicle->m_nVehicleFlags.bIsBus ||
+        pVehicle->m_nVehicleFlags.bIsBig)
+        return false;
+    switch (pVehicle->GetModelIndex())
+    {
+        case MODEL_FIRETRUK:
+        case MODEL_AMBULAN:
+        case MODEL_ENFORCER:
+        case MODEL_RHINO:
+        case MODEL_FBIRANCH:
+        case MODEL_FBITRUCK:
+        case MODEL_FORKLIFT:
+        case MODEL_FIRELA:
+        case MODEL_SWATVAN:
+        case MODEL_TUG:
+            return false;
+        default:
+            return true;
+    }
 }
 
 void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrientation, bool bScriptSetAngles)
@@ -8656,7 +8699,8 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         vecTargetCoords += pVehicle->GetMatrix().GetUp() * fTestShiftHeliCamTarget * CarHeight;
     else
     {
-        float fTargetZMod = CarHeight * CARCAM_SET[nType].fTargetOffsetZ - CARCAM_SET[nType].fBaseCamZ;
+        const float fTargetOffsetZ = nType == FOLLOW_CAR_INCAR && HasHighCamera(pVehicle) ? HIGH_CAR_CAMERA_TARGET : CARCAM_SET[nType].fTargetOffsetZ;
+        float fTargetZMod = CarHeight * fTargetOffsetZ - CARCAM_SET[nType].fBaseCamZ;
 
         if (fTargetZMod > 0.0f)
         {
@@ -8891,11 +8935,15 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
         if (pVehicle->pDriver != FindPlayerPed())
             bMouseSteering = false;
         else if (pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE || pVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
-            bMouseSteering = CVehicle::m_bEnableMouseFlying;
+            bMouseSteering = CVehicle::MouseFlies();
         else
-            bMouseSteering = CVehicle::m_bEnableMouseSteering;
+            bMouseSteering = CVehicle::MouseSteers();
 
         static float fMouseLookTimer;
+        const bool bTouchFollows = CTouchInterface::CameraFollows();
+        // a finger's look lasts as long as it's down
+        if (bTouchFollows && !CTouchInterface::IsLooking())
+            fMouseLookTimer = 0.0f;
         if ((fStickX == 0.0f && fStickY == 0.0f) || (!pPad->GetVehicleMouseLook() && bMouseSteering))
         {
             if (fMouseLookTimer > 0.0f)
@@ -8905,7 +8953,8 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
                 BetaSpeed = 0.0f;
                 AlphaSpeed = 0.0f;
                 fTargetAlpha = Alpha;
-                fMouseLookTimer = CMaths::Max(0.0f, fMouseLookTimer - CTimer::GetTimeStep());
+                if (!bTouchFollows)
+                    fMouseLookTimer = CMaths::Max(0.0f, fMouseLookTimer - CTimer::GetTimeStep());
                 bUsingMouse = true;
             }
         }
@@ -9066,7 +9115,10 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
             bTopCast = true;
         }
 
+        const float fDrop = HasHighCamera(pVehicle) ? HIGH_CAR_CAMERA_COLLISION_DROP : 0.0f;
+        vecTargetCoords.z -= fDrop;
         TheCamera.CameraColDetAndReact(&Source, &vecTargetCoords);
+        vecTargetCoords.z += fDrop;
         TheCamera.ImproveNearClip(pVehicle, NULL, &Source, &vecTargetCoords);
         CWorld::pIgnoreEntity = NULL;
         VecTrunc(&Source, 4);

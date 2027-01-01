@@ -12,6 +12,7 @@
 #include "../Core/Maths/Maths.h"
 #include "../Core/Maths/Vector2D.h"
 #include "../Core/Templates/PtrList.h"
+#include "../Core/Threading/JobManager.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Radar.h"
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -27,6 +28,7 @@
 #include "../Peds/Events/Events.h"
 #include "../Peds/IK/IKChain.h"
 #include "../Peds/Input/Pad.h"
+#include "../Peds/Input/Touch.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
@@ -132,6 +134,17 @@ bool CVehicle::m_bEnableMouseFlying;
 bool CVehicle::m_bEnableMouseSteering;
 tHydraulicData CVehicle::m_aSpecialHydraulicData[NUM_SPECIAL_COL_MODELS];
 static rw::Clump* gpClumpToAddTo;
+
+// a finger's look comes as the mouse's movement and must not steer
+bool CVehicle::MouseSteers()
+{
+    return CCamera::m_bUseMouse3rdPerson && m_bEnableMouseSteering && !CTouchInterface::IsUsed();
+}
+
+bool CVehicle::MouseFlies()
+{
+    return CCamera::m_bUseMouse3rdPerson && m_bEnableMouseFlying && !CTouchInterface::IsUsed();
+}
 
 float CVehicle::ms_fRailTrackResistance = 0.003f;
 
@@ -589,8 +602,8 @@ void CVehicle::SetupRender()
     if (pCustomPlateTexture)
         CVehicleModelInfo::SetPlateTextures(pCustomPlateTexture, CCustomCarPlateMgr::GetPlatebackTexture(m_nPlateDesign));
 
-    // a worker's was updated before (CRenderer::PrepareParts)
-    if (!rw::vk::inPart())
+    // a job's was updated before (CRenderer::PrepareParts). the main thread runs them too, while it waits
+    if (!CJobManager::IsInJob())
         UpdateRemapTexture();
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
@@ -5779,6 +5792,8 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
     if (lightId == 1 && lightPosLcl.x == 0.0f && lightPosLcl.y == 0.0f && lightPosLcl.z == 0.0f)
         return;
 
+    CVisibilityPlugins::BeginVehicleBeam();
+
     CVector lightPos = matVehicle * lightPosLcl;
     if (!isRight)
         lightPos -= 2.0f * lightPosLcl.x * matVehicle.GetRight();
@@ -5844,6 +5859,7 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
         rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, s_aIndices, 12);
         rw::im3d::End();
     }
+    CVisibilityPlugins::EndVehicleBeam();
 
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);

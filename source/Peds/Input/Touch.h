@@ -38,6 +38,10 @@ public:
 
     static void Update();                                                                     // before the pads: the camera's movement goes with the mouse's
     static bool GetActions(const bool*& pActions, float& fStickX, float& fStickY);            // false if nothing is touched
+    static bool IsUsed();                                                                     // not a pad or a keyboard
+    static bool CameraFollows();                                                              // the camera turns behind the player when no finger turns it
+    static bool IsLooking();                                                                  // a finger does
+    static bool IsJetpackHovering();                                                          // by both pedals or a still finger
     static bool GetCameraZoom(int32& zoom);                                                   // two fingers on the screen change it, 1 to 3
     static void PadUsed();                                                                    // the buttons go away until the next touch
 

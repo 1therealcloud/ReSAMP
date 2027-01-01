@@ -196,7 +196,7 @@ void CHeli::ProcessControlInputs(CPad* pPad)
 {
     m_fThrottleControl = (pPad->GetAccelerate() - pPad->GetBrake()) / 255.0f;
 
-    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseFlying && !HasRemoteDriver())
+    if (CVehicle::MouseFlies() && !HasRemoteDriver())
     {
         if (pPad->GetAmountMouseMoved().x != 0.0f || pPad->GetAmountMouseMoved().y != 0.0f ||
             ((CMaths::Abs(m_fRollControl) > 0.0f || CMaths::Abs(m_fPitchControl) > 0.0f) && CVehicle::m_nLastControlInput == 2 && pPad->GetSteeringLeftRight() == 0 &&

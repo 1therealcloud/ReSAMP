@@ -28,6 +28,7 @@
 #include "../Events/Events.h"
 #include "../IK/IKChain.h"
 #include "../Input/Pad.h"
+#include "../Input/Touch.h"
 #include "../Ped.h"
 #include "../PedIntelligence.h"
 #include "../Player.h"
@@ -1073,6 +1074,9 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed* pPlayerPed)
     CPad* pPad = pPlayerPed->GetPadFromPlayer();
     CVector2D vec2DStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown()) / PAD_STICK_RANGE;
     float moveBlendRatio = vec2DStickVector.Magnitude();
+    // on a touch screen the stick turns the player, as a pad's
+    const bool bTouchFollows = pPlayerPed->IsLocalPlayer() && CTouchInterface::CameraFollows();
+    const bool bMouse = CCamera::m_bUseMouse3rdPerson && !bTouchFollows;
 
     if (m_nSwimState < SWIM_CRAWL)
     {
@@ -1092,7 +1096,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed* pPlayerPed)
                 m_fDiveSurfaceSpeed = 0.0f;
             break;
         case SWIM_UNDERWATER:
-            if (CCamera::m_bUseMouse3rdPerson)
+            if (bMouse)
             {
                 const SPlayerAim aim = pPlayerPed->GetAim();
                 CVector vecCamFront = aim.vecFront;
@@ -1131,6 +1135,9 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed* pPlayerPed)
             else if (moveBlendRatio > 0.0f)
             {
                 vec2DStickVector /= moveBlendRatio;
+                // up is up there, not as in a plane
+                if (bTouchFollows)
+                    vec2DStickVector.y = -vec2DStickVector.y;
 
                 pPlayerPed->m_fDesiredHeading += CTimer::GetTimeStep() * SWIM_HEADING_RATE * vec2DStickVector.x;
                 if (pPlayerPed->m_fDesiredHeading > PI)
@@ -1163,7 +1170,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed* pPlayerPed)
         case SWIM_BREAST:
         case SWIM_CRAWL:
         {
-            if (CCamera::m_bUseMouse3rdPerson)
+            if (bMouse)
             {
                 const SPlayerAim aim = pPlayerPed->GetAim();
                 pPlayerPed->m_fDesiredHeading = CMaths::ATan2(-aim.vecFront.x, aim.vecFront.y);

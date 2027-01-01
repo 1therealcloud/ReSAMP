@@ -14,6 +14,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Events/Events.h"
 #include "../Peds/Input/Pad.h"
+#include "../Peds/Input/Touch.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Player.h"
@@ -41,6 +42,8 @@
 #include <new>
 
 static const float PLANE_RETRACT_GEAR_RATE = 0.02f;            // m_fLGearAngle's change per time step
+static const float PLANE_CONTROL_RATE = 0.2f;
+static const float PLANE_TOUCH_CONTROL_RATE = 0.069f;            // a finger is less exact than a stick
 static const float PLANE_MOUSE_CONTROL_MULT = 0.0015f;
 static const float PLANE_MOUSE_CONTROL_RETURN_LIMIT = 0.15f;
 static const float PLANE_MOUSE_CONTROL_RETURN_RATE = 0.99f;
@@ -245,8 +248,10 @@ CVector vecRCBaronGunPos(0.0f, 0.45f, 0.0f);
 void CPlane::ProcessControlInputs(CPad* pPad)
 {
     float fSpeed = DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+    const bool bTouch = CTouchInterface::IsUsed() && !HasRemoteDriver();
+    const float fControlRate = bTouch ? PLANE_TOUCH_CONTROL_RATE : PLANE_CONTROL_RATE;
 
-    if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseFlying && !HasRemoteDriver())
+    if (CVehicle::MouseFlies() && !HasRemoteDriver())
     {
         if (pPad->GetAmountMouseMoved().x != 0.0f || pPad->GetAmountMouseMoved().y != 0.0f ||
             ((CMaths::Abs(m_fRollControl) > 0.0f || CMaths::Abs(m_fPitchControl) > 0.0f) && CVehicle::m_nLastControlInput == 2 && pPad->GetSteeringLeftRight() == 0 &&
@@ -269,16 +274,16 @@ void CPlane::ProcessControlInputs(CPad* pPad)
         else if (pPad->GetSteeringLeftRight() != 0 || pPad->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)
         {
             CVehicle::m_nLastControlInput = 0;
-            m_fRollControl += CTimer::GetTimeStep() * (pPad->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fRollControl) * 0.2f;
-            m_fPitchControl += CTimer::GetTimeStep() * (pPad->GetSteeringUpDown() / PAD_STICK_RANGE - m_fPitchControl) * 0.2f;
+            m_fRollControl += CTimer::GetTimeStep() * (pPad->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fRollControl) * fControlRate;
+            m_fPitchControl += CTimer::GetTimeStep() * (pPad->GetSteeringUpDown() / PAD_STICK_RANGE - m_fPitchControl) * fControlRate;
         }
     }
     else
     {
         if (!HasRemoteDriver())
             CVehicle::m_nLastControlInput = 0;
-        m_fRollControl += CTimer::GetTimeStep() * (pPad->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fRollControl) * 0.2f;
-        m_fPitchControl += CTimer::GetTimeStep() * (pPad->GetSteeringUpDown() / PAD_STICK_RANGE - m_fPitchControl) * 0.2f;
+        m_fRollControl += CTimer::GetTimeStep() * (pPad->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fRollControl) * fControlRate;
+        m_fPitchControl += CTimer::GetTimeStep() * (pPad->GetSteeringUpDown() / PAD_STICK_RANGE - m_fPitchControl) * fControlRate;
     }
 
     m_fRollControl = MIN(MAX(m_fRollControl, -1.0f), 1.0f);
@@ -294,7 +299,10 @@ void CPlane::ProcessControlInputs(CPad* pPad)
         float fYawControl = pPad->GetLookRight();
         if (pPad->GetLookLeft())
             fYawControl = -1.0f;
-        m_fYawControl += (fYawControl - m_fYawControl) * CTimer::GetTimeStep() * 0.2f;
+        // the mobile game turns the rudder with the stick
+        if (bTouch && fYawControl == 0.0f)
+            fYawControl = pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
+        m_fYawControl += (fYawControl - m_fYawControl) * CTimer::GetTimeStep() * fControlRate;
         m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
     }
 
