@@ -32,7 +32,6 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -45,7 +44,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 // what the icon opens: the servers, the nick, the settings. the game has a process of its own
 public class LauncherActivity extends Activity {
@@ -696,22 +694,11 @@ public class LauncherActivity extends Activity {
             return;
         }
         GameConfig config = new GameConfig(this);
-        addChoice(config, R.string.fps_max, "cl_fps_max", "0", new String[] {"0", "30", "60", "90", "120"},
-                new String[] {getString(R.string.no_limit), "30", "60", "90", "120"});
-        addSwitch(config, R.string.show_fps, "cl_showfps", false);
-        addSlider(config, R.string.draw_distance, "r_draw_distance", 1.2f, 0.8f, 3.0f);
-        addChoice(config, R.string.gui_scale, "cl_gui_scale", "0", new String[] {"0", "1", "2", "3", "4"},
-                new String[] {getString(R.string.auto), "x1", "x2", "x3", "x4"});
-        addChoice(config, R.string.steering, "cl_touch_steering", "0", new String[] {"0", "1", "2"},
-                new String[] {getString(R.string.steering_stick), getString(R.string.steering_buttons), getString(R.string.steering_flick)});
-        addSlider(config, R.string.look_speed, "cl_touch_look", 1.0f, 0.2f, 3.0f);
-        addSwitch(config, R.string.key_bar, "cl_touch_bar", true);
+        // the rest are in the game's menu, these matter before a server is joined
         addChoice(config, R.string.charset, "cl_charset", "system",
                 new String[] {"system", "CP1251", "CP1252", "CP1250", "CP1253", "CP1254", "CP1255", "CP1256", "CP1257", "CP1258", "CP874", "CP932",
                               "CP936", "CP949", "CP950", "UTF-8"},
                 getResources().getStringArray(R.array.charsets));
-        addChoice(config, R.string.language, "cl_language", "auto", new String[] {"auto", "english", "french", "german", "italian", "spanish"},
-                new String[] {getString(R.string.auto), "English", "Fran\u00e7ais", "Deutsch", "Italiano", "Espa\u00f1ol"});
         addSwitch(config, R.string.custom_models, "cl_custommodels", false);
     }
 
@@ -768,37 +755,5 @@ public class LauncherActivity extends Activity {
         });
         // half of the row: the widest name would squeeze the setting's own
         addSetting(name).addView(view, fill(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-    }
-
-    private void addSlider(GameConfig config, int name, String variable, float byDefault, float min, float max) {
-        float value = byDefault;
-        try {
-            value = Float.parseFloat(config.get(variable, String.valueOf(byDefault)));
-        } catch (NumberFormatException e) {
-            Log.w("ReSAMP", variable + " isn't a number");
-        }
-        LinearLayout row = addSetting(name);
-        TextView text = createText(String.format(Locale.ROOT, "%.1f", value), 14, R.color.dim);
-        text.setGravity(Gravity.END);
-        SeekBar view = new SeekBar(this);
-        view.setMax(Math.round((max - min) * 10));
-        view.setProgress(Math.round((value - min) * 10));
-        view.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar bar, int progress, boolean byUser) {
-                text.setText(String.format(Locale.ROOT, "%.1f", min + progress / 10.0f));
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar bar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar bar) {
-                config.set(variable, String.format(Locale.ROOT, "%.1f", min + bar.getProgress() / 10.0f));
-            }
-        });
-        row.addView(view, fill(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        row.addView(text, fill(dp(32), ViewGroup.LayoutParams.WRAP_CONTENT, 0));
     }
 }
