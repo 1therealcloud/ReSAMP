@@ -664,11 +664,14 @@ void CustomPipeRenderCarBlended(int32 first, int32 last)
     const int32 alphaRef = rw::GetRenderState(rw::ALPHATESTREF);
     const int32 zWrite = rw::GetRenderState(rw::ZWRITEENABLE);
     const int32 cullMode = rw::GetRenderState(rw::CULLMODE);
+    // optimisation: the dual pass alpha has its own ref, a change of this one doesn't end a draw then
+    const bool bAnyAlphaRef = rw::GetRenderState(rw::GSALPHATEST) != FALSE;
     for (int32 i = first; i < last;)
     {
         const SCarBlended& mesh = s_carBlended[i];
         int32 n = 1;
-        while (i + n < last && s_carBlended[i + n].alphaRef == mesh.alphaRef && s_carBlended[i + n].zWrite == mesh.zWrite && s_carBlended[i + n].cullMode == mesh.cullMode)
+        while (i + n < last && (bAnyAlphaRef || s_carBlended[i + n].alphaRef == mesh.alphaRef) && s_carBlended[i + n].zWrite == mesh.zWrite &&
+               s_carBlended[i + n].cullMode == mesh.cullMode)
             n++;
         rw::SetRenderState(rw::ALPHATESTREF, mesh.alphaRef);
         rw::SetRenderState(rw::ZWRITEENABLE, mesh.zWrite);
