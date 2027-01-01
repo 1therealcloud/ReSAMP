@@ -2458,7 +2458,7 @@ void CRadar::DrawBlips()
 
             CRGBA PlayerBlipColour = player.bHidden ? CRGBA(50, 50, 80, 255) : CRGBA(255, 255, 255, 255);
             float angle = g_view.camMode == CCam::MODE_TOPDOWN ? player.fHeading + PI : player.fHeading - (gTransformHeading + PI);
-            DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, angle, HUD_SCALE_SQUARE(8.0f), HUD_SCALE_SQUARE(8.0f), PlayerBlipColour);
+            DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, angle, BlipSizeX(8.0f), BlipSizeY(8.0f), PlayerBlipColour);
         }
     }
 }
