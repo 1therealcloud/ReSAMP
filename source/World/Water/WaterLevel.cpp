@@ -298,7 +298,7 @@ void CWaterLevel::AddToQuadsAndTrianglesList(int32 BlockX, int32 BlockY, int32 E
     {
         if (m_ElementsOnQuadsAndTrianglesList + 3 > WATER_QUADSTRIS_LIST_SIZE)
         {
-            CFileMgr::LogError("the map's water has more than %d parts in its blocks, the rest is left out", WATER_QUADSTRIS_LIST_SIZE);
+            CFileMgr::LogWarning("the map's water has more than %d parts in its blocks, the rest is left out", WATER_QUADSTRIS_LIST_SIZE);
             return;
         }
 
@@ -312,7 +312,7 @@ void CWaterLevel::AddToQuadsAndTrianglesList(int32 BlockX, int32 BlockY, int32 E
     {
         if (m_ElementsOnQuadsAndTrianglesList >= WATER_QUADSTRIS_LIST_SIZE)
         {
-            CFileMgr::LogError("the map's water has more than %d parts in its blocks, the rest is left out", WATER_QUADSTRIS_LIST_SIZE);
+            CFileMgr::LogWarning("the map's water has more than %d parts in its blocks, the rest is left out", WATER_QUADSTRIS_LIST_SIZE);
             return;
         }
 
@@ -418,7 +418,7 @@ void CWaterLevel::AddWaterLevelTriangle(int32 X1, int32 Y1, CRenPar P1, int32 X2
 
     if (m_nNumOfWaterTriangles >= NUM_WATER_TRIANGLES)
     {
-        CFileMgr::LogError("the map has more than %d water triangles, the rest is left out", NUM_WATER_TRIANGLES);
+        CFileMgr::LogWarning("the map has more than %d water triangles, the rest is left out", NUM_WATER_TRIANGLES);
         return;
     }
 
@@ -508,7 +508,7 @@ void CWaterLevel::AddWaterLevelQuad(int32 X1, int32 Y1, CRenPar P1, int32 X2, in
 
     if (m_nNumOfWaterQuads >= NUM_WATER_QUADS)
     {
-        CFileMgr::LogError("the map has more than %d water quads, the rest is left out", NUM_WATER_QUADS);
+        CFileMgr::LogWarning("the map has more than %d water quads, the rest is left out", NUM_WATER_QUADS);
         return;
     }
 
@@ -543,7 +543,7 @@ void CWaterLevel::AddWaterLevelQuad(int32 X1, int32 Y1, CRenPar P1, int32 X2, in
     // only a quad with two corners along its lower edge has the four Indices
     if (OfMin != 2)
     {
-        CFileMgr::LogError("a water quad at %d %d isn't added: two of its corners have to be its lowest in y", X1, Y1);
+        CFileMgr::LogWarning("a water quad at %d %d isn't added: two of its corners have to be its lowest in y", X1, Y1);
         return;
     }
 
@@ -617,7 +617,7 @@ int32 CWaterLevel::AddWaterLevelVertex(int32 X, int32 Y, CRenPar P)
 
     if (m_nNumOfWaterVertices >= NUM_WATER_VERTICES)
     {
-        CFileMgr::LogError("the map has more than %d water corners, the rest is left out", NUM_WATER_VERTICES);
+        CFileMgr::LogWarning("the map has more than %d water corners, the rest is left out", NUM_WATER_VERTICES);
         return -1;
     }
 

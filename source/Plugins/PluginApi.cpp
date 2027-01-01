@@ -282,7 +282,7 @@ static void RunCallbackCommands(void* data)
     {
         if (i == MAX_CALLBACK_COMMANDS)
         {
-            CLog::Print("! script %.8s: a callback didn't return, cut off", callback.pScript->ScriptName);
+            CLog::Print("~ script %.8s: a callback didn't return, cut off", callback.pScript->ScriptName);
             return;
         }
         // a return outside the callback's own gosubs ends the callback, not the script
@@ -297,7 +297,7 @@ static void RunCallbackCommands(void* data)
         if (callback.pScript->ProcessOneCommand())
         {
             if (!*callback.pDone && callback.pScript->bActive)
-                CLog::Print("! script %.8s: waited in a callback, cut off", callback.pScript->ScriptName);
+                CLog::Print("~ script %.8s: waited in a callback, cut off", callback.pScript->ScriptName);
             return;
         }
     }

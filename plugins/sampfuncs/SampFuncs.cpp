@@ -54,7 +54,7 @@ static int8 NotSupported(CScript* pScript)
     if (std::find(s_Told.begin(), s_Told.end(), command) == s_Told.end())
     {
         s_Told.push_back(command);
-        Print("! sampfuncs: %04X %s isn't supported (%.8s)", command, pInfo ? pInfo->pName : "", pScript->name);
+        Print("~ sampfuncs: %04X %s isn't supported (%.8s)", command, pInfo ? pInfo->pName : "", pScript->name);
     }
     if (!pInfo)
     {

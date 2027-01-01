@@ -132,7 +132,7 @@ CEntity* CFileLoader::LoadObjectInstance(CFileObjectInstance* pObject, const cha
 
     if (pModel == NULL)
     {
-        CFileMgr::LogError("map object isn't added: there's no model %d", pObject->instanceIndex);
+        CFileMgr::LogWarning("map object isn't added: there's no model %d", pObject->instanceIndex);
         return NULL;
     }
 
@@ -143,7 +143,7 @@ CEntity* CFileLoader::LoadObjectInstance(CFileObjectInstance* pObject, const cha
         pEntity = new CDummyObject;
         if (pEntity == NULL)
         {
-            CFileMgr::LogError("map object isn't added: no room for another dummy, model %d", pObject->instanceIndex);
+            CFileMgr::LogWarning("map object isn't added: no room for another dummy, model %d", pObject->instanceIndex);
             return NULL;
         }
         pEntity->SetModelIndexNoCreate(pObject->instanceIndex);
@@ -159,7 +159,7 @@ CEntity* CFileLoader::LoadObjectInstance(CFileObjectInstance* pObject, const cha
 
         if (pEntity == NULL)
         {
-            CFileMgr::LogError("map object isn't added: no room for another building, model %d", pObject->instanceIndex);
+            CFileMgr::LogWarning("map object isn't added: no room for another building, model %d", pObject->instanceIndex);
             return NULL;
         }
         pEntity->SetModelIndexNoCreate(pObject->instanceIndex);
@@ -948,7 +948,7 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
     }
     if (animGrp == -1)
     {
-        CFileMgr::LogError("ped model %d: there's no animation group %s, the default one is used", id, animtype);
+        CFileMgr::LogWarning("ped model %d: there's no animation group %s, the default one is used", id, animtype);
         animGrp = 0;
     }
 
@@ -1006,14 +1006,14 @@ void CFileLoader::Load2dEffect(const char* pLine)
     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(id);
     if (!pModelInfo)
     {
-        CFileMgr::LogError("2d effect isn't added: there's no model %d", id);
+        CFileMgr::LogWarning("2d effect isn't added: there's no model %d", id);
         return;
     }
 
     C2dEffect* pEffect = CModelInfo::Get2dEffectStore().GetNextItem();
     if (!pEffect)
     {
-        CFileMgr::LogError("2d effect of model %d isn't added: there's room for %d of them", id, NUM_2DEFFECTS);
+        CFileMgr::LogWarning("2d effect of model %d isn't added: there's room for %d of them", id, NUM_2DEFFECTS);
         return;
     }
 
@@ -1073,7 +1073,7 @@ void CFileLoader::Load2dEffect(const char* pLine)
 
             // fix: a line without its quotes ran past its end
             if (!ReadQuoted(&pLine, coronaName) || !ReadQuoted(&pLine, shadowName))
-                CFileMgr::LogError("2d effect of model %d has no texture names", id);
+                CFileMgr::LogWarning("2d effect of model %d has no texture names", id);
 
             sscanf(pLine, "%f %f %f %f %d %d %d %d %d %d %d %d %d", &pEffect->attr.l.m_lodDistance, &pEffect->attr.l.m_size, &pEffect->attr.l.m_coronaSize,
                    &pEffect->attr.l.m_shadowSize, &shadowAlpha, &flashiness, &reflectionType, &lensFlareType, &flags, &shadowDepth, &lightDirX, &lightDirY, &lightDirZ);

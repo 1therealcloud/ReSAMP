@@ -34,6 +34,18 @@ Inside quotes `;` and `//` are plain text.
 
 `nick`, `connect`, `disconnect` and `reconnect` need the game started for a server, single player has no network. A text with a `;` or a `//` goes in quotes: `say "hi ;)"`.
 
+## Messages
+
+The first character tells what a message is, in `console.log` too:
+
+| Starts with | Colour | What it is |
+|---|---|---|
+| `*` | white | information |
+| `~` | yellow | a warning: the game goes on, but left something out or took something else |
+| `!` | red | an error: something failed or can't be done |
+
+The lines of a list under its heading and your own texts, from `echo` or a script, may have none, they are white.
+
 ## Files
 
 They are in `GTA San Andreas User Files` in your documents, plain text whose lines run as if typed in the console.

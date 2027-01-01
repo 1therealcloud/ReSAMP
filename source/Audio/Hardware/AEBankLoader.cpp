@@ -674,7 +674,7 @@ void CAEMP3BankLoader::ReloadModBanks(void (*pStopSounds)(int16 BankSlotID))
             break;
         if (waited >= MOD_BANK_FLUSH_TIMEOUT)
         {
-            CLog::Print("! audio: the bank reads didn't end, the waves take a restart");
+            CLog::Print("~ audio: the bank reads didn't end, the waves take a restart");
             return;
         }
         SDL_Delay(1);

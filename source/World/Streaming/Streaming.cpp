@@ -1520,8 +1520,8 @@ bool CStreaming::ProcessLoadingChannel(int32 ch, uint64 nUntilNs)
             if (ms_channelError != -1)
                 return false;
             ms_channelError = ch;
-            CFileMgr::LogError("streaming: an image read failed, trying again (image %d, sector %u and %d more)", ms_channel[ch].reads[0].posn >> CDSTREAM_IMAGE_SHIFT,
-                               ms_channel[ch].reads[0].posn & CDSTREAM_SECTOR_MASK, ms_channel[ch].numReads - 1);
+            CFileMgr::LogWarning("streaming: an image read failed, trying again (image %d, sector %u and %d more)", ms_channel[ch].reads[0].posn >> CDSTREAM_IMAGE_SHIFT,
+                                 ms_channel[ch].reads[0].posn & CDSTREAM_SECTOR_MASK, ms_channel[ch].numReads - 1);
             RetryLoadFile(ch);
             return true;
         }

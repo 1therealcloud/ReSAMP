@@ -130,7 +130,7 @@ void CCullZones::AddTunnelAttributeZone(const CVector& posn, float ArgVec1X, flo
 {
     if (NumTunnelAttributeZones >= NUM_TUNNEL_ATTRIBUTE_ZONES)
     {
-        CFileMgr::LogError("the map has more than %d tunnel zones, the rest is left out", NUM_TUNNEL_ATTRIBUTE_ZONES);
+        CFileMgr::LogWarning("the map has more than %d tunnel zones, the rest is left out", NUM_TUNNEL_ATTRIBUTE_ZONES);
         return;
     }
 
@@ -152,7 +152,7 @@ void CCullZones::AddMirrorAttributeZone(const CVector& posn, float ArgVec1X, flo
 {
     if (NumMirrorAttributeZones >= NUM_MIRROR_ATTRIBUTE_ZONES)
     {
-        CFileMgr::LogError("the map has more than %d mirror zones, the rest is left out", NUM_MIRROR_ATTRIBUTE_ZONES);
+        CFileMgr::LogWarning("the map has more than %d mirror zones, the rest is left out", NUM_MIRROR_ATTRIBUTE_ZONES);
         return;
     }
 
@@ -251,7 +251,7 @@ void CCullZones::AddCullZone(const CVector& posn, float ArgVec1X, float ArgVec1Y
     {
         if (NumAttributeZones >= NUM_ATTRIBUTE_ZONES)
         {
-            CFileMgr::LogError("the map has more than %d cull zones, the rest is left out", NUM_ATTRIBUTE_ZONES);
+            CFileMgr::LogWarning("the map has more than %d cull zones, the rest is left out", NUM_ATTRIBUTE_ZONES);
             return;
         }
 

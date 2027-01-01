@@ -52,7 +52,7 @@ Put the result in the game's folder or its `plugins` folder and start the game.
 
 ## If it doesn't load
 
-The console and its log tell about each file, `*` when it loaded and `!` when it didn't:
+The console and its log tell about each file, `*` when it loaded, `~` when it's skipped and `!` when it didn't load:
 
 | Message | Why |
 |---|---|

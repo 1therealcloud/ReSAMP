@@ -68,7 +68,7 @@ void CAEMobileFiles::Initialise()
     if (!PathExists("AUDIO\\SFX\\GENRL.osw") || PathExists("AUDIO\\SFX\\GENRL"))
         return;
     if (g_pAEModFiles != &g_AENoModFiles)
-        CLog::Print("! audio: the mods' sounds don't work with the mobile game's");
+        CLog::Print("~ audio: the mods' sounds don't work with the mobile game's");
     g_pAEModFiles = &s_mobileFiles;
 }
 

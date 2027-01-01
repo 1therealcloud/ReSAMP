@@ -175,7 +175,7 @@ void CSyncRecord::Start()
     s_nStart = TickCount();
     s_nFiles = 0;
     s_list.clear();
-    CLog::Print("recording the sync to SAMP\\syncrecord\\%d", s_nNumber);
+    CLog::Print("* recording the sync to SAMP\\syncrecord\\%d", s_nNumber);
 }
 
 void CSyncRecord::Stop()
@@ -191,7 +191,7 @@ void CSyncRecord::Stop()
         fwrite(s_list.data(), 1, s_list.size(), pFile);
         fclose(pFile);
     }
-    CLog::Print("the sync's recorded: %u s, %u files in SAMP\\syncrecord\\%d", (TickCount() - s_nStart) / 1000, s_nFiles, s_nNumber);
+    CLog::Print("* the sync's recorded: %u s, %u files in SAMP\\syncrecord\\%d", (TickCount() - s_nStart) / 1000, s_nFiles, s_nNumber);
 }
 
 void CSyncRecord::Add(uint16 nPlayer, const ONFOOT_SYNC_DATA& sync)

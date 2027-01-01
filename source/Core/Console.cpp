@@ -50,7 +50,7 @@ static bool s_bLoadingConfig;
 static bool s_bHoldSaving;
 
 static std::mutex s_mutex;
-static std::deque<std::string> s_lines;
+static std::deque<ConsoleLine> s_lines;
 static uint64 s_firstLine;
 
 static std::vector<Command> s_commands;
@@ -292,10 +292,10 @@ bool CConVarList::TextToValue(const char* pText, int32& value) const
     return true;
 }
 
-static void AddLine(const char* text)
+static void AddLine(const char* text, char mark)
 {
     std::lock_guard<std::mutex> lock(s_mutex);
-    s_lines.push_back(text);
+    s_lines.push_back({text, mark});
     if (s_lines.size() > CONSOLE_MAX_LINES)
     {
         s_lines.pop_front();
@@ -303,7 +303,7 @@ static void AddLine(const char* text)
     }
 }
 
-uint64 CConsole::GetLines(uint64 from, std::vector<std::string>& lines)
+uint64 CConsole::GetLines(uint64 from, std::vector<ConsoleLine>& lines)
 {
     std::lock_guard<std::mutex> lock(s_mutex);
     for (size_t i = from > s_firstLine ? (size_t)(from - s_firstLine) : 0; i < s_lines.size(); i++)
@@ -323,6 +323,9 @@ class COutputBuffer : public std::streambuf
 {
 public:
     std::streambuf* m_pTerminal = NULL;
+
+    // pMark is for the lines without one
+    explicit COutputBuffer(const char* pMark) : m_pMark(pMark) {}
 
     void Flush()
     {
@@ -364,12 +367,14 @@ protected:
     }
 
 private:
+    const char* m_pMark;
     std::mutex m_mutex;
     std::string m_line;
 
     void PrintLine()
     {
-        CLog::Print("%s", m_line.c_str());
+        bool bAsIs = m_line.empty() || CLog::GetMark(m_line.c_str());
+        CLog::Print("%s%s", bAsIs ? "" : m_pMark, m_line.c_str());
         m_line.clear();
     }
 };
@@ -445,8 +450,8 @@ static void DebugOutput(const char* text, size_t length)
 
 void CConsole::HookStreams()
 {
-    s_pCout = new COutputBuffer;
-    s_pCerr = new COutputBuffer;
+    s_pCout = new COutputBuffer("* ");
+    s_pCerr = new COutputBuffer("! ");
     s_pCin = new CInputBuffer;
     s_pCin->m_mainThread = std::this_thread::get_id();
     s_pCout->m_pTerminal = std::cout.rdbuf(s_pCout);
@@ -454,7 +459,7 @@ void CConsole::HookStreams()
     s_pOldCin = std::cin.rdbuf(s_pCin);
     // OutputDebugString's to the terminal as well
     if (!s_pDebugOutput)
-        s_pDebugOutput = new COutputBuffer;
+        s_pDebugOutput = new COutputBuffer("* ");
     s_pDebugOutput->m_pTerminal = s_pCerr->m_pTerminal;
     SetDebugOutputHandler(DebugOutput);
 }
@@ -563,17 +568,18 @@ void CConsole::SetCommandDescription(const char* name, const char* description)
 }
 
 // the window starts the second column at the tab, the spaces line it up in the log's file
-static void PrintColumns(const std::string& first, const std::string& second)
+// a list's lines under its heading have no mark
+static void PrintColumns(const std::string& first, const std::string& second, bool bUnderHeading = false)
 {
-    CLog::Print("%-30s\t%s", first.c_str(), second.c_str());
+    CLog::Print("%s%-30s\t%s", bUnderHeading ? "" : "* ", first.c_str(), second.c_str());
 }
 
-static void PrintCommand(const Command& command)
+static void PrintCommand(const Command& command, bool bUnderHeading = false)
 {
-    PrintColumns(command.name, command.description.empty() ? "[no description]" : command.description);
+    PrintColumns(command.name, command.description.empty() ? "[no description]" : command.description, bUnderHeading);
 }
 
-static void PrintVariable(const CConVarBase& variable)
+static void PrintVariable(const CConVarBase& variable, bool bUnderHeading = false)
 {
     std::string limits = variable.GetLimitsText();
     std::string text = std::string(variable.GetDescription()) + " (";
@@ -582,7 +588,7 @@ static void PrintVariable(const CConVarBase& variable)
     text += "default " + variable.GetDefaultText();
     if (variable.HasFlag(CVAR_RESTART))
         text += ", from the next start";
-    PrintColumns(std::string(variable.GetName()) + " = " + variable.GetText(), text + ")");
+    PrintColumns(std::string(variable.GetName()) + " = " + variable.GetText(), text + ")", bUnderHeading);
 }
 
 static std::vector<const Command*> GetSortedCommands()
@@ -601,17 +607,17 @@ static void PrintAll()
     for (const Command* command : sorted)
     {
         if (command->bBuiltIn && !command->holdProc)
-            PrintCommand(*command);
+            PrintCommand(*command, true);
     }
     CLog::Print("\n* Actions for bind, held while the key is:");
     for (const Command* command : sorted)
     {
         if (command->holdProc)
-            PrintCommand(*command);
+            PrintCommand(*command, true);
     }
     CLog::Print("\n* Console variables:");
     for (const CConVarBase* variable = CConVarBase::GetFirst(); variable; variable = variable->GetNext())
-        PrintVariable(*variable);
+        PrintVariable(*variable, true);
     bool bHeader = false;
     for (const Command* command : sorted)
     {
@@ -622,7 +628,7 @@ static void PrintAll()
             CLog::Print("\n* Custom console commands:");
             bHeader = true;
         }
-        PrintCommand(*command);
+        PrintCommand(*command, true);
     }
 }
 
@@ -673,12 +679,12 @@ static void CmdFind(const char* params)
         }
     }
     if (!bFound)
-        CLog::Print("! nothing with '%s'", params);
+        CLog::Print("* nothing with '%s'", params);
 }
 
 static void PrintValue(const CConVarBase& variable)
 {
-    CLog::Print("%s = %s%s", variable.GetName(), variable.GetText().c_str(), variable.HasFlag(CVAR_RESTART) ? " (from the next start)" : "");
+    CLog::Print("* %s = %s%s", variable.GetName(), variable.GetText().c_str(), variable.HasFlag(CVAR_RESTART) ? " (from the next start)" : "");
 }
 
 static void CmdReset(const char* params)
@@ -727,7 +733,7 @@ static void CmdAlias(const char* params)
     if (line.empty())
     {
         if (s_aliases.empty())
-            CLog::Print("no aliases, make one: alias <name> \"<commands>\"");
+            CLog::Print("* no aliases, make one: alias <name> \"<commands>\"");
         for (const auto& alias : s_aliases)
             PrintColumns(alias.name, alias.text);
         return;
@@ -895,7 +901,7 @@ static void ExecuteLine(const std::string& line)
     else if (const std::string* alias = FindAlias(name.c_str()))
         ExecuteAlias(name.c_str(), *alias, params);
     else if (!s_pUnknownCommandProc || !s_pUnknownCommandProc(line.c_str()))
-        CLog::Print("Unknown command '%s'", name.c_str());
+        CLog::Print("! Unknown command '%s'", name.c_str());
 }
 
 // a ';' ends the console's own commands, a script's or a plugin's may have it in its text and ends only before a known name

@@ -71,7 +71,7 @@ int32 CColStore::AddColSlot(const char* pName)
     // the pool has more places than there are resource numbers before the ipls'
     if (ms_pColPool->GetJustIndex(pColDef) >= RESOURCE_ID_IPL - RESOURCE_ID_COL)
     {
-        CFileMgr::LogError("collision file %s isn't added: there's room for %d of them", pName, RESOURCE_ID_IPL - RESOURCE_ID_COL);
+        CFileMgr::LogWarning("collision file %s isn't added: there's room for %d of them", pName, RESOURCE_ID_IPL - RESOURCE_ID_COL);
         ms_pColPool->Delete(pColDef);
         return -1;
     }

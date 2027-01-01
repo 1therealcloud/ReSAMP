@@ -27,7 +27,8 @@ public:
     static char* LoadLine(uint8** ppData, int32& size);            // the same from a file in memory, moves pData and size past the line
     static int32 CloseFile(FILE* file);
     static int32 GetTotalSize(FILE* file);
-    static void LogError(const char* pFormat, ...);            // a "! " line in the console, each text once as some files are tried again and again
+    static void LogError(const char* pFormat, ...);              // a "! " line in the console, each text once as some files are tried again and again
+    static void LogWarning(const char* pFormat, ...);            // the same with "~ ": something's left out or replaced and the game goes on
     static void LogOpenError(const char* pFilename);
 
     // the game's folder, with a trailing separator

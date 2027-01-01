@@ -344,7 +344,7 @@ rw::Texture* TxdStoreLoadCB(const char* pTexname, const char* pMaskName)
         if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) == pCurrent)
         {
             if (!pCurrent->textures.isEmpty())
-                CFileMgr::LogError("no texture \"%s\" in txd \"%s\"", pTexname, CTxdStore::GetTxdName(i));
+                CFileMgr::LogWarning("no texture \"%s\" in txd \"%s\"", pTexname, CTxdStore::GetTxdName(i));
             break;
         }
     }

@@ -103,7 +103,7 @@ int32 CIplStore::AddIplSlot(const char* pName)
     IplDef* pIplDef = ms_pPool->New();
     if (pIplDef == NULL)
     {
-        CFileMgr::LogError("map part %s isn't added: there's room for %d of them", pName, MAX_IPLDEFS);
+        CFileMgr::LogWarning("map part %s isn't added: there's room for %d of them", pName, MAX_IPLDEFS);
         return -1;
     }
 

@@ -81,6 +81,7 @@ void CLog::Print(const char* format, ...)
 
     std::lock_guard<std::mutex> lock(s_mutex);
     char* line = buffer;
+    char mark = 0;
     while (line)
     {
         char* newLine = strchr(line, '\n');
@@ -89,9 +90,19 @@ void CLog::Print(const char* format, ...)
         if (s_pFile)
             WriteLine(line);
         if (s_pListener)
-            s_pListener(line);
+        {
+            if (char own = GetMark(line))
+                mark = own;
+            s_pListener(line, mark);
+        }
         line = newLine;
     }
+}
+
+char CLog::GetMark(const char* line)
+{
+    bool bMarked = (line[0] == '*' || line[0] == '~' || line[0] == '!') && line[1] == ' ';
+    return bMarked ? line[0] : 0;
 }
 
 void CLog::SetDebug(bool bDebug)

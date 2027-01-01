@@ -248,7 +248,7 @@ typedef void(RESAMP_CALL* ReSAMPCommandProc)(void* user, const char* name, const
 class IConsole
 {
 public:
-    virtual void Print(const char* text) = 0;            // utf-8, to the console and its log, from any thread. "* " starts information and "! " an error
+    virtual void Print(const char* text) = 0;            // utf-8, to the console and its log, from any thread. "* " starts information, "~ " a warning and "! " an error
     virtual bool AddCommand(const char* name, const char* description, ReSAMPCommandProc proc, void* user) = 0;            // false if the name's taken
     // only those AddCommand added
     virtual bool RemoveCommand(const char* name) = 0;

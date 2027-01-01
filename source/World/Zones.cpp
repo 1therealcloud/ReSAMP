@@ -260,7 +260,7 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
         case ZONE_LOCAL_NAVIGATION:
             if (TotalNumberOfNavigationZones >= MAX_NAVIGATION_ZONES)
             {
-                CFileMgr::LogError("the map has more than %d zones, the rest is left out", MAX_NAVIGATION_ZONES);
+                CFileMgr::LogWarning("the map has more than %d zones, the rest is left out", MAX_NAVIGATION_ZONES);
                 break;
             }
 
@@ -286,7 +286,7 @@ void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float New
         case ZONE_MAP:
             if (TotalNumberOfMapZones >= MAX_MAP_ZONES)
             {
-                CFileMgr::LogError("the map has more than %d map zones, the rest is left out", MAX_MAP_ZONES);
+                CFileMgr::LogWarning("the map has more than %d map zones, the rest is left out", MAX_MAP_ZONES);
                 break;
             }
 

@@ -104,7 +104,7 @@ static void OnSettingChanged(CConVarBase& variable)
     // the menu doesn't offer those, the console takes any
     int32 used = CExtraSettings::Get(setting);
     if (used != s_aSettings[setting].Get())
-        CLog::Print("! %s: can't be %s now, %s is used", variable.GetName(), variable.GetText().c_str(), s_aSettings[setting].GetValueName(used));
+        CLog::Print("~ %s: can't be %s now, %s is used", variable.GetName(), variable.GetText().c_str(), s_aSettings[setting].GetValueName(used));
 }
 
 const char* CExtraSettings::GetCharsetName(int32 value)

@@ -432,7 +432,7 @@ void CTimeCycle::AddOne(CBox& bBox, int16 farClip, int32 index, float percentage
 {
     if (m_NumBoxes >= NUM_TIMECYCLE_BOXES)
     {
-        CFileMgr::LogError("the map has more than %d time cycle zones, the rest is left out", NUM_TIMECYCLE_BOXES);
+        CFileMgr::LogWarning("the map has more than %d time cycle zones, the rest is left out", NUM_TIMECYCLE_BOXES);
         return;
     }
 

@@ -182,14 +182,14 @@ static T* AddModel(CStore<T, SIZE>& store, int32 index, const char* pType)
 {
     if (index < 0 || index >= NUM_STOCK_MODEL_INFOS)
     {
-        CFileMgr::LogError("%s model %d isn't added: ids go from 0 to %d", pType, index, NUM_STOCK_MODEL_INFOS - 1);
+        CFileMgr::LogWarning("%s model %d isn't added: ids go from 0 to %d", pType, index, NUM_STOCK_MODEL_INFOS - 1);
         return NULL;
     }
 
     T* pModel = store.GetNextItem();
     if (!pModel)
     {
-        CFileMgr::LogError("%s model %d isn't added: there's room for %d of them", pType, index, SIZE);
+        CFileMgr::LogWarning("%s model %d isn't added: there's room for %d of them", pType, index, SIZE);
         return NULL;
     }
 

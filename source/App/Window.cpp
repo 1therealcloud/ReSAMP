@@ -528,7 +528,7 @@ static int32 GetWantedVideoMode()
     if (mode >= 0)
         return mode;
     if (!s_videoMode.IsAuto())
-        CLog::Print("! vid_mode: the display has no %s, the desktop's is used", s_videoMode.GetText().c_str());
+        CLog::Print("~ vid_mode: the display has no %s, the desktop's is used", s_videoMode.GetText().c_str());
 
     rw::VideoMode desktop, vm;
     int32 desktopMode = FindWindowedMode();

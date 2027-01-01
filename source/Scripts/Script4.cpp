@@ -988,7 +988,7 @@ int32 CTheScripts::AddScriptSphere(uint32 SphereId, CVector CentreCoords, float 
 
     if (Index >= NUM_SCRIPT_SPHERES)
     {
-        CFileMgr::LogError("scripts have more than %d spheres, the new one isn't made", NUM_SCRIPT_SPHERES);
+        CFileMgr::LogWarning("scripts have more than %d spheres, the new one isn't made", NUM_SCRIPT_SPHERES);
         return -1;
     }
 

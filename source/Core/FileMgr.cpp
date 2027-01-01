@@ -185,16 +185,13 @@ int32 CFileMgr::GetTotalSize(FILE* file)
     return size;
 }
 
-void CFileMgr::LogError(const char* pFormat, ...)
+static void LogOnce(char mark, const char* pFormat, va_list args)
 {
     static std::mutex s_mutex;
     static std::set<std::string> s_logged;
 
     char text[1024];
-    va_list args;
-    va_start(args, pFormat);
     vsnprintf(text, sizeof(text), pFormat, args);
-    va_end(args);
 
     {
         std::lock_guard<std::mutex> lock(s_mutex);
@@ -204,7 +201,23 @@ void CFileMgr::LogError(const char* pFormat, ...)
     // the texts have paths in, the log is utf-8
     char utf8[sizeof(text) * 2];
     SystemToUtf8(text, utf8, sizeof(utf8));
-    CLog::Print("! %s", utf8);
+    CLog::Print("%c %s", mark, utf8);
+}
+
+void CFileMgr::LogError(const char* pFormat, ...)
+{
+    va_list args;
+    va_start(args, pFormat);
+    LogOnce('!', pFormat, args);
+    va_end(args);
+}
+
+void CFileMgr::LogWarning(const char* pFormat, ...)
+{
+    va_list args;
+    va_start(args, pFormat);
+    LogOnce('~', pFormat, args);
+    va_end(args);
 }
 
 void CFileMgr::LogOpenError(const char* pFilename)

@@ -255,7 +255,7 @@ void CWeaponInfo::LoadWeaponData()
             nFindAnimGroup -= ANIM_ATTACK_PYTHON;
             if (nFindAnimGroup < 0 || nFindAnimGroup >= NUM_WEAPON_AIM_OFFSETS)
             {
-                CFileMgr::LogError("weapon.dat: %s isn't a weapon's animation group, its aim line is left out", aAnimGroupName);
+                CFileMgr::LogWarning("weapon.dat: %s isn't a weapon's animation group, its aim line is left out", aAnimGroupName);
                 continue;
             }
             ms_aWeaponAimOffsets[nFindAnimGroup].fAimFromX = vecFireOffset.x;

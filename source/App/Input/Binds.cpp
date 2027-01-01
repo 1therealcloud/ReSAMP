@@ -399,7 +399,7 @@ static bool IsFixedKey(int32 key)
 
 static void PrintBind(const KeyBind& bind)
 {
-    CLog::Print("%-12s %s", CBinds::GetKeyName(bind.key).c_str(), bind.text.c_str());
+    CLog::Print("* %-12s %s", CBinds::GetKeyName(bind.key).c_str(), bind.text.c_str());
 }
 
 static void CmdBind(const char* params)
@@ -410,7 +410,7 @@ static void CmdBind(const char* params)
         for (const KeyBind& bind : s_binds)
             PrintBind(bind);
         if (s_binds.empty())
-            CLog::Print("no binds, make one: bind <key> \"<commands>\", or bind_defaults");
+            CLog::Print("* no binds, make one: bind <key> \"<commands>\", or bind_defaults");
         return;
     }
 
@@ -429,7 +429,7 @@ static void CmdBind(const char* params)
         if (const KeyBind* bind = FindBind(key))
             PrintBind(*bind);
         else
-            CLog::Print("'%s' isn't bound", name.c_str());
+            CLog::Print("* '%s' isn't bound", name.c_str());
         return;
     }
     if (IsFixedKey(key))
@@ -447,7 +447,7 @@ static void CmdBind(const char* params)
             break;
         std::string commandName = CConsole::GetLineName(command);
         if (!CConsole::HasCommand(commandName.c_str()))
-            CLog::Print("there's no command '%s' yet", commandName.c_str());
+            CLog::Print("~ there's no command '%s' yet", commandName.c_str());
     }
 
     const std::string* current = CBinds::Get(key);
@@ -463,7 +463,7 @@ static void CmdUnbind(const char* params)
     if (key == BIND_KEY_NONE)
         CLog::Print("! no key '%s', their names are in docs/binds.md", params);
     else if (!CBinds::Get(key))
-        CLog::Print("'%s' isn't bound", params);
+        CLog::Print("~ '%s' isn't bound", params);
     else
     {
         CBinds::Set(key, std::string());

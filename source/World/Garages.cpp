@@ -143,7 +143,7 @@ int16 CGarages::AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, flo
 {
     if (NumGarages >= MAX_NUM_GARAGES)
     {
-        CFileMgr::LogError("the map has more than %d garages, the rest is left out", MAX_NUM_GARAGES);
+        CFileMgr::LogWarning("the map has more than %d garages, the rest is left out", MAX_NUM_GARAGES);
         return -1;
     }
 

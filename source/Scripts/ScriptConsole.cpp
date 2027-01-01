@@ -445,7 +445,7 @@ static void CmdRun(const char* params)
         }
         else
         {
-            CLog::Print("! only numbers and variables can be passed");
+            CLog::Print("~ only numbers and variables can be passed");
             break;
         }
     }

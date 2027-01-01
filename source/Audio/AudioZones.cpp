@@ -71,7 +71,7 @@ void CAudioZones::RegisterAudioSphere(char* pName, int32 Sound, bool bActive, fl
 {
     if (m_NumSpheres >= NUM_AUDIO_SPHERES)
     {
-        CFileMgr::LogError("the map has more than %d round audio zones, the rest is left out", NUM_AUDIO_SPHERES);
+        CFileMgr::LogWarning("the map has more than %d round audio zones, the rest is left out", NUM_AUDIO_SPHERES);
         return;
     }
 
@@ -89,7 +89,7 @@ void CAudioZones::RegisterAudioBox(char* pName, int32 Sound, bool bActive, float
 {
     if (m_NumBoxes >= NUM_AUDIO_BOXES)
     {
-        CFileMgr::LogError("the map has more than %d audio zones, the rest is left out", NUM_AUDIO_BOXES);
+        CFileMgr::LogWarning("the map has more than %d audio zones, the rest is left out", NUM_AUDIO_BOXES);
         return;
     }
 

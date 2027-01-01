@@ -3380,5 +3380,5 @@ void CRunningScript::CommandNotSupported(int32 CurrCommand)
     if (aReported[Command / 8] & (1 << (Command % 8)))
         return;
     aReported[Command / 8] |= 1 << (Command % 8);
-    CLog::Print("! script %.8s: opcode %04X is not supported", ScriptName, Command);
+    CLog::Print("~ script %.8s: opcode %04X is not supported", ScriptName, Command);
 }

@@ -176,6 +176,12 @@ enum eConsoleCompletion
     COMPLETION_ALIAS,
 };
 
+struct ConsoleLine
+{
+    std::string text;            // with its {RRGGBB} tags
+    char mark;                   // CLog::GetMark's
+};
+
 // what a typed text can become, pText is good until a command's added or removed
 struct ConsoleCompletion
 {
@@ -204,9 +210,9 @@ public:
     static void SaveConfig();
     static void HoldSaving(bool bHold);            // a few changes saved at once, at the end
 
-    // the printed lines are numbered from the start, the oldest go with time: adds those from this number on, with their
-    // {RRGGBB} tags, and gives the number of the oldest one there is
-    static uint64 GetLines(uint64 from, std::vector<std::string>& lines);
+    // the printed lines are numbered from the start, the oldest go with time: adds those from this number on and gives the
+    // number of the oldest one there is
+    static uint64 GetLines(uint64 from, std::vector<ConsoleLine>& lines);
     static void Clear();
 
     // the built in ones are first in cmdlist and can't be removed

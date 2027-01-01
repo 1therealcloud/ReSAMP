@@ -101,6 +101,21 @@ static const char* GetLogTag(eMoonLogType type)
     }
 }
 
+static char GetLogMark(eMoonLogType type)
+{
+    switch (type)
+    {
+        case MOON_LOG_WARN:
+            return '~';
+        case MOON_LOG_ERROR:
+        case MOON_LOG_FATAL:
+        case MOON_LOG_EXCEPTION:
+            return '!';
+        default:
+            return '*';
+    }
+}
+
 static void InitDirectories()
 {
     if (!ms_gameDirectory.empty())
@@ -124,7 +139,7 @@ void CMoonLoader::Log(eMoonLogType type, CLuaScript* pScript, const char* format
 
     if (type != MOON_LOG_DEBUG)
     {
-        std::string line = std::string("[ml] (") + tag + ") ";
+        std::string line = std::string(1, GetLogMark(type)) + " [ml] (" + tag + ") ";
         if (name)
             line += std::string(name) + ": ";
         g_resamp->GetConsole()->Print((line + message).c_str());

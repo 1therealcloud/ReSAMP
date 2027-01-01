@@ -103,7 +103,7 @@ void CPluginManager::Initialise()
             if (std::any_of(loaded.begin(), loaded.end(), isSame))
             {
                 if (directory != built)
-                    CLog::Print("! plugin: plugins/%s skipped, the game's folder has one too", name.c_str());
+                    CLog::Print("~ plugin: plugins/%s skipped, the game's folder has one too", name.c_str());
                 continue;
             }
             loaded.push_back(name);

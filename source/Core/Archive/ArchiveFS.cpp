@@ -134,7 +134,7 @@ bool CArchiveFS::Load(const char* szFileName)
 
     uint32 dwSignOffset = dwFileSize - SAA_SIGNATURE_SIZE;
     bool bVerified = VerifySignature(dwSignOffset);
-    DebugOutput(bVerified ? "ArchiveFS: RSA ok\n" : "ArchiveFS: RSA INVALID\n");
+    DebugOutput(bVerified ? "* ArchiveFS: RSA ok\n" : "~ ArchiveFS: RSA INVALID\n");
     m_dwObfsMask = bVerified ? 0xffffffff : 0;
 
     fseek(m_pFile, dwSignOffset - sizeof(m_aEntries), SEEK_SET);

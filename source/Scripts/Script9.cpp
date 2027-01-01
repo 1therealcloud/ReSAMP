@@ -57,7 +57,7 @@ int32 CTheScripts::AddScriptEffectSystem(FxSystem_c* pNewFXSystem)
 
     if (Index >= NUM_SCRIPT_EFFECT_SYSTEMS)
     {
-        CFileMgr::LogError("scripts have more than %d effects, the new one isn't made", NUM_SCRIPT_EFFECT_SYSTEMS);
+        CFileMgr::LogWarning("scripts have more than %d effects, the new one isn't made", NUM_SCRIPT_EFFECT_SYSTEMS);
         // nobody could stop it any more
         pNewFXSystem->Kill();
         return -1;
@@ -94,7 +94,7 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
 
     if (Index >= NUM_SCRIPT_SEARCHLIGHTS)
     {
-        CFileMgr::LogError("scripts have more than %d search lights, the new one isn't made", NUM_SCRIPT_SEARCHLIGHTS);
+        CFileMgr::LogWarning("scripts have more than %d search lights, the new one isn't made", NUM_SCRIPT_SEARCHLIGHTS);
         return -1;
     }
 
@@ -526,7 +526,7 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
 
     if (Index >= NUM_SCRIPT_CHECKPOINTS)
     {
-        CFileMgr::LogError("scripts have more than %d checkpoints, the new one isn't made", NUM_SCRIPT_CHECKPOINTS);
+        CFileMgr::LogWarning("scripts have more than %d checkpoints, the new one isn't made", NUM_SCRIPT_CHECKPOINTS);
         return -1;
     }
 

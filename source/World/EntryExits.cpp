@@ -234,7 +234,7 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
 
     if (p_newEntryExit == NULL)
     {
-        CFileMgr::LogError("the map has more than %d doors, the rest is left out", mp_poolEntryExits->GetSize());
+        CFileMgr::LogWarning("the map has more than %d doors, the rest is left out", mp_poolEntryExits->GetSize());
         return -1;
     }
 

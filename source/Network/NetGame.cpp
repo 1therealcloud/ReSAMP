@@ -1143,9 +1143,9 @@ static void CmdNick(const char* params)
     if (!name.empty())
         s_nextName = name;
     if (!s_nextName.empty())
-        CLog::Print("nick = %s (from the next connection, reconnect does it now)", s_nextName.c_str());
+        CLog::Print("* nick = %s (from the next connection, reconnect does it now)", s_nextName.c_str());
     else if (pNetGame)
-        CLog::Print("nick = %s", pNetGame->GetPlayerPool()->GetLocalPlayerName());
+        CLog::Print("* nick = %s", pNetGame->GetPlayerPool()->GetLocalPlayerName());
 }
 
 void NetInitCommands()

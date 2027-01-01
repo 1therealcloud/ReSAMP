@@ -63,7 +63,7 @@ void CAnimManager::ReadAnimAssociationDefinitions()
             const int32 maxAnims = sizeof(aStdAnimDescs) / sizeof(aStdAnimDescs[0]);
             if (numAnims < 0 || numAnims > maxAnims)
             {
-                CFileMgr::LogError("animation group %s says it has %d animations, there can be %d", name, numAnims, maxAnims);
+                CFileMgr::LogWarning("animation group %s says it has %d animations, there can be %d", name, numAnims, maxAnims);
                 numAnims = numAnims < 0 ? 0 : maxAnims;
             }
             pDef = AddAnimAssocDefinition(name, file, 7, numAnims, aStdAnimDescs);
@@ -487,7 +487,7 @@ CAnimManager::AnimAssocDefinition* CAnimManager::AddAnimAssocDefinition(const ch
 
     if (ms_numAnimAssocDefinitions >= NUM_ANIM_ASSOC_DEFINITIONS)
     {
-        CFileMgr::LogError("animation group %s isn't added: there's room for %d of them", pName, NUM_ANIM_ASSOC_DEFINITIONS);
+        CFileMgr::LogWarning("animation group %s isn't added: there's room for %d of them", pName, NUM_ANIM_ASSOC_DEFINITIONS);
         return NULL;
     }
 

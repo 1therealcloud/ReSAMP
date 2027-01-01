@@ -20,7 +20,7 @@ bool ArchiveLoad()
     if (s_pArchive)
         return true;
 
-    DebugOutput("Loading Archive\n");
+    DebugOutput("* Loading Archive\n");
 
     CArchiveFS* pArchive = new CArchiveFS;
     if (!pArchive->Load("samp.saa"))
@@ -31,7 +31,8 @@ bool ArchiveLoad()
 
     s_pArchiveMutex = SDL_CreateMutex();
     s_pArchive = pArchive;
-    CLog::Print("* archive: samp.saa, %u files, rsa signature %s", (unsigned)s_pArchive->GetNumFiles(), s_pArchive->IsVerified() ? "valid" : "invalid");
+    CLog::Print("%c archive: samp.saa, %u files, rsa signature %s", s_pArchive->IsVerified() ? '*' : '~', (unsigned)s_pArchive->GetNumFiles(),
+                s_pArchive->IsVerified() ? "valid" : "invalid");
     return true;
 }
 
@@ -82,7 +83,7 @@ const uint8* ArchiveGetFile(const char* path, uint32* pdwSize)
     if (pbData)
     {
         char szDebugMsg[1024];
-        snprintf(szDebugMsg, sizeof(szDebugMsg), "ArchiveFS: Requested file: %s...\n", name);
+        snprintf(szDebugMsg, sizeof(szDebugMsg), "* ArchiveFS: Requested file: %s...\n", name);
         DebugOutput(szDebugMsg);
     }
 #endif

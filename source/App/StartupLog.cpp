@@ -93,8 +93,9 @@ void LogStartup(int argc, char** argv)
 #else
     const char* system = "Linux";
 #endif
-    CLog::Print("gta_sa %s build %d, %s %d %d (%s %d-bit, Vulkan)", config, GetBuildNumber(), aMonthNames[BUILD_MONTH - 1], BUILD_DAY, BUILD_YEAR, system, (int)sizeof(void*) * 8);
-    CLog::Print("commit[%s] branch[%s]", BUILD_COMMIT, BUILD_BRANCH);
+    CLog::Print("* gta_sa %s build %d, %s %d %d (%s %d-bit, Vulkan)", config, GetBuildNumber(), aMonthNames[BUILD_MONTH - 1], BUILD_DAY, BUILD_YEAR, system,
+                (int)sizeof(void*) * 8);
+    CLog::Print("* commit[%s] branch[%s]", BUILD_COMMIT, BUILD_BRANCH);
 
     std::string commandLine;
     for (int32 i = 1; i < argc; i++)
@@ -104,7 +105,7 @@ void LogStartup(int argc, char** argv)
         bool bHidden = i > 1 && strcmp(argv[i - 1], "-z") == 0;
         commandLine += bHidden ? "***" : argv[i];
     }
-    CLog::Print("command line: %s", commandLine.c_str());
+    CLog::Print("* command line: %s", commandLine.c_str());
     CLog::Print("");
 
     char path[GAME_MAX_PATH * UTF8_MAX_CHAR + 1];

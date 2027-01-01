@@ -30,6 +30,8 @@ enum : uint32
     COLOUR_CLOSE = 0xff383838,
     COLOUR_TEXT = 0xffd5dadd,
     COLOUR_COMMAND = 0xffced2d7,
+    COLOUR_WARNING = 0xfff0d050,
+    COLOUR_ERROR = 0xfff26b6b,
     COLOUR_SELECTION = 0x506482d2,
     COLOUR_BUTTON = 0xff3e3e3e,
     COLOUR_BUTTON_HOVERED = 0xff484f60,
@@ -181,11 +183,24 @@ static bool ParseColourTag(const char* text, const char* end, ImU32& colour)
     return true;
 }
 
-static void AddLine(const char* text)
+static uint32 GetMarkColour(char mark)
+{
+    switch (mark)
+    {
+        case '~':
+            return COLOUR_WARNING;
+        case '!':
+            return COLOUR_ERROR;
+        default:
+            return COLOUR_TEXT;
+    }
+}
+
+static void AddLine(const char* text, char mark)
 {
     const char* end = text + strlen(text);
     Line line;
-    ImU32 colour = Argb(COLOUR_TEXT);
+    ImU32 colour = Argb(GetMarkColour(mark));
     uint32 runStart = 0;
     bool bColumn = false;
 
@@ -242,7 +257,7 @@ static float MeasureLine(const Line& line)
 // the console's new lines in, those it dropped out
 static void UpdateLines()
 {
-    static std::vector<std::string> s_newLines;
+    static std::vector<ConsoleLine> s_newLines;
     s_newLines.clear();
     uint64 first = CConsole::GetLines(s_firstLine + s_lines.size(), s_newLines);
     if (first - s_firstLine >= s_lines.size())
@@ -265,8 +280,8 @@ static void UpdateLines()
         }
     }
     s_firstLine = first;
-    for (const std::string& line : s_newLines)
-        AddLine(line.c_str());
+    for (const ConsoleLine& line : s_newLines)
+        AddLine(line.text.c_str(), line.mark);
     s_bNewLines = !s_newLines.empty();
 }
 
