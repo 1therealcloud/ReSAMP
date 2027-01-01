@@ -2,6 +2,7 @@
 
 #include "../../Core/KeyGen.h"
 #include "../../Core/Log.h"
+#include "../../Core/Platform/platform.h"
 
 #include <mutex>
 
@@ -144,8 +145,8 @@ bool CTxdStore::LoadTxd(int32 index, const char* pFilename)
 
     StrPrintf(path, "%s", pFilename);
 
-    // the original tried a missing file again forever
-    pStream = StreamOpenFileRead(path);
+    // the original tried a missing file again forever. the mobile game has no .txd files, its database has their textures
+    pStream = CMobileTextures::IsActive() && !PathExists(path) ? NULL : StreamOpenFileRead(path);
 
     bool bResult = false;
     if (pStream)
